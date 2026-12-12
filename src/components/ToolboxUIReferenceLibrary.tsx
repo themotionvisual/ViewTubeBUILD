@@ -116,9 +116,9 @@ const ComponentLibraryTrack: React.FC<ComponentLibraryTrackProps> = ({
 }
 
 /**
- * Dual-track Studio Hub UI certification surface.
+ * Three-track Studio Hub UI certification surface.
  *
- * HARD-CODED remains frozen as a visual baseline.
+ * CONFIRMED is the primary certification surface; HARD-CODED remains frozen as a visual baseline.
  * PRIMITIVE is the migration surface. Families move there one at a time and
  * must stay visually aligned with the baseline before their catalog-specific
  * anatomy/CSS is retired.
@@ -134,7 +134,7 @@ export const ToolboxUIReferenceLibrary: React.FC<ToolboxUIReferenceLibraryProps>
     <div id="toolbox-ui-library" className="space-y-6" data-vt-library-comparison="true">
       {/* Geometry comes from the production Toolbox/SubToolbox token authority. */}
       <ComponentLibraryTrack
-        track="hardcoded"
+        track="confirmed"
         collapsible={collapsible}
         isOpenInitial={isOpenInitial}
         paletteIndex={paletteIndex}
@@ -148,7 +148,7 @@ export const ToolboxUIReferenceLibrary: React.FC<ToolboxUIReferenceLibraryProps>
         onPaletteIndexChange={setPaletteIndex}
       />
       <ComponentLibraryTrack
-        track="confirmed"
+        track="hardcoded"
         collapsible={collapsible}
         isOpenInitial={isOpenInitial}
         paletteIndex={paletteIndex}
