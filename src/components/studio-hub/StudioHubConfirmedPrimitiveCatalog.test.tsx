@@ -1329,7 +1329,7 @@ describe("confirmed direct primitive placement and closeable badge alignment", (
   it("places the counter-side toggle composition inside the direct primitive counter section", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
-    const directEnd = source.indexOf("\\nconst ", directStart + 1)
+    const directEnd = source.indexOf("\nconst ", directStart + 1)
     const direct = source.slice(directStart, directEnd)
     const compositionIndex = direct.indexOf('data-vt-library-design="StudioCounterSideToggle"')
     const counterIndex = direct.indexOf("STUDIO COUNTERS · THREE LAYOUTS")
