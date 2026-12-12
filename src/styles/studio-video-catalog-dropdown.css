@@ -11,6 +11,7 @@ html body .vt-studio-video-catalog-dropdown {
   /* Row = 16:9 thumbnail on the left; title on top, one row of three badges underneath on the right. */
   --vt-video-row-h: calc(var(--vt-studio-control-height) * 1.65);
   --vt-video-row-thumb: calc(var(--vt-video-row-h) * 16 / 9 + var(--vt-studio-control-stroke, 3px));
+  --vt-video-row-selected: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 25%, white);
 }
 html body .vt-studio-video-catalog-dropdown.is-split-left button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size] {
   grid-template-columns: var(--vt-video-thumb-track) minmax(0, 1fr) var(--vt-dropdown-segment-track) !important;
@@ -67,14 +68,16 @@ html body .vt-studio-video-catalog-menu__filters .vt-studio-video-catalog-filter
   --vt-toggle-fill: var(--vt-studio-control-accent, var(--pair-a));
   background: var(--vt-studio-control-accent, var(--pair-a));
 }
+/* Centre label: two short lines (SORT / BY:) at about half size, so the secondary cell is narrow. */
 .vt-studio-value-toggle__center-label {
-  flex: 0 0 auto; display: grid; place-items: center; box-sizing: border-box; padding: 0 8px;
+  flex: 0 0 auto; display: grid; place-items: center; box-sizing: border-box; padding: 0 6px;
+  width: min-content; white-space: normal; text-align: center; word-break: keep-all;
   background: var(--vt-studio-control-secondary, var(--pair-b)); color: #000;
   border-left: var(--vt-studio-control-stroke, 3px) solid #000;
   border-right: var(--vt-studio-control-stroke, 3px) solid #000;
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
-  font-size: var(--vt-studio-control-font-size, 24px); font-weight: 1000; line-height: 1;
-  text-transform: uppercase; white-space: nowrap;
+  font-size: calc(var(--vt-studio-control-font-size, 24px) * .5); font-weight: 1000; line-height: .95;
+  text-transform: uppercase;
 }
 .vt-studio-video-catalog-menu__list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
 .vt-studio-video-catalog-menu__status {
@@ -82,8 +85,7 @@ html body .vt-studio-video-catalog-menu__filters .vt-studio-video-catalog-filter
 }
 
 /* Option row: thumbnail spans both rows on the left; the title sits above a single row of three badges. */
-.vt-studio-video-catalog-option,
-html body .vt-studio-video-catalog-menu .vt-studio-video-catalog-option {
+.vt-studio-video-catalog-option {
   box-sizing: border-box; display: grid; align-items: stretch;
   grid-template-columns: var(--vt-video-row-thumb) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
@@ -93,7 +95,14 @@ html body .vt-studio-video-catalog-menu .vt-studio-video-catalog-option {
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
   font-size: calc(var(--vt-studio-control-font-size, 38px) * .5); font-weight: 1000; white-space: normal; text-align: left; cursor: pointer;
 }
-.vt-studio-video-catalog-option + .vt-studio-video-catalog-option {
+/* Beats the later refinements sheet (`html body .option { grid-template-columns: ... tags-track; align-items: center }`). */
+html body .vt-studio-video-catalog-menu .vt-studio-video-catalog-option {
+  grid-template-columns: var(--vt-video-row-thumb) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+/* Horizontal divider between rows only (no box, radius or side strokes). */
+html body .vt-studio-video-catalog-menu .vt-studio-video-catalog-option + .vt-studio-video-catalog-option {
   border-top: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65)) solid #000;
 }
 .vt-studio-video-catalog-option__thumb {
@@ -143,13 +152,14 @@ html body .vt-studio-video-catalog-option .vt-studio-video-catalog-option__tags 
 html body .vt-studio-video-catalog-option .vt-studio-video-catalog-option__tags > .vt-studio-spectrum-tag:nth-child(2) {
   --vt-spectrum-tag-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
 }
-.vt-studio-video-catalog-option[data-selected="true"] { background: var(--vt-studio-control-secondary, var(--pair-b)); }
+/* Selected video: 25% primary tint over white. Hover on other rows stays the lighter 15% tint. */
+.vt-studio-video-catalog-option[data-selected="true"] { background: var(--vt-video-row-selected); }
 .vt-studio-video-catalog-option:hover { background: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a)) 15%, white); }
-.vt-studio-video-catalog-option[data-selected="true"]:hover { background: var(--vt-studio-control-secondary, var(--pair-b)); }
+.vt-studio-video-catalog-option[data-selected="true"]:hover { background: var(--vt-video-row-selected); }
 .vt-studio-video-catalog-option:focus { outline: none; }
 .vt-studio-video-catalog-option:focus-visible {
   outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65)) solid var(--vt-studio-control-secondary, var(--pair-b));
   outline-offset: calc(-1 * var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65));
   background: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a)) 15%, white);
 }
-.vt-studio-video-catalog-option[data-selected="true"]:focus-visible { background: var(--vt-studio-control-secondary, var(--pair-b)); }
+.vt-studio-video-catalog-option[data-selected="true"]:focus-visible { background: var(--vt-video-row-selected); }
