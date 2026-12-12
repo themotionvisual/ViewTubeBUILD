@@ -62,11 +62,13 @@ import {
   StudioSplitLeftDropdown,
   StudioUploadFrame,
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS,
+ } from "../../studio-ui/primitives/StudioControls"
+import {
   StudioArrowToggle,
   StudioSideToggle,
   StudioDoubleSideToggle,
   StudioBarToggle,
-} from "../../studio-ui/primitives/StudioControls"
+} from "../../studio-ui/primitives/StudioValueToggles"
 import { StudioPanelModule } from "../../studio-ui/primitives/StudioPanelModule"
 import { StudioBetaButtonDesignModule } from "../../studio-ui/primitives/StudioBetaButtonDesignModule"
 import { StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "../../studio-ui/primitives/StudioValueToggles"
@@ -80,6 +82,7 @@ import { StudioDropdown } from "../../studio-ui/primitives/StudioDropdown"
 import { StudioInterModule, StudioTwoLineInterModule } from "../../studio-ui/primitives/StudioInterModule"
 import { StudioVideoCatalogDropdown } from "../../studio-ui/primitives/StudioVideoCatalogDropdown"
 import { StudioTagInputEditor } from "../../studio-ui/primitives/StudioTagInputEditor"
+import { ConfirmedNewDesignSpecimens } from "./StudioConfirmedNewDesignSpecimens"
 import { StudioDataVisualModule } from "../../studio-ui/primitives/StudioDataVisualModule"
 import { StudioTooltip, StudioPopover, StudioModal, StudioDrawer, StudioAlert, StudioToastStack, useStudioToasts } from "../../studio-ui/primitives/StudioOverlays"
 import { StudioVideoStandIn } from "../../studio-ui/primitives/StudioVideoCatalogDropdown"
@@ -693,6 +696,10 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="MetadataEditorRecipe"><span>Metadata Editor Recipe · STANDARD</span><MetadataEditorRecipe title="Creator strategy" description="A short description of the next upload." onTitleChange={() => undefined} onDescriptionChange={() => undefined} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="SearchResultsRecipe"><span>Search Results Recipe · QUERY STATE</span><SearchResultsRecipe query="retention" onQueryChange={() => undefined}><p style={{ margin: 0 }}>3 matching resources.</p></SearchResultsRecipe></div>
+        <div className="vt-confirmed-variant is-full-row">
+          <span>NEW PRIMITIVE BUILDING BLOCKS · STANDARD</span>
+          <ConfirmedNewDesignSpecimens />
+        </div>
       </div>
     </Family>
   )

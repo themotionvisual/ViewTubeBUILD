@@ -37,3 +37,18 @@ The original VT15 donor is preserved in the ChatGPT Library. The canonical repos
 ## 2026-12-10 rendered-list integrity correction
 
 The Task Index runtime previously deduplicated source additions only within each module. This allowed the same VT ID to appear in a second module. The merge now uses one global ID set across all modules and both embedded addition sources. Existing base entries win; only IDs absent from the entire base corpus are added. No task ID or `initialStatus` value was changed by this correction.
+
+
+## 2026-12-12 Studio Controls audit cross-links
+
+The comprehensive Studio Controls audit is tracked in PR #81 and linked into the existing task corpus by adding evidence/context notes to these existing task records:
+
+- `vt-2657` — component taxonomy.
+- `vt-2662`–`vt-2666` — buttons, toggles, tooltips, badges/tags, and input/form styling.
+- `vt-2680` — Reference Studio primitive integration.
+- `vt-2708` — Studio Hub mobile fit.
+- `vt-2720` — type-contract baseline.
+- `vt-2847` — form-control brutalist kit.
+- `vt-2855` — Reference Studio visual sync.
+
+Only task detail/evidence text was updated. No task IDs, task titles, module membership, `initialStatus`, or lifecycle fields were changed. No duplicate task rows or new IDs were created. These cross-links do not imply task completion; the audit and implementation work remains open until its acceptance and verification evidence is recorded under Task Authority.

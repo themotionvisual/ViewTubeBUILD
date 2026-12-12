@@ -14,6 +14,7 @@ const catalogPath = "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalo
 const taxonomyPath = "src/components/studio-hub/confirmedCatalogTaxonomy.ts"
 const barrelPath = "src/studio-ui/index.ts"
 const specimenFiles = [
+  "src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx",
   "src/components/studio-hub/StudioSplitAccordionCatalogSpecimens.tsx",
   "src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx",
   "src/components/studio-hub/ConfirmedSpecimenGrid.tsx",
@@ -62,7 +63,7 @@ check("barrel exposes the Studio public surface", barrelExports.length >= 100, `
 
 // ── Catalog specimen tags ────────────────────────────────────────────────────
 const tagged = uniq([
-  ...[...catalog.matchAll(/data-vt-library-(?:component|module)="([^"]+)"/g)].map((m) => m[1]),
+  ...[...catalog.matchAll(/data-vt-library-(?:component|module|specimen)="([^"]+)"/g)].map((m) => m[1]),
   ...specimenSources.flatMap((source) =>
     [...source.matchAll(/data-vt-library-(?:component|module)="([^"]+)"/g)].map((m) => m[1]),
   ),

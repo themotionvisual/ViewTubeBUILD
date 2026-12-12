@@ -164,6 +164,7 @@ export default defineConfig(() => ({
       'publisher-3n7h.onrender.com',
       'viewtube-2-j88p.onrender.com',
       'viewtube-em7u.onrender.com',
+      'viewtube-1-tpz3.onrender.com',
     ],
   },
   // Pre-bundle the heavy dependency graphs used on first paint so cold dev

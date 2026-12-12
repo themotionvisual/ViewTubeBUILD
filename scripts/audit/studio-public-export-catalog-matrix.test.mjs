@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const barrel = readFileSync("src/studio-ui/index.ts", "utf8");
 const catalog = readFileSync("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx", "utf8");
+const newDesignSpecimens = readFileSync("src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx", "utf8");
+const catalogAndSpecimens = catalog + "\\n" + newDesignSpecimens;
 
 function exportedNames(source) {
   const names = [];
@@ -41,8 +43,16 @@ test("confirmed catalog matrix distinguishes rendered representatives from incid
 
 test("every public Studio value export has a direct representative, including compatibility aliases and grid helpers", () => {
   const valueExports = exportedNames(barrel).filter(item => !item.typeOnly && /^Studio/.test(item.name));
-  const missing = valueExports.filter(item => !hasJsxRepresentative(catalog, item.name)).map(item => item.name);
+  const missing = valueExports.filter(item => !hasJsxRepresentative(catalogAndSpecimens, item.name)).map(item => item.name);
   assert.deepEqual(missing, [], "public Studio exports must be rendered or deliberately removed from the public barrel");
+});
+
+test("confirmed catalog mounts the new building-block specimen module", () => {
+  assert.match(catalog, /import \\{\\s*ConfirmedNewDesignSpecimens\\s*\\} from ["']\\.\\/StudioConfirmedNewDesignSpecimens["']/);
+  assert.match(catalog, /<ConfirmedNewDesignSpecimens\\s*\\/>/);
+  for (const name of ["StudioLabeledDoubleSideToggle", "StudioBarToggleTooltip", "StudioTagEditorBox"]) {
+    assert.equal(hasJsxRepresentative(newDesignSpecimens, name), true, name + " should have a real production-component specimen");
+  }
 });
 
 test("critical public primitives have direct representatives in the confirmed catalog", () => {

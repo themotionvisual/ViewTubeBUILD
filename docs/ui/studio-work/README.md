@@ -1,9 +1,14 @@
 # Studio Controls work system
 
-**Last Edited:** 2026-12-09  
+**Last Edited:** 2026-12-12  
 **Domain Authority:** `docs/domains/STUDIO_CONTROLS.md`  
 
 Single operating system for all Studio Controls work (primitives, studio CSS, tokens, catalog, Layout Builder, standalone library, skills, docs). It is a **projection of, and subordinate to,** the existing authorities. It creates no new design authority. The bounded owner and scope are defined by [Studio Controls Domain Authority](../../domains/STUDIO_CONTROLS.md); this work system owns only its task workbook, idea lanes, and pass receipts.
+
+
+## Active comprehensive audit
+
+The current system-wide audit is tracked as workbook task **STUDIO-55**, with evidence in `receipts/2026-12-12-STUDIO-55-comprehensive-system-audit.md` and implementation/documentation on PR #81. It is intentionally still `in-progress`; current-head CI, generated CSS report inspection, and browser verification are required before closure.
 
 ## Sovereign order (highest wins; same-level conflicts go to the human)
 
