@@ -1,0 +1,37 @@
+/* 44px StudioSwitch specimen: two shape rows, four skins per row. Layout only; the switch design is owned by the primitive. */
+.vt-confirmed-switch-variants {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.vt-confirmed-switch-variants__shape {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vt-confirmed-switch-variants__row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  min-width: 0;
+}
+
+.vt-confirmed-switch-variants__cell {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vt-confirmed-switch-variants__label {
+  font-size: 12px;
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  text-transform: uppercase;
+}
