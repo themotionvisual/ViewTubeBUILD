@@ -4,6 +4,7 @@ import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { classifyConfirmedCatalogItem, StudioHubConfirmedPrimitiveCatalog } from "./StudioHubConfirmedPrimitiveCatalog"
+import { StudioCounterSideToggleDesign } from "./StudioCounterSideToggleDesign"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
@@ -1308,3 +1309,17 @@ describe("split button and badge Confirmed Library parity", () => {
     }
   });
 });
+
+
+describe("confirmed counter + side toggle composition", () => {
+  it("renders a split-left Studio counter beside a right-rail side toggle in the double-side shell", () => {
+    const html = renderToStaticMarkup(<StudioCounterSideToggleDesign />)
+    expect(html).toContain('data-vt-library-design="StudioCounterSideToggle"')
+    expect(html).toContain('data-vt-studio-value-toggle="counter-side"')
+    expect(html).toContain('data-vt-studio-split="left"')
+    expect(html).toContain('data-vt-studio-value-toggle="side"')
+    expect(html).toContain('data-arrow-side="right"')
+    expect(html).toContain('data-right-appearance="primary"')
+    expect(html).toContain('aria-label="Counter + side toggle value"')
+  })
+})
