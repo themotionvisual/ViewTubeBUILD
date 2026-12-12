@@ -62,11 +62,13 @@ import {
   StudioSplitLeftDropdown,
   StudioUploadFrame,
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS,
+ } from "../../studio-ui/primitives/StudioControls"
+import {
   StudioArrowToggle,
   StudioSideToggle,
   StudioDoubleSideToggle,
   StudioBarToggle,
-} from "../../studio-ui/primitives/StudioControls"
+} from "../../studio-ui/primitives/StudioValueToggles"
 import { StudioPanelModule } from "../../studio-ui/primitives/StudioPanelModule"
 import { StudioBetaButtonDesignModule } from "../../studio-ui/primitives/StudioBetaButtonDesignModule"
 import { StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "../../studio-ui/primitives/StudioValueToggles"
