@@ -2035,10 +2035,15 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] 
   pointer-events: none;
 }
 .vt-studio-closeable-badge__label {
-  display: inline-block;
-  transform: translateY(.5px);
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   color: var(--vt-badge-text);
-  font: 1000 calc(var(--vt-badge-h) * .9)/var(--vt-badge-h) Inter, ui-sans-serif, system-ui, sans-serif;
+  font: 1000 calc(var(--vt-badge-h) * .9)/1 Inter, ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0;
   text-transform: uppercase;
 }
