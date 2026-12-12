@@ -1,4 +1,6 @@
 /* Collapsible Confirmed Primitive Library modules. */
+/* Modules must not clip: open dropdown / legend / video menus extend past the module edge. The header
+   keeps the perimeter radius itself (inner radius = outer radius - stroke). */
 .vt-confirmed-family-module,
 .vt-confirmed-primitive-module {
   display: block;
@@ -11,7 +13,7 @@
   border: 3px solid #000;
   border-radius: 6px;
   background: #fff;
-  overflow: hidden;
+  overflow: visible;
 }
 .vt-confirmed-family-module > summary,
 .vt-confirmed-family-module__top {
@@ -21,6 +23,7 @@
   min-height: 44px;
   padding: 0 10px;
   border-bottom: 3px solid #000;
+  border-radius: 3px 3px 0 0;
   background: var(--pair-a, #36e0f6);
   color: #000;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -37,6 +40,8 @@
 .vt-confirmed-family-module:not([open]) > summary,
 .vt-confirmed-family-module:not([open]) .vt-confirmed-family-module__top,
 .vt-confirmed-primitive-module:not([open]) > summary { border-bottom: 0; }
+.vt-confirmed-family-module:not([open]) > summary,
+.vt-confirmed-family-module:not([open]) .vt-confirmed-family-module__top { border-radius: 3px; }
 .vt-confirmed-family-module__body { display: grid; gap: 6px; padding: 8px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
 .vt-confirmed-primitive-module {
   margin: 0;
@@ -50,6 +55,7 @@
   min-height: 28px;
   padding: 0 8px;
   border-bottom: 2px solid #000;
+  border-radius: 2px 2px 0 0;
   background: #f4f4f0;
   color: #000;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
@@ -61,6 +67,7 @@
   cursor: pointer;
   list-style: none;
 }
+.vt-confirmed-primitive-module:not([open]) > summary { border-radius: 2px; }
 .vt-confirmed-primitive-module__body { display: grid; gap: 4px; padding: 6px; }
 .vt-confirmed-defaults-module > summary { background: #ffda47; font-size: 14px; }
 .vt-confirmed-defaults-module .vt-confirmed-family-module__body { font-size: 11px; line-height: 1.25; }
@@ -84,10 +91,11 @@
   margin: 0;
   padding: 0 8px;
   border: 0;
-  border-radius: 0;
+  border-radius: 2px 2px 0 0;
   background: #f4f4f0;
   list-style: none;
 }
+.vt-confirmed-primitive-module:not([open]) > .vt-confirmed-primitive-summary { border-radius: 2px; }
 .vt-confirmed-primitive-summary::-webkit-details-marker { display: none; }
 .vt-confirmed-primitive-summary h3 {
   min-width: 0;
