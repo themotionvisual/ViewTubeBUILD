@@ -130,36 +130,6 @@
   visibility: visible;
   opacity: 1;
 }
-/* ── Shared module body contract ─────────────────────────────────────────────
-   SINGLE SOURCE for every Studio module body. The panel module's active panel,
-   top split modules, collapsing split modules (two-line included) and
-   multi-section modules all render StudioTextBox with `vt-studio-module-body`,
-   so surface fill, primary inset, black perimeter, padding, type scale and
-   radius come from here and from the canonical text-box owner — never from an
-   individual module sheet.
-
-   A module body is content, not a fixed-height field: it keeps the canonical
-   field surface but drops the textarea min-height so short bodies stay short. */
-.vt-studio-module-body {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  height: auto;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-/* Text inside a module body is content, so it keeps normal casing and weight
-   instead of the textarea's uppercase display treatment. Everything else —
-   fill, inset ring, border, radius, size-tier padding — stays canonical. */
-.vt-studio-module-body :is(p, ul, ol, li, span, strong, em, a, small) {
-  -webkit-text-fill-color: currentColor;
-  text-transform: none;
-  letter-spacing: normal;
-  -webkit-text-stroke: 0;
-}
-
 .vt-studio-panel-module__panel {
   box-sizing: border-box;
   display: flex;
