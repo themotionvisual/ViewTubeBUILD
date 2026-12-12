@@ -172,7 +172,7 @@ export const StudioMultiSectionModule = React.forwardRef<
               data-open={isOpen ? "true" : "false"}
               aria-hidden={isOpen ? undefined : true}
             >
-              <StudioTextBox className="vt-studio-msm__panel-inner vt-studio-module-body" size={sizeVariant}>{item.content}</StudioTextBox>
+              <StudioTextBox className="vt-studio-msm__panel-inner" size={sizeVariant}>{item.content}</StudioTextBox>
             </div>
           </div>
         )
