@@ -1,5 +1,5 @@
 import React from "react"
-import { StudioSwitch } from "../../studio-ui/primitives/StudioControls"
+import { Studioswitch as StudioSwitch } from "../../studio-ui/primitives/StudioControls"
 import "./studio-confirmed-switch-variants.css"
 
 const SKINS = [
