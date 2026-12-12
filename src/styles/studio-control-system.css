@@ -5370,13 +5370,20 @@ button[data-vt-studio-action-button="true"] {
   white-space: nowrap;
   text-overflow: clip;
 }
-/* Body surface for top split / collapsing / two-line modules is owned by the
-   panel module's shared body contract (`.vt-studio-module-body` in
-   studio-panel-module.css). This selector is layout only. */
 .vt-studio-top-split-module__body {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  padding: 8px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.vt-studio-top-split-module[data-size="compact"] .vt-studio-top-split-module__body {
+  padding: 6px;
+  font-size: 12px;
 }
 .vt-studio-top-split-module[data-tone="accent"] .vt-studio-top-split-module__head {
   background: #ffda47;
