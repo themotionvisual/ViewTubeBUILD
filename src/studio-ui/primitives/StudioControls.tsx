@@ -1679,7 +1679,7 @@ export const StudioTopSplitModule: React.FC<StudioTopSplitModuleProps> = ({
         ) : null}
       </div>
       {children != null ? (
-        <StudioTextBox className="vt-studio-top-split-module__body vt-studio-module-body" size={sizeVariant}>{children}</StudioTextBox>
+        <StudioTextBox className="vt-studio-top-split-module__body" size={sizeVariant}>{children}</StudioTextBox>
       ) : null}
     </Comp>
   )
