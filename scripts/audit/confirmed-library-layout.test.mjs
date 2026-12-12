@@ -645,7 +645,7 @@ const referenceLibrary = readFileSync("src/components/ToolboxUIReferenceLibrary.
 const developmentPage = readFileSync("src/views/DevelopmentPage.tsx", "utf8");
 
 test("Development page puts the Confirmed Primitive Library first in the toolbox stack", () => {
-  const renderStart = referenceLibrary.indexOf('return (\\n    <div id="toolbox-ui-library"');
+  const renderStart = referenceLibrary.indexOf("export const ToolboxUIReferenceLibrary:");
   assert.ok(renderStart >= 0, "reference library render root exists");
   const renderSource = referenceLibrary.slice(renderStart);
   const trackOrder = [...renderSource.matchAll(/track="(hardcoded|primitive|confirmed)"/g)].map(match => match[1]);
