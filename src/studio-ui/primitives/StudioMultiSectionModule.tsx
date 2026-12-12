@@ -20,7 +20,6 @@ import React, { useCallback, useId, useMemo, useState } from "react"
 import type { StudioControlSize } from "../tokens"
 import "../../styles/studio-control-entry.css"
 import "../../styles/studio-multi-section-module.css"
-import { StudioTextBox } from "./StudioControls"
 
 export type StudioMultiSectionModuleSize = StudioControlSize
 
