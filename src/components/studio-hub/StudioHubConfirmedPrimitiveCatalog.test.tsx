@@ -4,6 +4,7 @@ import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { classifyConfirmedCatalogItem, StudioHubConfirmedPrimitiveCatalog } from "./StudioHubConfirmedPrimitiveCatalog"
+import { StudioCounterSideToggleDesign } from "./StudioCounterSideToggleDesign"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
@@ -1308,3 +1309,44 @@ describe("split button and badge Confirmed Library parity", () => {
     }
   });
 });
+
+
+describe("confirmed counter + side toggle composition", () => {
+  it("renders a split-left Studio counter beside a right-rail side toggle in the double-side shell", () => {
+    const html = renderToStaticMarkup(<StudioCounterSideToggleDesign />)
+    expect(html).toContain('data-vt-library-design="StudioCounterSideToggle"')
+    expect(html).toContain('data-vt-studio-value-toggle="counter-side"')
+    expect(html).toContain('data-vt-studio-split="left"')
+    expect(html).toContain('data-vt-studio-value-toggle="side"')
+    expect(html).toContain('data-arrow-side="right"')
+    expect(html).toContain('data-right-appearance="primary"')
+    expect(html).toContain('aria-label="Counter + side toggle value"')
+  })
+})
+
+
+describe("confirmed direct primitive placement and closeable badge alignment", () => {
+  it("places the counter-side toggle composition inside the direct primitive counter section", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
+    const directEnd = source.indexOf("\nconst ", directStart + 1)
+    const direct = source.slice(directStart, directEnd)
+    const compositionIndex = direct.indexOf('data-vt-library-design="StudioCounterSideToggle"')
+    const counterIndex = direct.indexOf("STUDIO COUNTERS · THREE LAYOUTS")
+    expect(directStart).toBeGreaterThanOrEqual(0)
+    expect(compositionIndex).toBeGreaterThan(counterIndex)
+    expect(source.slice(source.indexOf("const ConfirmedStudioValueToggleFamily"), source.indexOf("const ConfirmedStudioValueToggleFamily") + 10000)).not.toContain('data-vt-library-design="StudioCounterSideToggle"')
+  })
+
+  it("centers closeable badge labels within the pill body independently of the close control", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8")
+    const start = css.indexOf(".vt-studio-closeable-badge__label")
+    const end = css.indexOf("}", start)
+    const labelRule = css.slice(start, end)
+    expect(labelRule).toContain("display: flex")
+    expect(labelRule).toContain("align-items: center")
+    expect(labelRule).toContain("justify-content: center")
+    expect(labelRule).toContain("text-align: center")
+    expect(labelRule).not.toContain("translateY")
+  })
+})

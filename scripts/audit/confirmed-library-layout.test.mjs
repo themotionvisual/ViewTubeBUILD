@@ -639,3 +639,17 @@ test("six confirmed counter and slider families stretch through every catalog wr
   assert.match(styles, /\.vt-confirmed-family:is\([\s\S]*?\)\s*\{[\s\S]*?grid-column:\s*1 \/ -1;[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/);
   assert.match(styles, /\.vt-confirmed-family:is\([\s\S]*?\)\s+:is\(\.vt-studio-counter,[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/);
 });
+
+
+const referenceLibrary = readFileSync("src/components/ToolboxUIReferenceLibrary.tsx", "utf8");
+const developmentPage = readFileSync("src/views/DevelopmentPage.tsx", "utf8");
+
+test("Development page puts the Confirmed Primitive Library first in the toolbox stack", () => {
+  const renderStart = referenceLibrary.indexOf("export const ToolboxUIReferenceLibrary:");
+  assert.ok(renderStart >= 0, "reference library render root exists");
+  const renderSource = referenceLibrary.slice(renderStart);
+  const trackOrder = [...renderSource.matchAll(/track="(hardcoded|primitive|confirmed)"/g)].map(match => match[1]);
+  assert.deepEqual(trackOrder, ["confirmed", "primitive", "hardcoded"]);
+  assert.ok(developmentPage.indexOf("<ToolboxUIReferenceLibrary") < developmentPage.indexOf('<ToolboxScaffold title="All registered site paths"'),
+    "component library stack remains above the site path directory");
+});
