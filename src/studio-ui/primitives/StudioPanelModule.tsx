@@ -76,7 +76,7 @@ export const StudioPanelModule: React.FC<StudioPanelModuleProps> = ({
       </div>
       {activeItem ? (
         <div id={`${id}-panel-${safeIndex}`} className="vt-studio-panel-module__panel" role="region" aria-label={activeItem.label}>
-          <StudioTextBox className="vt-studio-panel-module__textbox vt-studio-module-body" size={size}>{activeItem.content}</StudioTextBox>
+          <StudioTextBox className="vt-studio-panel-module__textbox" size={size}>{activeItem.content}</StudioTextBox>
         </div>
       ) : null}
     </section>
