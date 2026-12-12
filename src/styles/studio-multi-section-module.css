@@ -227,14 +227,12 @@
 }
 
 /* Panel expand/collapse */
-/* The panel body paints itself from the shared module body contract
-   (`.vt-studio-module-body`, owned by studio-panel-module.css). The animation
-   shell stays transparent so no second surface is drawn behind it. */
 .vt-studio-msm__panel {
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 220ms ease;
-  background: transparent;
+  background: color-mix(in srgb, var(--vt-msm-pair-a) 10%, #fff);
+  color: #333;
   overflow: hidden;
 }
 
@@ -242,12 +240,21 @@
   grid-template-rows: 1fr;
 }
 
-/* Animation row only: surface, padding and type come from the shared module
-   body contract on the same element. */
 .vt-studio-msm__panel-inner {
   min-height: 0;
   overflow: hidden;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  -webkit-text-stroke: 0;
+  line-height: 1.35;
   box-sizing: border-box;
+}
+
+.vt-studio-msm__section[data-open="true"] .vt-studio-msm__panel-inner {
+  padding: 12px;
 }
 
 
