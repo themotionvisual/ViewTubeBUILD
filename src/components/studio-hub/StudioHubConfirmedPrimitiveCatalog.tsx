@@ -3,6 +3,8 @@ import { StudioPublishingCard } from "../../studio-ui/compositions/StudioPublish
 import { StudioSplitLeftTextInput, StudioSplitRightTextInput, StudioResourceSplitButton } from "../../studio-ui"
 import { Check, Home, Info, Search, Settings2, Sparkles } from "lucide-react"
 import { StudioSplitAccordionCatalogSpecimens } from "./StudioSplitAccordionCatalogSpecimens"
+import { ConfirmedSwitchVariantRows } from "./ConfirmedSwitchVariantRows"
+import { ConfirmedChoiceVariantRows, CONFIRMED_CHOICE_COLOURING_SETTINGS } from "./ConfirmedChoiceVariantRows"
 import { MetadataEditorRecipe, SearchResultsRecipe } from "../../studio-ui/recipes"
 import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
 import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
@@ -1625,6 +1627,26 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       <p><strong>Audit status:</strong> this library records the canonical global defaults. A primitive is not certified until its production rendering, tokens, effective CSS, and responsive/accessibility behavior agree with this contract.</p>
       </details>
     </details>
+
+    <Family
+      title="44px StudioSwitch"
+      primitive="StudioSwitch"
+      nonDefaultSettings={[
+        "Alternate selected-indicator skins: COLOR SWAP, BLACK, and WHITE.",
+        "Round and rectangular variants change track/handle geometry.",
+      ]}
+      provenance={<Provenance primitive="StudioSwitch" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="75.68×44px track; shared four-skin variants." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+    >
+      <ConfirmedSwitchVariantRows />
+    </Family>
+    <Family
+      title="44px StudioRadio, StudioCheckbox & StudioXCheckbox"
+      primitive="StudioRadio StudioCheckbox StudioXCheckbox"
+      nonDefaultSettings={[...CONFIRMED_CHOICE_COLOURING_SETTINGS]}
+      provenance={<Provenance primitive="StudioRadio StudioCheckbox StudioXCheckbox" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="44px standard; four skins." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+    >
+      <ConfirmedChoiceVariantRows />
+    </Family>
     <Family title="Studio Text Input · Standalone + Simple + Floating + Fixed Label" nonDefaultSettings={[
         "Typography is intentionally 38px Standard, 24px Compact, and 10px Micro; label variants do not change those sizes.",
         "Floating labels use 80% of the input font size; fixed-label mode reserves a separate label box matching the multi-select dropdown.",
