@@ -24,6 +24,7 @@ import { SubToolbox, ToolboxScaffold } from "../components/Toolbox"
 import { Activity, ChartColumnBig } from "lucide-react"
 import { useBrain } from "../context/useBrain"
 import type { CsvDetectedCategory, CsvFileWithTag } from "../types"
+import { StudioDataVisualAnalyticsModule } from "../components/StudioDataVisualAnalyticsModule"
 
 const WINDOWS: AnalyticsWindow[] = ["lifetime", "365d", "90d", "28d", "7d"]
 
@@ -163,6 +164,8 @@ const GraphsPage: React.FC = () => {
      </button>
     </div>
    </header>
+
+   <StudioDataVisualAnalyticsModule />
 
    {/* Content */}
    {loading ? (
