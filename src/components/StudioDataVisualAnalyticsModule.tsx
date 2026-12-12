@@ -86,11 +86,17 @@ const moneyValue = (value: number): string =>
  * It reads only the VT Sync canonical facade; the legacy Graphs page remains
  * below as a migration bridge until its remaining charts are migrated.
  */
-export const StudioDataVisualAnalyticsModule: React.FC = () => {
+export type StudioDataVisualAnalyticsModuleProps = {
+  /** Deterministic fixture seam for the existing visual audit bench. */
+  rowsOverride?: readonly CanonicalVideoRow[]
+}
+
+export const StudioDataVisualAnalyticsModule: React.FC<StudioDataVisualAnalyticsModuleProps> = ({ rowsOverride }) => {
   const [windowValue, setWindowValue] = useState<AnalyticsWindow>("28d")
   const [metric, setMetric] = useState<VisualMetric>("views")
   const [pageIndex, setPageIndex] = useState(0)
-  const rows = useCanonicalRows(windowValue)
+  const canonicalRows = useCanonicalRows(windowValue)
+  const rows = rowsOverride ?? canonicalRows
   const { budget: densityBudget } = useDataVisualDensityBudget("video-performance", 20)
   const allChartRows = useMemo(
     () => buildStudioDataVisualRows(rows, metric),
