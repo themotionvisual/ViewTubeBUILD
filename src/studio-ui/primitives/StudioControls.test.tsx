@@ -1390,8 +1390,9 @@ describe("collapsing module header geometry", () => {
   it("keeps the body mounted across open and close so content does not jump on disclosure", () => {
     const source = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8")
     const css = readStudioControlCss()
-    // Top-split and collapsing bodies retain their own pre-shared surface rules.
-    expect(source.match(/<StudioTextBox className="vt-studio-top-split-module__body" size=\{sizeVariant\}>\{children\}<\/StudioTextBox>/g) || []).toHaveLength(2)
+    // Module bodies use their original native content containers, not StudioTextBox fields.
+    expect(source.match(/<div className="vt-studio-top-split-module__body">\{children\}<\/div>/g) || []).toHaveLength(2)
+    expect(source).not.toContain("vt-studio-module-body")
     expect(css).toContain("padding: 8px;")
     expect(css).toContain('data-size="compact"')
     expect(source).not.toContain("vt-studio-module-body")
