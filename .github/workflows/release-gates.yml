@@ -82,6 +82,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Test Studio Data Visual analytics module
+        run: npx vitest run src/components/StudioDataVisualAnalyticsModule.test.ts
       - name: Verify split button perimeter and field surface contract
         run: |
           node --test scripts/audit/studio-split-foundation.test.mjs
