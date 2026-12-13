@@ -101,9 +101,39 @@ html body .vt-studio-legend-clear {
 }
 
 /* -- 3. Legend multi closed trigger --------------------------------------- */
+/* Chevron size and stroke follow the global dropdown tier tokens (the same
+   values studio-control-system.css gives .vt-studio-dropdown per size). */
+html body .vt-studio-legend-multi {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-standard-chevron-size, 28px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-standard-chevron-stroke, 2.5);
+  --vt-legend-chevron-size: var(--vt-studio-dropdown-chevron-size);
+}
+html body .vt-studio-legend-multi[data-size="supreme"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-supreme-chevron-size, 38px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-supreme-chevron-stroke, 3.41);
+}
+html body .vt-studio-legend-multi[data-size="standard"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-standard-chevron-size, 28px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-standard-chevron-stroke, 2.5);
+}
+html body .vt-studio-legend-multi[data-size="compact"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-compact-chevron-size, 18px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-compact-chevron-stroke, 1.65);
+}
+html body .vt-studio-legend-multi[data-size="mini"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-mini-chevron-size, 14px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-mini-chevron-stroke, 1.2);
+}
+html body .vt-studio-legend-multi[data-size="micro"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-micro-chevron-size, 8px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-micro-chevron-stroke, 1);
+}
+
 /* The closed label is centred on the trigger itself, so the trailing chevron
    and the black count badge can never push it off centre. */
 html body .vt-studio-legend-trigger {
+  /* Square count badge: a fraction of the tier's count size. */
+  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * .7);
   position: relative;
   /* Flex-end rail: the count badge and chevron hug the trailing edge while the
      absolutely positioned copy stays centred on the button itself. */
@@ -136,8 +166,9 @@ html body .vt-studio-legend-trigger .vt-studio-legend-trigger-label {
   white-space: nowrap;
 }
 
+/* With a count badge the label keeps clear of both the badge and the chevron. */
 html body .vt-studio-legend-trigger:has(.vt-studio-legend-count-badge) .vt-studio-legend-trigger-text {
-  padding-inline: calc(var(--vt-legend-chevron-size, 28px) + var(--vt-legend-count-size, 28px) + 16px);
+  padding-inline: calc(var(--vt-legend-chevron-size, 28px) + var(--vt-legend-count-box, 20px) + 20px);
 }
 
 html body .vt-studio-legend-trigger .vt-studio-legend-chevron {
@@ -173,8 +204,7 @@ html body .vt-studio-legend-multi[data-open="true"] .vt-studio-legend-trigger .v
   transform: rotate(180deg);
 }
 
-/* Count badge: the same black pill, with the +N type tripled against the
-   previous 11px standard value, and every tier scaling from its row height. */
+/* Count badge: the same black pill, now a small square so +N never overlaps the label. */
 html body .vt-studio-legend-count-badge {
   position: relative;
   z-index: 1;
@@ -183,15 +213,17 @@ html body .vt-studio-legend-count-badge {
   justify-content: center;
   box-sizing: border-box;
   flex: 0 0 auto;
-  height: calc(var(--vt-legend-count-size, 28px) * 1.12);
-  min-width: calc(var(--vt-legend-count-size, 28px) * 1.12);
-  padding: 0 6px;
+  width: var(--vt-legend-count-box, 20px);
+  height: var(--vt-legend-count-box, 20px);
+  min-width: var(--vt-legend-count-box, 20px);
+  min-height: var(--vt-legend-count-box, 20px);
+  padding: 0;
   margin: 0 calc(var(--vt-legend-chevron-size, 28px) + 8px) 0 0;
-  border: 2px solid #000;
-  border-radius: 4px;
+  border: 0;
+  border-radius: max(2px, calc(var(--vt-legend-count-box, 20px) * .18));
   background: #000;
   color: #fff;
-  font-size: calc(var(--vt-menu-row-h, 44px) * .75);
+  font-size: calc(var(--vt-legend-count-box, 20px) * .62);
   font-weight: 1000;
   line-height: 1;
   letter-spacing: 0;
@@ -212,6 +244,7 @@ html body .vt-studio-legend-multi[data-size] .vt-studio-legend-clear {
 html body .vt-studio-legend-option .vt-studio-legend-check {
   --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
   --vt-legend-check-stroke: max(1.5px, calc(var(--vt-menu-row-stroke, 3px) * .75));
+  position: relative;
   display: grid;
   flex: 0 0 var(--vt-legend-check-size);
   place-items: center;
@@ -221,15 +254,26 @@ html body .vt-studio-legend-option .vt-studio-legend-check {
   min-width: var(--vt-legend-check-size);
   min-height: var(--vt-legend-check-size);
   padding: 0;
+  overflow: hidden;
   border: var(--vt-legend-check-stroke) solid #000;
   border-radius: max(2px, calc(var(--vt-legend-check-size) * .18));
   background: #fff;
 }
 
+/* The glyph fills the box's content area exactly and is centred: no inherited icon sizing, offsets or transforms. */
 html body .vt-studio-legend-option .vt-studio-legend-check svg {
+  position: static;
+  inset: auto;
   display: block;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  transform: none;
   fill: none;
   stroke: #000;
   stroke-width: 3.2;
