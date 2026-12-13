@@ -9,7 +9,7 @@
      2. Menu row alignment / spacing parity (dropdown vs legend multi)
      3. Legend multi closed label centring, default chevron, count badge, CLEAR ALL
      4. Legend multi v1 xwide primary checkbox rows
-     5. Video catalog: 1.75x closed height, mini format + sort toggles, tag column
+     5. Video catalog: 1.75x closed height, mini format + sort toggles
      6. Module body stroking (panel module excluded)
      7. Secondary focus outline for buttons, dropdown rows and clicked modules
      8. Beta button doubled shadow offsets
@@ -83,9 +83,15 @@ html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)
   text-align: left !important;
 }
 
-html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)
-  :is(.vt-studio-dropdown-option, .vt-studio-legend-option) + :is(.vt-studio-dropdown-option, .vt-studio-legend-option) {
+html body .vt-studio-dropdown-menu
+  .vt-studio-dropdown-option + .vt-studio-dropdown-option {
   margin-top: 3px;
+}
+
+/* Legend rows: every row owns the 3px below it, so the gap is identical between any two rows and before
+   CLEAR ALL whether or not the rows are adjacent siblings. */
+html body .vt-studio-legend-menu .vt-studio-legend-option {
+  margin: 0 0 3px;
 }
 
 html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) .vt-studio-legend-option-text {
@@ -94,10 +100,8 @@ html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) .vt-studio-legen
   text-align: left;
 }
 
-html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) .vt-studio-legend-clear,
-html body .vt-studio-legend-clear {
-  margin-top: 3px;
-  margin-bottom: 0;
+html body .vt-studio-legend-menu .vt-studio-legend-clear {
+  margin: 0;
 }
 
 /* -- 3. Legend multi closed trigger --------------------------------------- */
@@ -245,9 +249,8 @@ html body .vt-studio-legend-option .vt-studio-legend-check {
   --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
   --vt-legend-check-stroke: max(1.5px, calc(var(--vt-menu-row-stroke, 3px) * .75));
   position: relative;
-  display: grid;
+  display: block;
   flex: 0 0 var(--vt-legend-check-size);
-  place-items: center;
   box-sizing: border-box;
   width: var(--vt-legend-check-size);
   height: var(--vt-legend-check-size);
@@ -260,46 +263,49 @@ html body .vt-studio-legend-option .vt-studio-legend-check {
   background: #fff;
 }
 
-/* The glyph fills the box's content area exactly and is centred: no inherited icon sizing, offsets or transforms. */
+/* The X is drawn by two centred bars (pseudo-elements), not an inherited icon, so it is always centred in the box. */
 html body .vt-studio-legend-option .vt-studio-legend-check svg {
-  position: static;
-  inset: auto;
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 0;
-  max-height: 100%;
-  margin: 0;
-  padding: 0;
-  transform: none;
-  fill: none;
-  stroke: #000;
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  display: none;
+}
+
+html body .vt-studio-legend-option .vt-studio-legend-check::before,
+html body .vt-studio-legend-option .vt-studio-legend-check::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72%;
+  height: max(2px, calc(var(--vt-legend-check-size) * .13));
+  border-radius: 999px;
+  background: #000;
   opacity: 0;
+}
+
+html body .vt-studio-legend-option .vt-studio-legend-check::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+html body .vt-studio-legend-option .vt-studio-legend-check::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
 }
 
 html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check {
   background: var(--vt-legend-a, var(--pair-a));
 }
 
-html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check svg {
+html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check::before,
+html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check::after {
   opacity: 1;
 }
 
 /* -- 5. Video catalog ------------------------------------------------------ */
+/* Row layout, badges and selected state live in studio-video-catalog-dropdown.css. */
 html body .vt-studio-video-catalog-dropdown {
   --vt-video-catalog-closed-scale: 1.75;
   --vt-video-catalog-closed-h: calc(var(--vt-studio-control-height) * var(--vt-video-catalog-closed-scale));
   --vt-video-thumb-track: calc(
     (var(--vt-video-catalog-closed-h) - 2 * var(--vt-studio-control-stroke)) * 16 / 9 + var(--vt-studio-control-stroke)
   );
-  /* Three stacked 15-16px spectrum tags plus their padding need a readable
-     track; derived from the row height so every size bracket keeps parity. */
-  --vt-video-tags-track: calc(var(--vt-video-row-h) * 2.05);
 }
 
 /* Closed trigger: 1.75x the tier height for this family only. */
@@ -370,31 +376,6 @@ html body .vt-studio-video-catalog-menu__filters :is(.vt-studio-video-catalog-fi
 .vt-studio-video-catalog-menu__filters-label {
   color: #000;
   font-size: calc(var(--vt-studio-mini-font-size, 17.5px) * .72);
-}
-
-/* Rows gain the stacked spectrum tag column: views / length / publish date. */
-html body .vt-studio-video-catalog-option {
-  grid-template-columns: var(--vt-video-row-thumb) minmax(0, 1fr) var(--vt-video-tags-track);
-  align-items: center;
-}
-
-.vt-studio-video-catalog-option__tags {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: 2px;
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 0 4px 0 6px;
-  overflow: hidden;
-}
-
-.vt-studio-video-catalog-option__tags .vt-studio-spectrum-tag {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 /* -- 6. Module body stroking ---------------------------------------------- */
