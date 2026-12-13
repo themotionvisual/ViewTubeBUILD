@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-12-12",
+  "updated": "2026-12-13",
   "statuses": [
     "open",
     "in-progress",
@@ -629,6 +629,16 @@
       ],
       "receipt": "receipts/2026-12-12-STUDIO-55-comprehensive-system-audit.md",
       "notes": "Audit documentation integrated to the default branch via PR #96. Phase 2 source reconciliation confirms 16 active taxonomy families, 65 module inventory records, 100 required specimen exports with 0 missing barrel/marker names, 274 explicit public named bindings, and 105 unique whole-catalog specimen markers. Corrected the mis-scoped dashboard/widget no-black rule: it does not apply to Studio Controls. Remaining: complete AST export/consumer/composition graph, ordered CSS analysis, tests/build, browser/computed-style/CPL verification, and task-index closeout.\n\nAudit-branch evidence retained from PR #81: PR #81. Covers design/export/variant inventory, architecture, catalog/taxonomy ownership, AST/PostCSS source/CSS report, override/conflict candidates, bugs/type/API/state contracts, responsive/accessibility/performance, consolidation and Task Index cross-links. Baseline defects and branch fixes documented; current-head CI and browser verification still pending. CI run #854 exposed and later commits corrected the CSS parser regex, specimen displayName, duplicate split-badge perimeter, and Brain composer toolbar action contract. Current-head verification remains pending. Additional audit fixes: removed duplicate split-badge perimeter, corrected specimen displayName and both CSS parser regexes, added public export-chain resolution/reporting, and aligned StudioChatComposerDock action requirements with its two layouts. Fresh CI on the latest head is still pending."
+    },
+    {
+      "id": "STUDIO-56",
+      "title": "Match intermodule and two-line module geometry and typography to the size bracket defaults and the tone icon title module",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user instruction: intermodule split rail/icon parity and two-line typography parity",
+      "commits": [],
+      "receipt": "receipts/2026-12-13-intermodule-two-line-parity.md",
+      "notes": "Intermodule and inner-section rails now take the bracket width/height with the tier icon (44x38 rail, 38x38 icon at standard), the header band is locked to the bracket height, and the two-line module/intermodule headline and subtitle use the tone icon title scale (0.42/0.32, 1000/600, 0.35px stroke, #222, 12px padding, zero gap). Five duplicated per-tier token blocks and the dead --vt-im-rail-square contract were removed; the stale intermodule rail test now asserts the single-source geometry. Desktop and supreme/micro visual capture still pending."
     }
   ]
 }

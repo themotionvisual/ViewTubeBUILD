@@ -5477,18 +5477,20 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
 }
 
 
-/* Two-line collapsing module header: canonical split rails, two clear text rows. */
+/* Two-line collapsing module header: canonical split rails, two clear text rows.
+   The header keeps one size-bracket band and the copy inset, type scale, weight
+   and stroke of the tone icon title module header. */
 .vt-studio-two-line-module > .vt-studio-collapsing-split-module__head {
-  min-height: 42px;
-}
-.vt-studio-two-line-module[data-size="standard"] > .vt-studio-collapsing-split-module__head {
-  min-height: 50px;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  max-height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
 }
 .vt-studio-two-line-module > .vt-studio-collapsing-split-module__head .vt-studio-top-split-module__title {
   display: block;
   align-self: stretch;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 0 12px;
   overflow: hidden;
   white-space: normal;
   text-overflow: clip;
@@ -5498,7 +5500,7 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
   display: grid;
   grid-template-rows: auto auto;
   align-content: center;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   width: 100%;
   height: 100%;
@@ -5506,27 +5508,31 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
 .vt-studio-two-line-module__title {
   display: block;
   min-width: 0;
-  overflow-wrap: anywhere;
+  /* One band, one line per row: the header never grows past the size bracket. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
   color: #000;
-  font-size: 12px;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.42);
   font-weight: 1000;
-  line-height: 1.05;
+  line-height: 1;
   letter-spacing: 0;
   text-transform: uppercase;
+  -webkit-text-stroke: 0.35px #000;
 }
 .vt-studio-two-line-module__description {
   display: block;
   min-width: 0;
-  overflow-wrap: anywhere;
-  color: #000;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  color: #222;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.32);
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: 0;
   text-transform: none;
 }
-.vt-studio-two-line-module[data-size="standard"] .vt-studio-two-line-module__title { font-size: 14px; }
-.vt-studio-two-line-module[data-size="standard"] .vt-studio-two-line-module__description { font-size: 11px; }
 
 
 /* Studio Controls shared field + family corrections.
@@ -5597,24 +5603,25 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
   border-left: 0;
   border-right: 0;
 }
+/* Intermodule rails are split icon sections: one control height wide, full
+   section height, sized from the active size bracket. */
 .vt-studio-inter-module__rail {
   box-sizing: border-box;
-  width: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  min-width: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  max-width: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  height: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  min-height: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  max-height: var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  flex: 0 0 var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
-  aspect-ratio: 1 / 1;
+  width: var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)));
+  min-width: var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)));
+  max-width: var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)));
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
+  flex: 0 0 var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)));
 }
 .vt-studio-inter-module__head {
   display: grid;
   gap: 0;
   grid-template-columns:
-    var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))))
+    var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)))
     minmax(0, 1fr)
-    var(--vt-im-rail, calc(var(--vt-im-face, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-im-stroke, var(--vt-studio-control-stroke, 3px))));
+    var(--vt-im-rail, var(--vt-im-face, var(--vt-studio-control-height, 44px)));
 }
 
 /* Collapsed modules retain the outer bottom edge; the header/body separator is
@@ -6971,17 +6978,17 @@ details.vt-studio-collapsing-split-module[open] > summary.vt-studio-collapsing-s
 details.vt-studio-collapsing-split-module[open] > :not(summary) {
   border-top: var(--vt-top-split-stroke, var(--vt-studio-control-stroke, 3px)) solid #000 !important;
 }
-/* Two-line header keeps the 1:1 rails: tighter padding and gap instead of a taller row. */
+/* Two-line module copy matches the tone icon title module header inset. */
 details.vt-studio-two-line-module > summary.vt-studio-collapsing-split-module__head .vt-studio-top-split-module__title {
-  padding: 0 6px;
+  padding: 0 12px;
   overflow: hidden;
 }
 .vt-studio-two-line-module__content { gap: 0; }
-.vt-studio-two-line-module__title,
-.vt-studio-two-line-module__description { line-height: 1.05; }
 
+/* Intermodules take the size bracket directly: the header is one tier band tall
+   and each rail is a one-control-height-wide split icon section. */
 .vt-studio-inter-module {
-  --vt-im-rail: calc(var(--vt-im-face, 44px) - 2 * var(--vt-im-stroke, 3px));
+  --vt-im-rail: var(--vt-im-face, var(--vt-studio-control-height, 44px));
 }
 .vt-studio-inter-module > .vt-studio-inter-module__head {
   grid-template-columns: var(--vt-im-rail) minmax(0, 1fr) var(--vt-im-rail);
@@ -6993,12 +7000,11 @@ details.vt-studio-two-line-module > summary.vt-studio-collapsing-split-module__h
   width: var(--vt-im-rail);
   min-width: var(--vt-im-rail);
   max-width: var(--vt-im-rail);
-  height: var(--vt-im-rail);
-  min-height: var(--vt-im-rail);
-  max-height: var(--vt-im-rail);
-  aspect-ratio: 1 / 1;
+  height: 100%;
+  min-height: 100%;
+  max-height: none;
 }
-/* Two-line headers keep the same 1:1 rails and head height: tighter padding/gap, not a taller row. */
+/* Two-line headers keep the same tier band height and the same rail width. */
 .vt-studio-inter-module.vt-studio-inter-module--two-line > .vt-studio-inter-module__head,
 .vt-studio-inter-module[data-lines="two"] > .vt-studio-inter-module__head {
   height: var(--vt-im-face) !important;
@@ -7007,12 +7013,10 @@ details.vt-studio-two-line-module > summary.vt-studio-collapsing-split-module__h
 }
 .vt-studio-inter-module--two-line .vt-studio-inter-module__title,
 .vt-studio-inter-module[data-lines="two"] .vt-studio-inter-module__title {
-  padding: 0 6px !important;
+  padding: 0 12px !important;
   overflow: hidden;
 }
 .vt-studio-inter-module__two-line { gap: 0; }
-.vt-studio-inter-module__line-1,
-.vt-studio-inter-module__line-2 { line-height: 1.05; }
 
 /* Nested sections: no body strip above/below the stack, and no doubled rule. */
 .vt-studio-top-split-module__body:has(> .vt-studio-inter-module:first-child, > [data-vt-studio-inter-host="true"]:first-child) { padding-top: 0; }
