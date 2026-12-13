@@ -67,20 +67,22 @@ html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, .vt-studio-video
 }
 
 /* -- 2. Menu row parity ---------------------------------------------------- */
-/* The default single-select dropdown adopts the legend multi row: left-aligned
-   copy, one 3px gap between rows, tier stroke and tier radius. */
+/* GLOBAL DEFAULT: every open dropdown/legend row centres its copy. This is the
+   single authority for menu-row text alignment; the video catalog composition
+   is intentionally outside this selector and keeps its own row layout. */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
+  --vt-studio-dropdown-menu-text-align: center;
+}
 html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)
   :is(.vt-studio-dropdown-option, .vt-studio-legend-option) {
   display: flex;
-  /* Rows carry data-vt-studio-control, whose generic button rule centres every
-     face; the menu rows must stay left-aligned like the legend rows. */
   align-items: center !important;
-  justify-content: flex-start !important;
+  justify-content: center !important;
   gap: 8px;
   box-sizing: border-box;
   padding-inline: 8px;
   margin: 0;
-  text-align: left !important;
+  text-align: var(--vt-studio-dropdown-menu-text-align, center) !important;
 }
 
 html body .vt-studio-dropdown-menu
@@ -91,13 +93,19 @@ html body .vt-studio-dropdown-menu
 /* Legend rows: every row owns the 3px below it, so the gap is identical between any two rows and before
    CLEAR ALL whether or not the rows are adjacent siblings. */
 html body .vt-studio-legend-menu .vt-studio-legend-option {
+  /* Equal side tracks keep the text optically centred on the row itself while
+     the checkbox stays at the leading edge. */
+  --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
+  display: grid !important;
+  grid-template-columns: var(--vt-legend-check-size) minmax(0, 1fr) var(--vt-legend-check-size);
+  justify-content: normal !important;
   margin: 0 0 3px;
 }
 
-html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) .vt-studio-legend-option-text {
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-legend-option-text, .vt-studio-dropdown-option-label) {
   flex: 1 1 auto;
   min-width: 0;
-  text-align: left;
+  text-align: var(--vt-studio-dropdown-menu-text-align, center);
 }
 
 html body .vt-studio-legend-menu .vt-studio-legend-clear {
@@ -238,60 +246,30 @@ html body .vt-studio-legend-multi[data-size] .vt-studio-legend-clear {
   color: #000 !important;
 }
 
-/* -- 4. Legend multi v1 xwide checkbox rows -------------------------------- */
-/* A compact-sized box per tier: it scales from the row height so a standard
-   menu shows the compact bracket box, exactly like the menu rows themselves. */
-html body .vt-studio-legend-option .vt-studio-legend-check {
+/* -- 4. Legend multi checkbox rows ---------------------------------------- */
+/* The row indicator is the canonical Studio X checkbox, solid variant. Only its
+   footprint is adapted to the menu row: the existing row-relative box size and
+   stroke are preserved, while the component owns the X geometry, solid fill and
+   two-stage path animation. The row owns interaction, so the visual checkbox
+   never becomes a nested focus target. */
+html body .vt-studio-legend-option .vt-studio-44-choice.vt-studio-legend-checkbox {
   --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
   --vt-legend-check-stroke: max(1.5px, calc(var(--vt-menu-row-stroke, 3px) * .75));
-  position: relative;
-  display: block;
-  flex: 0 0 var(--vt-legend-check-size);
+  flex: 0 0 var(--vt-legend-check-size) !important;
   box-sizing: border-box;
-  width: var(--vt-legend-check-size);
-  height: var(--vt-legend-check-size);
-  min-width: var(--vt-legend-check-size);
-  min-height: var(--vt-legend-check-size);
-  padding: 0;
-  overflow: hidden;
-  border: var(--vt-legend-check-stroke) solid #000;
-  border-radius: max(2px, calc(var(--vt-legend-check-size) * .18));
-  background: #fff;
+  width: var(--vt-legend-check-size) !important;
+  min-width: var(--vt-legend-check-size) !important;
+  max-width: var(--vt-legend-check-size) !important;
+  height: var(--vt-legend-check-size) !important;
+  min-height: var(--vt-legend-check-size) !important;
+  border-width: var(--vt-legend-check-stroke) !important;
+  border-radius: max(2px, calc(var(--vt-legend-check-size) * .18)) !important;
+  pointer-events: none;
 }
 
-/* The X is drawn by two centred bars (pseudo-elements), not an inherited icon, so it is always centred in the box. */
-html body .vt-studio-legend-option .vt-studio-legend-check svg {
-  display: none;
-}
-
-html body .vt-studio-legend-option .vt-studio-legend-check::before,
-html body .vt-studio-legend-option .vt-studio-legend-check::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 72%;
-  height: max(2px, calc(var(--vt-legend-check-size) * .13));
-  border-radius: 999px;
-  background: #000;
-  opacity: 0;
-}
-
-html body .vt-studio-legend-option .vt-studio-legend-check::before {
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-html body .vt-studio-legend-option .vt-studio-legend-check::after {
-  transform: translate(-50%, -50%) rotate(-45deg);
-}
-
-html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check {
-  background: var(--vt-legend-a, var(--pair-a));
-}
-
-html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check::before,
-html body .vt-studio-legend-option[data-selected="true"] .vt-studio-legend-check::after {
-  opacity: 1;
+html body .vt-studio-legend-option[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .45;
 }
 
 /* -- 5. Video catalog ------------------------------------------------------ */
