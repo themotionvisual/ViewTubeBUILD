@@ -1378,6 +1378,15 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
             <StudioComponentGridCell><StudioButton sizeVariant="standard">GRID CELL B</StudioButton></StudioComponentGridCell>
           </StudioComponentGrid>
         </div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGrid-controls-2x2">
+          <span>STUDIO COMPONENT GRID · 2×2 CONTROL COMPOSITION</span>
+          <StudioComponentGrid cols={2} rows={2} size="standard" aria-label="Component grid two by two control composition">
+            <StudioComponentGridCell><StudioCounter layout="left" size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Grid two by two counter" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioSideToggle size="standard" value={sideValue} options={["LOW", "MID", "HIGH"]} onValueChange={setSideValue} ariaLabel="Grid two by two side toggle" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioDropdown sizeVariant="standard" defaultValue="balanced" options={dropdownOptions} ariaLabel="Grid two by two dropdown" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioButton sizeVariant="standard">ACTION CELL</StudioButton></StudioComponentGridCell>
+          </StudioComponentGrid>
+        </div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGridCell">
           <span>STUDIO COMPONENT GRID CELL · COMPOSITION HELPER</span>
           <StudioComponentGrid cols={1} rows={1} size="standard" aria-label="Component grid cell specimen">

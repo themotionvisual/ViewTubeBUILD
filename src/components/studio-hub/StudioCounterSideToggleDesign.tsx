@@ -1,6 +1,7 @@
 import React from "react"
 import { StudioCounter } from "../../studio-ui/primitives/StudioControls"
 import { StudioSideToggle } from "../../studio-ui/primitives/StudioValueToggles"
+import { useStudioInteractionFocus, studioInteractionFocusShellProps } from "../../studio-ui/primitives/useStudioInteractionFocus"
 
 /**
  * A Double Side Toggle composition with a numeric split-left counter on the
@@ -11,6 +12,7 @@ import { StudioSideToggle } from "../../studio-ui/primitives/StudioValueToggles"
 export const StudioCounterSideToggleDesign: React.FC = () => {
   const [counterValue, setCounterValue] = React.useState(12)
   const [toggleValue, setToggleValue] = React.useState("AUTO")
+  const interactionFocus = useStudioInteractionFocus()
 
   return (
     <div
@@ -23,6 +25,7 @@ export const StudioCounterSideToggleDesign: React.FC = () => {
       data-vt-library-design="StudioCounterSideToggle"
       role="group"
       aria-label="Split-left counter and side toggle"
+      {...studioInteractionFocusShellProps(interactionFocus)}
       style={{ width: "100%", minWidth: 0, maxWidth: "none" }}
     >
       <div className="vt-studio-value-toggle__double-side" data-vt-design-side="left">
