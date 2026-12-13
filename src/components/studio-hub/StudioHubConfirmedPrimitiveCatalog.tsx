@@ -517,7 +517,6 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [repDrawerOpen, setRepDrawerOpen] = React.useState(false)
   const { toasts: repToasts, push: repPushToast, dismiss: repDismissToast } = useStudioToasts()
   const [sideTextCounterValue, setSideTextCounterValue] = React.useState("42")
-  const [composerValue, setComposerValue] = React.useState("Draft a response…")
   const [compatToggleValue, setCompatToggleValue] = React.useState(false)
   const [compatSwitchValue, setCompatSwitchValue] = React.useState(false)
   const [compatRadioValue, setCompatRadioValue] = React.useState(false)
@@ -545,7 +544,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         "The double-split face uses two square rails and one divider; module and accordion geometry is documented in the dedicated families.",
       ]}
       provenance={<Provenance
-        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioLeftWordCounter · StudioDoubleSplitSlider · StudioPanelModule · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
+        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioLeftWordCounter · StudioDoubleSplitSlider · StudioPanelModule · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
         tsx="src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelModule.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
         css="src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
         tokens="44px standard geometry; component-specific native input/textarea exceptions retained; word counter and slider share the five-tier Studio size contract"
