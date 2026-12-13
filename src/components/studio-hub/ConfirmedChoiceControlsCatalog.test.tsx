@@ -17,7 +17,7 @@ describe("confirmed switch and choice-control families", () => {
       html.indexOf('data-vt-primitive-title="44px StudioSwitch"'),
       html.indexOf("</details>", html.indexOf('data-vt-primitive-title="44px StudioSwitch"')),
     )
-    expect((switchFamily.match(/data-vt-library-component="StudioSwitch"/g) ?? [])).toHaveLength(8)
+    expect((switchFamily.match(/data-switch-skin="/g) ?? [])).toHaveLength(8)
     for (const shape of ["round", "rect"]) {
       expect(switchFamily).toContain('data-switch-shape="' + shape + '"')
     }
