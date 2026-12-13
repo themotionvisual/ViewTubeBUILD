@@ -101,7 +101,7 @@ export const BrainResponseLayout: React.FC<{
         {footer ? <div className="w-full min-w-0">{footer}</div> : null}
       </footer>
     ) : null}
-  </article>l>
+  </article>
 )
 
 export const BrainResponseSectionHeader: React.FC<{
