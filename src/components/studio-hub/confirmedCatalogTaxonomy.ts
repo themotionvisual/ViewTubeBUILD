@@ -23,9 +23,9 @@ export const CONFIRMED_CATALOG_FAMILY_META: Record<Exclude<ConfirmedCatalogFamil
   dropdowns: { title: "Dropdowns", order: 10, defaultOpen: false },
   "modules-frames": { title: "Modules & Frames", order: 11, defaultOpen: false },
   "accordions-layout": { title: "Accordions & Layout", order: 12, defaultOpen: true },
-  calendar: { title: "Calendar", order: 14, defaultOpen: false },
-  compositions: { title: "Compositions", order: 15, defaultOpen: false },
-  "overlays-feedback": { title: "Overlays & Feedback", order: 16, defaultOpen: false },
+  calendar: { title: "Calendar", order: 13, defaultOpen: false },
+  compositions: { title: "Compositions", order: 14, defaultOpen: false },
+  "overlays-feedback": { title: "Overlays & Feedback", order: 15, defaultOpen: false },
 }
 export const CONFIRMED_CATALOG_FAMILY_ORDER: Array<Exclude<ConfirmedCatalogFamilyId, "representatives" | "unsorted">> = (
   Object.entries(CONFIRMED_CATALOG_FAMILY_META) as Array<[Exclude<ConfirmedCatalogFamilyId, "representatives" | "unsorted">, { order: number }]>
@@ -100,15 +100,15 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Split Accordion · Train Motion", family: "accordions-layout" },
   { title: "Panel Module", family: "accordions-layout" },
   { title: "Beta Button Design Module", family: "accordions-layout" },
-  // 14 Calendar
+  // 13 Calendar
   { title: "Calendar Event Chips & Multi-day Bars · Mini Representatives", family: "calendar" },
-  // 15 Compositions
+  // 14 Compositions
   { title: "Module Layout Builder · Compose with Confirmed Components", family: "compositions" },
   { title: "Layout Builder · Module + Tool", family: "compositions" },
   { title: "Publishing Card · 5:7 Compound Composition", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
   { title: "Studio Recipes · Metadata Editor / Search Results", family: "compositions" },
-  // 16 Overlays & Feedback
+  // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
 
