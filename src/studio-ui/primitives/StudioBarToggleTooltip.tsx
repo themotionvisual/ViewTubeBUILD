@@ -19,6 +19,7 @@ export const StudioBarToggleTooltip: React.FC<StudioBarToggleTooltipProps> = ({ 
   <span
     className={["vt-studio-value-toggle__bar-tooltip", "vt-studio-bar-tooltip", empty ? "vt-studio-value-toggle__bar-tooltip--empty" : "", className ?? ""].filter(Boolean).join(" ")}
     data-vt-studio-bar-tooltip="true"
+    data-vt-library-component="StudioBarToggleTooltip"
     aria-hidden="true"
   >
     {Math.round(value)}{suffix}

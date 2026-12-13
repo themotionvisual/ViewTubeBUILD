@@ -39,6 +39,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:studio-primitive-registry
+      - run: npm run audit:studio-work
+      - name: Generate Studio source, consumer, and CSS ownership report
+        run: npm run audit:studio-primitive-registry
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-primitive-registry-${{ github.sha }}
+          path: reports/studio-primitive-registry/
+          if-no-files-found: ignore
+          retention-days: 14
       - run: npm run test:studio-component-grid-css
       - run: npm run audit:confirmed-catalog
       - run: npm run check:src-governance
