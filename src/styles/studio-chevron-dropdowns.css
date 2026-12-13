@@ -72,14 +72,5 @@ html body .vt-studio-chevron-dropdown.is-icon-chevron button[data-dropdown-trigg
   pointer-events: none;
 }
 
-.vt-studio-chevron-dropdown__rail--chevron svg {
-  transition: transform 160ms cubic-bezier(.2, .75, .2, 1);
-}
-
-.vt-studio-chevron-dropdown[data-open="true"] .vt-studio-chevron-dropdown__rail--chevron svg {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vt-studio-chevron-dropdown__rail--chevron svg { transition: none; }
-}
+/* Chevron glyph size, stroke and the drop-then-rise rotation are owned by
+   studio-chevron-motion.css, the single design + motion source. */

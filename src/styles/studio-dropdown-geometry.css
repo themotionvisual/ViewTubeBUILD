@@ -32,7 +32,6 @@ html body .vt-studio-dropdown button[data-dropdown-trigger="true"] :is([data-vt-
 html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron svg {
   flex: none; transform-origin: center; transform: rotate(0deg);
 }
-html body .vt-studio-dropdown button[data-dropdown-trigger="true"][aria-expanded="true"] .vt-studio-dropdown-chevron svg { transform: rotate(180deg); }
 /* Panels share a 4px trigger gap, black perimeter, rounded corners and primary fill. */
 html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
   box-sizing: border-box; position: absolute; z-index: 610;

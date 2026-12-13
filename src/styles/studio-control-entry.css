@@ -63,3 +63,7 @@
 
 /* Chevron stepper button: ONE design shared by counters, arrow toggles, bar toggles and word counters. */
 @import "./studio-chevron-button.css";
+
+/* Single source for collapsing-module and dropdown chevron design + motion.
+   Loaded last so it owns the chevron glyph size, stroke and drop-then-rise rotation. */
+@import "./studio-chevron-motion.css";
