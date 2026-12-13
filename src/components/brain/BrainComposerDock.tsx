@@ -118,7 +118,7 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
         )}
       </div>
       {activePromptTitle ? (
-        <div className="vt-brain-composer-dock__source">
+        <div className="vt-brain-composer-dock__source" role="group" aria-label="Composer context">
           <div className="vt-brain-composer-source" data-vt-brain-part="composer-attachments">
             <StudioLedBadgeTab
               mode="badge"
