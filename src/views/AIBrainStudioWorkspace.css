@@ -76,10 +76,6 @@
   background: var(--vt-brain-workspace-paper);
 }
 
-.vt-brain-studio-workspace .vt-brain-chat-column__dock {
-  flex: 0 0 auto;
-  min-width: 0;
-}
 
 .vt-brain-studio-workspace .vt-brain-studio-workspace__context-rail {
   box-sizing: border-box;
