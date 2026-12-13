@@ -92,7 +92,7 @@ const Dialog: React.FC<DialogBase & { kind: "modal" | "drawer"; side?: "left" | 
       <div ref={ref} role={tone === "danger" ? "alertdialog" : "dialog"} aria-modal="true" aria-labelledby={titleId} className="vt-x-dialog" data-tone={tone}>
         <div className="vt-x-dialog__head">
           <h2 id={titleId} className="vt-x-dialog__title">{title}</h2>
-          <button type="button" className="vt-x-dialog__close" aria-label={closeLabel} onClick={onClose}><X aria-hidden="true" /></button>
+          <button type="button" className="vt-x-dialog__close" data-vt-studio-split-rail aria-label={closeLabel} onClick={onClose}><X aria-hidden="true" /></button>
         </div>
         <div className="vt-x-dialog__body">{children}</div>
         {actions ? <div className="vt-x-dialog__foot">{actions}</div> : null}
@@ -115,13 +115,13 @@ export interface StudioAlertProps {
 /** Inline status banner: tone rail + tinted copy; use for quota warnings, expired auth and policy flags. */
 export const StudioAlert: React.FC<StudioAlertProps> = ({ tone = "info", title, children, onDismiss, action, sizeVariant = "standard", className, role }) => (
   <div className={cx("vt-x vt-x-banner", className)} data-tone={tone} role={role ?? (tone === "danger" || tone === "warning" ? "alert" : "status")} {...rootProps("StudioAlert", sizeVariant)}>
-    <span className="vt-x-banner__rail">{TONE_ICON[tone]}</span>
+    <span className="vt-x-banner__rail" data-vt-studio-split-rail>{TONE_ICON[tone]}</span>
     <span className="vt-x-banner__copy">
       <span className="vt-x-banner__title">{title}</span>
       {children ? <span className="vt-x-banner__text">{children}</span> : null}
     </span>
     {action ? <span className="vt-x-banner__actions"><button type="button" className="vt-x-link" onClick={action.onClick}>{action.label}</button></span> : null}
-    {onDismiss ? <button type="button" className="vt-x-banner__x" aria-label="Dismiss" onClick={onDismiss}><X aria-hidden="true" /></button> : null}
+    {onDismiss ? <button type="button" className="vt-x-banner__x" data-vt-studio-split-rail aria-label="Dismiss" onClick={onDismiss}><X aria-hidden="true" /></button> : null}
   </div>
 )
 StudioAlert.displayName = "StudioAlert"
