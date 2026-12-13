@@ -1,5 +1,5 @@
 /* Custom dropdown authority. Native select popups are browser-owned. */
-html body .vt-studio-dropdown button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]):not([data-vt-studio-action-button="true"]) {
+html body .vt-studio-dropdown button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
   --vt-dropdown-inner-height: calc(var(--vt-studio-control-height) - 2 * var(--vt-studio-control-stroke));
   --vt-dropdown-segment-track: calc(var(--vt-studio-control-height) - var(--vt-studio-control-stroke));
   box-sizing: border-box; display: grid;
@@ -9,7 +9,7 @@ html body .vt-studio-dropdown button[data-vt-studio-control="true"][data-dropdow
   background: var(--vt-studio-control-accent, var(--pair-a));
 }
 /* Same specificity as the common trigger rule, plus the variant class. */
-html body .vt-studio-dropdown.is-split-left button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]):not([data-vt-studio-action-button="true"]) {
+html body .vt-studio-dropdown.is-split-left button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
   grid-template-columns: var(--vt-dropdown-segment-track) minmax(0, 1fr) var(--vt-dropdown-segment-track);
 }
 html body .vt-studio-dropdown button[data-dropdown-trigger="true"] [data-vt-studio-split-face] { display: contents; }
