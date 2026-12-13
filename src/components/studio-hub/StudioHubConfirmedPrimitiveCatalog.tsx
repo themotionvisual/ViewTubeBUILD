@@ -133,6 +133,14 @@ const CHEVRON_DROPDOWN_OPTIONS = [
   { value: "a", label: "OPTION A" },
   { value: "b", label: "OPTION B" },
   { value: "c", label: "OPTION C" },
+  { value: "d", label: "OPTION D" },
+  { value: "e", label: "OPTION E" },
+  { value: "f", label: "OPTION F" },
+  { value: "g", label: "OPTION G" },
+  { value: "h", label: "OPTION H" },
+  { value: "i", label: "OPTION I" },
+  { value: "j", label: "OPTION J" },
+  { value: "k", label: "OPTION K" },
 ] as const
 
 /** Representative catalog records for StudioVideoCatalogDropdown; null thumbnails render the built-in 16:9 stand-in graphic. */
@@ -141,6 +149,14 @@ const CATALOG_DROPDOWN_VIDEOS = [
   { id: "catalog-2", title: "The Complete Beginner's Guide to Growing a YouTube Channel From Zero to Ten Thousand Subscribers in Ninety Days", thumbnailUrl: null, viewCount: "1.2M", format: "long", publishedAt: "04 JAN 2026" },
   { id: "catalog-3", title: "Studio Setup Tour", thumbnailUrl: null, viewCount: "96K", format: "short", publishedAt: "28 NOV 2025" },
   { id: "catalog-4", title: "Editing Mistakes Everyone Makes", thumbnailUrl: null, viewCount: "412K", format: "long", publishedAt: "17 OCT 2025" },
+  { id: "catalog-5", title: "Austerlitz: The Art of the Decisive Battle", thumbnailUrl: null, duration: "18:42", status: "FEATURED", metadata: "HISTORY · LONG FORM", viewCount: "286K", format: "long", publishedAt: "02 SEP 2025" },
+  { id: "catalog-6", title: "Grande Armée: Inside the Imperial Guard", thumbnailUrl: null, duration: "24:16", status: "NEW", metadata: "MILITARY HISTORY", viewCount: "193K", format: "long", publishedAt: "14 AUG 2025" },
+  { id: "catalog-7", title: "Napoleonic Cavalry in 60 Seconds", thumbnailUrl: null, duration: "00:58", status: "SHORT", metadata: "SHORTS · CAVALRY", viewCount: "1.8M", format: "short", publishedAt: "30 JUL 2025" },
+  { id: "catalog-8", title: "The Marshal System Explained", thumbnailUrl: null, duration: "12:08", status: "POPULAR", metadata: "HISTORY · EXPLAINER", viewCount: "521K", format: "long", publishedAt: "11 JUN 2025" },
+  { id: "catalog-9", title: "From Boulogne to the Danube", thumbnailUrl: null, duration: "16:35", status: "SERIES", metadata: "CAMPAIGN HISTORY", viewCount: "347K", format: "long", publishedAt: "22 MAY 2025" },
+  { id: "catalog-10", title: "The Hussars: Speed and Shock", thumbnailUrl: null, duration: "09:47", status: "EDITOR'S PICK", metadata: "MILITARY AESTHETICS", viewCount: "418K", format: "long", publishedAt: "03 APR 2025" },
+  { id: "catalog-11", title: "Uniform Details: The Imperial Blue", thumbnailUrl: null, duration: "00:44", status: "SHORT", metadata: "SHORTS · UNIFORMS", viewCount: "902K", format: "short", publishedAt: "19 MAR 2025" },
+  { id: "catalog-12", title: "The Road to Wagram: Campaign Overview", thumbnailUrl: null, duration: "18:42", status: "FEATURED", metadata: "CAMPAIGN HISTORY", viewCount: "264K", format: "long", publishedAt: "07 FEB 2025" },
 ] as const
 
 type Size = "44px" | "28px"
@@ -519,6 +535,14 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
     { value: "balanced", label: "BALANCED" },
     { value: "focused", label: "FOCUSED" },
     { value: "expanded", label: "EXPANDED" },
+    { value: "option-4", label: "OPTION 4" },
+    { value: "option-5", label: "OPTION 5" },
+    { value: "option-6", label: "OPTION 6" },
+    { value: "option-7", label: "OPTION 7" },
+    { value: "option-8", label: "OPTION 8" },
+    { value: "option-9", label: "OPTION 9" },
+    { value: "option-10", label: "OPTION 10" },
+    { value: "option-11", label: "OPTION 11" },
   ]
   return (
     <Family
@@ -636,7 +660,13 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <h4 className="vt-confirmed-representative-heading">DROPDOWNS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDropdown"><span>Studio Dropdown · STANDARD</span><StudioDropdown sizeVariant="standard" ariaLabel="Studio dropdown standard specimen" defaultValue="balanced" options={dropdownOptions} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftDropdown"><span>Split Left Dropdown · STANDARD</span><StudioSplitLeftDropdown sizeVariant="standard" ariaLabel="Split left dropdown standard specimen" defaultValue="balanced" options={dropdownOptions} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLegendMultiDropdown"><span>Legend Multi Dropdown · STANDARD</span><StudioLegendMultiDropdown label="VIDEOS" sizeVariant="standard" accessibleLabel="Legend multi dropdown standard specimen" defaultValue={["videos"]} options={[{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLegendMultiDropdown"><span>Legend Multi Dropdown · STANDARD</span><StudioLegendMultiDropdown label="VIDEOS" sizeVariant="standard" accessibleLabel="Legend multi dropdown standard specimen" defaultValue={["videos"]} options={[
+          { value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" },
+          { value: "live", label: "LIVE" }, { value: "premieres", label: "PREMIERES" },
+          { value: "playlists", label: "PLAYLISTS" }, { value: "community", label: "COMMUNITY" },
+          { value: "podcasts", label: "PODCASTS" }, { value: "clips", label: "CLIPS" },
+          { value: "streams", label: "STREAMS" }, { value: "archived", label: "ARCHIVED" },
+        ]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVideoCatalogDropdown"><span>Video Catalog Dropdown · STANDARD</span><StudioVideoCatalogDropdown label="Video catalog standard specimen" options={CATALOG_DROPDOWN_VIDEOS} defaultValue="catalog-2" sizeVariant="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronLeftDropdown"><span>CHEVRON SPLIT-LEFT DROPDOWN · STANDARD</span><StudioChevronLeftDropdown label="Chevron split-left dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronRightDropdown"><span>CHEVRON SPLIT-RIGHT DROPDOWN · STANDARD</span><StudioChevronRightDropdown label="Chevron split-right dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
@@ -1161,8 +1191,20 @@ const ConfirmedStudioSplitButtonFamily: React.FC = () => {
 
 const ConfirmedStudioDropdownFamily: React.FC = () => {
   const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
-  const options = [{ value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "explore", label: "EXPLORE" }]
-  const multiOptions = [{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }, { value: "live", label: "LIVE" }]
+  const options = [
+    { value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "explore", label: "EXPLORE" },
+    { value: "option-4", label: "OPTION 4" }, { value: "option-5", label: "OPTION 5" },
+    { value: "option-6", label: "OPTION 6" }, { value: "option-7", label: "OPTION 7" },
+    { value: "option-8", label: "OPTION 8" }, { value: "option-9", label: "OPTION 9" },
+    { value: "option-10", label: "OPTION 10" }, { value: "option-11", label: "OPTION 11" },
+  ]
+  const multiOptions = [
+    { value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }, { value: "live", label: "LIVE" },
+    { value: "premieres", label: "PREMIERES" }, { value: "playlists", label: "PLAYLISTS" },
+    { value: "community", label: "COMMUNITY" }, { value: "podcasts", label: "PODCASTS" },
+    { value: "clips", label: "CLIPS" }, { value: "streams", label: "STREAMS" },
+    { value: "archived", label: "ARCHIVED" }, { value: "members-only", label: "MEMBERS ONLY" },
+  ]
   return (
     <Family title="Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select" nonDefaultSettings={[
       "All supported size tiers are represented for the canonical single-select, simple presentation, split-left layout, and multi-select menu.",
