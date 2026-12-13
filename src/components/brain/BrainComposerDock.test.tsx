@@ -34,7 +34,7 @@ describe("BrainComposerDock", () => {
     const html = renderComposer({ value: "Review my latest video" })
 
     expect(html).toContain('aria-label="Brain message composer"')
-    expect(html).toContain('data-vt-composer-layout="toolbar-actions"')
+    expect(html).toContain('data-vt-brain-composer-layout="toolbar-actions"')
 
     const field = at(html, 'aria-label="Message to ViewTube Brain"')
     const send = at(html, 'data-vt-brain-component="BrainComposerSendAction"')
