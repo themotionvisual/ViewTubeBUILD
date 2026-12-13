@@ -2,8 +2,8 @@
  * Brain composer composition only (layout and placement).
  *
  * StudioTextArea, StudioSplitTwoLineButton and StudioSquareIconButton own control
- * geometry, borders, fill, typography, focus and interaction. This Brain-owned shell
- * handles placement, top rule and safe-area inset only.
+ * geometry, borders, fill, typography, focus and interaction. The Brain workspace
+ * wrapper owns its top rule and safe-area inset; this file only arranges the controls.
  *
  * One grid for every row: a flexible main column and a 44px rail, 4px apart. The tools
  * row has no rail; its buttons share the full width in equal columns.
