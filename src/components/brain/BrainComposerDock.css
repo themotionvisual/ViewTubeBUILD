@@ -33,8 +33,6 @@
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 8px 8px max(8px, env(safe-area-inset-bottom, 0px));
-  border-top: 2px solid #000;
   position: relative;
   z-index: 5;
   --brain-composer-muted: #5b6268;
