@@ -66,6 +66,8 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   // 7 Switches / Toggles / Radio / Checkbox
   { title: "Word Toggle · Five Sizes × Four Skins", family: "choice-toggles", combined: true },
   { title: "Vertical Word Toggle · Five Sizes × Four Variants", family: "choice-toggles", combined: true },
+  { title: "44px StudioSwitch", family: "choice-toggles" },
+  { title: "44px StudioRadio, StudioCheckbox & StudioXCheckbox", family: "choice-toggles" },
   { title: "StudioRadio · All Five Sizes", family: "choice-toggles", combined: true },
   { title: "StudioChoice · Canonical Choice Face · Radio / Check / X", family: "choice-toggles" },
   { title: "Compatibility Control Exports · Standard", family: "choice-toggles" },
