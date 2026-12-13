@@ -281,3 +281,35 @@
 .vt-brain-composer-bar__send {
   align-self: stretch;
 }
+
+/* Brain-owned chat column and keyboard viewport behavior (formerly coupled to the Studio composer stylesheet). */
+.vt-brain-chat-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.vt-brain-chat-column__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vt-brain-chat-column__dock {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.vt-brain-module-shell {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.vt-brain-module-shell[data-keyboard-open="true"] {
+  overflow: hidden;
+}
