@@ -71,8 +71,14 @@
 
 .vt-brain-studio-workspace .vt-brain-studio-workspace__composer {
   min-width: 0;
-  padding-bottom: max(0px, env(safe-area-inset-bottom));
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+  border-top: var(--vt-studio-control-stroke, 2px) solid var(--vt-brain-workspace-ink);
   background: var(--vt-brain-workspace-paper);
+}
+
+.vt-brain-studio-workspace .vt-brain-chat-column__dock {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .vt-brain-studio-workspace .vt-brain-studio-workspace__context-rail {
@@ -165,7 +171,7 @@
   }
 
   .vt-brain-studio-workspace .vt-brain-studio-workspace__composer {
-    padding-bottom: max(0px, env(safe-area-inset-bottom));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 
   .vt-brain-studio-workspace .vt-brain-studio-workspace__context-rail {
