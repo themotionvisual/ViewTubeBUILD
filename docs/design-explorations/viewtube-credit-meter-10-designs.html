@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CreditMeter — 10 Design Explorations (Exploratory)</title>
+<style>
+:root{--ink:#2B3550;--mute:#5A6683;--pair-a:#FA618A;--pair-b:#4EE4BE;--h:28px;--sw:2px;--rad:4px;--fs:24px;--is:24px;
+--tint:color-mix(in srgb,var(--pair-a) 12%,#fff);--line:color-mix(in srgb,var(--pair-b) 55%,#fff)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header,main,footer{max-width:1200px;margin:0 auto;padding:12px 16px}
+h1,h2,h3,button,select,.u{font-family:inherit;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
+h1{font-size:22px;margin:0;color:var(--pair-a)}h2{font-size:13px;margin:0;color:var(--pair-a)}
+.note{color:var(--mute);font-size:12px}
+.warn{border:3px solid var(--pair-a);background:var(--tint);color:var(--pair-a);padding:8px;border-radius:6px;font-size:12px;font-weight:700;margin:8px 0}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0}
+.row>strong{min-width:64px;font-size:11px;color:var(--pair-b);text-transform:uppercase}
+button{font-size:12px;color:var(--pair-a);background:var(--tint);border:3px solid var(--pair-a);border-radius:6px;padding:0 10px;min-height:34px;cursor:pointer;-webkit-text-stroke:.4px var(--pair-a)}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--pair-a);color:#fff;-webkit-text-stroke:.4px #fff}
+button:focus-visible{outline:2px solid var(--pair-b);outline-offset:0;box-shadow:0 0 8px var(--pair-b)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--pair-a);margin-right:3px;vertical-align:-2px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.card{border:3px solid var(--pair-b);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.stage{min-height:110px;display:flex;align-items:center;justify-content:flex-start;padding:8px;border:2px solid var(--line);border-radius:6px;overflow-x:auto}
+.lbl{font-size:11px;color:var(--mute);font-weight:600}
+.out{border:3px solid var(--pair-a);background:var(--tint);color:var(--pair-a);padding:8px;border-radius:6px;font-size:11px;font-weight:1000;text-transform:uppercase}
+.tag{font-size:10px;border:2px solid var(--pair-b);color:var(--pair-b);border-radius:4px;padding:2px 5px;font-weight:1000;text-transform:uppercase}
+/* meter parts */
+.chip{display:inline-flex;align-items:stretch;height:var(--h);border:var(--sw) solid var(--pair-a);border-radius:var(--rad);background:var(--tint);color:var(--pair-a);font-size:var(--fs);font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;line-height:1;overflow:hidden;white-space:nowrap;-webkit-text-stroke:calc(var(--sw)*.2) var(--pair-a);font-family:inherit;padding:0;cursor:pointer}
+span.chip,div.chip{cursor:default}
+.cap{display:flex;align-items:center;gap:6px;padding:0 8px}
+.rail{aspect-ratio:1;height:100%;background:var(--pair-b);color:#fff;display:grid;place-items:center;-webkit-text-stroke:0}
+.rail+.cap,.cap+.rail{border-left:var(--sw) solid var(--pair-a)}
+.muted{opacity:.6}
+.coin{width:var(--is);height:var(--is);flex:none}
+.mbar{flex:1;min-width:90px;position:relative;background:#fff}
+.mbar>i{position:absolute;inset:0 auto 0 0;background:var(--pair-a)}
+.mbar.unk{background:repeating-linear-gradient(45deg,#fff 0 4px,var(--tint) 4px 8px)}
+.pips{display:flex;gap:2px;padding:0 6px;align-items:center}
+.pips i{width:calc(var(--h)*.28);height:60%;border:1.5px solid var(--pair-a);border-radius:2px}
+.pips i.l{background:var(--pair-a)}
+.seg{display:flex;height:var(--h);border:var(--sw) solid var(--pair-a);border-radius:var(--rad);overflow:hidden;width:100%}
+.seg i{display:block;height:100%;border-right:1px solid #fff}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11px;font-weight:1000;text-transform:uppercase;margin-top:4px}
+.panel{border:3px solid var(--pair-b);border-radius:6px;padding:8px;margin-top:6px;width:100%;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--pair-a)}
+.panel div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:2px 0}
+.stat{display:inline-block;margin-top:4px;font-size:11px;font-weight:1000;text-transform:uppercase;color:var(--pair-b)}
+.mini{--h:12px;--sw:1px;--rad:2px;--fs:10px;--is:10px;height:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><header><h1>CreditMeter / 10 Design Explorations</h1>
+<div class="warn">Exploratory design evidence, not production certification. All numbers are demo values. A real CreditMeter is a server projection: it never computes a balance, quote or price, and nothing here changes real credits.</div>
+<div class="row" id="states" role="radiogroup" aria-label="Data state"><strong>State</strong></div>
+<div class="row" id="pairs" role="radiogroup" aria-label="Color pair"><strong>Pair</strong></div>
+<div class="row" id="tiers" role="radiogroup" aria-label="Size tier"><strong>Tier</strong></div>
+<div class="row"><button id="reset" type="button">Reset</button><span id="status" class="note" role="status" aria-live="polite"></span></div></header>
+<main><div id="grid"></div></main>
+<footer><p class="note">Contract applied: Global Defaults and Exception Index (2026-12-09 override). Light surface, Inter 1000 uppercase, VT12 pair via <code>--pair-a</code> and <code>--pair-b</code> (palette[i], palette[(i+6)%12], values from <code>VT_SPECTRUM_PALETTE_06</code>), tier stroke/radius/type, flat shells, no black. The catalog suggests Compact for the header chip and Micro for status dots and hold markers. Source: <code>docs/domains/ai-platform-and-monetization/AI_PRIMITIVES_AND_DESIGN_CATALOG.md</code> section 2 (CreditMeter, ReserveHoldChip, CostTooltip). Rules honored: missing is never shown as zero, status is text as well as color, and reserved credits are a muted second number.</p></footer>
+<script>
+const PAL=["#FA618A","#FF7F6B","#FFA85C","#FFDA47","#C0F240","#3FEE56","#4EE4BE","#36E0F6","#528FFA","#A467F4","#F55EFC","#FF7AC8"];
+const PN=["Rose","Coral","Orange","Yellow","Lime","Green","Teal","Cyan","Royal","Purple","Magenta","Pink"];
+const T={Supreme:{h:60,sw:3,rad:6,fs:52,is:52},Standard:{h:44,sw:3,rad:6,fs:38,is:38},Compact:{h:28,sw:2,rad:4,fs:24,is:24},Mini:{h:20,sw:1.5,rad:3,fs:17.5,is:17.5},Micro:{h:12,sw:1,rad:2,fs:10,is:10}};
+const TN=Object.keys(T);
+const STATES={ready:"Ready",low:"Low balance",loading:"Loading",empty:"Empty (real zero)",partial:"Partial",stale:"Stale",error:"Error",unauthorized:"Unauthorized"};
+const DEMO={allowance:940,bonus:100,purchased:200,cap:1500,tierQuote:{Basic:[4,5],Expert:[12,15],Genius:[30,40]}};
+let st,ui;const init=()=>{st={state:"ready",pair:0,tier:"Compact"};ui={open:0,qt:"Expert"}};init();
+const fmt=n=>n.toLocaleString("en-US");
+function M(){const s=st.state;const full=DEMO.allowance+DEMO.bonus+DEMO.purchased;
+ let a=full,r=15,note="";
+ if(s=="low")a=180;if(s=="empty"){a=0}
+ if(s=="loading"||s=="error"||s=="unauthorized"){a=null;r=null}
+ if(s=="partial")r=null;
+ const pct=a==null?null:Math.min(100,Math.round(a/DEMO.cap*100));
+ const at=s=="loading"?"…":s=="error"?"ERR":s=="unauthorized"?"SIGN IN":a==null?"—":fmt(a);
+ const rt=s=="loading"?"…":r==null?"NO DATA":fmt(r);
+ const msg={ready:"Ready · server balance",low:"Low balance · add credits",loading:"Loading balance",empty:"0 credits available · add credits",partial:"Partial · reserved amount unavailable",stale:"Stale · last updated 4 min ago",error:"Error · balance unavailable, retry",unauthorized:"Unauthorized · sign in to view"}[s];
+ return{a,r,pct,at,rt,msg,s,full}}
+const coin=`<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="currentColor">C</text></svg>`;
+const stat=m=>`<span class="stat">${m.msg}</span>`;
+const word=m=>m.a==null?"UNKNOWN":m.a==0?"EMPTY":m.a<300?"LOW":m.a<800?"OK":"PLENTY";
+const D=[
+{id:"M1",n:"Coin Chip",tiers:["Standard","Compact","Mini"],d:"Catalog baseline: coin icon, available number, muted reserved number.",r:m=>`<div><span class="chip" role="img" aria-label="Credits available ${m.at}, reserved ${m.rt}"><span class="cap">${coin}${m.at}<span class="muted">· R ${m.rt}</span></span></span>${stat(m)}</div>`},
+{id:"M2",n:"Split Rail Meter",tiers:["Supreme","Standard","Compact","Mini"],d:"Flush split shell: icon rail, available label, reserved rail. One shared divider each side.",r:m=>`<div><span class="chip" role="img" aria-label="Credits ${m.at}, reserved ${m.rt}"><span class="rail">${coin}</span><span class="cap">${m.at} CR</span><span class="rail" style="font-size:calc(var(--fs)*.6)">${m.r==null?"?":m.r}</span></span>${stat(m)}</div>`},
+{id:"M3",n:"Bar Chip",tiers:["Standard","Compact","Mini","Micro"],d:"Fill bar of allowance cap with the number in a trailing cap. Unknown shows hatch, not empty.",r:m=>`<div style="width:100%"><span class="chip" style="width:100%" role="img" aria-label="${m.pct==null?"balance unknown":m.pct+" percent of 1,500 allowance cap"}"><span class="mbar ${m.pct==null?"unk":""}">${m.pct==null?"":`<i style="width:${m.pct}%"></i>`}</span><span class="cap">${m.at}</span></span>${stat(m)}</div>`},
+{id:"M4",n:"Segmented Pips",tiers:["Standard","Compact","Mini","Micro"],d:"Ten pips, each 10% of the cap, with number. Pips are a rough read; the number is exact.",r:m=>{const l=m.pct==null?0:Math.round(m.pct/10);return `<div><span class="chip" role="img" aria-label="${l} of 10 pips, ${m.at} credits"><span class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<l?"l":""}"></i>`).join("")}</span><span class="cap">${m.at}</span></span>${stat(m)}</div>`}},
+{id:"M5",n:"Ring Meter",tiers:["Supreme","Standard","Compact"],d:"Small donut for fill with the number beside it.",r:m=>{const p=m.pct==null?0:m.pct;return `<div style="display:flex;align-items:center;gap:8px"><svg width="calc(var(--h)*1.4)" style="width:calc(var(--h)*1.4);height:calc(var(--h)*1.4)" viewBox="0 0 36 36" role="img" aria-label="${m.pct==null?"unknown":p+" percent"}"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="5" ${m.pct==null?'stroke-dasharray="2 3"':""}/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--pair-a)" stroke-width="5" pathLength="100" stroke-dasharray="${p} ${100-p}" transform="rotate(-90 18 18)"/></svg><div><div class="u" style="font-size:var(--fs);color:var(--pair-a)">${m.at}</div>${stat(m)}</div></div>`}},
+{id:"M6",n:"Stacked Balance",tiers:["Supreme","Standard","Compact"],d:"Allowance, bonus, purchased and reserved in one bar with a text legend (never color alone).",r:m=>{const ok=m.a!=null;const seg=[["allowance",DEMO.allowance,"var(--pair-a)"],["bonus",DEMO.bonus,"var(--pair-b)"],["purchased",DEMO.purchased,PAL[(st.pair+2)%12]],["reserved",m.r||0,PAL[(st.pair+4)%12]]];const tot=1500;return `<div style="width:100%"><div class="seg" role="img" aria-label="Balance breakdown">${ok?seg.map(s=>`<i style="width:${s[1]/tot*100}%;background:${s[2]}"></i>`).join(""):""}</div><div class="leg">${seg.map(s=>`<span style="color:${s[2]==PAL[(st.pair+2)%12]||s[2]==PAL[(st.pair+4)%12]?"var(--pair-a)":s[2]}">■ ${s[0]} ${ok&&!(s[0]=="reserved"&&m.r==null)?s[1]:"no data"}</span>`).join("")}</div>${stat(m)}</div>`}},
+{id:"M7",n:"Word Meter",tiers:["Standard","Compact","Mini"],d:"Descriptive state word first, number second. Good for glanceable low-balance warnings.",r:m=>`<div><span class="chip" role="img" aria-label="${word(m)}, ${m.at} credits"><span class="rail" style="font-size:calc(var(--fs)*.55);aspect-ratio:auto;padding:0 8px">${word(m)}</span><span class="cap">${m.at}</span></span>${stat(m)}</div>`},
+{id:"M8",n:"Chip + Hold Marker",tiers:["Standard","Compact","Mini"],d:"Available chip plus a separate Micro ReserveHoldChip for credits held during a running action.",r:m=>`<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="chip" role="img" aria-label="${m.at} available"><span class="cap">${coin}${m.at}</span></span><span class="chip mini" role="img" aria-label="held ${m.rt}"><span class="cap" style="padding:0 4px">● HELD ${m.rt}</span></span><div style="width:100%">${stat(m)}</div></div>`},
+{id:"M9",n:"Composer Footer Row",tiers:["Compact","Mini"],d:"Tier picker, meter and quote in one wrapping row (ComposerFooterBar). Demo quote only; insufficient credits show before running.",r:m=>{const q=DEMO.tierQuote[ui.qt];const insuf=m.a!=null&&m.a<q[1];return `<div style="width:100%"><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center"><span role="group" aria-label="Tier" style="display:inline-flex;gap:2px">${Object.keys(DEMO.tierQuote).map(k=>`<button type="button" data-qt="${k}" aria-pressed="${ui.qt==k}" style="min-height:var(--h);font-size:calc(var(--fs)*.55)">${k}</button>`).join("")}</span><span class="chip"><span class="cap">${coin}${m.at}</span></span><span class="u" style="font-size:11px;color:var(--pair-a)">About ${q[0]} (up to ${q[1]})</span></div>${insuf?`<div class="out" style="margin-top:4px">Insufficient credits · add credits before running</div>`:""}${stat(m)}</div>`}},
+{id:"M10",n:"Tap-to-Open Balance",tiers:["Standard","Compact"],d:"Chip is a disclosure button that opens the CreditBalancePanel summary. Esc closes.",r:m=>`<div style="width:100%"><button type="button" class="chip" data-open="1" aria-expanded="${!!ui.open}" aria-controls="bp"><span class="cap">${coin}${m.at}<span class="muted">· R ${m.rt}</span> ${ui.open?"▲":"▼"}</span></button>${ui.open?`<div class="panel" id="bp" role="region" aria-label="Credit balance"><div><span>Allowance</span><span>${m.a==null?"no data":DEMO.allowance}</span></div><div><span>Bonus</span><span>${m.a==null?"no data":DEMO.bonus}</span></div><div><span>Purchased</span><span>${m.a==null?"no data":DEMO.purchased}</span></div><div><span>Reserved</span><span>${m.rt}</span></div><div><span>Refill</span><span>Jan 1 (demo)</span></div></div>`:""}${stat(m)}</div>`}
+];
+const $=id=>document.getElementById(id);
+function paint(){
+ const a=PAL[st.pair],b=PAL[(st.pair+6)%12],r=document.documentElement,t=T[st.tier];
+ r.style.setProperty("--pair-a",a);r.style.setProperty("--pair-b",b);
+ [["h",t.h+"px"],["sw",t.sw+"px"],["rad",t.rad+"px"],["fs",t.fs+"px"],["is",t.is+"px"]].forEach(x=>r.style.setProperty("--"+x[0],x[1]));
+ const fa=document.activeElement,fk=fa&&fa.dataset?{o:fa.dataset.open,q:fa.dataset.qt}:null;
+ const m=M();
+ $("grid").innerHTML=D.map(d=>{const ok=d.tiers.includes(st.tier);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><h2>${d.id} ${d.n}</h2><span class="tag">Tiers: ${d.tiers.join(" · ")}</span></div><div class="stage">${ok?d.r(m):`<div class="out">Outside declared support: ${d.n} supports ${d.tiers.join(", ")}. ${st.tier} is not claimed.</div>`}</div><div class="lbl">${d.d}</div></div>`}).join("");
+ document.querySelectorAll("#states button").forEach(x=>x.setAttribute("aria-checked",x.dataset.s==st.state));
+ document.querySelectorAll("#pairs button").forEach(x=>x.setAttribute("aria-checked",+x.dataset.i==st.pair));
+ document.querySelectorAll("#tiers button").forEach(x=>x.setAttribute("aria-checked",x.dataset.t==st.tier));
+ if(fk){const q=fk.o?document.querySelector("[data-open]"):fk.q?document.querySelector(`[data-qt="${fk.q}"]`):null;if(q)q.focus()}
+ $("status").textContent=`${STATES[st.state]} · ${PN[st.pair]} pair · ${st.tier} tier`;
+}
+function mkb(p,txt,ds){const b=document.createElement("button");b.type="button";b.setAttribute("role","radio");Object.assign(b.dataset,ds);if(txt.html)b.innerHTML=txt.html;else b.textContent=txt;p.append(b)}
+Object.keys(STATES).forEach(s=>mkb($("states"),STATES[s],{s}));
+PAL.forEach((c,i)=>{mkb($("pairs"),{html:`<span class="sw" style="background:${c}"></span><span class="sw" style="background:${PAL[(i+6)%12]}"></span>${PN[i]}`},{i});$("pairs").lastChild.setAttribute("aria-label",`Pair ${PN[i]} with ${PN[(i+6)%12]}`)});
+TN.forEach(n=>mkb($("tiers"),`${n} ${T[n].h}px`,{t:n}));
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.s)st.state=b.dataset.s;else if(b.dataset.i!=null)st.pair=+b.dataset.i;else if(b.dataset.t)st.tier=b.dataset.t;
+ else if(b.dataset.open)ui.open=ui.open?0:1;else if(b.dataset.qt)ui.qt=b.dataset.qt;else if(b.id=="reset")init();else return;paint()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"&&ui.open){ui.open=0;paint()}});
+paint();
+</script></body></html>
