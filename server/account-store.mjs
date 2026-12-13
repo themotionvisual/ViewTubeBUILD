@@ -834,13 +834,6 @@ export const settleAiCreditReservation = async (userId, input = {}) => {
         return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: Math.max(0, Number(expiredBalance.rows[0]?.available || 0)), unlimited: Boolean(row.unlimited) };
       }
       const reserved = Number(row.reserved_credits);
-      // The reservation is the ceiling. A settlement above it means the caller
-      // is trying to charge more than the balance check authorised, so refuse
-      // rather than inventing a second authorization step.
-      if (actualCredits > reserved) {
-        await client.query("ROLLBACK");
-        throw new Error("AI credit settlement exceeded the reserved ceiling.");
-      }
       const adjustment = reserved - actualCredits;
       if (!row.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {
         await client.query("ROLLBACK");
@@ -883,9 +876,6 @@ export const settleAiCreditReservation = async (userId, input = {}) => {
       reservation.metadata = { ...(reservation.metadata || {}), releaseReason: "expired" };
       reservation.updatedAt = nowIso();
       return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: ledgerAvailableCredits(db.aiLedger, userId), unlimited: Boolean(reservation.unlimited) };
-    }
-    if (actualCredits > Number(reservation.reservedCredits)) {
-      throw new Error("AI credit settlement exceeded the reserved ceiling.");
     }
     const adjustment = Number(reservation.reservedCredits) - actualCredits;
     if (!reservation.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {

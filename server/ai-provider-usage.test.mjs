@@ -38,7 +38,7 @@ test("rejects invalid token counts instead of coercing them", () => {
   for (const value of [-1, 1.5, "100", Number.NaN, Number.MAX_SAFE_INTEGER + 1]) {
     assert.throws(() => extractGeminiUsage({
       usageMetadata: { promptTokenCount: value, candidatesTokenCount: 0 },
-    }), /non-negative safe integers/);
+    }), /non-negative safe integer/);
   }
 });
 
