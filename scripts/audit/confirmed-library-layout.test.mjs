@@ -120,7 +120,7 @@ test("canonical Studio buttons have no default shell shadow or press movement", 
   assert.doesNotMatch(fieldCss, /button\[data-vt-studio-button="true"\]:active:not\(:disabled\) > \[data-vt-studio-button-face\][^\n]*transform:\s*translate/);
   assert.doesNotMatch(fieldCss, /--vt-studio-control-shadow-x|--vt-studio-control-shadow-y/);
   assert.match(fieldCss, /button\[data-vt-studio-button="true"\]\[data-split-left="true"\] > \[data-vt-studio-button-face\][^}]*border:\s*var\(--vt-studio-control-stroke\) solid #000/);
-  assert.match(fieldCss, /button\[data-vt-studio-control="true"\]\[data-vt-studio-action-button="true"\][\s\S]*?min-height:\s*56px/);
+  assert.match(fieldCss, /button\[data-vt-studio-button="true"\]\[data-size="supreme"\] \{ --vt-studio-control-height:60px/);
 });
 
 test("split-left buttons do not clip the stationary shadow or expose a wrapper border", () => {
