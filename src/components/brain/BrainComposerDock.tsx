@@ -107,7 +107,7 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
   const canSend = hasDraft && !busy
 
   return (
-    <section className={`vt-brain-composer-dock ${className}`.trim()} aria-label="Brain message composer">
+    <section className={`vt-brain-composer-dock ${className}`.trim()} data-vt-brain-composer-layout="toolbar-actions" aria-label="Brain message composer">
       <div className="vt-brain-composer-dock__status">
         {resolvedStatus ? (
           <BrainChatStatusBadge status={resolvedStatus} label={statusLabel} />
