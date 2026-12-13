@@ -109,17 +109,16 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
   return (
     <section className={`vt-brain-composer-dock ${className}`.trim()} aria-label="Brain message composer">
       <div className="vt-brain-composer-dock__status">
-        resolvedStatus ? (
+        {resolvedStatus ? (
           <BrainChatStatusBadge status={resolvedStatus} label={statusLabel} />
         ) : (
           <span className="vt-brain-composer-hint">
             Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line
           </span>
-        )
+        )}
       </div>
       {activePromptTitle ? (
         <div className="vt-brain-composer-dock__source">
-          
           <div className="vt-brain-composer-source" data-vt-brain-part="composer-attachments">
             <StudioLedBadgeTab
               mode="badge"
@@ -147,9 +146,7 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
       ) : null}
       <div className="vt-brain-composer-dock__field-row">
         <div className="vt-brain-composer-field" data-vt-brain-part="composer-field">
-          <label className="sr-only" htmlFor="brain-composer">
-            Message to ViewTube Brain
-          </label>
+          <label className="sr-only" htmlFor="brain-composer">Message to ViewTube Brain</label>
           <span id="brain-composer-help" className="sr-only">
             Press Enter to send. Shift+Enter for a new line. Use Prompts to browse saved prompts, Tools to explore Brain
             capabilities, Context to inspect channel context, and Journal to open your AI journal.
@@ -160,17 +157,13 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
             sizeVariant="compact"
             rows={2}
             value={value}
-            onChange={(event) => {
-              onChange(event.currentTarget.value)
-            }}
+            onChange={(event) => onChange(event.currentTarget.value)}
             placeholder={placeholder}
             className="vt-brain-composer-input w-full min-w-0 resize-none"
             style={{ maxHeight: cap }}
             aria-label="Message to ViewTube Brain"
             aria-describedby="brain-composer-help"
-            onFocus={(event) => {
-              focusComposer(event.currentTarget)
-            }}
+            onFocus={(event) => focusComposer(event.currentTarget)}
             onKeyDown={(event) => {
               if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
               event.preventDefault()
@@ -178,122 +171,50 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
             }}
           />
           <div className="vt-brain-composer-send-column" role="group" aria-label="Message actions">
-            <StudioSquareIconButton
-              type="button"
-              sizeVariant="standard"
-              iconSizeVariant="large"
-              variant="v2"
-              icon={<Eraser aria-hidden="true" />}
-              label="Clear message draft"
-              title="Clear the current draft"
-              data-vt-brain-part="clear-composer-draft"
-              disabled={busy || !hasDraft}
-              onClick={() => {
-                onChange("")
-                onClearActivePrompt?.()
-              }}
-            />
-            <StudioSquareIconButton
-              type="button"
-              sizeVariant="standard"
-              iconSizeVariant="large"
-              variant="v4"
+            <StudioSquareIconButton type="button" sizeVariant="standard" iconSizeVariant="large" variant="v2"
+              icon={<Eraser aria-hidden="true" />} label="Clear message draft" title="Clear the current draft"
+              data-vt-brain-part="clear-composer-draft" disabled={busy || !hasDraft}
+              onClick={() => { onChange(""); onClearActivePrompt?.() }} />
+            <StudioSquareIconButton type="button" sizeVariant="standard" iconSizeVariant="large" variant="v4"
               icon={busy ? <Zap aria-hidden="true" /> : <Send aria-hidden="true" />}
-              label={busy ? "Sending message" : "Send message"}
-              title={busy ? "Brain is working" : "Send message"}
-              data-vt-brain-component="BrainComposerSendAction"
-              disabled={!canSend}
-              onClick={onSend}
-            />
+              label={busy ? "Sending message" : "Send message"} title={busy ? "Brain is working" : "Send message"}
+              data-vt-brain-component="BrainComposerSendAction" disabled={!canSend} onClick={onSend} />
           </div>
         </div>
       </div>
       <div className="vt-brain-composer-dock__bottom-row">
         <div className="vt-brain-composer-dock__tray">
-        <>
-          <StudioSplitTwoLineButton
-            ref={promptLauncherRef}
-            data-vt-brain-component="BrainComposerPromptLibraryAction"
-            type="button"
-            sizeVariant="compact"
-            icon={<LayoutGrid aria-hidden="true" />}
-            iconSizeVariant="large"
-            aria-label="Open prompt library"
-            title="Open prompt library"
-            onClick={onOpenPrompts}
-            className="vt-brain-composer-tool"
-            firstLine="PROMPT"
-            secondLine="LIBRARY"
-            style={accent(11)}
-          />
+          <StudioSplitTwoLineButton ref={promptLauncherRef} data-vt-brain-component="BrainComposerPromptLibraryAction"
+            type="button" sizeVariant="compact" icon={<LayoutGrid aria-hidden="true" />} iconSizeVariant="large"
+            aria-label="Open prompt library" title="Open prompt library" onClick={onOpenPrompts}
+            className="vt-brain-composer-tool" firstLine="PROMPT" secondLine="LIBRARY" style={accent(11)} />
           {onOpenCapabilities ? (
             <div className="vt-brain-composer-wide-only">
-              <StudioSplitTwoLineButton
-                data-vt-brain-component="BrainComposerCapabilitiesAction"
-                type="button"
-                sizeVariant="compact"
-                icon={<Wrench aria-hidden="true" />}
-                iconSizeVariant="large"
-                aria-label="Open Brain tools"
-                title="Open Brain tools"
-                onClick={onOpenCapabilities}
-                className="vt-brain-composer-tool"
-                firstLine="BRAIN"
-                secondLine="TOOLS"
-                style={accent(7)}
-              />
+              <StudioSplitTwoLineButton data-vt-brain-component="BrainComposerCapabilitiesAction" type="button"
+                sizeVariant="compact" icon={<Wrench aria-hidden="true" />} iconSizeVariant="large"
+                aria-label="Open Brain tools" title="Open Brain tools" onClick={onOpenCapabilities}
+                className="vt-brain-composer-tool" firstLine="BRAIN" secondLine="TOOLS" style={accent(7)} />
             </div>
           ) : null}
-          <StudioSplitTwoLineButton
-            ref={contextLauncherRef}
-            data-vt-brain-component="BrainComposerContextAction"
-            type="button"
-            sizeVariant="compact"
-            icon={<PanelRight aria-hidden="true" />}
-            iconSizeVariant="large"
-            aria-label="Open channel context"
-            title="Open channel context"
-            onClick={onOpenContext}
-            className="vt-brain-composer-tool"
-            firstLine="CHANNEL"
-            secondLine="CONTEXT"
-            style={accent(5)}
-          />
+          <StudioSplitTwoLineButton ref={contextLauncherRef} data-vt-brain-component="BrainComposerContextAction"
+            type="button" sizeVariant="compact" icon={<PanelRight aria-hidden="true" />} iconSizeVariant="large"
+            aria-label="Open channel context" title="Open channel context" onClick={onOpenContext}
+            className="vt-brain-composer-tool" firstLine="CHANNEL" secondLine="CONTEXT" style={accent(5)} />
           {onOpenJournal ? (
             <>
-              {/* Wide docks show the labelled button; narrow docks cannot fit a third two-line label, so they show the icon square. */}
               <div className="vt-brain-composer-journal-labelled">
-                <StudioSplitTwoLineButton
-                  data-vt-brain-component="BrainComposerJournalAction"
-                  type="button"
-                  sizeVariant="compact"
-                  icon={<BookOpen aria-hidden="true" />}
-                  iconSizeVariant="large"
-                  aria-label="Open AI Journal"
-                  title="Open AI Journal"
-                  onClick={onOpenJournal}
-                  className="vt-brain-composer-tool"
-                  firstLine="AI"
-                  secondLine="JOURNAL"
-                  style={accent(9)}
-                />
+                <StudioSplitTwoLineButton data-vt-brain-component="BrainComposerJournalAction" type="button"
+                  sizeVariant="compact" icon={<BookOpen aria-hidden="true" />} iconSizeVariant="large"
+                  aria-label="Open AI Journal" title="Open AI Journal" onClick={onOpenJournal}
+                  className="vt-brain-composer-tool" firstLine="AI" secondLine="JOURNAL" style={accent(9)} />
               </div>
               <div className="vt-brain-composer-journal-icon">
-                <StudioSquareIconButton
-                  data-vt-brain-component="BrainComposerJournalCompactAction"
-                  type="button"
-                  sizeVariant="compact"
-                  iconSizeVariant="large"
-                  variant="v2"
-                  icon={<BookOpen aria-hidden="true" />}
-                  label="Open AI Journal"
-                  title="Open AI Journal"
-                  onClick={onOpenJournal}
-                />
+                <StudioSquareIconButton data-vt-brain-component="BrainComposerJournalCompactAction" type="button"
+                  sizeVariant="compact" iconSizeVariant="large" variant="v2" icon={<BookOpen aria-hidden="true" />}
+                  label="Open AI Journal" title="Open AI Journal" onClick={onOpenJournal} />
               </div>
             </>
           ) : null}
-        </>
         </div>
       </div>
     </section>
