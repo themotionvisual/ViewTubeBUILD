@@ -43,13 +43,6 @@
   background: #fff;
 }
 
-/* Brain-owned dock supplies its own top rule and safe-area padding. */
-.vt-brain-chat-shell__composer:has(.vt-brain-composer-dock) {
-  border-top: 0;
-  padding: 0;
-  background: transparent;
-}
-
 .vt-brain-chat-shell__sheet {
   position: absolute;
   inset: 0;
