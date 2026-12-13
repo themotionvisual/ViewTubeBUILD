@@ -29,7 +29,7 @@ import type { ViewTubeActionPacket } from "../services/viewTubeToolChains"
 import { validateTacticProposal, type OpportunityTacticsPacket, type TacticProposal } from "../services/brain/OpportunityIntelligence"
 import { SubToolboxButton } from "../components/subtoolbox/SubToolboxPrimitives"
 import {
- StudioActionButton,
+ StudioButton,
   StudioButton,
  StudioInput,
  StudioTextInput,
@@ -311,7 +311,7 @@ const ActionableTactics: React.FC<{
           ))}
          </select>
         </div>
-        <StudioActionButton
+        <StudioButton
          className="w-full"
          onClick={handleGenerate}
          loading={loading}>
@@ -321,7 +321,7 @@ const ActionableTactics: React.FC<{
           <Zap size={20} className="fill-black" />
          )}
          {loading ? "Analyzing..." : "Gen 20 Tactics"}
-        </StudioActionButton>
+        </StudioButton>
        </div>
       </SubToolbox>
      </div>
