@@ -78,6 +78,29 @@ describe("Confirmed Primitive Library coverage of the real Studio barrel", () =>
     expect(missing, `Public exports with no catalog specimen: ${missing.join(", ")}`).toEqual([])
   })
 
+  it("mounts all three chevron dropdown layouts in Direct Representatives and the dropdown family", () => {
+    const start = catalog.indexOf('data-vt-confirmed-representatives="true"')
+    const representatives = catalog.slice(start, catalog.indexOf("</Family>", start))
+    for (const name of ["StudioChevronLeftDropdown", "StudioChevronRightDropdown", "StudioIconChevronDropdown"]) {
+      expect(representatives).toContain(`data-vt-library-component="${name}"`)
+    }
+    const dropdownFamilyStart = catalog.indexOf("const ConfirmedStudioDropdownFamily")
+    const dropdownFamilyEnd = catalog.indexOf("const ConfirmedCatalogFamilyGroups", dropdownFamilyStart)
+    const dropdownFamily = catalog.slice(dropdownFamilyStart, dropdownFamilyEnd)
+    for (const name of ["StudioChevronLeftDropdown", "StudioChevronRightDropdown", "StudioIconChevronDropdown"]) {
+      expect(dropdownFamily).toContain(`<${name} `)
+    }
+  })
+
+  it("shows the four-skin switch and choice rows in Direct Representatives", () => {
+    const start = catalog.indexOf('data-vt-confirmed-representatives="true"')
+    const representatives = catalog.slice(start, catalog.indexOf("</Family>", start))
+    expect(representatives).toContain("<ConfirmedSwitchVariantRows />")
+    expect(representatives).toContain("<ConfirmedChoiceVariantRows />")
+    expect(read("src/components/studio-hub/ConfirmedSwitchVariantRows.tsx")).toContain('label: "WHITE"')
+    expect(read("src/components/studio-hub/ConfirmedChoiceVariantRows.tsx")).toContain('label: "COLOR SWAP"')
+  })
+
   it("does not tag specimens for exports that no longer exist", () => {
     const known = new Set(publicValueExports)
     // Catalog-only composition ids are local chrome, not barrel exports.
