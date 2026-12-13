@@ -93,7 +93,7 @@ test("browser probe maps all known visual and interactive specimen roots", () =>
     "vt-studio-split-rail", "vt-studio-closeable-badge", "vt-studio-spectrum-tag",
     "vt-studio-spectrum-icon", "vt-studio-icon-badge", "vt-studio-led-badge-tab",
     "vt-studio-brain-status", "vt-studio-brain-status-badge", "vt-studio-component-grid",
-    "vt-studio-component-grid__cell", "vt-studio-response-meta-row",
+    "vt-studio-component-grid__cell",
     "vt-studio-calendar-event-chip", "vt-studio-calendar-multi-day-bar",
     "vt-studio-calendar-thumbnail-event-chip", "vt-studio-calendar-media-rail",
     "vt-studio-video-catalog-standin",

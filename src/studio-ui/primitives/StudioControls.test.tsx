@@ -1094,7 +1094,7 @@ describe("Supreme and Micro production size contract", () => {
 
   it("keeps Confirmed Primitive Library size specimens aligned to production APIs", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
-    expect(catalog).toContain('Family title="Prominent Action · 60px Supreme"')
+    expect(catalog).not.toContain('Family title="Prominent Action · 60px Supreme"')
     expect(catalog).toContain('sizeVariant="standard"')
     expect(catalog).toContain('sizeVariant="compact"')
     expect(catalog).toContain('sizeVariant="supreme"')

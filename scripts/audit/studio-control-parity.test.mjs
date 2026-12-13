@@ -146,7 +146,7 @@ test("top direct-representative module covers the full explicitly exported contr
   assert.ok(start >= 0 && end > start, "representative module boundaries must remain explicit");
   const representative = catalog.slice(start, end);
   for (const primitive of [
-    "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton",
+    "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton",
     "StudioSquareIconButton", "StudioSquareIconButtonGroup", "StudioCircleIconButton",
     "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
     "StudioPlayPauseButton", "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",

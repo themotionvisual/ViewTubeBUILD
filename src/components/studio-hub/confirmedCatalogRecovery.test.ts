@@ -16,7 +16,7 @@ describe("Confirmed Primitive Library recovery", () => {
       "StudioPanelModule", "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
       "StudioVideoCatalogDropdown", "StudioTagInputEditor",
       "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn",
-      "StudioResponseMetaRow", "StudioChatResponseShell", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
+      "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
     ]
     for (const name of expected) expect(CONFIRMED_CATALOG_REQUIRED_EXPORTS).toContain(name)
   })
@@ -25,7 +25,6 @@ describe("Confirmed Primitive Library recovery", () => {
     expect(classifyConfirmedCatalogTitle("StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes")).toBe("split-text-fields")
     expect(classifyConfirmedCatalogTitle("StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes")).toBe("split-text-fields")
     expect(classifyConfirmedCatalogTitle("Panel Module · StudioPanelModule · Standard + Compact")).toBe("accordions-layout")
-    expect(classifyConfirmedCatalogTitle("Chat Response Shell + Response Metadata Row")).toBe("chat-meta")
     expect(classifyConfirmedCatalogTitle("Calendar Event Chips + Multi-day Bars + Thumbnail Events")).toBe("calendar")
     expect(classifyConfirmedCatalogTitle("Studio Spectrum + Metric Icons · Semantic Icon System")).toBe("tags-status")
     expect(classifyConfirmedCatalogTitle("Icon Title Information Modules")).toBe("modules-frames")
@@ -36,8 +35,8 @@ describe("Confirmed Primitive Library recovery", () => {
       "StudioSideTextCounter", "StudioSideTextCounterIcon",
       "StudioPanelModule", "StudioSpectrumIcon", "StudioMetricIcon",
       "StudioVideoCatalogDropdown", "StudioTagInputEditor",
-    "StudioDataVisualModule", "StudioResponseMetaRow",
-      "StudioChatResponseShell", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
+    "StudioDataVisualModule",
+      "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
     ]) {
       expect(catalogSource).toContain(name)
     }

@@ -50,7 +50,6 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         StudioComponentGrid: ".vt-studio-component-grid",
         StudioComponentGridCell: ".vt-studio-component-grid__cell",
         StudioComponentGridRow: ".vt-studio-component-grid__cell",
-        StudioResponseMetaRow: ".vt-studio-response-meta-row",
         StudioCalendarEventChip: ".vt-studio-calendar-event-chip",
         StudioCalendarMultiDayBar: ".vt-studio-calendar-multi-day-bar",
         StudioCalendarThumbnailEventChip: ".vt-studio-calendar-thumbnail-event-chip",
@@ -59,7 +58,6 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 
         StudioArrowToggle: ".vt-studio-value-toggle__face",
         StudioCounter: ".vt-studio-side-counter__value, .vt-studio-counter__value, .vt-studio-double-side-counter__value",
         StudioSlider: 'input[type="range"]',
-        StudioChatComposerDock: ".vt-studio-chat-composer-dock",
         StudioCalendarEventChip: ".vt-studio-calendar-event-chip",
       }
       const targetFor = (el, name) => {
