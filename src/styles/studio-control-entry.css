@@ -22,6 +22,9 @@
 /* New counter-family variants must follow the shared production control cascade. */
 @import "./studio-control-word-counter.css";
 
+/* Chevron dropdown anatomy and menu behavior are part of the Studio control entry. */
+@import "./studio-chevron-dropdowns.css";
+
 /* Last field layer: persistent primary inset must survive every family/correction sheet. */
 @import "./studio-text-input.css";
 
