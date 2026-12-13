@@ -9,7 +9,7 @@ export const STUDIO_CATALOG_SIZE_LABELS: Record<StudioCatalogSize, string> = {
 export type ConfirmedCatalogFamilyId =
   | "representatives" | "text-fields" | "split-text-fields" | "buttons" | "icon-buttons" | "badges"
   | "tags-status" | "choice-toggles" | "counters" | "steppers-sliders" | "dropdowns" | "modules-frames"
-  | "accordions-layout" | "chat-meta" | "calendar" | "compositions" | "overlays-feedback" | "unsorted"
+  | "accordions-layout" | "calendar" | "compositions" | "overlays-feedback" | "unsorted"
 export const CONFIRMED_CATALOG_FAMILY_META: Record<Exclude<ConfirmedCatalogFamilyId, "representatives" | "unsorted">, { title: string; order: number; defaultOpen: boolean }> = {
   "text-fields": { title: "Text Fields", order: 1, defaultOpen: false },
   "split-text-fields": { title: "Split & Icon-Rail Text Fields", order: 2, defaultOpen: false },
@@ -23,10 +23,9 @@ export const CONFIRMED_CATALOG_FAMILY_META: Record<Exclude<ConfirmedCatalogFamil
   dropdowns: { title: "Dropdowns", order: 10, defaultOpen: false },
   "modules-frames": { title: "Modules & Frames", order: 11, defaultOpen: false },
   "accordions-layout": { title: "Accordions & Layout", order: 12, defaultOpen: true },
-  "chat-meta": { title: "Chat & Meta", order: 13, defaultOpen: false },
-  calendar: { title: "Calendar", order: 14, defaultOpen: false },
-  compositions: { title: "Compositions", order: 15, defaultOpen: false },
-  "overlays-feedback": { title: "Overlays & Feedback", order: 16, defaultOpen: false },
+  calendar: { title: "Calendar", order: 13, defaultOpen: false },
+  compositions: { title: "Compositions", order: 14, defaultOpen: false },
+  "overlays-feedback": { title: "Overlays & Feedback", order: 15, defaultOpen: false },
 }
 export const CONFIRMED_CATALOG_FAMILY_ORDER: Array<Exclude<ConfirmedCatalogFamilyId, "representatives" | "unsorted">> = (
   Object.entries(CONFIRMED_CATALOG_FAMILY_META) as Array<[Exclude<ConfirmedCatalogFamilyId, "representatives" | "unsorted">, { order: number }]>
@@ -48,7 +47,6 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   // 3 Buttons
   { title: "Button · V1–V7 · Proportional size grid", family: "buttons" },
   { title: "Split Button Family · All Sizes × Left / Right / Double / Two-Line", family: "buttons", combined: true },
-  { title: "Prominent Action · 60px Supreme", family: "buttons" },
   { title: "Split-left Button · Standard + Compact", family: "buttons" },
   { title: "Play/Pause Split-left Button · 44px + 28px", family: "buttons" },
   { title: "Resource Button", family: "buttons" },
@@ -102,18 +100,15 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Split Accordion · Train Motion", family: "accordions-layout" },
   { title: "Panel Module", family: "accordions-layout" },
   { title: "Beta Button Design Module", family: "accordions-layout" },
-  // 13 Chat & Meta
-  { title: "StudioChatComposerDock · Message Composer Layout", family: "chat-meta" },
-  { title: "Chat Response Shell + Response Metadata Row", family: "chat-meta" },
-  // 14 Calendar
+  // 13 Calendar
   { title: "Calendar Event Chips & Multi-day Bars · Mini Representatives", family: "calendar" },
-  // 15 Compositions
+  // 14 Compositions
   { title: "Module Layout Builder · Compose with Confirmed Components", family: "compositions" },
   { title: "Layout Builder · Module + Tool", family: "compositions" },
   { title: "Publishing Card · 5:7 Compound Composition", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
   { title: "Studio Recipes · Metadata Editor / Search Results", family: "compositions" },
-  // 16 Overlays & Feedback
+  // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
 
@@ -124,7 +119,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioCounter", "StudioSideTextCounter", "StudioSideTextCounterIcon",
   "StudioLeftWordCounter", "StudioDoubleSplitSlider", "StudioSlider",
   "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle", "StudioLabeledDoubleSideToggle", "StudioBarToggle", "StudioBarToggleTooltip", "StudioDoubleSplitWordCounter", "StudioDoubleSplitSideTextCounter", "StudioDoubleSplitSideCounter", "StudioDoubleSplitBarToggle",
-  "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton", "StudioSquareIconButton",
+  "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioSquareIconButton",
   "StudioSquareIconButtonGroup", "StudioCircleIconButton", "StudioPlayPauseButton", "StudioSplitLeftButton",
   "StudioDoubleSplitButton", "StudioSplitRightButton", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
   "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioTagEditorBox", "StudioUploadFrame",
@@ -137,7 +132,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioPublishingCard", "StudioLedBadgeTab",
   "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
   "StudioVideoCatalogDropdown", "StudioTagInputEditor",
-  "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn", "StudioResourceSplitButton", "StudioResponseMetaRow", "StudioChatResponseShell", "StudioChatComposerDock", "MetadataEditorRecipe", "SearchResultsRecipe",
+  "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn", "StudioResourceSplitButton",
   "StudioCalendarEventChip", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip", "StudioCalendarMediaRail",
 ] as const
 
@@ -158,7 +153,6 @@ export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS: Readonly<Record<string, str
   STUDIO_METRIC_ICON_SET: "palette data used by StudioMetricIcon",
   STUDIO_DASHBOARD_MIGRATION_PRIMITIVES: "migration map, not a control",
   STUDIO_LAYOUT_BUILDER_ENTRIES: "registry data used by StudioLayoutBuilder",
-  STUDIO_RECIPE_IDS: "registry data used by the Studio Recipes module",
   getStudioPaletteColor: "palette helper",
   getStudioToolboxPaletteColors: "palette helper",
   isStudioCapabilityAvailable: "capability predicate",
@@ -197,10 +191,9 @@ const CLASSIFIERS: Matcher[] = [
   { family: "counters", title: /Studio Counters|StudioCounter|StudioLeftWordCounter|StudioDoubleSplitWordCounter|DoubleSplitWordCounter|Double Split Word|Double Split Side Counter|Double Split Bar Toggle|Side Counter|Left Word Counter/, componentNames: ["ConfirmedStudioCounterFamily", "ConfirmedStudioLeftWordCounterFamily", "ConfirmedStudioDoubleSplitSideCounterFamily", "ConfirmedStudioDoubleSplitWordCounterFamily"] },
   { family: "steppers-sliders", title: /StudioSlider|StudioDoubleSplitSlider|Double Split Slider|Slider/, componentNames: ["ConfirmedStudioSliderFamily"] },
   { family: "dropdowns", title: /Dropdown/, componentNames: ["ConfirmedStudioDropdownFamily"] },
-  { family: "buttons", title: /Button ·|Resource Button|Prominent Action|Two-Line Button|Split-left Button|Split Button Family|Play\/Pause|StudioSplitLeftButton|StudioDoubleSplitButton|StudioSplitRightButton|StudioActionButton|StudioTwoLineButton|StudioSplitTwoLineButton/, componentNames: ["ConfirmedStudioButtonFamily", "ConfirmedStudioSplitButtonFamily"] },
+  { family: "buttons", title: /Button ·|Resource Button|Prominent Action|Two-Line Button|Split-left Button|Split Button Family|Play\/Pause|StudioSplitLeftButton|StudioDoubleSplitButton|StudioSplitRightButton|StudioTwoLineButton|StudioSplitTwoLineButton/, componentNames: ["ConfirmedStudioButtonFamily", "ConfirmedStudioSplitButtonFamily"] },
   { family: "modules-frames", title: /Top Split Module|Collapsing|InterModule|Upload Frame|StudioUploadFrame|Two-Line InterModule|Collapsing Two-Line|Icon Title|StudioToneIconTitleModule|Daily Oracle|Interactive Checklist|Spectrum Surface|Multi Section Module|StudioMultiSectionModule/ },
   { family: "accordions-layout", title: /Split Accordion|Panel Module|StudioPanelModule|Component Grid|Beta Button Design|StudioBetaButtonDesignModule/ },
-  { family: "chat-meta", title: /StudioChatComposerDock|StudioChatResponseShell|Chat Response Shell|Response Meta Row|Response Metadata Row|StudioResponseMetaRow/ },
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },

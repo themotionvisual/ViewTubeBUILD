@@ -27,16 +27,11 @@ test("dropdown split rail stays square and simple trailing chevrons have no divi
   assert.match(styles, /\.vt-studio-dropdown-menu\s*\{[^}]*border-top-left-radius:/s)
 })
 
-test("action buttons keep their own idle fill and selected faces use solid primary", () => {
+test("StudioButton keeps its canonical idle fill and selected faces use solid primary", () => {
   const buttonFaceStart = styles.indexOf('button[data-vt-studio-button="true"] > [data-vt-studio-button-face]')
   const buttonFace = styles.slice(buttonFaceStart, styles.indexOf("/* Compact text buttons", buttonFaceStart))
   assert.ok(buttonFaceStart >= 0)
   assert.match(buttonFace, /background:\s*var\(--vt-studio-control-accent/)
-  const actionFaceStart = styles.indexOf('button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face]')
-  const actionFace = styles.slice(actionFaceStart, styles.indexOf(':focus', actionFaceStart))
-  assert.ok(actionFaceStart >= 0)
-  assert.match(actionFace, /background:\s*var\(--vt-studio-control-accent/)
-  assert.doesNotMatch(actionFace, /color-mix\([^}]*50%, transparent/)
   assert.doesNotMatch(buttonFace, /color-mix\([^}]*50%, transparent/)
   assert.match(styles, /button\[data-vt-studio-button="true"\]\[data-selected="true"\] > \[data-vt-studio-button-face\][^{]*\{[^}]*background:\s*var\(--vt-studio-control-accent/s)
 })
@@ -84,3 +79,30 @@ test("retired certification, chat-action, select, search, and specimen-pair demo
   assert.match(confirmedCatalog, /data-vt-library-component="StudioComponentGrid"/)
   assert.match(confirmedCatalog, /data-vt-library-component="StudioComponentGridCell"/)
 })
+
+test("retired Studio designs are absent from exports, catalog, and implementation files", () => {
+  const publicApi = readFileSync("src/studio-ui/index.ts", "utf8");
+  const controlsSource = readFileSync("src/studio-ui/primitives/StudioControls.tsx", "utf8");
+  const confirmedTaxonomy = readFileSync("src/components/studio-hub/confirmedCatalogTaxonomy.ts", "utf8");
+  const confirmedCatalog = readFileSync("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx", "utf8");
+  const retired = [
+    "StudioActionButton", "StudioChatComposerDock", "StudioResponseMetaRow",
+    "StudioChatResponseShell", "MetadataEditorRecipe", "SearchResultsRecipe",
+  ];
+  for (const name of retired) {
+    assert.doesNotMatch(publicApi, new RegExp(name));
+    assert.doesNotMatch(controlsSource, new RegExp(name));
+    assert.doesNotMatch(confirmedTaxonomy, new RegExp(name));
+    assert.doesNotMatch(confirmedCatalog, new RegExp(name));
+  }
+  for (const path of [
+    "src/studio-ui/recipes/index.tsx",
+    "src/studio-ui/primitives/StudioChatComposerDock.tsx",
+    "src/studio-ui/primitives/StudioResponseMetaRow.tsx",
+    "src/studio-ui/primitives/StudioChatResponseShell.tsx",
+    "src/styles/studio-chat-composer-dock.css",
+    "src/styles/studio-response-meta-row.css",
+    "src/styles/studio-chat-response-shell.css",
+  ]) assert.equal(existsSync(path), false, `${path} must be deleted`);
+  assert.match(publicApi, /StudioButton/);
+});

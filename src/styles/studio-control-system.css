@@ -144,32 +144,6 @@ select[data-vt-studio-control] {
   background-size: 6px 6px, 6px 6px;
   padding-right: 36px;
 }
-
-button[data-vt-studio-control]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not(.vt-studio-vertical-word-toggle):not([data-vt-studio-button="true"]):not([data-vt-studio-action-button="true"]) {
-  display: inline-flex;
-  min-width: 0;
-  min-height: var(--vt-studio-control-height);
-  align-items: center;
-  justify-content: center;
-  gap: var(--vt-studio-space-unit, 4px);
-  border: var(--vt-studio-control-stroke) solid #000;
-  border-radius: var(--vt-studio-control-radius);
-  background: var(--vt-studio-control-accent);
-  
-  color: #000;
-  cursor: pointer;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: var(--vt-studio-control-font-size, 38px);
-  font-weight: 1000;
-  line-height: 1;
-  letter-spacing: 0;
-  -webkit-text-stroke: 1px currentColor;
-  padding: 0 1em;
-  text-transform: uppercase;
-  
-}
-
-button[data-vt-studio-control][data-size="compact"]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not(.vt-studio-vertical-word-toggle):not([data-vt-studio-button="true"]):not([data-vt-studio-action-button="true"]) { font-size: 24px; padding: 0 8px; }
 [data-vt-studio-button-icon] { display: grid; place-items: center; }
 
 [data-vt-studio-control][data-tone="neutral"] { --vt-studio-control-accent: #fff; }
@@ -1286,34 +1260,7 @@ button[data-vt-studio-button="true"][data-icon-size-variant="moderate"][data-siz
 button[data-vt-studio-button="true"][data-icon-size-variant="moderate"][data-size="compact"] { --vt-studio-control-icon-size:22px; --vt-studio-control-icon-stroke:1.35; }
 button[data-vt-studio-button="true"][data-icon-size-variant="large"][data-size="standard"] { --vt-studio-control-icon-size:38px; --vt-studio-control-icon-stroke:1.9; }
 button[data-vt-studio-button="true"][data-icon-size-variant="large"][data-size="compact"] { --vt-studio-control-icon-size:24px; --vt-studio-control-icon-stroke:2.0; }
-/* StudioActionButton defaults to Supreme and follows the shared interactive size tiers. */
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] {
-  --vt-studio-control-height: 60px; --vt-studio-control-stroke: 3px; --vt-studio-control-radius: 6px;
-  appearance: none; box-sizing: border-box; display: inline-flex; align-items: stretch; justify-content: stretch;
-  min-height: var(--vt-studio-control-height, 60px); height: var(--vt-studio-control-height, 60px); padding: 0; border: 0; border-radius: var(--vt-studio-control-radius, 6px); background: transparent;
-   overflow: visible; color: #000;
-  
-}
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"][data-size="supreme"] { --vt-studio-control-height: 60px; --vt-studio-control-stroke: 3px; --vt-studio-control-radius: 6px; --vt-studio-control-font-size: var(--vt-studio-supreme-font-size, 52px); --vt-studio-control-text-stroke: var(--vt-studio-supreme-text-stroke, 1px); --vt-studio-control-secondary-outline-width: var(--vt-studio-supreme-secondary-outline-width, var(--vt-studio-supreme-focus-outline-width, 1.95px)); }
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"][data-size="standard"] { --vt-studio-control-height: 44px; --vt-studio-control-stroke: 3px; --vt-studio-control-radius: 6px; --vt-studio-control-font-size: var(--vt-studio-standard-font-size, 38px); --vt-studio-control-text-stroke: var(--vt-studio-standard-text-stroke, 1px); --vt-studio-control-secondary-outline-width: var(--vt-studio-standard-secondary-outline-width, 1.95px); }
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"][data-size="compact"] { --vt-studio-control-height: 28px; --vt-studio-control-stroke: 2px; --vt-studio-control-radius: 4px; --vt-studio-control-font-size: var(--vt-studio-compact-font-size, 24px); --vt-studio-control-text-stroke: var(--vt-studio-compact-text-stroke, .5px); --vt-studio-control-secondary-outline-width: var(--vt-studio-compact-secondary-outline-width, 1.3px); }
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
-  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--vt-studio-space-unit, 4px);
-  width: 100%; min-width: 0; min-height: var(--vt-studio-control-height, 60px); height: var(--vt-studio-control-height, 60px); padding: 4px 8px;
-  border: var(--vt-studio-control-stroke, 3px) solid #000; border-radius: var(--vt-studio-control-radius, 6px);
-  background: var(--vt-studio-control-accent, var(--pair-a));  color: #000;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: var(--vt-studio-control-font-size, 52px); font-weight: 1000; line-height: 1; letter-spacing: 0;
-  text-transform: uppercase; -webkit-text-stroke: var(--vt-studio-supreme-text-stroke, 1px) currentColor;
-  
-}
-
-
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:focus-visible { outline: var(--vt-studio-control-secondary-outline-width, var(--vt-studio-supreme-secondary-outline-width, 1.95px)) solid var(--vt-studio-control-secondary, var(--pair-b)); outline-offset: 0; }
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:disabled { cursor: not-allowed; opacity: .5; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  button[data-vt-studio-control="true"][data-vt-studio-action-button="true"],
-  button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {  }
 }
 
 button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face] { position:relative; z-index:1; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:var(--vt-studio-space-unit, 4px); width:100%; min-width:0; max-width:100%; height:100%; min-height:100%; flex:1 1 auto; padding:0 10px; border:var(--vt-studio-control-stroke) solid #000; border-radius:var(--vt-studio-control-radius); background:var(--vt-studio-control-accent,var(--pair-a));  color:#000; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:var(--vt-studio-control-font-size,38px); font-weight:var(--vt-studio-control-font-weight,1000); line-height:var(--vt-studio-control-line-height,1); letter-spacing:var(--vt-studio-control-letter-spacing, 0); text-transform:var(--vt-studio-control-text-transform,uppercase); -webkit-text-stroke:var(--vt-studio-control-text-stroke,1px) currentColor; transform:none;  }
@@ -2589,13 +2536,9 @@ button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[dat
   button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path,
   button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
   button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after { animation-duration: .01ms !important; }
-}
-
-
-/* Canonical Studio button defaults: the control shell and hit target remain stationary.
+}/* Canonical Studio button defaults: the control shell and hit target remain stationary.
    Approved icon-only effects are scoped to their own inner layers. */
-button[data-vt-studio-button="true"],
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] {
+button[data-vt-studio-button="true"]{
   
   transform: none !important;
   
@@ -2605,23 +2548,15 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] {
 button[data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button="true"])::before {
   content: none !important;
   display: none !important;
-}
-button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face],
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
+}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face]{
   transform: none !important;
   
-}
-button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):hover:not(:disabled),
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:hover:not(:disabled) {
+}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):hover:not(:disabled){
   transform: none !important;
-}
-button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):active:not(:disabled),
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:active:not(:disabled) {
+}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):active:not(:disabled){
   transform: none !important;
   
-}
-button[data-vt-studio-button="true"][data-size="compact"],
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"][data-size="compact"] {
+}button[data-vt-studio-button="true"][data-size="compact"]{
   
   
 }
@@ -2670,9 +2605,7 @@ not button faces.
   --vt-studio-control-icon-size: 10px;
   --vt-studio-control-icon-stroke: 1.5;
   min-height: 12px;
-}
-
-/* No hard-coded elevation or motion on Studio primitives/components. Geometry and
+}/* No hard-coded elevation or motion on Studio primitives/components. Geometry and
    state feedback must not be simulated with shadow layers,
 transforms,
 or transitions.
@@ -2681,7 +2614,6 @@ documented,
 and explicitly approved. */
 [data-vt-studio-control],
 [data-vt-studio-button],
-[data-vt-studio-action-button],
 .vt-studio-split-left-badge,
 .vt-studio-split-right-badge,
 .vt-studio-double-split-badge,
@@ -2692,19 +2624,16 @@ and explicitly approved. */
   
   
   
-}
-[data-vt-studio-control]::before,
+}[data-vt-studio-control]::before,
 [data-vt-studio-control]::after,
 [data-vt-studio-button]::before,
 [data-vt-studio-button]::after,
-[data-vt-studio-action-button]::before,
-[data-vt-studio-action-button]::after,
 .vt-studio-split-left-badge::before,
 .vt-studio-split-left-badge::after,
 .vt-studio-split-right-badge::before,
 .vt-studio-split-right-badge::after,
 .vt-studio-double-split-badge::before,
-.vt-studio-double-split-badge::after {
+.vt-studio-double-split-badge::after{
   
   
   
@@ -2724,20 +2653,14 @@ button[data-vt-studio-button="true"] [data-vt-studio-split-label] > * {
 [data-vt-studio-control][data-size="micro"] svg:not([data-vt-studio-split-rail] > svg, [data-vt-split-icon] > svg) {
   width: min(var(--vt-studio-control-icon-size, 10px), 70%);
   height: min(var(--vt-studio-control-icon-size, 10px), 70%);
-}
-
-
-/* Global shell policy: keep surfaces flat without suppressing inner-state motion.
+}/* Global shell policy: keep surfaces flat without suppressing inner-state motion.
    Motion belongs to control indicators/labels in studio-control-motion.css; shells stay stationary. */
 [data-vt-studio-control]:not(input):not(textarea):not(select),
 [data-vt-studio-button],
-[data-vt-studio-action-button],
 [data-vt-studio-control]::before,
 [data-vt-studio-control]::after,
 [data-vt-studio-button]::before,
 [data-vt-studio-button]::after,
-[data-vt-studio-action-button]::before,
-[data-vt-studio-action-button]::after,
 .vt-studio-split-left-badge,
 .vt-studio-split-right-badge,
 .vt-studio-double-split-badge,
@@ -2747,13 +2670,9 @@ button[data-vt-studio-button="true"] [data-vt-studio-split-label] > * {
 .vt-studio-tag-editor__square-action{
   box-shadow: none !important;
   text-shadow: none !important;
-}
-
-
-/* Retire legacy pseudo-faces that existed only to paint offset shadow copies.
+}/* Retire legacy pseudo-faces that existed only to paint offset shadow copies.
    Keep approved square-icon after-layer animation hooks intact. */
 button[data-vt-studio-button="true"]::before,
-button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]::before,
 [data-vt-studio-control]:not(button[data-vt-studio-square-icon-button="true"])::before,
 .vt-studio-split-left-badge::before,
 .vt-studio-split-left-badge::after,
@@ -2762,7 +2681,7 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]::befo
 .vt-studio-double-split-badge::before,
 .vt-studio-double-split-badge::after,
 .vt-studio-legend-multi::before,
-.vt-studio-legend-multi::after {
+.vt-studio-legend-multi::after{
   content: none !important;
   display: none !important;
 }
@@ -2775,31 +2694,6 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]::befo
   text-shadow: none !important;
   transform: none !important;
   translate: none !important;
-}
-:where(
-  button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face],
-  button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face],
-  .vt-studio-split-left-badge__face,
-  .vt-studio-split-right-badge__face,
-  .vt-studio-double-split-badge__face,
-  .vt-studio-tag-editor__square-action
-) {
-  box-shadow: none !important;
-  text-shadow: none !important;
-  transition: none !important;
-  transform: none !important;
-  translate: none !important;
-}
-:where(
-  button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):hover:not(:disabled),
-  button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):active:not(:disabled),
-  button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:hover:not(:disabled),
-  button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:active:not(:disabled)
-) {
-  box-shadow: none !important;
-  transform: none !important;
-  translate: none !important;
-  filter: none !important;
 }
 :where(
   [data-vt-studio-split-label]
@@ -2818,20 +2712,6 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]::befo
   -webkit-text-stroke: inherit;
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(
-    button[data-vt-studio-button="true"],
-    button[data-vt-studio-control="true"][data-vt-studio-action-button="true"],
-    .vt-studio-split-left-badge,
-    .vt-studio-split-right-badge,
-    .vt-studio-double-split-badge,
-    .vt-studio-tag-editor__square-action,
-    .vt-studio-spectrum-tag
-  ) {
-    animation: none !important;
-    transition: none !important;
-    transform: none !important;
-    translate: none !important;
-  }
 }
 
 
@@ -5018,22 +4898,8 @@ button[data-vt-studio-button="true"][data-size="micro"] > [data-vt-studio-button
     solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
   outline-offset: 0;
 }
-
-/* Click feedback scales only the glyph; the split shell and rail geometry stay fixed. */
-/* Global single-line Studio Control text contract: clip at the face, never ellipsize or spill. */
-[data-vt-studio-control]:not(input):not(textarea):not(select) :is(
-  [data-vt-studio-button-face], [data-vt-studio-action-face], [data-vt-studio-split-label],
-  .vt-studio-legend-trigger-text, .vt-studio-control-label
-) {
-  overflow: hidden; white-space: nowrap; text-overflow: clip; line-height: 1;
-  min-width: 0; max-width: 100%; box-sizing: border-box;
-}
 button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face] {
   padding-inline: 4px; overflow: hidden; text-overflow: clip;
-}
-button[data-vt-studio-action-button="true"],
-button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
-  overflow: hidden; text-overflow: clip; max-width: 100%;
 }
 button[data-vt-studio-circle-icon-button="true"],
 button[data-vt-studio-circle-icon-button="true"]::before,
@@ -5219,17 +5085,7 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
 .vt-studio-square-icon-button-group > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-
-/* Final global single-line button-face contract: clip, never ellipsize. */
-[data-vt-studio-control]:not(input):not(textarea):not(select) :is(
-  [data-vt-studio-button-face],
-  [data-vt-studio-action-face],
-  [data-vt-studio-split-label]
-),
-button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face],
-button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
+}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face]{
   box-sizing: border-box;
   overflow: hidden;
   white-space: nowrap;
@@ -5237,10 +5093,7 @@ button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
   min-width: 0;
   max-width: 100%;
   padding-inline: 4px;
-}
-
-button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button),
-button[data-vt-studio-action-button="true"] {
+}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button){
   overflow: hidden;
 }
 

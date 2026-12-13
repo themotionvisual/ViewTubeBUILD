@@ -1,7 +1,6 @@
 import "../styles/toolbox-entry.css"
 import "../styles/studio-control-entry.css"
 import "../styles/studio-led-badge-tab.css"
-import "../styles/studio-chat-composer-dock.css"
 import "../styles/studio-control-corrections-10-31.css"
 
 export { STUDIO_TOKENS } from "./tokens"
@@ -27,7 +26,6 @@ export {
   StudioSlider,
   StudioTwoLineButton,
   StudioSplitTwoLineButton,
-  StudioActionButton,
   StudioInput,
   StudioTextInput,
   StudioTextArea,
@@ -74,7 +72,6 @@ export type {
   StudioButtonVariant,
   StudioTwoLineButtonProps,
   StudioSplitTwoLineButtonProps,
-  StudioActionButtonProps,
   StudioLegendMultiDropdownProps,
   StudioLegendMultiDropdownOption,
   StudioCounterProps,
@@ -183,15 +180,6 @@ export {
   SubToolboxSplit,
   SubToolboxStack,
 } from "./layouts"
-export {
-  MetadataEditorRecipe,
-  SearchResultsRecipe,
-  STUDIO_RECIPE_IDS,
-} from "./recipes"
-export type {
-  MetadataEditorRecipeProps,
-  StudioRecipeId,
-} from "./recipes"
 
 export { StudioSplitAccordion } from "./primitives/StudioSplitAccordion"
 export type { StudioSplitAccordionItem, StudioSplitAccordionProps, StudioSplitAccordionLayout, StudioSplitAccordionSize } from "./primitives/StudioSplitAccordion"
@@ -204,19 +192,13 @@ export type { ConfirmedModuleProps } from "../components/studio-hub/ConfirmedCat
 
 
 export { StudioInterModule, StudioTwoLineInterModule } from "./primitives/StudioInterModule"
-export { StudioResponseMetaRow } from "./primitives/StudioResponseMetaRow"
-export type { StudioResponseMetaRowProps, StudioResponseMetaRowSize } from "./primitives/StudioResponseMetaRow"
 export type { StudioInterModuleProps, StudioInterModuleSize } from "./primitives/StudioInterModule"
 
 
 export { StudioLedBadgeTab } from "./primitives/StudioLedBadgeTab"
 export type { StudioLedBadgeTabProps, StudioLedBadgeTabMode, StudioLedAnimation, StudioLedAlert, StudioLedTone } from "./primitives/StudioLedBadgeTab"
 
-export { StudioChatComposerDock } from "./primitives/StudioChatComposerDock"
-export type { StudioChatComposerDockProps, StudioChatComposerDockLayout } from "./primitives/StudioChatComposerDock"
 
-export { StudioChatResponseShell } from "./primitives/StudioChatResponseShell"
-export type { StudioChatResponseShellProps, StudioChatResponseShellSize } from "./primitives/StudioChatResponseShell"
 
 export { StudioCalendarEventChip, StudioCalendarMultiDayBar, StudioCalendarThumbnailEventChip, StudioCalendarMediaRail } from "./primitives/StudioCalendarPrimitives"
 export type { StudioCalendarEventKind, StudioCalendarMiniSegment, StudioCalendarEventChipProps, StudioCalendarMultiDayBarProps, StudioCalendarThumbnailEventChipProps, StudioCalendarMediaRailProps } from "./primitives/StudioCalendarPrimitives"

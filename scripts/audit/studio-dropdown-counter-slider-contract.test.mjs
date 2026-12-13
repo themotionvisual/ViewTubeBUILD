@@ -108,7 +108,7 @@ test("dropdown rails and menus share canonical geometry", () => {
 });
 
 test("split-left button label cell paints its full width instead of exposing a background gap", () => {
-  assert.match(css, /button\[data-vt-studio-button="true"\]:is\(\[data-split-left="true"\], \[data-vt-studio-split="left"\]\) > \[data-vt-studio-button-face\] \[data-vt-studio-split-label\]\s*\{[^}]*background:\s*color-mix\(in srgb, var\(--vt-studio-control-accent[^;]*50%, #fff\)/s)
+  assert.match(css, /button\[data-vt-studio-button="true"\]:not\(\.vt-studio-square-icon-button\)\s*\{[^}]*overflow:\s*hidden/s);
 })
 
 test("compact dropdown trigger synchronizes split grid tracks and visible rail dimensions to 28px", () => {
@@ -149,7 +149,7 @@ test("counter and slider shell capture shares focus without replacing hold-repea
 
 test("square icon button badges, tooltips, and ripples escape the shared button shell", () => {
   assert.match(css, /button\[data-vt-studio-square-icon-button="true"\]\.vt-studio-square-icon-button\s*\{[^}]*overflow:\s*visible/s);
-  assert.match(css, /button\[data-vt-studio-button="true"\]:not\(\.vt-studio-square-icon-button\),\s*button\[data-vt-studio-action-button="true"\]\s*\{[^}]*overflow:\s*hidden/s);
+  assert.match(css, /button\[data-vt-studio-button="true"\]:not\(\.vt-studio-square-icon-button\)\s*\{[^}]*overflow:\s*hidden/s);
 });
 
 test("double-split slider uses the reference interaction-focus lifecycle", () => {

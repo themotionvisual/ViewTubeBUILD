@@ -1,7 +1,6 @@
 import React from "react"
 import { Check, Plus, Rows3, Settings2, Sparkles } from "lucide-react"
 import {
-  StudioActionButton,
   StudioBrainStatusBadge,
   StudioButton,
   StudioCheckbox,
@@ -108,7 +107,6 @@ const OPTIONS_AB: StudioDropdownOption[] = [{ value: "a", label: "OPTION A" }, {
 export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] = [
   // Buttons
   entry("button", "Button", size => <StudioButton sizeVariant={size}>BUTTON</StudioButton>),
-  entry("action-button", "Action Button", size => <StudioActionButton sizeVariant={size}>ACTION</StudioActionButton>),
   entry("split-left-button", "Split Left Button", size => <StudioSplitLeftButton sizeVariant={size} icon={<Sparkles aria-hidden="true" />}>SPLIT LEFT</StudioSplitLeftButton>),
   entry("split-right-button", "Split Right Button", size => <StudioSplitRightButton sizeVariant={size} icon={<Settings2 aria-hidden="true" />}>SPLIT RIGHT</StudioSplitRightButton>),
   entry("double-split-button", "Double Split Button", size => <StudioDoubleSplitButton sizeVariant={size} leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />}>DOUBLE</StudioDoubleSplitButton>),

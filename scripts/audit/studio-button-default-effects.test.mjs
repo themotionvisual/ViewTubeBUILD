@@ -10,7 +10,6 @@ const policy = css.slice(policyStart);
 
 testCase("button primitives own default shadows and paint-only transitions", () => {
   assert.match(policy, /button\[data-vt-studio-button="true"\][\s\S]*?box-shadow:[\s\S]*?transition:\s*box-shadow 150ms ease-out/);
-  assert.match(policy, /button\[data-vt-studio-control="true"\]\[data-vt-studio-action-button="true"\]/);
   assert.doesNotMatch(policy, /transition:[^;]*\btransform\b/);
   assert.match(policy, /:hover:not\(:disabled\)[\s\S]*?transform:\s*none !important/);
   assert.match(policy, /:active:not\(:disabled\)[\s\S]*?transform:\s*none !important/);

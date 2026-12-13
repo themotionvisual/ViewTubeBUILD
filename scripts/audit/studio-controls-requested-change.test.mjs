@@ -50,7 +50,7 @@ test("confirmed module builder composes registered primitives with size and frac
 test("layout builder dropdown lists every confirmed component family from one shared registry", () => {
   const registry = read("src/studio-ui/primitives/StudioLayoutBuilder.tsx");
   for (const name of [
-    "StudioButton", "StudioActionButton", "StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioPlayPauseButton",
+    "StudioButton", "StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioPlayPauseButton",
     "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
     "StudioTextInput", "StudioNumberInput", "StudioTextArea", "StudioTextBox", "StudioSideTextCounter", "StudioSideTextCounterIcon",
     "StudioDropdown", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown",

@@ -61,7 +61,7 @@ describe("confirmed composite primitive catalog", () => {
 
     expect(representative).toContain('title="Direct Imported Primitive Representatives · Standard" defaultOpen')
     for (const primitive of [
-      "StudioButton", "StudioActionButton", "StudioTwoLineButton", "StudioSplitTwoLineButton",
+      "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton",
       "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
       "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
       "StudioPlayPauseButton", "StudioSwitch", "StudioChoice", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",
@@ -72,7 +72,7 @@ describe("confirmed composite primitive catalog", () => {
       "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter",
       "StudioSlider", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
       "StudioSpectrumTag", "StudioCloseableBadge", "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioTagEditor", "StudioUploadFrame",
-      "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule", "StudioInterModule", "StudioTwoLineInterModule", "StudioSplitAccordion", "StudioResponseMetaRow", "StudioChatResponseShell",
+      "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule", "StudioInterModule", "StudioTwoLineInterModule", "StudioSplitAccordion",
     ]) {
       expect(representative).toContain(`data-vt-library-component="${primitive}"`)
     }
@@ -86,7 +86,7 @@ describe("confirmed composite primitive catalog", () => {
     for (const primitive of [
       "StudioBrainStatusIndicator", "StudioInterModule", "StudioTwoLineInterModule",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
-      "StudioSplitAccordion", "StudioResponseMetaRow", "StudioChatResponseShell",
+      "StudioSplitAccordion", 
     ]) {
       expect(directPrimitiveNames).toContain(primitive)
     }
@@ -213,7 +213,7 @@ describe("confirmed composite primitive catalog", () => {
     expect(html).not.toContain("Counters & Sliders")
     const iconButtonModule = html.match(/<details class="([^"]*)"[^>]*data-vt-primitive-title="Studio Icon Button Rail Text Inputs[^"]*"/)
     expect(iconButtonModule?.[1] ?? "").not.toContain("vt-confirmed-button-family")
-    expect(source).not.toContain("<ConfirmedCatalogFamilyGroups>\n       <Family title=\"StudioChatComposerDock")
+    expect(source).not.toMatch(/StudioChatComposerDock|StudioChatResponseShell|StudioResponseMetaRow|StudioActionButton|MetadataEditorRecipe|SearchResultsRecipe/);
     expect(source).toContain("useConfirmedAdditionalPrimitiveSections")
     expect(source).toContain('title="Compatibility Field Exports · Standard"')
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
@@ -782,7 +782,7 @@ describe("confirmed primitive representative coverage", () => {
       "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
       "StudioInterModule", "StudioTwoLineInterModule", "StudioSplitAccordion", "StudioBrainStatusBadge",
-      "StudioBrainStatusIndicator", "StudioResponseMetaRow", "StudioChatResponseShell",
+      "StudioBrainStatusIndicator",
     ]) {
       expect(markup, primitive).toContain(`data-vt-library-component="${primitive}"`);
     }

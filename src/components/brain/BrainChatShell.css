@@ -1,6 +1,4 @@
-/* Brain chat compositions — layout only; Studio owns control geometry.
- * Adjusted for StudioChatComposerDock / BrainComposerDock on current branch.
- */
+/* Brain chat compositions — layout only; Studio owns control geometry. */
 
 .vt-brain-chat-shell {
   position: relative;
@@ -43,14 +41,6 @@
   padding: 8px;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
   background: #fff;
-}
-
-/* Dock owns border + padding — suppress shell chrome (mirrors studio-chat-composer-dock.css) */
-.vt-brain-chat-shell__composer:has([data-vt-studio-primitive="StudioChatComposerDock"]),
-.vt-brain-chat-shell__composer:has(.vt-studio-chat-composer-dock) {
-  border-top: 0;
-  padding: 0;
-  background: transparent;
 }
 
 .vt-brain-chat-shell__sheet {
@@ -290,4 +280,36 @@
 
 .vt-brain-composer-bar__send {
   align-self: stretch;
+}
+
+/* Brain-owned chat column and keyboard viewport behavior (formerly coupled to the Studio composer stylesheet). */
+.vt-brain-chat-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.vt-brain-chat-column__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vt-brain-chat-column__dock {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.vt-brain-module-shell {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.vt-brain-module-shell[data-keyboard-open="true"] {
+  overflow: hidden;
 }
