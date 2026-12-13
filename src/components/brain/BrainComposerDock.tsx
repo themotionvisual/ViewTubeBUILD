@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react"
 import { BookOpen, Eraser, LayoutGrid, PanelRight, Send, Wrench, X, Zap } from "lucide-react"
 import {
-  StudioChatComposerDock,
   StudioLedBadgeTab,
   StudioSplitTwoLineButton,
   StudioSquareIconButton,
@@ -108,11 +107,8 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
   const canSend = hasDraft && !busy
 
   return (
-    <StudioChatComposerDock
-      layout="toolbar-actions"
-      className={`vt-brain-composer-dock ${className}`.trim()}
-      aria-label="Brain message composer"
-      status={
+    <section className={`vt-brain-composer-dock ${className}`.trim()} aria-label="Brain message composer">
+      <div className="vt-brain-composer-dock__status">
         resolvedStatus ? (
           <BrainChatStatusBadge status={resolvedStatus} label={statusLabel} />
         ) : (
@@ -120,9 +116,10 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
             Enter to send <span aria-hidden="true">·</span> Shift+Enter for a new line
           </span>
         )
-      }
-      chips={
-        activePromptTitle ? (
+      </div>
+      {activePromptTitle ? (
+        <div className="vt-brain-composer-dock__source">
+          
           <div className="vt-brain-composer-source" data-vt-brain-part="composer-attachments">
             <StudioLedBadgeTab
               mode="badge"
@@ -146,9 +143,9 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
               onClick={() => onClearActivePrompt?.()}
             />
           </div>
-        ) : null
-      }
-      field={
+        </div>
+      ) : null}
+      <div className="vt-brain-composer-dock__field-row">
         <div className="vt-brain-composer-field" data-vt-brain-part="composer-field">
           <label className="sr-only" htmlFor="brain-composer">
             Message to ViewTube Brain
@@ -210,8 +207,9 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
             />
           </div>
         </div>
-      }
-      tray={
+      </div>
+      <div className="vt-brain-composer-dock__bottom-row">
+        <div className="vt-brain-composer-dock__tray">
         <>
           <StudioSplitTwoLineButton
             ref={promptLauncherRef}
@@ -296,8 +294,9 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
             </>
           ) : null}
         </>
-      }
-    />
+        </div>
+      </div>
+    </section>
   )
 }
 
