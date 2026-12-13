@@ -684,7 +684,7 @@ describe("tactile button press accessibility and exclusion contract", () => {
     const css = readStudioControlCss()
     expect(css).toContain('button[data-vt-studio-button="true"]:focus-visible { outline:3px solid')
     expect(css).toContain('button[data-vt-studio-button="true"]:disabled { cursor:not-allowed; opacity:.5; transform:none; }')
-    expect(css).toContain('button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:disabled { cursor: not-allowed; opacity: .5; transform: none; }')
+    expect(css).toContain('button[data-vt-studio-button="true"]:disabled { cursor: not-allowed; opacity: .5; transform: none; }')
     expect(css).toContain('button[data-vt-studio-button="true"]:active:not(:disabled)')
     expect(css).toContain('transform: none !important;')
     expect(css).toContain('@media (prefers-reduced-motion:reduce)')
