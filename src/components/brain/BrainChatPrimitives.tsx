@@ -74,7 +74,7 @@ export const BrainResponseLayout: React.FC<{
     data-vt-brain-component="BrainResponseLayout"
     data-vt-brain-response-layout="true"
     aria-label={title}
-    className={`overflow-hidden ${className}`}
+    className={`vt-brain-response-layout ${className}`}
   >
     <header data-slot="metadata">
       {header ?? (
