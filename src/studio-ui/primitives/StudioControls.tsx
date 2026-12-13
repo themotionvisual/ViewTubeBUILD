@@ -1211,33 +1211,6 @@ export const StudioSplitTwoLineButton = React.forwardRef<HTMLButtonElement, Stud
 StudioSplitTwoLineButton.displayName = "StudioSplitTwoLineButton"
 
 
-/**
- * Prominent workflow action button defaults to Supreme and supports Standard and Compact variants.
- */
-export interface StudioActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  sizeVariant?: StudioControlInteractiveSize
-  tone?: StudioControlTone
-  loading?: boolean
-}
-
-export const StudioActionButton = React.forwardRef<HTMLButtonElement, StudioActionButtonProps>(
-  ({ sizeVariant = "supreme", tone = "accent", loading = false, disabled, children, type = "button", ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      {...props}
-      {...withStudioAttrs(sizeVariant, tone)}
-      data-vt-studio-action-button="true"
-      data-tone={tone}
-      aria-busy={loading || undefined}
-      disabled={disabled || loading}
-    >
-      <span data-vt-studio-action-face>{children}</span>
-    </button>
-  ),
-)
-StudioActionButton.displayName = "StudioActionButton"
-
 export type StudioSquareIconButtonVariant = "v1" | "v2" | "v3" | "v4"
 export type StudioSquareIconPreset = "heart" | "bell" | "sun-moon" | "lock-unlock" | "download-check" | "refresh" | "like"
 
