@@ -21,19 +21,23 @@
   --vt-chevron-rotate-duration: 150ms;
 }
 
-/* Shared glyph box: the collapsing module rail chevron is the size/style reference.
-   The scale reset keeps the dropdown glyphs identical to it instead of the optical
-   split-arrow enlargement. */
+/* Shared glyph box and weight for every dropdown chevron, whether or not it sits
+   in a split icon rail. The box comes from the canonical split icon section
+   tokens, so the glyph is identical in the simple, split-left, split-right,
+   chevron, legend multi and video catalog triggers instead of inheriting each
+   container's own size. The scale reset keeps them identical to the collapsing
+   module reference instead of the optical split-arrow enlargement. */
 html body :is(
   .vt-studio-collapsing-split-module__head [data-rail="end"],
   .vt-studio-chevron-dropdown .vt-studio-chevron-dropdown__rail--chevron,
   .vt-studio-dropdown .vt-studio-dropdown-chevron
 ) > svg {
+  --vt-chevron-glyph-size: calc(var(--vt-split-icon-size, 38px) * .9);
   display: block;
-  width: min(var(--vt-studio-control-icon-size, 38px), 90%);
-  height: min(var(--vt-studio-control-icon-size, 38px), 90%);
+  width: var(--vt-chevron-glyph-size);
+  height: var(--vt-chevron-glyph-size);
   stroke: currentColor;
-  stroke-width: var(--vt-studio-control-icon-stroke, 1.9);
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
   scale: 1;
   transform-origin: 50% 50%;
   rotate: 0deg;
@@ -47,17 +51,55 @@ html body .vt-studio-collapsing-split-module__disclosure > svg {
   width: calc(var(--vt-top-split-size, 44px) * .58);
   height: calc(var(--vt-top-split-size, 44px) * .58);
   stroke: currentColor;
-  stroke-width: var(--vt-studio-control-icon-stroke, 1.9);
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
   transform-origin: 50% 50%;
   rotate: 0deg;
   transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);
 }
 
-/* Legend multi keeps its own token-sized glyph, but shares the motion contract. */
-html body .vt-studio-legend-chevron > svg {
+/* Inline chevron sections sit in a taller stretch box than the trigger content
+   row, which pushed the glyph a few pixels low. Centre the section on the
+   trigger so every dropdown chevron shares one vertical placement. */
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron {
+  align-self: center;
+  min-height: 0;
+}
+
+/* The tall video catalog shell pins its chevron box to the old 28px token, which
+   start-aligns the larger shared glyph. Size the box to the shared glyph so the
+   chevron stays centred like every other dropdown. */
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron {
+  height: calc(var(--vt-split-icon-size, 38px) * .9);
+  max-height: none;
+}
+
+/* Legend multi: the same glyph box, weight and centring as every other dropdown.
+   The span box is retokenised so its reserved padding and the glyph agree. */
+html body .vt-studio-legend-multi .vt-studio-legend-trigger {
+  --vt-legend-chevron-size: calc(var(--vt-split-icon-size, 38px) * .9);
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  margin-block: 0;
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron > svg {
+  --vt-chevron-glyph-size: calc(var(--vt-split-icon-size, 38px) * .9);
+  display: block;
+  width: var(--vt-chevron-glyph-size);
+  height: var(--vt-chevron-glyph-size);
+  stroke: currentColor;
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
   transform-origin: 50% 50%;
   rotate: 0deg;
   transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron > svg * {
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
 }
 
 /* Opening: a slight drop while still pointing straight down, then the glyph rises

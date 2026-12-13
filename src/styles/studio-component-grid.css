@@ -82,6 +82,18 @@
   border-radius: 0 !important;
 }
 
+/* Composite controls wrap their painted face one level down (button face,
+   dropdown trigger, legend trigger). The grid frame is already the exterior
+   border, so those faces must not draw a second perimeter inside the cell. */
+.vt-studio-component-grid__cell :is(
+  [data-vt-studio-button-face],
+  [data-dropdown-trigger="true"],
+  .vt-studio-legend-trigger
+) {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
 /* Propagate size tokens; component-local borders/radii are intentionally disabled. */
 .vt-studio-component-grid[data-size] [data-vt-studio-control="true"] {
   --vt-studio-control-height: var(--scg-height);
