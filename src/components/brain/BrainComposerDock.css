@@ -28,7 +28,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border-top: 2px solid #000;
-  background: #fff;
   --brain-composer-muted: #5b6268;
   --brain-composer-rail: 44px;
   --brain-composer-gap: 4px;
