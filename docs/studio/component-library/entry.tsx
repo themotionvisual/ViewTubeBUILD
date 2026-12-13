@@ -86,7 +86,6 @@ import { StudioCalendarEventChip, StudioCalendarMultiDayBar, StudioCalendarThumb
 import { StudioDropdown } from "/home/claude/viewtube-dev/viewtube/src/studio-ui/primitives/StudioDropdown"
 import { StudioInterModule, StudioTwoLineInterModule } from "/home/claude/viewtube-dev/viewtube/src/studio-ui/primitives/StudioInterModule"
 import { StudioLedBadgeTab } from "/home/claude/viewtube-dev/viewtube/src/studio-ui/primitives/StudioLedBadgeTab"
-import { StudioChatComposerDock } from "/home/claude/viewtube-dev/viewtube/src/studio-ui/primitives/StudioChatComposerDock"
 import "/home/claude/viewtube-dev/viewtube/src/components/studio-hub/studio-hub-primitive-catalogs.css"
 import "/home/claude/viewtube-dev/viewtube/src/styles/studio-confirmed-catalog-modules.css"
 import "/home/claude/viewtube-dev/viewtube/src/styles/studio-video-catalog-dropdown.css"
@@ -159,7 +158,6 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [inlineStepperValue, setInlineStepperValue] = React.useState(24)
   const [splitStepperValue, setSplitStepperValue] = React.useState(36)
   const [sideTextCounterValue, setSideTextCounterValue] = React.useState("42")
-  const [composerValue, setComposerValue] = React.useState("Draft a response…")
   const [compatToggleValue, setCompatToggleValue] = React.useState(false)
   const [compatSwitchValue, setCompatSwitchValue] = React.useState(false)
   const [compatRadioValue, setCompatRadioValue] = React.useState(false)
@@ -320,7 +318,6 @@ const catalogVideos = [
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCalendarMultiDayBar"><span>Calendar Multi-Day Bar · TIMELINE / 20PX</span><StudioCalendarMultiDayBar label="CAMPAIGN WINDOW" kind="milestone" status="DAY 1–3" segment="start" channelWide /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCalendarThumbnailEventChip"><span>Calendar Thumbnail Event Chip · TIMELINE / 20PX</span><StudioCalendarThumbnailEventChip label="NEW VIDEO · CREATOR UPDATE" kind="publish" status="SCHEDULED" selected /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCalendarMediaRail"><span>Calendar Media Rail · STANDARD REPRESENTATIVE</span><StudioCalendarMediaRail label="Campaign thumbnail and event" aspectRatio="16:9" split="double" leftLabel="MEDIA" rightLabel="PUBLISH" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatComposerDock"><span>Chat Composer Dock · STANDARD</span><StudioChatComposerDock status={<span>READY TO SEND</span>} chips={<StudioSpectrumTag label="PUBLIC CONTEXT" spectrumKey="public-context" />} field={<StudioTextInput sizeVariant="standard" value={composerValue} onChange={event => setComposerValue(event.target.value)} aria-label="Composer representative input" />} action={<StudioButton sizeVariant="standard">SEND</StudioButton>} layout="inline-actions" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPublishingCard"><span>Publishing Card · STANDARD</span><StudioPublishingCard sizeVariant="standard" title="A CREATOR UPDATE" description="A representative publishing workflow card." tags={["VIEWTUBE", "CREATOR UPDATE"]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="ResourceLibrarySplitButton"><span>Resource Library Split Button · STANDARD COMPOSITION</span><StudioSplitLeftButton type="button" sizeVariant="standard" icon={<Home aria-hidden="true" />} aria-label="Open resource guide"><span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",minWidth:0}}><strong>YOUTUBE STRATEGY GUIDE</strong><small>ANALYTICS · DATA QUALITY · 8 MIN READ</small></span></StudioSplitLeftButton></div>
       </div>
