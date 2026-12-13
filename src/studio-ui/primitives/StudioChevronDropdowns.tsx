@@ -88,7 +88,7 @@ const ChevronDropdownCore: React.FC<CoreProps> = ({
   }
 
   const chevron = (
-    <span className={`vt-studio-chevron-dropdown__rail vt-studio-chevron-dropdown__rail--chevron vt-studio-chevron-dropdown__rail--${variant === "chevron-left" ? "start" : "end"}`} aria-hidden="true" data-vt-studio-dropdown-chevron="true">
+    <span className={`vt-studio-chevron-dropdown__rail vt-studio-chevron-dropdown__rail--chevron vt-studio-chevron-dropdown__rail--${variant === "chevron-left" ? "start" : "end"}`} aria-hidden="true" data-vt-studio-dropdown-chevron="true" data-vt-studio-split-rail data-vt-split-icon-section data-rail={variant === "chevron-left" ? "start" : "end"}>
       <ChevronDown size={STUDIO_DROPDOWN_TOKENS.chevronSize[sizeVariant]} strokeWidth={STUDIO_DROPDOWN_TOKENS.chevronStroke[sizeVariant]} />
     </span>
   )
@@ -121,7 +121,7 @@ const ChevronDropdownCore: React.FC<CoreProps> = ({
       >
         {variant === "chevron-left" ? chevron : null}
         {variant === "icon-chevron" ? (
-          <span className="vt-studio-chevron-dropdown__rail vt-studio-chevron-dropdown__rail--icon vt-studio-chevron-dropdown__rail--start" aria-hidden="true">
+          <span className="vt-studio-chevron-dropdown__rail vt-studio-chevron-dropdown__rail--icon vt-studio-chevron-dropdown__rail--start" aria-hidden="true" data-vt-studio-split-rail data-vt-split-icon-section data-rail="start">
             {icon ?? <Sparkles />}
           </span>
         ) : null}

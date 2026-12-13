@@ -1,5 +1,5 @@
 /* Custom dropdown authority. Native select popups are browser-owned. */
-html body .vt-studio-dropdown button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
+html body .vt-studio-dropdown:not(.vt-studio-chevron-dropdown) button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
   --vt-dropdown-inner-height: calc(var(--vt-studio-control-height) - 2 * var(--vt-studio-control-stroke));
   --vt-dropdown-segment-track: calc(var(--vt-studio-control-height) - var(--vt-studio-control-stroke));
   box-sizing: border-box; display: grid;
@@ -9,7 +9,7 @@ html body .vt-studio-dropdown button[data-vt-studio-control="true"][data-dropdow
   background: var(--vt-studio-control-accent, var(--pair-a));
 }
 /* Same specificity as the common trigger rule, plus the variant class. */
-html body .vt-studio-dropdown.is-split-left button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
+html body .vt-studio-dropdown.is-split-left:not(.vt-studio-chevron-dropdown) button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
   grid-template-columns: var(--vt-dropdown-segment-track) minmax(0, 1fr) var(--vt-dropdown-segment-track);
 }
 html body .vt-studio-dropdown button[data-dropdown-trigger="true"] [data-vt-studio-split-face] { display: contents; }
@@ -114,10 +114,21 @@ html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="micro
 /* Global default: menu rows sit in one flex column with a fixed 3px gap (the legend multi spacing), so
    no sibling-margin or margin override can collapse the spacing between rows. */
 html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
-  display: flex !important; flex-direction: column; gap: 3px;
+  display: flex !important; flex-direction: column; gap: var(--vt-studio-dropdown-menu-row-gap, 3px);
 }
 html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-dropdown-option, .vt-studio-legend-option, .vt-studio-legend-clear) {
   margin: 0 !important; flex: 0 0 auto;
+}
+
+/* Legend multi wraps its rows in an inner options group, so the panel's flex gap cannot reach the rows.
+   Give that group the same global row gap, keeping legend row spacing identical to every other menu. */
+html body .vt-studio-legend-menu .vt-studio-legend-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vt-studio-dropdown-menu-row-gap, 3px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
 }
 
 /* Legend multi chevron imports the default dropdown chevron size (same token the other dropdowns use). */
