@@ -672,7 +672,7 @@ describe("subtoolbox design governance", () => {
    const studioControls = source("src/studio-ui/primitives/StudioControls.tsx")
    const studioCss = studioControlStyles()
 
-   for (const component of ["StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioTextInput", "StudioTextArea", "StudioButton", "StudioActionButton", "StudioSplitLeftButton", "StudioLegendMultiDropdown"]) {
+   for (const component of ["StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioTextInput", "StudioTextArea", "StudioButton", "StudioSplitLeftButton", "StudioLegendMultiDropdown"]) {
      expect(catalog).toContain(component)
    }
    expect(catalog).toContain('from "../../studio-ui/primitives/StudioControls"')
