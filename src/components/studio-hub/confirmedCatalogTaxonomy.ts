@@ -199,7 +199,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },
-  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Recipes/ },
+  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module/ },
 ]
 
 export const classifyConfirmedCatalogTitle = (title: string, componentName = ""): ConfirmedCatalogFamilyId => {

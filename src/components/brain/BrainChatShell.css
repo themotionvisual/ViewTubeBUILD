@@ -43,6 +43,19 @@
   background: #fff;
 }
 
+/* The nested Brain workspace composer owns its own border, padding and safe-area inset. */
+.vt-brain-chat-shell__composer:has(.vt-brain-composer-dock) {
+  border-top: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.vt-brain-chat-shell__composer:has(.vt-brain-composer-dock) > .vt-brain-chat-column__dock {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .vt-brain-chat-shell__sheet {
   position: absolute;
   inset: 0;

@@ -369,7 +369,7 @@ export function buildRegistry(root = process.cwd()) {
         specimen.component === item.imported && specimen.tags.includes(item.local)
       ),
       rendered: catalogJsxTags.has(item.local),
-    }]))).values()];
+    }])).values()];
 
   const sourceDeclarations = [...parsedFiles.entries()]
     .filter(([filePath]) => isStudioModule(filePath))

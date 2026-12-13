@@ -60,7 +60,7 @@ import {
   StudioSplitLeftDropdown,
   StudioUploadFrame,
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS,
- } from "../../studio-ui/primitives/StudioControls"
+} from "../../studio-ui/primitives/StudioControls"
 import {
   StudioArrowToggle,
   StudioSideToggle,

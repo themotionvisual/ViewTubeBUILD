@@ -96,6 +96,20 @@ test("split icon sections and icon-group sections take geometry only from studio
   assert.deepEqual(offenders, [], `Move these declarations into ${SPLIT}:\n${offenders.join("\n")}`)
 })
 
+test("square icon group geometry has one palette-colored owner", () => {
+  const entry = read("src/styles/studio-control-entry.css")
+  const imports = [...entry.matchAll(/@import\s+"([^"]+)"/g)].map((m) => m[1])
+  assert.ok(!imports.includes("./studio-square-icon-group-dividers.css"),
+    "the separate divider sheet must not compete with the canonical split-icon owner")
+  assert.equal(fs.existsSync(path.join(root, "src/styles/studio-square-icon-group-dividers.css")), false,
+    "the duplicate square-icon group stylesheet must be retired")
+
+  const groupRules = rules(read(SPLIT)).filter(({ selector }) => selector.includes("square-icon-button-group"))
+  const blackRules = groupRules.filter(({ body }) => /(?:border(?:-[\w-]+)?|background)\s*:[^;]*(?:#000(?:000)?\b|black\b)/i.test(body))
+  assert.deepEqual(blackRules, [],
+    "square icon group borders and dividers must use the VT12 semantic pair, not black")
+})
+
 test("caret-color and caret-shape are declared only in studio-text-caret.css", () => {
   const offenders = []
   for (const file of cssFiles) {
@@ -118,6 +132,8 @@ test("single sources are imported last by the studio entry and globally by index
   // split perimeters and the data-visual module sheet were appended after the
   // caret layer, so pin the order instead of the tail positions.
   const at = (name) => imports.indexOf(name)
+  assert.ok(at("./studio-control-requested-refinements-2026-12-09.css") >= 0, "requested refinements must remain registered")
+  assert.ok(at("./studio-control-requested-refinements-2026-12-09.css") < at("./studio-split-icon-section.css"), "canonical geometry follows correction layers")
   assert.ok(at("./studio-split-icon-section.css") >= 0, "split icon sheet must be imported by the control entry")
   assert.ok(at("./studio-split-icon-section.css") < at("./studio-split-button-geometry.css"), "split perimeters follow the icon sheet")
   assert.ok(at("./studio-split-button-geometry.css") < at("./studio-text-caret.css"), "the caret remains the final field layer")

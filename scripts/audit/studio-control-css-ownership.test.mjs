@@ -55,11 +55,19 @@ test("system layer defines the disabled dropdown option rule only once", () => {
     "disabled dropdown cursor/opacity defaults should not be repeated");
 });
 
-test("distill layer defines the icon-group base rule only once", () => {
+test("split-icon sheet is the only owner of square icon group geometry", () => {
+  const splitIcon = read("src/styles/studio-split-icon-section.css");
+  const system = read("src/styles/studio-control-system.css");
   const distill = read("src/styles/studio-control-distill-overrides.css");
-  const baseRules = distill.split("\n").filter((line) => line.trim() === ".vt-studio-square-icon-button-group {");
-  assert.equal(baseRules.length, 1,
-    "the content-sized icon-group base rule should be defined once; Brain-specific scoping stays separate");
+  const entry = read("src/styles/studio-control-entry.css");
+  assert.equal(splitIcon.split("\n").filter((line) => line.trim() === ".vt-studio-square-icon-button-group {").length, 1,
+    "the canonical split-icon sheet owns one group token/base rule");
+  assert.doesNotMatch(system, /\.vt-studio-square-icon-button-group/,
+    "the legacy system sheet must not restyle the group");
+  assert.doesNotMatch(distill, /\.vt-studio-square-icon-button-group/,
+    "the distill layer must not restyle the group");
+  assert.doesNotMatch(entry, /studio-square-icon-group-dividers\.css/,
+    "the duplicate group divider sheet must not be imported");
 });
 
 test("canonical system owns one scoped spacing-unit declaration", () => {
