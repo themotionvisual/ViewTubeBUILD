@@ -8,12 +8,12 @@
 }
 
 /* Flush buttons, centered icon buttons, and tighter two-line labels. */
-button[data-vt-studio-button="true"], button[data-vt-studio-action-button="true"] {
+button[data-vt-studio-button="true"] {
   padding: 0 !important; border: var(--vt-studio-control-stroke) solid #000; border-radius: var(--vt-studio-control-radius);
   height: var(--vt-studio-control-height); min-height: var(--vt-studio-control-height); font-size: var(--vt-studio-control-font-size);
   font-weight: 1000; -webkit-text-stroke: var(--vt-studio-control-text-stroke) currentColor; overflow: hidden;
 }
-button[data-vt-studio-button="true"] > [data-vt-studio-button-face], button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
+button[data-vt-studio-button="true"] > [data-vt-studio-button-face] {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: clip;
 }
 button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"] [data-vt-studio-button-label] {
