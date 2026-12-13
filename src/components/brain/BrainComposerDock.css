@@ -129,7 +129,7 @@
   width: 100%;
 }
 
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__tray > * {
+.vt-brain-composer-dock .vt-brain-composer-dock__tray > * {
   flex: 1 1 0;
   min-width: 0;
 }
@@ -172,13 +172,13 @@
 
 /* The keyboard hint is a desktop affordance; phones have no Shift+Enter. */
 @media (max-width: 639px) {
-  .vt-brain-composer-dock .vt-studio-chat-composer-dock__status:has(> .vt-brain-composer-hint) {
+  .vt-brain-composer-dock .vt-brain-composer-dock__status:has(> .vt-brain-composer-hint) {
     display: none;
   }
 }
 
 @media (max-width: 420px) {
-  .vt-brain-composer-dock.vt-studio-chat-composer-dock {
+  .vt-brain-composer-dock {
     padding-inline: 6px;
   }
 }
