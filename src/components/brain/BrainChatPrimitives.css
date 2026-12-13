@@ -34,3 +34,17 @@
   font-size: clamp(16px, 4.5vw, 24px);
   -webkit-text-stroke: 0;
 }
+
+
+/* Brain-owned response layout; independent of the retired Studio response-shell primitive. */
+.vt-brain-response-layout {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: #fff;
+}
+.vt-brain-response-layout > [data-slot="metadata"] { min-width: 0; }
+.vt-brain-response-layout > [data-slot="response"] { min-width: 0; }
+.vt-brain-response-layout > [data-slot="actions"] { min-width: 0; }
