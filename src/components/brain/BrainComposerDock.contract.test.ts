@@ -69,7 +69,7 @@ describe("Brain composer Studio contract", () => {
   it("lets the tools row share the full width and never clips a focus ring", () => {
     const tray = declarations.slice(
       declarations.indexOf(".vt-brain-composer-dock__tray {"),
-      declarations.indexOf(".vt-studio-chat-composer-dock__tray > *"),
+      declarations.indexOf(".vt-brain-composer-dock__tray > *"),
     )
     expect(tray).toContain("display: flex")
     expect(tray).toContain("align-items: stretch")
