@@ -25,9 +25,18 @@
  * starts and ends on the same left and right edge.
  */
 .vt-brain-composer-dock {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom, 0px));
   border-top: 2px solid #000;
+  position: relative;
+  z-index: 5;
   --brain-composer-muted: #5b6268;
   --brain-composer-rail: 44px;
   --brain-composer-gap: 4px;
@@ -88,6 +97,10 @@
  .vt-brain-composer-dock .vt-brain-composer-dock__field-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--brain-composer-gap);
+  min-width: 0;
+  width: 100%;
 }
 
 /* Message field and its rail: one row, so the rail is always as tall as the field. */
