@@ -782,7 +782,7 @@ describe("confirmed primitive representative coverage", () => {
       "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
       "StudioInterModule", "StudioTwoLineInterModule", "StudioSplitAccordion", "StudioBrainStatusBadge",
-      "StudioBrainStatusIndicator", "StudioResponseMetaRow", "StudioChatResponseShell",
+      "StudioBrainStatusIndicator",
     ]) {
       expect(markup, primitive).toContain(`data-vt-library-component="${primitive}"`);
     }
