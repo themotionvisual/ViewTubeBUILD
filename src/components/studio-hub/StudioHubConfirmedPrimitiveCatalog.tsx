@@ -81,6 +81,7 @@ import { StudioCalendarEventChip, StudioCalendarMultiDayBar, StudioCalendarThumb
 import { StudioDropdown } from "../../studio-ui/primitives/StudioDropdown"
 import { StudioInterModule, StudioTwoLineInterModule } from "../../studio-ui/primitives/StudioInterModule"
 import { StudioVideoCatalogDropdown } from "../../studio-ui/primitives/StudioVideoCatalogDropdown"
+import { StudioChevronLeftDropdown, StudioChevronRightDropdown, StudioIconChevronDropdown } from "../../studio-ui/primitives/StudioChevronDropdowns"
 import { StudioTagInputEditor } from "../../studio-ui/primitives/StudioTagInputEditor"
 import { ConfirmedNewDesignSpecimens } from "./StudioConfirmedNewDesignSpecimens"
 import { StudioDataVisualModule } from "../../studio-ui/primitives/StudioDataVisualModule"
@@ -127,6 +128,12 @@ export {
   type ConfirmedCatalogFamilyName,
   type StudioCatalogSize,
 } from "./confirmedCatalogTaxonomy"
+
+const CHEVRON_DROPDOWN_OPTIONS = [
+  { value: "a", label: "OPTION A" },
+  { value: "b", label: "OPTION B" },
+  { value: "c", label: "OPTION C" },
+] as const
 
 /** Representative catalog records for StudioVideoCatalogDropdown; null thumbnails render the built-in 16:9 stand-in graphic. */
 const CATALOG_DROPDOWN_VIDEOS = [
@@ -599,6 +606,8 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioRadio"><span>Radio · STANDARD</span><StudioRadio skin="solid" checked={compatRadioValue} onClick={() => setCompatRadioValue(value => !value)} sizeVariant="standard" aria-label="Radio standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCheckbox"><span>Checkbox · STANDARD</span><StudioCheckbox skin="solid" checked={compatCheckValue} onClick={() => setCompatCheckValue(value => !value)} sizeVariant="standard" aria-label="Checkbox standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioXCheckbox"><span>X Checkbox · STANDARD</span><StudioXCheckbox skin="solid" checked={compatXValue} onClick={() => setCompatXValue(value => !value)} sizeVariant="standard" aria-label="X checkbox standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioSwitchFourSkinRows"><span>SWITCH · ROUND + RECTANGULAR · FOUR SKINS</span><ConfirmedSwitchVariantRows /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioChoiceFourSkinRows"><span>RADIO / CHECKBOX / X CHECKBOX · FOUR SKINS</span><ConfirmedChoiceVariantRows /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChoice"><span>StudioChoice · CANONICAL FACE · STANDARD</span><StudioChoice kind="checkbox" mark="check" checked={compatCheckValue} sizeVariant="standard" onClick={() => setCompatCheckValue(value => !value)} aria-label="StudioChoice canonical face standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioArrowToggle"><span>Arrow Toggle · STANDARD</span><StudioArrowToggle size="standard" value={arrowValue} options={options} onValueChange={setArrowValue} ariaLabel="Arrow toggle standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studiotoggle"><span>Studiotoggle · STANDARD ALIAS</span><Studiotoggle value={compatToggleValue} onValueChange={setCompatToggleValue} aria-label="Studiotoggle compatibility specimen" /></div>
@@ -629,6 +638,9 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftDropdown"><span>Split Left Dropdown · STANDARD</span><StudioSplitLeftDropdown sizeVariant="standard" ariaLabel="Split left dropdown standard specimen" defaultValue="balanced" options={dropdownOptions} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLegendMultiDropdown"><span>Legend Multi Dropdown · STANDARD</span><StudioLegendMultiDropdown label="VIDEOS" sizeVariant="standard" accessibleLabel="Legend multi dropdown standard specimen" defaultValue={["videos"]} options={[{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVideoCatalogDropdown"><span>Video Catalog Dropdown · STANDARD</span><StudioVideoCatalogDropdown label="Video catalog standard specimen" options={CATALOG_DROPDOWN_VIDEOS} defaultValue="catalog-2" sizeVariant="standard" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronLeftDropdown"><span>CHEVRON SPLIT-LEFT DROPDOWN · STANDARD</span><StudioChevronLeftDropdown label="Chevron split-left dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronRightDropdown"><span>CHEVRON SPLIT-RIGHT DROPDOWN · STANDARD</span><StudioChevronRightDropdown label="Chevron split-right dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconChevronDropdown"><span>DOUBLE SPLIT DROPDOWN · ICON LEFT + CHEVRON RIGHT</span><StudioIconChevronDropdown label="Icon and chevron dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTagInputEditor"><span>Tag Input Editor · STANDARD</span><StudioTagInputEditor variant="closeable" sizeVariant="standard" defaultValue={["EDITING", "SHORTS"]} /></div>
         <h4 className="vt-confirmed-representative-heading">MODULES & FRAMES</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTopSplitModule"><span>Top Split Module · STANDARD</span><StudioTopSplitModule title="MODULE HEADER" split="double" startIcon={<Home aria-hidden="true" />} endIcon={<Settings2 aria-hidden="true" />} sizeVariant="standard"><p>Production top-split module body.</p></StudioTopSplitModule></div>
@@ -1165,6 +1177,12 @@ const ConfirmedStudioDropdownFamily: React.FC = () => {
         <StudioSplitLeftDropdown sizeVariant={size} defaultValue="explore" options={options} ariaLabel={`${size} split-left dropdown`} />
         <StudioLegendMultiDropdown sizeVariant={size} label="FORMAT" defaultValue={["videos"]} options={multiOptions} />
       </div>)}
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronDropdownFamily">
+        <span>STANDARD · CHEVRON SPLIT-LEFT / SPLIT-RIGHT / DOUBLE-SPLIT</span>
+        <StudioChevronLeftDropdown label="Chevron split-left dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+        <StudioChevronRightDropdown label="Chevron split-right dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+        <StudioIconChevronDropdown label="Icon and chevron dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+      </div>
       <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDropdown-disabled">
         <span>STANDARD · DISABLED / NO OPTIONS / CONNECTION MESSAGE</span>
         <StudioDropdown sizeVariant="standard" defaultValue="" options={[]} disabled placeholder="UNAVAILABLE" ariaLabel="Disabled dropdown specimen" />
