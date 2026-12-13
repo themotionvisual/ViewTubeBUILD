@@ -4,7 +4,7 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { StudioDropdown } from "./primitives/StudioDropdown"
-import { StudioActionButton, StudioButton, StudioCloseableBadge, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
+import { StudioButton, StudioCloseableBadge, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
@@ -18,14 +18,14 @@ describe("Studio Hub canonical controls", () => {
     const html = renderToStaticMarkup(
       <>
         <StudioButton sizeVariant="compact">Compact</StudioButton>
-        <StudioActionButton>Action</StudioActionButton>
+        <StudioButton sizeVariant="supreme">Action</StudioButton>
         <StudioSplitLeftButton icon={<span>i</span>}>Split</StudioSplitLeftButton>
       </>,
     )
 
     expect(html).toContain('data-vt-studio-control="true"')
     expect(html).toContain('data-size="compact"')
-    expect(html).toContain('data-vt-studio-action-button="true"')
+    expect(html).toContain('data-size="supreme"')
     expect(html).toContain('data-split-left="true"')
     expect(html).toContain("data-vt-studio-split-rail")
     expect(html).toContain("data-vt-studio-button-face")
@@ -75,7 +75,7 @@ describe("Studio Hub canonical controls", () => {
     expect(css).toContain("border-right:var(--vt-studio-control-stroke) solid #000")
     expect(css).not.toContain("--vt-studio-control-hover-offset:.75px")
     expect(css).toContain("--vt-studio-control-icon-size:24px")
-    expect(css).toContain('button[data-vt-studio-control="true"][data-vt-studio-action-button')
+    expect(css).toContain('button[data-vt-studio-button="true"][data-size="supreme"')
   })
 
 
