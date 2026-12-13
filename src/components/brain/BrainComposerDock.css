@@ -2,9 +2,8 @@
  * Brain composer composition only (layout and placement).
  *
  * StudioTextArea, StudioSplitTwoLineButton and StudioSquareIconButton own control
- * geometry, borders, fill, typography, focus and interaction. StudioChatComposerDock
- * owns the pinned shell, its top rule and the safe-area inset. Nothing here skins a
- * control; it lines them up on one grid.
+ * geometry, borders, fill, typography, focus and interaction. This Brain-owned shell
+ * handles placement, top rule and safe-area inset only.
  *
  * One grid for every row: a flexible main column and a 44px rail, 4px apart. The tools
  * row has no rail; its buttons share the full width in equal columns.
@@ -35,13 +34,13 @@
 }
 
 /* Rhythm: one 4px gap between rows (Studio spacing unit), no extra seams. */
-.vt-brain-composer-dock.vt-studio-chat-composer-dock {
+.vt-brain-composer-dock {
   gap: var(--brain-composer-gap);
   padding: 8px 10px max(10px, env(safe-area-inset-bottom, 0px));
 }
 
 /* Status row: keyboard hint when idle, truthful Brain status while working. */
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__status {
+.vt-brain-composer-dock .vt-brain-composer-dock__status {
   min-height: 0;
   min-width: 0;
 }
@@ -82,8 +81,8 @@
   text-overflow: clip;
 }
 
-/* The dock's own field row reserves a trailing track for an inline action; the toolbar layout has none. */
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__field-row {
+/* The Brain field row reserves a trailing action rail. */
+.vt-brain-composer-dock .vt-brain-composer-dock__field-row {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -113,7 +112,7 @@
 }
 
 /* Tools row: one full-width track; the tray divides it into equal columns. */
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__bottom-row {
+.vt-brain-composer-dock .vt-brain-composer-dock__bottom-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
@@ -121,7 +120,7 @@
   width: 100%;
 }
 
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__tray {
+.vt-brain-composer-dock .vt-brain-composer-dock__tray {
   display: flex;
   align-items: stretch;
   gap: var(--brain-composer-gap);
@@ -133,11 +132,6 @@
 .vt-brain-composer-dock .vt-studio-chat-composer-dock__tray > * {
   flex: 1 1 0;
   min-width: 0;
-}
-
-/* The dock always renders its (here unused) action slot; keep it out of the grid. */
-.vt-brain-composer-dock .vt-studio-chat-composer-dock__action:empty {
-  display: none;
 }
 
 /* Wrappers (not the buttons) show and hide: Studio's button skin owns each button's own display. */
