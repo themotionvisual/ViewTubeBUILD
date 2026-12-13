@@ -34,8 +34,8 @@ export type StudioInteractiveChecklistProps = {
 
 /**
  * Interactive checklist composition: a standard StudioTopSplitModule (split-left header = title) holding standard
- * X-checkbox rows with 20px spectrum tags, add-task title + subtitle inputs, and the completion bar at the bottom.
- * Rows run edge to edge; the module body carries no side padding.
+ * X-checkbox rows with 20px spectrum tags, add-task title + subtitle inputs (title first, subtitle underneath),
+ * and the completion bar at the bottom. Rows and dividers run edge to edge; each row pads its own sides.
  */
 export function StudioInteractiveChecklist({
   items,
@@ -159,15 +159,6 @@ export function StudioInteractiveChecklist({
           })}
         </ul>
         <div className="vt-studio-checklist__add">
-          <StudioTextInput
-            sizeVariant="standard"
-            value={subtitleDraft}
-            placeholder={subtitlePlaceholder}
-            aria-label="New task subtitle"
-            autoComplete="off"
-            onChange={(event) => setSubtitleDraft(event.target.value)}
-            onKeyDown={onEnter}
-          />
           <StudioSplitRightTextInput
             sizeVariant="standard"
             value={draft}
@@ -178,6 +169,15 @@ export function StudioInteractiveChecklist({
             rightIcon={<Plus aria-hidden="true" />}
             rightIconLabel="Add task"
             onRightIconClick={addTask}
+            onKeyDown={onEnter}
+          />
+          <StudioTextInput
+            sizeVariant="standard"
+            value={subtitleDraft}
+            placeholder={subtitlePlaceholder}
+            aria-label="New task subtitle"
+            autoComplete="off"
+            onChange={(event) => setSubtitleDraft(event.target.value)}
             onKeyDown={onEnter}
           />
         </div>

@@ -1,5 +1,6 @@
 /* StudioInteractiveChecklist body — lives inside a standard StudioTopSplitModule (module owns border + header).
-   The module body and the rows carry no side padding so rows run fully edge to edge. */
+   The module body carries no padding, so rows and their dividers run edge to edge; each row pads its own sides
+   so the checkbox and badge keep the same 8px inset as the inputs. */
 
 .vt-studio-checklist-module > .vt-studio-top-split-module__body {
   padding: 0 !important;
@@ -8,6 +9,7 @@
 .vt-studio-checklist {
   --vt-check-stroke: var(--vt-studio-control-stroke, 3px);
   --vt-check-control-size: var(--vt-studio-control-height, 44px);
+  --vt-check-side: 8px;
   /* Colour pair: every tint derives from the secondary (pair-b); no literal colours. */
   --vt-check-secondary: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
   display: flex;
@@ -36,7 +38,7 @@
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 4px 0;
+  padding: 4px var(--vt-check-side);
   border-bottom: 1px solid color-mix(in srgb, #000 12%, transparent);
   background: transparent;
 }
@@ -59,11 +61,11 @@
 .vt-studio-checklist__label {
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
   font-weight: 1000;
-  font-size: 14px;
+  font-size: 28px;
   letter-spacing: 0;
   text-transform: uppercase;
   color: #000;
-  line-height: 1.1;
+  line-height: 1.05;
 }
 
 .vt-studio-checklist__desc {
@@ -78,7 +80,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 6px var(--vt-check-side);
   border-bottom: 1px solid color-mix(in srgb, #000 12%, transparent);
 }
 
@@ -88,19 +90,20 @@
   align-items: center;
   justify-content: center;
   height: 32px;
-  margin: 6px 8px 8px;
+  margin: 6px var(--vt-check-side) 8px;
   border: 2px solid #000;
   border-radius: 6px;
   background: color-mix(in srgb, var(--vt-check-secondary) 16%, #fff);
   overflow: hidden;
 }
 
+/* Completed portion: the full-strength secondary colour. */
 .vt-studio-checklist__progress-fill {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  background: color-mix(in srgb, var(--vt-check-secondary) 62%, #fff);
+  background: var(--vt-check-secondary);
   transition: width 180ms ease-out;
 }
 
