@@ -79,3 +79,30 @@ test("retired certification, chat-action, select, search, and specimen-pair demo
   assert.match(confirmedCatalog, /data-vt-library-component="StudioComponentGrid"/)
   assert.match(confirmedCatalog, /data-vt-library-component="StudioComponentGridCell"/)
 })
+
+test("retired Studio designs are absent from exports, catalog, and implementation files", () => {
+  const publicApi = readFileSync("src/studio-ui/index.ts", "utf8");
+  const controlsSource = readFileSync("src/studio-ui/primitives/StudioControls.tsx", "utf8");
+  const confirmedTaxonomy = readFileSync("src/components/studio-hub/confirmedCatalogTaxonomy.ts", "utf8");
+  const confirmedCatalog = readFileSync("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx", "utf8");
+  const retired = [
+    "StudioActionButton", "StudioChatComposerDock", "StudioResponseMetaRow",
+    "StudioChatResponseShell", "MetadataEditorRecipe", "SearchResultsRecipe",
+  ];
+  for (const name of retired) {
+    assert.doesNotMatch(publicApi, new RegExp(name));
+    assert.doesNotMatch(controlsSource, new RegExp(name));
+    assert.doesNotMatch(confirmedTaxonomy, new RegExp(name));
+    assert.doesNotMatch(confirmedCatalog, new RegExp(name));
+  }
+  for (const path of [
+    "src/studio-ui/recipes/index.tsx",
+    "src/studio-ui/primitives/StudioChatComposerDock.tsx",
+    "src/studio-ui/primitives/StudioResponseMetaRow.tsx",
+    "src/studio-ui/primitives/StudioChatResponseShell.tsx",
+    "src/styles/studio-chat-composer-dock.css",
+    "src/styles/studio-response-meta-row.css",
+    "src/styles/studio-chat-response-shell.css",
+  ]) assert.equal(existsSync(path), false, `${path} must be deleted`);
+  assert.match(publicApi, /StudioButton/);
+});
