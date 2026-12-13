@@ -25,6 +25,8 @@
  * starts and ends on the same left and right edge.
  */
 .vt-brain-composer-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 2px solid #000;
   background: #fff;
   --brain-composer-muted: #5b6268;
@@ -84,7 +86,8 @@
 }
 
 /* The Brain field row reserves a trailing action rail. */
-.vt-brain-composer-dock .vt-brain-composer-dock__field-row {
+ .vt-brain-composer-dock .vt-brain-composer-dock__field-row {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
 
