@@ -163,6 +163,8 @@ export type { StudioComponentGridProps, StudioComponentGridCellProps, StudioGrid
 
 export { StudioDropdown } from "./primitives/StudioDropdown"
 export type { StudioDropdownOption, StudioDropdownProps } from "./primitives/StudioDropdown"
+export { StudioChevronLeftDropdown, StudioChevronRightDropdown, StudioIconChevronDropdown } from "./primitives/StudioChevronDropdowns"
+export type { StudioChevronDropdownOption, StudioChevronDropdownProps, StudioIconChevronDropdownProps } from "./primitives/StudioChevronDropdowns"
 export {
   SubToolboxKpiCard,
   SubToolboxSplitDropdown,
