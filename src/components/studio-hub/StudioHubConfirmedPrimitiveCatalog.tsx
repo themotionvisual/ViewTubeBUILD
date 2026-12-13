@@ -357,7 +357,6 @@ const conciseFamilyHeaders: Record<string, string> = {
   "Studio Text Input · Standalone + Simple + Floating + Fixed Label": "Text Input",
   "Studio Text Area · Standalone + Simple + Floating + Fixed Label": "Text Area",
   "Studio Text Box · Supreme + Standard + Compact + Mini + Micro": "Text Box",
-  "Prominent Action · 60px Supreme": "Prominent Action",
   "Square Icon Button · Standard + Compact": "Square Icon Button",
   "Square Icon Button Groups · Five Joined Squares · Standard + Compact": "Icon Button Group",
   "Top Split Module · Left / Right / Double / None": "Top Split Module",
