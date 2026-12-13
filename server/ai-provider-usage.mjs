@@ -9,7 +9,7 @@ import { priceTokenUsage } from "./ai-credit-charge.mjs";
 const readCount = (value, field, { optional = false } = {}) => {
   if (optional && value === undefined) return 0;
   if (!Number.isSafeInteger(value) || value < 0) {
-    throw new Error(`Gemini provider usage field ${field} must be a non-negative safe integer.`);
+    throw new Error(`Gemini provider usage field ${field} must be non-negative safe integers.`);
   }
   return value;
 };
