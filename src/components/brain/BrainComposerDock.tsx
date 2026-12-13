@@ -183,7 +183,7 @@ export const BrainComposerDock: React.FC<BrainComposerDockProps> = ({
         </div>
       </div>
       <div className="vt-brain-composer-dock__bottom-row">
-        <div className="vt-brain-composer-dock__tray">
+        <div className="vt-brain-composer-dock__tray" role="toolbar" aria-label="Composer tools">
           <StudioSplitTwoLineButton ref={promptLauncherRef} data-vt-brain-component="BrainComposerPromptLibraryAction"
             type="button" sizeVariant="compact" icon={<LayoutGrid aria-hidden="true" />} iconSizeVariant="large"
             aria-label="Open prompt library" title="Open prompt library" onClick={onOpenPrompts}
