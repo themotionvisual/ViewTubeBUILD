@@ -347,7 +347,7 @@ const conciseFamilyHeaders: Record<string, string> = {
   "Button · V1–V7 · Proportional size grid": "Buttons",
   "Split Button Family · All Sizes × Left / Right / Double / Two-Line": "Split Buttons & Badges",
   "Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select": "Dropdowns",
-  "  "StudioRadio · All Five Sizes": "Choice Controls",
+  "StudioRadio · All Five Sizes": "Choice Controls",
   "Compatibility Field Exports · Standard": "Compat Fields",
   "Compatibility Control Exports · Standard": "Compat Controls",
   "Component Grid · Grid / Cell / Row": "Component Grid",
