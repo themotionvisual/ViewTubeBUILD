@@ -37,12 +37,6 @@
    .vt-studio-beta-button-design so canonical buttons stay flat. */
 @import "./studio-beta-button-design.css";
 
-/* Final shared geometry owners: split icon sections, split button perimeters,
-   and the text caret. Keep these after family/correction layers. */
-@import "./studio-split-icon-section.css";
-@import "./studio-split-button-geometry.css";
-@import "./studio-text-caret.css";
-
 /* STUDIO-30: Data Visual module chrome composition (canvas geometry stays in
    data-visual-canvas.css). Loaded after controls so controller cells inherit
    production primitives without this sheet restyling them. */
@@ -58,11 +52,18 @@
 /* Closeable badge text contract (centring, global weight, stroke = text colour). Loaded after the refinements sheet. */
 @import "./studio-closeable-badge-text.css";
 
-/* Square icon button group: single divider system, sections sum to the group width. */
-@import "./studio-square-icon-group-dividers.css";
+/* Canonical shared geometry owners follow the requested refinement layer so
+   no later duplicate sheet can override their sizing or divider treatment. */
+@import "./studio-split-icon-section.css";
+@import "./studio-split-button-geometry.css";
+@import "./studio-text-caret.css";
 
 /* Square icon button glyph alignment: no text-button padding on the icon face. */
 @import "./studio-square-icon-face-alignment.css";
 
 /* Chevron stepper button: ONE design shared by counters, arrow toggles, bar toggles and word counters. */
 @import "./studio-chevron-button.css";
+
+/* Single source for collapsing-module and dropdown chevron design + motion.
+   Loaded last so it owns the chevron glyph size, stroke and drop-then-rise rotation. */
+@import "./studio-chevron-motion.css";

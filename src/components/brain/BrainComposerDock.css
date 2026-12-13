@@ -46,7 +46,6 @@
 /* Rhythm: one 4px gap between rows (Studio spacing unit), no extra seams. */
 .vt-brain-composer-dock {
   gap: var(--brain-composer-gap);
-  padding: 8px 10px max(10px, env(safe-area-inset-bottom, 0px));
 }
 
 /* Status row: keyboard hint when idle, truthful Brain status while working. */

@@ -5,7 +5,7 @@ import test from "node:test";
 const toggles = readFileSync("src/styles/studio-control-value-toggles.css", "utf8");
 const splitInput = readFileSync("src/styles/studio-control-split.css", "utf8");
 const splitComponent = readFileSync("src/studio-ui/primitives/StudioSplitTextInput.tsx", "utf8");
-const controls = readFileSync("src/styles/studio-control-system.css", "utf8");
+const controls = readFileSync("src/styles/studio-split-icon-section.css", "utf8");
 const fields = readFileSync("src/styles/studio-control-fields.css", "utf8");
 const splitStyles = readFileSync("src/styles/studio-control-split.css", "utf8");
 const distill = readFileSync("src/styles/studio-control-distill-overrides.css", "utf8");
@@ -112,12 +112,13 @@ test("double-split slider gallery copy matches the canonical rail, center, and p
   assert.ok(catalog.includes("The counter-controlled specimen shares its value with the slider."));
 });
 
-test("square icon button groups retain rounded end faces and allow animation overflow", () => {
-  assert.ok(controls.includes(".vt-studio-square-icon-button-group > :first-child > [data-vt-studio-button-face]"));
-  assert.ok(controls.includes("border-top-left-radius: var(--vt-icon-group-radius, 6px) !important;"));
-  assert.ok(controls.includes(".vt-studio-square-icon-button-group > :last-child > [data-vt-studio-button-face]"));
-  assert.ok(controls.includes("border-top-right-radius: var(--vt-icon-group-radius, 6px) !important;"));
-  assert.ok(controls.includes(".vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button=\"true\"]"));
+test("square icon button groups keep a rounded outer shell, square sections, and animation overflow", () => {
+  assert.ok(controls.includes("border-radius: var(--vt-icon-group-radius, var(--vt-studio-control-radius, 6px));"));
+  assert.ok(controls.includes("border-radius: 0;"));
+  assert.ok(controls.includes("border-top-left-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));"));
+  assert.ok(controls.includes("border-top-right-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));"));
+  assert.ok(controls.includes(".vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group=\"true\"]"));
+  assert.ok(controls.includes("border-left: var(--vt-group-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));"));
   assert.ok(controls.includes("overflow: visible !important;"));
 });
 

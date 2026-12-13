@@ -204,10 +204,6 @@ html body .vt-studio-legend-trigger .vt-studio-legend-chevron svg * {
   stroke-width: var(--vt-studio-dropdown-chevron-stroke, 2.5);
 }
 
-html body .vt-studio-legend-multi[data-open="true"] .vt-studio-legend-trigger .vt-studio-legend-chevron {
-  transform: rotate(180deg);
-}
-
 /* Count badge: the same black pill, now a small square so +N never overlaps the label. */
 html body .vt-studio-legend-count-badge {
   position: relative;

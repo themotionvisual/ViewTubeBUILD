@@ -35,13 +35,16 @@ describe("Confirmed Primitive Library recovery", () => {
       "StudioSideTextCounter", "StudioSideTextCounterIcon",
       "StudioPanelModule", "StudioSpectrumIcon", "StudioMetricIcon",
       "StudioVideoCatalogDropdown", "StudioTagInputEditor",
-    "StudioDataVisualModule",
-      "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
+    "StudioDataVisualModule", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
     ]) {
       expect(catalogSource).toContain(name)
     }
   })
 
+
+  it("keeps retired chat compositions out of the active catalog", () => {
+    expect(catalogSource).not.toMatch(/StudioResponseMetaRow|StudioChatResponseShell|StudioChatComposerDock/)
+  })
 
   it("imports every icon used by catalog specimens", () => {
     const lucideImport = catalogSource.match(/import\s*\{([^}]+)\}\s*from\s*["']lucide-react["']/)

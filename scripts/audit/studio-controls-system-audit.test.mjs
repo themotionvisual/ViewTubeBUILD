@@ -8,6 +8,7 @@ const controls = read("src/studio-ui/primitives/StudioControls.tsx");
 const valueToggles = read("src/studio-ui/primitives/StudioValueToggles.tsx");
 const generated = read("src/styles/studio-control-vars.generated.css");
 const system = read("src/styles/studio-control-system.css");
+const splitIcon = read("src/styles/studio-split-icon-section.css");
 const valueToggleCss = read("src/styles/studio-control-value-toggles.css");
 const core = read("src/styles/studio-control-core.css");
 const split = read("src/styles/studio-control-split.css");
@@ -156,17 +157,18 @@ test("side and double-side toggle rail buttons reuse the side-counter action sys
   assert.ok(system.includes(".vt-studio-side-counter__actions button"));
 });
 
-test("square icon button group is content-width and system-owned with primary/secondary selection", () => {
-  const start = system.indexOf(".vt-studio-square-icon-button-group {");
-  const end = system.indexOf("}", start);
-  const groupRule = system.slice(start, end);
-  assert.notEqual(start, -1, "square icon group base rule should exist");
-  assert.equal((system.match(/\.vt-studio-square-icon-button-group\s*\{/g) || []).length, 1, "square icon group should have one base geometry rule");
-  assert.match(groupRule, /display:\s*inline-flex/);
-  assert.match(groupRule, /width:\s*max-content/);
-  assert.match(groupRule, /flex:\s*0 0 auto/);
-  assert.match(groupRule, /align-self:\s*flex-start/);
-  assert.match(groupRule, /overflow:\s*visible/);
+test("square icon button group geometry is owned by the canonical split-icon sheet", () => {
+  const start = splitIcon.indexOf('html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"]');
+  const end = splitIcon.indexOf("}", start);
+  const groupRule = splitIcon.slice(start, end);
+  assert.notEqual(start, -1, "square icon group geometry owner should exist");
+  assert.match(groupRule, /width:\s*calc\(/);
+  assert.match(groupRule, /flex-direction:\s*row/);
+  assert.match(groupRule, /height:\s*var\(--vt-icon-group-size/);
+  assert.match(splitIcon, /--vt-icon-group-size:\s*28px/);
+  assert.match(splitIcon, /:focus-visible/);
+  assert.match(splitIcon, /overflow:\s*visible !important/);
+  assert.doesNotMatch(system, /\.vt-studio-square-icon-button-group/);
   assert.doesNotMatch(distill, /\.vt-studio-square-icon-button-group/);
   assert.match(system, /data-vt-studio-button-variant="v3"\]\[data-vt-studio-button-on="false"[\s\S]*?background:\s*var\(--pair-a/);
   assert.match(system, /data-vt-studio-button-variant="v3"\]\[data-vt-studio-button-on="true"[\s\S]*?background:\s*var\(--pair-b/);

@@ -674,7 +674,6 @@ button[data-vt-studio-control][data-dropdown-trigger="true"] {
 .vt-studio-legend-chevron { display: block; flex: 0 0 var(--vt-legend-chevron-size); width: var(--vt-legend-chevron-size); height: var(--vt-legend-chevron-size); min-width: var(--vt-legend-chevron-size); min-height: var(--vt-legend-chevron-size); fill: none; stroke: #000; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;  }
 .vt-studio-legend-chevron { stroke-width: var(--vt-studio-dropdown-chevron-stroke, 2.5); }
 .vt-studio-legend-multi[data-size="compact"] .vt-studio-legend-chevron { stroke-width: var(--vt-studio-dropdown-chevron-stroke, 1.65); }
-.vt-studio-legend-multi[data-open="true"] .vt-studio-legend-chevron { transform: rotate(180deg); }
 .vt-studio-legend-menu {
   position: absolute; z-index: 610; top: calc(100% + 8px); left: 0; right: 0;
   overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
@@ -4994,8 +4993,7 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
   will-change: top, transform, font-size;
 }
 
-/* =============================================================================
-   StudioSquareIconButtonGroup — joined square icon rail
+/* StudioSquareIconButtonGroup — joined square icon rail
    Outer shell owns border + radius. Faces share a single vertical divider.
    ============================================================================= */
 
@@ -5085,7 +5083,16 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
 .vt-studio-square-icon-button-group > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face]{
+}
+
+/* Final global single-line button-face contract: clip, never ellipsize. */
+[data-vt-studio-control]:not(input):not(textarea):not(select) :is(
+  [data-vt-studio-button-face],
+  [data-vt-studio-action-face],
+  [data-vt-studio-split-label]
+),
+button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face],
+button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
   box-sizing: border-box;
   overflow: hidden;
   white-space: nowrap;
@@ -5184,6 +5191,9 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
 }
 .vt-studio-top-split-module__head[data-split="double"] {
   grid-template-columns: var(--vt-top-split-size) minmax(0, 1fr) var(--vt-top-split-size);
+}
+.vt-studio-top-split-module__head[data-split="none"] {
+  grid-template-columns: minmax(0, 1fr) var(--vt-top-split-size);
 }
 
 .vt-studio-top-split-module__rail {
@@ -5303,27 +5313,13 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
   background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
   color: #000;
 }
-.vt-studio-collapsing-split-module__disclosure > svg {
-  display: block;
-  width: calc(var(--vt-top-split-size, 44px) * .58);
-  height: calc(var(--vt-top-split-size, 44px) * .58);
-  transform-origin: 50% 50%;
-  transition: transform 180ms ease;
-}
 .vt-studio-collapsing-split-module__head [data-rail] {
   align-self: stretch;
   display: grid;
   place-items: center;
 }
-.vt-studio-collapsing-split-module__head [data-rail] > svg {
-  display: block;
-  transform-origin: 50% 50%;
-  transition: transform 180ms ease;
-}
-.vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head .vt-studio-collapsing-split-module__disclosure > svg,
-.vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head [data-rail="end"] > svg {
-  transform: rotate(180deg);
-}
+/* Chevron size, stroke and the drop-then-rise rotation are owned by
+   studio-chevron-motion.css, the single design + motion source. */
 .vt-studio-collapsing-split-module > .vt-studio-collapsing-split-module__head:focus-visible {
   outline: var(--vt-top-split-stroke, 3px) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
   outline-offset: 0;
@@ -5499,14 +5495,6 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-vt-
   max-width: 100%;
   flex: 0 1 auto;
   align-self: flex-start;
-}
-
-/* The joined group is content-width; its five fixed-size faces share one shell. */
-.vt-studio-square-icon-button-group > button {
-  background: transparent !important;
-}
-.vt-studio-square-icon-button-group > button > [data-vt-studio-button-face] {
-  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
 }
 
 /* Final, isolated geometry for rebuilt split-right and double-split buttons. */
@@ -6422,45 +6410,6 @@ button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {
   border-radius: 50%;
 }
 
-/* A joined icon toolbar is always a single horizontal row; each face remains square. */
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] {
-  box-sizing: border-box;
-  display: inline-flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  width: max-content;
-  max-width: 100%;
-  height: var(--vt-icon-group-size, 44px);
-  min-height: var(--vt-icon-group-size, 44px);
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button {
-  box-sizing: border-box;
-  display: inline-flex;
-  flex: 0 0 var(--vt-icon-group-size, 44px);
-  width: var(--vt-icon-group-size, 44px);
-  min-width: var(--vt-icon-group-size, 44px);
-  max-width: var(--vt-icon-group-size, 44px);
-  height: var(--vt-icon-group-size, 44px);
-  min-height: var(--vt-icon-group-size, 44px);
-  margin: 0;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button > [data-vt-studio-button-face] {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:first-child > [data-vt-studio-button-face] {
-  border-radius: var(--vt-icon-group-radius, 6px) 0 0 var(--vt-icon-group-radius, 6px);
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:last-child > [data-vt-studio-button-face] {
-  border-radius: 0 var(--vt-icon-group-radius, 6px) var(--vt-icon-group-radius, 6px) 0;
-}
-
 /* Expanded collapsing split modules continue the header's bottom rule across
    both icon rails and the disclosure rail; the closed state is unchanged. */
 .vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head
@@ -6787,12 +6736,6 @@ button.vt-studio-square-icon-button:is(:hover, :focus-visible, :active, [aria-pr
 button.vt-studio-square-icon-button:is([class*="is-effect-"]):is(.is-active, .is-animating, .is-success) {
   z-index: 5;
 }
-/* Rows/groups holding square icon buttons must not re-clip them. */
-.vt-studio-square-icon-button-group,
-.vt-studio-square-icon-button-group > button {
-  overflow: visible !important;
-}
-
 /* =============================================================================
  * 2026-12-01 — Module header + icon group geometry contract
  *  - Header rows are exactly one control face tall (rails stay 1:1) in every
@@ -6878,42 +6821,6 @@ details.vt-studio-two-line-module > summary.vt-studio-collapsing-split-module__h
 .vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"]:first-child > .vt-studio-inter-module:first-child > .vt-studio-inter-module__head { border-top: 0; }
 .vt-studio-top-split-module__body > .vt-studio-inter-module:last-child[data-open="false"] > .vt-studio-inter-module__head,
 .vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"]:last-child > .vt-studio-inter-module:last-child[data-open="false"] > .vt-studio-inter-module__head { border-bottom: 0; }
-
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] {
-  --vt-icon-group-inner: calc(var(--vt-icon-group-size, 44px) - 2 * var(--vt-icon-group-stroke, 3px));
-  border: var(--vt-icon-group-stroke, 3px) solid #000;
-  border-radius: var(--vt-icon-group-radius, 6px);
-  background: #000;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button {
-  flex: 0 0 var(--vt-icon-group-inner);
-  width: var(--vt-icon-group-inner);
-  min-width: var(--vt-icon-group-inner);
-  max-width: var(--vt-icon-group-inner);
-  height: var(--vt-icon-group-inner);
-  min-height: var(--vt-icon-group-inner);
-  max-height: var(--vt-icon-group-inner);
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline-offset: calc(-1 * var(--vt-icon-group-stroke, 3px));
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button + button {
-  flex-basis: calc(var(--vt-icon-group-inner) + var(--vt-icon-group-stroke, 3px));
-  width: calc(var(--vt-icon-group-inner) + var(--vt-icon-group-stroke, 3px));
-  min-width: calc(var(--vt-icon-group-inner) + var(--vt-icon-group-stroke, 3px));
-  max-width: calc(var(--vt-icon-group-inner) + var(--vt-icon-group-stroke, 3px));
-  border-left: var(--vt-icon-group-stroke, 3px) solid #000 !important;
-  border-radius: 0 !important;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button > [data-vt-studio-button-face] {
-  border-radius: 0 !important;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:first-child > [data-vt-studio-button-face] {
-  border-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-icon-group-stroke, 3px)) 0 0 calc(var(--vt-icon-group-radius, 6px) - var(--vt-icon-group-stroke, 3px)) !important;
-}
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:last-child > [data-vt-studio-button-face] {
-  border-radius: 0 calc(var(--vt-icon-group-radius, 6px) - var(--vt-icon-group-stroke, 3px)) calc(var(--vt-icon-group-radius, 6px) - var(--vt-icon-group-stroke, 3px)) 0 !important;
-}
 
 /* =============================================================================
    Floating-label box — single authority (2026-12-05, consolidated 2026-12-06)

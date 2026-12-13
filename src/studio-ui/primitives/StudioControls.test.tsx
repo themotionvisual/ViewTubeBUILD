@@ -1264,11 +1264,13 @@ describe("StudioSquareIconButtonGroup joined rail", () => {
     expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
     expect(html).toContain('data-size="compact"');
     expect(html).toContain('data-vt-studio-square-icon-button="true"');
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-square-icon-group-dividers.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain(".vt-studio-square-icon-button-group");
-    expect(css).toContain("border-left: var(--vt-group-stroke) solid #000 !important;");
-    expect(css).toContain("border-radius: 0 !important;");
-    expect(css).toContain("overflow: hidden;");
+    expect(css).toContain("border-left: var(--vt-group-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));");
+    expect(css).toContain("border-radius: 0;");
+    expect(css).toContain("border-top-left-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));");
+    expect(css).toContain("border-top-right-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));");
+    expect(css).toContain("overflow: visible !important;");
   });
 });
 
@@ -1666,11 +1668,11 @@ describe("StudioSquareIconButtonGroup horizontal layout contract", () => {
         <StudioSquareIconButton icon={<span>B</span>} label="B" />
       </StudioSquareIconButtonGroup>,
     );
-    expect(html).toMatch(/style="[^"]*--vt-icon-group-count:\s*2/);
-    expect(html).not.toMatch(/style="[^"]*(?:display|grid-template|width|height):/);
-    expect(html.match(/flex:0 0 var\(--vt-icon-group-size, 44px\)/g)).toHaveLength(2);
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    expect(html).toContain("--vt-icon-group-count:2");
+    expect(html).not.toContain("flex:0 0");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"]');
+    expect(css).toContain("flex: 0 0 var(--vt-group-face);");
   });
 });
 
