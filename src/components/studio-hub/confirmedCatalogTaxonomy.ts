@@ -128,7 +128,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioSquareIconButtonGroup", "StudioCircleIconButton", "StudioPlayPauseButton", "StudioSplitLeftButton",
   "StudioDoubleSplitButton", "StudioSplitRightButton", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
   "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioTagEditorBox", "StudioUploadFrame",
-  "StudioDropdown", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown",
+  "StudioDropdown", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown", "StudioChevronLeftDropdown", "StudioChevronRightDropdown", "StudioIconChevronDropdown",
   "StudioPanelModule", "StudioBetaButtonDesignModule", "StudioSplitAccordion", "StudioComponentGrid", "StudioComponentGridCell", "StudioComponentGridRow", "StudioLayoutBuilder",
   "StudioInterModule", "StudioTwoLineInterModule", "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
   "StudioMultiSectionModule", "StudioDailyOracleModule", "StudioInteractiveChecklist",
