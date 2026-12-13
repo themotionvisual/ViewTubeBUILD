@@ -27,16 +27,11 @@ test("dropdown split rail stays square and simple trailing chevrons have no divi
   assert.match(styles, /\.vt-studio-dropdown-menu\s*\{[^}]*border-top-left-radius:/s)
 })
 
-test("action buttons keep their own idle fill and selected faces use solid primary", () => {
+test("StudioButton keeps its canonical idle fill and selected faces use solid primary", () => {
   const buttonFaceStart = styles.indexOf('button[data-vt-studio-button="true"] > [data-vt-studio-button-face]')
   const buttonFace = styles.slice(buttonFaceStart, styles.indexOf("/* Compact text buttons", buttonFaceStart))
   assert.ok(buttonFaceStart >= 0)
   assert.match(buttonFace, /background:\s*var\(--vt-studio-control-accent/)
-  const actionFaceStart = styles.indexOf('button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] > [data-vt-studio-action-face]')
-  const actionFace = styles.slice(actionFaceStart, styles.indexOf(':focus', actionFaceStart))
-  assert.ok(actionFaceStart >= 0)
-  assert.match(actionFace, /background:\s*var\(--vt-studio-control-accent/)
-  assert.doesNotMatch(actionFace, /color-mix\([^}]*50%, transparent/)
   assert.doesNotMatch(buttonFace, /color-mix\([^}]*50%, transparent/)
   assert.match(styles, /button\[data-vt-studio-button="true"\]\[data-selected="true"\] > \[data-vt-studio-button-face\][^{]*\{[^}]*background:\s*var\(--vt-studio-control-accent/s)
 })
