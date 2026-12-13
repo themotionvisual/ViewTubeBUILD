@@ -213,7 +213,7 @@ describe("confirmed composite primitive catalog", () => {
     expect(html).not.toContain("Counters & Sliders")
     const iconButtonModule = html.match(/<details class="([^"]*)"[^>]*data-vt-primitive-title="Studio Icon Button Rail Text Inputs[^"]*"/)
     expect(iconButtonModule?.[1] ?? "").not.toContain("vt-confirmed-button-family")
-    expect(source).not.toContain("<ConfirmedCatalogFamilyGroups>\n       <Family title=\"StudioChatComposerDock")
+    expect(source).not.toMatch(/StudioChatComposerDock|StudioChatResponseShell|StudioResponseMetaRow|StudioActionButton|MetadataEditorRecipe|SearchResultsRecipe/);
     expect(source).toContain("useConfirmedAdditionalPrimitiveSections")
     expect(source).toContain('title="Compatibility Field Exports · Standard"')
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
