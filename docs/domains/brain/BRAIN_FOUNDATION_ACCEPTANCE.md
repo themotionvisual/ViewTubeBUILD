@@ -63,3 +63,13 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
 - The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
 - Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
+
+
+## Batch 4A — production graph caller trace (follow-up)
+
+- [x] Confirm existing production creator-answer evidence producer in `CreatorAnswerEvidence.ts`.
+- [x] Confirm `AIBrainCommandInterface.tsx` merges channel-scoped creator-answer records into the Brain evidence pack.
+- [x] Search for production callers of `buildChannelContextGraph`; only implementation and tests currently reference it.
+- [ ] Identify/ship a real graph consumer before wiring the graph projection into production.
+- [ ] Add explicit expected-channel and per-record channelId validation to graph evidence inputs.
+- [ ] Test missing/mismatched channel IDs and all supported sourceRef mappings.
