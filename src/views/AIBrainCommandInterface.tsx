@@ -905,7 +905,7 @@ const CreatorIntakeWizard: React.FC<{
       {stageQuestionNumber} / {stageQuestionCount}
      </span>
     </div>
-    <p className="mt-2 text-xs font-bold leading-4">{inOpeningStage ? "Answer these eight essentials to get started. You can complete the deeper profile later." : "Build on your opening answers with twelve optional strategy details. You can skip or return to them in the full profile editor."} One shared profile powers Creator Brain context and evidence-linked answers.</p>
+    <p className="mt-2 text-xs font-bold leading-4">{inOpeningStage ? "Answer these eight essentials to get started. You can complete the deeper profile later." : "Build on your opening answers with twelve deeper strategy questions. You can skip or return to them in the full profile editor."} One shared profile powers Creator Brain context and evidence-linked answers.</p>
    </div>
    <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4 sm:p-6">
     <label key={question.id} className={`${innerCard} block w-full max-w-4xl overflow-hidden`}>
