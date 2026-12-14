@@ -105,9 +105,15 @@ test("square icon group geometry has one palette-colored owner", () => {
     "the duplicate square-icon group stylesheet must be retired")
 
   const groupRules = rules(read(SPLIT)).filter(({ selector }) => selector.includes("square-icon-button-group"))
-  const blackRules = groupRules.filter(({ body }) => /(?:border(?:-[\w-]+)?|background)\s*:[^;]*(?:#000(?:000)?\b|black\b)/i.test(body))
-  assert.deepEqual(blackRules, [],
-    "square icon group borders and dividers must use the VT12 semantic pair, not black")
+  const borderDeclarations = groupRules.flatMap(({ body }) => body.split(";"))
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => /^border(?:-(?:left|right|top|bottom))?\\s*:/i.test(declaration))
+  assert.ok(borderDeclarations.some((declaration) => /^border\\s*:[^;]*#000(?:000)?\\b/i.test(declaration)),
+    "the square icon group must have one black outer perimeter")
+  assert.ok(borderDeclarations.some((declaration) => /^border-(?:left|right)\\s*:[^;]*#000(?:000)?\\b/i.test(declaration)),
+    "the square icon group must use black internal dividers")
+  assert.ok(borderDeclarations.every((declaration) => /#000(?:000)?\\b/i.test(declaration) || /:\\s*0(?:px)?\\s*$/i.test(declaration)),
+    "square icon group borders must not fall back to the orange/secondary pair")
 })
 
 test("caret-color and caret-shape are declared only in studio-text-caret.css", () => {
