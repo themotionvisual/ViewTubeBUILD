@@ -90,6 +90,24 @@ The external research should be applied selectively:
 - Instrument Brain operations with OpenTelemetry-compatible traces and structured model/evidence/context attributes, while excluding secrets and sensitive raw viewer data.
 - Keep explicit OAuth scopes and revocation semantics; a connected account must not imply permission for every data class or external action.
 
+### UI coverage cross-check
+
+The existing UI-coverage specifications themselves mark several important creator-facing experiences as **proposed, not implemented**:
+
+- `docs/brain/ui-coverage/01-evidence-explorer.md`: Evidence Explorer / Evidence Health is proposed. Existing resolver, quality and drawer components are footholds, but the full creator-facing explorer, turn-bound evidence navigation and exact route still require verification.
+- `docs/brain/ui-coverage/07-universal-evidence-lineage.md`: Universal Evidence Lineage is proposed. The backend reconstruction is bounded to ContentBuild events and the Algorithm Intelligence ledger; it does not prove every Brain operation or external evidence source.
+- `docs/brain/ui-coverage/08-evidence-conflict-explorer.md`: Evidence Conflict Explorer is proposed. A dedicated canonical conflict detector and resolution workflow were not verified.
+- `docs/brain/ui-coverage/04-communication-evidence-review.md`: treat as the specification for reviewing captured communications; verify the actual capture, redaction, review, approval and deletion path before claiming the full experience exists.
+
+The test files inspected provide useful focused coverage:
+- `EvidenceIntelligenceResolver.test.ts` tests single-snapshot resolution, scope handling and deterministic projections.
+- `BrainContextBrokerCreatorContext.test.ts` tests context-pack inclusion, creator controls, style and project context.
+- `EvidencePreflightPanel.test.ts` tests readiness blocking and dataset-grade weighting.
+- `evidenceLink.test.ts` tests canonical evidence-ID linking and unsupported numeric claims.
+- `EvidenceLineageDiagnostics.test.ts` tests ancestry ordering, missing parents, cycles and duplicate IDs.
+
+These tests establish important local contracts, not complete product acceptance. The missing acceptance layer is a real end-to-end trace that proves the same scoped evidence was acquired, selected, rendered, graded, linked to the answer, persisted with the turn, displayed in the UI and joined to its eventual measured outcome.
+
 ### Verification status
 
 - **Verified:** the listed source files and the cited code sections were fetched from the configured default branch.
