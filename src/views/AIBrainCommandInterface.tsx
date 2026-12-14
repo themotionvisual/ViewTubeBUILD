@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import "./AIBrainStudioWorkspace.css"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
-import { CHANNEL_CONTEXT_QUESTIONS } from "../context/channelContextQuestions"
+import { CHANNEL_CONTEXT_ONBOARDING_QUESTIONS, CHANNEL_CONTEXT_OPENING_QUESTIONS, CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS } from "../context/channelContextQuestions"
 import type { ChannelContextProfile } from "../context/ChannelContextProfile"
 import {
  ArrowRight,
@@ -857,7 +857,7 @@ const CreatorIntakeWizard: React.FC<{
  onDefer: () => void
 }> = ({ context, onChange, saveStatus, onSave, onDefer }) => {
  const [questionIndex, setQuestionIndex] = useState(() => {
-  const firstUnanswered = CHANNEL_CONTEXT_QUESTIONS.findIndex((item) => {
+  const firstUnanswered = CHANNEL_CONTEXT_ONBOARDING_QUESTIONS.findIndex((item) => {
    const answer = readCreatorProfileField(context.channelContext, item.contextField)
    if (Array.isArray(answer)) return answer.length === 0
    if (item.contextField === "brand.creativity") return typeof answer !== "number" || answer < 1 || answer > 10
@@ -865,8 +865,13 @@ const CreatorIntakeWizard: React.FC<{
   })
   return firstUnanswered < 0 ? 0 : firstUnanswered
  })
- const question = CHANNEL_CONTEXT_QUESTIONS[questionIndex]
- const lastQuestion = questionIndex === CHANNEL_CONTEXT_QUESTIONS.length - 1
+ const question = CHANNEL_CONTEXT_ONBOARDING_QUESTIONS[questionIndex]
+ const lastQuestion = questionIndex === CHANNEL_CONTEXT_ONBOARDING_QUESTIONS.length - 1
+ const openingCount = CHANNEL_CONTEXT_OPENING_QUESTIONS.length
+ const progressiveCount = CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS.length
+ const inOpeningStage = questionIndex < openingCount
+ const stageQuestionNumber = inOpeningStage ? questionIndex + 1 : questionIndex - openingCount + 1
+ const stageQuestionCount = inOpeningStage ? openingCount : progressiveCount
  const rawValue = readCreatorProfileField(context.channelContext, question.contextField)
  const value = Array.isArray(rawValue) ? rawValue.join(", ") : rawValue === null || rawValue === undefined ? "" : String(rawValue)
  const update = (raw: string) => {
@@ -893,14 +898,14 @@ const CreatorIntakeWizard: React.FC<{
    <div data-vt-brain-part="profile-setup-heading" className="border-b-[4px] border-black bg-[#3FEE56] px-5 py-4">
     <div className="flex items-center justify-between gap-3">
      <div>
-      <div data-vt-brain-part="profile-setup-eyebrow" className="text-[10px] font-black uppercase tracking-[0.18em] text-black/55">Unified Creator Profile · {question.category.replace(/_/g, " ")}</div>
+      <div data-vt-brain-part="profile-setup-eyebrow" className="text-[10px] font-black uppercase tracking-[0.18em] text-black/55">{inOpeningStage ? "Quick start · channel essentials" : "Progressive profile · strategy details"} · {question.category.replace(/_/g, " ")}</div>
       <h2 data-vt-brain-part="profile-setup-title" className="mt-1 text-2xl font-[1000] uppercase leading-none sm:text-3xl">Teach the Brain your channel</h2>
      </div>
      <span className="rounded-[8px] border-[2px] border-black bg-white px-3 py-1 text-xs font-black">
-      {questionIndex + 1} / {CHANNEL_CONTEXT_QUESTIONS.length}
+      {stageQuestionNumber} / {stageQuestionCount}
      </span>
     </div>
-    <p className="mt-2 text-xs font-bold leading-4">One shared profile powers Creator Brain context, runtime personalization, and evidence-linked answers.</p>
+    <p className="mt-2 text-xs font-bold leading-4">{inOpeningStage ? "Answer these eight essentials to get started. You can complete the deeper profile later." : "Build on your opening answers with twelve optional strategy details. You can skip or return to them in the full profile editor."} One shared profile powers Creator Brain context and evidence-linked answers.</p>
    </div>
    <div className="grid min-h-0 flex-1 place-items-center overflow-y-auto p-4 sm:p-6">
     <label key={question.id} className={`${innerCard} block w-full max-w-4xl overflow-hidden`}>
@@ -948,7 +953,7 @@ const CreatorIntakeWizard: React.FC<{
     <div className="grid grid-cols-2 gap-2 sm:flex">
      <StudioButton sizeVariant="compact" tone="neutral" type="button" onClick={onDefer}>SKIP FOR NOW</StudioButton>
      <StudioSplitLeftButton sizeVariant="compact" icon={<ChevronLeft aria-hidden="true" />} type="button" onClick={() => setQuestionIndex((index) => Math.max(0, index - 1))} disabled={questionIndex === 0}>PREVIOUS</StudioSplitLeftButton>
-     <StudioSplitLeftButton sizeVariant="standard" icon={<ArrowRight aria-hidden="true" />} type="button" onClick={() => lastQuestion ? onSave() : setQuestionIndex((index) => Math.min(CHANNEL_CONTEXT_QUESTIONS.length - 1, index + 1))}>{lastQuestion ? "SAVE UNIFIED PROFILE" : "NEXT QUESTION"}</StudioSplitLeftButton>
+     <StudioSplitLeftButton sizeVariant="standard" icon={<ArrowRight aria-hidden="true" />} type="button" onClick={() => lastQuestion ? onSave() : setQuestionIndex((index) => Math.min(CHANNEL_CONTEXT_ONBOARDING_QUESTIONS.length - 1, index + 1))}>{lastQuestion ? "SAVE UNIFIED PROFILE" : questionIndex === openingCount - 1 ? "CONTINUE TO PROFILE" : "NEXT QUESTION"}</StudioSplitLeftButton>
     </div>
    </div>
   </section>
