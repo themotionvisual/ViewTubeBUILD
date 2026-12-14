@@ -2,6 +2,8 @@ import type { ChannelContextProfile } from "./ChannelContextProfile"
 
 export interface ChannelContextGraphEvidenceReference {
   id: string
+  owner: "creator-confirmed"
+  channelId: string
   sourceRef?: string | null
 }
 
@@ -24,18 +26,29 @@ export interface ChannelContextGraph {
 const evidenceIdsFor = (
   records: ChannelContextGraphEvidenceReference[],
   sourceRef: string,
-): string[] => records
-  .filter((record) => record.sourceRef === sourceRef && Boolean(record.id))
-  .map((record) => record.id)
+  expectedChannelId?: string | null,
+): string[] => {
+  const scope = String(expectedChannelId || "").trim()
+  if (!scope) return []
+  return records
+    .filter((record) =>
+      record.owner === "creator-confirmed"
+      && record.channelId === scope
+      && record.sourceRef === sourceRef
+      && Boolean(record.id.trim()),
+    )
+    .map((record) => record.id)
+}
 
 /**
  * Deterministic creator-context projection. Evidence links are attached only
- * when an exact canonical CreatorAnswerEvidence sourceRef is supplied. The
- * graph never manufactures evidence IDs and remains context-only by default.
+ * for canonical creator-confirmed records with an exact channel and sourceRef
+ * match. Without an expected channel ID, the graph remains context-only.
  */
 export function buildChannelContextGraph(
   context: ChannelContextProfile,
   evidenceRecords: ChannelContextGraphEvidenceReference[] = [],
+  expectedChannelId?: string | null,
 ): ChannelContextGraph {
   const graph: ChannelContextGraph = { nodes: [], edges: [] }
   const channelName = context.identity.name?.trim() || "Unknown Channel"
@@ -43,7 +56,7 @@ export function buildChannelContextGraph(
     id: "channel",
     type: "channel",
     label: channelName,
-    evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.name"),
+    evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.name", expectedChannelId),
   })
 
   const seen = new Set<string>(["channel"])
@@ -57,7 +70,7 @@ export function buildChannelContextGraph(
         id,
         type: "competitor",
         label,
-        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.competitors"),
+        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.competitors", expectedChannelId),
       })
       seen.add(id)
     }
@@ -77,7 +90,7 @@ export function buildChannelContextGraph(
         id,
         type: "topic",
         label,
-        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.content.priorityThemes"),
+        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.content.priorityThemes", expectedChannelId),
       })
       seen.add(id)
     }
