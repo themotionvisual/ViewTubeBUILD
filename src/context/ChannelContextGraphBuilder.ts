@@ -1,5 +1,10 @@
 import type { ChannelContextProfile } from "./ChannelContextProfile"
 
+export interface ChannelContextGraphEvidenceReference {
+  id: string
+  sourceRef?: string | null
+}
+
 export interface ChannelContextGraphNode {
   id: string
   type: "channel" | "competitor" | "topic"
@@ -16,11 +21,30 @@ export interface ChannelContextGraph {
   edges: ChannelContextGraphEdge[]
 }
 
-/** A deterministic projection of creator-provided context; it is not observed evidence. */
-export function buildChannelContextGraph(context: ChannelContextProfile): ChannelContextGraph {
+const evidenceIdsFor = (
+  records: ChannelContextGraphEvidenceReference[],
+  sourceRef: string,
+): string[] => records
+  .filter((record) => record.sourceRef === sourceRef && Boolean(record.id))
+  .map((record) => record.id)
+
+/**
+ * Deterministic creator-context projection. Evidence links are attached only
+ * when an exact canonical CreatorAnswerEvidence sourceRef is supplied. The
+ * graph never manufactures evidence IDs and remains context-only by default.
+ */
+export function buildChannelContextGraph(
+  context: ChannelContextProfile,
+  evidenceRecords: ChannelContextGraphEvidenceReference[] = [],
+): ChannelContextGraph {
   const graph: ChannelContextGraph = { nodes: [], edges: [] }
   const channelName = context.identity.name?.trim() || "Unknown Channel"
-  graph.nodes.push({ id: "channel", type: "channel", label: channelName, evidenceIds: [] })
+  graph.nodes.push({
+    id: "channel",
+    type: "channel",
+    label: channelName,
+    evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.name"),
+  })
 
   const seen = new Set<string>(["channel"])
   const seenEdges = new Set<string>()
@@ -29,7 +53,12 @@ export function buildChannelContextGraph(context: ChannelContextProfile): Channe
     if (!label) continue
     const id = `competitor:${label.toLocaleLowerCase()}`
     if (!seen.has(id)) {
-      graph.nodes.push({ id, type: "competitor", label, evidenceIds: [] })
+      graph.nodes.push({
+        id,
+        type: "competitor",
+        label,
+        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.competitors"),
+      })
       seen.add(id)
     }
     const edgeId = `competes_with:${id}`
@@ -44,7 +73,12 @@ export function buildChannelContextGraph(context: ChannelContextProfile): Channe
     if (!label) continue
     const id = `topic:${label.toLocaleLowerCase()}`
     if (!seen.has(id)) {
-      graph.nodes.push({ id, type: "topic", label, evidenceIds: [] })
+      graph.nodes.push({
+        id,
+        type: "topic",
+        label,
+        evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.content.priorityThemes"),
+      })
       seen.add(id)
     }
     const edgeId = `contains:${id}`

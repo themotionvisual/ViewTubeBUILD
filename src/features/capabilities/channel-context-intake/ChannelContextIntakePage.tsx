@@ -1,53 +1,32 @@
 /**
- * Roadmap item 3: Channel Context Intake
- * Scaffold page — wire into real Studio primitives (`src/studio-ui`) and
- * replace the generic panel once the audit footholds are confirmed.
+ * Channel Context Intake is consolidated into the canonical Brain onboarding
+ * and Channel Context Settings surfaces. This registered legacy route remains
+ * as a compatibility landing page and deliberately does not call its retired
+ * scaffold API.
  */
 import React from "react"
 import { CapabilityPageShell } from "../shared/CapabilityPageShell"
-import { AsyncStateView } from "../shared/AsyncStateView"
-import { useChannelContextIntake } from "./useChannelContextIntake"
 import { CAPABILITY_BY_SLUG } from "../../capabilities/registry"
 
 const capability = CAPABILITY_BY_SLUG["channel-context-intake"]
 
 export default function ChannelContextIntakePage() {
-  const { snapshot, load, reset } = useChannelContextIntake({})
   return (
     <CapabilityPageShell capability={capability}>
-      <div className="flex flex-col gap-3">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={load}
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            Load (stub API)
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            Reset
-          </button>
-        </div>
-
-        <AsyncStateView
-          snapshot={snapshot}
-          renderData={(data) => (
-            <pre className="overflow-auto rounded-md bg-black/5 p-3 text-xs dark:bg-white/10">
-              {JSON.stringify(data, null, 2)}
-            </pre>
-          )}
-          emptyHint={`Expected fields when wired: ["goals", "audience", "niche", "formats", "identity"]`}
-        />
-
-        <p className="text-xs opacity-60">
-          TODO list for this capability lives in the scaffold README under “Per-capability TODOs”
-          (item 3).
+      <section className="flex flex-col gap-3" aria-labelledby="channel-context-intake-title">
+        <h2 id="channel-context-intake-title" className="text-base font-semibold">
+          Channel Context Settings
+        </h2>
+        <p className="text-sm">
+          Creator and channel context is managed in the canonical AI Brain onboarding
+          and Channel Context Settings. This legacy capability no longer loads a
+          separate intake API or maintains a parallel profile.
         </p>
-      </div>
+        <p className="text-xs opacity-70">
+          Open AI Brain onboarding to complete the opening questions, or use
+          Settings → Channel Context to review and update the full creator profile.
+        </p>
+      </section>
     </CapabilityPageShell>
   )
 }

@@ -29,3 +29,15 @@
 | `governance/convergence/capability-evidence-map.json` | Capability-to-evidence inventory | Generated/stale candidate | Regenerate and verify |
 
 Unify interfaces where semantics match; do not collapse records whose meanings differ. Shared persistence plumbing may eventually be consolidated, but owner contracts for answers, evidence, controls, style, outcomes and traces remain distinct.
+
+
+## Batch 3–4 implementation status
+
+| Path/system | Current disposition | Remaining gate |
+|---|---|---|
+| Channel Context Intake page | Compatibility landing page; no scaffold API invocation | Verify canonical destination UX and route lifecycle |
+| Channel Context Intake hook/API | Retained in quarantine | Confirm all callers/routes/flags before removal |
+| Evidence Quality Validation API | Read-only adapter over canonical resolver and quality owner | Real channel data and scope verification |
+| Evidence Quality Validation page | Uses canonical adapter; stub label removed | Browser/accessibility verification |
+| ChannelContextGraphBuilder | Optional exact-sourceRef evidence links | Wire production caller with channel-scoped CreatorAnswerEvidence |
+| Evidence lineage | Remains a distinct canonical evidence graph | Prove prompt/grade/snapshot parity; do not merge graph semantics |

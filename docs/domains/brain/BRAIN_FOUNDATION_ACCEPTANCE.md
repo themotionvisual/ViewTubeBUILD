@@ -30,3 +30,25 @@
 - [ ] Typecheck and build pass.
 
 Batch 1/2 are merge-ready only after all unchecked implementation/verification items are complete. Documentation presence is not proof of runtime behavior.
+
+
+## Batch 3 — scaffold quarantine and canonical routing
+
+- [x] Channel Context Intake page changed to a compatibility landing page; it no longer calls the scaffold API.
+- [x] Legacy hook/API and capability registry metadata retained pending route/feature-flag disposition.
+- [x] Evidence Quality Validation API now projects the canonical EvidenceIntelligenceResolver/BrainEvidenceQuality report.
+- [x] Quality UI no longer labels the action as a stub.
+- [ ] Verify route behavior and destination links in browser.
+- [ ] Verify connected-channel report behavior and scope-mismatch handling.
+
+## Batch 4 — evidence/context linkage
+
+- [x] ChannelContextGraphBuilder accepts optional exact-sourceRef evidence references.
+- [x] Graph never fabricates evidence IDs; no supplied references preserves context-only behavior.
+- [x] Regression test added for the graph projection.
+- [x] Evidence quality adapter regression tests added for provenance, scope and abort behavior.
+- [ ] Trace and wire the production graph caller using channel-scoped CreatorAnswerEvidence only.
+- [ ] Verify prompt-selected evidence, quality-graded evidence and turn-snapshot evidence parity.
+- [ ] Run focused Vitest, typecheck, production build and route/browser verification.
+
+**Important current-default distinction:** The default branch's onboarding contract currently documents 30 full-profile questions and a 20-question guided first-run projection. Do not replace it with the older feature-branch claim of a 20-question total registry without a fresh audit and explicit decision.

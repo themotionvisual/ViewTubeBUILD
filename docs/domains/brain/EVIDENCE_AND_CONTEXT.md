@@ -925,3 +925,34 @@ This subdomain is subordinate to `docs/domains/BRAIN.md`.
 - Verification claims remain governed by `docs/governance/VERIFICATION.md`.
 
 Before implementing any recommendation, inspect current code and owners, reconcile existing tasks, define observable acceptance criteria and prove reachability. Do not create parallel stores, ledgers, registries or runtimes.
+
+
+---
+
+## Implementation update — Batches 3–4 on reconciled default base (2026-12-14)
+
+The current-default implementation branch is `feat/brain-foundation-reconciled-default-2026-12-14`. It is based on the repository's actual default branch, `fix/studio-controls-regression-recovery-2026-10-31`, so it preserves later default-branch onboarding and Brain UI changes rather than overwriting them with older feature-branch versions.
+
+### Batch 3 — scaffold quarantine
+
+- The registered Channel Context Intake page no longer invokes its placeholder scaffold API; it is now a compatibility landing page directing creators to canonical onboarding/settings.
+- The old hook/API and capability registry metadata are retained pending route, import, feature-flag and deep-link review.
+- Evidence Quality Validation now uses a read-only adapter over `resolveEvidenceIntelligence`, with quality ownership remaining in `BrainEvidenceQuality`.
+- The quality page's misleading stub label was removed.
+- No new evidence store, profile store or write endpoint was introduced.
+
+### Batch 4 — evidence/context linkage
+
+- `ChannelContextGraphBuilder` accepts optional creator-answer evidence references.
+- It attaches IDs only when a supplied record's exact `sourceRef` matches the known channel-name, competitor or priority-theme mapping.
+- It never creates evidence IDs. With no evidence references, the graph remains a context-only projection.
+- The evidence quality adapter preserves channel scope, source owner and snapshot provenance, and honors aborted requests.
+- Regression tests cover the adapter's report/provenance/scope/abort behavior and the graph's evidence-reference behavior.
+
+### Current limitations
+
+The production caller for the graph evidence-reference input has not yet been verified or wired. End-to-end graph connectivity is therefore not certified. Repository-local Vitest, typecheck, production build, connected-channel data and browser checks remain required. Prompt-selected, quality-graded and turn-snapshot evidence must be proven identical by ordered IDs/content fingerprint before claiming evidence parity.
+
+### Reconciliation note
+
+The current default branch's onboarding documents describe 30 full-profile questions and a 20-question guided first-run projection. This differs from the older feature branch's 20-question total-registry claim. The reconciled implementation preserves the default branch's current onboarding implementation and documentation; any further question-count consolidation requires a fresh source audit rather than copying the stale feature branch.
