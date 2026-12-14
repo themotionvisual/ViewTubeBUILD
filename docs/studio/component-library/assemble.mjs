@@ -5,7 +5,10 @@ const js = fs.readFileSync("out/entry.js","utf8").replace(/<\/script/gi, "<\\/sc
 const chromeCss = fs.readFileSync("chrome.css","utf8")
 const chromeJs = fs.readFileSync("chrome.js","utf8")
 const util = `.grid{display:grid}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.gap-0{gap:0}.gap-2{gap:.5rem}.bg-white{background:#fff}.flex{display:flex}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}`
-const body = fs.readFileSync("chrome.html","utf8")
+import { execSync } from "node:child_process"
+const commit = execSync("git rev-parse --short HEAD").toString().trim()
+const date = new Date().toISOString().slice(0, 10)
+const body = fs.readFileSync("chrome.html","utf8").replace("__COMMIT__", commit).replace("__DATE__", date)
 const html = `<title>Studio Primitive Library</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
