@@ -28,7 +28,7 @@
   display: grid; place-items: center; width: 100%; min-width: 0; height: 100%; padding: 0;
   border: 0; border-radius: 0; color: var(--vt-toggle-icon); background: var(--vt-toggle-icon-fill); cursor: pointer;
 }
-.vt-studio-value-toggle__arrow { --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82); --vt-studio-stepper-icon-stroke: 3.75; }
+.vt-studio-value-toggle__arrow { --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82); --vt-studio-stepper-icon-stroke: 2.5; }
 .vt-studio-value-toggle__arrow svg { display: block; width: var(--vt-studio-stepper-icon-size); height: var(--vt-studio-stepper-icon-size); max-width: 100%; max-height: 100%; }
 .vt-studio-value-toggle__arrow:disabled { opacity: .35; cursor: not-allowed; }
 /* The outer shell alone owns the secondary focus outline (:focus-within); a rail
@@ -267,7 +267,7 @@
 .vt-studio-word-counter__button,
 .vt-studio-counter__button {
   --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82);
-  --vt-studio-stepper-icon-stroke: 3.75;
+  --vt-studio-stepper-icon-stroke: 2.5;
   display: grid;
   place-items: center;
   width: 100%;
@@ -587,4 +587,26 @@
 /* Focus fill: none. Toggles keep their resting fill in focus, exactly like counters. */
 .vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side .vt-studio-value-toggle--nested[data-vt-interaction-focus="true"] {
   outline: none;
+}
+
+/* -- Final 2026-12-13 bar-track containment -------------------------------- */
+/* The generic split foundation paints every label as an absolute inset-0 face.
+   On the bar meter that made the centre label start after the leading rail but
+   stretch all the way to the shell's right edge, so the final bars sat beneath
+   the trailing rail button. Restore the label to the real centre grid track;
+   the bars element is then exactly the rail-free space used by the cell count. */
+html body .vt-studio-split-shell.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  position: relative !important;
+  inset: auto !important;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+html body .vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
 }
