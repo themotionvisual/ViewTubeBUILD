@@ -11,11 +11,11 @@ const context = {
 describe("buildChannelContextGraph evidence links", () => {
   it("links only exact source refs belonging to the requested channel", () => {
     const graph = buildChannelContextGraph(context, [
-      { id: "creator-answer:channel-1:name", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
-      { id: "creator-answer:channel-2:name", channelId: "channel-2", sourceRef: "ai-brain-context:channelContext.identity.name" },
-      { id: "creator-answer:channel-1:competitor", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.competitors" },
-      { id: "creator-answer:channel-1:theme", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.content.priorityThemes" },
-      { id: "unrelated", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.goals.primaryGoal" },
+      { id: "creator-answer:channel-1:name", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
+      { id: "creator-answer:channel-2:name", owner: "creator-confirmed", channelId: "channel-2", sourceRef: "ai-brain-context:channelContext.identity.name" },
+      { id: "creator-answer:channel-1:competitor", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.competitors" },
+      { id: "creator-answer:channel-1:theme", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.content.priorityThemes" },
+      { id: "unrelated", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.goals.primaryGoal" },
     ], "channel-1")
 
     expect(graph.nodes[0].evidenceIds).toEqual(["creator-answer:channel-1:name"])
@@ -25,14 +25,14 @@ describe("buildChannelContextGraph evidence links", () => {
 
   it("fails closed when the expected channel scope is absent", () => {
     const graph = buildChannelContextGraph(context, [
-      { id: "creator-answer:channel-1:name", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
+      { id: "creator-answer:channel-1:name", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
     ])
     expect(graph.nodes.every((node) => node.evidenceIds.length === 0)).toBe(true)
   })
 
   it("fails closed when a record has no channel id", () => {
     const graph = buildChannelContextGraph(context, [
-      { id: "unscoped:name", sourceRef: "ai-brain-context:channelContext.identity.name" },
+      { id: "unscoped:name", owner: "creator-confirmed", sourceRef: "ai-brain-context:channelContext.identity.name" },
     ] as never, "channel-1")
     expect(graph.nodes.every((node) => node.evidenceIds.length === 0)).toBe(true)
   })
