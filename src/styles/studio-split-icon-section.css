@@ -127,7 +127,7 @@ button[data-vt-studio-square-icon-button="true"] [data-vt-studio-button-icon] sv
   height: var(--vt-studio-control-height);
   min-height: var(--vt-studio-control-height);
   padding: 0;
-  border: var(--vt-studio-control-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));
+  border: var(--vt-studio-control-stroke) solid #000;
   border-radius: var(--vt-studio-control-radius);
   overflow: hidden;
 }
@@ -143,7 +143,7 @@ button[data-vt-studio-square-icon-button="true"] [data-vt-studio-button-icon] sv
   margin: 0;
   padding: 0;
   border: 0;
-  border-right: var(--vt-studio-control-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));
+  border-right: var(--vt-studio-control-stroke) solid #000;
   border-radius: 0 !important;
   box-shadow: none;
 }
@@ -229,7 +229,7 @@ html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-butt
   gap: 0;
   box-sizing: border-box;
   height: var(--vt-icon-group-size, var(--vt-studio-control-height, 44px));
-  border: var(--vt-group-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));
+  border: var(--vt-group-stroke) solid #000;
   border-radius: var(--vt-icon-group-radius, var(--vt-studio-control-radius, 6px));
   background: var(--vt-studio-control-accent, var(--pair-a));
   overflow: visible !important;
@@ -255,7 +255,7 @@ html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-butt
 html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):not(:first-child) {
   flex-basis: calc(var(--vt-group-face) + var(--vt-group-stroke));
   width: calc(var(--vt-group-face) + var(--vt-group-stroke));
-  border-left: var(--vt-group-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));
+  border-left: var(--vt-group-stroke) solid #000;
 }
 html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"])::before {
   content: none;
