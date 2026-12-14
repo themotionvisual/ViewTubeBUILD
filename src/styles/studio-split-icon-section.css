@@ -286,7 +286,7 @@ html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-butt
 }
 html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):focus-visible {
   outline: calc(var(--vt-group-stroke) * var(--vt-studio-focus-outline-width-ratio, 0.65))
-    solid #000;
+    solid var(--vt-studio-control-secondary, var(--pair-b));
   z-index: 1;
 }
 html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):disabled {
