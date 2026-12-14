@@ -23,6 +23,13 @@ describe("buildChannelContextGraph evidence links", () => {
     expect(graph.nodes[2].evidenceIds).toEqual(["creator-answer:channel-1:theme"])
   })
 
+  it("rejects records that are not creator-confirmed even when channel and source match", () => {
+    const graph = buildChannelContextGraph(context, [
+      { id: "analytics:channel-1:name", owner: "analytics-canon", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
+    ], "channel-1")
+    expect(graph.nodes.every((node) => node.evidenceIds.length === 0)).toBe(true)
+  })
+
   it("fails closed when the expected channel scope is absent", () => {
     const graph = buildChannelContextGraph(context, [
       { id: "creator-answer:channel-1:name", owner: "creator-confirmed", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },
