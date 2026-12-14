@@ -222,16 +222,6 @@ export function StudioBarToggle({
     interactionFocus.pulse();
   }, [interactionFocus.pulse]);
   useEffect(() => () => { if (adjustTimer.current !== null) clearTimeout(adjustTimer.current); }, []);
-  const hasReset = resetValue !== undefined;
-  const resetTo = hasReset ? Math.max(0, Math.min(100, resetValue as number)) : clamped;
-  const resetToggle = useStudioAnimatedReset({
-    current: clamped,
-    target: resetTo,
-    step: stepSize,
-    disabled: disabled || !hasReset || clamped === resetTo,
-    onStep: onValueChange,
-    onInstant: () => onValueChange(resetTo),
-  });
   const valueRef = useRef(value);
   valueRef.current = value;
   const stopRepeat = useCallback(() => {
@@ -390,6 +380,16 @@ export function StudioDoubleSplitBarToggle({
     interactionFocus.pulse();
   }, [interactionFocus.pulse]);
   useEffect(() => () => { if (adjustTimer.current !== null) clearTimeout(adjustTimer.current); }, []);
+  const hasReset = resetValue !== undefined;
+  const resetTo = hasReset ? Math.max(0, Math.min(100, resetValue as number)) : clamped;
+  const resetToggle = useStudioAnimatedReset({
+    current: clamped,
+    target: resetTo,
+    step: stepSize,
+    disabled: disabled || !hasReset || clamped === resetTo,
+    onStep: onValueChange,
+    onInstant: () => onValueChange(resetTo),
+  });
   const valueRef = useRef(value);
   valueRef.current = value;
   const stopRepeat = useCallback(() => {
