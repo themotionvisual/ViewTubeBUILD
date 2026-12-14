@@ -35,6 +35,7 @@ Those concerns belong to their current authorities.
 - [Brain Foundation & Onboarding Consolidation](./brain/FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) — controlling cleanup programme, staged onboarding, ownership, migration and quarantine gates.
 - [Brain Foundation Implementation Plan](./brain/BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md) — reconciled Batches 3–4 implementation and remaining verification gates.
 - [Brain Foundation Cleanup Plan](./brain/BRAIN_FOUNDATION_CLEANUP_PLAN.md) — canonical owners, quarantine rules and safe retirement sequence.
+- [Brain Quick-Wins Checklist](./brain/BRAIN_QUICK_WINS_CHECKLIST.md) — prioritized execution queue for verification, safe cleanup, persistence and governed-learning follow-ups.
 - [Unified Creator Onboarding](./brain/UNIFIED_CREATOR_ONBOARDING_SPEC.md) — canonical 8+12 guided progression and answer/permission boundaries.
 - [Brain System Consolidation Register](./brain/BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md) — verified owner/disposition snapshot.
 

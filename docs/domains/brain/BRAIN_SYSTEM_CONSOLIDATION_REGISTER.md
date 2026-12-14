@@ -39,5 +39,5 @@ Unify interfaces where semantics match; do not collapse records whose meanings d
 | Channel Context Intake hook/API | Retained in quarantine | Confirm all callers/routes/flags before removal |
 | Evidence Quality Validation API | Read-only adapter over canonical resolver and quality owner | Real channel data and scope verification |
 | Evidence Quality Validation page | Uses canonical adapter; stub label removed | Browser/accessibility verification |
-| ChannelContextGraphBuilder | Optional exact-sourceRef evidence links | Wire production caller with channel-scoped CreatorAnswerEvidence |
+| ChannelContextGraphBuilder + BrainControlsPage | Read-only context map wired with expected-channel, creator-owner and exact-sourceRef guards | Browser-check channel switching/unscoped profiles; verify prompt/grade/snapshot parity |
 | Evidence lineage | Remains a distinct canonical evidence graph | Prove prompt/grade/snapshot parity; do not merge graph semantics |

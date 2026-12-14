@@ -47,7 +47,7 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - [x] Graph never fabricates evidence IDs; no supplied references preserves context-only behavior.
 - [x] Regression test added for the graph projection.
 - [x] Evidence quality adapter regression tests added for provenance, scope and abort behavior.
-- [ ] Trace and wire the production graph caller using channel-scoped CreatorAnswerEvidence only.
+- [x] Trace and wire the production graph caller in BrainControlsPage using channel-scoped CreatorAnswerEvidence only.
 - [ ] Verify prompt-selected evidence, quality-graded evidence and turn-snapshot evidence parity.
 - [ ] Run focused Vitest, typecheck, production build and route/browser verification.
 
@@ -62,14 +62,14 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - The PR's new graph-evidence, evidence-quality adapter and Channel Context Intake regression tests passed in the full-suite run. `npm run typecheck` and `npm run build` also passed.
 - The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
 - The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
-- Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
+- Production graph caller wiring is complete in BrainControlsPage with channel-scope guards; connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
 
 
 ## Batch 4A — production graph caller trace (follow-up)
 
 - [x] Confirm existing production creator-answer evidence producer in `CreatorAnswerEvidence.ts`.
 - [x] Confirm `AIBrainCommandInterface.tsx` merges channel-scoped creator-answer records into the Brain evidence pack.
-- [x] Search for production callers of `buildChannelContextGraph`; only implementation and tests currently reference it.
+- [x] Confirm the initial source search found no graph consumer; the follow-up implementation below adds the production consumer in BrainControlsPage.
 - [x] Add explicit expected-channel and per-record channelId validation to graph evidence inputs; missing scope fails closed.
 - [x] Restrict attached references to `creator-confirmed` records and exact sourceRef mappings.
 - [x] Wire the graph into the Brain Controls creator-profile surface as a read-only channel-context map, reusing the existing creator-answer producer.
@@ -86,4 +86,4 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - `BrainControlsPage` now consumes the graph as a read-only “Channel context map” within the existing Creator profile + evidence surface. It reuses `buildCreatorAnswerEvidenceRecords`; no second producer, store or persistence path was added.
 - The map labels channel identity, competitor relationships and priority themes, and shows whether each node has a scoped creator evidence reference or is context-only.
 - The new tests cover channel mismatch, missing expected scope, missing record scope, wrong owner, unrelated sourceRef and empty-record fallback.
-- Verification remains pending until the branch CI runs. Do not mark the work accepted based on the source edits alone.
+- Focused graph, adapter and Channel Context Intake regression tests passed in the merged PR run; typecheck and production build passed. Browser verification, connected-channel checks and prompt/quality/snapshot parity remain open. Do not mark those runtime gates accepted based on source edits alone.

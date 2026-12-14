@@ -949,9 +949,11 @@ The current-default implementation branch is `feat/brain-foundation-reconciled-d
 - The evidence quality adapter preserves channel scope, source owner and snapshot provenance, and honors aborted requests.
 - Regression tests cover the adapter's report/provenance/scope/abort behavior and the graph's evidence-reference behavior.
 
-### Current limitations
+### Current limitations (updated after Batch 4A)
 
-The production caller for the graph evidence-reference input has not yet been verified or wired. End-to-end graph connectivity is therefore not certified. Repository-local Vitest, typecheck, production build, connected-channel data and browser checks remain required. Prompt-selected, quality-graded and turn-snapshot evidence must be proven identical by ordered IDs/content fingerprint before claiming evidence parity.
+The graph now has a production read-only consumer in BrainControlsPage. It reuses the existing creator-answer evidence producer and rejects missing/mismatched channel scope, non-creator-confirmed owners and unsupported sourceRefs. This is a scoped context projection, not a merged evidence-lineage graph.
+
+Remaining acceptance work: connected-channel data verification, browser checks for channel switching and unscoped/legacy profiles, canonical evidence-ID resolution, and prompt-selected/quality-graded/turn-snapshot parity using ordered IDs and content fingerprints.
 
 ### Reconciliation note
 
@@ -969,11 +971,9 @@ The current default branch's onboarding documents describe 30 full-profile quest
 - Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
 
 
-### Follow-up production caller trace
+### Follow-up production caller trace (historical; superseded by Batch 4A implementation)
 
-A follow-up source search found that `CreatorAnswerEvidence.ts` already creates channel-scoped creator-answer EvidenceRecords and `AIBrainCommandInterface.tsx` already merges them into the response evidence pack. The context graph builder, however, has no production caller in the indexed code; only its implementation and tests reference it. Its optional evidence links therefore remain an unconsumed projection API, not a live knowledge graph connection.
-
-The three current sourceRef mappings align with the existing producer's canonical field paths. Before production use, the graph contract must also carry an explicit expected channel ID and reject any record whose channelId is missing or mismatched. Exact sourceRef matching alone is not sufficient to prevent cross-channel links. Do not create a second creator-answer producer or evidence store.
+The initial follow-up established that CreatorAnswerEvidence.ts already creates channel-scoped creator-answer EvidenceRecords and AIBrainCommandInterface.tsx already merges them into the response evidence pack. Its finding that the graph had no production caller was superseded by the subsequent BrainControlsPage consumer. The consumer reuses the existing producer, requires expected channel scope, and rejects records with missing/mismatched channelId, wrong owner or unsupported sourceRef. No second producer or evidence store was added.
 
 
 ## Batch 4A implementation — channel-scoped context graph (2026-12-14)

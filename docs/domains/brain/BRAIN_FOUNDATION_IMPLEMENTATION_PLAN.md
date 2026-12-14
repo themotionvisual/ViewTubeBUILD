@@ -35,13 +35,12 @@ The default branch already contains the onboarding specification, migration map,
 
 ## Remaining work
 
-### Batch 4A — production graph caller
-1. Trace all production callers of buildChannelContextGraph.
-2. Trace the CreatorAnswerEvidence producer and exact sourceRef mappings.
-3. Supply only records scoped to the active channel.
-4. Fail closed when channel scope is missing or mismatched.
-5. Test all mapped fields, including channel name, competitors and priority themes.
-6. Verify evidence IDs remain resolvable in the canonical evidence store.
+### Batch 4A — production graph caller (implemented; runtime verification open)
+- Reuse the existing CreatorAnswerEvidence producer; do not add a second producer.
+- BrainControlsPage now renders a read-only Channel context map using buildChannelContextGraph.
+- The graph requires an explicit expected channel ID and accepts only creator-confirmed records with the exact channel ID, non-empty stable IDs and supported exact sourceRefs.
+- Tests cover sourceRef mapping, cross-channel and missing-scope rejection, wrong-owner rejection and context-only fallback.
+- Remaining: browser-check channel switching/unscoped profiles and verify all referenced evidence IDs resolve in the canonical evidence store.
 
 ### Batch 4B — evidence parity
 1. Capture the exact ordered EvidenceRecord IDs selected for prompt rendering.
@@ -81,16 +80,11 @@ Do not merge until CI, focused tests, typecheck, build and route/runtime verific
 - The PR's new graph-evidence, evidence-quality adapter and Channel Context Intake regression tests passed in the full-suite run. `npm run typecheck` and `npm run build` also passed.
 - The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
 - The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
-- Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
+- The production graph caller is now wired in BrainControlsPage with channel-scope and owner guards (Batch 4A follow-up below). Connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
 
 
-## Production caller trace — 2026-12-14
+## Initial production caller trace — 2026-12-14 (superseded by Batch 4A)
 
-The current default-branch source search confirms two different facts that must not be conflated:
+The initial trace correctly identified the existing channel-scoped CreatorAnswerEvidence producer and Brain evidence-pack integration, but at that point buildChannelContextGraph had no production consumer. That finding was superseded by the Batch 4A implementation recorded below: BrainControlsPage now renders the graph as a read-only channel-context map and reuses the existing producer.
 
-- Creator-answer evidence already has a production path: `CreatorAnswerEvidence.ts` builds channel-scoped `USER_PROVIDED` EvidenceRecords, and `AIBrainCommandInterface.tsx` calls `buildScopedCreatorAnswerEvidenceRecords` and merges those records into the Brain response evidence pack.
-- `buildChannelContextGraph` currently has no production caller in the indexed source results; its only direct code references are its implementation and unit tests. Therefore the new graph evidence-reference parameter is not yet connected to a live UI/runtime consumer.
-
-The producer's sourceRef convention matches the graph's three current mappings for `channelContext.identity.name`, `channelContext.identity.competitors`, and `channelContext.content.priorityThemes`. This confirms a plausible mapping, not a completed graph integration. Before wiring, the graph input must require and enforce exact active-channel scope for every supplied record; the current graph-reference type alone does not carry a channelId, so a channel-isolation guard is still required.
-
-Do not add a second creator-answer evidence producer. Reuse the existing scoped producer and existing Brain evidence pack. Implement graph wiring only alongside a real graph consumer, with explicit expectedChannelId, per-record channelId checks, sourceRef mapping tests and mismatch rejection.
+The channel isolation guard is explicit: expectedChannelId is required, every record must be creator-confirmed and scoped to that exact channel, and only non-empty IDs with the three supported exact sourceRefs may attach. The graph does not create evidence records or merge context nodes into the canonical evidence-lineage graph.
