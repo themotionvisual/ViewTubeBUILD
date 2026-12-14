@@ -9,6 +9,7 @@ let initialized = false;
 const memoryEvents = new Map();
 const memoryObservations = new Map();
 const memoryLearningRecords = new Map();
+const memoryChannelProfiles = new Map();
 
 const schemaSql = `
 CREATE TABLE IF NOT EXISTS viewtube_brain_intelligence_events (
@@ -44,6 +45,15 @@ CREATE TABLE IF NOT EXISTS viewtube_brain_learning_records (
 );
 CREATE INDEX IF NOT EXISTS viewtube_brain_learning_records_channel_idx
   ON viewtube_brain_learning_records(viewtube_user_id,channel_id,updated_at DESC);
+CREATE TABLE IF NOT EXISTS viewtube_brain_channel_profiles (
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  channel_id TEXT NOT NULL,
+  profile_version INTEGER NOT NULL CHECK (profile_version > 0),
+  revision BIGINT NOT NULL CHECK (revision > 0),
+  profile JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY(viewtube_user_id,channel_id)
+);
 -- One-time server-side purge for legacy creator messages that predate client redaction.
 UPDATE viewtube_brain_intelligence_events
 SET event = jsonb_set(
@@ -325,4 +335,134 @@ export const upsertPersistedBrainLearningRecords = async ({ userId, channelId, r
     }
   }
   return rows.length;
+};
+
+
+const channelProfileScope = (userId, channelId) => JSON.stringify([userId, channelId]);
+const channelProfileSections = ["identity", "goals", "audience", "content", "brand", "intelligence"];
+
+const validateChannelProfile = (profile) => {
+  const invalid = () => {
+    const error = new Error("Creator Brain channel profile must contain the six canonical profile sections and remain under 256 KB.");
+    error.code = "INVALID_BRAIN_CHANNEL_PROFILE";
+    error.statusCode = 400;
+    return error;
+  };
+  if (!profile || typeof profile !== "object" || Array.isArray(profile)) throw invalid();
+  if (channelProfileSections.some((section) => !profile[section]
+    || typeof profile[section] !== "object" || Array.isArray(profile[section]))) throw invalid();
+  if (Object.keys(profile).some((key) => !channelProfileSections.includes(key))) throw invalid();
+  let serialized;
+  try { serialized = JSON.stringify(profile); } catch { throw invalid(); }
+  if (!serialized || Buffer.byteLength(serialized, "utf8") > 256_000) throw invalid();
+  return JSON.parse(serialized);
+};
+
+const profileEnvelope = ({ userId, channelId, row, durable }) => ({
+  channelId,
+  profile: row?.profile || null,
+  profileVersion: Number(row?.profileVersion || row?.profile_version || 1),
+  revision: Number(row?.revision || 0),
+  updatedAt: row?.updatedAt || row?.updated_at || null,
+  durable,
+});
+
+/**
+ * Read the canonical profile aggregate for one authenticated user/channel pair.
+ * In-memory fallback is explicitly marked non-durable and is not a substitute
+ * for PostgreSQL persistence across process restarts.
+ */
+export const getPersistedBrainChannelProfile = async ({ userId, channelId }) => {
+  if (!userId || !channelId) {
+    const error = new Error("Authenticated user and channel are required.");
+    error.statusCode = 400;
+    throw error;
+  }
+  await initBrainIntelligenceStore();
+  if (!pool) {
+    const row = memoryChannelProfiles.get(channelProfileScope(userId, channelId));
+    return profileEnvelope({ userId, channelId, row, durable: false });
+  }
+  const result = await pool.query(
+    `SELECT profile, profile_version, revision, updated_at
+     FROM viewtube_brain_channel_profiles
+     WHERE viewtube_user_id=$1 AND channel_id=$2`,
+    [userId, channelId],
+  );
+  return profileEnvelope({ userId, channelId, row: result.rows[0], durable: true });
+};
+
+/**
+ * Save with optimistic concurrency. The advisory transaction lock also
+ * serializes concurrent first writes, where SELECT FOR UPDATE has no row yet.
+ */
+export const savePersistedBrainChannelProfile = async ({
+  userId, channelId, profile, profileVersion = 1, expectedRevision,
+}) => {
+  if (!userId || !channelId || !Number.isInteger(profileVersion) || profileVersion < 1
+    || !Number.isInteger(expectedRevision) || expectedRevision < 0) {
+    const error = new Error("A user, channel, profile version, and non-negative expected revision are required.");
+    error.code = "INVALID_BRAIN_CHANNEL_PROFILE";
+    error.statusCode = 400;
+    throw error;
+  }
+  const safeProfile = validateChannelProfile(profile);
+  await initBrainIntelligenceStore();
+  const conflict = (actualRevision) => {
+    const error = new Error("The Creator Brain profile changed elsewhere. Reload the latest profile before saving.");
+    error.code = "PROFILE_REVISION_CONFLICT";
+    error.statusCode = 409;
+    error.expectedRevision = expectedRevision;
+    error.actualRevision = actualRevision;
+    return error;
+  };
+
+  if (!pool) {
+    const key = channelProfileScope(userId, channelId);
+    const previous = memoryChannelProfiles.get(key);
+    const actualRevision = Number(previous?.revision || 0);
+    if (actualRevision !== expectedRevision) throw conflict(actualRevision);
+    const row = {
+      profile: safeProfile,
+      profileVersion,
+      revision: actualRevision + 1,
+      updatedAt: new Date().toISOString(),
+    };
+    memoryChannelProfiles.set(key, row);
+    return profileEnvelope({ userId, channelId, row, durable: false });
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtext($1))",
+      [`brain-channel-profile:${userId}:${channelId}`],
+    );
+    const existing = await client.query(
+      `SELECT revision FROM viewtube_brain_channel_profiles
+       WHERE viewtube_user_id=$1 AND channel_id=$2 FOR UPDATE`,
+      [userId, channelId],
+    );
+    const actualRevision = Number(existing.rows[0]?.revision || 0);
+    if (actualRevision !== expectedRevision) throw conflict(actualRevision);
+    const nextRevision = actualRevision + 1;
+    const saved = await client.query(
+      `INSERT INTO viewtube_brain_channel_profiles
+       (viewtube_user_id,channel_id,profile_version,revision,profile)
+       VALUES($1,$2,$3,$4,$5::jsonb)
+       ON CONFLICT(viewtube_user_id,channel_id)
+       DO UPDATE SET profile_version=EXCLUDED.profile_version,
+         revision=EXCLUDED.revision, profile=EXCLUDED.profile, updated_at=NOW()
+       RETURNING profile, profile_version, revision, updated_at`,
+      [userId, channelId, profileVersion, nextRevision, JSON.stringify(safeProfile)],
+    );
+    await client.query("COMMIT");
+    return profileEnvelope({ userId, channelId, row: saved.rows[0], durable: true });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 };
