@@ -37,11 +37,12 @@ html body :is(
 }
 
 /* A side-counter rail is divided into two equal-height action cells.
-   The shared 82% glyph is correct for full-height rails, but not for either
-   half-height cell: size each stacked chevron against its own half instead.
-   Keep the same grid centring and stroke so only the glyph scale changes. */
+   Its glyph is 30% larger than the original half-cell sizing while remaining
+   constrained to each button's own box. The shared 2.5 stroke is deliberately
+   retained so its weight matches StudioCounter and the double-split word counter. */
 html body .vt-studio-side-counter__actions > button {
-  --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .41);
+  --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .53);
+  --vt-studio-stepper-icon-stroke: 2.5;
 }
 
 html body :is(
