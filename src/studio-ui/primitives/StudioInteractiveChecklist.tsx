@@ -172,7 +172,7 @@ export function StudioInteractiveChecklist({
             onKeyDown={onEnter}
           />
           <StudioTextInput
-            sizeVariant="standard"
+            sizeVariant="compact"
             value={subtitleDraft}
             placeholder={subtitlePlaceholder}
             aria-label="New task subtitle"

@@ -1934,34 +1934,41 @@ export const StudioLegendMultiDropdown: React.FC<StudioLegendMultiDropdownProps>
           <div className="vt-studio-legend-options">
             {options.map(option => {
               const isSelected = selected.includes(option.value)
+              const selectOption = () => {
+                if (option.disabled) return
+                if (selectionMode === "single") {
+                  setSelected([option.value])
+                  setOpen(false)
+                  return
+                }
+                setSelected(isSelected ? selected.filter(item => item !== option.value) : [...selected, option.value])
+              }
               return (
-                <button
+                <div
                   key={option.value}
-                  type="button"
                   role="option"
                   aria-selected={isSelected}
-                  disabled={option.disabled}
+                  aria-disabled={option.disabled || undefined}
+                  tabIndex={option.disabled ? -1 : 0}
                   data-selected={isSelected || undefined}
                   className="vt-studio-legend-option"
-                  onClick={() => {
-                    if (selectionMode === "single") {
-                      setSelected([option.value])
-                      setOpen(false)
-                      return
-                    }
-                    setSelected(isSelected ? selected.filter(item => item !== option.value) : [...selected, option.value])
+                  onClick={selectOption}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return
+                    event.preventDefault()
+                    selectOption()
                   }}
                 >
-                  <span
-                    className="vt-studio-legend-check"
-                    data-vt-studio-legend-check="v1-xwide"
-                    data-checked={isSelected || undefined}
+                  <StudioXCheckbox
+                    checked={isSelected}
+                    skin="solid"
+                    sizeVariant="compact"
+                    tabIndex={-1}
                     aria-hidden="true"
-                  >
-                    <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg>
-                  </span>
+                    className="vt-studio-legend-checkbox"
+                  />
                   <span className="vt-studio-legend-option-text">{option.label}</span>
-                </button>
+                </div>
               )
             })}
           </div>
