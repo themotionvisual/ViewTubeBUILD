@@ -50,7 +50,7 @@ const Settings: React.FC = () => {
   const location = useLocation()
   const account = useUnifiedAccount()
   const { validateAndSaveKey } = useGeminiKey()
-  const { authState, channelConnection, connectChannel, disconnectChannel } = useBrain()
+  const { authState, channelConnection, channelIdentity, connectChannel, disconnectChannel } = useBrain()
   const isAuth = account.snapshot.authentication.status === "authenticated" || authState.isAuthenticated
 
   const [geminiKey, setGeminiKey] = useState("")
@@ -80,7 +80,8 @@ const Settings: React.FC = () => {
   const profileHandle = account.snapshot.google.channelHandle || authState.channelHandle || ""
   const displayedChannelHandle = handleInput
   const connected = account.snapshot.google.status === "connected" || channelConnection.isConnected
-  const brainContext = loadAiBrainContext()
+  const activeChannelId = account.snapshot.google.channelId || channelIdentity.channelId || null
+  const brainContext = loadAiBrainContext(activeChannelId)
   const readiness = resolveSettingsReadiness(
     account.snapshot,
     connected,
@@ -382,7 +383,7 @@ const Settings: React.FC = () => {
         showKey={showKey}
       />
 
-      {activePanel === "ai" ? <ChannelContextSettingsSection /> : null}
+      {activePanel === "ai" ? <ChannelContextSettingsSection channelId={activeChannelId} /> : null}
       {activePanel === "widgets" ? <DashboardWidgetsSettingsSection /> : null}
       {activePanel === "help" ? <SettingsHelpSection onNavigate={navigate} /> : null}
       </SettingsWorkspace>

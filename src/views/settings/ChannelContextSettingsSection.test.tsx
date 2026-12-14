@@ -64,6 +64,24 @@ describe("ChannelContextSettingsSection local persistence", () => {
     expect(restored?.value).toBe("History Lab")
   })
 
+  it("stores answers under the explicit channel key and does not write the global profile", async () => {
+    act(() => root.render(<ChannelContextSettingsSection channelId="channel-a" />))
+    await editField("What is your channel name?", "Channel A")
+    const saved = JSON.parse(storage.getItem("vt_ai_brain_context_v1:channel:channel-a") || "{}")
+    expect(saved.channelContext.identity.name).toBe("Channel A")
+    expect(storage.getItem("vt_ai_brain_context_v1")).toBeNull()
+  })
+
+  it("reloads the matching channel profile when the active channel changes", async () => {
+    act(() => root.render(<ChannelContextSettingsSection channelId="channel-a" />))
+    await editField("What is your channel name?", "Channel A")
+    await act(async () => root.render(<ChannelContextSettingsSection channelId="channel-b" />))
+    const channelNameField = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    expect(channelNameField?.value).not.toBe("Channel A")
+  })
+
   it("persists textarea answers and array answers through the same Creator Brain profile", async () => {
     await editField("Describe your channel in one sentence.", "Research-led history explainers for curious viewers.")
     await editField("Which themes should AI prioritize?", "primary sources, overlooked campaigns")
