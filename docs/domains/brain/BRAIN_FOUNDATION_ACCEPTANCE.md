@@ -52,3 +52,14 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - [ ] Run focused Vitest, typecheck, production build and route/browser verification.
 
 **Important current-default distinction:** The default branch's onboarding contract currently documents 30 full-profile questions and a 20-question guided first-run projection. Do not replace it with the older feature-branch claim of a 20-question total registry without a fresh audit and explicit decision.
+
+
+## Merge and CI verification update — 2026-12-14
+
+- Batches 3–4 merged to the actual default branch through [PR #129](https://github.com/ViewtubeConor/Viewtube/pull/129).
+- Squash merge commit: `87f8f436e7b84642850b30b226089639e90d0a61`.
+- Default branch and merge commit compare as identical (zero ahead/behind).
+- The PR's new graph-evidence, evidence-quality adapter and Channel Context Intake regression tests passed in the full-suite run. `npm run typecheck` and `npm run build` also passed.
+- The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
+- The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
+- Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
