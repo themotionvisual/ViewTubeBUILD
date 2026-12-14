@@ -41,6 +41,7 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Studio Text Box · Supreme + Standard + Compact + Mini + Micro", family: "text-fields" },
   // 2 Split & Icon-Rail Text Fields
   { title: "StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes", family: "split-text-fields" },
+  { title: "StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes", family: "split-text-fields" },
   { title: "StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes", family: "split-text-fields" },
   { title: "StudioSplitLeftTextInput · Five Sizes", family: "split-text-fields" },
   { title: "StudioSplitRightTextInput · Five Sizes", family: "split-text-fields" },
@@ -118,7 +119,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioButton", "StudioNumberInput", "StudioInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
   "Studioarea", "Studiotoggle", "Studioswitch",
   "StudioWordToggle", "StudioVerticalWordToggle", "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioChoice",
-  "StudioCounter", "StudioSideTextCounter", "StudioSideTextCounterIcon",
+  "StudioCounter", "StudioSideTextCounter", "StudioSideTextCounterIcon", "StudioDoubleSideTextCounter",
   "StudioLeftWordCounter", "StudioDoubleSplitSlider", "StudioSlider",
   "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle", "StudioLabeledDoubleSideToggle", "StudioBarToggle", "StudioBarToggleTooltip", "StudioDoubleSplitWordCounter", "StudioDoubleSplitSideTextCounter", "StudioDoubleSplitSideCounter", "StudioDoubleSplitBarToggle",
   "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioSquareIconButton",

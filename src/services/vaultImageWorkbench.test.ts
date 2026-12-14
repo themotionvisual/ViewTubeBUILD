@@ -61,3 +61,44 @@ describe("Vault image workbench transform contracts", () => {
     })
   })
 })
+
+import {
+  applyVaultImageAdjustments,
+  mapVaultImagePointFromView,
+  mapVaultImagePointToView,
+  mapVaultImageRectFromView,
+  mapVaultImageRectToView,
+  vaultImageViewSize,
+} from "./vaultImageWorkbench"
+
+describe("Vault image workbench live-preview contracts", () => {
+  it("round-trips points and rects between source and view space for every orientation", () => {
+    for (const rotation of [0, 90, 180, 270] as const) {
+      for (const flipHorizontal of [false, true]) {
+        for (const flipVertical of [false, true]) {
+          const o = { rotation, flipHorizontal, flipVertical }
+          const p = mapVaultImagePointFromView(mapVaultImagePointToView({ x: 120, y: 40 }, 400, 300, o), 400, 300, o)
+          expect(p.x).toBeCloseTo(120)
+          expect(p.y).toBeCloseTo(40)
+          const r = mapVaultImageRectFromView(mapVaultImageRectToView({ x: 10, y: 20, width: 100, height: 50 }, 400, 300, o), 400, 300, o)
+          expect([r.x, r.y, r.width, r.height].map(Math.round)).toEqual([10, 20, 100, 50])
+        }
+      }
+    }
+    expect(vaultImageViewSize(400, 300, 90)).toEqual({ width: 300, height: 400 })
+  })
+
+  it("applies bipolar adjustments and leaves identity untouched", () => {
+    const base = () => new Uint8ClampedArray([100, 120, 140, 255])
+    const identity = base()
+    applyVaultImageAdjustments(identity, 1, 1, { brightness: 0, contrast: 0, saturation: 0, warmth: 0, tint: 0, sharpness: 0, noise: 0 }, 1)
+    expect(Array.from(identity)).toEqual([100, 120, 140, 255])
+    const bright = base()
+    applyVaultImageAdjustments(bright, 1, 1, { brightness: 50, contrast: 0, saturation: 0, warmth: 0, tint: 0, sharpness: 0, noise: 0 }, 1)
+    expect(bright[0]).toBeGreaterThan(100)
+    const warm = base()
+    applyVaultImageAdjustments(warm, 1, 1, { brightness: 0, contrast: 0, saturation: 0, warmth: 50, tint: 0, sharpness: 0, noise: 0 }, 1)
+    expect(warm[0]).toBeGreaterThan(100)
+    expect(warm[2]).toBeLessThan(140)
+  })
+})

@@ -69,7 +69,7 @@ import {
 } from "../../studio-ui/primitives/StudioValueToggles"
 import { StudioPanelModule } from "../../studio-ui/primitives/StudioPanelModule"
 import { StudioBetaButtonDesignModule } from "../../studio-ui/primitives/StudioBetaButtonDesignModule"
-import { StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "../../studio-ui/primitives/StudioValueToggles"
+import { StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter, StudioDoubleSideTextCounter } from "../../studio-ui/primitives/StudioValueToggles"
 import { StudioLabeledDoubleSideToggle } from "../../studio-ui/primitives/StudioLabeledDoubleSideToggle"
 import { StudioBarToggleTooltip } from "../../studio-ui/primitives/StudioBarToggleTooltip"
 import { StudioCounterSideToggleDesign } from "./StudioCounterSideToggleDesign"
@@ -339,6 +339,7 @@ const conciseFamilyHeaders: Record<string, string> = {
   "Studio Slider · Split Left / Split Right / Double Split · Five Sizes": "Sliders",
   "StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes": "Side Text Counter",
   "StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes": "Side Text + Icon",
+  "StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes": "Double Side Text Counter",
   "StudioSplitLeftTextInput · Five Sizes": "Split Left Input",
   "StudioSplitRightTextInput · Five Sizes": "Split Right Input",
   "StudioLeftWordCounter · Four-State Cycle + Five Sizes": "Left Word Counter",
@@ -839,6 +840,36 @@ const ConfirmedStudioSideTextCounterFamily: React.FC = () => {
 }
 
 
+
+const ConfirmedStudioDoubleSideTextCounterFamily: React.FC = () => {
++  const [lefts, setLefts] = React.useState(["120", "120", "120", "120", "120"])
++  const [rights, setRights] = React.useState(["64", "64", "64", "64", "64"])
++  const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
++  const labels = ["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"]
++  const updateAt = (setter: React.Dispatch<React.SetStateAction<string[]>>, index: number, next: string) =>
++    setter(current => current.map((value, item) => item === index ? next : value))
++  return (
++    <Family title="StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes"
++      nonDefaultSettings={[
++        "Uses the Double Side Toggle frame: the left half keeps its up/down rail on the outer left edge, the right half on the outer right edge, and the two editable text faces meet at the centre divider.",
++        "Each half is a full StudioSideTextCounter, so typing, hold-to-repeat and min/max clamping match the single counter.",
++        "V1 draws the centre divider and V2 omits it, matching StudioDoubleSideToggle. Used for paired values such as X / Y and Width / Height.",
++      ]}
++      provenance={<Provenance primitive="StudioDoubleSideTextCounter" tsx="src/studio-ui/primitives/StudioValueToggles.tsx" css="src/styles/studio-control-value-toggles.css + src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · two editable text faces · outer left and right square counter rails · V1 / V2 divider." imports={["src/studio-ui/primitives/StudioValueToggles.tsx", "src/studio-ui/primitives/StudioControls.tsx"]} />}
++    >
++      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSideTextCounter">
++        <div className="vt-confirmed-counter-size-rows">
++          {sizes.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{labels[index]}</small>
++            <StudioDoubleSideTextCounter size={size} ariaLabel={`${size} double side text counter`}
++              left={{ value: lefts[index], onValueChange: next => updateAt(setLefts, index, next), min: 0, max: 9999, step: 1, ariaLabel: `${size} left value`, inputMode: "numeric" }}
++              right={{ value: rights[index], onValueChange: next => updateAt(setRights, index, next), min: 0, max: 9999, step: 1, ariaLabel: `${size} right value`, inputMode: "numeric" }} />
++          </div>)}
++        </div>
++      </div>
++    </Family>
++  )
++}
++
 
 const ConfirmedStudioSideTextCounterIconFamily: React.FC = () => {
   const [values, setValues] = React.useState(["36", "36", "36", "36", "36"])
@@ -2149,6 +2180,7 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     <ConfirmedStudioCounterFamily />
     <ConfirmedStudioSideTextCounterFamily />
     <ConfirmedStudioSideTextCounterIconFamily />
+    <ConfirmedStudioDoubleSideTextCounterFamily />
     <ConfirmedStudioSplitLeftTextInputFamily />
     <ConfirmedStudioSplitRightTextInputFamily />
     <ConfirmedStudioSliderFamily />

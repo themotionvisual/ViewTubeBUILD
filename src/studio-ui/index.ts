@@ -124,12 +124,12 @@ export type {
   StudioCloseableBadgeProps,
   StudioTagEditorProps,
 } from "./primitives/StudioControls"
-export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioBarToggle, StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
+export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
 export { StudioPanelModule } from "./primitives/StudioPanelModule";
 export { StudioBetaButtonDesignModule } from "./primitives/StudioBetaButtonDesignModule";
 export type { StudioBetaButtonDesignModuleProps } from "./primitives/StudioBetaButtonDesignModule";
 export type { StudioPanelModuleProps, StudioPanelModuleItem } from "./primitives/StudioPanelModule";
-export type { StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioBarToggleProps, StudioDoubleSplitBarToggleProps, StudioDoubleSplitWordCounterProps, StudioToggleAppearance } from "./primitives/StudioValueToggles";
+export type { StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioDoubleSideTextCounterProps, StudioDoubleSideTextCounterSide, StudioBarToggleProps, StudioDoubleSplitBarToggleProps, StudioDoubleSplitWordCounterProps, StudioToggleAppearance } from "./primitives/StudioValueToggles";
 export { StudioLabeledDoubleSideToggle } from "./primitives/StudioLabeledDoubleSideToggle";
 export type { StudioLabeledDoubleSideToggleProps, StudioLabeledDoubleSideToggleSide } from "./primitives/StudioLabeledDoubleSideToggle";
 export { StudioBarToggleTooltip } from "./primitives/StudioBarToggleTooltip";

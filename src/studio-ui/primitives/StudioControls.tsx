@@ -2512,11 +2512,13 @@ export interface StudioSideTextCounterProps extends Omit<
   className?: string;
   inputClassName?: string;
   inputStyle?: React.CSSProperties;
+  /** Which edge carries the up/down rail. Default right; left is used by StudioDoubleSideTextCounter. */
+  railSide?: "left" | "right";
 }
 
 export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSideTextCounterProps>(({
   value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Value",
+  size = "standard", disabled = false, ariaLabel = "Value", railSide = "right",
   className, inputClassName, inputStyle, ...inputProps
 }, ref) => {
   const interactionFocus = useStudioInteractionFocus();
@@ -2545,6 +2547,10 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
     1, current, min, max, safeStep, adjust,
     disabled || !validBounds || !isAdjustable || current >= max,
   );
+  const rail = <span className="vt-studio-side-counter__actions" data-size={size}>
+        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current >= max} {...increment.events} onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
+        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current <= min} {...decrement.events} onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
+      </span>;
   return (
     <StudioSplitShell
       layout="right"
@@ -2552,10 +2558,13 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
       sizeVariant={size}
       className={studioClasses("vt-studio-side-counter", "vt-studio-side-text-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
       railClassName="vt-studio-side-counter__rail"
-      rightRailContent={<span className="vt-studio-side-counter__actions" data-size={size}>
-        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current >= max} {...increment.events} onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
-        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current <= min} {...decrement.events} onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
-      </span>}
+      layout={railSide}
+      fieldSlot
+      sizeVariant={size}
+      className={studioClasses("vt-studio-side-counter", "vt-studio-side-text-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
+      railClassName={railSide === "left" ? "vt-studio-left-counter__rail" : "vt-studio-side-counter__rail"}
+      leftRailContent={railSide === "left" ? rail : undefined}
+      rightRailContent={railSide === "right" ? rail : undefined}
       shellProps={{
         "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined,
         onPointerDownCapture: interactionFocus.start,
@@ -2566,6 +2575,7 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
         "data-vt-studio-control-family": "counter",
         "data-vt-studio-control-kind": "studio-side-text-counter",
         "data-vt-library-component": "StudioSideTextCounter",
+        "data-rail-side": railSide,
       }}
     >
       <StudioTextInput
@@ -3737,5 +3747,5 @@ export const StudioBrainStatusIndicator: React.FC<{
 StudioBrainStatusIndicator.displayName = "StudioBrainStatusIndicator";
 
 // Confirmed value-toggle family: implementations live in their focused module.
-export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioBarToggle, STUDIO_VALUE_TOGGLE_VARIANTS } from "./StudioValueToggles";
-export type { StudioToggleAppearance, StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioBarToggleProps } from "./StudioValueToggles";
+export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, STUDIO_VALUE_TOGGLE_VARIANTS } from "./StudioValueToggles";
+export type { StudioToggleAppearance, StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioDoubleSideTextCounterProps, StudioDoubleSideTextCounterSide, StudioBarToggleProps } from "./StudioValueToggles";

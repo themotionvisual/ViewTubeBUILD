@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import "../../styles/studio-control-entry.css";
 import "../../styles/studio-control-value-toggles.css";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
-import { StudioSplitShell, StudioCounterResetRailButton, useStudioAnimatedReset } from "./StudioControls";
+import { StudioSplitShell, StudioSideTextCounter, StudioCounterResetRailButton, useStudioAnimatedReset, type StudioSideTextCounterProps } from "./StudioControls";
 import { StudioBarToggleTooltip } from "./StudioBarToggleTooltip";
 import { STUDIO_WORD_COUNTER_OPTIONS, normalizeStudioWordCounterIndex, resolveStudioWordCounterOptions } from "./StudioWordCounter";
 import { useStudioInteractionFocus, studioInteractionFocusShellProps } from "./useStudioInteractionFocus";
@@ -141,6 +141,38 @@ export function StudioDoubleSideToggle({ left, right, variant = "v1", rightAppea
     {!noDivider && <span className="vt-studio-value-toggle__divider" aria-hidden="true" />}
     <div className="vt-studio-value-toggle__double-side">
       <StudioSideToggle {...right} appearance={{ ...right.appearance, ...rightAppearanceStyle }} size={size} arrowSide="right" className="vt-studio-value-toggle--nested" />
+    </div>
+  </div>;
+}
+
+/** Per-side props of a Double Side Text Counter: every StudioSideTextCounter prop except the shared ones. */
+export type StudioDoubleSideTextCounterSide = Omit<StudioSideTextCounterProps, "size" | "railSide" | "disabled" | "className">;
+
+export type StudioDoubleSideTextCounterProps = {
+  left: StudioDoubleSideTextCounterSide;
+  right: StudioDoubleSideTextCounterSide;
+  /** v1 draws the centre divider; v2 omits it, matching StudioDoubleSideToggle. */
+  variant?: "v1" | "v2";
+  size?: StudioControlSize;
+  disabled?: boolean;
+  /** Accessible name of the whole pair, for example "Crop position". */
+  ariaLabel?: string;
+  className?: string;
+};
+
+export function StudioDoubleSideTextCounter({ left, right, variant = "v1", size = "standard", disabled = false, ariaLabel = "Value pair", className }: StudioDoubleSideTextCounterProps) {
+  const noDivider = variant === "v2";
+  return <div className={["vt-studio-value-toggle", "vt-studio-value-toggle--double", "vt-studio-double-side-text-counter", className].filter(Boolean).join(" ")}
+    role="group" aria-label={ariaLabel} aria-disabled={disabled || undefined}
+    data-vt-studio-control="true" data-vt-studio-value-toggle="double-text-counter" data-vt-studio-control-family="counter"
+    data-vt-studio-control-kind="studio-double-side-text-counter" data-vt-library-component="StudioDoubleSideTextCounter"
+    data-variant={variant} data-size={size} style={focusModeStyle(size)}>
+    <div className="vt-studio-value-toggle__double-side">
+      <StudioSideTextCounter {...left} size={size} disabled={disabled} railSide="left" className="vt-studio-value-toggle--nested" />
+    </div>
+    {!noDivider && <span className="vt-studio-value-toggle__divider" aria-hidden="true" />}
+    <div className="vt-studio-value-toggle__double-side">
+      <StudioSideTextCounter {...right} size={size} disabled={disabled} railSide="right" className="vt-studio-value-toggle--nested" />
     </div>
   </div>;
 }
