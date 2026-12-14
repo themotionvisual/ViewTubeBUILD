@@ -967,3 +967,10 @@ The current default branch's onboarding documents describe 30 full-profile quest
 - The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
 - The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
 - Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
+
+
+### Follow-up production caller trace
+
+A follow-up source search found that `CreatorAnswerEvidence.ts` already creates channel-scoped creator-answer EvidenceRecords and `AIBrainCommandInterface.tsx` already merges them into the response evidence pack. The context graph builder, however, has no production caller in the indexed code; only its implementation and tests reference it. Its optional evidence links therefore remain an unconsumed projection API, not a live knowledge graph connection.
+
+The three current sourceRef mappings align with the existing producer's canonical field paths. Before production use, the graph contract must also carry an explicit expected channel ID and reject any record whose channelId is missing or mismatched. Exact sourceRef matching alone is not sufficient to prevent cross-channel links. Do not create a second creator-answer producer or evidence store.
