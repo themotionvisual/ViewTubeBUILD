@@ -32,6 +32,9 @@ Those concerns belong to their current authorities.
 ## Subdomain authority
 
 - [AI Brain Evidence & Context](./brain/EVIDENCE_AND_CONTEXT.md) — detailed default-branch audit, evidence/context architecture, creator/channel knowledge, onboarding, chat and controls, analytics integration, research references, optimization programme and file-level improvement register.
+- [Brain Foundation & Onboarding Consolidation](./brain/FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) — controlling cleanup programme, staged onboarding, ownership, migration and quarantine gates.
+- [Unified Creator Onboarding](./brain/UNIFIED_CREATOR_ONBOARDING_SPEC.md) — canonical 8+12 guided progression and answer/permission boundaries.
+- [Brain System Consolidation Register](./brain/BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md) — verified owner/disposition snapshot.
 
 This subdomain is subordinate to this Brain authority. It does not create a second runtime, evidence store, analytics owner, creator profile store, project system or learning authority.
 

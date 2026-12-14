@@ -8,9 +8,11 @@ export interface ChannelContextQuestion {
   required: boolean
   contextField: string
   evidenceWeight: number
+  /** First-run stage; untagged questions remain available in the full profile editor. */
+  onboardingStage?: "opening" | "progressive"
 }
 
-export const CHANNEL_CONTEXT_QUESTIONS: ChannelContextQuestion[] = [
+const BASE_CHANNEL_CONTEXT_QUESTIONS: ChannelContextQuestion[] = [
   { id: "channel_name", category: "identity", title: "What is your channel name?", description: "Use the exact display name of the channel currently active in Brain; mismatched names are withheld from prompts.", required: true, contextField: "identity.name", evidenceWeight: 1 },
   { id: "channel_description", category: "identity", title: "Describe your channel in one sentence.", required: true, contextField: "identity.description", evidenceWeight: 1 },
   { id: "primary_niche", category: "identity", title: "What is your primary niche?", required: true, contextField: "identity.niche", evidenceWeight: 1 },
@@ -42,3 +44,38 @@ export const CHANNEL_CONTEXT_QUESTIONS: ChannelContextQuestion[] = [
   { id: "enabled_capabilities", category: "intelligence", title: "Which AI capabilities should the Brain prioritize?", required: true, contextField: "intelligence.capabilities", evidenceWeight: 1 },
   { id: "signup_reason", category: "intelligence", title: "What made you connect ViewTube?", required: false, contextField: "intelligence.signupReason", evidenceWeight: 0.7 },
 ]
+
+
+/**
+ * The full registry remains canonical for settings, scoring and evidence.
+ * Guided onboarding is a stable projection over the same question definitions.
+ */
+const OPENING_QUESTION_IDS = new Set([
+  "channel_name", "channel_description", "primary_niche", "ideal_viewer",
+  "primary_goal", "content_types", "brand_voice", "biggest_weakness",
+])
+
+const PROGRESSIVE_QUESTION_IDS = new Set([
+  "sub_niches", "competitors", "success_definition", "goal_priority_order",
+  "offers", "cta", "segments", "publish_frequency", "recurring_series_name",
+  "recurring_series_description", "priority_themes", "blocked_themes",
+])
+
+export const CHANNEL_CONTEXT_QUESTIONS: ChannelContextQuestion[] =
+  BASE_CHANNEL_CONTEXT_QUESTIONS.map((question) => ({
+    ...question,
+    onboardingStage: OPENING_QUESTION_IDS.has(question.id)
+      ? "opening"
+      : PROGRESSIVE_QUESTION_IDS.has(question.id)
+        ? "progressive"
+        : undefined,
+  }))
+
+export const CHANNEL_CONTEXT_ONBOARDING_QUESTIONS: ChannelContextQuestion[] =
+  CHANNEL_CONTEXT_QUESTIONS.filter((question) => question.onboardingStage)
+
+export const CHANNEL_CONTEXT_OPENING_QUESTIONS: ChannelContextQuestion[] =
+  CHANNEL_CONTEXT_ONBOARDING_QUESTIONS.filter((question) => question.onboardingStage === "opening")
+
+export const CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS: ChannelContextQuestion[] =
+  CHANNEL_CONTEXT_ONBOARDING_QUESTIONS.filter((question) => question.onboardingStage === "progressive")
