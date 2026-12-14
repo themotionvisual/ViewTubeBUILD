@@ -7,7 +7,7 @@
      - StudioBarToggle rails
      - StudioDoubleSplitWordCounter rails
    Design: transparent face on the secondary rail, black chevron drawn in a box
-   82% of the control height with a 3.75 stroke, press pop and hold pulse.
+   82% of the control height with a 2.5 stroke, press pop and hold pulse.
    Rail fill, dividers and focus outline stay owned by StudioSplitShell and the
    value-toggle sheet; this file owns only the button and its glyph.
    Keyframes (vt-studio-counter-pop, vt-studio-counter-hold-pulse) are defined in
@@ -18,10 +18,11 @@ html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
   .vt-studio-word-counter__button,
-  .vt-studio-value-toggle__arrow
+  .vt-studio-value-toggle__arrow,
+  .vt-studio-side-counter__actions button
 ) {
   --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82);
-  --vt-studio-stepper-icon-stroke: 3.75;
+  --vt-studio-stepper-icon-stroke: 2.5;
   display: grid;
   place-items: center;
   width: 100%;
@@ -39,7 +40,8 @@ html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
   .vt-studio-word-counter__button,
-  .vt-studio-value-toggle__arrow
+  .vt-studio-value-toggle__arrow,
+  .vt-studio-side-counter__actions button
 ) svg {
   display: block;
   flex: 0 0 auto;
@@ -57,7 +59,8 @@ html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
   .vt-studio-word-counter__button,
-  .vt-studio-value-toggle__arrow
+  .vt-studio-value-toggle__arrow,
+  .vt-studio-side-counter__actions button
 ):active:not(:disabled) svg {
   animation: vt-studio-counter-pop 180ms cubic-bezier(.2, .8, .2, 1);
 }
@@ -66,7 +69,8 @@ html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
   .vt-studio-word-counter__button,
-  .vt-studio-value-toggle__arrow
+  .vt-studio-value-toggle__arrow,
+  .vt-studio-side-counter__actions button
 ):is(.is-holding, [data-press-holding="true"]) svg {
   animation: vt-studio-counter-hold-pulse 1.15s ease-in-out infinite;
 }
@@ -75,7 +79,8 @@ html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
   .vt-studio-word-counter__button,
-  .vt-studio-value-toggle__arrow
+  .vt-studio-value-toggle__arrow,
+  .vt-studio-side-counter__actions button
 ):disabled {
   opacity: .35;
   cursor: not-allowed;
