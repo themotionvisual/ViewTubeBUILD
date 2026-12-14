@@ -6,7 +6,7 @@ import path from "node:path"
 const root = path.resolve(import.meta.dirname, "../..")
 const css = fs.readFileSync(path.join(root, "src/styles/studio-chevron-button.css"), "utf8")
 
-test("vertically divided side-counter chevrons size to their half-height cells", () => {
+test("vertically divided side-counter chevrons size to their half-height cells at the enlarged 30-percent scale", () => {
   const rule = css.match(/html body\s+\.vt-studio-side-counter__actions\s*>\s*button\s*\{([^}]*)\}/s)
   assert.ok(rule, "the shared chevron source must define a dedicated stacked-action sizing rule")
   assert.match(rule[1], /--vt-studio-stepper-icon-size:\s*calc\(var\(--vt-studio-control-height,\s*44px\)\s*\*\s*\.41\)/,
