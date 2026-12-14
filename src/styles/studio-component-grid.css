@@ -122,6 +122,41 @@
 }
 
 .vt-studio-component-grid [data-vt-studio-control="true"]:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--vt-studio-focus-color, #3ea6ff);
+  /* The grid forbids secondary focus rings; the shared face is the focus cue. */
+  box-shadow: none !important;
 }
 
+
+/* -- Final 2026-12-13 grid contract ---------------------------------------- */
+/* The grid is a pure composition surface: no perimeter border, no radius, and
+   no clipping. Open menus must escape the cell and paint above neighbouring
+   cells, so overflow stays visible and the active cell owns the top layer. */
+.vt-studio-component-grid {
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible;
+}
+
+.vt-studio-component-grid__cell,
+.vt-studio-component-grid__cell > *,
+.vt-studio-component-grid [data-vt-studio-control="true"] {
+  border-radius: 0 !important;
+}
+
+.vt-studio-component-grid__cell:has([data-open="true"]),
+.vt-studio-component-grid__cell:has([aria-expanded="true"]) {
+  z-index: 20;
+}
+
+.vt-studio-component-grid__cell :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, [role="listbox"]) {
+  z-index: 40;
+}
+
+/* No secondary focus ring at any depth. The shared control face is the only
+   focus surface the studio system permits inside a composed grid. */
+.vt-studio-component-grid :is(*):focus,
+.vt-studio-component-grid :is(*):focus-visible,
+.vt-studio-component-grid :is(*):focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}

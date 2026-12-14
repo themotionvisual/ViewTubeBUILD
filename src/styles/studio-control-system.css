@@ -3315,11 +3315,11 @@ html body button[data-vt-studio-button="true"][data-split-left="true"] > [data-v
 .vt-studio-side-counter__actions button svg {
   width: 42px;
   height: 42px;
-  stroke-width: 3.75;
+  stroke-width: 2.5;
   transform-origin: center;
 }
-.vt-studio-side-counter__actions[data-size="compact"] button svg { width: 30px; height: 30px; stroke-width: 3; }
-.vt-studio-side-counter__actions[data-size="micro"] button svg { width: 15px; height: 15px; stroke-width: 2.25; }
+.vt-studio-side-counter__actions[data-size="compact"] button svg { width: 30px; height: 30px; stroke-width: 2.5; }
+.vt-studio-side-counter__actions[data-size="micro"] button svg { width: 15px; height: 15px; stroke-width: 2.5; }
 .vt-studio-counter__button:active svg,
 .vt-studio-side-counter__actions button:active svg { animation: vt-studio-counter-pop 180ms cubic-bezier(.2,.8,.2,1); }
 .vt-studio-counter__button.is-holding svg,

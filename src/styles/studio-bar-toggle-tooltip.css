@@ -22,3 +22,30 @@ html body .vt-studio-bar-tooltip.is-specimen {
   visibility: visible;
   opacity: 1;
 }
+
+
+/* -- Slider tooltip: 1–100 readout that rides the range progress ----------- */
+/* The bubble is a sibling of the range input inside the centre field slot, so
+   it can never be covered by a split rail. It stays visible on hover, keyboard
+   focus and pointer drag, and tracks the handle through the progress token. */
+html body .vt-studio-slider-tooltip {
+  left: var(--vt-studio-slider-progress, 50%);
+  bottom: calc(100% + 6px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease-out, left 80ms linear;
+}
+
+.vt-studio-double-split-slider:hover .vt-studio-slider-tooltip,
+.vt-studio-double-split-slider:focus-within .vt-studio-slider-tooltip,
+.vt-studio-double-split-slider[data-vt-interaction-focus="true"] .vt-studio-slider-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* The range tooltip rises above the control, so both the slider shell and its
+   centre field must allow vertical overflow; split rails stay outside its box. */
+html body .vt-studio-double-split-slider,
+html body .vt-studio-double-split-slider > [data-vt-studio-split-field] {
+  overflow: visible;
+}

@@ -145,7 +145,7 @@ html body .vt-studio-legend-multi[data-size="micro"] {
    and the black count badge can never push it off centre. */
 html body .vt-studio-legend-trigger {
   /* Square count badge: a fraction of the tier's count size. */
-  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * .7);
+  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * 1.07);
   position: relative;
   /* Flex-end rail: the count badge and chevron hug the trailing edge while the
      absolutely positioned copy stays centred on the button itself. */
@@ -174,13 +174,16 @@ html body .vt-studio-legend-trigger .vt-studio-legend-trigger-label {
   max-width: 100%;
   overflow: hidden;
   text-align: center;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   white-space: nowrap;
 }
 
-/* With a count badge the label keeps clear of both the badge and the chevron. */
+/* The badge occupies the trailing flex rail, so the centred copy only needs
+   clearance for the chevron. Reserving a second badge-width on both sides was
+   clipping ordinary labels such as COMMUNITY and forcing ellipses. */
 html body .vt-studio-legend-trigger:has(.vt-studio-legend-count-badge) .vt-studio-legend-trigger-text {
-  padding-inline: calc(var(--vt-legend-chevron-size, 28px) + var(--vt-legend-count-box, 20px) + 20px);
+  padding-left: calc(var(--vt-legend-chevron-size, 28px) + 12px);
+  padding-right: calc(var(--vt-legend-chevron-size, 28px) + var(--vt-legend-count-box, 30px) + 14px);
 }
 
 html body .vt-studio-legend-trigger .vt-studio-legend-chevron {
@@ -226,7 +229,7 @@ html body .vt-studio-legend-count-badge {
   min-width: var(--vt-legend-count-box, 20px);
   min-height: var(--vt-legend-count-box, 20px);
   padding: 0;
-  margin: 0 calc(var(--vt-legend-chevron-size, 28px) + 8px) 0 0;
+  margin: 0 6px 0 0;
   border: 0;
   border-radius: max(2px, calc(var(--vt-legend-count-box, 20px) * .18));
   background: #000;
@@ -571,4 +574,64 @@ html body button.vt-studio-44-choice[data-vt-studio-control="true"].is-checkbox.
   width: calc(var(--vt-studio-control-height, 44px) * 1.4);
   min-width: calc(var(--vt-studio-control-height, 44px) * 1.4);
   max-width: calc(var(--vt-studio-control-height, 44px) * 1.4);
+}
+
+
+/* -- Final 2026-12-13 primitive corrections --------------------------------- */
+/* The count badge is 50% larger at the standard tier and sits immediately to
+   the left of the chevron with a single small breathing gap. */
+html body .vt-studio-legend-count-badge {
+  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * 1.07);
+  margin: 0 6px 0 0;
+  font-size: calc(var(--vt-legend-count-box, 30px) * .62);
+}
+
+/* Show the complete trigger label. The old ellipsis treatment is forbidden;
+   clipping only becomes relevant for genuinely overlong copy. */
+html body .vt-studio-legend-trigger .vt-studio-legend-trigger-label {
+  text-overflow: clip;
+}
+
+/* Legend rows use the global Studio component text contract, including the
+   same fine text stroke as the closed trigger and every other component face. */
+html body .vt-studio-legend-menu .vt-studio-legend-option,
+html body .vt-studio-legend-menu .vt-studio-legend-option-text {
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+}
+
+/* Keep the canonical X geometry, but inset it inside the legend checkbox so
+   its diagonals never touch or cross the box perimeter. */
+html body .vt-studio-legend-option .vt-studio-44-choice.vt-studio-legend-checkbox svg {
+  width: 68% !important;
+  height: 68% !important;
+}
+
+/* GLOBAL CENTRING: split-left dropdown copy centres on the complete control,
+   not on the space left between the leading icon rail and trailing chevron. */
+html body .vt-studio-dropdown.is-split-left button[data-dropdown-trigger="true"] > [data-vt-studio-split-face] [data-vt-studio-split-label] {
+  position: absolute;
+  inset: 0;
+  grid-column: auto;
+  grid-row: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: calc(var(--vt-studio-control-height, 44px) + 10px);
+  text-align: center;
+}
+
+/* GLOBAL CENTRING: the double-split side counter value centres on the outer
+   shell even though both action rails are separate grid tracks. */
+html body .vt-studio-side-counter.vt-studio-double-side-counter > [data-vt-studio-split-label] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  text-align: center;
+}
+html body .vt-studio-side-counter.vt-studio-double-side-counter .vt-studio-double-side-counter__value {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
 }
