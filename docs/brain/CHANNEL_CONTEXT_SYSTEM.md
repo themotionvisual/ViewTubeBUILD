@@ -11,7 +11,13 @@
 - Persistence: existing `vt_ai_brain_context_v1` storage and `loadAiBrainContext` / `saveAiBrainContext` in `src/services/aiBrainContext.ts`. The new `channelContext` field is backward-compatible and defaults to an empty profile for older records.
 - UI: `src/views/settings/ChannelContextSettingsSection.tsx`, mounted in the existing AI Settings panel and built with exported Studio controls.
 
-## Onboarding progression\n\n\`src/context/channelContextQuestions.ts\` is the sole question-definition owner. \`CHANNEL_CONTEXT_QUESTIONS\` powers profile settings, required-field scoring and creator-answer evidence. \`CHANNEL_CONTEXT_ONBOARDING_QUESTIONS\` is a filtered view split into \`CHANNEL_CONTEXT_OPENING_QUESTIONS\` (8) and \`CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS\` (12). The Brain first-run wizard asks the opening questions before offering the progressive stage; settings continues to expose the complete profile. Stable question IDs and \`contextField\` paths are migration contracts.\n\nThe legacy 10-field profile and \`AI_BRAIN_INTAKE_QUESTIONS\` in \`src/services/aiBrainContext.ts\` remain compatibility adapters for saved records and older callers. They are not a second user-facing question registry. Do not remove them until saved-profile migration and consumer reachability checks pass.\n\n## Data and evidence boundaries
+## Onboarding progression
+
+`src/context/channelContextQuestions.ts` is the sole question-definition owner. `CHANNEL_CONTEXT_QUESTIONS` powers profile settings, required-field scoring and creator-answer evidence. `CHANNEL_CONTEXT_ONBOARDING_QUESTIONS` is a filtered view split into `CHANNEL_CONTEXT_OPENING_QUESTIONS` (8) and `CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS` (12). The Brain first-run wizard asks the opening questions before offering the progressive stage; settings continues to expose the complete profile. Stable question IDs and `contextField` paths are migration contracts.
+
+The legacy 10-field profile and `AI_BRAIN_INTAKE_QUESTIONS` in `src/services/aiBrainContext.ts` remain compatibility adapters for saved records and older callers. They are not a second user-facing question registry. Do not remove them until saved-profile migration and consumer reachability checks pass.
+
+## Data and evidence boundaries
 
 Answers are creator-provided context, not observed evidence. The graph builder labels nodes from creator answers and currently emits empty `evidenceIds`; it does not claim external verification or manufacture evidence receipts. Competitor and topic identifiers are normalized for deduplication. Required completion is based on the question registry and reports actual field paths.
 
