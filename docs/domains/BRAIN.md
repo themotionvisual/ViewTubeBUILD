@@ -29,6 +29,12 @@ It does **not** own:
 
 Those concerns belong to their current authorities.
 
+## Subdomain authority
+
+- [AI Brain Evidence & Context](./brain/EVIDENCE_AND_CONTEXT.md) — detailed default-branch audit, evidence/context architecture, creator/channel knowledge, onboarding, chat and controls, analytics integration, research references, optimization programme and file-level improvement register.
+
+This subdomain is subordinate to this Brain authority. It does not create a second runtime, evidence store, analytics owner, creator profile store, project system or learning authority.
+
 ## Canonical runtime
 
 Creator-facing AI surfaces converge on one runtime contract:
