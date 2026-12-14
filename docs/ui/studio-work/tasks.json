@@ -639,6 +639,16 @@
       "commits": [],
       "receipt": "receipts/2026-12-13-intermodule-two-line-parity.md",
       "notes": "Intermodule and inner-section rails now take the bracket width/height with the tier icon (44x38 rail, 38x38 icon at standard), the header band is locked to the bracket height, and the two-line module/intermodule headline and subtitle use the tone icon title scale (0.42/0.32, 1000/600, 0.35px stroke, #222, 12px padding, zero gap). Five duplicated per-tier token blocks and the dead --vt-im-rail-square contract were removed; the stale intermodule rail test now asserts the single-source geometry. Desktop and supreme/micro visual capture still pending."
+    },
+    {
+      "id": "STUDIO-57",
+      "title": "Rebuild standalone library.html from the real catalog (aligns with removals and Representatives)",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-09 update the standalone html library to align",
+      "commits": [],
+      "receipt": "receipts/2026-12-14-standalone-library-rebuild-from-real-catalog.md",
+      "notes": "entry.tsx mounts the real catalog; build scripts repo-relative; chrome nav limited to Representatives headings. (Commit message says STUDIO-43; that ID belongs to another task.)"
     }
   ]
 }

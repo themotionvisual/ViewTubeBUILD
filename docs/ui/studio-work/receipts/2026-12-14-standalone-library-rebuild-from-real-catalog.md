@@ -2,7 +2,7 @@
 
 - Receipt: R-2026-12-14-01
 - Status: CLOSED
-- Tasks: STUDIO-43, STUDIO-02
+- Tasks: STUDIO-57, STUDIO-02
 - Branch/Commit: fix/studio-controls-regression-recovery-2026-10-31 (see git log)
 
 ## Pre-work
