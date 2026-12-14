@@ -36,6 +36,14 @@ html body :is(
   cursor: pointer;
 }
 
+/* A side-counter rail is divided into two equal-height action cells.
+   The shared 82% glyph is correct for full-height rails, but not for either
+   half-height cell: size each stacked chevron against its own half instead.
+   Keep the same grid centring and stroke so only the glyph scale changes. */
+html body .vt-studio-side-counter__actions > button {
+  --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .41);
+}
+
 html body :is(
   .vt-studio-stepper-button,
   .vt-studio-counter__button,
