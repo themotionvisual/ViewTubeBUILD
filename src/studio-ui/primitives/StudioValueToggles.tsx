@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import "../../styles/studio-control-entry.css";
 import "../../styles/studio-control-value-toggles.css";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
-import { StudioSplitShell } from "./StudioControls";
+import { StudioSplitShell, StudioCounterResetRailButton, useStudioAnimatedReset } from "./StudioControls";
 import { StudioBarToggleTooltip } from "./StudioBarToggleTooltip";
 import { STUDIO_WORD_COUNTER_OPTIONS, normalizeStudioWordCounterIndex, resolveStudioWordCounterOptions } from "./StudioWordCounter";
 import { useStudioInteractionFocus, studioInteractionFocusShellProps } from "./useStudioInteractionFocus";
@@ -169,25 +169,22 @@ const BAR_METRICS: Record<string, { bar: number; gap: number; pad: number }> = {
 };
 
 /**
- * Number of bar cells that fit inside the CENTRE track only. The track is the split shell's inner width minus
- * both side rails, so cells can never be rendered under (or behind) a rail button.
+ * Number of bar cells that fit inside the CENTRE track only. The bars element is
+ * itself the centre grid track, so its content width already excludes both split
+ * rails. Counting from that box (rather than from the shell) prevents rounding
+ * differences from placing a final cell under a rail button. Each cell represents
+ * 100 / count percent of the meter.
  */
 function measureBarCount(element: HTMLElement, size: string): number {
   const style = getComputedStyle(element);
-  let track = element.clientWidth;
-  const shell = element.closest<HTMLElement>("[data-vt-studio-split]");
-  if (shell) {
-    const shellStyle = getComputedStyle(shell);
-    const rails = Array.from(shell.querySelectorAll<HTMLElement>("[data-vt-studio-split-rail]"))
-      .reduce((sum, rail) => sum + rail.getBoundingClientRect().width, 0);
-    const inside = shell.clientWidth - (parseFloat(shellStyle.paddingLeft) || 0) - (parseFloat(shellStyle.paddingRight) || 0) - rails;
-    if (inside > 0) track = Math.min(track, inside);
-  }
-  const inner = track - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
+  const inner = Math.max(0, element.clientWidth
+    - (parseFloat(style.paddingLeft) || 0)
+    - (parseFloat(style.paddingRight) || 0));
   const gap = parseFloat(style.columnGap) || 0;
-  const fallback = BAR_METRICS[size] ?? BAR_METRICS.standard;
-  const bar = element.querySelector<HTMLElement>(".vt-studio-value-toggle__bar")?.getBoundingClientRect().width || fallback.bar;
-  const count = Math.floor((inner + gap) / (bar + gap));
+  const metrics = BAR_METRICS[size] ?? BAR_METRICS.standard;
+  // Use the declared cell width, never a flex-shrunk rendered width: measuring a
+  // shrunk cell would increase the count, shrink the cells again, and cascade.
+  const count = Math.floor((inner + gap) / (metrics.bar + gap));
   return Math.max(1, Math.min(40, count || 1));
 }
 
@@ -225,6 +222,16 @@ export function StudioBarToggle({
     interactionFocus.pulse();
   }, [interactionFocus.pulse]);
   useEffect(() => () => { if (adjustTimer.current !== null) clearTimeout(adjustTimer.current); }, []);
+  const hasReset = resetValue !== undefined;
+  const resetTo = hasReset ? Math.max(0, Math.min(100, resetValue as number)) : clamped;
+  const resetToggle = useStudioAnimatedReset({
+    current: clamped,
+    target: resetTo,
+    step: stepSize,
+    disabled: disabled || !hasReset || clamped === resetTo,
+    onStep: onValueChange,
+    onInstant: () => onValueChange(resetTo),
+  });
   const valueRef = useRef(value);
   valueRef.current = value;
   const stopRepeat = useCallback(() => {
@@ -339,6 +346,9 @@ export type StudioDoubleSplitBarToggleProps = StudioBarToggleProps & {
   actionSide?: "left" | "right";
   /** Show the numeric readout with a trailing percent sign in the split value rail. */
   valueSuffix?: string;
+  /** When provided, the opposite rail becomes a circular reset button instead of the readout. */
+  resetValue?: number;
+  resetLabel?: string;
 };
 
 /**
@@ -348,7 +358,7 @@ export type StudioDoubleSplitBarToggleProps = StudioBarToggleProps & {
 export function StudioDoubleSplitBarToggle({
   value, onValueChange, disabled = false, size = "standard", appearance, ariaLabel = "Level",
   holdDelayMs = 350, repeatIntervalMs = 100, className, barCount: barCountProp,
-  actionSide = "right", valueSuffix = "%",
+  actionSide = "right", valueSuffix = "%", resetValue, resetLabel,
 }: StudioDoubleSplitBarToggleProps) {
   const barsRef = useRef<HTMLDivElement | null>(null);
   const interactionFocus = useStudioInteractionFocus();
@@ -414,6 +424,13 @@ export function StudioDoubleSplitBarToggle({
   const readout = <output className="vt-studio-double-split-bar-toggle__value" data-vt-studio-bar-toggle-value aria-live="polite">
     {Math.round(clamped)}{valueSuffix}
   </output>;
+  const resetButton = <StudioCounterResetRailButton
+    size={size}
+    label={resetLabel ?? `Reset ${ariaLabel} to its original setting`}
+    disabled={disabled || clamped === resetTo}
+    onClick={() => { flashTooltip(); resetToggle(); }}
+  />;
+  const oppositeRail = hasReset ? resetButton : readout;
   const actions = <span className="vt-studio-side-counter__actions" data-size={size}>
     <button type="button" aria-label={`Increase ${ariaLabel}`} disabled={disabled || clamped >= 100}
       onPointerDown={onPointerDown(1)} onPointerUp={stopRepeat} onPointerLeave={stopRepeat} onPointerCancel={stopRepeat} onLostPointerCapture={stopRepeat}
@@ -439,13 +456,16 @@ export function StudioDoubleSplitBarToggle({
       "data-size": size,
       style: focusModeStyle(size, appearance),
     }}
-    leftRailContent={actionSide === "left" ? actions : readout}
-    rightRailContent={actionSide === "right" ? actions : readout}>
+    leftRailContent={actionSide === "left" ? actions : oppositeRail}
+    rightRailContent={actionSide === "right" ? actions : oppositeRail}>
     <div ref={barsRef} className="vt-studio-value-toggle__bars" role="meter" aria-label={ariaLabel}
       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamped)} data-bar-count={barCount} data-adjusting={adjusting ? "true" : undefined}>
       {Array.from({ length: barCount }, (_, index) => (
-        <span key={index} className="vt-studio-value-toggle__bar" data-active={index < filled ? "true" : "false"} />
+        <span key={index} className="vt-studio-value-toggle__bar" data-active={index < filled ? "true" : "false"}>
+          {filled > 0 && index === filled - 1 && <StudioBarToggleTooltip value={clamped} suffix="" />}
+        </span>
       ))}
+      {filled === 0 && <StudioBarToggleTooltip value={clamped} suffix="" empty />}
     </div>
   </StudioSplitShell>;
 }
