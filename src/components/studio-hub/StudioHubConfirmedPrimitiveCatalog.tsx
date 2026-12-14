@@ -519,6 +519,8 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [repDrawerOpen, setRepDrawerOpen] = React.useState(false)
   const { toasts: repToasts, push: repPushToast, dismiss: repDismissToast } = useStudioToasts()
   const [sideTextCounterValue, setSideTextCounterValue] = React.useState("42")
+  const [doubleSideTextLeftValue, setDoubleSideTextLeftValue] = React.useState("120")
+  const [doubleSideTextRightValue, setDoubleSideTextRightValue] = React.useState("64")
   const [compatToggleValue, setCompatToggleValue] = React.useState(false)
   const [compatSwitchValue, setCompatSwitchValue] = React.useState(false)
   const [compatRadioValue, setCompatRadioValue] = React.useState(false)
@@ -567,6 +569,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitIconSection"><span>Split Icon Section · START + END RAIL</span><span style={{ display: "inline-flex", gap: 8 }}><span style={{ display: "inline-grid", width: 44, height: 44 }}><StudioSplitIconSection side="start"><Info aria-hidden="true" /></StudioSplitIconSection></span><span style={{ display: "inline-grid", width: 44, height: 44 }}><StudioSplitIconSection side="end"><Check aria-hidden="true" /></StudioSplitIconSection></span></span></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideTextCounter"><span>Side Text Counter · STANDARD</span><StudioSideTextCounter value={sideTextCounterValue} onValueChange={setSideTextCounterValue} size="standard" ariaLabel="Standard side text counter representative" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideTextCounterIcon"><span>Side Text Counter + Icon Rail · STANDARD</span><StudioSideTextCounterIcon value={sideTextCounterIconValue} onValueChange={setSideTextCounterIconValue} icon={<Search aria-hidden="true" />} size="standard" ariaLabel="Standard side text counter icon representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSideTextCounter"><span>Double Side Text Counter · STANDARD</span><StudioDoubleSideTextCounter size="standard" ariaLabel="Standard double side text counter representative" left={{ value: doubleSideTextLeftValue, onValueChange: setDoubleSideTextLeftValue, min: 0, max: 9999, step: 1, ariaLabel: "Standard left counter representative", inputMode: "numeric" }} right={{ value: doubleSideTextRightValue, onValueChange: setDoubleSideTextRightValue, min: 0, max: 9999, step: 1, ariaLabel: "Standard right counter representative", inputMode: "numeric" }} /></div>
         <h4 className="vt-confirmed-representative-heading">BUTTONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioButton"><span>Studio Button · STANDARD</span><StudioButton sizeVariant="standard" aria-label="Studio button standard specimen">STUDIO BUTTON</StudioButton></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioButton"><span>Action Button · STANDARD</span><StudioButton sizeVariant="standard" aria-label="Action button standard specimen">PRIMARY ACTION</StudioButton></div>

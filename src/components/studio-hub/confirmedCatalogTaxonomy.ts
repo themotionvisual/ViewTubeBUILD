@@ -41,7 +41,7 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Studio Text Box · Supreme + Standard + Compact + Mini + Micro", family: "text-fields" },
   // 2 Split & Icon-Rail Text Fields
   { title: "StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes", family: "split-text-fields" },
-  { title: "StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes", family: "split-text-fields" },
+  { title: "StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes", family: "choice-toggles" },
   { title: "StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes", family: "split-text-fields" },
   { title: "StudioSplitLeftTextInput · Five Sizes", family: "split-text-fields" },
   { title: "StudioSplitRightTextInput · Five Sizes", family: "split-text-fields" },
