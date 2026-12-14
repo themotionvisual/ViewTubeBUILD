@@ -2553,11 +2553,6 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
       </span>;
   return (
     <StudioSplitShell
-      layout="right"
-      fieldSlot
-      sizeVariant={size}
-      className={studioClasses("vt-studio-side-counter", "vt-studio-side-text-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
-      railClassName="vt-studio-side-counter__rail"
       layout={railSide}
       fieldSlot
       sizeVariant={size}
