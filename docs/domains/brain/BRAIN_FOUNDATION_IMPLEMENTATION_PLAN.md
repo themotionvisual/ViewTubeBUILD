@@ -82,3 +82,15 @@ Do not merge until CI, focused tests, typecheck, build and route/runtime verific
 - The release-gate workflow remains red because several unrelated baseline suites already fail on the parent default commit: Studio primitive registry, runtime lint, full-suite legacy evidence/UI and focused Studio control contracts. The same failing job categories were present on the base commit before this PR; these are not represented as newly introduced Brain failures.
 - The complete full-suite run is not green: 59 test files failed and 273 tests failed, while 642 files and 3,702 tests passed. Treat these as pre-existing baseline debt requiring separate triage, not as certified passing verification.
 - Production graph caller wiring, connected-channel data checks, browser route checks, and prompt/quality/snapshot evidence parity remain open acceptance items.
+
+
+## Production caller trace — 2026-12-14
+
+The current default-branch source search confirms two different facts that must not be conflated:
+
+- Creator-answer evidence already has a production path: `CreatorAnswerEvidence.ts` builds channel-scoped `USER_PROVIDED` EvidenceRecords, and `AIBrainCommandInterface.tsx` calls `buildScopedCreatorAnswerEvidenceRecords` and merges those records into the Brain response evidence pack.
+- `buildChannelContextGraph` currently has no production caller in the indexed source results; its only direct code references are its implementation and unit tests. Therefore the new graph evidence-reference parameter is not yet connected to a live UI/runtime consumer.
+
+The producer's sourceRef convention matches the graph's three current mappings for `channelContext.identity.name`, `channelContext.identity.competitors`, and `channelContext.content.priorityThemes`. This confirms a plausible mapping, not a completed graph integration. Before wiring, the graph input must require and enforce exact active-channel scope for every supplied record; the current graph-reference type alone does not carry a channelId, so a channel-isolation guard is still required.
+
+Do not add a second creator-answer evidence producer. Reuse the existing scoped producer and existing Brain evidence pack. Implement graph wiring only alongside a real graph consumer, with explicit expectedChannelId, per-record channelId checks, sourceRef mapping tests and mismatch rejection.
