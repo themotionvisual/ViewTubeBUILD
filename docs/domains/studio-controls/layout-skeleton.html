@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Layout Skeleton — Component Grid Base</title>
+<style>
+  /* ============================================================
+     PAGE CHROME
+     ============================================================ */
+  :root {
+    --ls-ink: #000;
+    --ls-paper: #f4f2ec;
+    --ls-white: #fff;
+    --ls-primary: #36e0f6;
+    --ls-secondary: #ff7f6b;
+    --ls-page-stroke: 3px;
+    --ls-font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ls-paper);
+    color: var(--ls-ink);
+    font-family: var(--ls-font);
+    font-weight: 1000;
+    letter-spacing: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+  .eyebrow {
+    margin: 0 0 6px; font-size: 12px; letter-spacing: .14em;
+    text-transform: uppercase; opacity: .8;
+  }
+  h1 {
+    margin: 0 0 8px; font-size: clamp(30px, 5vw, 52px); line-height: .95;
+    text-transform: uppercase; letter-spacing: -.01em;
+  }
+  .lede {
+    margin: 0 0 28px; max-width: 78ch; font-size: 15px; font-weight: 600;
+    line-height: 1.45; text-transform: none; letter-spacing: 0;
+  }
+  .lede code { font-family: "Space Mono", ui-monospace, monospace; font-size: .92em; }
+  .section { margin: 0 0 36px; }
+  .section__head {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px;
+    margin: 0 0 12px; padding-bottom: 8px;
+    border-bottom: var(--ls-page-stroke) solid var(--ls-ink);
+  }
+  .section__head h2 {
+    margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: .01em;
+  }
+  .section__head p {
+    margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .02em;
+    text-transform: uppercase; opacity: .7;
+  }
+  .section__head code {
+    font-family: "Space Mono", ui-monospace, monospace; font-size: 11px;
+    font-weight: 400; text-transform: none; letter-spacing: 0;
+  }
+
+  /* ============================================================
+     PRODUCTION GRID CSS — copied from src/styles/studio-component-grid.css
+     The grid is the sole border layer: black background + stroke-sized
+     gaps create the outer frame and single-stroke dividers.
+     ============================================================ */
+  .vt-studio-component-grid {
+    --scg-height: var(--vt-studio-control-height, 44px);
+    --scg-stroke: var(--vt-studio-control-stroke, 3px);
+    --scg-radius: var(--vt-studio-control-radius, 6px);
+    --scg-gap: var(--scg-stroke);
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(var(--scg-cols, 2), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--scg-rows, 2), var(--scg-height));
+    gap: var(--scg-gap);
+    width: 100%;
+    align-items: stretch;
+    justify-items: stretch;
+    background-color: #000;
+    border: var(--scg-stroke) solid #000;
+    border-radius: var(--scg-radius);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .vt-studio-component-grid[data-size="supreme"] {
+    --scg-height: var(--vt-studio-supreme-height, 60px);
+    --scg-stroke: 3px;
+    --scg-radius: 6px;
+  }
+  .vt-studio-component-grid[data-size="standard"] {
+    --scg-height: var(--vt-studio-standard-height, 44px);
+    --scg-stroke: 3px;
+    --scg-radius: 6px;
+  }
+  .vt-studio-component-grid[data-size="compact"] {
+    --scg-height: var(--vt-studio-compact-height, 28px);
+    --scg-stroke: 2px;
+    --scg-radius: 4px;
+  }
+  .vt-studio-component-grid[data-size="mini"] {
+    --scg-height: var(--vt-studio-mini-height, 20px);
+    --scg-stroke: 1.5px;
+    --scg-radius: 3px;
+  }
+  .vt-studio-component-grid[data-size="micro"] {
+    --scg-height: var(--vt-studio-micro-height, 12px);
+    --scg-stroke: 1px;
+    --scg-radius: 2px;
+  }
+  .vt-studio-component-grid[data-corners="square"] {
+    --scg-radius: 0px;
+    border-radius: 0;
+  }
+  .vt-studio-component-grid__cell {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    background-color: #fff;
+  }
+  .vt-studio-component-grid__cell > * {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* ============================================================
+     CONTROL-SLOT SKELETON
+     Neutral slots that show where a control collection lands. These are
+     the layout skeleton, not a redraw of a production primitive.
+     ============================================================ */
+  .ls-slot {
+    display: flex; align-items: center; gap: 8px;
+    width: 100%; height: 100%; min-width: 0;
+    padding: 0 10px; background: #fff; color: #000;
+    font-family: var(--ls-font); font-weight: 1000;
+    font-size: calc(var(--scg-height, 44px) * .27);
+    line-height: 1; text-transform: uppercase; letter-spacing: .01em;
+    overflow: hidden; white-space: nowrap;
+  }
+  .ls-slot__mark {
+    flex: 0 0 auto; width: calc(var(--scg-height, 44px) * .34);
+    height: calc(var(--scg-height, 44px) * .34);
+    border: calc(var(--scg-stroke, 3px) * .8) solid #000;
+    background: var(--ls-primary);
+  }
+  .ls-slot__mark.is-round { border-radius: 999px; }
+  .ls-slot__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ls-slot__meta {
+    margin-left: auto; font-size: .78em; opacity: .55;
+    font-family: "Space Mono", ui-monospace, monospace; font-weight: 700;
+    letter-spacing: 0; text-transform: none;
+  }
+  .ls-slot.is-fill { background: var(--ls-primary); }
+  .ls-slot.is-fill .ls-slot__mark { background: #fff; }
+  .ls-slot.is-secondary { background: var(--ls-secondary); }
+  .ls-slot.is-secondary .ls-slot__mark { background: #000; border-color: var(--ls-secondary); }
+  .ls-slot.is-dark { background: #000; color: #fff; }
+  .ls-slot.is-dark .ls-slot__mark { background: #fff; border-color: #fff; }
+  .ls-slot.is-center { justify-content: center; }
+  .ls-slot.is-end { justify-content: flex-end; }
+
+  /* A real text field, to prove the grid accepts live controls. */
+  .ls-field {
+    width: 100%; height: 100%; min-width: 0;
+    border: 0; outline: 0; background: #fff; color: #000;
+    padding: 0 10px; font-family: var(--ls-font); font-weight: 1000;
+    font-size: calc(var(--scg-height, 44px) * .27); text-transform: uppercase;
+    caret-color: var(--ls-primary); caret-shape: block;
+  }
+  .ls-field::placeholder { color: #000; opacity: .45; }
+
+  /* A real button, to prove the grid accepts pressable controls. */
+  .ls-button {
+    display: grid; place-items: center; width: 100%; height: 100%;
+    border: 0; margin: 0; background: var(--ls-secondary); color: #000;
+    font-family: var(--ls-font); font-weight: 1000;
+    font-size: calc(var(--scg-height, 44px) * .27);
+    text-transform: uppercase; cursor: pointer;
+  }
+  .ls-button:hover { background: var(--ls-primary); }
+
+  .ls-note {
+    margin: 10px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    text-transform: uppercase; opacity: .6;
+  }
+  .ls-stack { display: grid; gap: 28px; }
+
+  @media (max-width: 640px) {
+    .page { padding: 20px 14px 48px; }
+    .lede { font-size: 14px; }
+    .ls-slot__meta { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <p class="eyebrow">ViewTube Studio · Layout Skeleton</p>
+  <h1>Component Grid Base</h1>
+  <p class="lede">
+    A row / column grid base for arranging collections of controls. The grid is the only
+    border layer: a black field with stroke-sized gaps paints the outer frame and every
+    divider in one pass, so each cell's control needs no border of its own. Use
+    <code>data-cols</code> and <code>data-rows</code> for the arrangement, and place any
+    confirmed control inside a cell. This page mirrors the production
+    <code>.vt-studio-component-grid</code> rules from
+    <code>src/styles/studio-component-grid.css</code>.
+  </p>
+
+  <div class="ls-stack">
+
+    <section class="section">
+      <div class="section__head">
+        <h2>2 × 2 · Field Pair</h2>
+        <p>cols 2 · rows 2 · standard</p>
+        <code>data-cols="2" data-rows="2"</code>
+      </div>
+      <div class="vt-studio-component-grid" data-size="standard" data-corners="radius" data-cols="2" data-rows="2" style="--scg-cols:2;--scg-rows:2" role="group" aria-label="Two by two control grid">
+        <div class="vt-studio-component-grid__cell"><input class="ls-field" placeholder="TITLE" aria-label="Title"></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark"></span><span class="ls-slot__label">VISIBILITY</span><span class="ls-slot__meta">DROPDOWN</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark is-round"></span><span class="ls-slot__label">TAGS</span><span class="ls-slot__meta">EDITOR</span></div></div>
+        <div class="vt-studio-component-grid__cell"><button class="ls-button" type="button">PUBLISH</button></div>
+      </div>
+      <p class="ls-note">One stroke between every cell, including the interior cross.</p>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>3 × 2 · Toolbar Row</h2>
+        <p>cols 3 · rows 2 · compact</p>
+        <code>data-cols="3" data-rows="2" data-size="compact"</code>
+      </div>
+      <div class="vt-studio-component-grid" data-size="compact" data-corners="radius" data-cols="3" data-rows="2" style="--scg-cols:3;--scg-rows:2" role="group" aria-label="Three by two compact control grid">
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill is-center"><span class="ls-slot__label">CUT</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">COPY</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">PASTE</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-secondary is-center"><span class="ls-slot__label">UNDO</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">REDO</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-dark is-center"><span class="ls-slot__label">SAVE</span></div></div>
+      </div>
+      <p class="ls-note">Compact tier: 28px rows, 2px stroke, 4px outer radius.</p>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>4 × 1 · Inline Filter Strip</h2>
+        <p>cols 4 · rows 1 · standard · square corners</p>
+        <code>data-cols="4" data-rows="1" data-corners="square"</code>
+      </div>
+      <div class="vt-studio-component-grid" data-size="standard" data-corners="square" data-cols="4" data-rows="1" style="--scg-cols:4;--scg-rows:1" role="group" aria-label="Four by one filter strip">
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__label">FORMAT</span><span class="ls-slot__meta">ALL</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__label">DATE</span><span class="ls-slot__meta">ANY</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__label">VIEWS</span><span class="ls-slot__meta">1.1K</span></div></div>
+        <div class="vt-studio-component-grid__cell"><button class="ls-button" type="button">APPLY</button></div>
+      </div>
+      <p class="ls-note">Square corners suit strips that butt against other chrome.</p>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>5 × 3 · Spans And A Full Row</h2>
+        <p>cols 5 · rows 3 · standard · col-span / row-span / full row</p>
+        <code>grid-column: span 2 / 3 · grid-column: 1 / -1</code>
+      </div>
+      <div class="vt-studio-component-grid" data-size="standard" data-corners="radius" data-cols="5" data-rows="3" style="--scg-cols:5;--scg-rows:3" role="group" aria-label="Five by three control grid with spans">
+        <div class="vt-studio-component-grid__cell" style="grid-column: span 3;"><div class="ls-slot is-fill"><span class="ls-slot__mark"></span><span class="ls-slot__label">PRIMARY ACTION</span><span class="ls-slot__meta">SPAN 3</span></div></div>
+        <div class="vt-studio-component-grid__cell" style="grid-column: span 2;"><div class="ls-slot"><span class="ls-slot__label">SETTINGS</span><span class="ls-slot__meta">SPAN 2</span></div></div>
+        <div class="vt-studio-component-grid__cell" style="grid-column: span 2;"><div class="ls-slot is-secondary"><span class="ls-slot__mark"></span><span class="ls-slot__label">ACTION RAIL</span><span class="ls-slot__meta">SPAN 2</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">A</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">B</span></div></div>
+        <div class="vt-studio-component-grid__cell"><div class="ls-slot is-center"><span class="ls-slot__label">C</span></div></div>
+        <div class="vt-studio-component-grid__cell" style="grid-column: 1 / -1;"><div class="ls-slot is-dark"><span class="ls-slot__mark"></span><span class="ls-slot__label">FULL-WIDTH COLLECTION ROW</span><span class="ls-slot__meta">1 / -1</span></div></div>
+      </div>
+      <p class="ls-note">Spans let one arrangement hold toolbars, rails and full-width collections together.</p>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>Size Ladder</h2>
+        <p>the same 2 × 1 arrangement at every tier</p>
+        <code>data-size="supreme | standard | compact | mini | micro"</code>
+      </div>
+      <div class="ls-stack">
+        <div class="vt-studio-component-grid" data-size="supreme" data-corners="radius" data-cols="2" data-rows="1" style="--scg-cols:2;--scg-rows:1" role="group" aria-label="Supreme tier grid">
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark"></span><span class="ls-slot__label">SUPREME 60</span></div></div>
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill"><span class="ls-slot__label">CELL</span></div></div>
+        </div>
+        <div class="vt-studio-component-grid" data-size="standard" data-corners="radius" data-cols="2" data-rows="1" style="--scg-cols:2;--scg-rows:1" role="group" aria-label="Standard tier grid">
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark"></span><span class="ls-slot__label">STANDARD 44</span></div></div>
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill"><span class="ls-slot__label">CELL</span></div></div>
+        </div>
+        <div class="vt-studio-component-grid" data-size="compact" data-corners="radius" data-cols="2" data-rows="1" style="--scg-cols:2;--scg-rows:1" role="group" aria-label="Compact tier grid">
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark"></span><span class="ls-slot__label">COMPACT 28</span></div></div>
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill"><span class="ls-slot__label">CELL</span></div></div>
+        </div>
+        <div class="vt-studio-component-grid" data-size="mini" data-corners="radius" data-cols="2" data-rows="1" style="--scg-cols:2;--scg-rows:1" role="group" aria-label="Mini tier grid">
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__mark"></span><span class="ls-slot__label">MINI 20</span></div></div>
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill"><span class="ls-slot__label">CELL</span></div></div>
+        </div>
+        <div class="vt-studio-component-grid" data-size="micro" data-corners="radius" data-cols="2" data-rows="1" style="--scg-cols:2;--scg-rows:1" role="group" aria-label="Micro tier grid">
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot"><span class="ls-slot__label">MICRO 12</span></div></div>
+          <div class="vt-studio-component-grid__cell"><div class="ls-slot is-fill"><span class="ls-slot__label">CELL</span></div></div>
+        </div>
+      </div>
+      <p class="ls-note">Every tier scales row height, stroke and radius together.</p>
+    </section>
+
+  </div>
+</div>
+</body>
+</html>
