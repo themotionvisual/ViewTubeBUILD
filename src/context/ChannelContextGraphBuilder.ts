@@ -2,8 +2,8 @@ import type { ChannelContextProfile } from "./ChannelContextProfile"
 
 export interface ChannelContextGraphEvidenceReference {
   id: string
-  owner: "creator-confirmed"
-  channelId: string
+  owner?: string
+  channelId?: string | null
   sourceRef?: string | null
 }
 
