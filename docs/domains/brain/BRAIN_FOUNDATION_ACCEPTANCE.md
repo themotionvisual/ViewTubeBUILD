@@ -70,6 +70,20 @@ Batch 1/2 are merge-ready only after all unchecked implementation/verification i
 - [x] Confirm existing production creator-answer evidence producer in `CreatorAnswerEvidence.ts`.
 - [x] Confirm `AIBrainCommandInterface.tsx` merges channel-scoped creator-answer records into the Brain evidence pack.
 - [x] Search for production callers of `buildChannelContextGraph`; only implementation and tests currently reference it.
-- [ ] Identify/ship a real graph consumer before wiring the graph projection into production.
-- [ ] Add explicit expected-channel and per-record channelId validation to graph evidence inputs.
-- [ ] Test missing/mismatched channel IDs and all supported sourceRef mappings.
+- [x] Add explicit expected-channel and per-record channelId validation to graph evidence inputs; missing scope fails closed.
+- [x] Restrict attached references to `creator-confirmed` records and exact sourceRef mappings.
+- [x] Wire the graph into the Brain Controls creator-profile surface as a read-only channel-context map, reusing the existing creator-answer producer.
+- [x] Add tests for exact sourceRef mappings, cross-channel rejection, missing channel IDs, missing expected scope, non-creator evidence rejection and context-only fallback.
+- [ ] Run the focused Vitest suite, typecheck and production build on this branch.
+- [ ] Browser-check the Brain Controls map across channel switches and unscoped/legacy profiles.
+- [ ] Verify prompt-selected, quality-graded and turn-snapshot evidence parity.
+
+
+## Batch 4A — channel isolation and production projection (2026-12-14)
+
+- `ChannelContextGraphBuilder` now requires an explicit expected channel ID before attaching any evidence references.
+- Every candidate record must have `owner === "creator-confirmed"`, the exact expected `channelId`, a non-empty ID and one of the exact supported sourceRefs. Analytics or other owners cannot be attached to creator-profile nodes.
+- `BrainControlsPage` now consumes the graph as a read-only “Channel context map” within the existing Creator profile + evidence surface. It reuses `buildCreatorAnswerEvidenceRecords`; no second producer, store or persistence path was added.
+- The map labels channel identity, competitor relationships and priority themes, and shows whether each node has a scoped creator evidence reference or is context-only.
+- The new tests cover channel mismatch, missing expected scope, missing record scope, wrong owner, unrelated sourceRef and empty-record fallback.
+- Verification remains pending until the branch CI runs. Do not mark the work accepted based on the source edits alone.

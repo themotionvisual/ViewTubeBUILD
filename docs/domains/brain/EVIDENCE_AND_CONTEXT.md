@@ -974,3 +974,13 @@ The current default branch's onboarding documents describe 30 full-profile quest
 A follow-up source search found that `CreatorAnswerEvidence.ts` already creates channel-scoped creator-answer EvidenceRecords and `AIBrainCommandInterface.tsx` already merges them into the response evidence pack. The context graph builder, however, has no production caller in the indexed code; only its implementation and tests reference it. Its optional evidence links therefore remain an unconsumed projection API, not a live knowledge graph connection.
 
 The three current sourceRef mappings align with the existing producer's canonical field paths. Before production use, the graph contract must also carry an explicit expected channel ID and reject any record whose channelId is missing or mismatched. Exact sourceRef matching alone is not sufficient to prevent cross-channel links. Do not create a second creator-answer producer or evidence store.
+
+
+## Batch 4A implementation — channel-scoped context graph (2026-12-14)
+
+- Added a real read-only consumer for `buildChannelContextGraph` in `BrainControlsPage`, inside the existing Creator profile + evidence panel.
+- The consumer reuses `buildCreatorAnswerEvidenceRecords`; it does not create another producer or persistence owner.
+- Graph evidence attachment now fails closed without an expected channel ID. Every attached record must be `creator-confirmed`, carry the exact expected `channelId`, have a non-empty ID and match the exact canonical sourceRef for channel identity, competitors or priority themes.
+- The UI displays context relationships and whether each node has a scoped evidence reference. It does not promote creator statements to verified analytics.
+- Regression tests cover cross-channel records, missing expected scope, missing record scope, non-creator owners, unrelated sourceRefs and context-only behavior.
+- Focused tests, typecheck, build and browser verification are pending CI/runtime execution; prompt/quality/snapshot evidence parity remains a separate acceptance gate.
