@@ -41,9 +41,10 @@ export type QuotaBudgetSummary = {
 }
 
 /** Sanitizes an operation count before applying the documented unit cost. */
-const safeOperationCount = (count: number | undefined) => (
- Number.isFinite(count) ? Math.max(0, Math.floor(count ?? 1)) : 0
-)
+const safeOperationCount = (count: number | undefined) => {
+ const normalizedCount = count ?? 1
+ return Number.isFinite(normalizedCount) ? Math.max(0, Math.floor(normalizedCount)) : 0
+}
 
 export const estimateYouTubeQuota = (
  operations: ReadonlyArray<{ operation: YouTubeQuotaOperation; count?: number }>,
