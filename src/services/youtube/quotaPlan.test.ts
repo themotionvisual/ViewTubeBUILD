@@ -31,15 +31,19 @@ describe("YouTube Data API quota planner", () => {
   expect(summarizeQuotaBudget(9_600).level).toBe("critical")
  })
 
- it("clamps negative and non-finite usage to zero", () => {
+ it("clamps negative and non-finite usage and operation counts", () => {
   expect(summarizeQuotaBudget(-5).usedUnits).toBe(0)
   expect(summarizeQuotaBudget(Number.NaN).usedUnits).toBe(0)
   expect(summarizeQuotaBudget(Number.POSITIVE_INFINITY).usedUnits).toBe(0)
+  expect(estimateYouTubeQuota([{ operation: "videos.list", count: Number.NaN }])).toBe(0)
+  expect(estimateYouTubeQuota([{ operation: "videos.list", count: Number.POSITIVE_INFINITY }])).toBe(0)
+  expect(estimateYouTubeQuota([{ operation: "videos.list" }])).toBe(1)
  })
 
  it("falls back for invalid limits and flags usage above the limit", () => {
   expect(summarizeQuotaBudget(500, 0).dailyLimit).toBe(10_000)
   expect(summarizeQuotaBudget(500, Number.NaN).dailyLimit).toBe(10_000)
+  expect(summarizeQuotaBudget(500, Number.POSITIVE_INFINITY).dailyLimit).toBe(10_000)
   expect(summarizeQuotaBudget(12_000, 10_000)).toMatchObject({
    usedUnits: 12_000,
    remainingUnits: 0,
