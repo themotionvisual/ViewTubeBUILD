@@ -183,3 +183,194 @@ Record repository/branch, last accepted commit SHA, recovery-point SHA, backup m
 Keep the existing Task Index interface and task corpus as the baseline. Improve it incrementally; do not redesign or rebuild it merely to satisfy legacy document differences. Keep Task Authority, Conversation OS and Crown as supporting governance/coordination authorities without creating another task ledger.
 
 **Shared rule:** one HTML task workspace, stable task IDs, Task Authority evidence rules, many human and non-human contributors, and Git history for every shared change.
+
+
+## 8. Studio Control System — domain task section
+
+**Domain authority:** `docs/domains/STUDIO_CONTROLS.md`  
+**Machine-readable Studio work ledger:** `docs/ui/studio-work/tasks.json`  
+**Operating protocol and receipts:** `docs/ui/studio-work/README.md`, `docs/ui/studio-work/AGENT_PROMPT.md`, and `docs/ui/studio-work/receipts/`  
+**Canonical source map:** `docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md`, `docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md`, `docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md`  
+**Consolidated outstanding-work crosswalk:** `docs/domains/studio-controls/STUDIO_CONTROLS_OUTSTANDING_WORK_REGISTER_2026-12-11.md`
+
+### 8.1 Scope and authority
+
+The Studio Control System covers reusable Studio primitives and compositions; public APIs and exports; variants, sizes and interaction states; tokens and control-owned CSS; the Confirmed Primitive Library (CPL); Direct Representatives and family modules; Layout Builder; the standalone component library; tests, audits, receipts, skills and Studio-specific documentation.
+
+This section is a navigation and human-readable task inventory only. It does not create a second task ledger, design authority, or lifecycle system.
+
+- `docs/ui/studio-work/tasks.json` remains the machine-readable source for Studio workbook task IDs, statuses, receipts and commit references.
+- The canonical Task Index uses `vt-*` IDs. Workbook IDs `STUDIO-01` onward are local Studio work IDs and must never be presented as canonical Task Index IDs.
+- Task Authority remains the only authority for canonical task creation, identity, lifecycle, acceptance and DONE decisions. Search for duplicates and obtain an accepted Task Authority receipt before adding or changing canonical `vt-*` tasks.
+- The Studio Domain Authority and the user's latest explicit instruction outrank this guide. The Studio work system is subordinate and may record implementation status/evidence, but it cannot invent or override design rules.
+- The 50-design audit and 100-design register are improvement backlogs and source maps, not 50 or 100 automatic new primitives. Consolidate overlapping requests into the owning task or domain; retain unique acceptance criteria and provenance.
+- Never infer completion from a commit, static source match, catalog marker, or design-register entry alone. Follow the evidence gate in §8.6.
+
+### 8.2 Current Studio workbook inventory
+
+Snapshot read from `docs/ui/studio-work/tasks.json` on 2026-12-14. The workbook contains **57 tasks**: **33 done, 8 in-progress, 11 needs-verification, 3 blocked and 2 open**. These are workbook states, not canonical Task Authority lifecycle values. Refresh the JSON before making a later status claim.
+
+| Studio task ID | Workbook status | Task |
+|---|---|---|
+| STUDIO-01 | done | Re-audit all Studio Controls TSX/CSS/primitive/component/frontend code and record current source/API behavior |
+| STUDIO-02 | in-progress | Consolidate duplicate, contradictory, outdated and low-value Studio Controls docs, skills, plans, reports and handoffs with a no-loss receipt |
+| STUDIO-03 | done | Agent-safe checklist + commit-code log: each entry carries branch/commit, files, tests, evidence, next action |
+| STUDIO-04 | done | One workflow/handoff/report/bug-analysis/task-planning spine; domain logs stay projections |
+| STUDIO-05 | done | Keep docs/studio/component-library/ as standalone HTML evidence area |
+| STUDIO-06 | done | Define code-change ideas and system/workflow ideas separately, macro and micro |
+| STUDIO-07 | done | Why Confirmed Primitive Library representatives differ from individual modules; correct the narrowest owner |
+| STUDIO-08 | done | Organize unclassified/unsorted module specimens by family, type, variant, support tier |
+| STUDIO-09 | in-progress | Add every confirmed design (incl. side/arrow toggle buttons) to Layout Builder options |
+| STUDIO-10 | done | Stop icon shift while collapsing modules |
+| STUDIO-11 | done | Missing border under multi-collapsing module icons / double border / group border |
+| STUDIO-12 | needs-verification | Fix the 'Rvs-' inner-section text/label leak in collapsed body states |
+| STUDIO-13 | done | TextArea/TextBox focus background and color behavior |
+| STUDIO-14 | done | Controlled beta button hover/pressed drop-shadow and transition test without changing canonical defaults |
+| STUDIO-15 | done | Fix floating-label animation stutter |
+| STUDIO-16 | in-progress | Render dropdown menus above all shell and page stacking contexts |
+| STUDIO-17 | done | 16:9 video dropdown primitive |
+| STUDIO-18 | done | Audit size brackets; migrate Mini text/icon/floating-label values to 17.5px |
+| STUDIO-19 | done | Pre-work and post-work receipts for every implementation pass |
+| STUDIO-20 | in-progress | Standing gate: source, focused test, build, desktop/mobile, state and screenshot verification |
+| STUDIO-21 | needs-verification | Build new designs from building blocks (closeable tag editor, text inputs, square icon button) |
+| STUDIO-22 | in-progress | Remove redundant, contradicting, duplicate, flimsy or unnecessary override code; prefer removing over adding |
+| STUDIO-23 | done | Resource Library rows: unstroked colored category, two spectrum badges, selected state, spectrum-ordered pairs |
+| STUDIO-24 | done | Floating label box: 150% size, flush bottom, square bottom corners, 0 letter-spacing, slower rise |
+| STUDIO-25 | in-progress | Selected-row styling without a double outline (lift + black rail) |
+| STUDIO-26 | done | Screenshot confirmation: before/after screenshots analyzed and recorded for every user-visible change |
+| STUDIO-27 | done | Pre-work log saved before work so usage-limit cutoffs are recoverable |
+| STUDIO-28 | needs-verification | Shared focus contract: black text + secondary outline from one CSS import for arrow/side/double-side toggles, StudioCounter, side/left/word counters |
+| STUDIO-29 | needs-verification | Bar toggle + double-split slider + left-word slider import secondary outline stroke from the same shared focus source |
+| STUDIO-30 | needs-verification | Unified Data Visual module composition (Design A default; B/C documented alternates) for analytics charts |
+| STUDIO-31 | done | Add Data Visual module representatives to Confirmed Primitive Library (production imports, not impost-only HTML) |
+| STUDIO-32 | in-progress | Floating label rise: no overshoot on rise/reverse, flush settle with no black gap |
+| STUDIO-33 | blocked | Sliding-accordion top navigation primitive: logo fixed left, account dropdown + 'green lines' icon button (opens large vertical nav) fixed right, connected ~2:1 nav map underneath showing all buttons and highlighting the selected one |
+| STUDIO-34 | done | Mouse-hover design variant of the accordion nav: section opens on icon hover; text/icon turns black when selected; small smooth pop/size-growth on hover and click |
+| STUDIO-35 | blocked | Four size classes (mobile, tablet, screen, big-screen) with defaults, settings and options to change; mobile has no scroll bar |
+| STUDIO-36 | blocked | Wire the new nav into the production top bar (AdaptiveNavigationShell) after the primitive is verified |
+| STUDIO-37 | needs-verification | Add production primitives missing from the CPL (overlays, VideoStandIn) and fix open-menu row geometry per size tier |
+| STUDIO-38 | needs-verification | Toggles in focus mode: drop light 85%-white fill, import counter-identical shared focus |
+| STUDIO-39 | done | Remove Accent Rail Module and Icon Title Module (Studio, widget library, catalogs, docs) |
+| STUDIO-40 | needs-verification | Fix square icon button group black strip, checklist colour pair, icon+title split-left square |
+| STUDIO-41 | done | Remove StudioInlineStepper, StudioSplitStepper, StudioVideoModule, StudioVideoSelector everywhere |
+| STUDIO-42 | done | CPL Representatives section contains every required design |
+| STUDIO-43 | open | Reconcile the legacy Confirmed Primitive Library assertion suite (StudioHubConfirmedPrimitiveCatalog.test.tsx) with the current family taxonomy and markup |
+| STUDIO-44 | open | Reconcile cross-domain catalog/library tests (StudioHubComponentLibraryMobileRegression, SubToolboxDesignGovernance) that assert Toolbox, SubToolbox and Script Architect markup |
+| STUDIO-45 | done | Split-right / double-split icon rail overhang; rename the panel accordion to the panel module and give every module body one shared styling source |
+| STUDIO-46 | done | Remove the right inset so input text runs to the field edge and restore the wide block caret |
+| STUDIO-47 | done | Spectrum tag border from 50% text + 50% fill, 16px default and 20px size |
+| STUDIO-48 | done | Source square icon button icon sizing from the split icon section sheet |
+| STUDIO-49 | done | Set all Studio text tracking to zero |
+| STUDIO-50 | done | Import the double-split word counter chevron design into the Studio counter |
+| STUDIO-51 | done | Derive the secondary outline from size and stroke width instead of the focus value |
+| STUDIO-52 | done | Align the closeable badge to the size system; the 20px pill is compact |
+| STUDIO-53 | done | Reflect the 2026-12-09 design changes in the Confirmed Primitive Library modules and representatives |
+| STUDIO-54 | needs-verification | Fix the eleven-item Studio Controls punch list and record the un-catalogued design audit |
+| STUDIO-55 | in-progress | Complete the comprehensive Studio Controls system audit and reconcile findings with domain governance |
+| STUDIO-56 | needs-verification | Match intermodule and two-line module geometry and typography to the size bracket defaults and the tone icon title module |
+| STUDIO-57 | needs-verification | Rebuild standalone library.html from the real catalog (aligns with removals and Representatives) |
+
+### 8.3 Primitive, variant and composition coverage — 25 work items
+
+Use this checklist as a design-coverage index. These are work items/coverage targets, not 25 newly authorized public exports. Map each item to an existing `STUDIO-*` task where the acceptance criteria overlap; otherwise submit a duplicate-checked Task Authority proposal and add a workbook row through the Studio work protocol. Do not assign canonical IDs in this guide.
+
+1. **Binary switch family:** round and rectangular switch forms; solid, color-swap, black and white skins; preserve the distinction between switch and choice semantics.
+2. **Split-left badge:** canonical shell, icon/text content, selected and unselected states, supported sizes.
+3. **Split-right badge:** matching shell and right-rail geometry without duplicating the split-left implementation.
+4. **Double-split badge:** two rails/dividers, balanced cells and correct edge geometry.
+5. **Split-left toggle/button variants:** register supported forms as variants of the owning family.
+6. **Split-right toggle/button variants:** mirror the correct rail ownership and interaction contract.
+7. **Double-side toggle:** preserve the distinct left/right value or action semantics and focus behavior.
+8. **Bar toggle and tooltip:** document tooltip ownership, trigger/placement behavior and its relationship to the bar-toggle primitive.
+9. **Tag Editor Box:** canonical container, editable tags, close affordance, text entry and state handling.
+10. **Tag Input Editor composition:** compose existing tag, text-input and square-icon-button building blocks; do not fork their behavior.
+11. **Two-Line InterModule:** align headline/subtitle geometry and typography with the canonical size bracket and icon-title scale.
+12. **Number Input:** define numeric semantics, bounds, step, keyboard and accessible labeling separately from text input.
+13. **Brain Status Indicator:** establish the correct semantic ownership and visual state contract.
+14. **Brain Status Badge:** document the LED/badge anatomy and size behavior; avoid creating a duplicate of an existing status primitive.
+15. **Calendar Media Rail:** classify as a calendar-family variant or document an explicit omission.
+16. **Calendar Thumbnail Event Chip:** verify its distinct anatomy and add the correct calendar-family specimen.
+17. **Checkbox:** preserve check-state semantics and keyboard interaction.
+18. **X Checkbox:** preserve its distinct negative/clear state; do not collapse it into Radio or Switch.
+19. **Radio:** preserve single-choice semantics and controlled selection behavior.
+20. **Component Grid family:** maintain Grid, Cell and Row as one structural family with explicit spans and responsive rules.
+21. **Layout Builder:** expose every confirmed supported production design, size and variant; do not expose retired or unsupported exports.
+22. **Counter family:** reconcile numeric, left-word, side and double-split layouts while preserving semantically distinct compositions.
+23. **Button family:** reconcile standard, split-left, split-right, double-split, two-line, square-icon, circle-icon and play/pause designs under canonical ownership.
+24. **Split text-input family:** cover left/right/double layouts, clear action, search action, keyboard behavior and size tiers.
+25. **Split Badge Choice Group:** implement the Vault media-category choice design as a reusable composition, not a replacement for unrelated generic choice controls (see §8.5).
+
+### 8.4 Confirmed Primitive Library — 25 Direct Representatives and module work items
+
+The Direct Representatives section is the production-export provenance surface; family modules are the detailed variant/state/size galleries. Do not equate a marker count with visual parity or require one family module per export where a combined family is intentional.
+
+1. Keep the CPL accessible as the primary confirmed-primitive toolbox on the Development page.
+2. Preserve the Direct Representatives section as the concise, standard-size production-import inventory.
+3. Preserve the Direct Primitive/family sections as the detailed specimen and variant galleries.
+4. Reconcile the public `src/studio-ui/index.ts` export list against direct representatives and explicit non-specimen exclusions.
+5. Reconcile the taxonomy inventory against the actual rendered family modules; remove stale, duplicate and orphaned entries only with provenance.
+6. Maintain a missing-design and variant-gap register with confidence and evidence, not title-only guesses.
+7. Decide and encode when a combined family counts as coverage versus when a dedicated module is required.
+8. Add or disposition dedicated coverage for Number Input, Two-Line InterModule and Brain Status Indicator.
+9. Verify Brain Status Badge's canonical family placement and rendered representative.
+10. Add the eight switch variants (round/rectangular × four skins) to the correct Binary Controls family.
+11. Add Calendar Media Rail and Thumbnail Event Chip coverage to the calendar family.
+12. Render Checkbox and X Checkbox as their own production exports where the contract requires it; preserve Radio as a distinct choice primitive.
+13. Register Component Grid, Cell and Row under one structural taxonomy family.
+14. Ensure Layout Builder options are sourced from confirmed, supported production designs and include approved variants.
+15. Restore and verify the required representative/module styling without allowing catalog CSS to rewrite production primitive geometry.
+16. Classify catalog entries by kind: `primitive`, `composition` or `tool`; keep the taxonomy and UI presentation consistent.
+17. Place the Tools family in the requested taxonomy order (family 17) without reordering unrelated families accidentally.
+18. Consolidate the binary controls into one **Binary Controls** group within Controls; target the documented 20 specimens across the four skins and two switch shapes plus checkbox/radio controls.
+19. Use import-first shared specimen definitions so Direct Representatives and family modules render the same production component props/state.
+20. Add parity tests for production imports, representative/module reuse, semantic variants and size-tier coverage.
+21. Add the Bar Toggle Tooltip to the correct direct representative and module location once its ownership and behavior are confirmed.
+22. Add the Tag Editor Box to the correct representative/module location and document its building-block dependencies.
+23. Keep the confirmed catalog, generated standalone library and source taxonomy synchronized; generate the standalone library from the real catalog.
+24. Remove retired components and stale recipes from the public API, catalog, taxonomy, styles, tests and documentation; do not reintroduce retired stepper/video/chat designs.
+25. Verify all CPL changes in the actual Development-page context, including desktop/mobile rendering, dropdown/menu stacking, clipping, interaction and accessibility.
+
+### 8.5 New design intake and recent corrections to reconcile
+
+These requests are recorded here so they are not lost between conversations and the workbook. They do not change workbook or canonical Task Index status. Before implementation, search the 57-task ledger, current source, 50-design plan and 100-design donor for overlap; then either extend the existing task or add a properly receipted task.
+
+**StudioSplitBadgeChoiceGroup — Vault media-category selector**
+
+- Replace the Vault top-subtoolbox segmented choice for All / Video / Image / Audio / Docs with a split-left-badge composition that behaves like the square icon button group.
+- Each option has its own icon and text region. Selected option: black text and black icon. Unselected option: 50%-white text and 50%-white icon, with the documented split badge treatment and palette ownership.
+- Allow the options to wrap into rows at constrained widths. Preserve global defaults and responsive behavior.
+- Reuse canonical badge/button/icon primitives; do not create a parallel segmented-control engine.
+
+**Binary Controls consolidation plan**
+
+- Use the taxonomy kinds `primitive | composition | tool`; move the Tools family to order 17.
+- One **Binary Controls** family in Controls, with round/rectangular switches, check and X checkboxes, and one radio control.
+- Four switch skins: solid, color-swap, black and white. Target 20 specimens, with the family registry defining the actual specimen matrix and provenance.
+- Reconcile older switch/choice specimen rows and commits into the canonical family; remove duplicate or obsolete gallery implementations only after import, consumer and test reconciliation.
+
+**Recent implementation/verification follow-ups**
+
+- Dropdown menus in Studio dropdowns and Component Grid must render above surrounding text, modules and page content; verify actual stacking contexts, clipping and portal/overlay behavior, not just a larger local z-index.
+- Increase the double-split horizontal chevrons by approximately 30%; match their visual weight to the Word Counter / Studio Counter chevrons.
+- Verify split-rail icon section colors and restore missing vertical/horizontal dividers where required.
+- Reconcile the requested panel-module interior body/text-box styling rollback against the current canonical owner; do not reintroduce a removed style without checking the latest explicit design decision.
+- Add/verify the counter-left plus double-side-toggle-right composition using the canonical counter and toggle primitives.
+- Finish the requested checklist composition: title/subtitle inputs, task rows with X checkboxes, 20px spectrum tags, add-task controls and completion bar; preserve the specified task-text sizing and do not silently change subtitle typography.
+- Finish the video-catalog double-split search input with a left clear action and right search action.
+- Verify the square icon button group and its black dividers, the tag-editor container, and the Bar Toggle Tooltip placement/behavior.
+- Maintain the removal boundary from PR #112: do not reintroduce `MetadataEditorRecipe`, `SearchResultsRecipe`, `StudioChatComposerDock`, `StudioResponseMetaRow`, `StudioChatResponseShell` or `StudioActionButton`; prominent actions use canonical `StudioButton`.
+
+### 8.6 Execution, evidence and closeout gates
+
+1. **Intake:** capture the user request verbatim in a pre-work receipt; search the workbook and canonical Task Index for duplicates; identify whether it is a primitive, variant, composition, tool, catalog-only specimen, or cross-domain request.
+2. **Authority:** confirm the owning domain and exact canonical source. User instructions for the exact concern outrank older subordinate documents. Resolve contradictions explicitly; do not infer authority from a stale branch or screenshot.
+3. **Design/API:** define semantics, props, supported variants/tiers, accessibility, keyboard behavior, focus/selected/disabled states, reduced motion and responsive behavior before implementation.
+4. **Ownership:** use the narrowest production primitive, token or CSS owner. Do not duplicate primitives in Toolbox/SubToolbox or let catalog-only CSS redefine production geometry.
+5. **CPL:** update the taxonomy, Direct Representatives, family specimens, Layout Builder and generated standalone library together where in scope. Use production imports and one canonical specimen definition wherever parity is required.
+6. **Verification:** run focused tests, Studio governance/audit tests, typecheck and production build. Compare against the current branch baseline; report pre-existing failures without waiving new failures.
+7. **Rendered evidence:** open and analyze before/after screenshots at relevant desktop and mobile sizes; test default, hover, focus, selected, disabled, open-menu, keyboard and reduced-motion states as applicable. Record browser-specific limitations (including native block-caret support) accurately.
+8. **Receipt/status:** record branch, base/head commit, paths, tests, build, screenshots, observed results, blockers and next action. Update `tasks.json` only with the required evidence; update canonical `vt-*` status only after an accepted Task Authority receipt.
+9. **Reconciliation:** keep the 50-design audit, 100-design donor, 57-task workbook and this section cross-linked. Consolidate overlap by task identity; preserve unique requirements and donor provenance. Never merge a heavily diverged donor branch wholesale just to import its backlog.
+
+**Status snapshot limitation:** the 57-row table above is a dated mirror for discoverability. The JSON workbook is authoritative; refresh it before every task-state decision. The 25+25 coverage lists and §8.5 intake are planning indexes, not additional status-bearing ledgers.
+
