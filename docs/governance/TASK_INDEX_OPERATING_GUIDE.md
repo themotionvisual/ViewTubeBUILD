@@ -1,13 +1,15 @@
 # Task Index Operating Guide
 
 **Production Date:** 2026-12-08  
-**Last Edited:** 2026-12-11  
+**Last Edited:** 2026-12-14  
 **Class:** SPECIFICATION  
 **Status:** ACTIVE / SHARED SOURCE-CONTROLLED WORKSPACE  
 **Concern:** Task Index operation, human/agent collaboration, task-state presentation and Task Authority binding  
 **Owner:** Task Authority + Documentation Governance  
 **Registry ID:** DOC-GOV-TASK-INDEX-OPERATING-GUIDE  
-**Related Authorities:** `docs/governance/TASK_AUTHORITY.md`; `docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md`; `docs/governance/CONVERSATION_OS.md`; `docs/governance/VERIFICATION.md`
+**Related Authorities:** `docs/governance/TASK_AUTHORITY.md`; `docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md`; `docs/governance/CONVERSATION_OS.md`; `docs/governance/VERIFICATION.md`  
+**Operator skill:** `.claude/skills/viewtube-task-index-operator/SKILL.md`  
+**Operator processes:** `docs/governance/TASK_INDEX_OPERATOR_PROCESSES.md` (consolidate parallel lists; one-time status overview; domain link; log→notes)
 
 ## 1. The live Task Index
 
@@ -19,12 +21,14 @@ It is the shared, source-controlled task workspace and human-facing control surf
 
 The current established corpus contains **1,577 unique tasks across 36 modules**: the recovered VT15 roadmap plus the 35-task Sovereign Master module (`vt-2940`–`vt-2974`). Continue from this corpus. Do not block current work on an unavailable legacy count or alternate source.
 
+Agents and stewards load **viewtube-task-index-operator** for status definitions, note promotion, consolidation of numbered lists into `vt-*`, the one-time code-aligned status overview, and Index↔domain linking. Lifecycle mutations remain owned by Task Authority / **viewtube-task-authority**.
+
 ## 2. One shared workspace, many contributors
 
 | Contributor | How to work |
 |---|---|
 | Human maintainer | Edit task content, notes, tags and badges. Propose lifecycle/status changes through Task Authority; update the HTML projection only after the authorized decision/receipt, then save. |
-| AI agent | Read the embedded skill and backend reference, fetch the latest canonical HTML, edit non-lifecycle task content by stable VT ID, and prepare lifecycle proposals for Task Authority. Commit the complete file only after validating the change and its authority receipt. |
+| AI agent | Read the embedded skill, backend reference, and **viewtube-task-index-operator**; fetch the latest canonical HTML; edit non-lifecycle task content by stable VT ID; prepare lifecycle proposals for Task Authority. Commit the complete file only after validating the change and its authority receipt. |
 | Developer | Treat the HTML as the shared task workspace; preserve its schema, task identity, controls, save/import behavior and responsive UI. |
 | Automation | Read-only by default: inspect, validate and prepare reviewable proposals. It must not directly mutate canonical lifecycle/status, silently delete tasks, renumber IDs or mark work DONE. |
 
@@ -40,15 +44,17 @@ The eight UI states remain:
 
 Not Started · Started · Nearly Finished · Finished · Urgent · Needs Clarification · Deferred · Needs Debugging.
 
-Their mapping is defined in `TASK_INDEX_TASK_AUTHORITY_BIND.md`. UI display states are not interchangeable with Task Authority lifecycle or health flags. Finished/DONE requires observable acceptance criteria, required verification, supporting evidence and no mandatory blocker. A plan, code commit or conversation claim alone is insufficient.
+Full agent-facing definitions are in **viewtube-task-index-operator** §2. Mapping is defined in `TASK_INDEX_TASK_AUTHORITY_BIND.md`. UI display states are not interchangeable with Task Authority lifecycle or health flags. Finished/DONE requires observable acceptance criteria, required verification, supporting evidence and no mandatory blocker. A plan, code commit or conversation claim alone is insufficient.
 
-Preserve existing `vt-*` IDs. Search before creating tasks. Do not reuse IDs. Merge tasks only when intended outcome and completion criteria materially overlap; preserve unique information and history.
+Preserve existing `vt-*` IDs. Search before creating tasks. Do not reuse IDs. Merge tasks only when intended outcome and completion criteria materially overlap; preserve unique information and history. Parallel numbered lists consolidate per `TASK_INDEX_OPERATOR_PROCESSES.md` §A.
 
 ## 4. In-file management skill
 
 The complete **ViewTube Task Index — Shared Manager Skill** is embedded in the HTML and is directly accessible through the **Edit AI Skill** control. It covers human editing, agent/developer workflows, evidence rules, concurrency, Git persistence, efficient research, session logging, debugging and validation.
 
-The visible help panel at the top of the HTML also provides the quick-start instructions. Keep the in-file skill readable and current; update it when the operating contract changes.
+The repository operator skill complements the in-file skill with Sovereign routing, eight-status table, log→notes rules, consolidation, status-overview, and domain-link processes. Keep both readable and current when the operating contract changes.
+
+The visible help panel at the top of the HTML also provides the quick-start instructions.
 
 ## 5. Backup, restore and continuity
 
@@ -162,12 +168,12 @@ Record repository/branch, last accepted commit SHA, recovery-point SHA, backup m
 
 ## 6. Standard update procedure
 
-1. Read the in-file skill and hidden `AI_BACKEND_REFERENCE`.
+1. Read the in-file skill, hidden `AI_BACKEND_REFERENCE`, and repository operator skill.
 2. Fetch the latest canonical HTML from the default branch.
 3. Locate the exact task by stable ID; inspect its notes, badges, debug history and related evidence.
 4. Make a focused task or module content update. Search for duplicates before proposing a task.
 5. For identity/lifecycle/status changes, submit a Task Authority proposal with rationale, acceptance criteria, evidence and source refs; do not change the HTML status field before the proposal is accepted and receipted.
-6. Record meaningful rationale, acceptance criteria, evidence pointers and debug outcomes.
+6. Record meaningful rationale, acceptance criteria, evidence pointers and debug outcomes (operator skill §3).
 7. Validate unique IDs, module integrity, eight-state display mapping, search/filter, task editing, notes/badges, skill editing, import/export and self-contained save.
 8. Save/commit the complete HTML to `docs/recovery/task-index/ViewTube-Task-Index.html` only for approved content/projection changes.
 9. Record the commit, affected IDs, Task Authority receipt, tests and remaining work in the relevant work log/handoff.
