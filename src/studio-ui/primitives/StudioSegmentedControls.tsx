@@ -1,0 +1,152 @@
+import React from "react"
+import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize } from "../tokens"
+import { StudioSplitIconSection } from "./StudioControls"
+import "../../styles/studio-segmented-controls.css"
+
+export interface StudioSegmentedOption {
+  value: string
+  label: React.ReactNode
+  icon?: React.ReactNode
+  disabled?: boolean
+}
+
+interface SharedProps {
+  options: StudioSegmentedOption[]
+  ariaLabel: string
+  sizeVariant?: StudioControlSize
+  className?: string
+  disabled?: boolean
+}
+
+export interface StudioSegmentedButtonProps extends SharedProps {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+}
+
+export interface StudioSegmentedMultiSelectProps extends SharedProps {
+  values?: string[]
+  defaultValues?: string[]
+  onValuesChange?: (values: string[]) => void
+}
+
+type Layout = "standard" | "split-left"
+type Mode = "single" | "multiple"
+
+const classes = (...parts: Array<string | undefined | false>) => parts.filter(Boolean).join(" ")
+
+function SegmentedControl({
+  options,
+  ariaLabel,
+  sizeVariant = "standard",
+  className,
+  disabled = false,
+  layout,
+  mode,
+  value,
+  values,
+  defaultValue,
+  defaultValues,
+  onValueChange,
+  onValuesChange,
+}: SharedProps & {
+  layout: Layout
+  mode: Mode
+  value?: string
+  values?: string[]
+  defaultValue?: string
+  defaultValues?: string[]
+  onValueChange?: (value: string) => void
+  onValuesChange?: (values: string[]) => void
+}) {
+  const [internalValue, setInternalValue] = React.useState(value ?? defaultValue ?? "")
+  const [internalValues, setInternalValues] = React.useState<string[]>(values ?? defaultValues ?? [])
+  const isControlled = mode === "single" ? value !== undefined : values !== undefined
+  const selectedValues = mode === "single"
+    ? (isControlled ? (value ? [value] : []) : (internalValue ? [internalValue] : []))
+    : (isControlled ? (values ?? []) : internalValues)
+  const tier = STUDIO_CONTROL_SIZE_BASE[sizeVariant]
+
+  const select = (optionValue: string) => {
+    if (disabled || options.find(option => option.value === optionValue)?.disabled) return
+    if (mode === "single") {
+      setInternalValue(optionValue)
+      onValueChange?.(optionValue)
+      return
+    }
+    const next = selectedValues.includes(optionValue)
+      ? selectedValues.filter(item => item !== optionValue)
+      : [...selectedValues, optionValue]
+    setInternalValues(next)
+    onValuesChange?.(next)
+  }
+
+  return (
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={classes("vt-studio-segmented-control", className)}
+      data-vt-studio-control="true"
+      data-vt-library-component={layout === "split-left"
+        ? mode === "single" ? "StudioSplitLeftSegmentedButton" : "StudioSplitLeftSegmentedMultiSelect"
+        : mode === "single" ? "StudioSegmentedButton" : "StudioSegmentedMultiSelect"}
+      data-vt-studio-segmented-layout={layout}
+      data-vt-studio-segmented-mode={mode === "single" ? "single" : "multiple"}
+      data-size={sizeVariant}
+      data-disabled={disabled ? "true" : undefined}
+      style={{
+        "--vt-segment-height": `${tier.height}px`,
+        "--vt-segment-stroke": `${tier.stroke}px`,
+        "--vt-segment-radius": `${tier.radius}px`,
+        "--vt-segment-font-size": `${tier.fontSize}px`,
+      } as React.CSSProperties}
+    >
+      {options.map(option => {
+        const selected = selectedValues.includes(option.value)
+        const optionDisabled = disabled || Boolean(option.disabled)
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="button"
+            aria-pressed={selected}
+            aria-label={typeof option.label === "string" ? option.label : undefined}
+            disabled={optionDisabled}
+            onClick={() => select(option.value)}
+            className="vt-studio-segmented-control__option"
+            data-vt-studio-segmented-option={option.value}
+            data-selected={selected ? "true" : "false"}
+            data-disabled={optionDisabled ? "true" : "false"}
+          >
+            {layout === "split-left" ? (
+              <StudioSplitIconSection side="start" className="vt-studio-segmented-control__rail">
+                {option.icon ?? <span aria-hidden="true" />}
+              </StudioSplitIconSection>
+            ) : null}
+            <span className="vt-studio-segmented-control__label">{option.label}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export const StudioSegmentedButton: React.FC<StudioSegmentedButtonProps> = props => (
+  <SegmentedControl {...props} layout="standard" mode="single" />
+)
+StudioSegmentedButton.displayName = "StudioSegmentedButton"
+
+export const StudioSegmentedMultiSelect: React.FC<StudioSegmentedMultiSelectProps> = props => (
+  <SegmentedControl {...props} layout="standard" mode="multiple" />
+)
+StudioSegmentedMultiSelect.displayName = "StudioSegmentedMultiSelect"
+
+export const StudioSplitLeftSegmentedButton: React.FC<StudioSegmentedButtonProps> = props => (
+  <SegmentedControl {...props} layout="split-left" mode="single" />
+)
+StudioSplitLeftSegmentedButton.displayName = "StudioSplitLeftSegmentedButton"
+
+export const StudioSplitLeftSegmentedMultiSelect: React.FC<StudioSegmentedMultiSelectProps> = props => (
+  <SegmentedControl {...props} layout="split-left" mode="multiple" />
+)
+StudioSplitLeftSegmentedMultiSelect.displayName = "StudioSplitLeftSegmentedMultiSelect"

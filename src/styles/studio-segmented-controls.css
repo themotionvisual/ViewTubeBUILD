@@ -1,0 +1,76 @@
+/* Segmented controls: one shared visual contract for single/multi and split-left layouts. */
+.vt-studio-segmented-control {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
+  gap: 0;
+  overflow: hidden;
+  border: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
+  border-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
+}
+.vt-studio-segmented-control__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
+  border-radius: 0;
+  background: var(--vt-studio-control-accent, var(--pair-a));
+  color: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a)) 50%, white);
+  font: 1000 var(--vt-segment-font-size, var(--vt-studio-control-font-size, 38px))/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.vt-studio-segmented-control__option:last-child { border-right: 0; }
+.vt-studio-segmented-control__option[data-selected="true"] { color: #000; }
+.vt-studio-segmented-control__option:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: calc(var(--vt-segment-stroke, 3px) * .65) solid var(--vt-studio-control-secondary, var(--pair-b));
+  outline-offset: calc(var(--vt-segment-stroke, 3px) * -1);
+}
+.vt-studio-segmented-control__option:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+.vt-studio-segmented-control__label {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 .18em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option {
+  display: flex;
+  align-items: stretch;
+}
+.vt-studio-segmented-control .vt-studio-segmented-control__rail[data-vt-studio-split-rail] {
+  flex: 0 0 auto;
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+  color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b)) 50%, white);
+}
+.vt-studio-segmented-control__option[data-selected="true"] .vt-studio-segmented-control__rail {
+  color: #000;
+}
+.vt-studio-segmented-control__rail > svg {
+  color: inherit;
+  stroke: currentColor;
+}
+@media (max-width: 520px) {
+  .vt-studio-segmented-control { width: 100%; }
+}
