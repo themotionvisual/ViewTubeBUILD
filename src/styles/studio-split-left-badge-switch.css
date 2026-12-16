@@ -1,0 +1,33 @@
+/* Split-left badge switch: secondary leading rail, primary text area.
+   The compact switch sits in the text area, to the right of the label. This sheet
+   supersedes the earlier all-secondary badge treatment in studio-control-system.css. */
+html body .vt-studio-split-left-badge-switch {
+  background: var(--vt-studio-control-accent, var(--pair-a)) !important;
+}
+html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge__rail {
+  background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
+}
+html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label {
+  background: var(--vt-studio-control-accent, var(--pair-a)) !important;
+}
+html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge-switch__content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge-switch__label {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+html body .vt-studio-split-left-badge-switch button.vt-studio-split-left-badge-switch__switch {
+  flex: 0 0 auto;
+}
