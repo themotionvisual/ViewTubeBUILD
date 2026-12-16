@@ -1374,7 +1374,7 @@ describe("Studio CPL visual parity corrections", () => {
   it("lists the production split-left badge switch among direct primitive representatives", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const start = source.indexOf("const ConfirmedDirectPrimitiveRows")
-    const end = source.indexOf("\\nconst ", start + 1)
+    const end = source.indexOf("\nconst ", start + 1)
     const direct = source.slice(start, end)
     expect(direct).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"')
     expect(direct).toContain("<StudioSplitLeftBadgeSwitch")
