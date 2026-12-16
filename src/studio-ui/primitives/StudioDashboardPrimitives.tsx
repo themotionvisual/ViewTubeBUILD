@@ -4,7 +4,7 @@ import {
   Eye, Heart, MessageCircle, MousePointerClick, Play, Share2, ThumbsUp,
   Timer, TrendingUp, Users, type LucideIcon,
 } from "lucide-react"
-import type { StudioControlSize } from "../tokens"
+import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize } from "../tokens"
 import "../../styles/studio-control-entry.css"
 import "../../styles/studio-dashboard-primitives.css"
 
@@ -53,8 +53,17 @@ export interface StudioSpectrumIconProps {
 export function StudioSpectrumIcon({
   icon, spectrum, size = "standard", shape = "square", label, className,
 }: StudioSpectrumIconProps) {
+  const sizeTokens = STUDIO_CONTROL_SIZE_BASE[size]
+  const iconStyle = {
+    "--studio-icon-dimension": `${sizeTokens.height}px`,
+    "--studio-icon-stroke": `${sizeTokens.stroke}px`,
+    "--studio-icon-radius": `${sizeTokens.radius}px`,
+    "--studio-icon-glyph-size": `${sizeTokens.iconSize}px`,
+    "--studio-icon-glyph-stroke": sizeTokens.iconStroke,
+  } as React.CSSProperties
   return (
     <span
+      style={iconStyle}
       className={["vt-studio-spectrum-icon", className].filter(Boolean).join(" ")}
       data-vt-studio-spectrum-icon="true"
       data-spectrum={spectrum}
