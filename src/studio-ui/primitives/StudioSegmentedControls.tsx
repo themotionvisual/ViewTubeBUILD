@@ -45,6 +45,8 @@ function SegmentedControl({
   mode,
   value,
   values,
+  defaultValue,
+  defaultValues,
   onValueChange,
   onValuesChange,
 }: SharedProps & {
@@ -52,11 +54,13 @@ function SegmentedControl({
   mode: Mode
   value?: string
   values?: string[]
+  defaultValue?: string
+  defaultValues?: string[]
   onValueChange?: (value: string) => void
   onValuesChange?: (values: string[]) => void
 }) {
-  const [internalValue, setInternalValue] = React.useState(value ?? "")
-  const [internalValues, setInternalValues] = React.useState<string[]>(values ?? [])
+  const [internalValue, setInternalValue] = React.useState(value ?? defaultValue ?? "")
+  const [internalValues, setInternalValues] = React.useState<string[]>(values ?? defaultValues ?? [])
   const isControlled = mode === "single" ? value !== undefined : values !== undefined
   const selectedValues = mode === "single"
     ? (isControlled ? (value ? [value] : []) : (internalValue ? [internalValue] : []))
