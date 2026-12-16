@@ -36,7 +36,14 @@
 /* High-specificity final guard: controls may ship their own focus-within
    outlines in family sheets, but a grid owns the only visible focus perimeter. */
 html body .vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within) {
-  outline: none !important;
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+html body .vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within)::before,
+html body .vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within)::after {
+  outline: 0 !important;
   box-shadow: none !important;
 }
 button[data-dropdown-trigger="true"],
