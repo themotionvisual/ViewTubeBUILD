@@ -7,6 +7,7 @@ import {
   StudioSplitLeftSegmentedButton,
   StudioSplitLeftSegmentedMultiSelect,
 } from "./StudioSegmentedControls"
+import { StudioSegmentedIconButtonGroup } from "./StudioSegmentedIconButtonGroup"
 
 const options = [
   { value: "all", label: "ALL", icon: <span>◉</span> },
@@ -48,4 +49,18 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('data-selected="true"')
     expect(html).toContain('data-vt-studio-segmented-mode="multiple"')
   })
+  it("renders the icon-only five-option segmented group as a compact single-select control", () => {
+    const html = renderToStaticMarkup(<StudioSegmentedIconButtonGroup ariaLabel="Icon navigation" options={[
+      { value: "one", label: "One", icon: <span>1</span> },
+      { value: "two", label: "Two", icon: <span>2</span> },
+      { value: "three", label: "Three", icon: <span>3</span> },
+      { value: "four", label: "Four", icon: <span>4</span> },
+      { value: "five", label: "Five", icon: <span>5</span> },
+    ]} defaultValue="three" />)
+    expect(html).toContain('data-vt-studio-segmented-icon-group="true"')
+    expect((html.match(/data-vt-studio-segmented-icon-option=/g) ?? []).length).toBe(5)
+    expect(html).toContain('aria-pressed="true"')
+    expect(html).toContain('data-width="content"')
+  })
+
 })

@@ -241,3 +241,6 @@ export type { StudioDataVisualModuleProps, StudioDataVisualStat, StudioDataVisua
 // Four coordinated segmented-control primitives (single/multi × standard/split-left).
 export { StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect } from "./primitives/StudioSegmentedControls"
 export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmentedMultiSelectProps } from "./primitives/StudioSegmentedControls"
+
+export { StudioSegmentedIconButtonGroup } from "./primitives/StudioSegmentedIconButtonGroup"
+export type { StudioSegmentedIconButtonGroupProps, StudioSegmentedIconOption } from "./primitives/StudioSegmentedIconButtonGroup"
