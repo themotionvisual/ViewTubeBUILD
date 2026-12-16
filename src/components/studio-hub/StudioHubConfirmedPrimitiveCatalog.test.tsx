@@ -375,6 +375,7 @@ describe("confirmed composite primitive catalog", () => {
     expect(css).toContain("--vt-studio-space-unit: 4px")
     expect(css).toContain('[data-size="micro"]')
     expect(css).toContain("box-shadow: none !important")
+    expect(css).toContain(":not(#vt-studio-grid-focus-suppression)")
     expect(css).toContain("transition: none !important")
   })
 
