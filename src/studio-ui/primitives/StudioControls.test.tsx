@@ -12,6 +12,7 @@ import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVa
 const readStudioControlCss = () => [
   "studio-control-system.css",
   "studio-component-grid.css",
+  "studio-component-grid-final-contract.css",
   "studio-control-core.css",
   "studio-control-split.css",
   "studio-control-fields.css",
