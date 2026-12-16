@@ -232,7 +232,7 @@ The recommended order is authority first, then cascade ownership, then verificat
 
 ### 31. Finalize the borderless closeable badge
 **Evidence:** STUDIO-54 item 3 requires no border and inheritance of global size-bracket typography except text color and stroke. `studio-control-requested-refinements-2026-12-09.css` sets border 0 and `studio-closeable-badge-text.css` inherits weight/stroke, but rendered parity is unverified.
-**Change:** Verify at 44/28/20/16/12, remove any residual border or fixed type, and confirm the close control stays circular.
+**Change:** Verify at the global 60/44/28/20/12 tiers, remove any residual border or fixed type, and confirm the close control stays circular.
 **Done when:** Screenshots at all five tiers show borderless badges with inherited type and correct close alignment.
 **Effort:** S · **Risk:** Low.
 
