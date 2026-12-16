@@ -139,21 +139,21 @@ The channel isolation guard is explicit: expectedChannelId is required, every re
 
 The merged state was rechecked against GitHub:
 
-- PR #147 merged at `4df3830423226cacfb104689d225a300420baab7`; it contains B5.3 API contract hardening and the Settings/onboarding UI integration (B5.5).
-- PR #150 merged at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`; it contains the B5.4 client queue and mutation acknowledgement contract, stacked on PR #147.
-- PR #151 was not created and is not a source of merged implementation. Earlier references to PR #148/#151 in this plan were stale and are superseded by this section.
+- PR #147 merged at `4df3830423226cacfb104689d225a300420baab7`; it contains B5.3 API contract hardening.
+- PR #150 merged at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`; it contains B5.4 client queue and mutation acknowledgement, stacked on PR #147.
+- PR #152 merged at `9036f4050b6105508463fc3e86a3f7146ad45d29`; it contains B5.5 Settings/onboarding integration. PR #151 was created but closed unmerged after rebasing; PR #152 is its merged successor.
 - B5.3, B5.4 and B5.5 are merged implementation, not fully runtime-certified completion. B5.6 remains open for verified local migration, PostgreSQL persistence across process restart, real authenticated GET/PUT, channel isolation and browser checks.
 
 ### CI evidence and known blockers
 
 The release-gate run on PR #147's merge commit `4df3830423226cacfb104689d225a300420baab7` (run 49733452818) passed production build, conversation handoff, calendar contracts, Brain quality loop, local smoke and Gemini governance. It failed:
 
-- Typecheck: timer-ref type mismatch in `ChannelContextSettingsSection.tsx` and deferred-response resolver type mismatch in its test. A targeted fix is proposed in PR #154; do not mark this gate green until its CI confirms.
+- Typecheck: timer-ref and deferred-resolver typing issues were addressed in merged PR #154, but the #154 release-gate run still reports TS2345 at the deferred response fixture call. PR #156 adds the missing explicit `Response` cast; do not mark typecheck green until its CI confirms.
 - Focused contracts: stopped at a Studio split-button perimeter/field-surface assertion, so the Brain focused suite later in that job did not execute.
 - Source governance: Studio primitive-registry test failed because `StudioBarToggleTooltip` was not resolved as a represented specimen.
 - Full suite: failed; detailed Brain-specific attribution remains unverified.
 
-These failures must not be labelled as unrelated baseline failures without a parent-commit comparison. Track them as observed failures until isolated. The separate PR #150 workflow run for the public-page resolver also failed at typecheck; the PR #147 merge-commit release gate is the precise source of the two Settings TypeScript diagnostics above.
+These failures must not be labelled as unrelated baseline failures without a parent-commit comparison. Track them as observed failures until isolated. The PR #150 workflow also failed typecheck in an earlier run. The PR #154 head workflow is the current evidence for the remaining fixture typing error; the new PR #156 run has not yet reported.
 
 ### Next execution order
 
@@ -164,3 +164,8 @@ These failures must not be labelled as unrelated baseline failures without a par
 5. Verify authenticated API ownership and two-channel isolation against PostgreSQL.
 6. Browser-check local edits, server hydration, offline retry, sign-in, 409 resolution and stale response after channel switch.
 7. Update B5.7 governance/capability evidence only after those checks pass.
+
+
+### PR lineage correction — 2026-12-16
+
+The authoritative merged sequence is #147 (B5.3) → #150 (B5.4) → #152 (B5.5). PR #151 was closed unmerged and superseded by #152. PR #154 merged a type-only follow-up; PR #156 tracks the remaining deferred-response fixture cast reported by the #154 workflow. The repository default branch is `fix/studio-controls-regression-recovery-2026-10-31`; do not compare this work against `main`.
