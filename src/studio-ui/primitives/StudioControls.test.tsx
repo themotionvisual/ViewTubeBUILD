@@ -11,6 +11,7 @@ import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVa
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
+  "studio-component-grid.css",
   "studio-control-core.css",
   "studio-control-split.css",
   "studio-control-fields.css",
@@ -282,6 +283,36 @@ describe("Studio dropdown chevron and split-left contract", () => {
     expect(css).not.toContain('.vt-studio-dropdown[data-size="compact"] .vt-studio-dropdown-option')
   })
 })
+
+
+describe("Studio Component Grid perimeter and focus ownership", () => {
+  it("keeps a visible outer perimeter and places secondary focus on the grid rather than its child controls", () => {
+    const css = readStudioControlCss();
+    const start = css.indexOf(".vt-studio-component-grid {");
+    const end = css.indexOf("/* Grid composite wrappers */", start);
+    const grid = css.slice(start, end);
+    expect(grid).toContain("border: var(--scg-stroke) solid #000;");
+    expect(grid).toContain("overflow: visible;");
+    expect(css).toContain(".vt-studio-component-grid:focus-within");
+    expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
+    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:focus-visible");
+    expect(css).toContain("outline: none !important;");
+  });
+
+  it("raises the active grid and dropdown menu above adjacent component content", () => {
+    const css = readStudioControlCss();
+    expect(css).toContain('.vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"])');
+    expect(css).toContain("z-index: 1000;");
+    expect(css).toContain(".vt-studio-dropdown[data-open=\"true\"] .vt-studio-dropdown-menu");
+    expect(css).toContain("z-index: 2000;");
+  });
+
+  it("keeps dropdown trigger corner geometry unchanged while clicked or focused", () => {
+    const css = readStudioControlCss();
+    expect(css).toContain('button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"])');
+    expect(css).toContain("border-radius: var(--vt-studio-control-radius, 6px) !important;");
+  });
+});
 
 describe("standalone Studio text fields", () => {
   it("renders the standard text input with only canonical Studio field markers", () => {
