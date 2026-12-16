@@ -1393,7 +1393,7 @@ describe("Studio CPL visual parity corrections", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-component-grid-final-contract.css"), "utf8")
     expect(css).toContain(".vt-studio-component-grid:focus-within")
     expect(css).toContain("html body .vt-studio-component-grid")
-    expect(css).toContain("outline: none !important")
+    expect(css).toContain("outline: 0 !important")
     expect(css).toContain("box-shadow: none !important")
   })
 })
