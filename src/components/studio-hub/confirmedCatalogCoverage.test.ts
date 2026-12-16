@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import {
   CONFIRMED_CATALOG_MODULE_INVENTORY,
+  CONFIRMED_CATALOG_COMPOSITION_EXPORTS,
   CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS,
   CONFIRMED_CATALOG_REQUIRED_EXPORTS,
   classifyConfirmedCatalogTitle,
@@ -165,6 +166,7 @@ describe("Confirmed Primitive Library coverage of the real Studio barrel", () =>
     const start = catalog.indexOf('data-vt-confirmed-representatives="true"')
     const representatives = catalog.slice(start, catalog.indexOf("</Family>", start))
     for (const name of CONFIRMED_CATALOG_REQUIRED_EXPORTS) {
+      if (CONFIRMED_CATALOG_COMPOSITION_EXPORTS.includes(name)) continue
       const isNestedNewDesign = ["StudioLabeledDoubleSideToggle", "StudioBarToggleTooltip", "StudioTagEditorBox"].includes(name)
       if (isNestedNewDesign) {
         expect(representatives, "new building-block specimen module").toContain("<ConfirmedNewDesignSpecimens")
@@ -173,6 +175,13 @@ describe("Confirmed Primitive Library coverage of the real Studio barrel", () =>
       } else {
         expect(representatives, name).toContain(`data-vt-library-component="${name}"`)
       }
+    }
+  })
+
+  it("renders each explicitly classified composition export outside the direct representative ledger", () => {
+    for (const name of CONFIRMED_CATALOG_COMPOSITION_EXPORTS) {
+      expect(catalog, name).toContain(`data-vt-library-component="${name}"`)
+      expect(catalog, name).toContain(`<${name}`)
     }
   })
 

@@ -109,11 +109,18 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Module Layout Builder · Compose with Confirmed Components", family: "compositions" },
   { title: "Layout Builder · Module + Tool", family: "compositions" },
   { title: "Publishing Card · 5:7 Compound Composition", family: "compositions" },
+  { title: "Counter + Side Toggle · Double-Split Composition", family: "compositions" },
+  { title: "StudioSplitLeftBadgeSwitch · Standard Badge + Compact Color-Swap Switch", family: "compositions" },
+  { title: "Split-left Badge Switch Composition", family: "compositions" },
+  { title: "Shared Chevron Stepper Composition · Counter / Arrow / Bar", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
-  { title: "Studio Recipes · Metadata Editor / Search Results", family: "compositions" },
   // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
+
+export const CONFIRMED_CATALOG_COMPOSITION_EXPORTS: readonly string[] = [
+  "StudioSplitLeftBadgeSwitch",
+] as const
 
 export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioButton", "StudioNumberInput", "StudioInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
@@ -132,7 +139,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioMultiSectionModule", "StudioDailyOracleModule", "StudioInteractiveChecklist",
   "StudioSplitIconSection", "StudioSpectrumSurface", "StudioToneIconTitleModule",
   "StudioSplitLeftTextInput", "StudioSplitRightTextInput",
-  "StudioPublishingCard", "StudioLedBadgeTab",
+  "StudioPublishingCard", "StudioSplitLeftBadgeSwitch", "StudioLedBadgeTab",
   "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
   "StudioVideoCatalogDropdown", "StudioTagInputEditor",
   "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn", "StudioResourceSplitButton",
@@ -200,7 +207,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },
-  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module/ },
+  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \\+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper/ },
 ]
 
 export const classifyConfirmedCatalogTitle = (title: string, componentName = ""): ConfirmedCatalogFamilyId => {
