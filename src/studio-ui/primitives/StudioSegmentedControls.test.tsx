@@ -1,0 +1,44 @@
+import React from "react"
+import { describe, expect, it } from "vitest"
+import { renderToStaticMarkup } from "react-dom/server"
+import {
+  StudioSegmentedButton,
+  StudioSegmentedMultiSelect,
+  StudioSplitLeftSegmentedButton,
+  StudioSplitLeftSegmentedMultiSelect,
+} from "./StudioSegmentedControls"
+
+const options = [
+  { value: "all", label: "ALL", icon: <span>◉</span> },
+  { value: "video", label: "VIDEO", icon: <span>▣</span> },
+  { value: "image", label: "IMAGE", icon: <span>▧</span> },
+]
+
+describe("Studio segmented controls", () => {
+  it("renders single-select options with one selected value", () => {
+    const html = renderToStaticMarkup(<StudioSegmentedButton options={options} value="video" ariaLabel="Media type" />)
+    expect(html).toContain('role="group"')
+    expect(html).toContain('aria-label="Media type"')
+    expect(html).toContain('aria-pressed="true"')
+    expect(html).toContain('data-selected="true"')
+  })
+
+  it("renders multi-select options with independent selected states", () => {
+    const html = renderToStaticMarkup(<StudioSegmentedMultiSelect options={options} values={["video", "image"]} ariaLabel="Media filters" />)
+    expect((html.match(/aria-pressed="true"/g) ?? []).length).toBe(2)
+    expect((html.match(/aria-pressed="false"/g) ?? []).length).toBe(1)
+  })
+
+  it("uses the shared split icon rail primitive for every split-left option", () => {
+    const html = renderToStaticMarkup(<StudioSplitLeftSegmentedButton options={options} value="all" ariaLabel="Split media type" />)
+    expect((html.match(/data-vt-split-icon-section/g) ?? []).length).toBe(3)
+    expect(html).toContain('data-vt-studio-segmented-layout="split-left"')
+  })
+
+  it("keeps multi-select split-left options independently selectable", () => {
+    const html = renderToStaticMarkup(<StudioSplitLeftSegmentedMultiSelect options={options} values={["image"]} ariaLabel="Split media filters" />)
+    expect((html.match(/data-vt-studio-segmented-option/g) ?? []).length).toBe(3)
+    expect(html).toContain('data-selected="true"')
+    expect(html).toContain('data-vt-studio-segmented-mode="multiple"')
+  })
+})
