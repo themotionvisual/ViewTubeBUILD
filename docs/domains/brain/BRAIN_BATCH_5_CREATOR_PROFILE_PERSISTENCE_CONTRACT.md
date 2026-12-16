@@ -224,13 +224,18 @@ The guided first-run wizard debounces profile edits and sends them through the s
 
 The implementation status above is superseded where it refers to unmerged branches or says B5.3–B5.5 remain in review:
 
-- **PR #147 merged** at `4df3830423226cacfb104689d225a300420baab7`. It includes the versioned API contract hardening and the Settings/onboarding UI synchronization integration.
-- **PR #150 merged** at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`. It includes the channel-keyed client queue, mutation acknowledgement and conflict handling.
-- **PR #151 was not created.** The B5.5 branch reference is historical only and must not be treated as pending work.
+- **PR #147 merged** at `4df3830423226cacfb104689d225a300420baab7`. It includes the versioned API contract hardening (B5.3).
+- **PR #150 merged** at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`. It includes the channel-keyed client queue, mutation acknowledgement and conflict handling (B5.4).
+- **PR #152 merged** at `9036f4050b6105508463fc3e86a3f7146ad45d29`. It is the rebased B5.5 Settings/onboarding integration. PR #151 was closed unmerged and superseded by #152.
 - The merged implementation still requires the B5.6 release gates: verified-channel migration, PostgreSQL restart durability, authenticated API round trip, channel isolation and browser/offline/conflict verification.
 
 ### Observed CI failures on the merged line
 
-The PR #147 merge-commit release-gate run (49733452818) passed the production build and Brain quality-loop job, but failed typecheck with two Settings integration diagnostics: the debounce timer ref used a Node/browser-incompatible timer type, and the deferred hydration response resolver used an incompatible parameter type. PR #154 contains the narrow type-only correction and awaits CI. The same run's aggregate focused-contract chain stopped at a Studio control contract before executing `npm run test:focused`; therefore the Brain focused suite is not yet certified by that run. Studio primitive-registry and full-suite failures also remain open and must be triaged separately.
+The PR #147 merge-commit release-gate run (49733452818) passed the production build and Brain quality-loop job, but failed typecheck with two Settings integration diagnostics: the debounce timer ref used a Node/browser-incompatible timer type, and the deferred hydration response resolver used an incompatible parameter type. PR #154 merged the timer-ref and resolver typing correction, but its release-gate run still reported TS2345 at the deferred response fixture call. PR #156 contains the remaining explicit `as Response` fixture correction and awaits CI. The same run's aggregate focused-contract chain stopped at a Studio control contract before executing `npm run test:focused`; therefore the Brain focused suite is not yet certified by that run. Studio primitive-registry and full-suite failures also remain open and must be triaged separately.
 
 Do not mark a test, migration, browser flow or database durability gate complete from merged source alone. Keep all localStorage and legacy profile data until exact channel association, idempotence and rollback are proven.
+
+
+### Follow-up correction — PR stack and verification status
+
+GitHub confirms the actual B5.5 implementation is PR #152 (merged), not PR #147. PR #151 was closed unmerged after the branch was rebased. PR #154 is merged, but the workflow run on its head still failed typecheck at the final deferred-response fixture call; PR #156 proposes the final type assertion. No green post-#156 workflow is available yet.
