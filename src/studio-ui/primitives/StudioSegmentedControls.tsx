@@ -99,6 +99,8 @@ function SegmentedControl({
         "--vt-segment-stroke": `${tier.stroke}px`,
         "--vt-segment-radius": `${tier.radius}px`,
         "--vt-segment-font-size": `${tier.fontSize}px`,
+        "--vt-segment-text-stroke": `${tier.textStroke}px`,
+        "--vt-segment-focus-outline": `${tier.secondaryFocusOutlineWidth}px`,
       } as React.CSSProperties}
     >
       {options.map(option => {
