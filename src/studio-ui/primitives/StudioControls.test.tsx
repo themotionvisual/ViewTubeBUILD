@@ -12,6 +12,7 @@ import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVa
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
+  "studio-segmented-controls.css",
   "studio-component-grid.css",
   "studio-component-grid-final-contract.css",
   "studio-control-core.css",
@@ -43,7 +44,7 @@ describe("Studio split-left badge switch composition", () => {
     const css = readStudioControlCss();
     expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
     expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
-    expect(css).toContain('.vt-studio-split-left-badge-switch__switch .vt-studio-44-handle');
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-44-handle');
     expect(css).toContain('background: var(--vt-studio-control-accent, var(--pair-a))');
     expect(css).toContain('var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5');
   });
@@ -314,7 +315,7 @@ describe("Studio Component Grid perimeter and focus ownership", () => {
     expect(gridContract).toContain("overflow: visible !important;");
     expect(css).toContain(".vt-studio-component-grid:focus-within");
     expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
-    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:focus-visible");
+    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:is(:focus, :focus-visible, :focus-within)");
     expect(css).toContain("outline: none !important;");
   });
 
