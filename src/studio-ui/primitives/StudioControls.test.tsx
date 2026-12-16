@@ -45,6 +45,7 @@ describe("Studio split-left badge switch composition", () => {
     expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
     expect(css).toContain('.vt-studio-split-left-badge-switch__switch .vt-studio-44-handle');
     expect(css).toContain('background: var(--vt-studio-control-accent, var(--pair-a))');
+    expect(css).toContain('var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5');
   });
 });
 
