@@ -1,6 +1,6 @@
 # Brain Quick-Wins Checklist
 
-**Status:** ACTIVE EXECUTION CHECKLIST · 2026-12-14  
+**Status:** ACTIVE EXECUTION CHECKLIST · updated 2026-12-16  
 **Parent authority:** [ViewTube Brain](../BRAIN.md)  
 **Controlling plan:** [Brain Foundation Implementation Plan](./BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md)  
 **Cleanup rules:** [Brain Foundation Cleanup Plan](./BRAIN_FOUNDATION_CLEANUP_PLAN.md)
@@ -33,13 +33,18 @@
 
 ## Next batches
 
-### Batch 5 — persistence and synchronization
+### Batch 5 — canonical creator-profile persistence and synchronization
 
-- [ ] Map current localStorage owners, keys, schemas, account/channel scoping and all read/write callers for creator context, controls, style, outcomes and traces.
-- [ ] Identify the existing authenticated server/API owner for each concept before proposing storage changes.
-- [ ] Specify versioning, conflict resolution, multi-device sync, offline/cache behavior, export/deletion, auditability and rollback.
-- [ ] Add migration/parity tests before any write-path cutover; preserve current saved creator data.
-- [ ] Do not create a second database, profile store or generic Brain memory store.
+- [x] Reuse the existing authenticated Brain intelligence endpoint/store; no second database, profile registry or auth system.
+- [x] B5.1: pass the active connected channel ID through Settings and the canonical profile editor; reload the editor when the active channel changes (PR #135).
+- [x] B5.2: add the dedicated user+channel creator-profile aggregate, revision checks, serialized first writes and explicit non-durable fallback (PR #136).
+- [x] Initial B5.3 profile GET/PUT persistence branches and focused store tests (PR #136).
+- [ ] B5.3 hardening: schema-versioned request/response envelope, reject spoofed user identity and mismatched channels, return latest profile on 409 (current PR branch; CI pending).
+- [ ] B5.4: client sync queue, stable mutation IDs, server hydration, exact acknowledgement, offline retry and conflict preservation.
+- [ ] B5.5: settings/onboarding integration and honest device-local/pending/synced/sign-in/conflict states.
+- [ ] B5.6: idempotent verified-channel migration, PostgreSQL restart proof, cross-channel isolation and browser verification.
+- [ ] B5.7: update acceptance, capability evidence and cleanup registers only after implementation evidence exists.
+- [ ] Preserve existing localStorage keys and legacy profile data until a separately reviewed migration proves safe; never overwrite creator corrections silently.
 
 ### Batch 6 — governed learning
 
