@@ -158,7 +158,7 @@ describe("Creator Brain profile synchronization", () => {
     expect(client.getPending("UC-HISTORY")?.mutationId).toBe("mutation-resolution");
 
     const discarded = client.resolveConflict("UC-HISTORY", "use-server", latest);
-    expect(discarded?.identity.name).toBe("Server");
+    expect(discarded && "identity" in discarded ? discarded.identity.name : null).toBe("Server");
     expect(client.getPending("UC-HISTORY")).toBeNull();
   });
 
