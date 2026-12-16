@@ -288,11 +288,9 @@ describe("Studio dropdown chevron and split-left contract", () => {
 describe("Studio Component Grid perimeter and focus ownership", () => {
   it("keeps a visible outer perimeter and places secondary focus on the grid rather than its child controls", () => {
     const css = readStudioControlCss();
-    const start = css.indexOf(".vt-studio-component-grid {");
-    const end = css.indexOf("/* Grid composite wrappers */", start);
-    const grid = css.slice(start, end);
-    expect(grid).toContain("border: var(--scg-stroke) solid #000;");
-    expect(grid).toContain("overflow: visible;");
+    const gridContract = css.slice(css.lastIndexOf("/* -- Studio Component Grid perimeter"));
+    expect(gridContract).toContain("border: var(--scg-stroke) solid #000 !important;");
+    expect(gridContract).toContain("overflow: visible !important;");
     expect(css).toContain(".vt-studio-component-grid:focus-within");
     expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
     expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:focus-visible");
