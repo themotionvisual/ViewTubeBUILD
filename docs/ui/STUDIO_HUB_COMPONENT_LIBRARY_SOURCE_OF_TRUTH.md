@@ -493,7 +493,7 @@ Canonical implementation:
 
 ### Explicit global-rule exceptions
 
-- **Closeable badge:** content-width pill with no outer border. Its height and typography inherit the selected global Studio bracket: Supreme 60px, Standard 44px, Compact 28px, Mini 20px, Micro 12px. The right-side circular remove action scales with the bracket; primary/secondary colors remain pair-driven. The badge is not a separate size-ladder exception.
+- **Closeable badge:** intrinsic-width pill with no outer border. Its height inherits the global Studio bracket: Supreme 60px, Standard 44px, Compact 28px, Mini 20px, Micro 12px. Geometry preserves the original 20px reference ratio at every tier: label 0.8× height, action circle 0.8× height, glyph 0.75× circle, stroke 0.125× height, gap 0.3× height, left padding 0.4× height, right padding 0.1× height. Labels ellipsize within the pill; action buttons remain square circles. The badge is not a separate size-ladder exception.
 - **Editable closeable badge:** same shell and trailing remove action, with a leading circular pencil action. Pencil enters edit mode, replacing the label with a rounded text input; the action becomes a checkmark to commit. Enter commits, Escape cancels, and `onEdit` receives the uppercase saved label.
 - **Close animation:** close-circle/X colors swap three times at 180ms per cycle; the badge then fades over 1 second before its owner removes it.
 - **Entry animation:** badges use a 450ms ease-out scale/fade entrance. Reduced-motion preference disables nonessential animation.
