@@ -1968,6 +1968,8 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] 
   padding: 0;
   border: 0;
   border-radius: 50%;
+  box-shadow: none;
+  outline: none;
   background: var(--vt-badge-secondary);
   color: var(--vt-badge-primary);
   font-size: 0;
@@ -1997,7 +1999,7 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] 
   fill: none;
   stroke: currentColor;
   /* SVG stroke-width is measured in viewBox units, not CSS pixels. */
-  stroke-width: 1.5;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
