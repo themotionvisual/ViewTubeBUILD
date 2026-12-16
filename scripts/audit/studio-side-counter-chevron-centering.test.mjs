@@ -14,7 +14,7 @@ test("vertically divided side-counter chevrons size to their own half-height cel
 })
 
 test("stacked side-counter chevrons inherit the canonical shared stroke", () => {
-  const rule = css.match(/html body\\s+\\.vt-studio-side-counter__actions\\s*>\\s*button\\s*\\{([^}]*)\\}/s)
+  const rule = css.match(/html body\s+\.vt-studio-side-counter__actions\s*>\s*button\s*\{([^}]*)\}/s)
   assert.ok(rule)
   assert.doesNotMatch(rule[1], /--vt-studio-stepper-icon-stroke/,
     "stacked chevrons must not introduce a second stroke override")
