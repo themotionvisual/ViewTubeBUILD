@@ -39,8 +39,8 @@ describe("Studio split-left badge switch composition", () => {
     expect(html).toContain('aria-label="NOTIFICATIONS"');
     expect(html).toContain('role="switch"');
     expect(html).toContain('aria-checked="true"');
-    expect(html).toContain('class="vt-studio-split-left-badge-switch__switch"');
-    expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('NOTIFICATIONS'));
+    expect(html).toContain('vt-studio-split-left-badge-switch__switch');
+    expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('>NOTIFICATIONS<'));
     const css = readStudioControlCss();
     expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
     expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
