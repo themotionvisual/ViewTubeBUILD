@@ -47,8 +47,8 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
   },
   closeableBadge: {
     owner: "StudioCloseableBadge",
-    globalRuleException: true,
-    height: "follows the five-tier size ladder (60 / 44 / 28 / 20 / 12px); default mini = 20px",
+    globalRuleException: false,
+    height: "inherits the global size-bracket height (Supreme 60 / Standard 44 / Compact 28 / Mini 20 / Micro 12px)",
     borderWidth: "0px",
     radius: "999px full pill",
     fontSize: "90% of the tier height",
@@ -58,7 +58,7 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
     fill: "primary color pair",
     closeControl: "circular secondary-pair control at 80% of the tier height with a primary-pair glyph",
     motion: "Close glyph swaps colors, then the badge fades out over 1000ms; reduced-motion disables visual animation",
-    rationale: "Closeable pill: height follows the dense five-tier badge ladder via sizeVariant (44 / 28 / Compact 20 / 16 / 12, default compact), no border, heavy type scaled to the tier, content width, and explicit close feedback.",
+    rationale: "Content-width pill with no perimeter border; height, typography, and icon sizing inherit the selected global Studio size bracket.",
   },
   tagEditorAction: {
     owner: "StudioTagEditor",
