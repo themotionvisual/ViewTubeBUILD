@@ -1786,11 +1786,14 @@ describe("Studio module visual regression contracts", () => {
 
   it("keeps circle button borders circular and collapsing split icons stationary", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] {\n  overflow: hidden;');
-    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {\\n  border: 0;\\n  border-radius: 50%;");
+    const motion = readFileSync(resolve(process.cwd(), "src/styles/studio-chevron-motion.css"), "utf8");
+    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] {\n  overflow: hidden;');
+    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {");
+    expect(css).toContain("border: 0;");
+    expect(css).toContain("border-radius: 50%;");
     expect(css).toContain("height: var(--vt-top-split-size, 44px);");
-    expect(css).toContain("transform-origin: 50% 50%;");
-    expect(css).toContain("transition: transform 180ms ease;");
+    expect(motion).toContain("transform-origin: 50% 50%;");
+    expect(motion).toContain("transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);");
   });
 
   it("renders the joined icon group as one intrinsic-width horizontal row", () => {
@@ -1803,7 +1806,7 @@ describe("Studio module visual regression contracts", () => {
     );
     expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
     expect(html.match(/data-vt-icon-section="true"/g)).toHaveLength(3);
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain("width: max-content;");
     expect(css).toContain("flex-direction: row;");
     expect(css).toContain("flex-wrap: nowrap;");
