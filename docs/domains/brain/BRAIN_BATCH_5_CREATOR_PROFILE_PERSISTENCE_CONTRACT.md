@@ -1,8 +1,8 @@
 # Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
 
 **Date:** 2026-12-14  
-**Status:** Reconciled contract / implementation preparation  
-**Branch:** `reconcile/pr-74-134-brain-continuity-persistence-2026-12-15`  
+**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3–B5.5 in stacked review  
+**Current implementation branches:** `feat/brain-profile-api-contract-b5-3-2026-12-16` (PR #147) and `feat/brain-profile-client-sync-b5-4-2026-12-16` (PR #150) and `feat/brain-profile-settings-sync-b5-5-2026-12-16` (stacked PR #151)  
 **Parent:** Brain foundation Batches 1–4A  
 **Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
 **Current local owner:** `src/services/aiBrainContext.ts`  
@@ -79,7 +79,7 @@ Keep existing localStorage keys and values as recoverable cache/migration source
 Introduce a small profile-sync adapter alongside `aiBrainContext.ts`:
 - Read the profile for the explicit active channel ID.
 - If no server profile exists, offer the channel's local profile as a migration candidate.
-- If a server profile exists, compare revisions and profile timestamps; do not blindly overwrite newer server data with an old browser cache.
+- If a server profile exists and the local profile differs, preserve both and require an explicit choice. Client timestamps are advisory only and must not decide which profile overwrites the other.
 - Queue local edits with channel ID, base revision, schema version, and a stable mutation ID.
 - Send credentials with the existing session cookie.
 - Remove a queued mutation only after the server acknowledges that exact mutation and revision.
@@ -174,9 +174,47 @@ Do not merge the implementation until:
 **B5.6** Add migration, PostgreSQL, channel-isolation and browser verification.  
 **B5.7** Update Brain acceptance register, capability evidence map and cleanup plan only after the implementation is verified.
 
-**Current completion:** audit and contract prepared. No Batch 5 runtime code is claimed complete by this document.
+**Current completion (2026-12-16):** B5.1 active-channel Settings scope was merged in PR #135. B5.2 profile aggregate table/store and optimistic revision contract were merged in PR #136. Initial profile GET/PUT support was also merged in PR #136. This branch hardens B5.3 with explicit schema-version envelopes, strict write-envelope validation, a canonical `creatorProfile` response while retaining the legacy `profile` alias, and latest-profile data on revision conflicts. B5.3 remains pending CI and integration verification. B5.4 client synchronization has not started.
 
 
 ## Reconciliation note — 2026-12-15
 
 This contract is carried forward from PR #134 as a design/acceptance artifact only. Its architectural decisions remain useful: creator profile is a dedicated aggregate in the existing Brain intelligence store; authorization derives the user from the session; channel scope is explicit; optimistic revisions and HTTP 409 conflicts prevent silent overwrites; localStorage remains a recoverable cache; learning-record types remain unchanged. Before implementation, re-check every endpoint, store, settings caller, account/channel provider and migration path against the then-current default branch. Do not assume the audit observations above remain current. No runtime persistence implementation is included by this document.
+
+
+## Verified implementation boundary — 2026-12-16
+
+The current source was re-read after PR #136 merged. The server store already owns the dedicated profile aggregate and revision checks; the authenticated endpoint already has profile GET/PUT branches. The remaining B5.3 gap addressed in the current branch is the public API envelope contract and conflict payload, not the creation of a second endpoint or store.
+
+The current client still writes the canonical profile to channel-scoped localStorage through `aiBrainContext.ts`. It does not yet hydrate from or synchronize to the server profile aggregate. That is the next B5.4 work. Do not describe profile persistence as multi-device synchronized until B5.4–B5.6 are implemented and verified.
+
+
+## 12. Batch 5.4 client synchronization implementation — 2026-12-16
+
+The stacked client implementation adds `src/services/brain/creatorProfileSync.ts` and focused tests. It deliberately does not create a second profile authority:
+
+- Queue key: `vt_brain_creator_profile_sync_queue_v1`, with each pending record indexed by stable channel ID.
+- Each record stores a stable mutation ID, channel ID, schema/profile version, expected server revision, canonical profile and queued timestamp.
+- Repeated local edits coalesce into the latest profile while retaining the original expected revision until a server response establishes a newer revision.
+- GET hydration returns server and local-pending versions separately. It never replaces a pending creator correction.
+- PUT includes the authenticated session credentials and the exact mutation ID. The API contract now validates the ID and echoes it in success/conflict responses; the client removes only the matching queued mutation.
+- Offline, 401 and 403 outcomes retain the queue. A 409 preserves both profiles and requires explicit `keep-local` or `use-server` resolution.
+- If a successful write's response was lost, a subsequent 409 can be treated as acknowledged only when the server revision advanced and the returned profile exactly matches the queued profile.
+- If another edit is queued while a write is in flight, the newer edit remains queued and is rebased to the acknowledged server revision.
+
+**Not yet complete:** the service is not yet wired into Settings/onboarding UI; active-channel lifecycle/stale-response protection, real browser offline tests, PostgreSQL integration and full CI verification remain open. Do not describe this as end-user multi-device synchronization until those gates pass.
+
+
+## 13. Batch 5.5 Settings and onboarding integration — 2026-12-16
+
+Settings now consumes the sync adapter as part of the canonical profile editor:
+
+- The active connected channel ID is passed to local load/save and remote GET/PUT. No handle-only or public ingestion channel is treated as an authenticated connected channel.
+- Server hydration compares canonical profile content. If local and server profiles differ, Settings preserves both versions and requires an explicit keep-local/use-server choice. Device timestamps do not decide authority.
+- Local edits remain immediate. They are queued per channel and synchronized against the latest known server revision; if the initial read is unavailable, they are retained in the queue at revision 0 for later conflict-safe reconciliation.
+- Status text distinguishes device-local, checking, queued/pending, synced, offline, sign-in-required, channel-unavailable and conflict states. Conflict resolution is explicit; the UI does not silently merge arrays or discard creator corrections.
+- The Settings effect ignores late responses after channel switching. A retry action rechecks the server and resumes queued sync.
+
+The guided first-run wizard debounces profile edits and sends them through the same sync client only when `authState.channelId` (the stable connected channel ID) is available. The wizard's local profile behavior remains intact for anonymous/handle-only contexts.
+
+**Remaining acceptance:** focused tests and CI; browser checks for active-channel switching, offline recovery and conflict resolution; PostgreSQL-backed cross-account/channel isolation; and a migration review proving no unscoped legacy profile is uploaded to the wrong channel. The wizard currently reports conflict state and directs the user to Settings for explicit resolution; dedicated conflict controls inside the wizard are not yet implemented.
