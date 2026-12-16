@@ -737,6 +737,15 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPublishingCard"><span>Publishing Card · STANDARD</span><StudioPublishingCard sizeVariant="standard" title="A CREATOR UPDATE" description="A representative publishing workflow card." tags={["VIEWTUBE", "CREATOR UPDATE"]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLayoutBuilder"><span>Layout Builder · STANDARD</span><StudioLayoutBuilder /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioConfirmedModuleLayoutBuilder"><span>Module Layout Builder · STANDARD</span><StudioConfirmedModuleLayoutBuilder /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGrid-direct-2x2">
+          <span>Studio Component Grid · 2×2 Direct Primitive Composition</span>
+          <StudioComponentGrid cols={2} rows={2} size="standard" aria-label="Direct primitive two by two component grid">
+            <StudioComponentGridCell><StudioCounter layout="left" size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Direct primitive grid counter" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioSideToggle size="standard" value={sideValue} options={["LOW", "MID", "HIGH"]} onValueChange={setSideValue} ariaLabel="Direct primitive grid side toggle" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioDropdown sizeVariant="standard" defaultValue="balanced" options={dropdownOptions} ariaLabel="Direct primitive grid dropdown" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioButton sizeVariant="standard">ACTION CELL</StudioButton></StudioComponentGridCell>
+          </StudioComponentGrid>
+        </div>
         
         <div className="vt-confirmed-variant is-full-row">
           <span>NEW PRIMITIVE BUILDING BLOCKS · STANDARD</span>
