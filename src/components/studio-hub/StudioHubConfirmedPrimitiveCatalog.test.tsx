@@ -1348,6 +1348,13 @@ describe("confirmed composition placement and closeable badge alignment", () => 
     }
     expect(html).toContain("Split-left Badge Switch Composition")
     expect(html).toContain("Shared Chevron Stepper Composition")
+    const switchSource = readFileSync(resolve(process.cwd(), "src/studio-ui/compositions/StudioSplitLeftBadgeSwitch.tsx"), "utf8")
+    expect(switchSource).toContain('sizeVariant="standard"')
+    expect(switchSource).toContain('sizeVariant="compact"')
+    expect(switchSource).toContain('shape="round"')
+    expect(switchSource).toContain('skin: StudioControlSkin = "color-swap"')
+    expect(switchSource).toContain("StudioSplitLeftBadge")
+    expect(switchSource).toContain("StudioSwitch")
   })
 
   it("centers closeable badge labels within the pill body independently of the close control", () => {
