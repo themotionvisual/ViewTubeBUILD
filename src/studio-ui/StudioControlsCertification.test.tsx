@@ -4,7 +4,7 @@ import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { StudioDropdown } from "./primitives/StudioDropdown"
-import { StudioButton, StudioCloseableBadge, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
+import { StudioButton, StudioCloseableBadge, StudioEditableCloseableBadge, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
@@ -120,6 +120,23 @@ describe("Studio Hub canonical controls", () => {
     expect(html).toContain("FEATURED")
     expect(html).toContain('aria-label="Remove FEATURED"')
     expect(html).toContain("vt-studio-closeable-badge__close")
+  })
+
+  it("renders an editable closeable badge with leading edit/confirm action and trailing remove action", () => {
+    const html = renderToStaticMarkup(<StudioEditableCloseableBadge label="Featured" entering={false} />)
+    expect(html).toContain('data-vt-studio-editable-badge="true"')
+    expect(html).toContain('aria-label="Edit FEATURED"')
+    expect(html).toContain('aria-label="Remove FEATURED"')
+    expect(html).toContain('data-vt-badge-action="edit"')
+    expect(html).toContain('data-vt-badge-action="remove"')
+  })
+
+  it("makes closeable badges consume the shared five global height tiers", () => {
+    const html = renderToStaticMarkup(<StudioCloseableBadge label="Featured" sizeVariant="supreme" entering={false} />)
+    expect(html).toContain('data-vt-studio-control="true"')
+    const css = readStudioControlCss()
+    expect(css).toContain('--vt-badge-h: var(--vt-studio-control-height, 44px)')
+    expect(css).not.toContain('--vt-badge-mini: 16px')
   })
 
   it("renders the canonical tag editor actions and compact Studio composer contract", () => {
