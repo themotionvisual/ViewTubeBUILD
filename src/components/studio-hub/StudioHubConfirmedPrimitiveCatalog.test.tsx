@@ -375,6 +375,7 @@ describe("confirmed composite primitive catalog", () => {
     expect(css).toContain("--vt-studio-space-unit: 4px")
     expect(css).toContain('[data-size="micro"]')
     expect(css).toContain("box-shadow: none !important")
+    expect(css).toContain(":not(#vt-studio-grid-focus-suppression)")
     expect(css).toContain("transition: none !important")
   })
 
@@ -1362,10 +1363,38 @@ describe("confirmed composition placement and closeable badge alignment", () => 
     const start = css.indexOf(".vt-studio-closeable-badge__label")
     const end = css.indexOf("}", start)
     const labelRule = css.slice(start, end)
-    expect(labelRule).toContain("display: flex")
-    expect(labelRule).toContain("align-items: center")
-    expect(labelRule).toContain("justify-content: center")
+    expect(labelRule).toContain("display: block")
+    expect(labelRule).toContain("align-self: center")
     expect(labelRule).toContain("text-align: center")
+    expect(labelRule).toContain("-webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor")
+    expect(labelRule).toContain("paint-order: stroke fill")
     expect(labelRule).not.toContain("translateY")
+  })
+})
+
+describe("Studio CPL visual parity corrections", () => {
+  it("lists the production split-left badge switch among direct primitive representatives", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const start = source.indexOf("const ConfirmedDirectPrimitiveRows")
+    const end = source.indexOf("\nconst ", start + 1)
+    const direct = source.slice(start, end)
+    expect(direct).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"')
+    expect(direct).toContain("<StudioSplitLeftBadgeSwitch")
+  })
+
+  it("keeps the new building-block specimens to one standard specimen per design", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx"), "utf8")
+    expect(source).not.toContain("SIZE_TIERS.map")
+    expect(source).not.toContain("FIVE SIZE TIERS")
+    expect(source).toContain('size="standard"')
+    expect(source).toContain('sizeVariant="standard"')
+  })
+
+  it("assigns focus styling to the grid perimeter and suppresses descendant focus rings", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-component-grid-final-contract.css"), "utf8")
+    expect(css).toContain(".vt-studio-component-grid:focus-within")
+    expect(css).toContain("html body .vt-studio-component-grid")
+    expect(css).toContain("outline: 0 !important")
+    expect(css).toContain("box-shadow: none !important")
   })
 })

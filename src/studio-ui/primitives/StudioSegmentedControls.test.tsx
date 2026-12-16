@@ -1,4 +1,6 @@
 import React from "react"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import {
@@ -64,4 +66,16 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('width:calc(5 * var(--vt-segment-height) + 2 * var(--vt-segment-stroke))')
   })
 
+})
+
+describe("segmented control perimeter geometry", () => {
+  it("rounds the first and last segment faces to the shared outer radius", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
+    expect(css).toContain(".vt-studio-segmented-control__option:first-child")
+    expect(css).toContain("border-top-left-radius: var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-left-radius: var(--vt-segment-radius")
+    expect(css).toContain(".vt-studio-segmented-control__option:last-child")
+    expect(css).toContain("border-top-right-radius: var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-right-radius: var(--vt-segment-radius")
+  })
 })

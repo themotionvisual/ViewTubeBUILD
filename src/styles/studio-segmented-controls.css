@@ -7,7 +7,7 @@
   min-width: 0;
   height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
   gap: 0;
-  overflow: visible;
+  overflow: hidden;
   border: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
   border-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
 }
@@ -35,6 +35,21 @@
   cursor: pointer;
 }
 .vt-studio-segmented-control__option:last-child { border-right: 0; }
+/* The first and last colored faces follow the shared outer perimeter radius.
+   Keep internal seams square while preventing background corners from peeking
+   through the rounded parent border. */
+.vt-studio-segmented-control__option:first-child {
+  border-top-left-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
+  border-bottom-left-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
+}
+.vt-studio-segmented-control__option:last-child {
+  border-top-right-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
+  border-bottom-right-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
+}
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option:first-child .vt-studio-segmented-control__rail {
+  border-top-left-radius: inherit;
+  border-bottom-left-radius: inherit;
+}
 .vt-studio-segmented-control__option[data-selected="true"] { color: #000; }
 .vt-studio-segmented-control__option:focus,
 .vt-studio-segmented-control__option:focus-visible {
