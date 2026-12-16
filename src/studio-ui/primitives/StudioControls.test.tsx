@@ -41,6 +41,9 @@ describe("Studio split-left badge switch composition", () => {
     expect(html).toContain('aria-checked="true"');
     expect(html).toContain('vt-studio-split-left-badge-switch__switch');
     expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('>NOTIFICATIONS<'));
+    const catalog = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />);
+    expect(catalog).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"');
+    expect(catalog).toContain("INTEGRATED SPLIT-LEFT BADGE SWITCH · STANDARD");
     const css = readStudioControlCss();
     expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
     expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
