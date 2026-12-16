@@ -67,6 +67,12 @@
   background: var(--vt-studio-control-secondary, var(--pair-b));
   color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b)) 50%, white);
 }
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option:not([data-selected="true"]) .vt-studio-segmented-control__rail,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option:not([data-selected="true"]) .vt-studio-segmented-control__rail svg,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option:not([data-selected="true"]) .vt-studio-segmented-control__rail svg * {
+  color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b)) 50%, white) !important;
+  stroke: currentColor !important;
+}
 .vt-studio-segmented-control__option[data-selected="true"] .vt-studio-segmented-control__rail {
   color: #000;
 }
@@ -79,12 +85,15 @@
 }
 
 /* Five-option icon-only segmented selector: square faces, content width, no text panels. */
+.vt-studio-segmented-icon-group[data-vt-studio-segmented-icon-group="true"],
 .vt-studio-segmented-icon-group {
   box-sizing: border-box;
-  display: inline-flex;
+  display: inline-flex !important;
   align-items: stretch;
-  width: max-content;
-  max-width: 100%;
+  width: max-content !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  align-self: flex-start !important;
   height: var(--vt-segment-height, 44px);
   overflow: visible;
   border: var(--vt-segment-stroke, 3px) solid #000;
