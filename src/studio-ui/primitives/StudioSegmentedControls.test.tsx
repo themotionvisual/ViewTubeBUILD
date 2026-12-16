@@ -69,13 +69,13 @@ describe("Studio segmented controls", () => {
 })
 
 describe("segmented control perimeter geometry", () => {
-  it("rounds the first and last segment faces to the shared outer radius", () => {
+  it("rounds the first and last segment faces to the inner edge of the shared perimeter", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
     expect(css).toContain(".vt-studio-segmented-control__option:first-child")
-    expect(css).toContain("border-top-left-radius: var(--vt-segment-radius")
-    expect(css).toContain("border-bottom-left-radius: var(--vt-segment-radius")
+    expect(css).toContain("border-top-left-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-left-radius: max(0px, calc(var(--vt-segment-radius")
     expect(css).toContain(".vt-studio-segmented-control__option:last-child")
-    expect(css).toContain("border-top-right-radius: var(--vt-segment-radius")
-    expect(css).toContain("border-bottom-right-radius: var(--vt-segment-radius")
+    expect(css).toContain("border-top-right-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-right-radius: max(0px, calc(var(--vt-segment-radius")
   })
 })

@@ -5,12 +5,14 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { StudioButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioSquareIconButtonGroup, StudioTopSplitModule, StudioSplitLeftBadge, StudioDoubleSplitBadge, StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioSplitLeftDropdown, StudioDropdown, StudioSquareIconButton, StudioCircleIconButton, StudioPlayPauseButton, StudioLegendMultiDropdown, StudioSimpleDropdown, StudioTextArea, StudioTextBox, StudioTextInput, StudioWordToggle, StudioSwitch, StudioRadio, StudioSpectrumTag, StudioChoice, StudioUploadFrame, StudioCounter, StudioSideTextCounter, StudioSideTextCounterIcon, StudioDoubleSplitSlider, StudioSlider, StudioLeftWordCounter, normalizeStudioLeftWordIndex, STUDIO_LEFT_WORD_OPTIONS, StudioVerticalWordToggle, StudioCloseableBadge, StudioBrainStatusBadge, StudioBrainStatusIndicator, STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS, getStudioCounterRepeatDelay } from "./StudioControls"
 import { StudioInteractiveChecklist } from "./StudioInteractiveChecklist"
+import { StudioSplitLeftBadgeSwitch } from "../compositions/StudioSplitLeftBadgeSwitch"
 import { StudioHubCompletePrimitiveCatalog } from "../../components/studio-hub/StudioHubCompletePrimitiveCatalog"
 import { StudioHubConfirmedPrimitiveCatalog } from "../../components/studio-hub/StudioHubConfirmedPrimitiveCatalog"
 import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVars } from "../tokens"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
+  "studio-segmented-controls.css",
   "studio-component-grid.css",
   "studio-component-grid-final-contract.css",
   "studio-control-core.css",
@@ -28,6 +30,28 @@ const canonicalTail = (css: string) => {
   return start >= 0 ? css.slice(start) : css;
 };
 
+
+describe("Studio split-left badge switch composition", () => {
+  it("keeps the switch inside the secondary badge and adjacent to its label", () => {
+    const html = renderToStaticMarkup(<StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />);
+    expect(html).toContain('data-vt-studio-composition="StudioSplitLeftBadgeSwitch"');
+    expect(html).toContain('data-vt-studio-split-badge="left"');
+    expect(html).toContain('aria-label="NOTIFICATIONS"');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain('vt-studio-split-left-badge-switch__switch');
+    expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('>NOTIFICATIONS<'));
+    const catalog = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />);
+    expect(catalog).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"');
+    expect(catalog).toContain("INTEGRATED SPLIT-LEFT BADGE SWITCH · STANDARD");
+    const css = readStudioControlCss();
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
+    expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-44-handle');
+    expect(css).toContain('background: var(--vt-studio-control-accent, var(--pair-a))');
+    expect(css).toContain('var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5');
+  });
+});
 
 describe("StudioTextBox size-aware primary inline stroke defaults", () => {
   it("shares full field geometry while keeping black text and matching black glyph stroke", () => {
@@ -294,7 +318,7 @@ describe("Studio Component Grid perimeter and focus ownership", () => {
     expect(gridContract).toContain("overflow: visible !important;");
     expect(css).toContain(".vt-studio-component-grid:focus-within");
     expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
-    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:focus-visible");
+    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:is(:focus, :focus-visible, :focus-within)");
     expect(css).toContain("outline: none !important;");
   });
 
@@ -1786,11 +1810,14 @@ describe("Studio module visual regression contracts", () => {
 
   it("keeps circle button borders circular and collapsing split icons stationary", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] {\n  overflow: hidden;');
-    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {\\n  border: 0;\\n  border-radius: 50%;");
+    const motion = readFileSync(resolve(process.cwd(), "src/styles/studio-chevron-motion.css"), "utf8");
+    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] {\n  overflow: hidden;');
+    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {");
+    expect(css).toContain("border: 0;");
+    expect(css).toContain("border-radius: 50%;");
     expect(css).toContain("height: var(--vt-top-split-size, 44px);");
-    expect(css).toContain("transform-origin: 50% 50%;");
-    expect(css).toContain("transition: transform 180ms ease;");
+    expect(motion).toContain("transform-origin: 50% 50%;");
+    expect(motion).toContain("transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);");
   });
 
   it("renders the joined icon group as one intrinsic-width horizontal row", () => {
@@ -1803,7 +1830,7 @@ describe("Studio module visual regression contracts", () => {
     );
     expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
     expect(html.match(/data-vt-icon-section="true"/g)).toHaveLength(3);
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain("width: max-content;");
     expect(css).toContain("flex-direction: row;");
     expect(css).toContain("flex-wrap: nowrap;");

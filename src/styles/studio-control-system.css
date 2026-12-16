@@ -801,6 +801,39 @@ select[data-vt-studio-control="true"]:disabled { cursor: not-allowed; opacity: .
 .vt-studio-44-word-toggle.is-white-indicator button.is-active{color:var(--vt-studio-control-secondary, var(--pair-b))}
 @media(prefers-reduced-motion:reduce){.vt-studio-44-switch,.vt-studio-44-handle,.vt-studio-44-choice,.vt-studio-44-choice span,.vt-studio-44-choice svg,.vt-studio-44-word-handle{animation:none!important}}
 
+/* Split-left badge switch: badge stays secondary; the switch uses a lighter
+   secondary OFF track and a primary handle in both states. */
+.vt-studio-split-left-badge-switch {
+  background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
+}
+.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__rail,
+.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label {
+  background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
+}
+.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__rail {
+  display: grid;
+  place-items: center;
+}
+.vt-studio-split-left-badge-switch button.vt-studio-split-left-badge-switch__switch {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  background: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b)) 50%, white) !important;
+}
+.vt-studio-split-left-badge-switch button.vt-studio-split-left-badge-switch__switch.is-on {
+  background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
+}
+.vt-studio-split-left-badge-switch .vt-studio-44-handle {
+  background: var(--vt-studio-control-accent, var(--pair-a)) !important;
+}
+.vt-studio-split-left-badge-switch__label {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+}
+
 /* The choice family is not a raised action button; keep its square/track geometry flat. */
 button.vt-studio-44-switch,
 button.vt-studio-44-choice {
@@ -1999,7 +2032,7 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] 
   fill: none;
   stroke: currentColor;
   /* SVG stroke-width is measured in viewBox units, not CSS pixels. */
-  stroke-width: 1.5;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }

@@ -23,6 +23,14 @@
   position: absolute;
   z-index: 2000 !important;
 }
+/* The grid is the sole visible focus owner: suppress focus treatments on
+   nested Studio controls as well as arbitrary interactive descendants. */
+.vt-studio-component-grid [data-vt-studio-control="true"]:is(:focus, :focus-visible, :focus-within),
+.vt-studio-component-grid [data-vt-studio-button="true"]:is(:focus, :focus-visible, :focus-within) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
 .vt-studio-component-grid:focus-within {
   outline: var(--vt-studio-control-secondary-outline-width, var(--vt-studio-standard-secondary-outline-width, 1.95px)) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
   outline-offset: 0 !important;

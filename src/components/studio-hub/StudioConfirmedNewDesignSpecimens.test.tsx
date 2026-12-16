@@ -25,7 +25,8 @@ describe("confirmed new-design primitive specimens", () => {
   it("keeps one library-component marker on each production root", () => {
     expect([...html.matchAll(/data-vt-library-component="StudioLabeledDoubleSideToggle"/g)]).toHaveLength(1)
     expect([...html.matchAll(/data-vt-library-component="StudioTagEditorBox"/g)]).toHaveLength(1)
-    expect([...html.matchAll(/data-vt-library-component="StudioBarToggleTooltip"/g)]).toHaveLength(2)
+    expect([...html.matchAll(/data-vt-library-component="StudioBarToggleTooltip"/g)]).toHaveLength(3)
+    expect(html).toContain('data-vt-library-specimen="StudioBarToggleTooltip" data-vt-library-component="StudioBarToggleTooltip"')
     expect(html).toContain('data-vt-library-specimen="StudioLabeledDoubleSideToggle"')
     expect(html).toContain('data-vt-library-specimen="StudioTagEditorBox"')
     expect(html).toContain('data-vt-library-specimen="StudioBarToggleTooltip"')
