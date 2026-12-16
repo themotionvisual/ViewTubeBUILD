@@ -100,6 +100,18 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
 /** Global defaults apply to every Studio primitive unless a size-specific override is declared. */
 export const STUDIO_COMPONENT_GLOBAL_DEFAULTS = {
   splitSegmentRatio: "icon rails are square (1:1) to the selected size tier; split-left, split-right, and double-split labels share the full component outer-border centerline regardless of rail placement",
+  segmentedControls: {
+    textFace: "primary (--pair-a) fill for every segment in every state",
+    unselectedText: "primary color mixed 50% with white",
+    selectedText: "black",
+    splitLeftRail: "secondary (--pair-b) fill, using the canonical StudioSplitIconSection geometry",
+    unselectedRailIcon: "secondary color mixed 50% with white",
+    selectedRailIcon: "black",
+    selectionModes: "single-select and independent multi-select share one segmented-control family",
+    layouts: "standard and split-left share the same segment anatomy and state styling",
+    size: "all five tiers come from STUDIO_CONTROL_SIZE_BASE",
+    rationale: "The coordinated segmented family keeps the primary text face and secondary icon rail consistent; selection changes foreground only.",
+  },
   fixedRatioDefaults: {
     toggles: "1:1 square track/face geometry at the selected size tier; thumb is centered on its axis",
     switches: "1:1 square control footprint at the selected size tier; thumb and glyph are centered",
