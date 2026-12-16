@@ -1,25 +1,28 @@
-/* Closeable badge text contract (final layer).
-   - Label is centred on the badge's vertical midline (line-height 1, flex centred, small optical lift for capitals).
-   - Weight and stroke follow the global control defaults; the text stroke colour is the text colour (currentColor),
-     fill included, so the lighter badge text keeps the same visual weight as other controls.
-   - Tag editor badges use the exact same rule, so they match the standalone building-block badge. */
+/* Closeable badge labels sit on the exact vertical centerline. The pill owns the
+   alignment; the label fills the available height and centers its own text. */
 html body .vt-studio-closeable-badge {
+  display: inline-flex;
   align-items: center;
   align-self: center;
 }
 html body .vt-studio-closeable-badge .vt-studio-closeable-badge__label {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
+  align-self: stretch;
   box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
   position: static;
-  top: auto;
+  inset: auto;
   margin: 0;
-  padding-block: 0;
+  padding: 0;
   line-height: 1;
   font-weight: var(--vt-studio-control-font-weight, 1000);
   -webkit-text-fill-color: currentColor;
   -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
-  transform: translateY(-.06em);
+  transform: none;
 }
 html body :is(.vt-studio-tag-editor, .vt-studio-tag-editor__badge) .vt-studio-closeable-badge {
   margin: 0;
