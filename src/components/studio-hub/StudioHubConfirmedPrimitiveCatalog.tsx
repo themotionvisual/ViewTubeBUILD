@@ -565,6 +565,13 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
       />}
     >
       <div className="vt-confirmed-direct-primitive-rows" data-vt-confirmed-representatives="true" aria-label="Canonical primitive representatives">
+        <h4 className="vt-confirmed-representative-heading">BADGES + SWITCH COMPOSITIONS</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch">
+          <span>INTEGRATED SPLIT-LEFT BADGE SWITCH · STANDARD</span>
+          <StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />
+          <StudioSplitLeftBadgeSwitch label="AUTO PUBLISH" />
+          <StudioSplitLeftBadgeSwitch label="SYNC STATUS" defaultChecked />
+        </div>
         <h4 className="vt-confirmed-representative-heading">TEXT FIELDS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInput"><span>StudioInput · STANDARD ALIAS</span><StudioInput sizeVariant="standard" aria-label="StudioInput compatibility specimen" placeholder="STUDIO INPUT" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioNumberInput"><span>Number Input · STANDARD</span><StudioNumberInput aria-label="Number input specimen" defaultValue={42} sizeVariant="standard" /></div>
