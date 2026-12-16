@@ -119,6 +119,10 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
 
+export const CONFIRMED_CATALOG_COMPOSITION_EXPORTS: readonly string[] = [
+  "StudioSplitLeftBadgeSwitch",
+] as const
+
 export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioButton", "StudioNumberInput", "StudioInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
   "Studioarea", "Studiotoggle", "Studioswitch",
