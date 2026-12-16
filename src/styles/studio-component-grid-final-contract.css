@@ -2,8 +2,9 @@
    family sheet so the grid keeps its perimeter, owns focus, and can lift menus. */
 .vt-studio-component-grid {
   position: relative;
-  border: var(--scg-stroke, var(--vt-studio-control-stroke, 3px)) solid #000 !important;
-  border-radius: var(--scg-radius, var(--vt-studio-control-radius, 6px)) !important;
+  border: var(--scg-stroke) solid #000 !important;
+  border-radius: var(--scg-radius) !important;
+  overflow: visible !important;
   overflow: visible !important;
 }
 .vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"]) {
