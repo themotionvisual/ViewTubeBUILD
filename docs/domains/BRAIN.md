@@ -405,3 +405,9 @@ When Brain architecture materially changes:
 5. route exact implementation work through Task Authority;
 6. preserve migration/donor sources through Documentation Governance;
 7. verify code/runtime claims under the Verification authority.
+
+
+## Current Brain reconciliation records
+
+- [PR #74 / #134 selective reconciliation](brain/PR_74_134_RECONCILIATION.md) records which contributions were carried forward and which were already superseded.
+- [Batch 5 creator profile persistence contract](brain/BRAIN_BATCH_5_CREATOR_PROFILE_PERSISTENCE_CONTRACT.md) is a design/acceptance contract only; it does not claim runtime persistence is implemented.
