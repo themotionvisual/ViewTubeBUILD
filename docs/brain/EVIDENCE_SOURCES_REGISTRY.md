@@ -1,0 +1,90 @@
+# Evidence Sources Registry
+
+**Class:** REFERENCE (projection; not a new authority)
+**Status:** DRAFT - static source read, not runtime-verified
+**Created:** 2026-12-16
+**Parent authorities:** docs/domains/BRAIN.md; docs/brain/EVIDENCE_UNIFICATION_PLAN.md; tasks/system-convergence/EVIDENCE-RECORD-DERIVED-SIGNAL-CONTRACT.md; docs/domains/brain/EVIDENCE_AND_CONTEXT.md
+**Plan:** tasks/ai-brain-evidence-completion/plan.md
+
+This registry lists every source of evidence or evidence-like data the code and docs identify, who owns it, how it works, and how it reaches the Brain. It does not create a store. An EvidenceRecord is a projection over the owner's data.
+
+**Reading note:** entries were built from file listings, the contract files and existing audit docs. Status values come from those docs. Every row needs a code-level check in Phase 0 (task 0.3) before it is treated as current.
+
+## 1. The contract in one view
+
+```
+Owner system (source of truth)
+   -> projection into EvidenceRecord (owner, scope, window, freshness, epistemic state, provenance)
+   -> DerivedSignal (deterministic comparison / anomaly / opportunity; keeps evidenceIds)
+   -> Specialist intelligence (Statistics, Audience, Channel, Opportunity, Algorithm)
+   -> BrainRuntime (task-specific reasoning)
+```
+
+- Epistemic states (src/services/brain/EvidenceRecord.ts): KNOWN, OBSERVED, CALCULATED, USER_PROVIDED, INFERRED, HYPOTHESIS, ESTIMATE, STALE, MISSING, CONFLICTING.
+- Declared owners: analytics-canon, youtube-read, comments, transcript, vault, project, publishing, outcomes, experiment, research, creator-confirmed.
+- Missing is never zero. Stale outranks a current-looking label. Scope mismatch fails closed.
+- Comparisons go through compareEvidenceRecords, which returns exact / normalized / directional / invalid. Models do not decide comparability.
+
+## 2. Live producer of EvidenceRecords
+
+| ID | Source | Owner value | Code anchors | How it works | Status |
+|---|---|---|---|---|---|
+| EV-01 | VT-SYNC analytics (34 active datasets) | analytics-canon | src/services/analytics-canon/ (vtSyncAdapter.ts, intelligenceEvidence.ts, currentEvidence.ts, metricComparability.ts); src/services/brain/EvidenceRecord.ts (projectCanonicalEvidenceRecords); EvidenceIntelligenceResolver.ts | VT Sync Local snapshot (in-memory + IndexedDB) is reshaped by a pure adapter. Every active VT_SYNC_VISIBLE_TABLE_DEFINITIONS entry appears once in the manifest. Each dataset metric becomes a record: available -> OBSERVED, confidence 1; partial -> 0.6; stale -> STALE, 0.35; failed/unavailable -> MISSING, 0. Missing metrics get explicit :missing records. observedAt is left null on purpose (capture time is not observation time). Five preset windows. | Live. The only confirmed producer (EVIDENCE_UNIFICATION_PLAN section 4; code search finds owner strings only in the contract). |
+
+## 3. Declared owners with no confirmed producer
+
+| ID | Owner value | Natural source | Existing anchors | What a producer must do |
+|---|---|---|---|---|
+| EV-02 | creator-confirmed | Channel context answers (30-question registry) | src/context/channelContextQuestions.ts, ChannelContextProfile.ts, ChannelContextScoring.ts, src/services/aiBrainContext.ts, creatorProfileSync.ts | Emit USER_PROVIDED records per answer. Fixes ChannelContextGraphBuilder nodes that carry empty evidenceIds. Keep distinct from durable Channel Knowledge. |
+| EV-03 | comments | Audience comments and activity | AudienceEvidenceCollector.ts, BrainCommunicationIngestion.ts, commentEngagement.ts | Project collected packets into records; keep the acquisition packet. Respect Brain controls and redaction. |
+| EV-04 | transcript | Video transcripts | transcript storage/acquisition owners (not yet traced) | Project time-ranged records with video scope. |
+| EV-05 | vault | Asset metadata, usage, lineage | BrainVaultAdapter.ts, Asset Engine, src/services/asset-engine/ | Project asset facts as OBSERVED or INFERRED with provenance. |
+| EV-06 | project | Project and ContentBuild state | BrainProjectContext.ts, resolveActiveBrainProject.ts, ContentBuild event stream | Project stage, decisions and requirements as records with projectId and contentBuildId. |
+| EV-07 | publishing | Approved publish snapshot and transaction | PublishTransaction, ApprovedPublishSnapshot, BrainPublicationOutcomeBridge.ts | Record exact published metadata and YouTube identity. |
+| EV-08 | outcomes | Outcome ledger and evaluations | BrainOutcomeLedger.ts, AlgorithmEvaluationEngine.ts, BrainRecommendationDecisionLedger.ts | Record measured outcomes with checkpoints and comparability. |
+| EV-09 | experiment | Title, thumbnail and format experiments | Packaging/experiment capabilities, AlgorithmWorkflowOutcomeBridge.ts | Record hypothesis, exposure, measured result, limitations. |
+| EV-10 | research | Public research and niche knowledge | NicheKnowledge.ts, PUBLIC_PAGE_RESOLVER_COMPLETION.md, CreatorAnswerEvidence.ts | Keep external source and citation ownership. |
+| EV-11 | youtube-read | Direct YouTube reads outside VT-SYNC | auth and YouTube read services (not yet traced) | Decide whether this folds into analytics-canon or stays separate. |
+
+## 4. Evidence-like sources that are not EvidenceRecords
+
+| ID | Source | Anchors | How it works | Relationship to evidence |
+|---|---|---|---|---|
+| EV-20 | Dataset readiness report | BrainEvidenceQuality.ts (buildBrainEvidenceQuality, buildBrainEvidenceRecordQuality) | Grades coverage, freshness, scope, missingness. Dataset-level report works on the canonical bundle. Record-level grade works on the exact prompt records. | Quality metadata over evidence. Dataset operational status stays separate from epistemic state. |
+| EV-21 | Statistics, Audience, Channel, Opportunity, Algorithm specialists | StatisticsIntelligence.ts, AudienceIntelligence.ts, ChannelIntelligence.ts, OpportunityIntelligence.ts, Algorithm*.ts | Deterministic interpretation over canonical evidence. | Derived, never source evidence. |
+| EV-22 | DerivedSignal producers | AnomalySignalBridge.ts, OpportunityEvidenceAdapter.ts, DeterministicAnalyticsInsights.ts, CurrentCanonicalAnalyticsInsights.ts | Emit or translate trend, anomaly, opportunity, cohort signals. Each must keep evidenceIds. | Derived layer. |
+| EV-23 | Channel Knowledge | ChannelProfileAdapter.ts, ChannelKnowledgeProjection.ts, BrainMemoryClaims.ts | Typed claims with class, lifecycle, confidence, evidence references, contradiction metadata. Review does not equal promotion. | Knowledge may cite evidence but is not evidence. |
+| EV-24 | Style profile | StyleProfile.ts, styleMetrics.ts | Creator-editable descriptor, up to 5 exemplars, stylometric features. Stored in localStorage. | Creator context. Needs provenance and drift tracking. |
+| EV-25 | Legacy creator profile | aiBrainContext.ts (10 fields) | Compatibility adapter alongside the 30-question registry. | Retire only after caller and saved-data migration is proven. |
+| EV-26 | Learning candidates and governance | AlgorithmLearningCandidates.ts, AlgorithmLearningGovernance.ts, AlgorithmLearningProfilePromotion.ts, BrainLearningPersistence.ts | Candidates from outcomes go through review before promotion. | Outputs of evidence, not inputs. |
+| EV-27 | Evidence lineage | src/services/asset-engine/EvidenceLineageDiagnostics.ts; ContentBuild event stream; Algorithm Intelligence event ledger | Read-only ancestry reconstruction. Reports missing parents, duplicates, cycles, unresolved refs. | Diagnostic projection. Bounded to those two ledgers. |
+| EV-28 | Runtime provenance | BrainRuntimeSnapshot.ts, BrainTrace.ts, BrainAttributionChain.ts | Snapshot is ContentBuild/generation provenance. Trace sink is browser-local and marked interim. | Not the chat-turn record. |
+| EV-29 | Per-turn evidence metadata | aiBrainConversationStore.ts; AIBrainConversationTurn.metadata (evidenceRecords, promptEvidenceRecordIds, evidenceRecordQuality) | Completed turns persist the exact graded prompt records. isEvidenceRecord guards restore. | The per-turn record of what the model saw. |
+| EV-30 | Prompt integrity | PromptEvidenceIntegrity.ts; getEvidenceRecordsActuallyRendered; selectEvidenceRecordsForPrompt | Bounds records (default 5 records, 3800 characters) and confirms which records actually reached the prompt. | Guarantees prompt, grade and record match. |
+| EV-31 | Answer evidence linking | src/features/capabilities/evidence-connected-brain/evidenceLink.ts, CreatorAnswerEvidence.ts, numericClaims.ts | Ties answer references to supplied evidence IDs. Number matching is token-based. | Needs unit, scale and timeframe awareness. |
+
+## 5. Consumers and surfaces
+
+| ID | Surface | Anchor | Status |
+|---|---|---|---|
+| UI-01 | Evidence preflight | src/components/IntelligenceHub/EvidencePreflightPanel.tsx | Exists |
+| UI-02 | Evidence panel | src/features/capabilities/shared/EvidencePanel.tsx | Exists |
+| UI-03 | Evidence Explorer / Health | docs/brain/ui-coverage/01-evidence-explorer.md | Proposed |
+| UI-04 | Communication evidence review | docs/brain/ui-coverage/04-communication-evidence-review.md | Spec; capture-to-delete path to verify |
+| UI-05 | Universal Evidence Lineage | docs/brain/ui-coverage/07-universal-evidence-lineage.md | Proposed |
+| UI-06 | Evidence Conflict Explorer | docs/brain/ui-coverage/08-evidence-conflict-explorer.md | Proposed |
+| UI-07 | Brain controls | src/views/BrainControlsPage.tsx, BrainUserControls.ts | Local-storage backed; no per-turn access receipts |
+
+## 6. Known gaps (from existing audits)
+
+1. Only one live producer; ten declared owners have none.
+2. evidence-quality-validation and channel-context-intake capability APIs are scaffolds that call scaffold:// URLs.
+3. ChannelContextGraphBuilder emits empty evidenceIds on every node.
+4. Creator context, controls, style profiles, the outcome ledger (500 record cap) and the trace sink depend on localStorage.
+5. governance/convergence/capability-evidence-map.json was last edited 2026-10-15.
+6. Observation time is unknown for analytics records (observedAt null).
+7. Evidence lineage covers only ContentBuild events and the Algorithm Intelligence ledger.
+
+## 7. Maintenance rule
+
+When a producer ships, add or update its row here in the same PR, keep the owner value from EvidenceOwner, and add a producer test. Do not add rows for model output, creator goals, prompts or recommendations; those are not evidence.
