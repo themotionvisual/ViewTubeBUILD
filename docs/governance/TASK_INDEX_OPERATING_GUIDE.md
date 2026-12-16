@@ -332,6 +332,18 @@ The Direct Representatives section is the production-export provenance surface; 
 
 ### 8.5 New design intake and recent corrections to reconcile
 
+### 8.5.1 Source references added — 2026-12-15
+
+Two creator-supplied Studio Controls HTML references were reviewed for intake:
+
+- `docs/domains/studio-controls/references/video-selector-dropdown-variants.html` — exact source artifact added. It contains eight video-selector dropdown designs for a 50-video catalog, with explicit CONFIRMED-PARTS / EXTENDED / PROVISIONAL classifications. Treat specimen-only `sv-*` CSS as reference material, not production CSS.
+- `docs/domains/studio-controls/references/STUDIO_PRIMITIVE_LIBRARY_REFERENCE_INTAKE.md` — intake record for the supplied “Studio Primitive Library” source. The original is 2.5 MB / 57,775 lines and is retained as the user-provided source attachment; its complete raw HTML could not be transferred by the available repository file-write interface in this pass. Do not treat the intake record as a substitute for the original library.
+
+Use these references when reconciling dropdown variants, component-grid conventions, size tiers, binary controls and Direct Representatives. Before promoting any specimen, compare it with the production primitive, current CPL taxonomy, the 57-task workbook, the 50-design plan and the 100-design donor. Preserve each specimen's stated maturity classification. Do not mark a design confirmed merely because it appears in a reference.
+
+The references are design inputs, not new canonical task records. Search and reconcile existing task identities first. Add genuinely new work as a Task Authority candidate and allocate a permanent `vt-*` identity only after the required Task Authority acceptance/receipt. No lifecycle or status projection is changed by this intake.
+
+
 These requests are recorded here so they are not lost between conversations and the workbook. They do not change workbook or canonical Task Index status. Before implementation, search the 57-task ledger, current source, 50-design plan and 100-design donor for overlap; then either extend the existing task or add a properly receipted task.
 
 **StudioSplitBadgeChoiceGroup — Vault media-category selector**
