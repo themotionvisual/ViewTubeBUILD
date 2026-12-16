@@ -115,3 +115,27 @@ test("creator profile response envelope has a stable schema version and null-saf
     schemaVersion: BRAIN_CHANNEL_PROFILE_SCHEMA_VERSION,
   });
 });
+
+test("profile write contract carries a bounded client mutation ID for exact acknowledgement", () => {
+  const result = parseBrainChannelProfileWrite({
+    schemaVersion: BRAIN_CHANNEL_PROFILE_SCHEMA_VERSION,
+    channelId: "UC-1",
+    profileVersion: 1,
+    expectedRevision: 3,
+    clientMutationId: "mutation-123",
+    profile,
+  }, "UC-1");
+  assert.equal(result.clientMutationId, "mutation-123");
+
+  assert.throws(
+    () => parseBrainChannelProfileWrite({
+      schemaVersion: BRAIN_CHANNEL_PROFILE_SCHEMA_VERSION,
+      channelId: "UC-1",
+      profileVersion: 1,
+      expectedRevision: 3,
+      clientMutationId: " ",
+      profile,
+    }, "UC-1"),
+    (error) => error?.code === "INVALID_PROFILE_MUTATION_ID" && error?.statusCode === 400,
+  );
+});
