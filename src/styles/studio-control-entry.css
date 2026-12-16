@@ -67,3 +67,6 @@
 /* Single source for collapsing-module and dropdown chevron design + motion.
    Loaded last so it owns the chevron glyph size, stroke and drop-then-rise rotation. */
 @import "./studio-chevron-motion.css";
+
+/* Final grid perimeter, focus ownership, dropdown stacking and trigger-state geometry. */
+@import "./studio-component-grid-final-contract.css";
