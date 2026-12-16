@@ -29,6 +29,13 @@ describe("Studio segmented controls", () => {
     expect((html.match(/aria-pressed="false"/g) ?? []).length).toBe(1)
   })
 
+  it("applies default single and multi-select values", () => {
+    const single = renderToStaticMarkup(<StudioSegmentedButton options={options} defaultValue="image" ariaLabel="Default single" />)
+    const multiple = renderToStaticMarkup(<StudioSegmentedMultiSelect options={options} defaultValues={["all", "image"]} ariaLabel="Default multi" />)
+    expect(single).toContain('data-vt-studio-segmented-option="image" data-selected="true"')
+    expect((multiple.match(/aria-pressed="true"/g) ?? []).length).toBe(2)
+  })
+
   it("uses the shared split icon rail primitive for every split-left option", () => {
     const html = renderToStaticMarkup(<StudioSplitLeftSegmentedButton options={options} value="all" ariaLabel="Split media type" />)
     expect((html.match(/data-vt-split-icon-section/g) ?? []).length).toBe(3)
