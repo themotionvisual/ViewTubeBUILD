@@ -8,6 +8,8 @@ const {
   listPersistedLifecycleObservations,
   upsertPersistedBrainEvents,
   upsertPersistedLifecycleObservations,
+  getPersistedBrainChannelProfile,
+  savePersistedBrainChannelProfile,
 } = await import("./brain-intelligence-store.mjs");
 
 test("Brain intelligence events remain user and channel scoped", async () => {
@@ -154,4 +156,111 @@ test("legacy creator communication redaction replaces previously persisted raw m
   assert.equal(rows[0].metadata.communicationText, undefined);
   assert.equal(rows[0].metadata.rawCommunicationTextRetained, false);
   assert.equal(JSON.stringify(rows[0]).includes("Private creator message that must be purged."), false);
+});
+
+
+const validCreatorProfile = (name) => ({
+  identity: { name },
+  goals: {},
+  audience: {},
+  content: {},
+  brand: {},
+  intelligence: {},
+});
+
+test("creator profiles are isolated by authenticated user and connected channel", async () => {
+  const profileA = validCreatorProfile("History Channel");
+  const profileB = validCreatorProfile("Cooking Channel");
+
+  const savedA = await savePersistedBrainChannelProfile({
+    userId: "profile-user-a",
+    channelId: "profile-channel-a",
+    profile: profileA,
+    expectedRevision: 0,
+  });
+  const savedB = await savePersistedBrainChannelProfile({
+    userId: "profile-user-b",
+    channelId: "profile-channel-a",
+    profile: profileB,
+    expectedRevision: 0,
+  });
+
+  assert.equal(savedA.revision, 1);
+  assert.equal(savedA.durable, false, "memory fallback must never claim durable persistence");
+  assert.equal(savedB.revision, 1);
+
+  assert.deepEqual(
+    (await getPersistedBrainChannelProfile({ userId: "profile-user-a", channelId: "profile-channel-a" })).profile,
+    profileA,
+  );
+  assert.deepEqual(
+    (await getPersistedBrainChannelProfile({ userId: "profile-user-b", channelId: "profile-channel-a" })).profile,
+    profileB,
+  );
+  assert.equal(
+    (await getPersistedBrainChannelProfile({ userId: "profile-user-a", channelId: "profile-channel-b" })).profile,
+    null,
+  );
+});
+
+test("creator profile writes enforce revision compare-and-swap and preserve the latest profile on conflict", async () => {
+  const first = validCreatorProfile("Original Name");
+  const updated = validCreatorProfile("Updated Name");
+  await savePersistedBrainChannelProfile({
+    userId: "profile-conflict-user",
+    channelId: "profile-conflict-channel",
+    profile: first,
+    expectedRevision: 0,
+  });
+
+  const saved = await savePersistedBrainChannelProfile({
+    userId: "profile-conflict-user",
+    channelId: "profile-conflict-channel",
+    profile: updated,
+    expectedRevision: 1,
+  });
+  assert.equal(saved.revision, 2);
+
+  await assert.rejects(
+    savePersistedBrainChannelProfile({
+      userId: "profile-conflict-user",
+      channelId: "profile-conflict-channel",
+      profile: first,
+      expectedRevision: 1,
+    }),
+    (error) => error?.code === "PROFILE_REVISION_CONFLICT"
+      && error?.statusCode === 409
+      && error?.expectedRevision === 1
+      && error?.actualRevision === 2,
+  );
+
+  const latest = await getPersistedBrainChannelProfile({
+    userId: "profile-conflict-user",
+    channelId: "profile-conflict-channel",
+  });
+  assert.equal(latest.revision, 2);
+  assert.deepEqual(latest.profile, updated);
+});
+
+test("creator profile store rejects incomplete, extra-section and oversized profiles", async () => {
+  const invalidProfiles = [
+    { identity: {}, goals: {}, audience: {}, content: {}, brand: {} },
+    { ...validCreatorProfile("Invalid"), unexpected: {} },
+    {
+      ...validCreatorProfile("Oversized"),
+      intelligence: { notes: "x".repeat(257_000) },
+    },
+  ];
+
+  for (const profile of invalidProfiles) {
+    await assert.rejects(
+      savePersistedBrainChannelProfile({
+        userId: "profile-validation-user",
+        channelId: "profile-validation-channel",
+        profile,
+        expectedRevision: 0,
+      }),
+      (error) => error?.code === "INVALID_BRAIN_CHANNEL_PROFILE" && error?.statusCode === 400,
+    );
+  }
 });
