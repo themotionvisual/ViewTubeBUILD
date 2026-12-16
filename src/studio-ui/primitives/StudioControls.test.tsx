@@ -53,13 +53,14 @@ describe("Studio badge single-size contract", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
     const badgeTextCss = readFileSync(resolve(process.cwd(), "src/styles/studio-closeable-badge-text.css"), "utf8");
     expect(closeable).toContain('data-size="micro"');
-    expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" />)).toContain('data-size="mini"');
+    expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" />)).toContain('data-size="compact"');
     for (const tier of ["supreme", "standard", "compact", "mini", "micro"] as const) {
       expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" sizeVariant={tier} />)).toContain(`data-size="${tier}"`);
     }
     expect(brain).toContain('data-size="standard"');
     expect(indicator).toContain('data-size="standard"');
-    expect(css).toContain("font: 1000 calc(var(--vt-badge-h) * .9)/var(--vt-badge-h) Inter");
+    expect(css).toContain("font: inherit;");
+    expect(css).toContain("height: var(--vt-studio-control-height, 44px);");
     expect(badgeTextCss).toContain("justify-content: center;");
     expect(badgeTextCss).toContain("align-self: stretch;");
     expect(badgeTextCss).toContain("transform: none;");
