@@ -284,11 +284,11 @@ Every one of the 50 designs uses the same ten fields:
 ### 21. Closeable badge
 **Type:** Primitive · **Priority:** P0
 **Function:** A content-width badge with a circular close control.
-**Location:** `StudioCloseableBadge` in [`StudioControls.tsx`](src/studio-ui/primitives/StudioControls.tsx); cataloged at 44/28/20/16/12.
+**Location:** `StudioCloseableBadge` in [`StudioControls.tsx`](src/studio-ui/primitives/StudioControls.tsx); cataloged at the global 60/44/28/20/12 tiers.
 **Design:** Intrinsic width from label plus close control; no pill ratio; circular 1:1 close face at the badge tier.
 **Preserve:** Height parity with the tag editor and the close-control alignment.
 **Update:** Remove the border; inherit global typography, stroke, radius, and weight from the size bracket, overriding only text color and text stroke.
-**Footprint:** Five size brackets; used in tag rows and metadata chips.
+**Footprint:** Five global size brackets; used in tag rows and metadata chips. Editable companion adds a leading pencil/check action and inline rounded text input.
 **Design prompt:** "Lay a borderless content-width badge with an uppercase label and a circular close control at the right, inheriting type from its size bracket."
 **References:** [`StudioControls.tsx`](src/studio-ui/primitives/StudioControls.tsx) · [`2026-12-11-studio-controls-punchlist.md`](docs/ui/studio-work/receipts/2026-12-11-studio-controls-punchlist.md)
 
