@@ -89,7 +89,7 @@ export default async function handler(req, res) {
 
     if (method === "PUT") {
       const body = await readJson(req);
-      if (body.profile !== undefined) {
+      if (body.profile !== undefined || body.schemaVersion !== undefined || body.profileVersion !== undefined || body.expectedRevision !== undefined) {
         const write = parseBrainChannelProfileWrite(body, channelId);
         const stored = await savePersistedBrainChannelProfile({
           userId,
