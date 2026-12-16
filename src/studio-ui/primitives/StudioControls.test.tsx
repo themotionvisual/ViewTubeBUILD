@@ -302,7 +302,7 @@ describe("Studio Component Grid perimeter and focus ownership", () => {
     const css = readStudioControlCss();
     expect(css).toContain('.vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"])');
     expect(css).toContain("z-index: 1000;");
-    expect(css).toContain(".vt-studio-dropdown[data-open=\"true\"] .vt-studio-dropdown-menu");
+    expect(css).toContain(".vt-studio-component-grid .vt-studio-dropdown[data-open=\"true\"] .vt-studio-dropdown-menu");
     expect(css).toContain("z-index: 2000;");
   });
 
