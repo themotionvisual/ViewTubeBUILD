@@ -1,0 +1,697 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video selector dropdown variants (50 videos, 8 designs)</title>
+<style>/*SPECIMEN-CHROME*/
+/* ═══════════════════════════════════════════════════════════════════════════
+   STUDIO SPECIMEN KIT (sv-*) — specimen layer only, NOT production CSS.
+   Values follow tokens.ts (STUDIO_CONTROL_SIZE_BASE): Supreme 60/3/6/52,
+   Standard 44/3/6/38, Compact 28/2/4/24, Mini 20/1.5/3/17.5, Micro 12/1/2/10.
+   Substrate: 12-hue palette, black strokes, flat, Inter 1000 uppercase, square rails.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --c0: #FA618A; --c1: #FF7F6B; --c2: #FFA85C; --c3: #FFDA47;
+  --c4: #C0F240; --c5: #3FEE56; --c6: #4EE4BE; --c7: #36E0F6;
+  --c8: #528FFA; --c9: #A467F4; --c10: #F55EFC; --c11: #FF7AC8;
+  --pair-a: var(--c7);            /* primary: faces, accents */
+  --pair-b: var(--c1);            /* secondary: rails, focus outline */
+  --space: 4px;                   /* external gaps only */
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ia: var(--pair-b); --ib: var(--pair-a);   /* inverted pair, resolved at the root; used by .sv-invert */
+}
+/* mix vars recompute per element so pair zones get their own 50% / 15% white mixes */
+*, *::before, *::after {
+  --mix50: color-mix(in srgb, white 50%, var(--pair-a) 50%);
+  --mix15: color-mix(in srgb, white 85%, var(--pair-a) 15%);
+}
+.sv-invert { --pair-a: var(--ia); --pair-b: var(--ib); }   /* pair invert zone (relative to the page pair) */
+[hidden] { display: none !important; }
+
+/* Tier variables. Default tier is Standard; nest data-size to switch locally. */
+:root, [data-size="standard"] {
+  --h: 44px; --stroke: 3px; --radius: 6px; --font-size: 38px; --text-stroke: 1px;
+  --icon: 38px; --icon-stroke: 1.9; --outline: 1.95px; --tagh: 16px;
+}
+[data-size="supreme"] {
+  --h: 60px; --stroke: 3px; --radius: 6px; --font-size: 52px; --text-stroke: 1px;
+  --icon: 52px; --icon-stroke: 1.9; --outline: 1.95px; --tagh: 20px;
+}
+[data-size="compact"] {
+  --h: 28px; --stroke: 2px; --radius: 4px; --font-size: 24px; --text-stroke: .5px;
+  --icon: 24px; --icon-stroke: 2; --outline: 1.3px; --tagh: 14px;
+}
+[data-size="mini"] {
+  --h: 20px; --stroke: 1.5px; --radius: 3px; --font-size: 17.5px; --text-stroke: .4px;
+  --icon: 17.5px; --icon-stroke: 1.6; --outline: .975px; --tagh: 11px;
+}
+[data-size="micro"], .sv-micro {
+  --h: 12px; --stroke: 1px; --radius: 2px; --font-size: 10px; --text-stroke: .4px;
+  --icon: 10px; --icon-stroke: 1.5; --outline: .65px; --tagh: 8px;
+}
+
+/* Type contract: Inter 1000, uppercase, -0.02em, line-height 1, clip (never ellipsis). */
+.sv-ctrl, .sv-grid, .sv-text {
+  font-family: var(--font); font-weight: 1000; font-size: var(--font-size);
+  line-height: 1; letter-spacing: -.02em; text-transform: uppercase;
+  -webkit-text-stroke: var(--text-stroke) currentColor;
+  color: #000; box-sizing: border-box;
+}
+.sv-text { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+
+/* Shell */
+.sv-ctrl {
+  display: flex; align-items: stretch; width: 100%; max-width: 100%;
+  height: var(--h); border: var(--stroke) solid #000; border-radius: var(--radius);
+  overflow: hidden; background: #fff; user-select: none;
+}
+.sv-ctrl--auto { display: inline-flex; width: auto; }
+.sv-ctrl--tall { height: auto; }               /* content-driven (two-line / stacks): register as an exception */
+.sv-ctrl button { font: inherit; color: inherit; -webkit-text-stroke: inherit; letter-spacing: inherit; text-transform: inherit; }
+
+/* Face */
+.sv-face {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--pair-a); color: #000; white-space: nowrap; overflow: hidden; text-overflow: clip;
+  border: 0; padding: 0 .15em; cursor: default;
+}
+.sv-face--field {                       /* three-layer field: black outer + always-on primary inset + focus outline */
+  background: var(--mix50); color: var(--pair-a); justify-content: flex-start;
+  box-shadow: inset 0 0 0 var(--stroke) var(--pair-a); caret-color: var(--pair-a);
+}
+.sv-face--field:focus-within, .sv-face--field:focus {
+  background: var(--mix15); color: #000; outline: var(--outline) solid var(--pair-b); outline-offset: 0;
+}
+.sv-face--ghost { background: var(--mix15); }
+.sv-face--white { background: #fff; }
+.sv-face--black { background: #000; color: var(--pair-a); }
+.sv-face.is-selected { background: var(--pair-b); }
+.sv-face[role="button"], button.sv-face { cursor: pointer; }
+
+/* Rail: square, secondary fill, black divider on the inside edge */
+.sv-rail {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  height: 100%; width: calc(var(--h) - var(--stroke)); box-sizing: border-box;
+  background: var(--pair-b); color: #000; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0;
+}
+.sv-rail--start { border-right: var(--stroke) solid #000; }
+.sv-rail--end   { border-left:  var(--stroke) solid #000; }
+.sv-rail--hollow { background: #fff; }
+.sv-rail--primary { background: var(--pair-a); }
+.sv-rail:active { background: var(--pair-a); }              /* role swap, no movement */
+.sv-rail.is-selected { background: var(--pair-a); }
+.sv-rail:focus-visible { outline: var(--outline) solid #000; outline-offset: calc(var(--outline) * -1); }
+.sv-rail[disabled], .sv-rail.is-disabled { background: #fff; cursor: not-allowed; }
+.sv-rail[disabled] .sv-ico, .sv-rail.is-disabled .sv-ico { stroke: color-mix(in srgb, white 50%, #000 50%); }
+
+/* Icons: 24×24 viewBox line icons, black, tier-scaled */
+.sv-ico {
+  width: calc(var(--icon) * .74); height: calc(var(--icon) * .74);
+  fill: none; stroke: #000; stroke-width: var(--icon-stroke);
+  stroke-linecap: square; stroke-linejoin: miter; flex: none;
+}
+.sv-ico .fill { fill: #000; stroke: none; }
+
+/* Component grid: shared borders, gap = stroke, equal cells */
+.sv-grid {
+  display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: var(--stroke); background: #000; border: var(--stroke) solid #000;
+  border-radius: var(--radius); overflow: hidden; width: 100%;
+}
+.sv-grid--square { border-radius: 0; }
+.sv-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+  min-height: calc(var(--h) - var(--stroke) * 2); background: var(--pair-a); color: #000;
+  white-space: nowrap; overflow: hidden; text-overflow: clip; border: 0; padding: 0 .15em;
+  font: inherit; -webkit-text-stroke: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+.sv-cell--rail { background: var(--pair-b); cursor: pointer; }
+.sv-cell--white { background: #fff; }
+.sv-cell--black { background: #000; color: var(--pair-a); }
+.sv-cell--mix { background: var(--mix50); }
+.sv-cell.is-selected { background: var(--pair-b); }
+button.sv-cell { cursor: pointer; }
+
+/* Layout helpers: external gaps are multiples of 4px */
+.sv-stack { display: flex; flex-direction: column; gap: var(--space); width: 100%; }
+.sv-row   { display: flex; flex-direction: row; gap: var(--space); align-items: center; width: 100%; }
+.sv-row > * { flex: 1 1 0; min-width: 0; }
+
+/* Bars (bar-toggle logic): empty = 50% mix + border, full = black */
+.sv-bars { display: flex; gap: var(--space); align-items: stretch; flex: 1 1 0; min-width: 0; padding: var(--stroke); background: #fff; }
+.sv-bar { flex: 1 1 0; min-width: 0; border: calc(var(--stroke) * .66) solid #000; border-radius: 2px; background: var(--mix50); box-sizing: border-box; padding: 0; cursor: pointer; }
+.sv-bar.is-on { background: #000; }
+
+/* LED: square status lamp */
+.sv-led { display: inline-block; width: .6em; height: .6em; border: max(1px, calc(var(--stroke) * .66)) solid #000; background: var(--pair-b); box-sizing: border-box; flex: none; }
+.sv-led.is-on { background: var(--pair-a); }
+
+/* Extras: left-aligned faces, mix faces, button shells, inputs */
+.sv-face--left { justify-content: flex-start; padding-left: .2em; }
+.sv-face--mix { background: var(--mix50); }
+button.sv-ctrl { padding: 0; cursor: pointer; text-align: left; }
+.sv-ctrl.is-selected > .sv-face { background: var(--pair-b); }
+.sv-ctrl:focus-visible, .sv-cell:focus-visible { outline: var(--outline) solid var(--pair-b); outline-offset: 0; }
+input.sv-face { font: inherit; -webkit-text-stroke: inherit; text-transform: inherit; letter-spacing: inherit; border: 0; border-radius: 0; margin: 0; cursor: text; }
+input.sv-face::placeholder { color: var(--pair-a); opacity: 1; }
+/* two-line title: clips (no ellipsis), half type size is set by the caller */
+.sv-t2 { display: block; min-width: 0; white-space: normal; overflow: hidden; max-height: 2.3em; line-height: 1.15; overflow-wrap: anywhere; text-align: left; -webkit-text-stroke: calc(var(--text-stroke) * .5) currentColor; }
+/* 16px spectrum-style tag (fixed size, like the catalog rows) */
+.sv-tag { display: inline-flex; align-items: center; height: var(--tagh, 16px); padding: 0 4px; box-sizing: border-box; border: calc(var(--tagh, 16px) * .125) solid #000; border-radius: 3px; background: color-mix(in srgb, white 50%, var(--tc, var(--pair-a)) 50%); color: #000; font: 1000 calc(var(--tagh, 16px) * .69)/1 var(--font); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: 0; }
+
+/* 16:9 THUMBNAIL CELL: registered exception to the 1:1 icon rail (height = inner height, width = 16:9) */
+.sv-thumb { flex: none; display: block; box-sizing: content-box; height: 100%; aspect-ratio: 16 / 9; border-right: var(--stroke) solid #000; overflow: hidden; background: #fff; }
+.sv-thumb svg { display: block; width: 100%; height: 100%; }
+.sv-thumb .nt { display: none; }                      /* portrait art; shown only in native 9:16 mode */
+[data-sm="native"] .sv-thumb[data-short] { aspect-ratio: 9 / 16; }
+[data-sm="native"] .sv-thumb[data-short] .pb { display: none; }
+[data-sm="native"] .sv-thumb[data-short] .nt { display: block; }
+.sv-thumb--wide { width: 100%; height: auto; border-right: 0; border-bottom: var(--stroke) solid #000; }
+
+/* Open dropdown menu surface: primary fill, padding 4, row gap 3, menu gap 8 */
+.sv-menu { display: flex; flex-direction: column; gap: 3px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 4px; background: var(--pair-a); border: var(--stroke) solid #000; border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) { .sv-ctrl *, .sv-grid * { animation: none !important; transition: none !important; } }
+
+
+body{margin:0;background:#fff;color:#000;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pg{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;font-size:28px;line-height:1;margin:0 0 6px}
+.sub{font-size:13px;color:#333;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:3px solid #000;border-radius:6px;padding:8px;margin:0 0 12px;position:sticky;top:0;background:#fff;z-index:5}
+.bar b{font-weight:1000;text-transform:uppercase;font-size:11px;letter-spacing:-.02em}
+.sw{width:28px;height:28px;border:3px solid #000;border-radius:4px;padding:0;cursor:pointer;background:var(--s)}
+.sw[aria-pressed="true"]{outline:3px solid #000;outline-offset:2px}
+.tb{font:inherit;font-weight:1000;text-transform:uppercase;font-size:12px;letter-spacing:-.02em;border:3px solid #000;border-radius:4px;padding:4px 8px;background:#fff;cursor:pointer}
+.tb[aria-pressed="true"]{background:#000;color:#fff}
+.pairname{font-size:12px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em}
+table.sum{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13px}
+table.sum th,table.sum td{border:2px solid #000;padding:6px 8px;text-align:left;vertical-align:top}
+table.sum th{background:#000;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+.card{border:3px solid #000;border-radius:6px;overflow:hidden;background:#fff}
+.card h2{margin:0;padding:8px 10px;font-size:18px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;border-bottom:3px solid #000;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;border:2px solid #000;border-radius:3px;padding:1px 5px;background:#fff}
+.tag.prov{background:#000;color:#fff}
+.stagewrap{background:#f1f1f4;padding:16px;border-bottom:3px solid #000;overflow-x:auto}
+.stage{width:100%;max-width:420px;margin:0 auto}
+.meta{padding:8px 10px;font-size:12.5px;line-height:1.4}
+.meta p{margin:0 0 5px}.meta b{font-weight:1000;text-transform:uppercase;font-size:10.5px;letter-spacing:-.02em}
+.untested{display:none;margin:0 0 5px;font-weight:1000;font-size:11px;text-transform:uppercase}
+.card.ut .untested{display:block}
+
+/*/SPECIMEN-CHROME*/</style>
+<style>/*VARIANT-CSS:v1*/
+#v1 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v1 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v1 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v1 .vopt,#v1 .vwrap{--rh:calc(var(--h)*1.65)}
+#v1 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v1 .vopt+.vopt,#v1 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v1 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v1 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v1[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v1 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v1 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v1 [data-size="compact"] .vopt .vt,#v1 [data-size="mini"] .vopt .vt,#v1 .vopt[data-size="compact"] .vt,#v1 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v1 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v1 .vwrap{display:flex;height:var(--rh);background:#fff}#v1 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v1 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v1 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v2*/
+#v2 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v2 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v2 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v2 .vopt,#v2 .vwrap{--rh:calc(var(--h)*1.65)}
+#v2 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v2 .vopt+.vopt,#v2 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v2 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v2 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v2[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v2 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v2 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v2 [data-size="compact"] .vopt .vt,#v2 [data-size="mini"] .vopt .vt,#v2 .vopt[data-size="compact"] .vt,#v2 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v2 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v2 .vwrap{display:flex;height:var(--rh);background:#fff}#v2 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v2 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v2 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v3*/
+#v3 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v3 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v3 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v3 .vopt,#v3 .vwrap{--rh:calc(var(--h)*1.65)}
+#v3 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v3 .vopt+.vopt,#v3 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v3 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v3 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v3[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v3 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v3 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v3 [data-size="compact"] .vopt .vt,#v3 [data-size="mini"] .vopt .vt,#v3 .vopt[data-size="compact"] .vt,#v3 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v3 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v3 .vwrap{display:flex;height:var(--rh);background:#fff}#v3 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v3 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v3 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+#v3 .vgw{max-height:calc(var(--h)*9);overflow-y:auto;overflow-x:hidden;background:var(--pair-a);padding:4px}
+#v3 .sv-grid{grid-auto-flow:dense}
+#v3 .it{display:flex;flex-direction:column;background:#fff;border:0;padding:0;margin:0;cursor:pointer;min-width:0;font:inherit;color:#000;text-align:left}
+#v3 .it.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}#v3 .it.is-selected>.sv-face{background:var(--pair-b)}
+#v3 .it .vtags{display:flex;gap:4px;padding:3px 4px 4px;overflow:hidden;background:transparent;--tagh:14px}
+#v3[data-sm="native"] .it[data-short]{grid-row:span 2}
+#v3[data-sm="native"] .it[data-short] .sv-thumb{flex:1 1 0;min-height:0;height:auto;aspect-ratio:auto;width:100%;border-right:0;border-bottom:var(--stroke) solid #000}
+#v3[data-sm="native"] .it[data-short] .nt svg,#v3 .it .sv-thumb svg{height:100%}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v4*/
+#v4 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v4 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v4 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v4 .vopt,#v4 .vwrap{--rh:calc(var(--h)*1.65)}
+#v4 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v4 .vopt+.vopt,#v4 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v4 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v4 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v4[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v4 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v4 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v4 [data-size="compact"] .vopt .vt,#v4 [data-size="mini"] .vopt .vt,#v4 .vopt[data-size="compact"] .vt,#v4 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v4 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v4 .vwrap{display:flex;height:var(--rh);background:#fff}#v4 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v4 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v4 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+#v4 .vlist{max-height:calc(var(--h)*9)}
+#v4 .vopt--rank{grid-template-columns:auto minmax(0,1fr) auto}
+#v4 .vopt--rank .vrank{grid-column:3;grid-row:1/-1;width:calc(var(--h) - var(--stroke));display:grid;place-items:center;background:var(--pair-b);border-left:var(--stroke) solid #000;font-size:calc(var(--font-size)*.7);line-height:1}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v5*/
+#v5 .hero{display:flex;flex-direction:column;height:auto}#v5 .hero .row1{display:flex;height:calc(var(--h) - var(--stroke)*2)}#v5 .hero .sv-face{flex:1 1 0}
+#v5 .hero .sv-thumb[data-short]{aspect-ratio:16/9}#v5 .hero .sv-thumb[data-short] .pb{display:block}#v5 .hero .sv-thumb[data-short] .nt{display:none}
+#v5 .strip{display:flex;gap:var(--stroke);background:#000;overflow-x:auto;overflow-y:hidden;flex:1 1 0;min-width:0;height:calc(var(--h)*1.8)}
+#v5 .ft{flex:none;height:100%;display:flex;background:#fff;border:0;padding:0;margin:0;cursor:pointer;box-sizing:border-box}
+#v5 .ft.is-selected{background:var(--pair-b);padding:var(--stroke)}#v5 .ft .sv-thumb{height:100%;border-right:0}
+#v5 .ft.is-peek .sv-thumb{outline:var(--outline) solid #000;outline-offset:calc(var(--outline)*-1)}
+#v5 .ft:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v5 .rd{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:5px 8px;height:auto;font-size:calc(var(--font-size)*.5);flex:1 1 0;min-width:0}
+#v5 .rd .vtags{display:flex;gap:4px}#v5 .vcenter{font-size:calc(var(--font-size)*.5)}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v6*/
+#v6 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v6 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v6 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v6 .vopt,#v6 .vwrap{--rh:calc(var(--h)*1.65)}
+#v6 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v6 .vopt+.vopt,#v6 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v6 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v6 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v6[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v6 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v6 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v6 [data-size="compact"] .vopt .vt,#v6 [data-size="mini"] .vopt .vt,#v6 .vopt[data-size="compact"] .vt,#v6 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v6 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v6 .vwrap{display:flex;height:var(--rh);background:#fff}#v6 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v6 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v6 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+#v6 .vtray{padding:4px;background:#fff;border-bottom:var(--stroke) solid #000}
+#v6 .vtray .sv-grid{--cols:5;border-radius:var(--radius)}
+#v6 .tc{padding:var(--stroke);background:#fff;border:0;cursor:pointer;min-width:0}#v6 .tc.is-pinned{background:var(--pair-b)}
+#v6 .tc .sv-thumb{width:100%;height:auto;aspect-ratio:16/9;border-right:0}
+#v6 .tc .sv-thumb[data-short] .pb{display:block}#v6 .tc .sv-thumb[data-short] .nt{display:none}
+#v6 .te{aspect-ratio:16/9;min-height:0;font-size:calc(var(--font-size)*.45)}
+#v6 .vpin{height:100%;flex:none}#v6 .vpin.sv-rail--hollow{background:#fff}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v7*/
+#v7 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v7 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v7 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v7 .vopt,#v7 .vwrap{--rh:calc(var(--h)*1.65)}
+#v7 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v7 .vopt+.vopt,#v7 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v7 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v7 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v7[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v7 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v7 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v7 [data-size="compact"] .vopt .vt,#v7 [data-size="mini"] .vopt .vt,#v7 .vopt[data-size="compact"] .vt,#v7 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v7 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v7 .vwrap{display:flex;height:var(--rh);background:#fff}#v7 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v7 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v7 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+#v7 .vhw{padding:4px;background:#fff;border-bottom:var(--stroke) solid #000}
+#v7 .vhist{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:var(--stroke);background:#000;border:var(--stroke) solid #000;border-radius:var(--radius);overflow:hidden;height:calc(var(--h)*1.7)}
+#v7 .hb{display:flex;flex-direction:column;padding:0;border:0;background:#fff;cursor:pointer;min-width:0}
+#v7 .hbar{flex:1 1 0;position:relative;background:var(--mix50);min-height:0}#v7 .hbar i{display:block;position:absolute;left:0;right:0;bottom:0;background:#000}
+#v7 .hb.is-on .hbar{background:var(--pair-b)}
+#v7 .hl{flex:none;height:calc(var(--h)*.5);display:grid;place-items:center;background:#fff;border-top:var(--stroke) solid #000;font:1000 calc(var(--font-size)*.45)/1 var(--font);color:#000;-webkit-text-stroke:0}
+#v7 .hb.is-on .hl{background:var(--pair-a)}#v7 .hb:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v8*/
+#v8 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v8 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v8 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v8 .vopt,#v8 .vwrap{--rh:calc(var(--h)*1.65)}
+#v8 .vopt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;overflow:hidden;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v8 .vopt+.vopt,#v8 .vwrap+.vwrap{border-top:calc(var(--stroke)*.65) solid #000}
+#v8 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v8 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v8[data-sm="native"] .vopt .sv-thumb[data-short]{width:calc(var(--rh)*9/16)}
+#v8 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v8 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v8 [data-size="compact"] .vopt .vt,#v8 [data-size="mini"] .vopt .vt,#v8 .vopt[data-size="compact"] .vt,#v8 .vopt[data-size="mini"] .vt{max-height:1.2em}
+#v8 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v8 .vwrap{display:flex;height:var(--rh);background:#fff}#v8 .vwrap .vopt{flex:1 1 0;min-width:0;height:100%}
+#v8 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+#v8 .sv-led{width:.55em;height:.55em;vertical-align:baseline}
+#v8 .vqf{--cols:4;border-radius:0;border-width:0;border-bottom:var(--stroke) solid #000}
+#v8 .vqf .sv-cell{background:#fff;cursor:pointer;gap:4px;font-size:calc(var(--font-size)*.5)}#v8 .vqf .sv-cell.is-selected{background:var(--pair-b)}
+#v8 .vchk{height:100%;flex:none;background:#fff}#v8 .vchk.is-on{background:var(--pair-a)}#v8 .vchk .sv-ico{opacity:1}
+#v8 .vtray{padding:4px;background:var(--pair-a);border-top:var(--stroke) solid #000}
+#v8 .vtray .sv-grid{--cols:4;border-radius:var(--radius)}#v8 .vtray .sv-cell{background:#fff;padding:var(--stroke);min-height:0;aspect-ratio:16/9;font-size:calc(var(--font-size)*.45)}
+#v8 .vtray .sv-thumb{width:100%;height:auto;aspect-ratio:16/9;border-right:0}#v8 .vtray .sv-thumb[data-short] .pb{display:block}#v8 .vtray .sv-thumb[data-short] .nt{display:none}
+/*/VARIANT-CSS*/</style>
+</head><body><div class="pg"><!--SPECIMEN-CHROME-->
+<h1>Video selector dropdown variants (50 videos, 8 designs)</h1>
+<p class="sub">Subject: StudioVideoCatalogDropdown: 50 videos (30 long-form, 20 Shorts), search, format filter, sort, three badges · Dial S1 · 8 variants · specimen layer (sv-*), not production code · tokens follow tokens.ts</p>
+<div class="bar"><b>Pair</b>
+<button class="sw" style="--s:var(--c0)" data-i="0" aria-label="Rose with Teal" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c1)" data-i="1" aria-label="Coral with Cyan" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c2)" data-i="2" aria-label="Orange with Royal" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c3)" data-i="3" aria-label="Yellow with Purple" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c4)" data-i="4" aria-label="Lime with Magenta" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c5)" data-i="5" aria-label="Green with Pink" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c6)" data-i="6" aria-label="Teal with Rose" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c7)" data-i="7" aria-label="Cyan with Coral" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c8)" data-i="8" aria-label="Royal with Orange" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c9)" data-i="9" aria-label="Purple with Yellow" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c10)" data-i="10" aria-label="Magenta with Lime" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c11)" data-i="11" aria-label="Pink with Green" aria-pressed="false"></button>
+<span class="pairname" id="pairname"></span><b style="margin-left:8px">Tier</b>
+<button class="tb" data-t="supreme" aria-pressed="false">supreme</button>
+<button class="tb" data-t="standard" aria-pressed="false">standard</button>
+<button class="tb" data-t="compact" aria-pressed="false">compact</button>
+<button class="tb" data-t="mini" aria-pressed="false">mini</button>
+<button class="tb" data-t="micro" aria-pressed="false">micro</button>
+<b style="margin-left:8px">Shorts thumbs</b>
+<button class="tb mb" data-m="auto" aria-pressed="false">auto</button>
+<button class="tb mb" data-m="pillarbox" aria-pressed="false">pillarbox</button>
+<button class="tb mb" data-m="native" aria-pressed="false">native</button>
+</div>
+<table class="sum"><tr><th>#</th><th>Name</th><th>Distance</th><th>Status</th><th>Moves</th><th>Pitch</th></tr>
+<tr><td>1</td><td>Catalog Prime</td><td>close</td><td>CONFIRMED-PARTS</td><td>R12, P09</td><td>The existing catalog dropdown, redrawn as the baseline with 50 videos. Shorts are pillarboxed: the portrait frame sits in the 16:9 track between black bars, so every row keeps one thumbnail width and titles align.</td></tr>
+<tr><td>2</td><td>Split Desk</td><td>close</td><td>CONFIRMED-PARTS</td><td>P04, P01, T01, T03</td><td>Search and filters live in an inverted pair zone (coral head, cyan rails). The list drops to Compact so more of the 50 fit, and a Micro strip counts matches. Shorts use true 9:16 thumbnails, so Shorts rows get a narrow portrait cell and their titles start further left.</td></tr>
+<tr><td>3</td><td>Contact Sheet</td><td>mid</td><td>EXTENDED</td><td>Z04, A07, C14, X06</td><td>The menu becomes a mosaic: 16:9 cells for long-form with a Mini title strip and the three badges; in native mode each Short claims a tall 1x2 cell so its 9:16 thumbnail is shown full size. In pillarbox mode everything is one uniform cell.</td></tr>
+<tr><td>4</td><td>Recency Ladder</td><td>far</td><td>PROVISIONAL</td><td>T07, T02, R02, Z04</td><td>Size is the message. Whatever order the list is in, rank 1 is a Supreme row, ranks 2-3 Standard, 4-8 Compact, the rest Mini. Thumbnails, titles and badges scale with the tier, and a rank rail numbers every row. Re-deals live when you search, filter or sort.</td></tr>
+<tr><td>5</td><td>Filmstrip</td><td>far</td><td>PROVISIONAL</td><td>Z08, A12, F10, I05</td><td>Reinvented as a contact reel. Closed: a full-width hero frame with title bar. Open: all 50 videos become a scrolling strip with prev/next rails; one readout panel shows the title and the three badges of whatever you hover or focus. In native mode Shorts are narrow portrait frames between the long-form frames.</td></tr>
+<tr><td>6</td><td>Pinboard</td><td>mid</td><td>EXTENDED</td><td>A12, R02, I05, C01</td><td>New feature: PINS and RECENTS. A five-slot tray under the filters holds your pinned videos (secondary frame) then your most recently picked ones (white frame) for one-tap reselect. Every row gets a pin rail on its right edge. Built for creators who keep returning to the same handful of videos in a 50-video catalog.</td></tr>
+<tr><td>7</td><td>Timeline Scrub</td><td>far</td><td>PROVISIONAL</td><td>V01, A12, I05, C01</td><td>New feature: UPLOAD TIMELINE. A 13-bar month histogram (last 12 months plus OLDER) sits under the filters. Bars show how many matching videos fall in each month and recompute as you search or filter; tap a month to jump the list to it, tap again to clear. For creators who remember &#x27;it was around March&#x27;.</td></tr>
+<tr><td>8</td><td>Compare Tray</td><td>far</td><td>PROVISIONAL</td><td>I05, C01, R02, A12</td><td>New feature: MULTI-SELECT COMPARE plus QUICK FILTERS. A check rail on each row builds a tray of up to four videos with a COMPARE button; a one-tap grid filters to TOP 10%, NEW 7D, UNDER 1K or OUTLIERS 2X (videos with at least twice the channel median views, marked with an LED). Built for analytics work where you pick sets, not one video.</td></tr>
+</table><!--/SPECIMEN-CHROME--><div class="cards">
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="supreme,standard,compact"><h2>1. Catalog Prime<span class="tag">close</span><span class="tag" title="built only from real primitives">CONFIRMED-PARTS</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v1--><div id="v1" data-sm-auto="pillarbox" data-sm="pillarbox"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div role="listbox" aria-label="Videos" class="vlist"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for supreme,standard,compact</p>
+<p><b>Moves</b> R12, P09</p>
+<p><b>Pitch</b> The existing catalog dropdown, redrawn as the baseline with 50 videos. Shorts are pillarboxed: the portrait frame sits in the 16:9 track between black bars, so every row keeps one thumbnail width and titles align.</p>
+<p><b>Contract</b> options[50]{id,title,thumb,views,length,date,format}, value in; onValueChange(id) out; search + format filter + sort</p>
+<p><b>Tiers</b> supreme, standard, compact</p>
+<p><b>What would break it</b> Pillarbox wastes about 68% of a Shorts thumbnail&#x27;s width on bars; Mini/Micro rows can&#x27;t hold the badges. Native scrollbar in this specimen.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>2. Split Desk<span class="tag">close</span><span class="tag" title="built only from real primitives">CONFIRMED-PARTS</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v2--><div id="v2" data-sm-auto="native" data-sm="native"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead sv-invert"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div role="listbox" aria-label="Videos" class="vlist" data-size="compact"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div><div class="sv-ctrl sv-micro" aria-live="polite" style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left" data-count></div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> P04, P01, T01, T03</p>
+<p><b>Pitch</b> Search and filters live in an inverted pair zone (coral head, cyan rails). The list drops to Compact so more of the 50 fit, and a Micro strip counts matches. Shorts use true 9:16 thumbnails, so Shorts rows get a narrow portrait cell and their titles start further left.</p>
+<p><b>Contract</b> same as Catalog Prime; adds a derived count readout (aria-live)</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Native portrait thumbnails make the title column ragged between Shorts and long-form rows. Compact rows force one-line titles. One inverted zone only.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>3. Contact Sheet<span class="tag">mid</span><span class="tag" title="a real primitive with a new variant/prop">EXTENDED</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v3--><div id="v3" data-sm-auto="native" data-sm="native"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div class="vgw"><div role="listbox" aria-label="Videos" class="sv-grid" style="--cols:2"></div></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> Z04, A07, C14, X06</p>
+<p><b>Pitch</b> The menu becomes a mosaic: 16:9 cells for long-form with a Mini title strip and the three badges; in native mode each Short claims a tall 1x2 cell so its 9:16 thumbnail is shown full size. In pillarbox mode everything is one uniform cell.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; 2-column grid with filters and search above</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Mini titles clip hard (full title in aria-label); native Shorts cells make the grid ragged; dense packing reorders visual position away from sort order, which can confuse sorted lists.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>4. Recency Ladder<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v4--><div id="v4" data-sm-auto="pillarbox" data-sm="pillarbox"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div role="listbox" aria-label="Videos, ranked" class="vlist"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> T07, T02, R02, Z04</p>
+<p><b>Pitch</b> Size is the message. Whatever order the list is in, rank 1 is a Supreme row, ranks 2-3 Standard, 4-8 Compact, the rest Mini. Thumbnails, titles and badges scale with the tier, and a rank rail numbers every row. Re-deals live when you search, filter or sort.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; tier assigned by visible rank, recomputed on every change</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Mini rows (33px) are hard targets and their 11px badges are tiny; tier-by-rank is a new convention, so PROVISIONAL; sorting by TITLE makes &#x27;size = importance&#x27; meaningless.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>5. Filmstrip<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v5--><div id="v5" data-sm-auto="native" data-sm="native"><div><button type="button" class="sv-ctrl hero" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb sv-thumb--wide" data-thumb-slot></span>
+<span class="row1"><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title style="max-height:1.2em"></span></span><span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></span></button>
+<div class="sv-menu" data-menu><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:0px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div>
+<div class="sv-ctrl" style="height:auto"><button type="button" class="sv-rail sv-rail--start" data-prev aria-label="Scroll back" style="height:auto;align-self:stretch"><svg class="sv-ico" viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg></button><div class="strip" role="listbox" aria-label="Videos" data-strip></div><button type="button" class="sv-rail sv-rail--end" data-next aria-label="Scroll forward" style="height:auto;align-self:stretch"><svg class="sv-ico" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button></div>
+<div class="sv-ctrl" style="height:auto"><div class="sv-face sv-face--white rd" data-read aria-live="polite"></div></div>
+<div class="sv-ctrl sv-micro"><div class="sv-face sv-face--white sv-face--left" data-count></div></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> Z08, A12, F10, I05</p>
+<p><b>Pitch</b> Reinvented as a contact reel. Closed: a full-width hero frame with title bar. Open: all 50 videos become a scrolling strip with prev/next rails; one readout panel shows the title and the three badges of whatever you hover or focus. In native mode Shorts are narrow portrait frames between the long-form frames.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; strip scrolls; readout shows hovered/focused item, else the selection</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Titles are one step removed (readout only), which hurts scanning when thumbnails look alike; touch has no hover; native Shorts frames are small; 50 frames need scroll-snapping or a position indicator.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>6. Pinboard<span class="tag">mid</span><span class="tag" title="a real primitive with a new variant/prop">EXTENDED</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v6--><div id="v6" data-sm-auto="pillarbox" data-sm="pillarbox"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div class="vtray"><div class="sv-grid" data-tray></div><div class="sv-ctrl sv-micro" style="margin-top:4px"><div class="sv-face sv-face--white sv-face--left"><i class="sv-led"></i>&nbsp;PINNED&nbsp;&nbsp;&nbsp;<i class="sv-led" style="background:#fff"></i>&nbsp;RECENT</div></div></div><div role="listbox" aria-label="Videos" class="vlist"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> A12, R02, I05, C01</p>
+<p><b>Pitch</b> New feature: PINS and RECENTS. A five-slot tray under the filters holds your pinned videos (secondary frame) then your most recently picked ones (white frame) for one-tap reselect. Every row gets a pin rail on its right edge. Built for creators who keep returning to the same handful of videos in a 50-video catalog.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; plus pins:string[] (persisted by the caller) and recents derived from picks</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Tray thumbnails are always pillarboxed (a portrait slot would be 3x taller); only 5 slots; pin storage needs a home (per user, per channel); pin rail adds a second tab stop per row.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>7. Timeline Scrub<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v7--><div id="v7" data-sm-auto="pillarbox" data-sm="pillarbox"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div class="vhw"><div class="vhist" data-hist></div><div class="sv-ctrl sv-micro" style="margin-top:4px" aria-live="polite"><div class="sv-face sv-face--white sv-face--left" data-hrd></div></div></div><div role="listbox" aria-label="Videos" class="vlist"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> V01, A12, I05, C01</p>
+<p><b>Pitch</b> New feature: UPLOAD TIMELINE. A 13-bar month histogram (last 12 months plus OLDER) sits under the filters. Bars show how many matching videos fall in each month and recompute as you search or filter; tap a month to jump the list to it, tap again to clear. For creators who remember &#x27;it was around March&#x27;.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; adds a month filter (derived from publishedAt)</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Thirteen 30px-wide bars are small touch targets at Standard; bars scale to the busiest month so quiet months vanish; month buckets assume uploads span about a year (needs a zoom-out rule for older channels).</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>8. Compare Tray<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v8--><div id="v8" data-sm-auto="native" data-sm="native"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot></span><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title></span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div>
+<div class="sv-grid vqf" data-qf><button type="button" class="sv-cell" data-qf="top" aria-pressed="false">TOP 10%</button><button type="button" class="sv-cell" data-qf="new" aria-pressed="false">NEW 7D</button><button type="button" class="sv-cell" data-qf="under" aria-pressed="false">UNDER 1K</button><button type="button" class="sv-cell" data-qf="out" aria-pressed="false"><i class="sv-led is-on"></i>2X</button></div>
+<div role="listbox" aria-multiselectable="true" aria-label="Videos" class="vlist"></div><div class="sv-ctrl sv-micro" data-empty hidden style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div>
+<div class="vtray"><div class="sv-grid" data-tray></div><div class="sv-ctrl" style="margin-top:4px"><div class="sv-face sv-face--white sv-face--left" data-ct style="font-size:calc(var(--font-size)*.5)"></div><button type="button" class="sv-rail sv-rail--end" data-compare aria-label="Compare selected videos"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> I05, C01, R02, A12</p>
+<p><b>Pitch</b> New feature: MULTI-SELECT COMPARE plus QUICK FILTERS. A check rail on each row builds a tray of up to four videos with a COMPARE button; a one-tap grid filters to TOP 10%, NEW 7D, UNDER 1K or OUTLIERS 2X (videos with at least twice the channel median views, marked with an LED). Built for analytics work where you pick sets, not one video.</p>
+<p><b>Contract</b> value becomes string[] (max 4): onValueChange(ids[]) out; quick filters derived from views/publishedAt; onCompare(ids[]) event</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Changes the single-select contract (a new primitive, not a variant); the LED and four quick filters add noise for small channels; &#x27;median&#x27; needs a definition (all-time? rolling 90 days?); max-4 needs clear feedback.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+</div></div>
+<script>/*SPECIMEN-CHROME*/
+(function(){
+  var doc=document.documentElement, names=["Rose", "Coral", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Royal", "Purple", "Magenta", "Pink"];
+  function setPair(i){
+    doc.style.setProperty('--pair-a','var(--c'+i+')');
+    doc.style.setProperty('--pair-b','var(--c'+((i+6)%12)+')');
+    document.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.i==i)});
+    document.getElementById('pairname').textContent=names[i]+' / '+names[(i+6)%12];
+  }
+  function setTier(t){
+    document.querySelectorAll('.stagewrap [data-size-root]').forEach(function(s){s.setAttribute('data-size',t)});
+    document.querySelectorAll('.tb').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t==t)});
+    document.querySelectorAll('.card').forEach(function(c){
+      var ok=(c.dataset.tiers||'').split(',').indexOf(t)>-1; c.classList.toggle('ut',!ok);
+    });
+  }
+  document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){setPair(+b.dataset.i)}});
+  document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){setTier(b.dataset.t)}});
+  function setSm(m){
+    document.querySelectorAll('[data-sm-auto]').forEach(function(r){r.setAttribute('data-sm',m==='auto'?r.dataset.smAuto:m)});
+    document.querySelectorAll('.mb').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m==m)});
+  }
+  document.querySelectorAll('.mb').forEach(function(b){b.onclick=function(){setSm(b.dataset.m)}});
+  setSm('auto');
+  setPair(7); setTier('standard');
+})();
+/*/SPECIMEN-CHROME*/</script>
+<script>/*VARIANT-JS:shared*/(function(){
+var SUBJ=['BATTLE MAPS','CAVALRY CHARGE','WINTER CAMPAIGN','SUPPLY LINES','GENERALS RANKED','THE FINAL RETREAT','SIEGE WARFARE','NAVAL TACTICS','FORTRESS DESIGN','ARTILLERY','IMPERIAL GUARD','RIVER CROSSING','MOUNTAIN PASS','NIGHT MARCH','COALITION WARS'];
+var LS=['EXPLAINED','DEEP DIVE','PART 2','THE FULL STORY'],SS=['IN 60 SECONDS','FAST FACT','MYTH BUSTED','QUICK TAKE'];
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var R=rng(7),videos=[],age=1;
+function vlabel(n){var s=n<1000?String(n):n<10000?(n/1000).toFixed(1).replace('.0','')+'K':n<1e6?Math.round(n/1000)+'K':(n/1e6).toFixed(1).replace('.0','')+'M';return s+' VIEWS';}
+function clock(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+(m<10?'0':''):'')+m+':'+(x<10?'0':'')+x;}
+function dlabel(d){return d<7?d+'D AGO':d<30?Math.floor(d/7)+'W AGO':d<365?Math.floor(d/30)+'MO AGO':Math.floor(d/365)+'Y AGO';}
+for(var i=0;i<50;i++){var sh=(i%5===1||i%5===3);
+ var v={id:'v'+i,i:i,short:sh,tone:(i*5+(sh?3:0))%12,age:age};
+ v.title=SUBJ[i%15]+' '+(sh?SS[Math.floor(i/15)%4]:LS[Math.floor(i/15)%4]);
+ v.views=Math.round(Math.exp(Math.log(900)+R()*Math.log(2600))*(sh?0.6+R()*3.4:1));
+ v.len=sh?15+Math.floor(R()*45):240+Math.floor(R()*3000);
+ v.vl=vlabel(v.views);v.cl=clock(v.len);v.dl=dlabel(v.age);
+ videos.push(v);age+=1+Math.floor(R()*14);}
+var sorted=videos.map(function(v){return v.views;}).sort(function(a,b){return a-b;});
+var median=sorted[25],p90=sorted[44];
+videos.forEach(function(v){v.outlier=v.views>=2*median;v.top=v.views>=p90;});
+function art169(t){var b='style="fill:var(--c'+t+')"',a='style="fill:var(--c'+((t+4)%12)+')"';
+ return '<rect width="160" height="90" '+b+'/><circle cx="124" cy="24" r="10" '+a+'/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" '+a+'/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/>';}
+function art916(t){var b='style="fill:var(--c'+t+')"',a='style="fill:var(--c'+((t+4)%12)+')"';
+ return '<rect width="90" height="160" '+b+'/><circle cx="68" cy="38" r="9" '+a+'/><path d="M0 160L0 118L22 84L40 110L60 74L90 134L90 160Z" '+a+'/><circle cx="45" cy="80" r="16" style="fill:#fff"/><path d="M40 71L55 80L40 89Z" style="fill:#000"/>';}
+function inner(v){return v.short
+ ?'<svg class="pb" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="90" style="fill:#000"/><g transform="translate(54.69 0) scale(.5625)">'+art916(v.tone)+'</g></svg><svg class="nt" viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+art916(v.tone)+'</svg>'
+ :'<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+art169(v.tone)+'</svg>';}
+function thumb(v,cls){return '<span class="sv-thumb'+(cls?' '+cls:'')+'" data-thumb'+(v.short?' data-short':'')+'>'+inner(v)+'</span>';}
+function tags(v){return '<span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">'+v.vl+'</span><span class="sv-tag" style="--tc:var(--pair-b)">'+v.cl+'</span><span class="sv-tag" style="--tc:var(--pair-a)">'+v.dl+'</span></span>';}
+var FM=['ALL VIDEOS','SHORTS ONLY','LONG FORM ONLY'],SO=['DATE','VIEWS','LENGTH','TITLE'];
+function make(){return{q:'',fi:0,si:0,sel:'v0',extra:null};}
+function list(st,skipExtra){var s=st.q.trim().toLowerCase();
+ var out=videos.filter(function(v){return(!s||v.title.toLowerCase().indexOf(s)>-1)&&(st.fi===0||(st.fi===1)===v.short)&&(skipExtra||!st.extra||st.extra(v));});
+ var k=SO[st.si];out.sort(function(a,b){return k==='DATE'?a.age-b.age:k==='VIEWS'?b.views-a.views:k==='LENGTH'?b.len-a.len:a.title.localeCompare(b.title);});return out;}
+function byId(id){return videos[+id.slice(1)];}
+function wire(root,st,onChange){var q=root.querySelector('[data-q]'),fb=root.querySelector('[data-fmt-btn]'),sb=root.querySelector('[data-sort-btn]');
+ q.oninput=function(){st.q=q.value;onChange();};
+ root.querySelector('[data-clear]').onclick=function(){q.value='';st.q='';onChange();q.focus();};
+ root.querySelector('[data-go]').onclick=function(){onChange();q.focus();};
+ fb.onclick=function(){st.fi=(st.fi+1)%3;fb.textContent=FM[st.fi];onChange();};
+ sb.onclick=function(){st.si=(st.si+1)%4;sb.textContent=SO[st.si];onChange();};}
+function shell(root,onOpen){var trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),chev=root.querySelector('[data-chev] polyline'),q=root.querySelector('[data-q]');
+ function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o){q.focus();if(onOpen)onOpen();}}
+ trig.onclick=function(){setOpen(menu.hidden);};
+ root.addEventListener('keydown',function(e){if(menu.hidden)return;
+  if(e.key==='Escape'){setOpen(false);trig.focus();return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){var rows=[].slice.call(menu.querySelectorAll('[data-pick]')),i=rows.indexOf(document.activeElement);
+   if(e.key==='ArrowDown'){e.preventDefault();(rows[Math.min(rows.length-1,i+1)]||rows[0]).focus();}
+   else if(i>0){e.preventDefault();rows[i-1].focus();}else if(i===0){e.preventDefault();q.focus();}}});
+ return{setOpen:setOpen,trig:trig,menu:menu};}
+function show(root,v,title){root.querySelector('[data-title]').textContent=title||v.title;var s=root.querySelector('[data-thumb-slot]');
+ if(v.short)s.setAttribute('data-short','');else s.removeAttribute('data-short');s.innerHTML=inner(v);}
+function on(el,fn){el.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b&&el.contains(b))fn(byId(b.dataset.id),b,e);});}
+function row(v,sel,extra,attrs){return '<button type="button" class="vopt'+(sel?' is-selected':'')+'" role="option" aria-selected="'+(!!sel)+'" data-id="'+v.id+'" data-pick '+(attrs||'')+'>'+thumb(v)+'<span class="vt sv-t2">'+v.title+(v.outlier&&extra==='led'?' <i class="sv-led is-on"></i>':'')+'</span>'+tags(v)+(extra&&extra!=='led'?extra:'')+'</button>';}
+function bucket(v){return Math.min(12,Math.floor(v.age/30.44));}
+window.VT={videos:videos,median:median,p90:p90,make:make,list:list,byId:byId,wire:wire,shell:shell,show:show,on:on,row:row,thumb:thumb,inner:inner,tags:tags,bucket:bucket,FM:FM,SO:SO};
+
+})();/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v1*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]');
+function draw(){var l=VT.list(st);L.innerHTML=l.map(function(v){return VT.row(v,v.id===st.sel);}).join('');E.hidden=l.length>0;L.scrollTop=0;}
+VT.wire(root,st,draw);VT.on(L,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v1"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v2*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]'),C=root.querySelector('[data-count]');
+function draw(){var l=VT.list(st);L.innerHTML=l.map(function(v){return VT.row(v,v.id===st.sel);}).join('');E.hidden=l.length>0;L.scrollTop=0;C.textContent=l.length+' OF 50 VIDEOS';}
+VT.wire(root,st,draw);VT.on(L,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v2"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v3*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]'),W=root.querySelector('.vgw');
+function draw(){var l=VT.list(st);L.innerHTML=l.map(function(v){var s=v.id===st.sel;
+ return '<button type="button" class="it'+(s?' is-selected':'')+'" role="option" aria-selected="'+s+'" aria-label="'+v.title+'" data-id="'+v.id+'" data-pick'+(v.short?' data-short':'')+'>'+VT.thumb(v)+'<span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">'+v.title+'</span>'+VT.tags(v)+'</button>';}).join('');
+ E.hidden=l.length>0;W.scrollTop=0;}
+VT.wire(root,st,draw);VT.on(L,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v3"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v4*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]');
+function tier(n){return n===0?'supreme':n<3?'standard':n<8?'compact':'mini';}
+function draw(){var l=VT.list(st);L.innerHTML=l.map(function(v,n){return VT.row(v,v.id===st.sel,'<span class="vrank">'+(n+1)+'</span>','data-size="'+tier(n)+'"').replace('class="vopt','class="vopt vopt--rank');}).join('');E.hidden=l.length>0;L.scrollTop=0;}
+VT.wire(root,st,draw);VT.on(L,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v4"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v5*/(function(root){
+var st=VT.make(),sh=VT.shell(root),S=root.querySelector('[data-strip]'),E=root.querySelector('[data-empty]'),RD=root.querySelector('[data-read]'),C=root.querySelector('[data-count]');
+function readout(v){RD.innerHTML='<span class="sv-t2" style="max-height:1.2em;font-size:inherit">'+v.title+'</span>'+VT.tags(v);}
+function draw(){var l=VT.list(st);S.innerHTML=l.map(function(v){var s=v.id===st.sel;return '<button type="button" class="ft'+(s?' is-selected':'')+'" role="option" aria-selected="'+s+'" aria-label="'+v.title+'" data-id="'+v.id+'" data-pick>'+VT.thumb(v)+'</button>';}).join('');
+ E.hidden=l.length>0;S.scrollLeft=0;C.textContent=l.length+' OF 50 VIDEOS';readout(VT.byId(st.sel));}
+S.addEventListener('mouseover',function(e){var b=e.target.closest('[data-id]');if(b)readout(VT.byId(b.dataset.id));});
+S.addEventListener('focusin',function(e){var b=e.target.closest('[data-id]');if(b)readout(VT.byId(b.dataset.id));});
+S.addEventListener('mouseleave',function(){readout(VT.byId(st.sel));});
+root.querySelector('[data-prev]').onclick=function(){S.scrollBy({left:-S.clientWidth*.8});};root.querySelector('[data-next]').onclick=function(){S.scrollBy({left:S.clientWidth*.8});};
+VT.wire(root,st,draw);VT.on(S,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v5"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v6*/(function(root){
+var PIN='<svg class="sv-ico" viewBox="0 0 24 24"><path d="M9 3h6l-1 7 3 3H7l3-3-1-7zM12 13v8"/></svg>';var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]'),T=root.querySelector('[data-tray]');
+var pins=['v3','v8'],rec=['v6','v11','v17'];
+function ids(){var o=pins.slice();rec.forEach(function(id){if(o.indexOf(id)<0&&o.length<5)o.push(id);});return o;}
+function tray(){var o=ids(),h='';for(var k=0;k<5;k++){var id=o[k];if(id){var v=VT.byId(id);h+='<button type="button" class="sv-cell tc'+(pins.indexOf(id)>-1?' is-pinned':'')+'" aria-label="'+v.title+'" data-id="'+id+'" data-pick>'+VT.thumb(v)+'</button>';}else h+='<span class="sv-cell sv-cell--mix te">PIN</span>';}T.innerHTML=h;}
+function draw(){var l=VT.list(st);L.innerHTML=l.map(function(v){var p=pins.indexOf(v.id)>-1;
+ return '<div class="vwrap">'+VT.row(v,v.id===st.sel)+'<button type="button" class="sv-rail sv-rail--end vpin'+(p?'':' sv-rail--hollow')+'" data-pin="'+v.id+'" aria-pressed="'+p+'" aria-label="'+(p?'Unpin ':'Pin ')+v.title+'">'+PIN+'</button></div>';}).join('');E.hidden=l.length>0;L.scrollTop=0;tray();}
+function choose(v){st.sel=v.id;rec=[v.id].concat(rec.filter(function(x){return x!==v.id;})).slice(0,6);VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();}
+sh.menu.addEventListener('click',function(e){var p=e.target.closest('[data-pin]');
+ if(p){var id=p.dataset.pin,i=pins.indexOf(id);if(i>-1)pins.splice(i,1);else if(pins.length<5)pins.push(id);var top=L.scrollTop;draw();L.scrollTop=top;return;}
+ var b=e.target.closest('[data-pick]');if(b)choose(VT.byId(b.dataset.id));});
+VT.wire(root,st,draw);VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v6"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v7*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]'),H=root.querySelector('[data-hist]'),RD=root.querySelector('[data-hrd]'),month=null;
+function ml(b){return b===12?'OLDER':new Date(2026,11-b,1).toLocaleString('en',{month:'short'}).toUpperCase();}
+function hist(){var base=VT.list(st,true),c=[],b;for(b=0;b<13;b++)c[b]=0;base.forEach(function(v){c[VT.bucket(v)]++;});var mx=Math.max.apply(null,c.concat([1])),h='';
+ for(b=12;b>=0;b--){h+='<button type="button" class="hb'+(month===b?' is-on':'')+'" data-b="'+b+'" aria-pressed="'+(month===b)+'" aria-label="'+ml(b)+': '+c[b]+' videos"><span class="hbar"><i style="height:'+Math.round(c[b]/mx*100)+'%"></i></span><span class="hl">'+(b===12?'+':ml(b).charAt(0))+'</span></button>';}
+ H.innerHTML=h;RD.textContent=month===null?base.length+' VIDEOS · ALL MONTHS':c[month]+' VIDEOS · '+ml(month);}
+function draw(){st.extra=month===null?null:function(v){return VT.bucket(v)===month;};hist();var l=VT.list(st);L.innerHTML=l.map(function(v){return VT.row(v,v.id===st.sel);}).join('');E.hidden=l.length>0;L.scrollTop=0;}
+H.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(!b)return;var n=+b.dataset.b;month=month===n?null:n;draw();});
+VT.wire(root,st,draw);VT.on(L,function(v){st.sel=v.id;VT.show(root,v);sh.setOpen(false);sh.trig.focus();draw();});
+VT.show(root,VT.byId(st.sel));draw();
+})(document.getElementById("v7"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v8*/(function(root){
+var st=VT.make(),sh=VT.shell(root),L=root.querySelector('[role=listbox]'),E=root.querySelector('[data-empty]'),T=root.querySelector('[data-tray]'),CT=root.querySelector('[data-ct]');
+var CHK='<svg class="sv-ico" viewBox="0 0 24 24"><polyline points="5 12 10 17 19 7"/></svg>',chosen=['v0','v6'],qf={top:0,new:0,under:0,out:0};
+var QD={top:function(v){return v.top;},new:function(v){return v.age<=7;},under:function(v){return v.views<1000;},out:function(v){return v.outlier;}};
+function summary(){CT.textContent=chosen.length+' / 4 SELECTED';var f=VT.byId(chosen[0]||'v0');VT.show(root,f,chosen.length>1?chosen.length+' VIDEOS SELECTED':f.title);}
+function tray(){var h='';for(var k=0;k<4;k++){var id=chosen[k];h+=id?'<span class="sv-cell">'+VT.thumb(VT.byId(id))+'</span>':'<span class="sv-cell sv-cell--mix">+</span>';}T.innerHTML=h;}
+function draw(){st.extra=function(v){for(var k in qf){if(qf[k]&&!QD[k](v))return false;}return true;};var l=VT.list(st);
+ L.innerHTML=l.map(function(v){var on=chosen.indexOf(v.id)>-1;return '<div class="vwrap"><button type="button" class="sv-rail sv-rail--start vchk'+(on?' is-on':'')+'" role="checkbox" aria-checked="'+on+'" aria-label="Select '+v.title+'" data-id="'+v.id+'">'+(on?CHK:'')+'</button>'+VT.row(v,on,'led')+'</div>';}).join('');
+ E.hidden=l.length>0;tray();summary();}
+function toggle(id){var i=chosen.indexOf(id);if(i>-1){if(chosen.length>1)chosen.splice(i,1);}else if(chosen.length<4)chosen.push(id);else{CT.textContent='MAX 4 SELECTED';return;}var t=L.scrollTop;draw();L.scrollTop=t;}
+L.addEventListener('click',function(e){var b=e.target.closest('[data-id]');if(b)toggle(b.dataset.id);});
+root.querySelector('[data-qf]').addEventListener('click',function(e){var c=e.target.closest('[data-qf]');if(!c||c===this)return;var k=c.dataset.qf;qf[k]=qf[k]?0:1;c.classList.toggle('is-selected',!!qf[k]);c.setAttribute('aria-pressed',!!qf[k]);draw();});
+root.querySelector('[data-compare]').onclick=function(){CT.textContent='COMPARING '+chosen.length+' VIDEOS';sh.setOpen(false);sh.trig.focus();};
+VT.wire(root,st,draw);draw();
+})(document.getElementById("v8"));/*/VARIANT-JS*/</script>
+</body></html>
