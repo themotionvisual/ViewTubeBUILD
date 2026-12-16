@@ -1,8 +1,8 @@
 # Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
 
 **Date:** 2026-12-14  
-**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3–B5.5 in stacked review  
-**Current implementation branches:** `feat/brain-profile-api-contract-b5-3-2026-12-16` (PR #147) and `feat/brain-profile-client-sync-b5-4-2026-12-16` (PR #150) and `feat/brain-profile-settings-sync-b5-5-2026-12-16` (stacked PR #151)  
+**Status:** Active implementation/verification contract · B5.1–B5.5 merged · B5.6 verification and migration open  
+**Merged implementation:** PR #147 (B5.3 API hardening + B5.5 Settings/onboarding integration); PR #150 (B5.4 client sync queue)  
 **Parent:** Brain foundation Batches 1–4A  
 **Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
 **Current local owner:** `src/services/aiBrainContext.ts`  
@@ -218,3 +218,19 @@ Settings now consumes the sync adapter as part of the canonical profile editor:
 The guided first-run wizard debounces profile edits and sends them through the same sync client only when `authState.channelId` (the stable connected channel ID) is available. The wizard's local profile behavior remains intact for anonymous/handle-only contexts.
 
 **Remaining acceptance:** focused tests and CI; browser checks for active-channel switching, offline recovery and conflict resolution; PostgreSQL-backed cross-account/channel isolation; and a migration review proving no unscoped legacy profile is uploaded to the wrong channel. The wizard currently reports conflict state and directs the user to Settings for explicit resolution; dedicated conflict controls inside the wizard are not yet implemented.
+
+
+## Merged implementation status correction — 2026-12-16
+
+The implementation status above is superseded where it refers to unmerged branches or says B5.3–B5.5 remain in review:
+
+- **PR #147 merged** at `4df3830423226cacfb104689d225a300420baab7`. It includes the versioned API contract hardening and the Settings/onboarding UI synchronization integration.
+- **PR #150 merged** at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`. It includes the channel-keyed client queue, mutation acknowledgement and conflict handling.
+- **PR #151 was not created.** The B5.5 branch reference is historical only and must not be treated as pending work.
+- The merged implementation still requires the B5.6 release gates: verified-channel migration, PostgreSQL restart durability, authenticated API round trip, channel isolation and browser/offline/conflict verification.
+
+### Observed CI failures on the merged line
+
+The PR #147 merge-commit release-gate run (49733452818) passed the production build and Brain quality-loop job, but failed typecheck with two Settings integration diagnostics: the debounce timer ref used a Node/browser-incompatible timer type, and the deferred hydration response resolver used an incompatible parameter type. PR #154 contains the narrow type-only correction and awaits CI. The same run's aggregate focused-contract chain stopped at a Studio control contract before executing `npm run test:focused`; therefore the Brain focused suite is not yet certified by that run. Studio primitive-registry and full-suite failures also remain open and must be triaged separately.
+
+Do not mark a test, migration, browser flow or database durability gate complete from merged source alone. Keep all localStorage and legacy profile data until exact channel association, idempotence and rollback are proven.
