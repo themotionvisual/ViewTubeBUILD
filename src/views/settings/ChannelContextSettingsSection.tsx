@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { StudioButton, StudioTextArea, StudioTextInput } from "../../studio-ui"
 import { CHANNEL_CONTEXT_QUESTIONS, type ChannelContextQuestion } from "../../context/channelContextQuestions"
 import type { ChannelContextProfile } from "../../context/ChannelContextProfile"
 import { scoreContext } from "../../context/ChannelContextScoring"
 import { loadAiBrainContext, saveChannelContextProfile } from "../../services/aiBrainContext"
+import { createCreatorProfileSyncClient, type CreatorProfileEnvelope, type CreatorProfileSyncResult } from "../../services/brain/creatorProfileSync"
 
 const CATEGORIES = [
   ["identity", "Channel identity"],
@@ -39,26 +40,228 @@ const parseAnswer = (question: ChannelContextQuestion, value: string): unknown =
   return value
 }
 
+const profileHasAnswers = (profile: ChannelContextProfile): boolean =>
+  Object.values(profile).some((section) =>
+    section && typeof section === "object" && Object.values(section).some((value) =>
+      Array.isArray(value) ? value.length > 0 : typeof value === "number" ? Number.isFinite(value) : String(value || "").trim().length > 0,
+    ),
+  )
+
+const profilesMatch = (left: ChannelContextProfile, right: ChannelContextProfile): boolean => JSON.stringify(left) === JSON.stringify(right)
+
+const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
+  switch (result.status) {
+    case "idle": return "No pending server changes."
+    case "synced": return result.envelope?.durable === false ? "Saved on this device; durable server storage is unavailable." : "Synced with your Creator Brain profile."
+    case "queued":
+    case "pending": return "Changes are saved on this device and waiting to sync."
+    case "offline": return "Offline. Your edits are saved on this device and will remain queued."
+    case "sign-in-required": return "Sign in to sync this channel. Your local edits are preserved."
+    case "channel-unavailable": return "This channel is not available to this account. Your local edits are preserved."
+    case "conflict": return "A newer server profile exists. Review the two versions before choosing."
+    case "error": return result.message || "Profile sync could not be completed. Your local edits are preserved."
+  }
+}
+
 export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null }> = ({ channelId }) => {
   const [profile, setProfile] = useState<ChannelContextProfile>(() => loadAiBrainContext(channelId).channelContext)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [syncStatus, setSyncStatus] = useState(channelId ? "Checking server profile…" : "Device-local only · connect a channel to sync.")
+  const [conflictEnvelope, setConflictEnvelope] = useState<CreatorProfileEnvelope | null>(null)
+  const [serverRevision, setServerRevision] = useState<number | null>(null)
+  const generationRef = useRef(0)
+  const syncTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null)
+  const syncClient = useMemo(() => createCreatorProfileSyncClient(), [])
   const score = useMemo(() => scoreContext(profile), [profile])
 
+  useEffect(() => () => {
+    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
+  }, [])
+
   useEffect(() => {
-    setProfile(loadAiBrainContext(channelId).channelContext)
+    const generation = ++generationRef.current
+    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
+    syncTimerRef.current = null
+    let active = true
+    const localContext = loadAiBrainContext(channelId)
+    setProfile(localContext.channelContext)
     setSaved(false)
     setSaveError(null)
-  }, [channelId])
+    setConflictEnvelope(null)
+    setServerRevision(null)
+    if (!channelId) {
+      setSyncStatus("Device-local only · connect a channel to sync.")
+      return () => { active = false }
+    }
+
+    setSyncStatus("Checking server profile…")
+    void (async () => {
+      const hydrated = await syncClient.hydrate(channelId)
+      if (!active || generation !== generationRef.current) return
+      if (hydrated.revision !== undefined) setServerRevision(hydrated.revision)
+      if (hydrated.status === "sign-in-required" || hydrated.status === "channel-unavailable" || hydrated.status === "offline" || hydrated.status === "error") {
+        if (profileHasAnswers(localContext.channelContext) && !syncClient.getPending(channelId)) {
+          try { syncClient.queueProfile(channelId, localContext.channelContext, hydrated.revision ?? 0) } catch { /* Local profile remains saved in the canonical browser store. */ }
+        }
+        setSyncStatus(syncStatusLabel(hydrated))
+        return
+      }
+
+      const envelope = hydrated.envelope
+      if (hydrated.status === "pending") {
+        const synced = await syncClient.sync(channelId)
+        if (!active || generation !== generationRef.current) return
+        if (synced.revision !== undefined) setServerRevision(synced.revision)
+        setConflictEnvelope(synced.envelope || null)
+        setSyncStatus(syncStatusLabel(synced))
+        return
+      }
+
+      if (!envelope) {
+        setSyncStatus("Server profile is unavailable. Your local profile remains intact.")
+        return
+      }
+
+      const localHasAnswers = profileHasAnswers(localContext.channelContext)
+      const serverHasAnswers = Boolean(envelope.profile && profileHasAnswers(envelope.profile))
+      const sameProfile = Boolean(envelope.profile && profilesMatch(localContext.channelContext, envelope.profile))
+
+      // Client timestamps are advisory only. If both sides contain different
+      // creator answers, require an explicit choice rather than inferring which
+      // copy is authoritative from device clocks.
+      if (localHasAnswers && serverHasAnswers && !sameProfile && envelope.profile) {
+        try {
+          syncClient.queueProfile(channelId, localContext.channelContext, Math.max(0, envelope.revision - 1))
+          setConflictEnvelope(envelope)
+          setSyncStatus("Your local and server profiles differ. Choose which version to keep; neither copy was overwritten.")
+        } catch (error) {
+          setSyncStatus(error instanceof Error ? error.message : "Both profile versions need review; local data remains intact.")
+        }
+        return
+      }
+
+      if (serverHasAnswers && envelope.profile) {
+        setProfile(envelope.profile)
+        saveChannelContextProfile(envelope.profile, channelId)
+        setSyncStatus(syncStatusLabel(hydrated))
+        return
+      }
+
+      if (localHasAnswers) {
+        try {
+          syncClient.queueProfile(channelId, localContext.channelContext, envelope.revision)
+          setSyncStatus("Local profile queued · syncing to server…")
+          const synced = await syncClient.sync(channelId)
+          if (!active || generation !== generationRef.current) return
+          if (synced.revision !== undefined) setServerRevision(synced.revision)
+          setConflictEnvelope(synced.envelope || null)
+          setSyncStatus(syncStatusLabel(synced))
+          return
+        } catch (error) {
+          setSyncStatus(error instanceof Error ? error.message : "Local profile remains on this device.")
+          return
+        }
+      }
+
+      setSyncStatus(envelope.durable === false ? "No server profile yet · device-local only." : "No saved profile yet · ready to sync.")
+    })()
+
+    return () => { active = false }
+  }, [channelId, syncClient])
 
   const persist = (nextProfile: ChannelContextProfile) => {
     try {
       saveChannelContextProfile(nextProfile, channelId)
       setSaved(true)
       setSaveError(null)
-    } catch {
+    } catch (error) {
       setSaved(false)
-      setSaveError("Local save failed. Check browser storage availability and try again.")
+      setSaveError(error instanceof Error ? error.message : "Local save failed. Check browser storage availability and try again.")
+      return
+    }
+    setConflictEnvelope(null)
+    if (!channelId) {
+      setSyncStatus("Device-local only · connect a channel to sync.")
+      return
+    }
+    try {
+      const generation = generationRef.current
+      syncClient.queueProfile(channelId, nextProfile, serverRevision ?? 0)
+      if (serverRevision === null) {
+        setSyncStatus("Saved locally · queued until the server profile can be checked.")
+        return
+      }
+      if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
+      setSyncStatus("Saved locally · sync queued…")
+      syncTimerRef.current = window.setTimeout(() => {
+        syncTimerRef.current = null
+        void syncClient.sync(channelId).then((result) => {
+          if (generation !== generationRef.current) return
+          if (result.revision !== undefined) setServerRevision(result.revision)
+          setConflictEnvelope(result.envelope || null)
+          setSyncStatus(syncStatusLabel(result))
+        })
+      }, 650)
+    } catch (error) {
+      setSyncStatus(error instanceof Error ? `Saved locally · sync queue unavailable: ${error instanceof Error ? error.message : "unknown error"}` : "Saved locally · sync queue unavailable.")
+    }
+  }
+
+  const retryProfileSync = async () => {
+    if (!channelId) return
+    const generation = generationRef.current
+    setSyncStatus("Checking server profile…")
+    const hydrated = await syncClient.hydrate(channelId)
+    if (generation !== generationRef.current) return
+    if (hydrated.revision !== undefined) setServerRevision(hydrated.revision)
+    if (hydrated.status === "sign-in-required" || hydrated.status === "channel-unavailable" || hydrated.status === "offline" || hydrated.status === "error") {
+      setSyncStatus(syncStatusLabel(hydrated))
+      return
+    }
+    if (hydrated.status === "conflict" && hydrated.envelope) {
+      setConflictEnvelope(hydrated.envelope)
+      setSyncStatus(syncStatusLabel(hydrated))
+      return
+    }
+    const pending = syncClient.getPending(channelId)
+    if (pending) {
+      const result = await syncClient.sync(channelId)
+      if (generation !== generationRef.current) return
+      if (result.revision !== undefined) setServerRevision(result.revision)
+      setConflictEnvelope(result.envelope || null)
+      setSyncStatus(syncStatusLabel(result))
+      return
+    }
+    if (hydrated.envelope?.profile) {
+      setProfile(hydrated.envelope.profile)
+      saveChannelContextProfile(hydrated.envelope.profile, channelId)
+    }
+    setSyncStatus(syncStatusLabel(hydrated))
+  }
+
+  const resolveProfileConflict = (resolution: "keep-local" | "use-server") => {
+    if (!channelId || !conflictEnvelope) return
+    const generation = generationRef.current
+    try {
+      const resolved = syncClient.resolveConflict(channelId, resolution, conflictEnvelope)
+      setServerRevision(conflictEnvelope.revision)
+      setConflictEnvelope(null)
+      if (resolution === "use-server" && resolved && "identity" in resolved) {
+        setProfile(resolved)
+        saveChannelContextProfile(resolved, channelId)
+        setSyncStatus("Using the latest server profile · synced.")
+        return
+      }
+      setSyncStatus("Keeping your local profile · syncing…")
+      void syncClient.sync(channelId).then((result) => {
+        if (generation !== generationRef.current) return
+        if (result.revision !== undefined) setServerRevision(result.revision)
+        setConflictEnvelope(result.envelope || null)
+        setSyncStatus(syncStatusLabel(result))
+      })
+    } catch (error) {
+      setSyncStatus(error instanceof Error ? error.message : "Conflict resolution failed. Both versions remain available.")
     }
   }
 
@@ -77,7 +280,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       <header className="space-y-2">
         <p className="text-xs font-black uppercase tracking-widest">Creator Brain · Context</p>
         <h2 id="channel-context-title" className="text-2xl font-black uppercase">Teach the Brain your channel</h2>
-        <p className="max-w-3xl text-sm">Set the strategy, audience, content boundaries, and intelligence preferences that should shape future assistance. Every answer is saved to this browser's existing Creator Brain profile for the active channel as you type.</p>
+        <p className="max-w-3xl text-sm">Set the strategy, audience, content boundaries, and intelligence preferences that should shape future assistance. Every answer is saved to this browser's existing Creator Brain profile for the active channel as you type. When signed in, it also syncs through the authenticated channel profile service.</p>
         <p className="max-w-3xl border-l-2 border-black pl-3 text-sm">These answers personalize recommendations; they do not independently grant tool access, change privacy controls, or enable unavailable capabilities.</p>
         <div className="flex flex-wrap items-center gap-3" aria-live="polite">
           <strong className="text-lg tabular-nums">{score.completionScore}%</strong>
@@ -134,9 +337,21 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       ))}
       <footer className="flex flex-wrap items-center justify-between gap-3 border-2 border-black p-3">
         <p className="text-sm" role="status" aria-live="polite">
-          {saveError || (saved ? "All answers saved locally as you type." : "Your answers have not been saved yet.")}
+          {saveError || (saved ? "Saved locally as you type." : "Your answers have not been saved yet.")}
+          <span className="block text-xs">{syncStatus}</span>
         </p>
-        <StudioButton onClick={save}>Save channel context</StudioButton>
+        <div className="flex flex-wrap items-center gap-2">
+          {conflictEnvelope?.profile ? (
+            <>
+              <StudioButton onClick={() => resolveProfileConflict("keep-local")}>Keep my edits</StudioButton>
+              <StudioButton onClick={() => resolveProfileConflict("use-server")}>Use server version</StudioButton>
+            </>
+          ) : null}
+          {channelId && !syncStatus.includes("Synced") && !syncStatus.includes("synced") ? (
+            <StudioButton onClick={() => void retryProfileSync()}>Retry sync</StudioButton>
+          ) : null}
+          <StudioButton onClick={save}>Save channel context</StudioButton>
+        </div>
       </footer>
     </section>
   )
