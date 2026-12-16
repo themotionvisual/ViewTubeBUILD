@@ -91,3 +91,162 @@ describe("ChannelContextSettingsSection local persistence", () => {
     expect(saved.channelDescription).toBe("Research-led history explainers for curious viewers.")
   })
 })
+
+
+describe("ChannelContextSettingsSection server profile synchronization", () => {
+  let storage: ReturnType<typeof createStorage>
+  let host: HTMLDivElement
+  let root: Root
+
+  const serverProfile = (name: string): import("../../context/ChannelContextProfile").ChannelContextProfile => ({
+    identity: { name, niche: "History" },
+    goals: { primaryGoal: "Grow a loyal audience" },
+    audience: { idealViewer: "Curious history viewers" },
+    content: { types: ["Long-form"] },
+    brand: { voice: "Clear and analytical" },
+    intelligence: { sources: ["YouTube Analytics"] },
+  })
+
+  const serverEnvelope = (channelId: string, name: string, revision: number) => ({
+    channelId,
+    schemaVersion: 1,
+    profile: serverProfile(name),
+    profileVersion: 1,
+    revision,
+    updatedAt: "2026-12-16T00:00:00.000Z",
+    durable: true,
+  })
+
+  beforeEach(() => {
+    storage = createStorage()
+    vi.stubGlobal("localStorage", storage)
+    host = document.createElement("div")
+    document.body.appendChild(host)
+    root = createRoot(host)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  })
+
+  it("hydrates an empty local profile from the authenticated server for the active channel", async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ creatorProfile: serverEnvelope("channel-a", "Server History", 6) }),
+    })
+    vi.stubGlobal("fetch", request)
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    expect(host.textContent).not.toContain("Stale")
+    const nameField = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    expect(nameField?.value).toBe("Server History")
+    expect(request).toHaveBeenCalledWith(
+      expect.stringContaining("channelId=channel-a"),
+      expect.objectContaining({ method: "GET", credentials: "include" }),
+    )
+  })
+
+
+
+  it("requires an explicit choice when local and server creator profiles differ", async () => {
+    storage.setItem("vt_ai_brain_context_v1:channel:channel-a", JSON.stringify({
+      version: 2,
+      updatedAt: null,
+      channelContext: serverProfile("Local correction"),
+    }))
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ creatorProfile: serverEnvelope("channel-a", "Server version", 8) }),
+    })
+    vi.stubGlobal("fetch", request)
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    const nameField = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    expect(nameField?.value).toBe("Local correction")
+    expect(host.textContent).toMatch(/neither copy was overwritten/i)
+    expect(host.textContent).toContain("Keep my edits")
+    expect(host.textContent).toContain("Use server version")
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it("queues a local edit when the server requires sign-in", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      json: async () => ({}),
+    }))
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    const label = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+    const field = label?.querySelector("input") as HTMLInputElement | null
+    if (!field) throw new Error("Could not find the channel name field.")
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")?.set
+    setter?.call(field, "Local while signed out")
+    await act(async () => {
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+      field.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+
+    const queued = JSON.parse(storage.getItem("vt_brain_creator_profile_sync_queue_v1") || "{}")
+    expect(queued["channel-a"]?.profile.identity.name).toBe("Local while signed out")
+    expect(host.textContent).toMatch(/queued until the server profile can be checked/i)
+  })
+
+  it("ignores a late hydration response after the active channel changes", async () => {
+    let resolveA: ((value: unknown) => void) | undefined
+    const request = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes("channel-a")) {
+        return new Promise((resolve) => { resolveA = resolve }) as Promise<Response>
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ creatorProfile: serverEnvelope("channel-b", "Channel B Server", 2) }),
+      } as Response)
+    })
+    vi.stubGlobal("fetch", request)
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+    })
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-b" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    await act(async () => {
+      resolveA?.({
+        ok: true,
+        status: 200,
+        json: async () => ({ creatorProfile: serverEnvelope("channel-a", "Stale Channel A", 1) }),
+      })
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    const nameField = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    expect(nameField?.value).toBe("Channel B Server")
+  })
+})
