@@ -45,6 +45,10 @@ export const StudioSegmentedIconButtonGroup: React.FC<StudioSegmentedIconButtonG
         "--vt-segment-stroke": `${tier.stroke}px`,
         "--vt-segment-radius": `${tier.radius}px`,
         "--vt-segment-icon-size": `${tier.iconSize}px`,
+        width: "max-content",
+        maxWidth: "100%",
+        flex: "0 0 auto",
+        alignSelf: "flex-start",
       } as React.CSSProperties}
     >
       {options.map(option => {
