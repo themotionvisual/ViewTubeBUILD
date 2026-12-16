@@ -59,10 +59,20 @@ describe("Studio badge single-size contract", () => {
     }
     expect(brain).toContain('data-size="standard"');
     expect(indicator).toContain('data-size="standard"');
-    expect(css).toContain("font: inherit;");
-    expect(css).toContain("height: var(--vt-studio-control-height, 44px);");
+    const badgeCss = css.slice(css.indexOf(".vt-studio-closeable-badge {"), css.indexOf("/* The tag editor action squares"));
+    expect(badgeCss).toContain("width: max-content;");
+    expect(badgeCss).toContain("flex: 0 0 auto;");
+    expect(badgeCss).toContain("--vt-badge-label-scale: .8;");
+    expect(badgeCss).toContain("--vt-badge-action-scale: .8;");
+    expect(badgeCss).toContain("--vt-badge-glyph-scale: .75;");
+    expect(badgeCss).toContain("height: var(--vt-studio-control-height, 44px);");
+    expect(badgeCss).toContain("aspect-ratio: 1 / 1;");
+    expect(badgeCss).toContain("min-height: 0;");
+    expect(badgeCss).toContain("font-size: calc(var(--vt-badge-h) * var(--vt-badge-label-scale));");
+    expect(badgeCss).toContain("width: calc(var(--vt-badge-h) * var(--vt-badge-action-scale));");
+    expect(badgeCss).toContain("stroke-width: calc(var(--vt-badge-h) * .125);");
+    expect(badgeTextCss).toContain("-webkit-text-stroke: 0;");
     expect(badgeTextCss).toContain("justify-content: center;");
-    expect(badgeTextCss).toContain("align-self: stretch;");
     expect(badgeTextCss).toContain("transform: none;");
     expect(css).toContain("border-radius: 4px;");
     expect(css).toContain("transform: translateY(.5px);");
