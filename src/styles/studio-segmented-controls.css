@@ -90,7 +90,7 @@
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: stretch;
-  width: max-content !important;
+  width: calc(5 * var(--vt-segment-height, 44px) + 2 * var(--vt-segment-stroke, 3px)) !important;
   max-width: 100% !important;
   flex: 0 0 auto !important;
   align-self: flex-start !important;
