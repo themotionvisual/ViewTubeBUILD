@@ -14,6 +14,16 @@ const collapsePrimitiveSource = readFileSync(new URL("../studio-ui/primitives/St
 const toolboxSource = readFileSync(new URL("../components/Toolbox.tsx", import.meta.url), "utf8")
 
 describe("AI Brain runtime surface integration", () => {
+ it("syncs guided onboarding through the channel-scoped profile service without overwriting a changed server profile", () => {
+  expect(source).toContain('createCreatorProfileSyncClient')
+  expect(source).toContain('intakeSyncClient.hydrate(connectedChannelId)')
+  expect(source).toContain('intakeSyncClient.queueProfile(authState.channelId as string, profile')
+  expect(source).toContain('hydrated.revision > intakeServerRevisionRef.current')
+  expect(source).toContain('authState.channelId as string')
+  expect(source).toContain('review the conflict in Settings')
+  expect(source).toContain('window.clearTimeout(timeout)')
+ })
+
  it("refreshes Gemini readiness when a key is saved or changed without remounting Brain Hub", () => {
   expect(source).toContain('useState(() => hasGeminiKey())')
   expect(source).toContain('window.addEventListener(GEMINI_KEY_UPDATED_EVENT, refreshGeminiReadiness)')
