@@ -35,3 +35,18 @@ html body .vt-studio-closeable-badge .vt-studio-closeable-badge__label {
 html body :is(.vt-studio-tag-editor, .vt-studio-tag-editor__badge) .vt-studio-closeable-badge {
   margin: 0;
 }
+
+/* Standard closeable badge breaks the global 44px height default.
+   Height = 44px standard control - 2 x 3px standard border = 38px (badge is borderless).
+   Placement matches a bordered 44px control: 3px top inset for the missing top border and
+   18px bottom spacing (15px standard spacing + 3px for the missing bottom border). */
+html body .vt-studio-closeable-badge[data-size="standard"] {
+  --vt-badge-h: 38px;
+  height: 38px;
+  min-height: 38px;
+  max-height: 38px;
+  margin: 3px 0 18px;
+}
+html body :is(.vt-studio-tag-editor, .vt-studio-tag-editor__badge) .vt-studio-closeable-badge[data-size="standard"] {
+  margin: 3px 0 18px;
+}
