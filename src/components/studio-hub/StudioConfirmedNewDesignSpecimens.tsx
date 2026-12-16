@@ -38,7 +38,7 @@ export const ConfirmedNewDesignSpecimens: React.FC = () => {
           right={{ options: SORT_OPTIONS, value: sort, onValueChange: setSort, ariaLabel: "Sort" }}
         />
       </div>
-      <div data-vt-library-specimen="StudioBarToggleTooltip">
+      <div data-vt-library-specimen="StudioBarToggleTooltip" data-vt-library-component="StudioBarToggleTooltip">
         <small>BAR TOGGLE TOOLTIP · FILLED + EMPTY TRACK · 2×</small>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
           <div data-vt-tooltip-specimen="filled" style={{ position: "relative", width: 96, height: 44, marginTop: 64 }}>
