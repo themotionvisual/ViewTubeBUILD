@@ -40,8 +40,8 @@
 - [x] B5.2: add the dedicated user+channel creator-profile aggregate, revision checks, serialized first writes and explicit non-durable fallback (PR #136).
 - [x] Initial B5.3 profile GET/PUT persistence branches and focused store tests (PR #136).
 - [ ] B5.3 hardening: schema-versioned request/response envelope, reject spoofed user identity and mismatched channels, return latest profile on 409 (current PR branch; CI pending).
-- [ ] B5.4: client sync queue, stable mutation IDs, server hydration, exact acknowledgement, offline retry and conflict preservation.
-- [ ] B5.5: settings/onboarding integration and honest device-local/pending/synced/sign-in/conflict states.
+- [ ] B5.4 implementation in stacked PR #148: channel-keyed queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 handling, explicit conflict resolution and in-flight edit protection. Await CI and integration verification.
+- [ ] B5.5 implementation in stacked PR #151: Settings server hydration, local-first edit queue, honest sync states, explicit Settings conflict choices, retry and stale-channel response guard; onboarding debounced sync only for a stable connected channel ID. Differing profiles require explicit resolution; client timestamps never select the winner. Await focused tests, CI and browser verification.
 - [ ] B5.6: idempotent verified-channel migration, PostgreSQL restart proof, cross-channel isolation and browser verification.
 - [ ] B5.7: update acceptance, capability evidence and cleanup registers only after implementation evidence exists.
 - [ ] Preserve existing localStorage keys and legacy profile data until a separately reviewed migration proves safe; never overwrite creator corrections silently.

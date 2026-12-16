@@ -59,6 +59,7 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   let authenticatedUserId = null;
   let requestedChannelId = null;
+  let requestedMutationId = null;
   try {
     const userId = await requireUser(req);
     authenticatedUserId = userId;
@@ -91,6 +92,7 @@ export default async function handler(req, res) {
       const body = await readJson(req);
       if (body.profile !== undefined || body.schemaVersion !== undefined || body.profileVersion !== undefined || body.expectedRevision !== undefined) {
         const write = parseBrainChannelProfileWrite(body, channelId);
+        requestedMutationId = write.clientMutationId || null;
         const stored = await savePersistedBrainChannelProfile({
           userId,
           channelId,
@@ -104,6 +106,7 @@ export default async function handler(req, res) {
           creatorProfile: createBrainChannelProfileEnvelope(stored, channelId),
           // Keep the original field during the client migration window.
           profile: stored,
+          ...(write.clientMutationId ? { clientMutationId: write.clientMutationId } : {}),
         });
       }
       const [eventCount, observationCount, learningRecordCount] = await Promise.all([
@@ -118,6 +121,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "METHOD_NOT_ALLOWED" });
   } catch (error) {
     const payload = {
+      ...(requestedMutationId ? { clientMutationId: requestedMutationId } : {}),
       error: error instanceof Error ? error.message : "Brain intelligence persistence failed.",
       ...(error?.code ? { code: error.code } : {}),
       ...(error?.expectedRevision !== undefined ? { expectedRevision: error.expectedRevision } : {}),

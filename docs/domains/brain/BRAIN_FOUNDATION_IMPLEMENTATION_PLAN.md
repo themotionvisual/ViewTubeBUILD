@@ -1,6 +1,6 @@
 # Brain Foundation Implementation Plan
 
-**Status:** Batches 1–4 merged; Batch 5.1–5.2 merged; Batch 5.3 API contract hardening in review  
+**Status:** Batches 1–4 merged; B5.1–5.2 merged; B5.3–5.5 implementation in stacked review  
 **Date:** 2026-12-14  
 **Repository:** `ViewtubeConor/Viewtube`  
 **Actual default branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
@@ -56,8 +56,8 @@ Use the existing authenticated Brain intelligence endpoint/store and the existin
 - **B5.1 — active-channel scope (merged in PR #135):** Settings resolves the active connected channel ID, passes it to the canonical profile loader/editor and reloads when the channel changes. Onboarding caller parity remains part of B5.5 acceptance.
 - **B5.2 — profile aggregate/store (merged in PR #136):** dedicated `viewtube_brain_channel_profiles` table, user+channel key, validated canonical sections, revision compare-and-swap, serialized first writes and explicitly non-durable memory fallback. Focused store tests were added; real PostgreSQL restart proof remains open.
 - **B5.3 — authenticated profile API (initial support merged in PR #136; contract hardening in this branch):** GET/PUT profile support on `/api/brain-intelligence?channelId=...`; require a versioned schema envelope, exact channel match, session-derived user identity, stable conflict code and latest server profile on 409. Keep the legacy `profile` response alias while adding `creatorProfile`.
-- **B5.4 — client synchronization (next):** channel-bound local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline retry, 401/403 handling, conflict preservation and stale-response protection on channel switch.
-- **B5.5 — UI integration:** use the same canonical service from settings and onboarding; display device-local, pending, synced, sign-in-required and conflict states without calling local writes server-saved.
+- **B5.4 — client synchronization (implementation in stacked PR #148):** channel-keyed local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 states, explicit conflict resolution and revision-safe handling of edits queued while a prior save is in flight. UI wiring and active-channel stale-response guards remain B5.5 acceptance.
+- **B5.5 — Settings/onboarding UI integration (implementation in stacked PR #151):** Settings hydrates the active channel profile, queues local changes, reports device-local/pending/synced/sign-in/ownership/conflict states, offers explicit conflict choices and disregards stale hydration after channel switches. The guided first-run wizard debounces profile edits and syncs only when a stable connected channel ID exists; local-only/public-handle profiles remain local. UI/browser runtime verification remains open.
 - **B5.6 — migration and runtime proof:** idempotent channel-verified local migration, real PostgreSQL round trip, cross-channel isolation, offline/retry/conflict browser tests.
 - **B5.7 — governance closeout:** update acceptance, capability-evidence map and cleanup register only after runtime evidence exists.
 
@@ -110,3 +110,26 @@ The channel isolation guard is explicit: expectedChannelId is required, every re
 - A revision conflict now attempts to return the latest channel-scoped server profile with the 409 response; failure of that follow-up read does not hide the original conflict.
 - Added focused contract tests and included them in `test:production-stack`.
 - This branch has not yet been run through GitHub Actions, typecheck, build, PostgreSQL or browser verification. Do not mark B5.3 complete until those checks are reviewed.
+
+
+## Batch 5.4 client synchronization implementation — 2026-12-16
+
+- Added `src/services/brain/creatorProfileSync.ts` as a small client adapter over the existing authenticated `/api/brain-intelligence?channelId=...` endpoint; no new persistence owner or auth path.
+- Pending writes are stored per stable channel ID in a dedicated queue key, carry schema/profile version, base revision, timestamp and stable mutation ID, and coalesce local edits without changing the original base revision.
+- GET hydration returns both server and pending local versions without overwriting the pending creator correction.
+- PUT sends credentials and the versioned profile envelope; server echoes the client mutation ID so the client clears only the exact acknowledged queue item.
+- Network failures preserve the queue; 401 and 403 are surfaced distinctly; 409 preserves both versions and requires an explicit keep-local/use-server decision.
+- A lost successful response can be reconciled when a later 409 contains a newer server revision with an exact profile match. A newer local edit made while an earlier write is in flight is retained and rebased to the acknowledged server revision.
+- Added focused Vitest coverage for channel isolation, queue coalescing, hydration, exact acknowledgement, offline, auth/ownership failures, conflicts and in-flight edit preservation. Added the suite to `test:focused`.
+- This is a client service foundation, not completed UI sync. Settings/onboarding wiring, stale-channel response protection, real browser/offline checks and PostgreSQL-backed end-to-end verification remain open. CI is pending; do not mark B5.4 complete until verified.
+
+
+## Batch 5.5 Settings and onboarding integration — 2026-12-16
+
+- Settings now hydrates the canonical profile from the authenticated server endpoint for the explicit active channel ID. It compares canonical profile content before choosing a hydration source; if local and server copies differ, require an explicit choice rather than trusting device timestamps.
+- Every Settings edit is first saved through the existing local `saveChannelContextProfile` owner. If the server revision is known, the edit is queued and synchronized; if hydration is unavailable, the local edit is still queued against revision 0 for later reconciliation.
+- Settings reports device-local, checking, pending, synced, offline, sign-in-required, channel-unavailable and conflict states. Conflict UI offers explicit keep-local and use-server choices. Retry is available without discarding local data.
+- Settings ignores responses from a prior channel after the active channel changes.
+- The guided first-run wizard now debounces profile edits and uses the same queue/service for the stable connected channel ID only. A handle-only/public profile is never sent as if it were a verified channel ID.
+- This remains a UI integration implementation, not a production-sync certification. Browser verification, explicit onboarding conflict resolution UI, cross-channel migration proof and PostgreSQL-backed end-to-end checks remain open.
+- New Settings hydration/channel-switch tests are included in the focused test command. CI results are pending for this branch.
