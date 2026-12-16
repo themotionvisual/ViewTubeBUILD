@@ -71,7 +71,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
   const [conflictEnvelope, setConflictEnvelope] = useState<CreatorProfileEnvelope | null>(null)
   const [serverRevision, setServerRevision] = useState<number | null>(null)
   const generationRef = useRef(0)
-  const syncTimerRef = useRef<ReturnType<typeof window.setTimeout> | null>(null)
+  const syncTimerRef = useRef<number | null>(null)
   const syncClient = useMemo(() => createCreatorProfileSyncClient(), [])
   const score = useMemo(() => scoreContext(profile), [profile])
 
