@@ -239,3 +239,44 @@ Do not mark a test, migration, browser flow or database durability gate complete
 ### Follow-up correction — PR stack and verification status
 
 GitHub confirms the actual B5.5 implementation is PR #152 (merged), not PR #147. PR #151 was closed unmerged after the branch was rebased. PR #154 is merged, but the workflow run on its head still failed typecheck at the final deferred-response fixture call; PR #156 proposes the final type assertion. No green post-#156 workflow is available yet.
+
+
+## Batch 5.6 verification update — 2026-12-16
+
+### Corrected merged lineage
+
+- PR #147: B5.3 API contract hardening; merged at `4df3830423226cacfb104689d225a300420baab7`.
+- PR #150: B5.4 client synchronization service; merged at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`.
+- PR #152: B5.5 Settings/onboarding integration; merged at `9036f4050b6105508463fc3e86a3f7146ad45d29`.
+- PR #154: timer/ref typing follow-up; merged at `1d2a49e0c0dddbc219bdcb1104f802036c550582`.
+- PR #156: final deferred-response fixture type correction; merged at `e86982360fc55a67f907f3c0ecb8e127e5e51ae5`.
+
+### Latest observed CI
+
+The release-gate run associated with PR #156's merge commit is `49738631346`. Production build and Brain quality-loop jobs passed. The overall workflow failed because:
+- Focused contracts stopped at the Studio split-button perimeter/field-surface contract, so subsequent Brain focused tests were skipped.
+- Runtime lint failed.
+- Full suite failed.
+- Source governance failed at the Studio primitive registry (StudioBarToggleTooltip representation).
+- The public page resolver run on the B5.5 merge commit also failed.
+
+These are observed gate results, not proof that all failures are unrelated baseline failures. Typecheck passed in the latest recorded static-quality job on the PR #156 merge-commit workflow. Do not state that the Brain-focused suite passed: the aggregate job skipped it.
+
+### First B5.6 code slice
+
+Branch `feat/brain-profile-b5-6-store-contract-tests-2026-12-16` adds explicit store-level tests for:
+- creator profile isolation by authenticated user and channel;
+- revision compare-and-swap and conflict metadata;
+- rejection of incomplete, extra-section and oversized profiles;
+- explicit assertion that memory fallback is non-durable.
+
+These tests exercise the in-memory fallback only. They are not PostgreSQL durability, process-restart, API authorization or browser integration proof. The existing `test:production-stack` script already includes `server/brain-intelligence-store.test.mjs`, so no duplicate runner was introduced.
+
+### Remaining B5.6 gates
+
+1. Run `node --test server/brain-intelligence-store.test.mjs` and `npm run test:production-stack` on the PR head.
+2. Add an isolated `DATABASE_URL`-gated PostgreSQL suite proving restart durability, first-write concurrency, revision conflict and two-user/two-channel isolation.
+3. Exercise authenticated API 401/403/GET/PUT/409 and mutation acknowledgement against a real test database.
+4. Add browser/offline/channel-switch/conflict tests.
+5. Design idempotent local migration only for exact stable connected-channel keys; preserve source records and rollback. Never upload an unscoped/global legacy profile.
+6. Keep B5.7 governance and capability-map updates blocked until the above runtime evidence exists.
