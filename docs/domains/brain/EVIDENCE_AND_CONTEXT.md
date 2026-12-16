@@ -984,3 +984,274 @@ The initial follow-up established that CreatorAnswerEvidence.ts already creates 
 - The UI displays context relationships and whether each node has a scoped evidence reference. It does not promote creator statements to verified analytics.
 - Regression tests cover cross-channel records, missing expected scope, missing record scope, non-creator owners, unrelated sourceRefs and context-only behavior.
 - Focused tests, typecheck, build and browser verification are pending CI/runtime execution; prompt/quality/snapshot evidence parity remains a separate acceptance gate.
+
+
+---
+
+## Consolidated system navigation and completion framework — 2026-12-16
+
+**Purpose:** Bring the channel-context, evidence-connection, channel-knowledge and Brain-integration priorities into one practical navigation and completion map. This section consolidates the system overview, document/folder/source-code inventory, external resources, cross-product integration requirements and execution order. It does not supersede the detailed audits, task inventories or parent authorities already linked above.
+
+**Authority:** This section remains subordinate to [ViewTube Brain](../BRAIN.md). It does not establish a second Brain runtime, analytics store, creator-profile store, evidence ledger, knowledge database, task registry or learning authority.
+
+### 16.1 The integrated outcome
+
+ViewTube should deliver one creator-facing Channel Intelligence Brain that can:
+
+1. Understand the creator and channel from confirmed profile information, connected account metadata, historical content and creator intent.
+2. Retrieve current and historical evidence from canonical data owners, with channel/content scope, source provenance, freshness, coverage and limitations.
+3. Maintain useful channel knowledge as traceable claims and relationships, distinguishing creator statements, measured facts, deterministic calculations, external research and model hypotheses.
+4. Select the right context and evidence for each task through the canonical Brain runtime and context broker.
+5. Apply specialist intelligence to explain patterns, diagnose performance, identify opportunities and generate recommendations.
+6. Make relevant context available to every creator workflow without each surface building its own profile, analytics or memory system.
+7. Learn from creator corrections, decisions, publishing events and measured outcomes through governed evaluation and promotion.
+8. Give creators visibility and control over what is known, where it came from, how current it is, and whether it may be used.
+
+The intended flow is:
+
+```text
+Creator identity + channel profile + creator intent
+                         |
+                         v
+             Canonical Creator Context
+                         |
+                         +---------------------------+
+                         |                           |
+                         v                           v
+          YouTube / VT-SYNC acquisition     Creator-provided answers
+                         |                           |
+                         v                           v
+                analytics-canon             Creator-answer evidence
+                         |                           |
+                         +-------------+-------------+
+                                       |
+                                       v
+                         Evidence + provenance contracts
+                                       |
+                                       v
+                     Channel Knowledge / context projections
+                                       |
+                                       v
+                      BrainContextBroker / BrainRuntime
+                                       |
+                                       v
+                   Specialist intelligence + model gateway
+                                       |
+                                       v
+                  Answer / recommendation / governed action
+                                       |
+                                       v
+                       Trace + outcome + evaluation
+                                       |
+                                       v
+                       Governed learning candidate
+                                       |
+                                       v
+                        Approved knowledge update
+```
+
+This is a logical flow, not a claim that every edge is already fully wired or production-certified. The implementation matrix and verification gates below determine actual completion.
+
+### 16.2 Highest-priority documents and their roles
+
+Read and maintain these in this order when planning work:
+
+| Priority | Document | Role |
+|---|---|---|
+| 1 | [`docs/domains/BRAIN.md`](../BRAIN.md) | Parent authority for BrainRuntime, orchestration, context, evidence use, model routing, actions, outcomes and governed learning. |
+| 2 | [`EVIDENCE_AND_CONTEXT.md`](./EVIDENCE_AND_CONTEXT.md) | This subdomain audit, target architecture, creator/channel knowledge, evidence, optimization tasks, source inventory, research and completion programme. |
+| 3 | [`FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md`](./FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) | Controlling onboarding and foundation cleanup, canonical ownership, migration and quarantine gates. |
+| 4 | [`UNIFIED_CREATOR_ONBOARDING_SPEC.md`](./UNIFIED_CREATOR_ONBOARDING_SPEC.md) | Canonical question registry, guided onboarding stages, provenance and answer/permission boundaries. |
+| 5 | [`BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md`](./BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md) and [`BRAIN_FOUNDATION_CLEANUP_PLAN.md`](./BRAIN_FOUNDATION_CLEANUP_PLAN.md) | Reconciled implementation batches, remaining verification, cleanup and safe retirement sequence. |
+| 6 | [`BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md`](./BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md) | Current owner/disposition register; use it to avoid duplicate systems and preserve required compatibility. |
+| 7 | [Product Architecture](../../architecture/PRODUCT_ARCHITECTURE.md) | Cross-domain product ownership and application-level integration. |
+| 8 | [Analytics / VT-SYNC Master Resource](../../analytics/VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md) | Raw analytics acquisition, sync contracts, normalized analytics-canon boundary and window semantics. |
+| 9 | [Creator Context capability](../../capabilities/creator-context.md), [Evidence & Intelligence capability](../../capabilities/evidence-intelligence.md), and [Outcome Learning capability](../../capabilities/outcome-learning.md) | Capability ownership, code coverage and integration gaps. |
+| 10 | [Prompt authority](../../specifications/PROMPTS.md) and [Prompt Registry](../../brain/VIEWTUBE_PROMPT_REGISTRY_2026-09-24.json) | Versioned task instructions, model-facing policy and prompt governance. |
+
+The older `docs/brain/VIEWTUBE_AI_SYSTEMS_MASTER_RESOURCE.md` and `docs/brain/UNIFIED_AI_SYSTEM_CANONICAL_CONSOLIDATION_CONTRACT_2026-09-17.md` are useful historical/migration references, not competing current authorities. Check their supersession notes before using them to make implementation decisions.
+
+### 16.3 Critical implementation folders
+
+These folders are the primary navigation map. Folder presence is not proof that all code in the folder is complete or reachable.
+
+| Folder | Canonical responsibility | Audit focus |
+|---|---|---|
+| `src/services/brain/` | Brain context, evidence, intelligence, orchestration, trace, outcomes and learning adapters | Call graph, runtime reachability, task profiles, context selection, evidence parity, specialist consumers and tests |
+| `src/services/brain/runtime/` | Brain runtime contracts and model gateway | One runtime entry point, provider boundary, permissions and task execution |
+| `src/context/` | Structured channel profile, question registry, scope and context graph projection | Canonical question/profile identity, migration, scope and provenance |
+| `src/services/analytics-canon/` | Normalized consumer-facing analytics and intelligence evidence | Public API, metric comparability, time-window semantics and no surface-local analytics truth |
+| `src/features/vt-sync-local/` | YouTube analytics acquisition, sync, local data, adapters and evidence handoff | Data coverage, sync freshness, privacy, retention, bootstrap and canonical handoff |
+| `src/features/capabilities/evidence-connected-brain/` | Evidence-connected Brain capability boundary | Evidence ID constraints, source pack integrity, failure behavior and real callers |
+| `src/features/capabilities/channel-intelligence-engine/` | Channel intelligence capability and user-facing entry points | Deterministic signal ownership, caller reachability and integration with canonical context |
+| `src/features/capabilities/channel-context-intake/` | Compatibility intake route/capability | Confirm it delegates to canonical onboarding; do not revive its quarantined scaffold writer |
+| `src/views/` and `src/components/` | Brain, onboarding, settings, intelligence and creator workflow surfaces | All AI entry points use shared contracts and user controls |
+| `server/` | Durable server-side Brain/profile/intelligence/learning persistence contracts | Schema, migrations, account/channel isolation, transaction behavior and client/server parity |
+| `docs/domains/brain/` | Brain subdomain specifications and implementation plans | Keep this document subordinate to the parent Brain authority |
+| `docs/capabilities/` | Product capability ownership and coverage records | Update task, test, guide and verification references as work is certified |
+| `governance/ai-systems/` | AI system/capability/integration registries and schemas | Keep registries consistent with actual code and documented ownership |
+| `.viewtube/exchange/` | Work orders, missions and execution receipts | Track implementation and verification evidence without substituting for product task authority |
+
+### 16.4 Core source-code anchors
+
+The following paths were confirmed in the repository tree on the audited default branch. Their existence is verified; their current runtime completion must be established through implementation inspection, caller tracing and tests.
+
+**Creator context and knowledge**
+
+- `src/context/channelContextQuestions.ts` — canonical channel-context question registry.
+- `src/context/ChannelContextProfile.ts` — structured profile model.
+- `src/context/ChannelContextScoring.ts` — answer coverage/scoring.
+- `src/context/channelContextScope.ts` — channel scope helpers.
+- `src/context/ChannelContextGraphBuilder.ts` — context graph projection and evidence-reference attachment.
+- `src/services/brain/CreatorContextResolver.ts` — read-only unified creator context facade.
+- `src/services/brain/ChannelProfileAdapter.ts` — channel profile adaptation.
+- `src/services/brain/ChannelKnowledgeProjection.ts` — channel knowledge projection.
+- `src/services/brain/StyleProfile.ts` — creator style profile.
+- `src/services/brain/OnboardingBootstrap.ts` — onboarding/bootstrap context.
+
+**Evidence and intelligence**
+
+- `src/services/brain/EvidenceRecord.ts` — evidence contract and provenance.
+- `src/services/brain/EvidenceIntelligenceResolver.ts` — canonical evidence-to-intelligence resolution.
+- `src/services/brain/BrainEvidenceQuality.ts` — deterministic evidence quality and coverage.
+- `src/services/brain/CreatorAnswerEvidence.ts` — scoped creator-answer evidence.
+- `src/services/brain/BrainAnalyticsEvidence.ts` — analytics evidence explanation/representation.
+- `src/services/brain/StatisticsIntelligence.ts` — deterministic statistics interpretation.
+- `src/services/brain/AudienceIntelligence.ts` — audience intelligence.
+- `src/services/brain/OpportunityIntelligence.ts` — opportunity interpretation.
+- `src/features/capabilities/evidence-connected-brain/evidenceLink.ts` and `EvidenceConnectedBrainApi.ts` — evidence-link constraints and capability API.
+
+**Runtime, context selection and governance**
+
+- `src/services/brain/runtime/BrainRuntime.ts` — canonical runtime implementation.
+- `src/services/brain/runtime/BrainRuntimeContracts.ts` — runtime contracts.
+- `src/services/brain/runtime/BrainModelGateway.ts` — governed model boundary.
+- `src/services/brain/BrainOrchestrator.ts` — task orchestration.
+- `src/services/brain/BrainContextBroker.ts` and `BrainContextResolution.ts` — bounded context selection and resolution.
+- `src/services/brain/BrainTaskProfileRegistry.ts` — task-specific context/evidence requirements.
+- `src/services/brain/BrainCapabilityRegistry.ts` — capability registration.
+- `src/services/brain/BrainUserControls.ts` — user controls and source permissions.
+- `src/services/brain/BrainTrace.ts` — execution trace contracts.
+- `src/services/brain/BrainMemoryClaims.ts` — governed memory/claim handling.
+
+**Analytics, outcomes and persistence**
+
+- `src/services/analytics-canon/index.ts`, `currentEvidence.ts`, `intelligenceEvidence.ts`, `contracts.ts` — normalized analytics consumer boundary.
+- `src/features/vt-sync-local/adapters/brainContext.ts`, `analyticsBundle.ts`, `initialBootstrapBridge.ts`, `localSyncEngine.ts` — VT-SYNC to consumer/bootstrap handoff and sync implementation.
+- `src/services/brain/BrainOutcomeLedger.ts` — outcome records.
+- `src/services/brain/BrainEvaluationLoop.ts` — evaluation flow.
+- `src/services/brain/BrainLearningPersistence.ts` and `BrainIntelligencePersistence.ts` — persistence interfaces/adapters.
+- `server/brain-intelligence-schema.sql` and `server/brain-intelligence-store.mjs` — server-side intelligence persistence.
+- `server/brain-channel-profile-contract.mjs` — channel-profile server contract.
+
+Do not assume that the presence of a persistence interface or SQL schema means the creator's complete knowledge is already durable across accounts, channels, devices and sessions. Verify actual production callers, migrations, server endpoints and round trips before assigning a completion status.
+
+### 16.5 High-value test inventory
+
+Use the following as a focused starting suite, then expand to end-to-end and browser coverage:
+
+- `src/services/brain/__tests__/CreatorContextResolver.test.ts`
+- `src/services/brain/__tests__/ChannelKnowledgeProjection.test.ts`
+- `src/services/brain/__tests__/ChannelProfileAdapterKnowledge.test.ts`
+- `src/services/brain/__tests__/EvidenceIntelligenceResolver.test.ts`
+- `src/services/brain/__tests__/BrainContextBrokerCreatorContext.test.ts`
+- `src/services/brain/__tests__/BrainChannelScope.test.ts`
+- `src/services/brain/__tests__/BrainEvidenceQualityIntegration.test.ts`
+- `src/services/brain/__tests__/BrainIntelligencePersistence.test.ts`
+- `src/services/brain/__tests__/BrainLearningPersistence.test.ts`
+- `src/services/brain/__tests__/brainGoldenAnswerQuality.test.ts`
+- `src/services/__tests__/brainOnboardingBootstrap.test.ts`
+- `src/context/ChannelContextGraphBuilder.evidence.test.ts`
+- `src/features/capabilities/evidence-connected-brain/evidenceLink.test.ts`
+- `src/services/analytics-canon/intelligenceEvidence.test.ts`
+- `src/features/vt-sync-local/adapters/analyticsBundle.test.ts`
+- `server/brain-intelligence-store.test.mjs`
+- `server/brain-learning-store.test.mjs`
+
+A passing unit suite alone does not certify the full channel-to-answer journey. Verify production caller reachability, actual authorized YouTube data, persistence round trips and UI behavior.
+
+### 16.6 External resources and integration boundaries
+
+Use official sources for platform contracts and current behavior. These are research and implementation references, not permission to bypass API quotas, OAuth scopes, creator privacy or YouTube policies.
+
+| Resource | Use in ViewTube |
+|---|---|
+| [YouTube Data API v3](https://developers.google.com/youtube/v3) | Channel/video/playlist metadata and authorized YouTube resource access |
+| [YouTube Analytics API](https://developers.google.com/youtube/analytics) | Authorized channel and video performance metrics |
+| [YouTube Reporting API](https://developers.google.com/youtube/reporting) | Bulk reporting and supported historical report workflows |
+| [Google OAuth 2.0](https://developers.google.com/identity/protocols/oauth2) | Account authorization, scope management, token lifecycle and consent |
+| [YouTube Help Center](https://support.google.com/youtube/) | Platform policies, feature definitions and creator-facing explanations |
+| [Creator Insider](https://www.youtube.com/@creatorinsider) | Product announcements and platform clarification; treat as secondary to formal API/policy documentation |
+| [Gemini API documentation](https://ai.google.dev/gemini-api/docs) | Model integration, structured output, grounding and provider capabilities |
+| [PostgreSQL documentation](https://www.postgresql.org/docs/) | Durable persistence, constraints, indexing, transactions and data lifecycle |
+| [Google Search Central](https://developers.google.com/search/docs) | Search discovery concepts; do not conflate web search signals with YouTube recommendation evidence |
+
+Integration requirements:
+
+- Use the YouTube APIs for supported, authorized data access; do not scrape private analytics or infer unavailable metrics.
+- Record OAuth scopes, connected account/channel identity, consent, token ownership and revocation behavior.
+- Respect quota limits, pagination, report availability, metric definitions and API reporting delays.
+- Preserve source, retrieval time, reporting period, metric definition, channel/video identity and missingness.
+- Clearly separate public metadata from private channel analytics.
+- External research must retain canonical URL, source/publisher, retrieval date, publication date where available and the claim(s) it supports.
+- Model-generated interpretations must never be represented as facts returned by YouTube or another source.
+
+### 16.7 Cross-application integration contract
+
+Every creator-facing AI surface should request context through the shared Brain/Creator Context contracts. It must not create a parallel channel profile, analytics cache, evidence ledger or long-term memory.
+
+At minimum, trace and verify these integration families:
+
+- Channel Intelligence Hub and Brain chat.
+- Content Strategy Lab and project strategy generation.
+- Script and story generation.
+- Visual development and thumbnail/packaging analysis.
+- Video production, ContentBuild and Asset Engine workflows.
+- Publishing and post-publication analytics.
+- Vault and creator asset discovery.
+- Audience, comments and community workflows.
+
+For each entry point, record: caller, task profile, channel/project/content scope, selected context sections, evidence IDs, permission checks, prompt/model boundary, output/action identity, trace, outcome link and tests. A surface is integrated only when this chain is observable and respects canonical ownership.
+
+### 16.8 Completion gates
+
+Do not mark the integrated system complete until all applicable gates pass:
+
+1. **Identity and onboarding:** canonical answers save, reload, update and remain scoped to the correct creator/channel; connected channel identity is verified independently.
+2. **Context resolution:** each supported task obtains the intended profile, style, channel, project, ContentBuild and surface context without cross-channel leakage.
+3. **Evidence acquisition:** authorized YouTube data flows through VT-SYNC and analytics-canon; metric/window semantics and freshness are explicit.
+4. **Evidence integrity:** every cited evidence ID belongs to the supplied evidence pack; provenance, scope, confidence/quality, missingness and limitations survive into the prompt and answer trace.
+5. **Knowledge integrity:** creator-confirmed answers, measured facts, derived signals, external research and model hypotheses remain distinguishable; contradictions and stale claims are surfaced rather than silently overwritten.
+6. **Persistence:** profile, knowledge, controls, traces and learning records have verified durability appropriate to their owner, including reload and account/channel isolation tests.
+7. **Permissions and privacy:** disabled sources are excluded before prompt construction; account disconnection, deletion, retention and data minimization behave correctly.
+8. **Cross-surface reachability:** each intended creator tool uses the canonical runtime and context path; no parallel provider stack or local source-of-truth is introduced.
+9. **Outcome learning:** recommendations/actions link to attributable outcomes; evaluation produces governed candidates; creator approval and correction paths work; approved changes affect future relevant tasks.
+10. **User experience:** creators can inspect, understand, correct and control channel knowledge and evidence; loading, empty, stale, error, mobile and accessibility states are verified.
+11. **Quality and release:** golden-channel fixtures cover sparse, rich and unusual channel profiles; retrieval, evidence-grounding and answer-quality evaluations pass; focused tests, typecheck, build and relevant browser checks pass.
+12. **Operational certification:** logs/trace receipts identify the runtime, task, context pack, evidence pack, model/provider and outcome; monitoring exposes failed or degraded integrations.
+
+### 16.9 Recommended execution order
+
+1. **Reconcile authority and current state.** Confirm the active default branch and HEAD, read the parent Brain authority and linked plans, inventory open PRs/branches, and update the implementation matrix against current source. Historical audit SHAs are evidence of past inspection, not proof of present state.
+2. **Close context/onboarding seams.** Complete canonical profile, connected-channel identity, compatibility migration, scope and creator controls. Preserve saved data and do not confuse onboarding completion with evidence confidence.
+3. **Close evidence connection seams.** Prove YouTube authorization, VT-SYNC acquisition, analytics-canon normalization, evidence record construction and source-pack integrity.
+4. **Complete knowledge linkage and retrieval.** Connect channel profile and knowledge projections to traceable evidence relationships and task-aware retrieval. Do not create a second knowledge database or duplicate graph owner.
+5. **Complete Brain runtime integration.** Prove CreatorContextResolver and EvidenceIntelligenceResolver are consumed by BrainContextBroker/BrainRuntime and specialist capabilities under task-specific requirements.
+6. **Propagate shared context to creator workflows.** Integrate and test every intended tool using the same runtime, context, evidence and permission contracts.
+7. **Complete durable outcomes and governed learning.** Verify action-to-outcome attribution, evaluation, candidate review, approval, persistence and future retrieval.
+8. **Certify the whole journey.** Run golden-channel end-to-end tests, browser checks, isolation/privacy tests and operational trace inspection. Update capability coverage, task references, verification receipts and this document only from observed results.
+
+### 16.10 Status discipline and next engineering deliverable
+
+Every inventory row and work item must use an explicit status:
+
+- **Verified:** source, caller and behavior inspected; relevant tests/runtime evidence passed.
+- **Implemented — verification pending:** implementation exists, but required tests or runtime checks are not complete.
+- **Partial:** some required behavior exists, with named missing connections or acceptance criteria.
+- **Scaffold:** registered or surfaced, but behavior is placeholder, incomplete or intentionally non-writing.
+- **Proposed:** design only; no implementation claim.
+- **Retired:** callers, data migration, compatibility and rollback conditions have been verified before removal.
+
+The next engineering artifact should be a source-backed implementation matrix attached to the existing Brain task/governance system, with one row per capability and integration edge. Each row should name its canonical owner, source files, callers, evidence contracts, persistence owner, tests, current status, missing acceptance criteria and linked work item/PR. Do not create a parallel task ledger inside this document.
+
+**Current-state caution:** the repository's configured default branch at the time of this update is `fix/studio-controls-regression-recovery-2026-10-31`. The December 13–14 audit and implementation notes above remain historical snapshots. Re-run the source, caller, test and deployment checks before upgrading any status to verified.
