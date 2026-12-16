@@ -1923,7 +1923,7 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] 
   letter-spacing: .02em;
   text-transform: uppercase;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: visible;
   user-select: none;
   vertical-align: middle;
   transition: opacity 1s ease-out;
