@@ -35,6 +35,9 @@ export const parseBrainChannelProfileWrite = (body, queryChannelId) => {
   if (!Number.isInteger(body.profileVersion) || body.profileVersion < 1) {
     throw contractError("INVALID_BRAIN_PROFILE_VERSION", "A supported positive profile version is required.");
   }
+  if (body.clientMutationId !== undefined && (typeof body.clientMutationId !== "string" || !body.clientMutationId.trim() || body.clientMutationId.length > 128)) {
+    throw contractError("INVALID_PROFILE_MUTATION_ID", "A profile mutation ID must be a non-empty string of at most 128 characters.");
+  }
   if (!Number.isInteger(body.expectedRevision) || body.expectedRevision < 0) {
     throw contractError("INVALID_BRAIN_PROFILE_REVISION", "A non-negative expected profile revision is required.");
   }
@@ -46,6 +49,7 @@ export const parseBrainChannelProfileWrite = (body, queryChannelId) => {
     channelId,
     profileVersion: body.profileVersion,
     expectedRevision: body.expectedRevision,
+    ...(body.clientMutationId ? { clientMutationId: body.clientMutationId.trim() } : {}),
     profile: body.profile,
   };
 };
