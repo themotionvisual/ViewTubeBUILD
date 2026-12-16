@@ -487,13 +487,14 @@ The catalog's Text Input, Textarea, and Number Field use the canonical Studio Co
 ## Closeable Badge + Tag Editor — confirmed Studio Controls family
 
 Canonical implementation:
-- TSX: `src/studio-ui/primitives/StudioControls.tsx` exports `StudioCloseableBadge` and `StudioTagEditor`.
+- TSX: `src/studio-ui/primitives/StudioControls.tsx` exports `StudioCloseableBadge`, `StudioEditableCloseableBadge`, and `StudioTagEditor`.
 - CSS: `src/styles/studio-control-system.css` owns badge, close-swap, fade, tag-composer, square-action, and fly-to-badge animation rules.
 - Pair ownership: primary is `--pair-a`; secondary is `--pair-b`. Consumers should set the colorway on the containing scope; do not hardcode per-tag color pairs.
 
 ### Explicit global-rule exceptions
 
-- **Closeable badge:** 20px tall pill, 16px Inter 1000 uppercase label, primary fill, label color mixed 50% with white, 16px secondary-filled close circle, primary-colored X. These dense metadata chips intentionally do not use the standard 44px / compact 28px control height.
+- **Closeable badge:** content-width pill with no outer border. Its height and typography inherit the selected global Studio bracket: Supreme 60px, Standard 44px, Compact 28px, Mini 20px, Micro 12px. The right-side circular remove action scales with the bracket; primary/secondary colors remain pair-driven. The badge is not a separate size-ladder exception.
+- **Editable closeable badge:** same shell and trailing remove action, with a leading circular pencil action. Pencil enters edit mode, replacing the label with a rounded text input; the action becomes a checkmark to commit. Enter commits, Escape cancels, and `onEdit` receives the uppercase saved label.
 - **Close animation:** close-circle/X colors swap three times at 180ms per cycle; the badge then fades over 1 second before its owner removes it.
 - **Entry animation:** badges use a 450ms ease-out scale/fade entrance. Reduced-motion preference disables nonessential animation.
 - **Tag editor actions:** plus/check squares are 32px, 3px black stroke, 8px radius, with a 4px secondary-pair offset shadow at 45% opacity. This is a named compound exception rather than a new global control size.
@@ -504,7 +505,7 @@ Canonical implementation:
 Certification requirements:
 - Render the production TSX exports in the Confirmed Primitive Library rather than reproducing them with catalog-only markup.
 - Verify add, Enter-to-confirm, Escape-to-cancel, close-swap/fade/removal, controlled `value` / `onChange`, color-pair inheritance, keyboard focus, and reduced-motion behavior.
-- The 20px badge and 32px composer action sizes are the only deliberate geometry exceptions for this family; all other typography, color and motion should inherit the Studio Controls token/pair system.
+- The content-width badge shell is a width exception only; its height follows the global size bracket. The 32px composer action size remains a deliberate geometry exception; all other typography, color and motion should inherit the Studio Controls token/pair system.
 
 
 ## Confirmed Button / Split-left / Icon Button Variant Matrix — 2026-10-15
