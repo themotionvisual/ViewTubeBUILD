@@ -178,7 +178,7 @@ Exceptions are allowed only when documented here, in `STUDIO_CONTROL_GLOBAL_RULE
 | Exception | Exact exception | Why it exists |
 |---|---|---|
 | Vault spectrum tag | 15px high, 2px border, 4px radius, 8px type, weight 900, 0.3px letter spacing; alphabetical spectrum fill mixed 35% with white; resolved spectrum text/border color | Dense asset-vault metadata chip with an established spectrum-color identity |
-| Closeable badge | Named family exception: 20px pill height, no outer border, 16px Inter 1000 uppercase label, primary fill, 16px secondary close control with primary glyph | Dense removable metadata chip; this fixed geometry does not redefine the global five-tier lattice |
+| Closeable badge | No height exception: inherits Supreme 60px / Standard 44px / Compact 28px / Mini 20px / Micro 12px; content-width and borderless | Removable metadata pill keeps intrinsic width while using the shared global height and typography tokens |
 | Tag editor plus/check action | Compact 28px face, 2px stroke, 4px radius, no shadow | Dense inline tag-editing affordance; action remains square |
 | Textarea typography | 18px standard / 14px compact, 0.5px / 0.35px text stroke, line-height `0.85`, min-height 92px, vertical resize | Multiline reading/writing needs a separate text scale and taller surface |
 | Prominent action button | Supreme 60px by default; standard/compact variants use shared tier tokens; flat shell, no shadow | Workflow emphasis is a component role, not a separate 56px geometry tier |
