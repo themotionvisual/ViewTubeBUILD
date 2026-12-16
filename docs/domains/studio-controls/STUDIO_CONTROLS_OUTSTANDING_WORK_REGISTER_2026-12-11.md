@@ -242,3 +242,22 @@ The user-requested zero-tracking instruction conflicts with older authority valu
 ### Test and execution constraints
 
 The repository exposes `npm run test:studio-controls`, `npm run test:studio-control-css-ownership`, `npm run test:studio-control-fill`, `npm run test:studio-input-token-ownership`, and `npm run test:studio-double-split-slider`. These were inspected in `package.json`; they have **not** been run in this session. The GitHub file connector cannot execute repository scripts or capture browser screenshots. Do not mark STUDIO-54 closed until the receipt's dependency, test, build and rendered screenshot requirements have actual evidence.
+
+
+## 12. Segmented controls family — December 15 implementation
+
+The coordinated segmented-control family has been added on branch `feat/studio-segmented-controls-family`:
+
+- `StudioSegmentedButton` — single-select, standard layout.
+- `StudioSegmentedMultiSelect` — independent multi-select, standard layout.
+- `StudioSplitLeftSegmentedButton` — single-select, split-left icon rail.
+- `StudioSplitLeftSegmentedMultiSelect` — independent multi-select, split-left icon rail.
+
+All four share the global primary text-face fill, lighter primary unselected text, black selected text, and the global secondary split-rail fill. Split-left icon geometry reuses `StudioSplitIconSection`; unselected rail icons use the lighter secondary-pair tint and selected rail icons turn black. All five global size tiers are supported through `STUDIO_CONTROL_SIZE_BASE`.
+
+Production components are registered in `ConfirmedDirectPrimitiveRows` and are exported through `src/studio-ui/index.ts`. The source contract and acceptance checklist are recorded in [Studio Segmented Controls Family](./STUDIO_SEGMENTED_CONTROLS_FAMILY.md).
+
+**Reconciliation:** Treat this as work under existing catalog coverage, verification and parity work (STUDIO-09, STUDIO-20, STUDIO-43). No new task identity or status is created here. Tests, typecheck, build, desktop/mobile screenshots and browser interaction verification remain pending; do not mark the family certified based only on source presence.
+
+---
+
