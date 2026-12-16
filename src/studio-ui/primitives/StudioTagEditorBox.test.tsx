@@ -33,3 +33,16 @@ describe("StudioTagEditorBox specimen marker ownership", () => {
     expect(host.firstElementChild?.getAttribute("data-vt-library-component")).toBe("StudioTagInputEditor")
   })
 })
+
+
+describe("Studio tag editor composition layout", () => {
+  it("keeps the tag editor box as a vertical stack with a horizontal wrapping tag row", async () => {
+    const css = await (await import("node:fs")).promises.readFile(
+      new URL("../../styles/studio-extended-primitives.css", import.meta.url),
+      "utf8",
+    )
+    expect(css).toContain(".vt-x-tag-editor { display: flex; flex-direction: column;")
+    expect(css).toContain(".vt-x-tag-editor__list { display: flex; flex-wrap: wrap;")
+    expect(css).not.toContain(".vt-x-tag-editor { display: grid;")
+  })
+})
