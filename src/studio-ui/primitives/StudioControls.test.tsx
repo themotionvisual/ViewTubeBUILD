@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { StudioButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioSquareIconButtonGroup, StudioTopSplitModule, StudioSplitLeftBadge, StudioDoubleSplitBadge, StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioSplitLeftDropdown, StudioDropdown, StudioSquareIconButton, StudioCircleIconButton, StudioPlayPauseButton, StudioLegendMultiDropdown, StudioSimpleDropdown, StudioTextArea, StudioTextBox, StudioTextInput, StudioWordToggle, StudioSwitch, StudioRadio, StudioSpectrumTag, StudioChoice, StudioUploadFrame, StudioCounter, StudioSideTextCounter, StudioSideTextCounterIcon, StudioDoubleSplitSlider, StudioSlider, StudioLeftWordCounter, normalizeStudioLeftWordIndex, STUDIO_LEFT_WORD_OPTIONS, StudioVerticalWordToggle, StudioCloseableBadge, StudioBrainStatusBadge, StudioBrainStatusIndicator, STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS, getStudioCounterRepeatDelay } from "./StudioControls"
 import { StudioInteractiveChecklist } from "./StudioInteractiveChecklist"
+import { StudioSplitLeftBadgeSwitch } from "../compositions/StudioSplitLeftBadgeSwitch"
 import { StudioHubCompletePrimitiveCatalog } from "../../components/studio-hub/StudioHubCompletePrimitiveCatalog"
 import { StudioHubConfirmedPrimitiveCatalog } from "../../components/studio-hub/StudioHubConfirmedPrimitiveCatalog"
 import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVars } from "../tokens"
@@ -28,6 +29,24 @@ const canonicalTail = (css: string) => {
   return start >= 0 ? css.slice(start) : css;
 };
 
+
+describe("Studio split-left badge switch composition", () => {
+  it("keeps the switch inside the secondary badge and adjacent to its label", () => {
+    const html = renderToStaticMarkup(<StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />);
+    expect(html).toContain('data-vt-studio-composition="StudioSplitLeftBadgeSwitch"');
+    expect(html).toContain('data-vt-studio-split-badge="left"');
+    expect(html).toContain('aria-label="NOTIFICATIONS"');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain('class="vt-studio-split-left-badge-switch__switch"');
+    expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('NOTIFICATIONS'));
+    const css = readStudioControlCss();
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
+    expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
+    expect(css).toContain('.vt-studio-split-left-badge-switch__switch .vt-studio-44-handle');
+    expect(css).toContain('background: var(--vt-studio-control-accent, var(--pair-a))');
+  });
+});
 
 describe("StudioTextBox size-aware primary inline stroke defaults", () => {
   it("shares full field geometry while keeping black text and matching black glyph stroke", () => {
