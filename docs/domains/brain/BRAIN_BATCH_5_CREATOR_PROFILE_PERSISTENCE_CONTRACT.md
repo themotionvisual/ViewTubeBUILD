@@ -1,8 +1,8 @@
 # Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
 
 **Date:** 2026-12-14  
-**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3 hardening in review  
-**Current implementation branch:** `feat/brain-profile-api-contract-b5-3-2026-12-16`  
+**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3 and B5.4 in stacked review  
+**Current implementation branches:** `feat/brain-profile-api-contract-b5-3-2026-12-16` (PR #147) and `feat/brain-profile-client-sync-b5-4-2026-12-16` (stacked PR #148)  
 **Parent:** Brain foundation Batches 1–4A  
 **Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
 **Current local owner:** `src/services/aiBrainContext.ts`  
@@ -187,3 +187,19 @@ This contract is carried forward from PR #134 as a design/acceptance artifact on
 The current source was re-read after PR #136 merged. The server store already owns the dedicated profile aggregate and revision checks; the authenticated endpoint already has profile GET/PUT branches. The remaining B5.3 gap addressed in the current branch is the public API envelope contract and conflict payload, not the creation of a second endpoint or store.
 
 The current client still writes the canonical profile to channel-scoped localStorage through `aiBrainContext.ts`. It does not yet hydrate from or synchronize to the server profile aggregate. That is the next B5.4 work. Do not describe profile persistence as multi-device synchronized until B5.4–B5.6 are implemented and verified.
+
+
+## 12. Batch 5.4 client synchronization implementation — 2026-12-16
+
+The stacked client implementation adds `src/services/brain/creatorProfileSync.ts` and focused tests. It deliberately does not create a second profile authority:
+
+- Queue key: `vt_brain_creator_profile_sync_queue_v1`, with each pending record indexed by stable channel ID.
+- Each record stores a stable mutation ID, channel ID, schema/profile version, expected server revision, canonical profile and queued timestamp.
+- Repeated local edits coalesce into the latest profile while retaining the original expected revision until a server response establishes a newer revision.
+- GET hydration returns server and local-pending versions separately. It never replaces a pending creator correction.
+- PUT includes the authenticated session credentials and the exact mutation ID. The API contract now validates the ID and echoes it in success/conflict responses; the client removes only the matching queued mutation.
+- Offline, 401 and 403 outcomes retain the queue. A 409 preserves both profiles and requires explicit `keep-local` or `use-server` resolution.
+- If a successful write's response was lost, a subsequent 409 can be treated as acknowledged only when the server revision advanced and the returned profile exactly matches the queued profile.
+- If another edit is queued while a write is in flight, the newer edit remains queued and is rebased to the acknowledged server revision.
+
+**Not yet complete:** the service is not yet wired into Settings/onboarding UI; active-channel lifecycle/stale-response protection, real browser offline tests, PostgreSQL integration and full CI verification remain open. Do not describe this as end-user multi-device synchronization until those gates pass.
