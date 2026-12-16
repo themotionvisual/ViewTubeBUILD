@@ -78,7 +78,7 @@
 .vt-x-link { background: none; border: 0; padding: 0; text-decoration: underline; font-size: var(--x-small); text-transform: uppercase; }
 
 /* ── Tag input editor: composer row (input + square icon button) over a wrapping tag list ── */
-.vt-x-tag-editor { display: grid; gap: var(--x-s); width: 100%; }
+.vt-x-tag-editor { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--x-s); width: 100%; min-width: 0; }
 .vt-x-tag-editor__composer { display: flex; align-items: stretch; gap: var(--x-s); min-width: 0; }
 .vt-x-tag-editor__composer > input { flex: 1 1 auto; min-width: 0; }
 .vt-x-tag-editor__composer > button { flex: 0 0 auto; }
