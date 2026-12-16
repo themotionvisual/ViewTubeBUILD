@@ -503,6 +503,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [splitLeftPressed, setSplitLeftPressed] = React.useState(false)
   const [splitRightPressed, setSplitRightPressed] = React.useState(false)
   const [doubleSplitPressed, setDoubleSplitPressed] = React.useState(false)
+  const [badgeSwitchValue, setBadgeSwitchValue] = React.useState(false)
   const [arrowValue, setArrowValue] = React.useState("ONE")
   const [barValue, setBarValue] = React.useState(40)
   const [wordValue, setWordValue] = React.useState(false)
@@ -600,7 +601,8 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCircleIconButton"><span>Circle Icon Button · STANDARD</span><StudioCircleIconButton icon={<Check aria-hidden="true" />} label="CONFIRM" aria-label="Circle icon button standard specimen" sizeVariant="standard" /></div>
         <h4 className="vt-confirmed-representative-heading">BADGES</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadge"><span>Split Left Badge · STANDARD</span><StudioSplitLeftBadge icon={<Check aria-hidden="true" />} sizeVariant="standard">READY</StudioSplitLeftBadge></div>\n        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch"><span>Split-Left Badge Switch · STANDARD BADGE + COMPACT ROUND SWITCH</span><StudioSplitLeftBadgeSwitch label="PINNED" switchLabel="Pin item" checked={badgeSwitchValue} onCheckedChange={setBadgeSwitchValue} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadge"><span>Split Left Badge · STANDARD</span><StudioSplitLeftBadge icon={<Check aria-hidden="true" />} sizeVariant="standard">READY</StudioSplitLeftBadge></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch"><span>Split-Left Badge Switch · STANDARD BADGE + COMPACT ROUND SWITCH</span><StudioSplitLeftBadgeSwitch label="PINNED" switchLabel="Pin item" checked={badgeSwitchValue} onCheckedChange={setBadgeSwitchValue} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitRightBadge"><span>Split Right Badge · STANDARD</span><StudioSplitRightBadge icon={<Settings2 aria-hidden="true" />} sizeVariant="standard">READY</StudioSplitRightBadge></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitBadge"><span>Double Split Badge · STANDARD</span><StudioDoubleSplitBadge leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />} sizeVariant="standard">READY</StudioDoubleSplitBadge></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCloseableBadge"><span>Closeable Badge · COMPACT 28PX</span><StudioCloseableBadge label="CREATOR" entering={false} /></div>\n        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioEditableCloseableBadge"><span>Editable Closeable Badge · COMPACT</span><StudioEditableCloseableBadge label="CREATOR" entering={false} /></div>
