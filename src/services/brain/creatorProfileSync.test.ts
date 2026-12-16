@@ -92,7 +92,7 @@ describe("Creator Brain profile synchronization", () => {
       expect.objectContaining({
         method: "PUT",
         credentials: "include",
-        body: expect.stringContaining("\\\"clientMutationId\\\":\\\"mutation-exact\\\""),
+        body: expect.stringContaining("\"clientMutationId\":\"mutation-exact\""),
       }),
     );
   });
