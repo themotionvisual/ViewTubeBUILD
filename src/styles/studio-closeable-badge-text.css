@@ -25,7 +25,8 @@ html body .vt-studio-closeable-badge .vt-studio-closeable-badge__label {
   font-size: calc(var(--vt-badge-h) * .8);
   font-weight: 1000;
   -webkit-text-fill-color: currentColor;
-  -webkit-text-stroke: 0;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+  paint-order: stroke fill;
   transform: none;
   text-align: center;
   text-overflow: ellipsis;
