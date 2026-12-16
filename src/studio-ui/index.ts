@@ -123,6 +123,7 @@ export type {
   StudioSpectrumTagProps,
   SpectrumTagSize,
   StudioCloseableBadgeProps,
+  StudioEditableCloseableBadgeProps,
   StudioTagEditorProps,
 } from "./primitives/StudioControls"
 export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
