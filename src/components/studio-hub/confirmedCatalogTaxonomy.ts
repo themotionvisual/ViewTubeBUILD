@@ -114,7 +114,6 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Split-left Badge Switch Composition", family: "compositions" },
   { title: "Shared Chevron Stepper Composition · Counter / Arrow / Bar", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
-  { title: "Studio Recipes · Metadata Editor / Search Results", family: "compositions" },
   // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
