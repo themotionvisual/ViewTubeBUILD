@@ -1,8 +1,8 @@
 # Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
 
 **Date:** 2026-12-14  
-**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3 and B5.4 in stacked review  
-**Current implementation branches:** `feat/brain-profile-api-contract-b5-3-2026-12-16` (PR #147) and `feat/brain-profile-client-sync-b5-4-2026-12-16` (stacked PR #148)  
+**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3–B5.5 in stacked review  
+**Current implementation branches:** `feat/brain-profile-api-contract-b5-3-2026-12-16` (PR #147) and `feat/brain-profile-client-sync-b5-4-2026-12-16` (PR #150) and `feat/brain-profile-settings-sync-b5-5-2026-12-16` (stacked PR #151)  
 **Parent:** Brain foundation Batches 1–4A  
 **Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
 **Current local owner:** `src/services/aiBrainContext.ts`  
@@ -79,7 +79,7 @@ Keep existing localStorage keys and values as recoverable cache/migration source
 Introduce a small profile-sync adapter alongside `aiBrainContext.ts`:
 - Read the profile for the explicit active channel ID.
 - If no server profile exists, offer the channel's local profile as a migration candidate.
-- If a server profile exists, compare revisions and profile timestamps; do not blindly overwrite newer server data with an old browser cache.
+- If a server profile exists and the local profile differs, preserve both and require an explicit choice. Client timestamps are advisory only and must not decide which profile overwrites the other.
 - Queue local edits with channel ID, base revision, schema version, and a stable mutation ID.
 - Send credentials with the existing session cookie.
 - Remove a queued mutation only after the server acknowledges that exact mutation and revision.
@@ -203,3 +203,18 @@ The stacked client implementation adds `src/services/brain/creatorProfileSync.ts
 - If another edit is queued while a write is in flight, the newer edit remains queued and is rebased to the acknowledged server revision.
 
 **Not yet complete:** the service is not yet wired into Settings/onboarding UI; active-channel lifecycle/stale-response protection, real browser offline tests, PostgreSQL integration and full CI verification remain open. Do not describe this as end-user multi-device synchronization until those gates pass.
+
+
+## 13. Batch 5.5 Settings and onboarding integration — 2026-12-16
+
+Settings now consumes the sync adapter as part of the canonical profile editor:
+
+- The active connected channel ID is passed to local load/save and remote GET/PUT. No handle-only or public ingestion channel is treated as an authenticated connected channel.
+- Server hydration compares canonical profile content. If local and server profiles differ, Settings preserves both versions and requires an explicit keep-local/use-server choice. Device timestamps do not decide authority.
+- Local edits remain immediate. They are queued per channel and synchronized against the latest known server revision; if the initial read is unavailable, they are retained in the queue at revision 0 for later conflict-safe reconciliation.
+- Status text distinguishes device-local, checking, queued/pending, synced, offline, sign-in-required, channel-unavailable and conflict states. Conflict resolution is explicit; the UI does not silently merge arrays or discard creator corrections.
+- The Settings effect ignores late responses after channel switching. A retry action rechecks the server and resumes queued sync.
+
+The guided first-run wizard debounces profile edits and sends them through the same sync client only when `authState.channelId` (the stable connected channel ID) is available. The wizard's local profile behavior remains intact for anonymous/handle-only contexts.
+
+**Remaining acceptance:** focused tests and CI; browser checks for active-channel switching, offline recovery and conflict resolution; PostgreSQL-backed cross-account/channel isolation; and a migration review proving no unscoped legacy profile is uploaded to the wrong channel. The wizard currently reports conflict state and directs the user to Settings for explicit resolution; dedicated conflict controls inside the wizard are not yet implemented.
