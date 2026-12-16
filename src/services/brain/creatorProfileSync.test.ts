@@ -25,7 +25,7 @@ const response = (body: unknown, status = 200) => ({
   ok: status >= 200 && status < 300,
   status,
   json: async () => body,
-});
+}) as Response;
 
 afterEach(() => {
   localStorage.clear();
@@ -89,7 +89,11 @@ describe("Creator Brain profile synchronization", () => {
     expect(client.getPending("UC-HISTORY")).toBeNull();
     expect(request).toHaveBeenCalledWith(
       expect.stringContaining("channelId=UC-HISTORY"),
-      expect.objectContaining({ method: "PUT", credentials: "include" }),
+      expect.objectContaining({
+        method: "PUT",
+        credentials: "include",
+        body: expect.stringContaining("\\\"clientMutationId\\\":\\\"mutation-exact\\\""),
+      }),
     );
   });
 
