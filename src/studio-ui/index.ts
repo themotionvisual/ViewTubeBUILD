@@ -187,6 +187,8 @@ export { StudioSplitAccordion } from "./primitives/StudioSplitAccordion"
 export type { StudioSplitAccordionItem, StudioSplitAccordionProps, StudioSplitAccordionLayout, StudioSplitAccordionSize } from "./primitives/StudioSplitAccordion"
 
 export { StudioPublishingCard } from "./compositions/StudioPublishingCard"
+export { StudioSplitLeftBadgeSwitch } from "./compositions/StudioSplitLeftBadgeSwitch"
+export type { StudioSplitLeftBadgeSwitchProps } from "./compositions/StudioSplitLeftBadgeSwitch"
 export type { StudioPublishingCardProps, StudioPublishingCardMetadata, StudioPublishingCardOption, StudioPublishingCardSize } from "./compositions/StudioPublishingCard"
 
 export { ConfirmedFamilyModule, ConfirmedPrimitiveModule, ConfirmedDefaultsModule } from "../components/studio-hub/ConfirmedCatalogModules"
