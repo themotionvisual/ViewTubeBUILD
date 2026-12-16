@@ -1,30 +1,28 @@
 import React from "react"
-import { Check, Plus } from "lucide-react"
-import { StudioSplitLeftButton } from "../../studio-ui/primitives/StudioControls"
+import {
+  StudioSingleLineBadgeSwitch,
+  StudioSplitLeftBadgeSwitch,
+  StudioSplitLeftTwoLineBadgeSwitch,
+  StudioTwoLineBadgeSwitch,
+} from "../../studio-ui/compositions/StudioSplitLeftBadgeSwitch"
 
 export const StudioSplitLeftBadgeSwitchComposition: React.FC = () => {
-  const [selected, setSelected] = React.useState(false)
   return (
     <section
       className="vt-confirmed-split-left-badge-switch"
       data-vt-library-component="StudioSplitLeftBadgeSwitchComposition"
-      aria-label="Interactive split-left badge switch"
+      aria-label="Interactive badge switch designs"
       style={{ display: "grid", gap: 8, minWidth: 0 }}
     >
       <small>INTERACTIVE SPLIT-LEFT BADGE SWITCH · CLICK TO TOGGLE</small>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 8 }}>
-        <StudioSplitLeftButton
-          sizeVariant="standard"
-          icon={selected ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}
-          selected={selected}
-          aria-pressed={selected}
-          aria-label="Toggle pinned state"
-          onClick={() => setSelected(!selected)}
-        >
-          {selected ? "PINNED" : "PIN"}
-        </StudioSplitLeftButton>
-      </div>
-      <small aria-live="polite">{selected ? "SELECTED · ON" : "UNSELECTED · OFF"}</small>
+      <small>1 · SPLIT-LEFT · SINGLE LINE</small>
+      <StudioSplitLeftBadgeSwitch label="PINNED" switchLabel="Pin item" />
+      <small>2 · SPLIT-LEFT · TWO LINES</small>
+      <StudioSplitLeftTwoLineBadgeSwitch label="PINNED" secondaryLabel="SHOWS AT THE TOP" switchLabel="Pin item" />
+      <small>3 · SINGLE LINE · NO SPLIT SECTION</small>
+      <StudioSingleLineBadgeSwitch label="PINNED" switchLabel="Pin item" />
+      <small>4 · TWO LINES · NO SPLIT SECTION</small>
+      <StudioTwoLineBadgeSwitch label="PINNED" secondaryLabel="SHOWS AT THE TOP" switchLabel="Pin item" />
     </section>
   )
 }

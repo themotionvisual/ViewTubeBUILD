@@ -1,33 +1,99 @@
-/* Split-left badge switch: secondary leading rail, primary text area.
-   The compact switch sits in the text area, to the right of the label. This sheet
-   supersedes the earlier all-secondary badge treatment in studio-control-system.css. */
-html body .vt-studio-split-left-badge-switch {
-  background: var(--vt-studio-control-accent, var(--pair-a)) !important;
-}
-html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge__rail {
-  background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
-}
-html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label {
-  background: var(--vt-studio-control-accent, var(--pair-a)) !important;
-}
-html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge-switch__content {
+/* Badge switch family (split-left, split-left two-line, single line, two-line).
+   - Text is centered across the whole text area; the switch never shifts it.
+   - The compact switch is pinned to the right of the text area by --vt-badge-switch-inset (4px).
+   - Switch: primary handle; secondary track at 50% white when off, 100% secondary when on.
+   Positioning avoids transform because the flat-control contract forces transform: none. */
+.vt-studio-badge-switch {
+  --vt-badge-switch-inset: 4px;
+  --vt-badge-switch-width: calc(28px * 1.72);
+  --vt-badge-height: 44px;
+  --vt-badge-stroke: 3px;
+  box-sizing: border-box;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  align-items: stretch;
   width: 100%;
   min-width: 0;
+  height: var(--vt-badge-height);
+  overflow: hidden;
+  border: var(--vt-badge-stroke) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: 0;
 }
-html body .vt-studio-split-left-badge-switch .vt-studio-split-left-badge-switch__label {
+.vt-studio-badge-switch__rail {
+  flex: 0 0 calc(var(--vt-badge-height) - (var(--vt-badge-stroke) * 2));
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border-right: var(--vt-badge-stroke) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  color: #000;
+}
+.vt-studio-badge-switch__rail > svg {
   display: block;
-  flex: 0 1 auto;
-  width: auto;
+  width: 28px;
+  height: 28px;
+}
+.vt-studio-badge-switch__text {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  /* Equal padding on both sides keeps the copy centered on the full text area. */
+  padding-inline: calc(var(--vt-badge-switch-width) + (var(--vt-badge-switch-inset) * 2));
+}
+.vt-studio-badge-switch__copy {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  text-align: left;
-  text-overflow: clip;
+  text-align: center;
   white-space: nowrap;
+  font-size: var(--vt-studio-standard-font-size, 38px);
+  line-height: 1;
+  -webkit-text-stroke: var(--vt-studio-standard-text-stroke, 1px) currentColor;
 }
-html body .vt-studio-split-left-badge-switch button.vt-studio-split-left-badge-switch__switch {
-  flex: 0 0 auto;
+.vt-studio-badge-switch__line {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.vt-studio-badge-switch.is-two-line .vt-studio-badge-switch__copy {
+  gap: 1px;
+  font-size: 16px;
+  -webkit-text-stroke: 0;
+}
+.vt-studio-badge-switch.is-two-line .vt-studio-badge-switch__line--secondary {
+  font-size: 14px;
+}
+
+/* Switch placement: 4px from the right edge of the text area, vertically centered. */
+html body .vt-studio-badge-switch .vt-studio-badge-switch__text > button.vt-studio-44-switch.vt-studio-badge-switch__switch[data-vt-studio-control="true"] {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  right: var(--vt-badge-switch-inset);
+  left: auto;
+  margin-block: auto;
+  margin-inline: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white) !important;
+  background-color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white) !important;
+}
+html body .vt-studio-badge-switch .vt-studio-badge-switch__text > button.vt-studio-44-switch.vt-studio-badge-switch__switch[data-vt-studio-control="true"]:is(.is-on, .is-checked, [aria-checked="true"]) {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+  background-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+html body .vt-studio-badge-switch .vt-studio-badge-switch__switch .vt-studio-44-handle {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+  background-color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
 }
