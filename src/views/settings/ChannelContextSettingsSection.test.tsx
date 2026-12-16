@@ -240,7 +240,7 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
         ok: true,
         status: 200,
         json: async () => ({ creatorProfile: serverEnvelope("channel-a", "Stale Channel A", 1) }),
-      })
+      } as Response)
       await new Promise((resolve) => setTimeout(resolve, 0))
     })
 
