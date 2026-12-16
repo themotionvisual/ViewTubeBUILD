@@ -214,11 +214,11 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
   })
 
   it("ignores a late hydration response after the active channel changes", async () => {
-    let resolveA: ((value: unknown) => void) | undefined
+    let resolveA: ((value: Response | PromiseLike<Response>) => void) | undefined
     const request = vi.fn((input: RequestInfo | URL) => {
       const url = String(input)
       if (url.includes("channel-a")) {
-        return new Promise((resolve) => { resolveA = resolve }) as Promise<Response>
+        return new Promise<Response>((resolve) => { resolveA = resolve })
       }
       return Promise.resolve({
         ok: true,
