@@ -1,0 +1,182 @@
+# Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
+
+**Date:** 2026-12-14  
+**Status:** Reconciled contract / implementation preparation  
+**Branch:** `reconcile/pr-74-134-brain-continuity-persistence-2026-12-15`  
+**Parent:** Brain foundation Batches 1–4A  
+**Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
+**Current local owner:** `src/services/aiBrainContext.ts`  
+**Existing authenticated server owner:** `api/brain-intelligence.mjs` + `server/brain-intelligence-store.mjs`
+
+## 1. Audit finding
+
+The canonical channel-context profile currently persists in browser localStorage through `saveChannelContextProfile` and `saveAiBrainContext`. The settings UI currently calls `loadAiBrainContext()` and `saveChannelContextProfile(nextProfile)` without an explicit active channel ID. The service supports channel-scoped keys, but this settings call path does not pass the active channel ID.
+
+The existing authenticated `/api/brain-intelligence?channelId=...` endpoint already:
+- Resolves the ViewTube session user from the HttpOnly session cookie.
+- Requires the requested channel to equal the connected channel on the authenticated account.
+- Uses the existing PostgreSQL-backed Brain intelligence store.
+- Persists events, lifecycle observations and typed learning records.
+- Returns no-store responses and rejects missing channel IDs.
+
+The typed learning record contract is intentionally limited to `assetOutcome`, `brainOutcome`, `evaluation` and `learningCandidate`. A creator profile is a different aggregate with different update semantics. Do not smuggle it into learning records or broaden the learning-record type union.
+
+## 2. Canonical ownership decision
+
+Keep one creator profile aggregate per authenticated ViewTube user and connected channel. Extend the existing Brain intelligence persistence owner; do not create another database, auth mechanism, API family or profile authority.
+
+Recommended durable table:
+
+```sql
+viewtube_brain_channel_profiles (
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  channel_id TEXT NOT NULL,
+  profile_version INTEGER NOT NULL,
+  revision BIGINT NOT NULL,
+  profile JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (viewtube_user_id, channel_id)
+)
+```
+
+This is a dedicated aggregate table inside the existing Brain intelligence store, not a new subsystem. Keep learning records and event/observation tables unchanged.
+
+## 3. Profile envelope
+
+The API accepts only a versioned envelope:
+
+- `schemaVersion`: integer, initially 1.
+- `profileVersion`: the canonical ChannelContextProfile schema version.
+- `channelId`: must equal the query channel ID.
+- `expectedRevision`: the revision last read by the client; 0 means no profile has yet been read.
+- `profile`: normalized canonical ChannelContextProfile only.
+- `updatedAt`: server-owned on write; client timestamp is advisory and must not decide conflict resolution.
+
+The server derives `viewtube_user_id` from the authenticated session. It must never accept a user ID from the request body.
+
+GET returns `creatorProfile: null | { channelId, schemaVersion, profileVersion, revision, profile, updatedAt }`.
+
+PUT returns the saved aggregate and new revision. If `expectedRevision` does not match the durable revision, return HTTP 409 with a stable `PROFILE_REVISION_CONFLICT` code and the latest server aggregate. Never silently use last-write-wins for two different edits.
+
+## 4. Validation and isolation
+
+Before write:
+1. Reuse the endpoint's existing authenticated user and connected-channel check.
+2. Require exact body `channelId === query.channelId`.
+3. Validate supported schema/profile versions.
+4. Normalize against the canonical ChannelContextProfile contract; reject unknown top-level fields rather than persisting arbitrary objects.
+5. Enforce payload-size limits well below the endpoint's global 4 MB limit for a single profile.
+6. Preserve optional/empty answers and existing creator data; do not infer facts or convert unanswered fields into assertions.
+7. Use a transaction and row lock (or atomic conditional upsert) so revision comparison and increment are one operation.
+8. Keep the in-memory fallback behavior clearly marked as non-durable; it must not return a production-style durable acknowledgement.
+
+No channel label, handle, or display name may substitute for the stable connected channel ID in server storage keys.
+
+## 5. Client synchronization contract
+
+Keep existing localStorage keys and values as recoverable cache/migration sources. Do not delete or rename them in Batch 5.
+
+Introduce a small profile-sync adapter alongside `aiBrainContext.ts`:
+- Read the profile for the explicit active channel ID.
+- If no server profile exists, offer the channel's local profile as a migration candidate.
+- If a server profile exists, compare revisions and profile timestamps; do not blindly overwrite newer server data with an old browser cache.
+- Queue local edits with channel ID, base revision, schema version, and a stable mutation ID.
+- Send credentials with the existing session cookie.
+- Remove a queued mutation only after the server acknowledges that exact mutation and revision.
+- On 401, preserve pending data and show an unauthenticated/pending state.
+- On 403, stop retries for that channel and surface a channel-ownership mismatch.
+- On 409, preserve both versions and require explicit conflict resolution; never auto-merge arrays or overwrite creator corrections.
+- On network failure, preserve the local profile and retry later.
+- On channel switch, abort or disregard responses whose channel ID no longer matches the active channel.
+
+The local profile remains immediately usable offline. The UI must distinguish **Saved on this device**, **Synced to ViewTube**, **Pending sync**, **Sign in required**, and **Conflict needs review**. Do not label local-only writes as server-saved.
+
+## 6. Settings and onboarding integration
+
+Before enabling remote sync, repair the current channel-scope gap:
+- Resolve the active connected channel ID from the canonical account/channel context provider.
+- Pass that ID to both `loadAiBrainContext(channelId, ...)` and `saveChannelContextProfile(profile, channelId)`.
+- Ensure the first-run wizard and settings editor call the same canonical service with the same active channel scope.
+- Keep one canonical questionnaire registry and preserve the current full profile fields.
+- Do not allow a global unscoped profile to be uploaded to whichever channel happens to be active. Legacy migration requires an exact verified channel association.
+
+## 7. Migration
+
+Migration is additive and idempotent:
+1. Create the new table through the existing store initialization/schema migration owner.
+2. Deploy GET support before enabling client PUT.
+3. On a channel's first authenticated visit, load server profile.
+4. If absent, inspect only the exact channel-scoped local key.
+5. If the local record has a valid supported version and verified channel scope, submit it with expected revision 0.
+6. If server profile exists, server remains authoritative; keep the local copy as cache and reconcile by revision.
+7. Retain old global and legacy local keys until an independently reviewed cleanup proves zero readers and safe migration.
+8. Record migration outcome without storing raw sensitive content in diagnostic logs.
+
+## 8. Required tests
+
+### Store
+- user/channel isolation;
+- one profile row per user/channel;
+- first insert revision 1;
+- matching expected revision increments exactly once;
+- stale expected revision returns a conflict without mutation;
+- concurrent first inserts and concurrent updates serialize safely;
+- invalid schema version, channel mismatch, malformed profile and oversize profile are rejected;
+- no-DATABASE_URL fallback is explicitly non-durable.
+
+### API
+- 401 without a session;
+- 400 without channel ID;
+- 403 for a channel not connected to the authenticated account;
+- GET returns only the authenticated user's requested channel profile;
+- PUT cannot spoof user ID or channel ID;
+- 409 conflict response includes latest aggregate but no unrelated channel data;
+- GET/PUT retain existing events, observations and learning-record behavior.
+
+### Client and UI
+- channel ID is passed from settings and onboarding;
+- local edit remains available offline;
+- exact acknowledgement clears only the matching queued mutation;
+- 401/403/409/network errors preserve local data and show correct state;
+- stale response after channel switch cannot update the newly active profile;
+- server hydration wins over stale local cache;
+- legacy migration only occurs for an exact verified channel;
+- creator corrections and empty answers are preserved.
+
+## 9. Rollout gates
+
+Do not merge the implementation until:
+- focused store/API/client tests pass;
+- typecheck, runtime lint, full test suite and production build pass;
+- real PostgreSQL test proves persistence across a fresh process;
+- authenticated GET/PUT round trip is verified with a real connected account;
+- two channels cannot read or overwrite one another;
+- browser tests cover channel switching, offline edits, retries and conflict UI;
+- existing Brain learning persistence tests remain green.
+
+## 10. Explicit non-goals
+
+- No new Brain database or generic document store.
+- No second creator profile registry or onboarding questionnaire.
+- No destructive localStorage cleanup.
+- No conversion of creator statements into verified analytics.
+- No automatic conflict resolution that overwrites creator edits.
+- No claim of multi-channel account support until the current account authorization contract supports selecting and verifying multiple connected channels.
+- No change to learning-record types or their identity/provenance rules.
+
+## 11. Implementation order
+
+**B5.1** Fix active-channel scope in settings and onboarding; add tests.  
+**B5.2** Add the profile aggregate table and store-level revision contract.  
+**B5.3** Extend the existing authenticated endpoint with creatorProfile GET/PUT.  
+**B5.4** Add client sync queue, acknowledgement, hydration and conflict states.  
+**B5.5** Integrate settings and onboarding UI without creating a second profile editor.  
+**B5.6** Add migration, PostgreSQL, channel-isolation and browser verification.  
+**B5.7** Update Brain acceptance register, capability evidence map and cleanup plan only after the implementation is verified.
+
+**Current completion:** audit and contract prepared. No Batch 5 runtime code is claimed complete by this document.
+
+
+## Reconciliation note — 2026-12-15
+
+This contract is carried forward from PR #134 as a design/acceptance artifact only. Its architectural decisions remain useful: creator profile is a dedicated aggregate in the existing Brain intelligence store; authorization derives the user from the session; channel scope is explicit; optimistic revisions and HTTP 409 conflicts prevent silent overwrites; localStorage remains a recoverable cache; learning-record types remain unchanged. Before implementation, re-check every endpoint, store, settings caller, account/channel provider and migration path against the then-current default branch. Do not assume the audit observations above remain current. No runtime persistence implementation is included by this document.
