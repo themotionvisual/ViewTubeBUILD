@@ -72,8 +72,8 @@ describe("Studio badge single-size contract", () => {
     expect(badgeCss).toContain("min-height: 0;");
     expect(badgeCss).toContain("font-size: calc(var(--vt-badge-h) * var(--vt-badge-label-scale));");
     expect(badgeCss).toContain("width: calc(var(--vt-badge-h) * var(--vt-badge-action-scale));");
-    expect(badgeCss).toContain("stroke-width: calc(var(--vt-badge-h) * .125);");
-    expect(badgeTextCss).toContain("-webkit-text-stroke: 0;");
+    expect(badgeCss).toContain("stroke-width: 1.5;");
+    expect(badgeTextCss).toContain("-webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;");
     expect(badgeTextCss).toContain("justify-content: center;");
     expect(badgeTextCss).toContain("transform: none;");
     expect(css).toContain("border-radius: 4px;");
