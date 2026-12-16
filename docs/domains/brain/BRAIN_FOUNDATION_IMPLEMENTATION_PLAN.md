@@ -1,6 +1,6 @@
 # Brain Foundation Implementation Plan
 
-**Status:** Batches 3–4 transplanted onto the current default baseline; verification pending  
+**Status:** Batches 1–4 merged; Batch 5.1–5.2 merged; Batch 5.3 API contract hardening in review  
 **Date:** 2026-12-14  
 **Repository:** `ViewtubeConor/Viewtube`  
 **Actual default branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
@@ -49,8 +49,20 @@ The default branch already contains the onboarding specification, migration map,
 4. Compare ordered IDs and content fingerprints.
 5. Fail tests on mismatch, stale records or scope mismatch.
 
-### Batch 5 — persistence
-Design authenticated channel-scoped durable persistence and synchronization using the existing server/API owner. Include versioning, conflict resolution, export/deletion, audit trail and local cache fallback. Do not add a new database until existing ownership and authorization are verified.
+### Batch 5 — canonical creator-profile persistence and synchronization
+
+Use the existing authenticated Brain intelligence endpoint/store and the existing local profile service. Do not create a second database, profile store, authentication path or questionnaire.
+
+- **B5.1 — active-channel scope (merged in PR #135):** Settings resolves the active connected channel ID, passes it to the canonical profile loader/editor and reloads when the channel changes. Onboarding caller parity remains part of B5.5 acceptance.
+- **B5.2 — profile aggregate/store (merged in PR #136):** dedicated `viewtube_brain_channel_profiles` table, user+channel key, validated canonical sections, revision compare-and-swap, serialized first writes and explicitly non-durable memory fallback. Focused store tests were added; real PostgreSQL restart proof remains open.
+- **B5.3 — authenticated profile API (initial support merged in PR #136; contract hardening in this branch):** GET/PUT profile support on `/api/brain-intelligence?channelId=...`; require a versioned schema envelope, exact channel match, session-derived user identity, stable conflict code and latest server profile on 409. Keep the legacy `profile` response alias while adding `creatorProfile`.
+- **B5.4 — client synchronization (next):** channel-bound local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline retry, 401/403 handling, conflict preservation and stale-response protection on channel switch.
+- **B5.5 — UI integration:** use the same canonical service from settings and onboarding; display device-local, pending, synced, sign-in-required and conflict states without calling local writes server-saved.
+- **B5.6 — migration and runtime proof:** idempotent channel-verified local migration, real PostgreSQL round trip, cross-channel isolation, offline/retry/conflict browser tests.
+- **B5.7 — governance closeout:** update acceptance, capability-evidence map and cleanup register only after runtime evidence exists.
+
+### Batch 6 — governed learning
+Connect creator corrections, explicit preferences, communication evidence, analytics and post-publication outcomes through current canonical owners. Preserve evidence classes and require review/promotion before durable knowledge changes.
 
 ### Batch 6 — governed learning
 Connect creator corrections, explicit preferences, communication evidence, analytics and post-publication outcomes through current canonical owners. Preserve evidence classes and require review/promotion before durable knowledge changes.
@@ -88,3 +100,13 @@ Do not merge until CI, focused tests, typecheck, build and route/runtime verific
 The initial trace correctly identified the existing channel-scoped CreatorAnswerEvidence producer and Brain evidence-pack integration, but at that point buildChannelContextGraph had no production consumer. That finding was superseded by the Batch 4A implementation recorded below: BrainControlsPage now renders the graph as a read-only channel-context map and reuses the existing producer.
 
 The channel isolation guard is explicit: expectedChannelId is required, every record must be creator-confirmed and scoped to that exact channel, and only non-empty IDs with the three supported exact sourceRefs may attach. The graph does not create evidence records or merge context nodes into the canonical evidence-lineage graph.
+
+
+## Batch 5.3 API contract hardening — 2026-12-16
+
+- Added a dedicated versioned profile-envelope parser; it rejects missing/unsupported schema versions, mismatched channel IDs, client-supplied user identity, invalid profile versions and invalid expected revisions.
+- GET now adds the canonical `creatorProfile` envelope while retaining the legacy `profile` field during client migration.
+- PUT uses the versioned envelope and returns the same canonical shape plus the legacy alias.
+- A revision conflict now attempts to return the latest channel-scoped server profile with the 409 response; failure of that follow-up read does not hide the original conflict.
+- Added focused contract tests and included them in `test:production-stack`.
+- This branch has not yet been run through GitHub Actions, typecheck, build, PostgreSQL or browser verification. Do not mark B5.3 complete until those checks are reviewed.
