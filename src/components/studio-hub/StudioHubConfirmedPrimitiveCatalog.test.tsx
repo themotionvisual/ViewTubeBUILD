@@ -1369,3 +1369,30 @@ describe("confirmed composition placement and closeable badge alignment", () => 
     expect(labelRule).not.toContain("translateY")
   })
 })
+
+describe("Studio CPL visual parity corrections", () => {
+  it("lists the production split-left badge switch among direct primitive representatives", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const start = source.indexOf("const ConfirmedDirectPrimitiveRows")
+    const end = source.indexOf("\\nconst ", start + 1)
+    const direct = source.slice(start, end)
+    expect(direct).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"')
+    expect(direct).toContain("<StudioSplitLeftBadgeSwitch")
+  })
+
+  it("keeps the new building-block specimens to one standard specimen per design", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx"), "utf8")
+    expect(source).not.toContain("SIZE_TIERS.map")
+    expect(source).not.toContain("FIVE SIZE TIERS")
+    expect(source).toContain('size="standard"')
+    expect(source).toContain('sizeVariant="standard"')
+  })
+
+  it("assigns focus styling to the grid perimeter and suppresses descendant focus rings", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-component-grid-final-contract.css"), "utf8")
+    expect(css).toContain(".vt-studio-component-grid:focus-within")
+    expect(css).toContain("html body .vt-studio-component-grid")
+    expect(css).toContain("outline: none !important")
+    expect(css).toContain("box-shadow: none !important")
+  })
+})
