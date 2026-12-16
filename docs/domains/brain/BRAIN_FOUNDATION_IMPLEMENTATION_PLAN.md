@@ -1,6 +1,6 @@
 # Brain Foundation Implementation Plan
 
-**Status:** Batches 1–4 and B5.1–5.5 merged; B5.6 runtime/migration verification open  
+**Status:** Batches 1–4 and B5.1–5.5 merged; B5.6 store-contract coverage in review; durable migration and runtime verification open  
 **Date:** 2026-12-14  
 **Repository:** `ViewtubeConor/Viewtube`  
 **Actual default branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
@@ -57,7 +57,7 @@ Use the existing authenticated Brain intelligence endpoint/store and the existin
 - **B5.2 — profile aggregate/store (merged in PR #136):** dedicated `viewtube_brain_channel_profiles` table, user+channel key, validated canonical sections, revision compare-and-swap, serialized first writes and explicitly non-durable memory fallback. Focused store tests were added; real PostgreSQL restart proof remains open.
 - **B5.3 — authenticated profile API (merged in PR #147):** versioned profile-envelope validation, exact channel match, session-derived user identity, stable conflict code, latest server profile on 409, canonical `creatorProfile` response plus legacy `profile` alias.
 - **B5.4 — client synchronization (merged in PR #150):** channel-keyed local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 states, explicit conflict resolution and revision-safe handling of edits queued while a prior save is in flight.
-- **B5.5 — Settings/onboarding UI integration (merged in PR #147):** Settings hydrates the active channel profile, queues local changes, reports device-local/pending/synced/sign-in/ownership/conflict states, offers explicit conflict choices and disregards stale hydration after channel switches. The guided first-run wizard debounces profile edits and syncs only when a stable connected channel ID exists; local-only/public-handle profiles remain local. UI/browser runtime verification remains open.
+- **B5.5 — Settings/onboarding UI integration (merged in PR #152):** Settings hydrates the active channel profile, queues local changes, reports device-local/pending/synced/sign-in/ownership/conflict states, offers explicit conflict choices and disregards stale hydration after channel switches. The guided first-run wizard debounces profile edits and syncs only when a stable connected channel ID exists; local-only/public-handle profiles remain local. UI/browser runtime verification remains open.
 - **B5.6 — migration and runtime proof:** idempotent channel-verified local migration, real PostgreSQL round trip, cross-channel isolation, offline/retry/conflict browser tests.
 - **B5.7 — governance closeout:** update acceptance, capability-evidence map and cleanup register only after runtime evidence exists.
 
@@ -169,3 +169,20 @@ These failures must not be labelled as unrelated baseline failures without a par
 ### PR lineage correction — 2026-12-16
 
 The authoritative merged sequence is #147 (B5.3) → #150 (B5.4) → #152 (B5.5). PR #151 was closed unmerged and superseded by #152. PR #154 merged a type-only follow-up; PR #156 tracks the remaining deferred-response fixture cast reported by the #154 workflow. The repository default branch is `fix/studio-controls-regression-recovery-2026-10-31`; do not compare this work against `main`.
+
+
+## Batch 5.6 — first verification slice (2026-12-16)
+
+A small, safe first slice is being added before any migration or destructive cleanup:
+
+- Extend `server/brain-intelligence-store.test.mjs` to exercise creator-profile store behavior through the explicitly non-durable in-memory fallback: user/channel isolation, revision compare-and-swap, conflict metadata, and canonical six-section/size validation.
+- Keep these tests explicitly labelled as memory-fallback contract tests. They do **not** prove PostgreSQL durability, authenticated API authorization, process restart persistence or browser synchronization.
+- The existing production-stack script already invokes this test file; no duplicate test runner or new package script is required.
+- The next B5.6 slice must add a separate DATABASE_URL-gated PostgreSQL integration suite in an isolated test database/schema, with two authenticated users and at least two channel IDs. It must prove first-write concurrency, restart/read-after-reinitialization, revision conflicts and user/channel isolation.
+- Migration must remain non-destructive and must never upload an unscoped/global legacy profile. Only a local profile keyed by the exact stable connected channel ID, with server authorization independently confirming that same channel, may be considered for migration. Retain the source key and payload through verification and rollback.
+- The authenticated API test must verify 401, 403, GET/PUT, 409 with latest envelope, exact mutation acknowledgement, and that a client-supplied user ID is rejected.
+- Browser tests must cover channel switch during hydration, edits while a save is in flight, offline queue preservation/retry, sign-in recovery, and explicit conflict resolution in Settings. The wizard may route conflicts to Settings until dedicated wizard controls are intentionally implemented.
+
+### Batch 5.6 acceptance boundaries
+
+Do not mark B5.6 complete from unit tests or source inspection. Require a real PostgreSQL run, a fresh-process durability check, authenticated endpoint tests, channel/account isolation, browser/offline evidence and a rollback review. No legacy localStorage key is to be removed in this batch.
