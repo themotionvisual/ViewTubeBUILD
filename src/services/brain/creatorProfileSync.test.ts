@@ -153,8 +153,8 @@ describe("Creator Brain profile synchronization", () => {
     client.queueProfile("UC-HISTORY", profile("Local correction"), 10);
 
     const kept = client.resolveConflict("UC-HISTORY", "keep-local", latest);
-    expect(kept?.expectedRevision).toBe(11);
-    expect(kept?.profile.identity.name).toBe("Local correction");
+    expect(kept && "expectedRevision" in kept ? kept.expectedRevision : null).toBe(11);
+    expect(kept && "profile" in kept ? kept.profile.identity.name : null).toBe("Local correction");
     expect(client.getPending("UC-HISTORY")?.mutationId).toBe("mutation-resolution");
 
     const discarded = client.resolveConflict("UC-HISTORY", "use-server", latest);
