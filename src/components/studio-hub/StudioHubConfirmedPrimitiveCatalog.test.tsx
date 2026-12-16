@@ -1326,17 +1326,28 @@ describe("confirmed counter + side toggle composition", () => {
 })
 
 
-describe("confirmed direct primitive placement and closeable badge alignment", () => {
-  it("places the counter-side toggle composition inside the direct primitive counter section", () => {
+describe("confirmed composition placement and closeable badge alignment", () => {
+  it("places the counter-side toggle design in Compositions, not Direct Primitives", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
-    const directEnd = source.indexOf("\nconst ", directStart + 1)
+    const directEnd = source.indexOf("\\nconst ", directStart + 1)
     const direct = source.slice(directStart, directEnd)
-    const compositionIndex = direct.indexOf('data-vt-library-design="StudioCounterSideToggle"')
-    const counterIndex = direct.indexOf("STUDIO COUNTERS · THREE LAYOUTS")
+    const compositionStart = source.indexOf('title="Counter + Side Toggle · Double-Split Composition"')
+    const compositionEnd = source.indexOf("</Family>", compositionStart)
+    const composition = source.slice(compositionStart, compositionEnd)
     expect(directStart).toBeGreaterThanOrEqual(0)
-    expect(compositionIndex).toBeGreaterThan(counterIndex)
-    expect(source.slice(source.indexOf("const ConfirmedStudioValueToggleFamily"), source.indexOf("const ConfirmedStudioValueToggleFamily") + 10000)).not.toContain('data-vt-library-design="StudioCounterSideToggle"')
+    expect(direct).not.toContain('data-vt-library-design="StudioCounterSideToggle"')
+    expect(composition).toContain('data-vt-library-design="StudioCounterSideToggle"')
+    expect(composition).toContain("<StudioCounterSideToggleDesign />")
+  })
+
+  it("renders each recovered composition in the visible Compositions module", () => {
+    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
+    for (const marker of ["StudioSplitLeftBadgeSwitchComposition", "StudioSplitLeftBadgeSwitch", "StudioChevronStepperComposition", "StudioCounterSideToggle"]) {
+      expect(html).toContain(marker)
+    }
+    expect(html).toContain("Split-left Badge Switch Composition")
+    expect(html).toContain("Shared Chevron Stepper Composition")
   })
 
   it("centers closeable badge labels within the pill body independently of the close control", () => {
