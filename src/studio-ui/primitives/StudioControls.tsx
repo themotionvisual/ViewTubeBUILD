@@ -3176,6 +3176,7 @@ export const StudioCloseableBadge: React.FC<StudioCloseableBadgeProps> = ({
     <span
       className={["vt-studio-closeable-badge", className].filter(Boolean).join(" ")}
       data-size={sizeVariant}
+      data-vt-studio-control="true"
       data-vt-studio-badge="true"
       data-vt-studio-width="content"
       data-entering={isEntering ? "true" : undefined}
@@ -3199,6 +3200,115 @@ export const StudioCloseableBadge: React.FC<StudioCloseableBadgeProps> = ({
   );
 };
 StudioCloseableBadge.displayName = "StudioCloseableBadge";
+
+/** Editable closeable badge: pencil enters edit mode; check confirms; trailing X removes. */
+export interface StudioEditableCloseableBadgeProps extends Omit<StudioCloseableBadgeProps, "onClose"> {
+  onClose?: () => void;
+  onEdit?: (nextLabel: string) => void;
+}
+export const StudioEditableCloseableBadge: React.FC<StudioEditableCloseableBadgeProps> = ({
+  label, onClose, onEdit, className, entering = true, sizeVariant = "compact",
+}) => {
+  const [currentLabel, setCurrentLabel] = React.useState(label.trim().toUpperCase());
+  const [draft, setDraft] = React.useState(currentLabel);
+  const [editing, setEditing] = React.useState(false);
+  const [swapping, setSwapping] = React.useState(false);
+  const [fading, setFading] = React.useState(false);
+  const [isEntering, setIsEntering] = React.useState(entering);
+  const [removed, setRemoved] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const busy = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!isEntering) return;
+    const timer = window.setTimeout(() => setIsEntering(false), 460);
+    return () => window.clearTimeout(timer);
+  }, [isEntering]);
+
+  React.useEffect(() => {
+    if (editing) inputRef.current?.focus();
+  }, [editing]);
+
+  const confirmEdit = () => {
+    const next = draft.trim().toUpperCase();
+    if (!next) {
+      inputRef.current?.focus();
+      return;
+    }
+    setCurrentLabel(next);
+    setDraft(next);
+    setEditing(false);
+    onEdit?.(next);
+  };
+  const close = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setSwapping(true);
+    window.setTimeout(() => {
+      setSwapping(false);
+      setFading(true);
+      window.setTimeout(() => { setRemoved(true); onClose?.(); }, 1000);
+    }, 540);
+  };
+
+  if (removed) return null;
+  return (
+    <span
+      className={["vt-studio-closeable-badge", "vt-studio-editable-closeable-badge", className].filter(Boolean).join(" ")}
+      data-size={sizeVariant}
+      data-vt-studio-control="true"
+      data-vt-studio-badge="true"
+      data-vt-studio-editable-badge="true"
+      data-vt-studio-width="content"
+      data-entering={isEntering ? "true" : undefined}
+      data-fading={fading ? "true" : undefined}
+      data-editing={editing ? "true" : "false"}
+    >
+      <button
+        type="button"
+        className="vt-studio-closeable-badge__action vt-studio-closeable-badge__edit"
+        aria-label={editing ? `Confirm ${currentLabel || "tag"}` : `Edit ${currentLabel || "tag"}`}
+        title={editing ? "Save edit" : "Edit badge"}
+        data-vt-badge-action="edit"
+        onClick={editing ? confirmEdit : () => { setDraft(currentLabel); setEditing(true); }}
+      >
+        {editing ? (
+          <svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3,8.5 6.5,12 13,4.5" /></svg>
+        ) : (
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.8 11.7 3.1a1.6 1.6 0 0 1 2.2 2.2L5.2 14H3z" /><path d="m9.9 4.9 2.2 2.2" /></svg>
+        )}
+      </button>
+      {editing ? (
+        <input
+          ref={inputRef}
+          className="vt-studio-closeable-badge__input"
+          aria-label={`Edit ${currentLabel || "tag"} text`}
+          value={draft}
+          maxLength={64}
+          onChange={event => setDraft(event.currentTarget.value)}
+          onKeyDown={event => { if (event.key === "Enter") confirmEdit(); if (event.key === "Escape") { setDraft(currentLabel); setEditing(false); } }}
+        />
+      ) : (
+        <span className="vt-studio-closeable-badge__label">{currentLabel}</span>
+      )}
+      <button
+        type="button"
+        className="vt-studio-closeable-badge__close"
+        aria-label={`Remove ${currentLabel || "tag"}`}
+        title="Remove tag"
+        data-vt-badge-action="remove"
+        data-swapping={swapping ? "true" : undefined}
+        onClick={close}
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" />
+          <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" />
+        </svg>
+      </button>
+    </span>
+  );
+};
+StudioEditableCloseableBadge.displayName = "StudioEditableCloseableBadge";
 
 export interface StudioTagEditorProps {
   value?: readonly string[];
