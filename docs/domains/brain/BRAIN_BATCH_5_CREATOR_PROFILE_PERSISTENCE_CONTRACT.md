@@ -1,8 +1,8 @@
 # Brain Batch 5 — Canonical Creator Profile Durability and Sync Contract
 
 **Date:** 2026-12-14  
-**Status:** Reconciled contract / implementation preparation  
-**Branch:** `reconcile/pr-74-134-brain-continuity-persistence-2026-12-15`  
+**Status:** Active implementation contract · B5.1–B5.2 merged · B5.3 hardening in review  
+**Current implementation branch:** `feat/brain-profile-api-contract-b5-3-2026-12-16`  
 **Parent:** Brain foundation Batches 1–4A  
 **Canonical UI:** `ChannelContextSettingsSection` and the existing Brain onboarding flow  
 **Current local owner:** `src/services/aiBrainContext.ts`  
@@ -174,9 +174,16 @@ Do not merge the implementation until:
 **B5.6** Add migration, PostgreSQL, channel-isolation and browser verification.  
 **B5.7** Update Brain acceptance register, capability evidence map and cleanup plan only after the implementation is verified.
 
-**Current completion:** audit and contract prepared. No Batch 5 runtime code is claimed complete by this document.
+**Current completion (2026-12-16):** B5.1 active-channel Settings scope was merged in PR #135. B5.2 profile aggregate table/store and optimistic revision contract were merged in PR #136. Initial profile GET/PUT support was also merged in PR #136. This branch hardens B5.3 with explicit schema-version envelopes, strict write-envelope validation, a canonical `creatorProfile` response while retaining the legacy `profile` alias, and latest-profile data on revision conflicts. B5.3 remains pending CI and integration verification. B5.4 client synchronization has not started.
 
 
 ## Reconciliation note — 2026-12-15
 
 This contract is carried forward from PR #134 as a design/acceptance artifact only. Its architectural decisions remain useful: creator profile is a dedicated aggregate in the existing Brain intelligence store; authorization derives the user from the session; channel scope is explicit; optimistic revisions and HTTP 409 conflicts prevent silent overwrites; localStorage remains a recoverable cache; learning-record types remain unchanged. Before implementation, re-check every endpoint, store, settings caller, account/channel provider and migration path against the then-current default branch. Do not assume the audit observations above remain current. No runtime persistence implementation is included by this document.
+
+
+## Verified implementation boundary — 2026-12-16
+
+The current source was re-read after PR #136 merged. The server store already owns the dedicated profile aggregate and revision checks; the authenticated endpoint already has profile GET/PUT branches. The remaining B5.3 gap addressed in the current branch is the public API envelope contract and conflict payload, not the creation of a second endpoint or store.
+
+The current client still writes the canonical profile to channel-scoped localStorage through `aiBrainContext.ts`. It does not yet hydrate from or synchronize to the server profile aggregate. That is the next B5.4 work. Do not describe profile persistence as multi-device synchronized until B5.4–B5.6 are implemented and verified.
