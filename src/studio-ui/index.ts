@@ -64,6 +64,7 @@ export {
   StudioBrainStatusBadge,
   StudioSpectrumTag,
   StudioCloseableBadge,
+  StudioEditableCloseableBadge,
   StudioTagEditor,
   StudioVerticalWordToggle,
 } from "./primitives/StudioControls"
