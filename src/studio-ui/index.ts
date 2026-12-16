@@ -237,3 +237,7 @@ export type { StudioTagInputEditorProps, StudioTagInputEditorVariant } from "./p
 
 export { StudioDataVisualModule } from "./primitives/StudioDataVisualModule";
 export type { StudioDataVisualModuleProps, StudioDataVisualStat, StudioDataVisualControllerRow } from "./primitives/StudioDataVisualModule";
+
+// Four coordinated segmented-control primitives (single/multi × standard/split-left).
+export { StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect } from "./primitives/StudioSegmentedControls"
+export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmentedMultiSelectProps } from "./primitives/StudioSegmentedControls"
