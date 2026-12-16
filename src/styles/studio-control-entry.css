@@ -70,3 +70,6 @@
 
 /* Final grid perimeter, focus ownership, dropdown stacking and trigger-state geometry. */
 @import "./studio-component-grid-final-contract.css";
+
+/* Split-left badge switch: primary text area holds label + switch; rail stays secondary. */
+@import "./studio-split-left-badge-switch.css";
