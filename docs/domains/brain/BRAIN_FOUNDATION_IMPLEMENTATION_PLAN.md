@@ -1,6 +1,6 @@
 # Brain Foundation Implementation Plan
 
-**Status:** Batches 1–4 merged; B5.1–5.2 merged; B5.3–5.5 implementation in stacked review  
+**Status:** Batches 1–4 and B5.1–5.5 merged; B5.6 runtime/migration verification open  
 **Date:** 2026-12-14  
 **Repository:** `ViewtubeConor/Viewtube`  
 **Actual default branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
@@ -55,9 +55,9 @@ Use the existing authenticated Brain intelligence endpoint/store and the existin
 
 - **B5.1 — active-channel scope (merged in PR #135):** Settings resolves the active connected channel ID, passes it to the canonical profile loader/editor and reloads when the channel changes. Onboarding caller parity remains part of B5.5 acceptance.
 - **B5.2 — profile aggregate/store (merged in PR #136):** dedicated `viewtube_brain_channel_profiles` table, user+channel key, validated canonical sections, revision compare-and-swap, serialized first writes and explicitly non-durable memory fallback. Focused store tests were added; real PostgreSQL restart proof remains open.
-- **B5.3 — authenticated profile API (initial support merged in PR #136; contract hardening in this branch):** GET/PUT profile support on `/api/brain-intelligence?channelId=...`; require a versioned schema envelope, exact channel match, session-derived user identity, stable conflict code and latest server profile on 409. Keep the legacy `profile` response alias while adding `creatorProfile`.
-- **B5.4 — client synchronization (implementation in stacked PR #148):** channel-keyed local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 states, explicit conflict resolution and revision-safe handling of edits queued while a prior save is in flight. UI wiring and active-channel stale-response guards remain B5.5 acceptance.
-- **B5.5 — Settings/onboarding UI integration (implementation in stacked PR #151):** Settings hydrates the active channel profile, queues local changes, reports device-local/pending/synced/sign-in/ownership/conflict states, offers explicit conflict choices and disregards stale hydration after channel switches. The guided first-run wizard debounces profile edits and syncs only when a stable connected channel ID exists; local-only/public-handle profiles remain local. UI/browser runtime verification remains open.
+- **B5.3 — authenticated profile API (merged in PR #147):** versioned profile-envelope validation, exact channel match, session-derived user identity, stable conflict code, latest server profile on 409, canonical `creatorProfile` response plus legacy `profile` alias.
+- **B5.4 — client synchronization (merged in PR #150):** channel-keyed local mutation queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 states, explicit conflict resolution and revision-safe handling of edits queued while a prior save is in flight.
+- **B5.5 — Settings/onboarding UI integration (merged in PR #147):** Settings hydrates the active channel profile, queues local changes, reports device-local/pending/synced/sign-in/ownership/conflict states, offers explicit conflict choices and disregards stale hydration after channel switches. The guided first-run wizard debounces profile edits and syncs only when a stable connected channel ID exists; local-only/public-handle profiles remain local. UI/browser runtime verification remains open.
 - **B5.6 — migration and runtime proof:** idempotent channel-verified local migration, real PostgreSQL round trip, cross-channel isolation, offline/retry/conflict browser tests.
 - **B5.7 — governance closeout:** update acceptance, capability-evidence map and cleanup register only after runtime evidence exists.
 
@@ -133,3 +133,39 @@ The channel isolation guard is explicit: expectedChannelId is required, every re
 - The guided first-run wizard now debounces profile edits and uses the same queue/service for the stable connected channel ID only. A handle-only/public profile is never sent as if it were a verified channel ID.
 - This remains a UI integration implementation, not a production-sync certification. Browser verification, explicit onboarding conflict resolution UI, cross-channel migration proof and PostgreSQL-backed end-to-end checks remain open.
 - New Settings hydration/channel-switch tests are included in the focused test command. CI results are pending for this branch.
+
+
+## Batch 5 merge reconciliation — 2026-12-16
+
+The merged state was rechecked against GitHub:
+
+- PR #147 merged at `4df3830423226cacfb104689d225a300420baab7`; it contains B5.3 API contract hardening.
+- PR #150 merged at `bf2a592ed73b24a2ecd8e321f21a4690a72b915b`; it contains B5.4 client queue and mutation acknowledgement, stacked on PR #147.
+- PR #152 merged at `9036f4050b6105508463fc3e86a3f7146ad45d29`; it contains B5.5 Settings/onboarding integration. PR #151 was created but closed unmerged after rebasing; PR #152 is its merged successor.
+- B5.3, B5.4 and B5.5 are merged implementation, not fully runtime-certified completion. B5.6 remains open for verified local migration, PostgreSQL persistence across process restart, real authenticated GET/PUT, channel isolation and browser checks.
+
+### CI evidence and known blockers
+
+The release-gate run on PR #147's merge commit `4df3830423226cacfb104689d225a300420baab7` (run 49733452818) passed production build, conversation handoff, calendar contracts, Brain quality loop, local smoke and Gemini governance. It failed:
+
+- Typecheck: timer-ref and deferred-resolver typing issues were addressed in merged PR #154, but the #154 release-gate run still reports TS2345 at the deferred response fixture call. PR #156 adds the missing explicit `Response` cast; do not mark typecheck green until its CI confirms.
+- Focused contracts: stopped at a Studio split-button perimeter/field-surface assertion, so the Brain focused suite later in that job did not execute.
+- Source governance: Studio primitive-registry test failed because `StudioBarToggleTooltip` was not resolved as a represented specimen.
+- Full suite: failed; detailed Brain-specific attribution remains unverified.
+
+These failures must not be labelled as unrelated baseline failures without a parent-commit comparison. Track them as observed failures until isolated. The PR #150 workflow also failed typecheck in an earlier run. The PR #154 head workflow is the current evidence for the remaining fixture typing error; the new PR #156 run has not yet reported.
+
+### Next execution order
+
+1. Merge the focused typecheck fix only after its CI passes.
+2. Run the exact Brain-focused tests independently of the aggregate focused-contract chain.
+3. Add a DATABASE_URL-backed integration test proving profile durability after a fresh store/process initialization and revision conflict behavior.
+4. Add/verify idempotent migration only for exact channel-scoped local profiles; retain all legacy/global local keys.
+5. Verify authenticated API ownership and two-channel isolation against PostgreSQL.
+6. Browser-check local edits, server hydration, offline retry, sign-in, 409 resolution and stale response after channel switch.
+7. Update B5.7 governance/capability evidence only after those checks pass.
+
+
+### PR lineage correction — 2026-12-16
+
+The authoritative merged sequence is #147 (B5.3) → #150 (B5.4) → #152 (B5.5). PR #151 was closed unmerged and superseded by #152. PR #154 merged a type-only follow-up; PR #156 tracks the remaining deferred-response fixture cast reported by the #154 workflow. The repository default branch is `fix/studio-controls-regression-recovery-2026-10-31`; do not compare this work against `main`.

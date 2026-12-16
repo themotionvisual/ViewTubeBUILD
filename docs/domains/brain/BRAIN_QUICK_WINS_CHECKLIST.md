@@ -39,10 +39,10 @@
 - [x] B5.1: pass the active connected channel ID through Settings and the canonical profile editor; reload the editor when the active channel changes (PR #135).
 - [x] B5.2: add the dedicated user+channel creator-profile aggregate, revision checks, serialized first writes and explicit non-durable fallback (PR #136).
 - [x] Initial B5.3 profile GET/PUT persistence branches and focused store tests (PR #136).
-- [ ] B5.3 hardening: schema-versioned request/response envelope, reject spoofed user identity and mismatched channels, return latest profile on 409 (current PR branch; CI pending).
-- [ ] B5.4 implementation in stacked PR #148: channel-keyed queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 handling, explicit conflict resolution and in-flight edit protection. Await CI and integration verification.
-- [ ] B5.5 implementation in stacked PR #151: Settings server hydration, local-first edit queue, honest sync states, explicit Settings conflict choices, retry and stale-channel response guard; onboarding debounced sync only for a stable connected channel ID. Differing profiles require explicit resolution; client timestamps never select the winner. Await focused tests, CI and browser verification.
-- [ ] B5.6: idempotent verified-channel migration, PostgreSQL restart proof, cross-channel isolation and browser verification.
+- [x] B5.3 hardening: schema-versioned request/response envelope, reject spoofed user identity and mismatched channels, return latest profile on 409 (merged PR #147; runtime verification remains open).
+- [x] B5.4 implementation: channel-keyed queue, stable mutation IDs, server hydration, exact acknowledgement, offline preservation, 401/403 handling, explicit conflict resolution and in-flight edit protection (merged PR #150; integration verification remains open).
+- [x] B5.5 implementation: Settings server hydration, local-first edit queue, honest sync states, explicit Settings conflict choices, retry and stale-channel response guard; onboarding debounced sync only for a stable connected channel ID. Differing profiles require explicit resolution; client timestamps never select the winner (merged PR #147; browser verification remains open).
+- [ ] B5.6: idempotent verified-channel migration, PostgreSQL restart proof, cross-channel isolation and browser verification. Do not migrate unscoped/global records.
 - [ ] B5.7: update acceptance, capability evidence and cleanup registers only after implementation evidence exists.
 - [ ] Preserve existing localStorage keys and legacy profile data until a separately reviewed migration proves safe; never overwrite creator corrections silently.
 
@@ -58,3 +58,18 @@
 
 A checkbox may be marked complete only when its evidence is linked or recorded in the relevant implementation/acceptance document. Documentation-only completion does not certify runtime behavior. Preserve the current default-branch onboarding contract and all legacy data until a separately reviewed migration proves safe.
 
+
+
+## Batch 5 merge-state correction — 2026-12-16
+
+- PR #147 is merged and contains B5.3 API hardening.
+- PR #150 is merged and contains B5.4 client synchronization.
+- PR #152 is merged and contains B5.5 Settings/onboarding integration. PR #151 was created but closed unmerged after rebasing; #152 is its merged successor.
+- PR #154 merged the timer-ref and resolver type fixes. Its release-gate run still reported a deferred-response fixture TS2345; PR #156 adds the remaining explicit `Response` cast and awaits CI.
+- The merge is implementation progress, not runtime certification. The aggregate focused-contract job stopped on a Studio assertion before running the Brain focused suite.
+- B5.6 remains the next implementation batch. Keep local profile keys and values intact until a verified-channel migration and rollback plan are tested.
+
+
+## Batch 5 PR lineage and CI correction — 2026-12-16
+
+Authoritative sequence: PR #147 (B5.3) → PR #150 (B5.4) → PR #152 (B5.5). PR #151 is closed unmerged, not nonexistent. PR #154 is merged but its workflow remains red; PR #156 tracks the remaining TypeScript fixture correction. B5.6 stays open until local migration, PostgreSQL restart durability, cross-channel/account isolation, authenticated API round-trip and browser/offline/conflict tests are proven.
