@@ -73,3 +73,11 @@
 
 /* Split-left badge switch: primary text area holds label + switch; rail stays secondary. */
 @import "./studio-split-left-badge-switch.css";
+
+/* Notebook 2026-12-16 / 2026-12-17 layers. Imported here (not only from a component) so every consumer of the
+   Studio controls gets them, including the catalog, which imports primitives directly. They follow the sheets
+   they refine: unified closeable badge (after studio-closeable-badge-text.css), click pop (after
+   studio-chevron-motion.css), multi-section header offset. */
+@import "./studio-closeable-badge-unified.css";
+@import "./studio-chevron-pop.css";
+@import "./studio-multi-section-module-header.css";
