@@ -1,7 +1,8 @@
 import React from "react"
 import "../../styles/studio-control-entry.css"
+import "../../styles/studio-upload-frame-thumbnails.css"
 import { getAlphabeticalSpectrumColor } from "../../styles/toolboxPalette"
-import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Download, Heart as HeartIcon, Plus, RefreshCw, Settings2, ThumbsUp, Upload } from "lucide-react"
+import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Download, Heart as HeartIcon, Image as ImageGlyph, Plus, RefreshCw, Settings2, ThumbsUp, Upload } from "lucide-react"
 import { STUDIO_CONTROL_SIZE_CONTRACT, STUDIO_DROPDOWN_TOKENS, STUDIO_FOCUS_INTERACTION_TOKENS, type StudioControlSize, type StudioControlInteractiveSize, type StudioIconSizeVariant } from "../tokens"
 import { useStudioInteractionFocus } from "./useStudioInteractionFocus"
 import { useStudioMenuPresence } from "./useStudioMenuPresence"
@@ -3472,6 +3473,42 @@ export interface StudioUploadFrameProps extends Omit<React.LabelHTMLAttributes<H
   onFilesChange?: (files: FileList | null) => void;
 }
 
+type UploadPreview = { url: string | null; name: string }
+
+/** Index of the thumbnail to show: advances every 3s when there are several; the CSS fade is 0.5s. */
+function useUploadThumbnailCycle(count: number) {
+  const [active, setActive] = React.useState(0)
+  React.useEffect(() => {
+    setActive(0)
+    if (count < 2) return
+    const timer = window.setInterval(() => setActive(index => (index + 1) % count), 3000)
+    return () => window.clearInterval(timer)
+  }, [count])
+  return Math.min(active, Math.max(0, count - 1))
+}
+
+/** Flags the badge text when it does not fit on one line so CSS can use the two-line style. */
+function useUploadTwoLineFlag(
+  badgeRef: React.RefObject<HTMLElement | null>,
+  textRef: React.RefObject<HTMLElement | null>,
+  dep: unknown,
+) {
+  React.useLayoutEffect(() => {
+    const badge = badgeRef.current
+    const text = textRef.current
+    if (!badge || !text) return
+    const measure = () => {
+      badge.removeAttribute("data-two-line")
+      if (text.scrollWidth > text.clientWidth + 1) badge.setAttribute("data-two-line", "true")
+    }
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(measure)
+    observer.observe(badge)
+    return () => observer.disconnect()
+  }, [badgeRef, textRef, dep])
+}
+
 /** Canonical pair-colored upload canvas with responsive breathing layers and an optional image preview. */
 export const StudioUploadFrame: React.FC<StudioUploadFrameProps> = ({
   accept = "image/*,video/*",
@@ -3486,47 +3523,56 @@ export const StudioUploadFrame: React.FC<StudioUploadFrameProps> = ({
   ...labelProps
 }) => {
   const [dragging, setDragging] = React.useState(false);
-  const [selectedName, setSelectedName] = React.useState("");
-  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
-  const previewRef = React.useRef<string | null>(null);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [previews, setPreviews] = React.useState<UploadPreview[]>([])
+  const previewUrlsRef = React.useRef<string[]>([])
+  const labelRef = React.useRef<HTMLSpanElement>(null)
+  const labelTextRef = React.useRef<HTMLSpanElement>(null)
+  const activeIndex = useUploadThumbnailCycle(previews.length)
+  const activePreview = previews[activeIndex]
+  const badgeText = activePreview?.name || prompt
+  useUploadTwoLineFlag(labelRef, labelTextRef, badgeText)
+  const inputRef = React.useRef<HTMLInputElement>(null)
 
-  React.useEffect(() => () => {
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-  }, []);
+  const revokePreviews = React.useCallback(() => {
+    previewUrlsRef.current.forEach(url => URL.revokeObjectURL(url))
+    previewUrlsRef.current = []
+  }, [])
+  React.useEffect(() => revokePreviews, [revokePreviews])
 
   const beginPicker = React.useCallback(() => {
     if (!disabled) inputRef.current?.click();
   }, [disabled]);
 
-  const selectFile = React.useCallback((file?: File) => {
-    if (!file || disabled) return;
-    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
-    previewRef.current = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
-    setPreviewUrl(previewRef.current);
-    setSelectedName(file.name.length > 34 ? `${file.name.slice(0, 32)}…` : file.name);
-    onFileChange?.(file);
-  }, [disabled, onFileChange]);
+  const selectFiles = React.useCallback((files: File[]) => {
+    if (!files.length || disabled) return
+    revokePreviews()
+    const next = (multiple ? files : files.slice(0, 1)).map(file => {
+      const url = file.type.startsWith("image/") ? URL.createObjectURL(file) : null
+      if (url) previewUrlsRef.current.push(url)
+      return { url, name: file.name }
+    })
+    setPreviews(next)
+    onFileChange?.(files[0])
+  }, [disabled, multiple, onFileChange, revokePreviews])
 
   const receiveDrop = (event: React.DragEvent<HTMLLabelElement>) => {
     if (disabled) return;
     event.preventDefault();
     setDragging(false);
     const files = event.dataTransfer.files;
-    const file = files?.[0];
-    if (!file) return;
+    if (!files?.length) return;
     onFilesChange?.(files);
     const input = inputRef.current;
     if (input) {
       try { input.files = event.dataTransfer.files; } catch { /* FileList assignment is not supported by every browser. */ }
     }
-    selectFile(file);
+    selectFiles(Array.from(files));
   };
 
   return (
     <label
       {...labelProps}
-      className={studioClasses("vt-studio-upload-frame", dragging && "is-drag", previewUrl && "has-img", disabled && "is-disabled", className)}
+      className={studioClasses("vt-studio-upload-frame", dragging && "is-drag", previews.some(p => p.url) && "has-img", disabled && "is-disabled", className)}
       data-vt-studio-control="true"
       data-vt-studio-control-family="upload"
       data-vt-studio-upload-frame="true"
@@ -3561,7 +3607,7 @@ export const StudioUploadFrame: React.FC<StudioUploadFrameProps> = ({
         aria-label={ariaLabel}
         onChange={event => {
           onFilesChange?.(event.currentTarget.files);
-          selectFile(event.currentTarget.files?.[0]);
+          selectFiles(Array.from(event.currentTarget.files ?? []));
         }}
       />
       <span className="vt-studio-upload-frame__inset" aria-hidden="true">
@@ -3575,9 +3621,20 @@ export const StudioUploadFrame: React.FC<StudioUploadFrameProps> = ({
       <span className="vt-studio-upload-frame__center">
         <span className="vt-studio-upload-frame__icon" aria-hidden="true">
           <Upload />
-          {previewUrl && <img src={previewUrl} alt="" />}
+          {previews.map((preview, index) => preview.url ? (
+            <img
+              key={preview.url}
+              className={["vt-studio-upload-frame__thumb", index === activeIndex && "is-active"].filter(Boolean).join(" ")}
+              src={preview.url}
+              alt=""
+            />
+          ) : null)}
         </span>
-        <span className="vt-studio-upload-frame__label" aria-live="polite">{selectedName || prompt}</span>
+      </span>
+      <span ref={labelRef} className="vt-studio-upload-frame__label" aria-live="polite">
+        <Upload className="vt-studio-upload-frame__label-icon is-left" aria-hidden="true" />
+        <span ref={labelTextRef} className="vt-studio-upload-frame__label-text">{badgeText}</span>
+        <ImageGlyph className="vt-studio-upload-frame__label-icon is-right" aria-hidden="true" />
       </span>
     </label>
   );
