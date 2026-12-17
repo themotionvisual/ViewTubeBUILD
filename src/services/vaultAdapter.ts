@@ -65,6 +65,7 @@ export interface VaultAssetSearchInput {
  assetIds?: string[] | null
  unassigned?: boolean
  untagged?: boolean
+ healthIssue?: "unassigned" | "untagged" | "flagged" | "missing-preview" | null
  limit?: number
 }
 
@@ -86,6 +87,12 @@ export const searchVaultAssets = (input: VaultAssetSearchInput = {}): VaultAsset
    if (input.projectId != null && asset.projectId !== input.projectId) return false
    if (input.projectName != null && asset.projectName !== input.projectName) return false
    if (input.unassigned && (asset.projectId || asset.projectName)) return false
+   if (input.healthIssue === "unassigned" && (asset.projectId || asset.projectName)) return false
+   if (input.healthIssue === "untagged" && (asset.tags || []).some((tag) => String(tag).trim())) return false
+   if (input.healthIssue === "flagged" && asset.metadata?.needsAttention !== true) return false
+   if (input.healthIssue === "missing-preview" && (
+    !["image", "video", "audio"].includes(asset.kind) || Boolean(asset.previewUrl)
+   )) return false
    if (input.toolId != null && asset.toolId !== input.toolId) return false
    if (input.kind != null && asset.kind !== input.kind) return false
    if (input.generationId != null && asset.generationId !== input.generationId) return false

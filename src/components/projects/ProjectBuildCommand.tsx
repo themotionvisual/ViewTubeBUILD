@@ -3,6 +3,8 @@ import { Activity, Boxes, CalendarDays, Layers3 } from "lucide-react"
 import type { Project } from "../../types"
 import { getContentBuild } from "../../services/asset-engine/ContentBuildRepository"
 import { findVideoPackageByProject } from "../../services/video-package/VideoPackageRepository"
+import { listVaultAssets } from "../../services/vaultAdapter"
+import { getVaultProjectReadiness } from "../../services/vaultReadiness"
 import type { ContentBuildStage } from "../../services/asset-engine/contracts"
 import { SubToolboxGrid } from "../subtoolbox/SubToolboxLayouts"
 import {
@@ -41,6 +43,8 @@ const ProjectBuildCommand:React.FC<{project:Project}> = ({project}) => {
  const build=project.contentBuildId?getContentBuild(project.contentBuildId):null
  const videoPackage=findVideoPackageByProject(project.id,project.contentBuildId||null)
  const completion=completionFor(project)
+ const readiness=getVaultProjectReadiness({ project, assets:listVaultAssets().filter(asset=>asset.projectId===project.id || asset.projectName===project.name) })
+ const finalVideo=readiness.slots.find(slot=>slot.id==="final-render")
  const activeIndex=useMemo(()=>{
   const stage=build?.stage||"idea"
   const found=STEP_STAGE.findIndex(step=>step.stages.includes(stage))
@@ -71,6 +75,19 @@ const ProjectBuildCommand:React.FC<{project:Project}> = ({project}) => {
     }))}
    />
 
+   <section data-project-packaging-readiness={project.id} className="grid gap-2 border-t border-black/15 pt-2">
+    <div className="flex flex-wrap items-center justify-between gap-2 text-[9px] font-black uppercase">
+     <span>Package readiness</span>
+     <span>{readiness.packageReady ? "Package ready" : "Missing packaging: " + readiness.missingPackaging.length} · {finalVideo?.state === "empty" ? "Missing final video" : "Final video linked"}</span>
+    </div>
+    <div className="flex flex-wrap gap-1.5">
+     {readiness.slots.map(slot=>(
+      <span key={slot.id} data-readiness-slot={slot.id} data-readiness-state={slot.state} className={slot.state==="empty" ? "border border-amber-600/50 bg-amber-100/60 px-2 py-1 text-[8px] font-black uppercase" : "border border-emerald-700/40 bg-emerald-100/50 px-2 py-1 text-[8px] font-black uppercase"}>
+       {slot.label} · {slot.state==="empty" ? "Missing" : slot.state}
+      </span>
+     ))}
+    </div>
+   </section>
    <SubToolboxGrid minItemWidth="compact" density="dense">
     <SubToolboxStatCard label="PROJECT" value={project.name} delta={<Layers3 size={12}/>} />
     <SubToolboxStatCard label="ASSETS" value={build?.assetIds.length||0} delta={<Boxes size={12}/>} />

@@ -45,6 +45,7 @@ import {
  revealVaultWorkspaceModule,
  writeVaultWorkspaceState,
  DEFAULT_VAULT_MODULE_ORDER,
+ VAULT_WORKSPACE_PICKER_MODULES,
  type VaultAssetOperationsMode,
  type VaultWorkspaceDensity,
  type VaultWorkspaceModuleId,
@@ -141,7 +142,6 @@ import {
  transcriptToScriptAsset,
  type VaultCaptionLine,
 } from "../services/vaultCaptions"
-import { getVaultProjectReadiness } from "../services/vaultReadiness"
 import {
  createVaultAssetHandoff,
  getVaultAssetToolTargets,
@@ -271,6 +271,7 @@ const CreatorVaultOS: React.FC = () => {
  const [source, setSource] = useState(initialWorkspace.source)
  const [sort, setSort] = useState<VaultWorkspaceSort>(initialWorkspace.sort)
  const [special, setSpecial] = useState(initialWorkspace.special)
+ const [healthIssue, setHealthIssue] = useState<"unassigned" | "untagged" | "flagged" | "missing-preview" | null>(null)
  const [assetOperationsMode, setAssetOperationsMode] = useState<VaultAssetOperationsMode>(initialWorkspace.assetOperationsMode)
  const [filterLifecycle, setFilterLifecycle] = useState(initialWorkspace.filterLifecycle)
  const [filterOrientation, setFilterOrientation] = useState(initialWorkspace.filterOrientation)
@@ -413,26 +414,27 @@ const CreatorVaultOS: React.FC = () => {
    id: "unassigned",
    label: "Unassigned assets",
    description: "Assets without a project connection.",
-   assets: allAssets.filter((asset) => !asset.projectName),
+   assets: allAssets.filter((asset) => !asset.metadata?.archivedAt && !asset.metadata?.trashedAt && !asset.projectId && !asset.projectName),
   },
   {
    id: "untagged",
    label: "Untagged assets",
    description: "Assets without reusable search and organization tags.",
-   assets: allAssets.filter((asset) => !(asset.tags || []).length),
+   assets: allAssets.filter((asset) => !asset.metadata?.archivedAt && !asset.metadata?.trashedAt && !(asset.tags || []).some((tag) => String(tag).trim())),
   },
   {
    id: "flagged",
    label: "Flagged for review",
    description: "Assets explicitly marked as needing attention.",
-   assets: allAssets.filter((asset) => asset.metadata?.needsAttention === true),
+   assets: allAssets.filter((asset) => !asset.metadata?.archivedAt && !asset.metadata?.trashedAt && asset.metadata?.needsAttention === true),
   },
   {
    id: "missing-preview",
-   label: "Missing preview source",
-   description: "Media assets without a URL or preview URL.",
+   label: "Missing previews",
+   description: "Media assets without a generated preview.",
    assets: allAssets.filter((asset) =>
-    ["image", "video", "audio"].includes(asset.kind) && !asset.previewUrl && !asset.url,
+    !asset.metadata?.archivedAt && !asset.metadata?.trashedAt
+    && ["image", "video", "audio"].includes(asset.kind) && !asset.previewUrl,
    ),
   },
  ], [allAssets])
@@ -469,16 +471,6 @@ const CreatorVaultOS: React.FC = () => {
    .sort((a, b) => b.asset.updatedAt - a.asset.updatedAt)
   return { exactDuplicateGroups, similarPairs, usageReview }
  }, [allAssets, refreshTick])
- const projectReadinessRows = useMemo(() => brain.projects
-  .map((project) => ({
-   project,
-   readiness: getVaultProjectReadiness({
-    project,
-    assets: allAssets.filter((asset) => asset.projectId === project.id),
-   }),
-  }))
-  .sort((left, right) => Number(left.readiness.publishReady) - Number(right.readiness.publishReady)),
- [brain.projects, allAssets, refreshTick])
  const scratchpads = useMemo(() => listVaultScratchpads(), [scratchpadRefresh])
  const checklistItems = useMemo(() => listVaultChecklistItems(), [checklistRefresh])
  const customFields = useMemo(() => listVaultCustomFields(), [customFieldRefresh])
@@ -495,6 +487,7 @@ const CreatorVaultOS: React.FC = () => {
   source: source === "all" ? null : source,
   sort,
   special,
+  healthIssue,
   lifecycle: filterLifecycle === "all" ? null : filterLifecycle,
   orientation: filterOrientation === "all" ? null : filterOrientation,
   updatedAfter: filterUpdatedFrom ? new Date(`${filterUpdatedFrom}T00:00:00`).getTime() : null,
@@ -507,7 +500,7 @@ const CreatorVaultOS: React.FC = () => {
   minBytes: filterMinBytesMb ? Number(filterMinBytesMb) * 1024 * 1024 : null,
   maxBytes: filterMaxBytesMb ? Number(filterMaxBytesMb) * 1024 * 1024 : null,
  }), [
-  query, filterKind, selectedTags, tagMatch, groupAllowList, explorerProject, source, sort, special,
+  query, filterKind, selectedTags, tagMatch, groupAllowList, explorerProject, source, sort, special, healthIssue,
   filterLifecycle, filterOrientation, filterUpdatedFrom, filterUpdatedTo, filterMimeType,
   filterMinWidth, filterMinHeight, filterMinDuration, filterMaxDuration, filterMinBytesMb,
   filterMaxBytesMb,
@@ -1380,7 +1373,7 @@ const CreatorVaultOS: React.FC = () => {
   order: moduleOrder.includes(id)
    ? moduleOrder.indexOf(id)
    : moduleOrder.length + DEFAULT_VAULT_MODULE_ORDER.indexOf(id),
-  display: isModuleVisible(id) ? undefined : "none",
+  display: id === "workspace-notes" || !isModuleVisible(id) ? "none" : undefined,
  })
 
  const sendSelectedAssetToTool = (targetToolId: string) => {
@@ -1739,6 +1732,19 @@ const CreatorVaultOS: React.FC = () => {
   setScratchpadRefresh((value) => value + 1)
  }
 
+ const exportVaultWorkspaceNotes = () => {
+  const payload = {
+   exportedAt: new Date().toISOString(),
+   scratchpads: listVaultScratchpads(),
+   checklistItems: listVaultChecklistItems(),
+  }
+  downloadVaultText(
+   JSON.stringify(payload, null, 2),
+   `viewtube-vault-workspace-notes-${new Date().toISOString().slice(0, 10)}.json`,
+   "application/json",
+  )
+ }
+
  const exportWorkspaceNotes = () => {
   const date = new Date().toISOString().slice(0, 10)
   downloadVaultText(
@@ -1747,6 +1753,7 @@ const CreatorVaultOS: React.FC = () => {
    "application/json",
   )
  }
+
 
  const downloadVaultText = (content: string, fileName: string, mimeType: string) => {
   const blob = new Blob([content], { type: mimeType })
@@ -2075,6 +2082,12 @@ const CreatorVaultOS: React.FC = () => {
            Close
           </button>
          </div>
+         <SubToolboxInnerActionButton
+          label="Export Legacy Workspace Notes"
+          iconName="download"
+          tone="cyan"
+          onClick={exportVaultWorkspaceNotes}
+         />
          <SubToolboxSegmentedToggle
           level="l1"
           ariaLabel="Vault workspace density"
@@ -2092,7 +2105,7 @@ const CreatorVaultOS: React.FC = () => {
           onClick={() => setArrangeMode((current) => !current)}
          />
          <div className="flex flex-col gap-2">
-          {DEFAULT_VAULT_MODULE_ORDER.map((id) => (
+          {VAULT_WORKSPACE_PICKER_MODULES.map((id) => (
            <div key={id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
             <SubToolboxInnerActionButton
              label={`${isModuleVisible(id) ? "Hide" : "Show"} · ${VAULT_MODULE_LABELS[id]}`}
@@ -2294,8 +2307,13 @@ const CreatorVaultOS: React.FC = () => {
        </div>
       </section>
 
-      {selectedTags.length > 0 || effectiveGroupIds.length > 0 || source !== "all" || filterKind !== "all" || special !== "active" || explorerProject !== "all" || filterLifecycle !== "all" || filterOrientation !== "all" || filterMimeType.trim() || advancedFilterCount ? (
+      {selectedTags.length > 0 || effectiveGroupIds.length > 0 || source !== "all" || filterKind !== "all" || special !== "active" || healthIssue !== null || explorerProject !== "all" || filterLifecycle !== "all" || filterOrientation !== "all" || filterMimeType.trim() || advancedFilterCount ? (
        <section aria-label="Vault active filters" className="flex flex-wrap gap-1">
+        {healthIssue ? (
+         <button type="button" onClick={() => setHealthIssue(null)} aria-label="Clear Asset Health filter">
+          <StudioSpectrumTag label={"HEALTH · " + healthIssue.replace("-", " ") + " ×"} spectrumKey="advanced" />
+         </button>
+        ) : null}
         {selectedTags.map((tag) => (
          <button key={tag} type="button" onClick={() => setSelectedTags((current) => current.filter((value) => value !== tag))} aria-label={`Clear tag filter ${tag}`}>
           <StudioSpectrumTag label={`TAG · ${tag === "__untagged__" ? "UNTAGGED" : tag} ×`} spectrumKey={tag} />
@@ -2363,6 +2381,7 @@ const CreatorVaultOS: React.FC = () => {
           setSource("all")
           setFilterKind("all")
           setSpecial("active")
+          setHealthIssue(null)
           setFilterLifecycle("all")
           setFilterOrientation("all")
           setFilterUpdatedFrom("")
@@ -2382,7 +2401,7 @@ const CreatorVaultOS: React.FC = () => {
         </button>
        </section>
       ) : null}
-      {(selectedTags.length > 0 || effectiveGroupIds.length > 0) ? (
+      {(selectedTags.length > 0 || effectiveGroupIds.length > 0 || healthIssue !== null) ? (
        <div data-vault-filter-summary className="border-l-[3px] border-current px-3 py-2 text-[10px] font-black uppercase opacity-75" role="status" aria-live="polite">
         Showing {visibleAssets.length} of {filteredAssetCount} matching assets · {allAssets.length} total assets
        </div>
@@ -2471,6 +2490,19 @@ const CreatorVaultOS: React.FC = () => {
           options={["all", "landscape", "portrait", "square"]}
          />
         </div>
+        <section aria-label="Asset readiness filters" className="mt-2">
+         <div className="mb-1 text-[10px] font-black uppercase opacity-60">Asset Readiness</div>
+         <div className="grid grid-cols-2 gap-2">
+          {vaultHealthGroups.map((group) => (
+           <button key={group.id} type="button" data-vault-health-filter={group.id} aria-pressed={healthIssue === group.id} className="min-h-10 border-2 border-current/30 px-2 py-2 text-left text-[10px] font-black uppercase" onClick={() => {
+            setHealthIssue((current) => current === group.id ? null : group.id as "unassigned" | "untagged" | "flagged" | "missing-preview")
+            setSpecial("active")
+           }}>
+            {group.label} · {group.assets.length}
+           </button>
+          ))}
+         </div>
+        </section>
         <section aria-label="Advanced Metadata Filters" className="mt-2">
          <div className="mb-1 text-[10px] font-black uppercase opacity-60">Advanced Metadata Filters</div>
          <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
@@ -3574,9 +3606,17 @@ const CreatorVaultOS: React.FC = () => {
         <div className="grid grid-cols-2 gap-2">
          {vaultHealthGroups.map((group) => (
           <div key={group.id} className="border border-current/25 p-3" data-vault-health-group={group.id}>
-           <div className="text-xs font-black uppercase">{group.label}</div>
-           <div className="my-1 text-2xl font-black">{group.assets.length}</div>
-           <div className="text-[10px] font-bold opacity-60">{group.description}</div>
+           <button type="button" className="w-full text-left" onClick={() => {
+            setHealthIssue(group.id as "unassigned" | "untagged" | "flagged" | "missing-preview")
+            setSpecial("active")
+            setLibraryLimit(100)
+            assetLibraryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+           }}>
+            <div className="text-xs font-black uppercase">{group.label}</div>
+            <div className="my-1 text-2xl font-black">{group.assets.length}</div>
+            <div className="text-[10px] font-bold opacity-60">{group.description}</div>
+            <div className="mt-1 text-[10px] font-black uppercase">Show matching assets in Library →</div>
+           </button>
            {group.assets.length ? (
             <div className="mt-2 flex flex-col gap-2">
              {group.assets.slice(0, 3).map((asset) => (
@@ -3593,7 +3633,7 @@ const CreatorVaultOS: React.FC = () => {
               />
              ))}
              {group.assets.length > 3 ? (
-              <div className="text-[10px] font-bold opacity-60">Showing 3 of {group.assets.length}; use Explorer filters to narrow the full library.</div>
+              <div className="text-[10px] font-bold opacity-60">Showing 3 of {group.assets.length}; filter the Library to review all matching assets.</div>
              ) : null}
             </div>
            ) : (
@@ -3601,38 +3641,6 @@ const CreatorVaultOS: React.FC = () => {
            )}
           </div>
          ))}
-        </div>
-        <div className="border-t-[3px] border-current pt-3" data-vault-project-readiness-center>
-         <div className="mb-2 text-xs font-black uppercase">Project Packaging Readiness</div>
-         <div className="mb-3 text-[10px] font-bold opacity-60">
-          {projectReadinessRows.filter((row) => row.readiness.publishReady).length} publish-ready · {projectReadinessRows.filter((row) => !row.readiness.packageReady).length} missing packaging fields · {projectReadinessRows.filter((row) => row.readiness.packageReady && !row.readiness.publishReady).length} missing final video
-         </div>
-         {projectReadinessRows.length ? (
-          <div className="flex flex-col gap-2">
-           {projectReadinessRows.slice(0, 5).map(({ project, readiness }) => (
-            <div key={project.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border border-current/20 p-2" data-vault-project-readiness={project.id}>
-             <div className="min-w-0">
-              <div className="truncate text-xs font-black uppercase">{project.videoTitle?.trim() || project.id}</div>
-              <div className="text-[10px] font-bold opacity-60">
-               {readiness.publishReady
-                ? "PACKAGE + FINAL VIDEO READY"
-                : readiness.missingPackaging.length
-                 ? `MISSING: ${readiness.missingPackaging.join(", ")}`
-                 : "PACKAGE READY · FINAL VIDEO NOT LINKED"}
-              </div>
-             </div>
-             <SubToolboxInnerActionButton
-              label="Set Active"
-              iconName="folder"
-              tone="purple"
-              onClick={() => setActiveProject(project.id)}
-             />
-            </div>
-           ))}
-          </div>
-         ) : (
-          <StudioTextBox size="standard" role="status" aria-live="polite">{"No projects are available for packaging readiness review."}</StudioTextBox>
-         )}
         </div>
         <div className="text-[10px] font-bold opacity-55">
          Health checks are read-only. Select an asset to inspect it; this panel does not alter metadata automatically.

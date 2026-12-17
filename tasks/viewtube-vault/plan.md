@@ -677,6 +677,46 @@ Confirmed source findings:
 - **Next:** reduce Workspace Notes to a safe export/migration path and remove it from the core workspace picker; make the workspace preferences affordance compact; replace the standalone Asset Health surface with equivalent Library filters; then finish the Similarity & Usage Review scope and audit unused panel callers before removing any persistence or services.
 
 
+### 2026-12-10 — Execution record: Workspace Notes retirement and data export
+
+- **Implemented:** Workspace Notes is no longer offered as a selectable toolbox in Workspace Layout and is hidden from the normal workspace surface.
+- **Data preservation:** the existing scratchpad and checklist storage/services are intentionally retained. Workspace Layout now offers **Export Legacy Workspace Notes**, downloading a JSON archive containing all saved scratchpads and checklist items with an export timestamp.
+- **Compatibility:** the legacy `workspace-notes` module identity remains in the persisted module-order schema so existing saved layouts can be read without destructive migration. The workspace picker uses a separate supported-module list.
+- **Tests:** added a workspace-state contract asserting that Workspace Notes is absent from the picker while the legacy module identity remains in the saved module-order model.
+- **Verification:** release-gates run 608 was queued after the change. Results are pending; do not claim tests/build/typecheck pass until the workflow completes.
+- **Still open:** Asset Health needs to become actionable Library filters (unassigned, untagged, flagged, missing preview) before its standalone panel is retired. The export path needs a browser walkthrough to confirm the download includes pre-existing scratchpad and checklist records. No note or checklist storage was deleted.
+
+
+### 2026-12-10 — Execution record: Asset Health → Library filters
+
+- **Implemented on the existing Vault work branch:** added a canonical `healthIssue` filter to `searchVaultAssets` for unassigned, untagged, flagged-for-review and missing-preview assets. The checks run inside the canonical search pipeline, so they compose with the existing query, group, tag, project, type, sort and pagination filters.
+- **UI wiring:** the four health checks are available directly inside the Asset Library Filters sheet as compact readiness shortcuts, and the legacy summary cards also apply their corresponding Library filter. An active HEALTH chip clears that filter; Clear all also resets it. Individual sample-asset shortcuts remain available for direct Inspector selection.
+- **Count consistency:** health counts exclude archived/trashed assets to match the default ACTIVE Library state; the unassigned count checks both Project ID and project name. Opening a readiness shortcut resets the lifecycle state to ACTIVE.
+- **Regression coverage:** added adapter tests for all four health issue filters using mixed healthy/unhealthy assets.
+- **Preservation:** no asset metadata, groups, projects, notes, task records or health data were changed or deleted. This slice makes the checks actionable; it does not yet retire the opt-in Asset Health panel.
+- **Verification status:** source was read back after the edits. Tests have not yet been executed in a local checkout, and no GitHub Actions run was returned for the push head at the time of this update. Do not mark this slice certified until the new PR checks include the adapter test and view/typecheck/build checks.
+- **Next:** run focused adapter and CreatorVaultOS contract tests, TypeScript and production build; then verify the filter sheet on mobile and retire the duplicate panel only after its remaining project-readiness information has a clear owner and data-preservation checks pass.
+
+
+### 2026-12-11 — CI correction: missing preview semantics
+
+- Full-suite run `48700100940` exposed a real regression in the new health-filter test: the implementation treated an original asset URL as proof that a preview existed.
+- Corrected the canonical filter and Asset Health count to use `previewUrl` as the preview signal, independently of the source `url`.
+- Strengthened the adapter fixture: healthy assets have a preview URL; the missing-preview case retains its source URL but has no preview URL. This guards against the original false-negative.
+- The earlier run confirmed the production build and local smoke passed, but full suite, typecheck/static quality, focused contracts, Gemini governance and source governance failed. Those failures include broad pre-existing Studio/Gemini/type errors and are not all attributable to this Vault change. The Vault adapter test itself was one identified failure and is corrected on the latest head.
+- Latest corrective commit: `8400fe68d13809d95e7b9ebdbdaac2b2944da3fe`. A fresh release-gates run (`48700547105`) is queued/in progress; no pass is claimed until its Vault adapter test and remaining checks finish.
+
+
+### 2026-12-11 — Ownership correction: Project Packaging Readiness
+
+- Moved the detailed six-slot readiness summary (Script, Title, Thumbnail, Description, Tags / SEO, Final Video) into the existing Project Build Command in Project Builder. It shows package completeness and whether the final video is linked for the currently active Project.
+- Removed the cross-project Project Packaging Readiness list from the Vault Asset Health panel. Vault now stays focused on asset-level health checks; Project Builder owns project/package readiness.
+- Preserved `getVaultProjectReadiness`, ContentBuild reads, Project records, asset associations and all stored data. No project or ContentBuild records were migrated or deleted.
+- Updated the Vault UI contract test to assert the new ownership boundary and added a server-rendered Project Build Command test for the six slots and missing-final-video state.
+- Renamed the health issue label to “Missing previews” and clarified that the check is based on the generated `previewUrl`, not the source asset URL.
+- **Verification:** implementation commits are on the PR branch. A fresh CI run must validate the new Project Build Command test, updated Vault contract test, adapter preview regression and production build. No runtime/mobile acceptance claim yet.
+
+
 ### 2026-12-09 — Execution record: Workspace Notes preservation export
 
 - **Branch:** `codex/vault-notes-export-2026-12-09`, based on the latest `fix/studio-controls-regression-recovery-2026-10-31` head at `8491e5c941ae22a84e50c891b73ba555c974e309`.

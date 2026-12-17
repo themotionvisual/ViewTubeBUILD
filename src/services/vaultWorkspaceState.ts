@@ -50,6 +50,11 @@ export const DEFAULT_VAULT_VISIBLE_MODULES: VaultWorkspaceModuleId[] = [
  "inspector",
 ]
 
+// Workspace preferences expose active tools only; legacy scratchpads remain stored for export.
+export const VAULT_WORKSPACE_PICKER_MODULES: VaultWorkspaceModuleId[] = DEFAULT_VAULT_MODULE_ORDER.filter(
+ (id) => id !== "workspace-notes",
+)
+
 const PREVIOUS_DEFAULT_VAULT_VISIBLE_MODULES = [
  "asset-library",
  "image-workbench",

@@ -3,6 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 const source = fs.readFileSync(path.resolve(process.cwd(), "src/views/CreatorVaultOS.tsx"), "utf8")
+const projectBuildCommand = fs.readFileSync(path.resolve(process.cwd(), "src/components/projects/ProjectBuildCommand.tsx"), "utf8")
 
 describe("CreatorVaultOS selection toolbar and Inspector layout", () => {
  it("keeps selection actions in the Asset Library flow instead of a fixed bottom overlay", () => {
@@ -54,9 +55,11 @@ describe("CreatorVaultOS selection toolbar and Inspector layout", () => {
   expect(source).toContain('id: "flagged"')
   expect(source).toContain('id: "missing-preview"')
   expect(source).toContain('persistenceId="vault-asset-health"')
-  expect(source).toContain('data-vault-project-readiness-center')
-  expect(source).toContain('getVaultProjectReadiness({')
-  expect(source).toContain('label="Set Active"')
+  expect(source).not.toContain('data-vault-project-readiness-center')
+  expect(source).not.toContain('getVaultProjectReadiness({')
+  expect(projectBuildCommand).toContain('data-project-packaging-readiness={project.id}')
+  expect(projectBuildCommand).toContain('getVaultProjectReadiness({')
+  expect(projectBuildCommand).toContain('Missing final video')
  })
 
  it("keeps completed jobs collapsed behind Activity history", () => {
