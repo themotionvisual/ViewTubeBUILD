@@ -1489,14 +1489,18 @@
       "assetType": "community_post",
       "output": "multi-day CommunityPostPlan",
       "schema": "typed",
-      "status": "governed_current_main"
+      "status": "governed_current_main",
+      "source": "src/services/brain/assetStrategies/communityPost.ts",
+      "sourceSymbol": "communityPostStrategy"
     },
     {
       "id": "community-single-post-v1",
       "assetType": "community_post",
       "output": "single CommunitySinglePost",
       "schema": "typed",
-      "status": "governed_current_main"
+      "status": "governed_current_main",
+      "source": "src/services/brain/assetStrategies/communityPost.ts",
+      "sourceSymbol": "communitySinglePostStrategy"
     },
     {
       "id": "pinned-comment-v1",
