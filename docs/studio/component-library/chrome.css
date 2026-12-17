@@ -3,6 +3,10 @@
 :root{
   --lib-paper:#ffffff; --lib-ink:#000000; --lib-muted:#454545; --lib-wash:#f4f4f2; --lib-cyan:#36e0f6; --lib-coral:#ff7b66;
   --lib-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* The live components read their theme pair from an app-level provider; the
+     standalone file has no provider, so the page supplies the same v1 pair the
+     Studio Hub uses. Without it, menu surfaces compute to transparent. */
+  --pair-a:var(--lib-cyan); --pair-b:var(--lib-coral);
   --lib-gutter-l:max(16px, env(safe-area-inset-left, 0px)); --lib-gutter-r:max(16px, env(safe-area-inset-right, 0px));
   color-scheme:light;
 }

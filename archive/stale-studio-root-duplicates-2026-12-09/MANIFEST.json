@@ -1,0 +1,157 @@
+{
+  "created": "2026-12-09",
+  "reason": "Stale byte-different duplicates of Studio Controls sources. Canonical owners live under src/styles, src/studio-ui, src/components/studio-hub. Archived rather than deleted so the pre-consolidation state stays recoverable.",
+  "no_import_proof": "grep -rn '<name>' src server api scripts returned only docs archive references; verified before moving. Copy any file back to restore the pre-annotation state.",
+  "files": [
+    {
+      "archived_from": "<repo root>/AIBrainCommandInterface.tsx",
+      "file": "AIBrainCommandInterface.tsx",
+      "bytes": 105312,
+      "sha256": "588618318696ce4be275ac44cb2004780158724fa2c1f7c37a145e9db2f969e0"
+    },
+    {
+      "archived_from": "<repo root>/AIBrainRuntimeSurface.contract.test.ts",
+      "file": "AIBrainRuntimeSurface.contract.test.ts",
+      "bytes": 10518,
+      "sha256": "5022c672ec41936bad3980a943dee4a85df2802a05cfdbdaf199dc5def1ca6d9"
+    },
+    {
+      "archived_from": "<repo root>/BrainChatPrimitives.css",
+      "file": "BrainChatPrimitives.css",
+      "bytes": 1054,
+      "sha256": "79a067a3db77470bc220f9e46ad10fff8f9b203dbdde33ef11cbbd27dd9687dd"
+    },
+    {
+      "archived_from": "<repo root>/StudioControls.test.tsx",
+      "file": "StudioControls.test.tsx",
+      "bytes": 82510,
+      "sha256": "e4d93c068a99a20d0efb0e0590c12102aae18eb1362d321d02b081cd7a5395b9"
+    },
+    {
+      "archived_from": "<repo root>/StudioControls.tsx",
+      "file": "StudioControls.tsx",
+      "bytes": 140648,
+      "sha256": "aa96539ae0d398421367922fabd4d5c39a63a8692068acf54841b47c4705d0c7"
+    },
+    {
+      "archived_from": "src/components/StudioHubConfirmedPrimitiveCatalog.tsx",
+      "file": "StudioHubConfirmedPrimitiveCatalog.stale.tsx",
+      "bytes": 177351,
+      "sha256": "ce6960a59fa2d9ff4d87c144f6a68b45c98a6d93fabb156022db145567431baf"
+    },
+    {
+      "archived_from": "<repo root>/StudioHubConfirmedPrimitiveCatalog.tsx",
+      "file": "StudioHubConfirmedPrimitiveCatalog.tsx",
+      "bytes": 133017,
+      "sha256": "11841ba1756633960e8694154dee845b8d421b68966f7dee57771ceedc42783b"
+    },
+    {
+      "archived_from": "src/components/studio-hub/StudioHubRedesignedModulesCatalog.tsx",
+      "file": "StudioHubRedesignedModulesCatalog.superseded.tsx",
+      "bytes": 6483,
+      "sha256": "698c411379825247e30bcd8345547b708bc38946a4958342bdac02614d2f2fc0"
+    },
+    {
+      "archived_from": "<repo root>/StudioValueToggles.test.tsx",
+      "file": "StudioValueToggles.test.tsx",
+      "bytes": 9876,
+      "sha256": "38b709bc1ef1f18fd1c52cc5b9ab8a0b1a1016762aed7137f8804caea0e96ec3"
+    },
+    {
+      "archived_from": "<repo root>/StudioValueToggles.tsx",
+      "file": "StudioValueToggles.tsx",
+      "bytes": 12243,
+      "sha256": "d166026ad2e7f30f1eb021c764d62aabd1dfe7a595233ed54902082016e2861d"
+    },
+    {
+      "archived_from": "<repo root>/brain-tool-surface.css",
+      "file": "brain-tool-surface.css",
+      "bytes": 2597,
+      "sha256": "f5cfb0f5d08b7e23388e6e242ca86dff88a39c73410bb7e6d929a0a0c951f813"
+    },
+    {
+      "archived_from": "<repo root>/confirmed-library-layout.test.mjs",
+      "file": "confirmed-library-layout.test.mjs",
+      "bytes": 39540,
+      "sha256": "d8ba9f5f896558c4e3ba2a505a631639e49ca48c042144764eb233647b73bc4e"
+    },
+    {
+      "archived_from": "<repo root>/emit-studio-control-vars.mjs",
+      "file": "emit-studio-control-vars.mjs",
+      "bytes": 12275,
+      "sha256": "28f3e528b8ef9a812e69559a8d9de6f09231eeb737d7645b69f53123af3c838f"
+    },
+    {
+      "archived_from": "<repo root>/studio-control-distill-overrides.css",
+      "file": "studio-control-distill-overrides.css",
+      "bytes": 8058,
+      "sha256": "085beb7d74c670d69926aeca9fd4f937afa8f6ba31f62607f92993e68a8835f8"
+    },
+    {
+      "archived_from": "<repo root>/studio-control-parity.test.mjs",
+      "file": "studio-control-parity.test.mjs",
+      "bytes": 6360,
+      "sha256": "f5d2052cb63cbafa4afe7d921173f942f64fe985f189d5cfe9df3e311d75284b"
+    },
+    {
+      "archived_from": "<repo root>/studio-control-system.css",
+      "file": "studio-control-system.css",
+      "bytes": 290061,
+      "sha256": "259713d0027e218870fd0dfe4054d15ee90ba6f9c95fe69688852fdd27a8d1f5"
+    },
+    {
+      "archived_from": "<repo root>/studio-control-vars.generated.css",
+      "file": "studio-control-vars.generated.css",
+      "bytes": 4766,
+      "sha256": "0f4a62d44f74a1783982dff7001517bcd5e597b174ac51c5201f52fc68b365e1"
+    },
+    {
+      "archived_from": "<repo root>/studio-counter-primitives.test.mjs",
+      "file": "studio-counter-primitives.test.mjs",
+      "bytes": 10123,
+      "sha256": "da5031d6dc724833478469c2b445253e96ad9e8e189e637c38193e5020303ae6"
+    },
+    {
+      "archived_from": "<repo root>/studio-field-style-ownership.test.mjs",
+      "file": "studio-field-style-ownership.test.mjs",
+      "bytes": 3585,
+      "sha256": "866ba2c8aef8a2ee56d717d104f9e48195fe65bbff4559d637ec44ceec83ec39"
+    },
+    {
+      "archived_from": "<repo root>/studio-floating-input-typography.test.mjs",
+      "file": "studio-floating-input-typography.test.mjs",
+      "bytes": 5244,
+      "sha256": "becfb9fa72dfc7e01b203a2db72188194bf6c46cc5cf114ac73601aa864cc4c6"
+    },
+    {
+      "archived_from": "<repo root>/studio-input-token-ownership.test.mjs",
+      "file": "studio-input-token-ownership.test.mjs",
+      "bytes": 5882,
+      "sha256": "557820781e14b365509f3f99550121e7f2ee71e3e76ab9908fe8b018e3dffe5e"
+    },
+    {
+      "archived_from": "<repo root>/studio-inter-module.css",
+      "file": "studio-inter-module.css",
+      "bytes": 6840,
+      "sha256": "1d189d22080e0b36b083dec4c4e67623e8018181da31421ebda45b522de7a03e"
+    },
+    {
+      "archived_from": "<repo root>/studio-split-text-input.css",
+      "file": "studio-split-text-input.css",
+      "bytes": 4240,
+      "sha256": "3ac7da19945bd963b40d190ea24d79a874dd56603fa65d6a771126481b51d414"
+    },
+    {
+      "archived_from": "<repo root>/studio-text-box-strokes.test.ts",
+      "file": "studio-text-box-strokes.test.ts",
+      "bytes": 2092,
+      "sha256": "ee2233788604c44c95c6e2b31e9245f0531066fbbef7f6ee8312fb32edb74870"
+    },
+    {
+      "archived_from": "<repo root>/tokens.ts",
+      "file": "tokens.ts",
+      "bytes": 14009,
+      "sha256": "9bce44a8a5bf19d583e6b27375db326f987e0772f6808fa07337bdd32f606c0a"
+    }
+  ]
+}

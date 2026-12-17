@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useBrain } from "../context/useBrain"
 import { CHANNEL_CONTEXT_QUESTIONS } from "../context/channelContextQuestions"
 import { scoreContext } from "../context/ChannelContextScoring"
+import { buildChannelContextGraph } from "../context/ChannelContextGraphBuilder"
 import { loadAiBrainContext } from "../services/aiBrainContext"
 import { buildCreatorAnswerEvidenceRecords, isCreatorAnswerProfileEligible } from "../services/brain/CreatorAnswerEvidence"
 import { BrainScopeSummary } from "../components/brain/BrainScopeSummary"
@@ -181,6 +182,7 @@ export default function BrainControlsPage() {
     ? buildCreatorAnswerEvidenceRecords(creatorProfile, creatorEvidenceChannelId)
     : []
   const evidenceIds = new Set(creatorAnswerEvidence.map(record => record.id))
+  const channelContextGraph = buildChannelContextGraph(creatorProfile.channelContext, creatorAnswerEvidence, creatorEvidenceChannelId)
   return <main className="min-h-screen bg-[#f5f5f2] text-black">
     <div className="mx-auto grid w-full max-w-[1120px] min-w-0 gap-4 p-2 sm:p-4 md:gap-5 md:p-6">
       <header className="grid min-w-0 gap-3 border-b-[3px] border-black pb-4">
@@ -242,6 +244,19 @@ export default function BrainControlsPage() {
                   <span className="text-[10px] font-black uppercase">{question.title}</span>
                   <span className="break-words text-xs font-bold">{answer || "Not answered"}</span>
                   <span className="break-all text-[9px] font-bold text-black/55">{hasEvidence ? evidenceId : answer ? "Evidence waits for an exact active-channel match." : "No answer evidence until answered."}</span>
+                </li>
+              })}
+            </ul>
+          </StudioCollapsingTwoLineModule>
+          <StudioCollapsingTwoLineModule title="Channel context map" description="Read-only relationships derived from this channel's saved creator profile. Evidence links are attached only when the exact channel scope matches." sizeVariant="standard" split="double" className="min-w-0">
+            <ul className="grid min-w-0 gap-1 p-2">
+              {channelContextGraph.nodes.map(node => {
+                const edge = channelContextGraph.edges.find(candidate => candidate.to === node.id)
+                const relationship = edge?.relationship === "competes_with" ? "Competes with channel" : edge?.relationship === "contains" ? "Priority theme" : "Channel identity"
+                return <li key={node.id} className="grid min-w-0 gap-1 border-b border-black/15 py-2 last:border-b-0">
+                  <span className="text-[10px] font-black uppercase">{relationship}</span>
+                  <span className="break-words text-xs font-bold">{node.label}</span>
+                  <span className="break-all text-[9px] font-bold text-black/55">{node.evidenceIds.length ? `Scoped creator evidence: ${node.evidenceIds.join(", ")}` : "Context only — no channel-scoped evidence reference attached."}</span>
                 </li>
               })}
             </ul>

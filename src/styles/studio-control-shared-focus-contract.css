@@ -70,6 +70,24 @@
   outline: none;
 }
 
+/* Composite double controls (counter + side toggle, labeled double side toggle)
+   share the double-split counter's focus design: one secondary outline on the
+   composition's outer perimeter, never on the centre divider. :has keeps the
+   perimeter tied to whichever half is in use for pointer interaction, where
+   :focus-within alone is unreliable; the active child keeps its own black text
+   while the untouched half stays at rest. */
+.vt-studio-value-toggle--double:has([data-vt-interaction-focus="true"]),
+.vt-studio-value-toggle--double:has(:focus-within) {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-value-toggle--double :is(.vt-studio-counter, .vt-studio-side-counter)[data-vt-interaction-focus="true"],
+.vt-studio-value-toggle--double :is(.vt-studio-counter, .vt-studio-side-counter):focus-within,
+.vt-studio-value-toggle--double .vt-studio-value-toggle--nested[data-vt-interaction-focus="true"] {
+  outline: none;
+}
+
 .vt-studio-counter,
 .vt-studio-side-counter,
 .vt-studio-left-counter,

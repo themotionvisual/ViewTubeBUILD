@@ -76,7 +76,7 @@ button.vt-studio-icon-title:focus-visible {
   font-weight: 1000;
   font-size: var(--vt-icon-title-title-font);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: #000;
   -webkit-text-stroke: 0.35px #000;
@@ -87,7 +87,7 @@ button.vt-studio-icon-title:focus-visible {
   font-weight: 600;
   font-size: var(--vt-icon-title-subtitle-font);
   line-height: 1.1;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
   color: #222;
   text-transform: none;
 }

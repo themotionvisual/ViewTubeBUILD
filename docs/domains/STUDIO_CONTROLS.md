@@ -52,6 +52,7 @@ Studio Controls does not own:
 | Specialist plugin procedures | `docs/plugins/viewtube-studio-design/` (versioned skill snapshot; subordinate to this authority) |
 | CSS-focused Grok helper | `.grok/skills/css-ui-system-organizer/SKILL.md` (specialist helper; subordinate to this authority) |
 | Work protocol | `docs/ui/studio-work/README.md` and `AGENT_PROMPT.md` |
+| Outstanding work crosswalk | `docs/domains/studio-controls/STUDIO_CONTROLS_OUTSTANDING_WORK_REGISTER_2026-12-11.md` (navigation/reconciliation only; workbook JSON remains status authority) |
 
 The authoring guide and global defaults index are subordinate specifications. This domain authority defines ownership and routing; it does not copy their detailed component contracts.
 
@@ -65,6 +66,19 @@ The Studio work workbook is a bounded execution aid. It does not replace canonic
 4. Toolbox/SubToolbox compatibility wrappers may remain, but must delegate rather than fork Studio behavior or duplicate control CSS.
 5. New and changed controls must preserve documented API, size, accessibility, state, keyboard, and reduced-motion contracts.
 6. Do not remove, rename, or archive source material until consumers, provenance, unique contributions, and regression coverage have been reconciled.
+
+## Beta button design exception
+
+`StudioBetaButtonDesignModule` (`src/studio-ui/primitives/StudioBetaButtonDesignModule.tsx`, `src/styles/studio-beta-button-design-module.css`) is a presentation module, not a new control. It renders the canonical Button, Split Button, Square Icon Button and Circle Icon Button at the 44px standard tier inside one opt-in scope, `.vt-studio-beta-button-design`.
+
+Inside that scope only, `src/styles/studio-beta-button-design.css` re-enables shadow and travel:
+
+- Rest: `translate(-3px, -3px)` with a `3px 3px` hard cast of `color-mix(secondary 50%, transparent)` in the button's standard location.
+- Hover: `translate(-1.5px, -1.5px)` with a `1.5px 1.5px` cast.
+- Press: seated at `0 0` with no cast.
+- Transition: `120ms cubic-bezier(.2,.8,.2,1)` on `translate` and `box-shadow`, removed for `prefers-reduced-motion`.
+
+Canonical Studio buttons stay flat: the global flat-shell policy is untouched, and `scripts/audit/studio-beta-button-scope.test.mjs` fails if any other Studio sheet gives a button a shadow or travel, or if a beta rule is not scoped to the beta class. Promoting this design to canonical defaults requires a new user confirmation and a status change on STUDIO-14.
 
 ## Verification contract
 
@@ -83,12 +97,12 @@ Use the repository's current Verification authority and the existing Studio work
 
 ## Current reconciliation evidence
 
-This authority is being registered from the current integration branch, not certified against production `main`.
+This authority is maintained on the repository's default branch. Runtime certification remains evidence-gated; the separate `main` branch is divergent and must not be assumed to contain the same source state.
 
 - PR #1, **Consolidate beta launch and Studio Controls work**, is open from `fix/studio-controls-regression-recovery-2026-10-31` to `main`. GitHub metadata observed 2026-12-09 reports 1,677 changed files, 8,961 commits, 402,134 additions, 7,890 deletions, and `mergeable=false`. The changed-file listing contains 1,677 paths; 528 match Studio, control, toolbox, beta, or Sovereign governance search terms. This is a search-filter count, not 528 verified unique features.
 - The PR description reports a passing build and two focused checks, but also five remaining full-focus-audit failures and no browser/screenshot verification. These are PR-reported results, not tests rerun by this domain-registration change.
 - A branch-name search for `studio` returned a broad candidate pool (the prior inventory recorded 563 names). The query intentionally includes Brain, Vault, calendar, test, audit, and other branches that mention Studio; it is not a validated count of Studio Controls source branches or proof that candidates contain unique, unmerged work.
-- The Beta Branch Collection currently has file-level overlap with this domain in the Studio defaults index, component-library source of truth, token hierarchy, confirmed primitive catalog and tests, StudioPanelAccordion, and Studio control CSS. Route each overlapping file to its owning domain and preserve its branch/commit provenance. This is a specific coordination need, not justification for a permanent cross-domain system.
+- The Beta Branch Collection currently has file-level overlap with this domain in the Studio defaults index, component-library source of truth, token hierarchy, confirmed primitive catalog and tests, StudioPanelModule, and Studio control CSS. Route each overlapping file to its owning domain and preserve its branch/commit provenance. This is a specific coordination need, not justification for a permanent cross-domain system.
 
 No Studio branch has been merged or deleted by this registration.
 
@@ -114,7 +128,7 @@ This domain is a sibling of every other registered domain. It inherits shared go
 
 ## User-confirmed visual contract and implementation gap
 
-The current visual contract is the colorful neo-brutalist ViewTube system using the existing VT12 palette and semantic color pairs. For widget surfaces and Studio Controls used within them:
+The dashboard/widget visual contract is the colorful neo-brutalist ViewTube system using the existing VT12 palette and semantic color pairs. This rule governs dashboard and widget CSS UI components/primitives only; it does not govern the Studio Controls system:
 
 - **No black widget text, strokes, or borders.** Use the active VT12 semantic palette pair for foreground, border, inline stroke, and focus outline. Do not introduce raw black as a default or fallback.
 - Resting text inputs use a very light tint of the active widget/pair color with a slightly more saturated palette-colored border and caret.
@@ -122,13 +136,13 @@ The current visual contract is the colorful neo-brutalist ViewTube system using 
 - Mobile widget/control surfaces fill the available width; do not shrink established title typography to solve layout problems.
 - Any deliberate black treatment requires a separately named, explicitly user-approved exception; legacy documentation or current code is not approval.
 
-**Known implementation gap:** current source snapshots still contain black field borders/text/glyph rules in `src/styles/studio-control-fields.css` and related primitive styles. The documentation and skill updates establish the target contract; they do not claim the runtime migration is complete. Track the source changes, generated token output, catalog specimens, regression tests, and browser screenshots as a separate bounded Studio Controls implementation workstream.
+**Scope correction:** black field borders, text, strokes, and glyph treatments in `src/styles/studio-control-fields.css` and Studio Controls primitives are not violations of the dashboard/widget no-black rule. Do not migrate, override, or remove them on the basis of that rule. Studio Controls must be evaluated against its own component-specific visual contracts and approved design decisions; any separate Studio Controls color change requires its own explicit scope and regression evidence.
 
 ## Branch-level feature preservation
 
 The initial 12-candidate branch inventory is recorded in [`docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md`](studio-controls/BRANCH_PRESERVATION_MATRIX.md) (registry ID `DOC-AUDIT-STUDIO-BRANCH-MATRIX`). A fully paginated `studio` search returned 563 unique names; 12 high-signal branches have been compared against the current recovery base. Three historical candidates are ancestors with no unique commits; four focused/divergent branches contain unique implementation work requiring selective review; broader integration branches contain audit/handoff documents that need owner reconciliation.
 
-The calendar/global-primitive donor includes some explicit black text/stroke/focus changes. Those conflict with the current ViewTube requirement for palette-driven colored outlines and no black widget text/strokes/borders. Such changes must be excluded or adapted, not imported wholesale. The current base already has canonical Resource Split Button and Panel Accordion primitives, so their old donor implementations must not be reintroduced.
+The calendar/global-primitive donor includes some explicit black text/stroke/focus changes. The dashboard/widget no-black rule does not automatically prohibit these treatments in Studio Controls; assess them against the specific component contract and regression history. Apply the no-black rule only where the implementation is actually a dashboard/widget CSS UI component or primitive. The current base already has canonical Resource Split Button and Panel Module primitives, so their old donor implementations must not be reintroduced.
 
 
 ## Preserved Master–Studio donor resources
@@ -139,3 +153,10 @@ The historical Master–Studio audit package is preserved and routed through [`d
 ## Current PR #4 lineage check — 2026-12-09
 
 The active domain-registration PR is [#4](https://github.com/ViewtubeConor/viewtube/pull/4), head `agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09`, based on `fix/studio-controls-regression-recovery-2026-10-31`. The comparison snapshot against default-branch head `5dadc3ea068969b86bc8885eaea79b1e1d8a6c1f` was 97 commits ahead / 78 behind, status `diverged`; GitHub reports `mergeable=false`. This is branch drift, not evidence that the domain documentation is wrong. Refresh from the latest base before merge; preserve the existing domain inventory and re-check conflicts. No merge is authorized by this record.
+
+
+## Comprehensive audit — default-branch continuation
+
+The audit documentation is integrated through [PR #96](https://github.com/ViewtubeConor/Viewtube/pull/96). The current Phase 2 export/catalog/CSS reconciliation is recorded in [PHASE_2_EXPORT_CATALOG_CSS_EDGE_MATRIX.md](../studio/audit/PHASE_2_EXPORT_CATALOG_CSS_EDGE_MATRIX.md). It confirms 16 active taxonomy families, 65 module inventory records, 100 required specimen names present in both the public barrel and catalog marker set, and identifies the next AST and ordered-CSS analysis gaps.
+
+**Color-policy boundary:** the no-black rule applies to dashboard/widget CSS UI components and primitives only. It does not govern Studio Controls. The prior VT12 Studio Controls migration proposal has been superseded; do not migrate Studio Controls colors under that rule.

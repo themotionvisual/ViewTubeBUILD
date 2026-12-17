@@ -285,13 +285,8 @@ These rules apply to the Component Library presentation layer and do **not** cha
 - Anatomy is square icon rail → title region → optional header actions → content.
 - It is appropriate for tightly scoped embedded workflows such as the Video Manager thumbnail editor.
 
-### Rich Video Selector
-- Video Selector is a direct L0 compound and must not require a surrounding SubToolbox.
-- Trigger anatomy follows SubToolbox split-left proportions.
-- The square left rail contains the thumbnail at the top with equal visible fill margin and compact publish-date/runtime badges below it.
-- Title uses up to two full lines, dynamically reduces type for long titles, uses clipping rather than ellipsis, and never deliberately renders an ellipsis.
-- The opened panel is portaled above shell overflow/stacking contexts and carries the owning pair-A/pair-B values into the portal.
-- Search is the first row of the opened panel and uses the canonical split-left Search field.
+### Rich Video Selector (removed 2026-12-09, STUDIO-41)
+- `SubToolboxVideoSelector` and `StudioVideoSelector` were deleted. Video Manager now uses `StudioVideoCatalogDropdown`.
 
 ### Studio Upload Frame
 - `StudioUploadFrame` is the default reusable upload surface in the Confirmed Primitive Library.
@@ -312,7 +307,7 @@ These rules apply to the Component Library presentation layer and do **not** cha
 - The Confirmed Primitive Library renders these production components rather than parallel SubToolbox implementations.
 
 ### Video Manager production order
-1. Direct L0 Video Selector.
+1. Video catalog dropdown (`StudioVideoCatalogDropdown`).
 2. Video Details SubToolbox.
 3. Labeled Title field.
 4. Thumbnail Mini SubToolbox with Upload and Generate header actions.
@@ -492,13 +487,14 @@ The catalog's Text Input, Textarea, and Number Field use the canonical Studio Co
 ## Closeable Badge + Tag Editor — confirmed Studio Controls family
 
 Canonical implementation:
-- TSX: `src/studio-ui/primitives/StudioControls.tsx` exports `StudioCloseableBadge` and `StudioTagEditor`.
+- TSX: `src/studio-ui/primitives/StudioControls.tsx` exports `StudioCloseableBadge`, `StudioEditableCloseableBadge`, and `StudioTagEditor`.
 - CSS: `src/styles/studio-control-system.css` owns badge, close-swap, fade, tag-composer, square-action, and fly-to-badge animation rules.
 - Pair ownership: primary is `--pair-a`; secondary is `--pair-b`. Consumers should set the colorway on the containing scope; do not hardcode per-tag color pairs.
 
 ### Explicit global-rule exceptions
 
-- **Closeable badge:** 20px tall pill, 16px Inter 1000 uppercase label, primary fill, label color mixed 50% with white, 16px secondary-filled close circle, primary-colored X. These dense metadata chips intentionally do not use the standard 44px / compact 28px control height.
+- **Closeable badge:** intrinsic-width pill with no outer border. Its height inherits the global Studio bracket: Supreme 60px, Standard 44px, Compact 28px, Mini 20px, Micro 12px. Geometry preserves the original 20px reference ratio at every tier: label 0.8× height, action circle 0.8× height, glyph 0.75× circle, stroke 0.125× height, gap 0.3× height, left padding 0.4× height, right padding 0.1× height. Labels ellipsize within the pill; action buttons remain square circles. The badge is not a separate size-ladder exception.
+- **Editable closeable badge:** same shell and trailing remove action, with a leading circular pencil action. Pencil enters edit mode, replacing the label with a rounded text input; the action becomes a checkmark to commit. Enter commits, Escape cancels, and `onEdit` receives the uppercase saved label.
 - **Close animation:** close-circle/X colors swap three times at 180ms per cycle; the badge then fades over 1 second before its owner removes it.
 - **Entry animation:** badges use a 450ms ease-out scale/fade entrance. Reduced-motion preference disables nonessential animation.
 - **Tag editor actions:** plus/check squares are 32px, 3px black stroke, 8px radius, with a 4px secondary-pair offset shadow at 45% opacity. This is a named compound exception rather than a new global control size.
@@ -509,7 +505,7 @@ Canonical implementation:
 Certification requirements:
 - Render the production TSX exports in the Confirmed Primitive Library rather than reproducing them with catalog-only markup.
 - Verify add, Enter-to-confirm, Escape-to-cancel, close-swap/fade/removal, controlled `value` / `onChange`, color-pair inheritance, keyboard focus, and reduced-motion behavior.
-- The 20px badge and 32px composer action sizes are the only deliberate geometry exceptions for this family; all other typography, color and motion should inherit the Studio Controls token/pair system.
+- The content-width badge shell is a width exception only; its height follows the global size bracket. The 32px composer action size remains a deliberate geometry exception; all other typography, color and motion should inherit the Studio Controls token/pair system.
 
 
 ## Confirmed Button / Split-left / Icon Button Variant Matrix — 2026-10-15
@@ -518,7 +514,6 @@ The Confirmed Primitive Library must render production imports, not locally redr
 
 ### Button families
 - StudioButton: 44px standard and 28px compact; accent, neutral, danger, warning, and success tones; selected, disabled, and loading states; inherited keyboard focus, tactile press, and reduced-motion behavior.
-- StudioActionButton: prominent workflow-action role, Supreme 60px by default, with standard/compact variants using shared tier tokens; no separate 56px size family.
 - StudioIconButton: icon-only wrapper over StudioButton; inherits button sizing, tone, selected, disabled, loading, and focus contracts.
 
 ### Split-left families
@@ -762,7 +757,7 @@ This is a catalog information-architecture contract. It does not change the visu
 - Empty bar-toggle segments use 50% white / 50% primary fill; filled segments are black. Bars match the tier text height, use 2.5:1 height-to-width geometry and a slight radius; the percentage tooltip appears on focus. Counter value ratio is named in STUDIO_COUNTER_NUMBER_TOKENS; bar height/ratio/radius/fill are named in STUDIO_BAR_TOGGLE_TOKENS and emitted from the canonical token source. Recovery CSS must not duplicate these geometries.
 - Vertical word-toggle handles use measured word-block bounds (no line-height fudge) and the same side-inset/corner-radius relationship as the horizontal word-toggle handle. Competing fixed-inset recovery overrides are prohibited.
 - The Arrow / Side / Double Side / Bar Toggle family gallery covers Supreme, Standard, Compact, Mini, and Micro. Arrow Toggle includes left/right/double icon rails; Side Toggle includes left/right action-rail orientation; Double Side Toggle includes V1/V2 and primary/secondary/black-primary-text right faces. Horizontal Word Toggle and Vertical Word Toggle each cover all five sizes × four documented skins. Do not imply unsupported sizes for other primitives.
-- Numeric Steppers (`StudioInlineStepper`, `StudioSplitStepper`) and `StudioVideoModule` / `StudioVideoSelector` were removed 2026-12-09 (STUDIO-41); they are not in the code, the CPL or the Representatives section.
+- Inline and Split Steppers were removed 2026-12-09 (STUDIO-41); numeric stepping uses the Counter family.
 - `StudioDoubleSplitWordCounter` keeps its solid primary value-pane fill and inherited primary/default numeral treatment; it must not receive the 50%-white/primary numeral-rest blend. Arrow and Side Toggle faces inherit their normal control text color. The 50% white/primary mix remains limited to the controls whose contract explicitly calls for it.
 - Bar Toggle geometry and fills are owned by `src/styles/studio-control-value-toggles.css` and consume generated `STUDIO_BAR_TOGGLE_TOKENS` variables: bar height equals tier text height, height-to-width ratio is 2.5:1, radius is tokenized, empty segments are 50% white/primary, and filled segments use the tokenized black fill. Its tooltip is shown only during focus-within on the rightmost filled bar and includes a secondary-color downspout. Bar geometry, tooltip, and generic split-rail stacking must not be reintroduced in `studio-control-distill-overrides.css`; generic split-rail stacking belongs to `studio-control-core.css`.
 - Double-split slider palette is secondary side rails, primary center track, and a 50% white/secondary active progress fill. Gallery copy must describe that exact implementation.

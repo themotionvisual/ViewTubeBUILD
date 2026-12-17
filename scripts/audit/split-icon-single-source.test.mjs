@@ -96,6 +96,26 @@ test("split icon sections and icon-group sections take geometry only from studio
   assert.deepEqual(offenders, [], `Move these declarations into ${SPLIT}:\n${offenders.join("\n")}`)
 })
 
+test("square icon group geometry has one palette-colored owner", () => {
+  const entry = read("src/styles/studio-control-entry.css")
+  const imports = [...entry.matchAll(/@import\s+"([^"]+)"/g)].map((m) => m[1])
+  assert.ok(!imports.includes("./studio-square-icon-group-dividers.css"),
+    "the separate divider sheet must not compete with the canonical split-icon owner")
+  assert.equal(fs.existsSync(path.join(root, "src/styles/studio-square-icon-group-dividers.css")), false,
+    "the duplicate square-icon group stylesheet must be retired")
+
+  const groupRules = rules(read(SPLIT)).filter(({ selector }) => selector.includes("square-icon-button-group"))
+  const borderDeclarations = groupRules.flatMap(({ body }) => body.split(";"))
+    .map((declaration) => declaration.trim())
+    .filter((declaration) => /^border(?:-(?:left|right|top|bottom))?\\s*:/i.test(declaration))
+  assert.ok(borderDeclarations.some((declaration) => /^border\\s*:[^;]*#000(?:000)?\\b/i.test(declaration)),
+    "the square icon group must have one black outer perimeter")
+  assert.ok(borderDeclarations.some((declaration) => /^border-(?:left|right)\\s*:[^;]*#000(?:000)?\\b/i.test(declaration)),
+    "the square icon group must use black internal dividers")
+  assert.ok(borderDeclarations.every((declaration) => /#000(?:000)?\\b/i.test(declaration) || /:\\s*0(?:px)?\\s*$/i.test(declaration)),
+    "square icon group borders must not fall back to the orange/secondary pair")
+})
+
 test("caret-color and caret-shape are declared only in studio-text-caret.css", () => {
   const offenders = []
   for (const file of cssFiles) {
@@ -114,7 +134,15 @@ test("caret-color and caret-shape are declared only in studio-text-caret.css", (
 test("single sources are imported last by the studio entry and globally by index.css", () => {
   const entry = read("src/styles/studio-control-entry.css")
   const imports = [...entry.matchAll(/@import\s+"([^"]+)"/g)].map((m) => m[1])
-  assert.deepEqual(imports.slice(-2), ["./studio-split-icon-section.css", "./studio-text-caret.css"])
+  // The geometry owners are ordered relative to each other, not literally last:
+  // split perimeters and the data-visual module sheet were appended after the
+  // caret layer, so pin the order instead of the tail positions.
+  const at = (name) => imports.indexOf(name)
+  assert.ok(at("./studio-control-requested-refinements-2026-12-09.css") >= 0, "requested refinements must remain registered")
+  assert.ok(at("./studio-control-requested-refinements-2026-12-09.css") < at("./studio-split-icon-section.css"), "canonical geometry follows correction layers")
+  assert.ok(at("./studio-split-icon-section.css") >= 0, "split icon sheet must be imported by the control entry")
+  assert.ok(at("./studio-split-icon-section.css") < at("./studio-split-button-geometry.css"), "split perimeters follow the icon sheet")
+  assert.ok(at("./studio-split-button-geometry.css") < at("./studio-text-caret.css"), "the caret remains the final field layer")
   assert.match(read("src/index.css"), /@import\s+"\.\/styles\/studio-text-caret\.css"/)
   assert.ok(!fs.existsSync(path.join(src, "styles/studio-control-corrections-10-31-1.css")), "duplicate corrections sheet must stay deleted")
 })

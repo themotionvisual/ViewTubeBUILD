@@ -18,7 +18,7 @@
   --vt-msm-font: var(--vt-studio-control-font-size, 38px);
   --vt-msm-font-weight: var(--vt-studio-control-font-weight, 1000);
   --vt-msm-line-height: var(--vt-studio-control-line-height, 1);
-  --vt-msm-letter-spacing: var(--vt-studio-control-letter-spacing, -0.02em);
+  --vt-msm-letter-spacing: var(--vt-studio-control-letter-spacing, 0);
   --vt-msm-text-stroke: var(--vt-studio-control-text-stroke, 1px);
   --vt-msm-icon: var(--vt-studio-control-icon-size, 38px);
   --vt-msm-icon-stroke: var(--vt-studio-control-icon-stroke, 1.9);
@@ -256,6 +256,8 @@
 .vt-studio-msm__section[data-open="true"] .vt-studio-msm__panel-inner {
   padding: 12px;
 }
+
+
 
 @media (prefers-reduced-motion: reduce) {
   .vt-studio-msm__panel {

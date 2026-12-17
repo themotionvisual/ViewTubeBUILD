@@ -1,8 +1,10 @@
 import React from "react"
 import { StudioPublishingCard } from "../../studio-ui/compositions/StudioPublishingCard"
-import { StudioSplitTextInput, StudioSplitLeftTextInput, StudioSplitRightTextInput, StudioDoubleSplitTextInput, StudioResourceSplitButton } from "../../studio-ui"
+import { StudioSplitLeftTextInput, StudioSplitRightTextInput, StudioResourceSplitButton, StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect, StudioSegmentedIconButtonGroup } from "../../studio-ui"
 import { Check, Home, Info, Search, Settings2, Sparkles } from "lucide-react"
 import { StudioSplitAccordionCatalogSpecimens } from "./StudioSplitAccordionCatalogSpecimens"
+import { ConfirmedSwitchVariantRows } from "./ConfirmedSwitchVariantRows"
+import { ConfirmedChoiceVariantRows, CONFIRMED_CHOICE_COLOURING_SETTINGS } from "./ConfirmedChoiceVariantRows"
 import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
 import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
 import { StudioDailyOracleModule, StudioInteractiveChecklist, StudioSpectrumSurface, StudioSplitIconSection, StudioToneIconTitleModule } from "../../studio-ui"
@@ -17,7 +19,6 @@ import {
   Studioswitch,
   StudioTwoLineButton,
   StudioSplitTwoLineButton,
-  StudioActionButton,
   StudioSplitRightButton,
   StudioCollapsingTwoLineModule,
   StudioRadio,
@@ -25,13 +26,14 @@ import {
   StudioXCheckbox,
   StudioLegendMultiDropdown,
   StudioCounter,
+  StudioSlider,
   StudioDoubleSplitSlider,
-  StudioSideCounter,
+  StudioDoubleSplitSideTextCounter,
+  StudioDoubleSplitSideCounter,
+  StudioChoice,
   StudioSideTextCounter,
   StudioSideTextCounterIcon,
-  StudioLeftCounter,
   StudioLeftWordCounter,
-  StudioLeftWordSlider,
   StudioSplitLeftButton,
   StudioDoubleSplitButton,
   StudioSplitLeftBadge,
@@ -52,35 +54,45 @@ import {
   StudioVerticalWordToggle,
   StudioSpectrumTag,
   StudioCloseableBadge,
+  StudioEditableCloseableBadge,
   StudioBrainStatusBadge,
   StudioBrainStatusIndicator,
   StudioTagEditor,
   StudioSplitLeftDropdown,
   StudioUploadFrame,
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS,
+} from "../../studio-ui/primitives/StudioControls"
+import {
   StudioArrowToggle,
   StudioSideToggle,
   StudioDoubleSideToggle,
   StudioBarToggle,
-} from "../../studio-ui/primitives/StudioControls"
-import { StudioPanelAccordion } from "../../studio-ui/primitives/StudioPanelAccordion"
-import { StudioDoubleSplitWordCounter } from "../../studio-ui/primitives/StudioValueToggles"
+} from "../../studio-ui/primitives/StudioValueToggles"
+import { StudioPanelModule } from "../../studio-ui/primitives/StudioPanelModule"
+import { StudioBetaButtonDesignModule } from "../../studio-ui/primitives/StudioBetaButtonDesignModule"
+import { StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter, StudioDoubleSideTextCounter } from "../../studio-ui/primitives/StudioValueToggles"
+import { StudioLabeledDoubleSideToggle } from "../../studio-ui/primitives/StudioLabeledDoubleSideToggle"
+import { StudioBarToggleTooltip } from "../../studio-ui/primitives/StudioBarToggleTooltip"
+import { StudioCounterSideToggleDesign } from "./StudioCounterSideToggleDesign"
+import { StudioTagEditorBox } from "../../studio-ui/primitives/StudioTagEditorBox"
 import { StudioSplitAccordion } from "../../studio-ui/primitives/StudioSplitAccordion"
 import { StudioCalendarEventChip, StudioCalendarMultiDayBar, StudioCalendarThumbnailEventChip, StudioCalendarMediaRail } from "../../studio-ui/primitives/StudioCalendarPrimitives"
 import { StudioDropdown } from "../../studio-ui/primitives/StudioDropdown"
 import { StudioInterModule, StudioTwoLineInterModule } from "../../studio-ui/primitives/StudioInterModule"
 import { StudioVideoCatalogDropdown } from "../../studio-ui/primitives/StudioVideoCatalogDropdown"
+import { StudioChevronLeftDropdown, StudioChevronRightDropdown, StudioIconChevronDropdown } from "../../studio-ui/primitives/StudioChevronDropdowns"
 import { StudioTagInputEditor } from "../../studio-ui/primitives/StudioTagInputEditor"
+import { ConfirmedNewDesignSpecimens } from "./StudioConfirmedNewDesignSpecimens"
+import { StudioChevronStepperComposition } from "./StudioChevronStepperComposition"
+import { StudioSplitLeftBadgeSwitchComposition } from "./StudioSplitLeftBadgeSwitchComposition"
+import { StudioSplitLeftBadgeSwitch } from "../../studio-ui/compositions/StudioSplitLeftBadgeSwitch"
 import { StudioDataVisualModule } from "../../studio-ui/primitives/StudioDataVisualModule"
 import { StudioTooltip, StudioPopover, StudioModal, StudioDrawer, StudioAlert, StudioToastStack, useStudioToasts } from "../../studio-ui/primitives/StudioOverlays"
 import { StudioVideoStandIn } from "../../studio-ui/primitives/StudioVideoCatalogDropdown"
 import { StudioLayoutBuilder } from "../../studio-ui/primitives/StudioLayoutBuilder"
 import { StudioMultiSectionModule } from "../../studio-ui/primitives/StudioMultiSectionModule"
 import { StudioMultiSectionModuleCatalogSpecimen } from "./StudioMultiSectionModuleCatalogSpecimen"
-import { StudioResponseMetaRow } from "../../studio-ui/primitives/StudioResponseMetaRow"
 import { StudioLedBadgeTab } from "../../studio-ui/primitives/StudioLedBadgeTab"
-import { StudioChatComposerDock } from "../../studio-ui/primitives/StudioChatComposerDock"
-import { StudioChatResponseShell } from "../../studio-ui/primitives/StudioChatResponseShell"
 import {
   StudioSpectrumIcon,
   StudioIconBadge,
@@ -90,7 +102,6 @@ import {
 import "./studio-hub-primitive-catalogs.css"
 import "../../styles/studio-confirmed-catalog-modules.css"
 import { ConfirmedFamilyModule } from "./ConfirmedCatalogModules"
-import { StudioHubRedesignedModulesCatalog } from "./StudioHubRedesignedModulesCatalog"
 import {
   classifyConfirmedCatalogItem,
   CONFIRMED_CATALOG_FAMILY_ORDER,
@@ -117,12 +128,34 @@ export {
   type StudioCatalogSize,
 } from "./confirmedCatalogTaxonomy"
 
+const CHEVRON_DROPDOWN_OPTIONS = [
+  { value: "a", label: "OPTION A" },
+  { value: "b", label: "OPTION B" },
+  { value: "c", label: "OPTION C" },
+  { value: "d", label: "OPTION D" },
+  { value: "e", label: "OPTION E" },
+  { value: "f", label: "OPTION F" },
+  { value: "g", label: "OPTION G" },
+  { value: "h", label: "OPTION H" },
+  { value: "i", label: "OPTION I" },
+  { value: "j", label: "OPTION J" },
+  { value: "k", label: "OPTION K" },
+] as const
+
 /** Representative catalog records for StudioVideoCatalogDropdown; null thumbnails render the built-in 16:9 stand-in graphic. */
 const CATALOG_DROPDOWN_VIDEOS = [
-  { id: "catalog-1", title: "Building a Better Creator Workflow", thumbnailUrl: null },
-  { id: "catalog-2", title: "The Complete Beginner's Guide to Growing a YouTube Channel From Zero to Ten Thousand Subscribers in Ninety Days", thumbnailUrl: null },
-  { id: "catalog-3", title: "Studio Setup Tour", thumbnailUrl: null },
-  { id: "catalog-4", title: "Editing Mistakes Everyone Makes", thumbnailUrl: null },
+  { id: "catalog-1", title: "Building a Better Creator Workflow", thumbnailUrl: null, viewCount: "184K", format: "long", publishedAt: "12 FEB 2026" },
+  { id: "catalog-2", title: "The Complete Beginner's Guide to Growing a YouTube Channel From Zero to Ten Thousand Subscribers in Ninety Days", thumbnailUrl: null, viewCount: "1.2M", format: "long", publishedAt: "04 JAN 2026" },
+  { id: "catalog-3", title: "Studio Setup Tour", thumbnailUrl: null, viewCount: "96K", format: "short", publishedAt: "28 NOV 2025" },
+  { id: "catalog-4", title: "Editing Mistakes Everyone Makes", thumbnailUrl: null, viewCount: "412K", format: "long", publishedAt: "17 OCT 2025" },
+  { id: "catalog-5", title: "Austerlitz: The Art of the Decisive Battle", thumbnailUrl: null, duration: "18:42", status: "FEATURED", metadata: "HISTORY · LONG FORM", viewCount: "286K", format: "long", publishedAt: "02 SEP 2025" },
+  { id: "catalog-6", title: "Grande Armée: Inside the Imperial Guard", thumbnailUrl: null, duration: "24:16", status: "NEW", metadata: "MILITARY HISTORY", viewCount: "193K", format: "long", publishedAt: "14 AUG 2025" },
+  { id: "catalog-7", title: "Napoleonic Cavalry in 60 Seconds", thumbnailUrl: null, duration: "00:58", status: "SHORT", metadata: "SHORTS · CAVALRY", viewCount: "1.8M", format: "short", publishedAt: "30 JUL 2025" },
+  { id: "catalog-8", title: "The Marshal System Explained", thumbnailUrl: null, duration: "12:08", status: "POPULAR", metadata: "HISTORY · EXPLAINER", viewCount: "521K", format: "long", publishedAt: "11 JUN 2025" },
+  { id: "catalog-9", title: "From Boulogne to the Danube", thumbnailUrl: null, duration: "16:35", status: "SERIES", metadata: "CAMPAIGN HISTORY", viewCount: "347K", format: "long", publishedAt: "22 MAY 2025" },
+  { id: "catalog-10", title: "The Hussars: Speed and Shock", thumbnailUrl: null, duration: "09:47", status: "EDITOR'S PICK", metadata: "MILITARY AESTHETICS", viewCount: "418K", format: "long", publishedAt: "03 APR 2025" },
+  { id: "catalog-11", title: "Uniform Details: The Imperial Blue", thumbnailUrl: null, duration: "00:44", status: "SHORT", metadata: "SHORTS · UNIFORMS", viewCount: "902K", format: "short", publishedAt: "19 MAR 2025" },
+  { id: "catalog-12", title: "The Road to Wagram: Campaign Overview", thumbnailUrl: null, duration: "18:42", status: "FEATURED", metadata: "CAMPAIGN HISTORY", viewCount: "264K", format: "long", publishedAt: "07 FEB 2025" },
 ] as const
 
 type Size = "44px" | "28px"
@@ -306,46 +339,44 @@ const conciseFamilyHeaders: Record<string, string> = {
   "Word Toggle · Five Sizes × Four Skins": "Word Toggle",
   "Vertical Word Toggle · Five Sizes × Four Variants": "Vertical Toggle",
   "Direct Imported Primitive Representatives · Standard": "Direct Primitives",
-  "StudioCounter · Supreme + Standard + Compact + Mini + Micro": "Counter",
-  "StudioDoubleSplitSlider · Supreme + Standard + Compact + Mini + Micro": "Double Split Slider",
-  "StudioSideCounter · Supreme + Standard + Compact + Mini + Micro": "Side Counter",
+  "Studio Counters · Split Left / Split Right / Double Split · Five Sizes": "Counters",
+  "Studio Slider · Split Left / Split Right / Double Split · Five Sizes": "Sliders",
   "StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes": "Side Text Counter",
   "StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes": "Side Text + Icon",
-  "StudioSplitTextInput · Left / Right / Double · Five Sizes": "Split Text Input",
+  "StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes": "Double Side Text Counter",
   "StudioSplitLeftTextInput · Five Sizes": "Split Left Input",
   "StudioSplitRightTextInput · Five Sizes": "Split Right Input",
-  "StudioDoubleSplitTextInput · Five Sizes": "Double Split Input",
   "StudioLeftWordCounter · Four-State Cycle + Five Sizes": "Left Word Counter",
   "StudioDoubleSplitWordCounter · Two Chevron Rails + Four-State Word Cycle": "Double Word Counter",
-  "StudioLeftWordSlider · Slider + Numeric Right Rail": "Left Word Slider",
+  "Studio Double Split Side Counters · Split Action Rails + Circular Reset": "Double Split Counters",
   "Button · V1–V7 · Proportional size grid": "Buttons",
-  "Split Button Family · All Sizes × Left / Right / Double / Two-Line": "Split Buttons",
+  "Split Button Family · All Sizes × Left / Right / Double / Two-Line": "Split Buttons & Badges",
   "Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select": "Dropdowns",
-  "StudioChatComposerDock · Message Composer Layout": "Chat Composer",
   "StudioRadio · All Five Sizes": "Choice Controls",
   "Compatibility Field Exports · Standard": "Compat Fields",
   "Compatibility Control Exports · Standard": "Compat Controls",
   "Component Grid · Grid / Cell / Row": "Component Grid",
   "Layout Builder · Module + Tool": "Layout Builder",
-  "StudioLeftCounter · Supreme + Standard + Compact + Mini + Micro": "Left Counter",
   "Studio Spectrum + Metric Icons · Semantic Icon System": "Spectrum Icons",
-  "Studio Video Module · Thumbnail + Text Anatomy": "Video Module",
   "Studio Video Selector · Searchable Split-left Menu": "Video Selector",
   "Studio Text Input · Standalone + Simple + Floating + Fixed Label": "Text Input",
   "Studio Text Area · Standalone + Simple + Floating + Fixed Label": "Text Area",
   "Studio Text Box · Supreme + Standard + Compact + Mini + Micro": "Text Box",
-  "Prominent Action · 60px Supreme": "Prominent Action",
   "Square Icon Button · Standard + Compact": "Square Icon Button",
   "Square Icon Button Groups · Five Joined Squares · Standard + Compact": "Icon Button Group",
   "Top Split Module · Left / Right / Double / None": "Top Split Module",
   "Split-left Button · Standard + Compact": "Split Button",
   "Play/Pause Split-left Button · 44px + 28px": "Play / Pause",
   "Circle Icon Button · 44px + 28px": "Circle Icon Button",
-  "StudioSpectrumTag · Vault Metadata Exception": "Spectrum Tag",
-  "StudioCloseableBadge · Fixed 20px Exception": "Closeable Badge",
+  "StudioSpectrumTag · 16px Default + 20px Bracket": "Spectrum Tag",
+  "StudioCloseableBadge · Size System · 44 / 28 / 20 / 16 / 12": "Closeable Badge",
   "StudioTagEditor · Tokenized Actions": "Tag Editor",
   "Upload Frame · Standard + Compact": "Upload Frame",
   "Publishing Card · 5:7 Compound Composition": "Publishing Card",
+  "Counter + Side Toggle · Double-Split Composition": "Counter + Side Toggle",
+  "StudioSplitLeftBadgeSwitch · Standard Badge + Compact Color-Swap Switch": "Badge + Switch",
+  "Split-left Badge Switch Composition": "Badge Switch",
+  "Shared Chevron Stepper Composition · Counter / Arrow / Bar": "Chevron Stepper",
   "Split Accordion · Train Motion": "Split Accordion",
   "Collapsing Split Module · Standard + Compact": "Collapsing Module",
   "Collapsing Two-Line Module · Standard": "Two-Line Module",
@@ -400,9 +431,12 @@ const Family: React.FC<{ title: string; children: React.ReactNode; provenance: R
  */
 /** A visible, top-of-library composition grid using real production primitives. */
 const ConfirmedPrimitiveGridOverview: React.FC = () => {
-  const [counterValue, setCounterValue] = React.useState(24)
-  const [sideCounterValue, setSideCounterValue] = React.useState(36)
-  const [sliderValue, setSliderValue] = React.useState(58)
+  const [counterLeftValue, setCounterLeftValue] = React.useState(24)
+  const [counterRightValue, setCounterRightValue] = React.useState(36)
+  const [counterDoubleValue, setCounterDoubleValue] = React.useState(42)
+  const [sliderLeftValue, setSliderLeftValue] = React.useState(34)
+  const [sliderRightValue, setSliderRightValue] = React.useState(46)
+  const [sliderDoubleValue, setSliderDoubleValue] = React.useState(58)
   const [buttonPressed, setButtonPressed] = React.useState(false)
   const [splitButtonPressed, setSplitButtonPressed] = React.useState(false)
   const [arrowValue, setArrowValue] = React.useState("ONE")
@@ -411,62 +445,56 @@ const ConfirmedPrimitiveGridOverview: React.FC = () => {
     <section className="vt-confirmed-primitive-grid-overview" data-vt-confirmed-primitive-grid="true" aria-labelledby="vt-confirmed-primitive-grid-title">
       <h2 id="vt-confirmed-primitive-grid-title">Primitive Grid · Live Production Components</h2>
       <p>Top-level quick reference: real production primitives across action, split, field, choice, counter, slider, and toggle designs. The complete standard representative inventory and detailed family variants follow below.</p>
-      <StudioComponentGrid cols={1} rows={9} size="standard" aria-label="Confirmed Studio primitive grid">
-        <StudioComponentGridCell col={1} row={1}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioButton">
-            <span>BUTTON</span>
-            <StudioButton sizeVariant="standard" aria-label="Grid specimen button" onClick={() => setButtonPressed(value => !value)}>{buttonPressed ? "SELECTED" : "STUDIO BUTTON"}</StudioButton>
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={4}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSplitLeftButton">
-            <span>SPLIT BUTTON</span>
-            <StudioSplitLeftButton sizeVariant="standard" icon={<Sparkles aria-hidden="true" />} aria-label="Grid specimen split button" onClick={() => setSplitButtonPressed(value => !value)}>{splitButtonPressed ? "SELECTED" : "SPLIT LEFT"}</StudioSplitLeftButton>
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={7}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioDropdown">
-            <span>DROPDOWN</span>
-            <StudioDropdown sizeVariant="standard" ariaLabel="Grid specimen dropdown" defaultValue="balanced" options={[{ value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "expanded", label: "EXPANDED" }]} />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={4}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioTextInput">
-            <span>TEXT INPUT</span>
-            <StudioTextInput sizeVariant="standard" aria-label="Grid specimen text input" placeholder="TYPE HERE" />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={5}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioTextArea">
-            <span>TEXT AREA</span>
-            <StudioTextArea sizeVariant="standard" rows={2} aria-label="Grid specimen text area" placeholder="TYPE HERE" />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={6}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioCounter">
-            <span>COUNTER</span>
-            <StudioCounter size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Grid specimen counter" />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={7}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSideCounter">
-            <span>SIDE COUNTER</span>
-            <StudioSideCounter value={sideCounterValue} onValueChange={setSideCounterValue} size="standard" min={0} max={100} ariaLabel="Grid specimen side counter" />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={8}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioDoubleSplitSlider">
-            <span>DOUBLE SPLIT SLIDER</span>
-            <StudioDoubleSplitSlider size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Grid specimen double split slider" />
-          </div>
-        </StudioComponentGridCell>
-        <StudioComponentGridCell col={1} row={9}>
-          <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioArrowToggle">
-            <span>ARROW TOGGLE</span>
-            <StudioArrowToggle size="standard" value={arrowValue} options={options} onValueChange={setArrowValue} ariaLabel="Grid specimen arrow toggle" />
-          </div>
-        </StudioComponentGridCell>
-      </StudioComponentGrid>
+      <div className="vt-confirmed-primitive-grid-stack" data-vt-confirmed-primitive-grid="true" aria-label="Confirmed Studio primitive grid">
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioButton">
+                    <span>BUTTON</span>
+                    <StudioButton sizeVariant="standard" aria-label="Grid specimen button" onClick={() => setButtonPressed(value => !value)}>{buttonPressed ? "SELECTED" : "STUDIO BUTTON"}</StudioButton>
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSplitLeftButton">
+                    <span>SPLIT BUTTON</span>
+                    <StudioSplitLeftButton sizeVariant="standard" icon={<Sparkles aria-hidden="true" />} aria-label="Grid specimen split button" onClick={() => setSplitButtonPressed(value => !value)}>{splitButtonPressed ? "SELECTED" : "SPLIT LEFT"}</StudioSplitLeftButton>
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioDropdown">
+                    <span>DROPDOWN</span>
+                    <StudioDropdown sizeVariant="standard" ariaLabel="Grid specimen dropdown" defaultValue="balanced" options={[{ value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "expanded", label: "EXPANDED" }]} />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioTextInput">
+                    <span>TEXT INPUT</span>
+                    <StudioTextInput sizeVariant="standard" aria-label="Grid specimen text input" placeholder="TYPE HERE" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioTextArea">
+                    <span>TEXT AREA</span>
+                    <StudioTextArea sizeVariant="standard" rows={2} aria-label="Grid specimen text area" placeholder="TYPE HERE" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioCounter" data-vt-counter-layout="left">
+                    <span>COUNTER · SPLIT LEFT</span>
+                    <StudioCounter layout="left" size="standard" value={counterLeftValue} onValueChange={setCounterLeftValue} min={0} max={100} ariaLabel="Grid specimen split-left counter" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioCounter" data-vt-counter-layout="right">
+                    <span>COUNTER · SPLIT RIGHT</span>
+                    <StudioCounter layout="right" size="standard" value={counterRightValue} onValueChange={setCounterRightValue} min={0} max={100} ariaLabel="Grid specimen split-right counter" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioCounter" data-vt-counter-layout="double">
+                    <span>COUNTER · DOUBLE SPLIT</span>
+                    <StudioCounter layout="double" size="standard" value={counterDoubleValue} onValueChange={setCounterDoubleValue} min={0} max={100} ariaLabel="Grid specimen double-split counter" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSlider" data-vt-slider-layout="left">
+                    <span>SLIDER · SPLIT LEFT</span>
+                    <StudioSlider layout="left" size="standard" value={sliderLeftValue} onValueChange={setSliderLeftValue} min={0} max={100} ariaLabel="Grid specimen split-left slider" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSlider" data-vt-slider-layout="right">
+                    <span>SLIDER · SPLIT RIGHT</span>
+                    <StudioSlider layout="right" size="standard" value={sliderRightValue} onValueChange={setSliderRightValue} min={0} max={100} ariaLabel="Grid specimen split-right slider" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioSlider" data-vt-slider-layout="double">
+                    <span>SLIDER · DOUBLE SPLIT</span>
+                    <StudioSlider layout="double" size="standard" value={sliderDoubleValue} onValueChange={setSliderDoubleValue} min={0} max={100} ariaLabel="Grid specimen double-split slider" />
+                  </div>
+        <div className="vt-confirmed-primitive-grid-cell" data-vt-library-component="StudioArrowToggle">
+                    <span>ARROW TOGGLE</span>
+                    <StudioArrowToggle size="standard" value={arrowValue} options={options} onValueChange={setArrowValue} ariaLabel="Grid specimen arrow toggle" />
+                  </div>
+      </div>
     </section>
   )
 }
@@ -475,6 +503,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [splitLeftPressed, setSplitLeftPressed] = React.useState(false)
   const [splitRightPressed, setSplitRightPressed] = React.useState(false)
   const [doubleSplitPressed, setDoubleSplitPressed] = React.useState(false)
+  const [badgeSwitchValue, setBadgeSwitchValue] = React.useState(false)
   const [arrowValue, setArrowValue] = React.useState("ONE")
   const [barValue, setBarValue] = React.useState(40)
   const [wordValue, setWordValue] = React.useState(false)
@@ -482,19 +511,25 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [sideValue, setSideValue] = React.useState("LOW")
   const [doubleLeft, setDoubleLeft] = React.useState("SOURCE")
   const [doubleRight, setDoubleRight] = React.useState("TARGET")
+  const [labeledLeft, setLabeledLeft] = React.useState("CREATED")
+  const [labeledRight, setLabeledRight] = React.useState("VIEWS")
   const [counterValue, setCounterValue] = React.useState(24)
   const [sideCounterValue, setSideCounterValue] = React.useState(36)
   const [leftWordValue, setLeftWordValue] = React.useState(1)
-  const [leftWordSliderValue, setLeftWordSliderValue] = React.useState(3)
   const [sliderValue, setSliderValue] = React.useState(58)
+  const [sliderResetValue] = React.useState(72)
+  const [barResetValue] = React.useState(64)
   const [leftCounterRepValue, setLeftCounterRepValue] = React.useState(12)
   const [doubleWordCounterValue, setDoubleWordCounterValue] = React.useState(2)
+  const [doubleSplitSideTextValue, setDoubleSplitSideTextValue] = React.useState("42")
+  const [doubleSplitSideNumberValue, setDoubleSplitSideNumberValue] = React.useState(24)
   const [sideTextCounterIconValue, setSideTextCounterIconValue] = React.useState("36")
   const [repModalOpen, setRepModalOpen] = React.useState(false)
   const [repDrawerOpen, setRepDrawerOpen] = React.useState(false)
   const { toasts: repToasts, push: repPushToast, dismiss: repDismissToast } = useStudioToasts()
   const [sideTextCounterValue, setSideTextCounterValue] = React.useState("42")
-  const [composerValue, setComposerValue] = React.useState("Draft a response…")
+  const [doubleSideTextLeftValue, setDoubleSideTextLeftValue] = React.useState("120")
+  const [doubleSideTextRightValue, setDoubleSideTextRightValue] = React.useState("64")
   const [compatToggleValue, setCompatToggleValue] = React.useState(false)
   const [compatSwitchValue, setCompatSwitchValue] = React.useState(false)
   const [compatRadioValue, setCompatRadioValue] = React.useState(false)
@@ -505,6 +540,14 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
     { value: "balanced", label: "BALANCED" },
     { value: "focused", label: "FOCUSED" },
     { value: "expanded", label: "EXPANDED" },
+    { value: "option-4", label: "OPTION 4" },
+    { value: "option-5", label: "OPTION 5" },
+    { value: "option-6", label: "OPTION 6" },
+    { value: "option-7", label: "OPTION 7" },
+    { value: "option-8", label: "OPTION 8" },
+    { value: "option-9", label: "OPTION 9" },
+    { value: "option-10", label: "OPTION 10" },
+    { value: "option-11", label: "OPTION 11" },
   ]
   return (
     <Family
@@ -514,52 +557,67 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         "The double-split face uses two square rails and one divider; module and accordion geometry is documented in the dedicated families.",
       ]}
       provenance={<Provenance
-        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioActionButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioSideCounter · StudioLeftCounter · StudioLeftWordCounter · StudioLeftWordSlider · StudioDoubleSplitSlider · StudioPanelAccordion · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
-        tsx="src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelAccordion.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
-        css="src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
+        primitive="StudioSegmentedButton · StudioSegmentedMultiSelect · StudioSplitLeftSegmentedButton · StudioSplitLeftSegmentedMultiSelect · StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioLeftWordCounter · StudioDoubleSplitSlider · StudioPanelModule · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow · StudioSplitLeftBadgeSwitch"
+        tsx="src/studio-ui/primitives/StudioSegmentedControls.tsx + src/studio-ui/compositions/StudioSplitLeftBadgeSwitch.tsx + src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelModule.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
+        css="src/styles/studio-segmented-controls.css + src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
         tokens="44px standard geometry; component-specific native input/textarea exceptions retained; word counter and slider share the five-tier Studio size contract"
-        imports={["src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioValueToggles.tsx", "src/studio-ui/primitives/StudioPanelAccordion.tsx", "src/studio-ui/primitives/StudioComponentGrid.tsx", "src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css", "src/styles/studio-control-word-counter.css"]}
+        imports={["src/studio-ui/primitives/StudioSegmentedControls.tsx", "src/styles/studio-segmented-controls.css", "src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioValueToggles.tsx", "src/studio-ui/primitives/StudioPanelModule.tsx", "src/studio-ui/primitives/StudioComponentGrid.tsx", "src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css", "src/styles/studio-control-word-counter.css"]}
       />}
     >
       <div className="vt-confirmed-direct-primitive-rows" data-vt-confirmed-representatives="true" aria-label="Canonical primitive representatives">
+        <h4 className="vt-confirmed-representative-heading">BADGES + SWITCH COMPOSITIONS</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch">
+          <span>INTEGRATED SPLIT-LEFT BADGE SWITCH · STANDARD</span>
+          <StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />
+          <StudioSplitLeftBadgeSwitch label="AUTO PUBLISH" />
+          <StudioSplitLeftBadgeSwitch label="SYNC STATUS" defaultChecked />
+        </div>
         <h4 className="vt-confirmed-representative-heading">TEXT FIELDS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInput"><span>StudioInput · STANDARD ALIAS</span><StudioInput sizeVariant="standard" aria-label="StudioInput compatibility specimen" placeholder="STUDIO INPUT" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioNumberInput"><span>Number Input · STANDARD</span><StudioNumberInput aria-label="Number input specimen" defaultValue={42} sizeVariant="standard" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextInput"><span>Text Input · STANDARD</span><StudioTextInput sizeVariant="standard" aria-label="Text input standard specimen" placeholder="TYPE HERE" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextArea"><span>Text Area · STANDARD</span><StudioTextArea sizeVariant="standard" rows={3} aria-label="Text area standard specimen" placeholder="TYPE HERE" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studioarea"><span>Studioarea · STANDARD ALIAS</span><Studioarea sizeVariant="standard" rows={2} aria-label="Studioarea compatibility specimen" placeholder="STUDIOAREA" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextInput"><span>Text Input · EDGE-FLUSH + BLOCK CARET</span><StudioTextInput sizeVariant="standard" aria-label="Text input standard specimen" placeholder="TYPE HERE" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextArea"><span>Text Area · EDGE-FLUSH + BLOCK CARET</span><StudioTextArea sizeVariant="standard" rows={3} aria-label="Text area standard specimen" placeholder="TYPE HERE" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studioarea"><span>Studioarea · EDGE-FLUSH + BLOCK CARET</span><Studioarea sizeVariant="standard" rows={2} aria-label="Studioarea compatibility specimen" placeholder="STUDIOAREA" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextBox"><span>Text Box · STANDARD</span><StudioTextBox size="standard" aria-label="Text box standard specimen">Read-only text rendered by the production StudioTextBox primitive.</StudioTextBox></div>
         <h4 className="vt-confirmed-representative-heading">SPLIT & ICON-RAIL TEXT FIELDS</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitTextInput"><span>Split Text Input · STANDARD</span><StudioSplitTextInput split="double" sizeVariant="standard" ariaLabel="Split text input standard representative" leftIcon={<Search aria-hidden="true" />} rightIcon={<Check aria-hidden="true" />} placeholder="TYPE HERE" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftTextInput"><span>Split Left Text Input · STANDARD</span><StudioSplitLeftTextInput sizeVariant="standard" ariaLabel="Split left text input standard representative" leftIcon={<Search aria-hidden="true" />} placeholder="TYPE HERE" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitRightTextInput"><span>Split Right Text Input · STANDARD</span><StudioSplitRightTextInput sizeVariant="standard" ariaLabel="Split right text input standard representative" rightIcon={<Check aria-hidden="true" />} placeholder="TYPE HERE" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitTextInput"><span>Double Split Text Input · STANDARD</span><StudioDoubleSplitTextInput sizeVariant="standard" ariaLabel="Double split text input standard representative" leftIcon={<Search aria-hidden="true" />} rightIcon={<Check aria-hidden="true" />} placeholder="TYPE HERE" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitIconSection"><span>Split Icon Section · START + END RAIL</span><span style={{ display: "inline-flex", gap: 8 }}><span style={{ display: "inline-grid", width: 44, height: 44 }}><StudioSplitIconSection side="start"><Info aria-hidden="true" /></StudioSplitIconSection></span><span style={{ display: "inline-grid", width: 44, height: 44 }}><StudioSplitIconSection side="end"><Check aria-hidden="true" /></StudioSplitIconSection></span></span></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideTextCounter"><span>Side Text Counter · STANDARD</span><StudioSideTextCounter value={sideTextCounterValue} onValueChange={setSideTextCounterValue} size="standard" ariaLabel="Standard side text counter representative" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideTextCounterIcon"><span>Side Text Counter + Icon Rail · STANDARD</span><StudioSideTextCounterIcon value={sideTextCounterIconValue} onValueChange={setSideTextCounterIconValue} icon={<Search aria-hidden="true" />} size="standard" ariaLabel="Standard side text counter icon representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSideTextCounter"><span>Double Side Text Counter · STANDARD</span><StudioDoubleSideTextCounter size="standard" ariaLabel="Standard double side text counter representative" left={{ value: doubleSideTextLeftValue, onValueChange: setDoubleSideTextLeftValue, min: 0, max: 9999, step: 1, ariaLabel: "Standard left counter representative", inputMode: "numeric" }} right={{ value: doubleSideTextRightValue, onValueChange: setDoubleSideTextRightValue, min: 0, max: 9999, step: 1, ariaLabel: "Standard right counter representative", inputMode: "numeric" }} /></div>
         <h4 className="vt-confirmed-representative-heading">BUTTONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioButton"><span>Studio Button · STANDARD</span><StudioButton sizeVariant="standard" aria-label="Studio button standard specimen">STUDIO BUTTON</StudioButton></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioActionButton"><span>Action Button · STANDARD</span><StudioActionButton sizeVariant="standard" aria-label="Action button standard specimen">PRIMARY ACTION</StudioActionButton></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioButton"><span>Action Button · STANDARD</span><StudioButton sizeVariant="standard" aria-label="Action button standard specimen">PRIMARY ACTION</StudioButton></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftButton"><span>Split Left Button · STANDARD</span><StudioSplitLeftButton sizeVariant="standard" icon={<Sparkles aria-hidden="true" />} aria-label="Split left button standard specimen" onClick={() => setSplitLeftPressed(value => !value)}>{splitLeftPressed ? "SELECTED" : "SPLIT LEFT"}</StudioSplitLeftButton></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitRightButton"><span>Split Right Button · STANDARD</span><StudioSplitRightButton sizeVariant="standard" icon={<Settings2 aria-hidden="true" />} aria-label="Split right button standard specimen" onClick={() => setSplitRightPressed(value => !value)}>{splitRightPressed ? "SELECTED" : "SPLIT RIGHT"}</StudioSplitRightButton></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitButton"><span>Double Split Button · STANDARD</span><StudioDoubleSplitButton sizeVariant="standard" leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />} aria-label="Double split button standard specimen" onClick={() => setDoubleSplitPressed(value => !value)}>{doubleSplitPressed ? "SELECTED" : "DOUBLE SPLIT"}</StudioDoubleSplitButton></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTwoLineButton"><span>Two Lines Button · STANDARD</span><StudioTwoLineButton sizeVariant="standard" firstLine="TWO LINE" secondLine="BUTTON" aria-label="Two lines button standard specimen" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitTwoLineButton"><span>Two Lines Split Button · STANDARD</span><StudioSplitTwoLineButton sizeVariant="standard" icon={<Settings2 aria-hidden="true" />} firstLine="TWO LINE" secondLine="SPLIT BUTTON" aria-label="Two lines split button standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitTwoLineButton"><span>Split Two-Line Button · STANDARD</span><StudioSplitTwoLineButton sizeVariant="standard" icon={<Settings2 aria-hidden="true" />} firstLine="TWO LINE" secondLine="SPLIT BUTTON" aria-label="Split two-line button standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPlayPauseButton"><span>Play / Pause Button · STANDARD · SELECTED / PLAYING</span><StudioPlayPauseButton defaultPlaying={true} sizeVariant="standard" aria-label="Play pause selected standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResourceSplitButton"><span>Resource Split Button · STANDARD</span><StudioResourceSplitButton icon={<Search aria-hidden="true" />} category="GUIDE" title="CREATOR STRATEGY" time="8 MIN" level="BEGINNER" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="ResourceLibrarySplitButton"><span>Resource Library Split Button · STANDARD COMPOSITION</span><StudioSplitLeftButton type="button" sizeVariant="standard" icon={<Home aria-hidden="true" />} aria-label="Open resource guide"><span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",minWidth:0}}><strong>YOUTUBE STRATEGY GUIDE</strong><small>ANALYTICS · DATA QUALITY · 8 MIN READ</small></span></StudioSplitLeftButton></div>
+        <h4 className="vt-confirmed-representative-heading">SEGMENTED CONTROLS · SINGLE + MULTI SELECT</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton"><span>Segmented Button · SINGLE SELECT · STANDARD</span><StudioSegmentedButton sizeVariant="standard" ariaLabel="Standard segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect"><span>Segmented Multi-Select · STANDARD</span><StudioSegmentedMultiSelect sizeVariant="standard" ariaLabel="Standard segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton"><span>Split-Left Segmented Button · SINGLE SELECT · STANDARD</span><StudioSplitLeftSegmentedButton sizeVariant="standard" ariaLabel="Standard split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect"><span>Split-Left Segmented Multi-Select · STANDARD</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="standard" ariaLabel="Standard split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup"><span>Segmented Icon Button Group · FIVE SQUARE ICON FACES · STANDARD</span><StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[{ value: "video", label: "Video", icon: <Home aria-hidden="true" /> }, { value: "image", label: "Image", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> }, { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> }]} /></div>
         <h4 className="vt-confirmed-representative-heading">ICON BUTTONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButton"><span>Square Icon Button · STANDARD</span><StudioSquareIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" aria-label="Square icon button standard specimen" sizeVariant="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCircleIconButton"><span>Circle Icon Button · STANDARD</span><StudioCircleIconButton icon={<Check aria-hidden="true" />} label="CONFIRM" aria-label="Circle icon button standard specimen" sizeVariant="standard" /></div>
         <h4 className="vt-confirmed-representative-heading">BADGES</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadge"><span>Split Left Badge · STANDARD</span><StudioSplitLeftBadge icon={<Check aria-hidden="true" />} sizeVariant="standard">READY</StudioSplitLeftBadge></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch"><span>Split-Left Badge Switch · STANDARD BADGE + COMPACT ROUND SWITCH</span><StudioSplitLeftBadgeSwitch label="PINNED" switchLabel="Pin item" checked={badgeSwitchValue} onCheckedChange={setBadgeSwitchValue} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitRightBadge"><span>Split Right Badge · STANDARD</span><StudioSplitRightBadge icon={<Settings2 aria-hidden="true" />} sizeVariant="standard">READY</StudioSplitRightBadge></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitBadge"><span>Double Split Badge · STANDARD</span><StudioDoubleSplitBadge leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />} sizeVariant="standard">READY</StudioDoubleSplitBadge></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCloseableBadge"><span>Closeable Badge · STANDARD REPRESENTATIVE</span><StudioCloseableBadge label="CREATOR" entering={false} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCloseableBadge"><span>Closeable Badge · COMPACT 28PX</span><StudioCloseableBadge label="CREATOR" entering={false} /></div>\n        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioEditableCloseableBadge"><span>Editable Closeable Badge · COMPACT</span><StudioEditableCloseableBadge label="CREATOR" entering={false} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCloseableBadge" data-vt-badge-ladder="true"><span>Closeable Badge · GLOBAL 60 / 44 / 28 / 20 / 12</span><span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>{(["supreme", "standard", "compact", "mini", "micro"] as const).map(size => <StudioCloseableBadge key={size} label={size} sizeVariant={size} entering={false} />)}</span></div>
         <h4 className="vt-confirmed-representative-heading">TAGS & STATUS</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumTag"><span>Spectrum Tag · STANDARD REPRESENTATIVE</span><StudioSpectrumTag label="CREATOR" spectrumKey="CREATOR" selected={false} ariaLabel="Spectrum tag standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumTag"><span>Spectrum Tag · 16PX + 20PX</span><span style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}><StudioSpectrumTag label="CREATOR" spectrumKey="CREATOR" selected={false} ariaLabel="Spectrum tag 16px specimen" /><StudioSpectrumTag label="CREATOR" spectrumKey="CREATOR" size="20px" selected={false} ariaLabel="Spectrum tag 20px specimen" /></span></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTagEditor"><span>Tag Editor · STANDARD REPRESENTATIVE</span><StudioTagEditor defaultValue={["CREATOR", "VIDEO"]} ariaLabel="Tag editor standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTagEditorBox"><span>Tag Editor Box · STANDARD CONTAINER</span><StudioTagEditorBox sizeVariant="standard"><StudioTagEditor defaultValue={["CREATOR", "VIDEO"]} ariaLabel="Tag editor box specimen" /></StudioTagEditorBox></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumIcon"><span>Spectrum Icon · STANDARD</span><StudioSpectrumIcon icon={<Info aria-hidden="true" />} spectrum="purple" size="standard" label="purple spectrum icon" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioMetricIcon"><span>Metric Icon · STANDARD</span><StudioMetricIcon metric={(Object.keys(STUDIO_METRIC_ICON_SET) as (keyof typeof STUDIO_METRIC_ICON_SET)[])[0]} size="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconBadge"><span>Icon Badge · STANDARD</span><StudioIconBadge icon={<Sparkles aria-hidden="true" />} spectrum="purple" size="standard">AI insight</StudioIconBadge></div>
@@ -592,49 +650,68 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioRadio"><span>Radio · STANDARD</span><StudioRadio skin="solid" checked={compatRadioValue} onClick={() => setCompatRadioValue(value => !value)} sizeVariant="standard" aria-label="Radio standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCheckbox"><span>Checkbox · STANDARD</span><StudioCheckbox skin="solid" checked={compatCheckValue} onClick={() => setCompatCheckValue(value => !value)} sizeVariant="standard" aria-label="Checkbox standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioXCheckbox"><span>X Checkbox · STANDARD</span><StudioXCheckbox skin="solid" checked={compatXValue} onClick={() => setCompatXValue(value => !value)} sizeVariant="standard" aria-label="X checkbox standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioSwitchFourSkinRows"><span>SWITCH · ROUND + RECTANGULAR · FOUR SKINS</span><ConfirmedSwitchVariantRows /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioChoiceFourSkinRows"><span>RADIO / CHECKBOX / X CHECKBOX · FOUR SKINS</span><ConfirmedChoiceVariantRows /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChoice"><span>StudioChoice · CANONICAL FACE · STANDARD</span><StudioChoice kind="checkbox" mark="check" checked={compatCheckValue} sizeVariant="standard" onClick={() => setCompatCheckValue(value => !value)} aria-label="StudioChoice canonical face standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioArrowToggle"><span>Arrow Toggle · STANDARD</span><StudioArrowToggle size="standard" value={arrowValue} options={options} onValueChange={setArrowValue} ariaLabel="Arrow toggle standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studiotoggle"><span>Studiotoggle · STANDARD ALIAS</span><Studiotoggle value={compatToggleValue} onValueChange={setCompatToggleValue} aria-label="Studiotoggle compatibility specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideToggle"><span>Side Toggle · STANDARD</span><StudioSideToggle size="standard" value={sideValue} options={["LOW", "MID", "HIGH"]} onValueChange={setSideValue} ariaLabel="Side toggle standard representative" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSideToggle"><span>Double Side Toggle · STANDARD</span><StudioDoubleSideToggle size="standard" variant="v1" left={{ value: doubleLeft, options: ["SOURCE", "INPUT", "ORIGIN"], onValueChange: setDoubleLeft, ariaLabel: "Double side toggle left representative" }} right={{ value: doubleRight, options: ["TARGET", "OUTPUT", "DESTINATION"], onValueChange: setDoubleRight, ariaLabel: "Double side toggle right representative" }} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLabeledDoubleSideToggle"><span>Labeled Double Side Toggle · SORT BY</span><StudioLabeledDoubleSideToggle size="standard" centerLabel="SORT BY:" left={{ value: labeledLeft, options: ["CREATED", "UPDATED", "PUBLISHED"], onValueChange: setLabeledLeft, ariaLabel: "Labeled toggle left representative" }} right={{ value: labeledRight, options: ["VIEWS", "LIKES", "COMMENTS"], onValueChange: setLabeledRight, ariaLabel: "Labeled toggle right representative" }} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioBarToggle"><span>Bar Toggle · STANDARD</span><StudioBarToggle size="standard" value={barValue} onValueChange={setBarValue} ariaLabel="Bar toggle standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioBarToggleTooltip"><span>Bar Toggle Tooltip · 40%</span><span style={{ position: "relative", display: "inline-flex", minHeight: 44, minWidth: 72, alignItems: "center", justifyContent: "center" }}><StudioBarToggleTooltip className="is-specimen" value={40} /></span></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioWordToggle"><span>Word Toggle · STANDARD</span><StudioWordToggle value={wordValue} onValueChange={setWordValue} aria-label="Word toggle standard representative" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVerticalWordToggle"><span>Vertical Word Toggle · COMPACT</span><StudioVerticalWordToggle value={verticalWordValue} onValueChange={setVerticalWordValue} aria-label="Vertical word toggle representative" /></div>
-        <h4 className="vt-confirmed-representative-heading">COUNTERS</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter"><span>Studio Counter · STANDARD</span><StudioCounter size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Studio counter standard specimen" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSideCounter"><span>Side Counter · STANDARD</span><StudioSideCounter size="standard" value={sideCounterValue} onValueChange={setSideCounterValue} min={0} max={100} ariaLabel="Side counter standard representative" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLeftCounter"><span>Left Counter · STANDARD</span><StudioLeftCounter size="standard" value={leftCounterRepValue} onValueChange={setLeftCounterRepValue} min={0} max={100} ariaLabel="Left counter standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVerticalWordToggle"><span>Vertical Word Toggle · STANDARD</span><StudioVerticalWordToggle sizeVariant="standard" value={verticalWordValue} onValueChange={setVerticalWordValue} aria-label="Vertical word toggle representative" /></div>
+        <h4 className="vt-confirmed-representative-heading">STUDIO COUNTERS · THREE LAYOUTS</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter" data-vt-counter-layout="split-left"><span>Studio Counters · SPLIT LEFT · STANDARD</span><StudioCounter layout="left" size="standard" value={leftCounterRepValue} onValueChange={setLeftCounterRepValue} min={0} max={100} ariaLabel="Studio counter split-left representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter" data-vt-counter-layout="split-right"><span>Studio Counters · SPLIT RIGHT · STANDARD</span><StudioCounter layout="right" size="standard" value={sideCounterValue} onValueChange={setSideCounterValue} min={0} max={100} ariaLabel="Studio counter split-right representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter" data-vt-counter-layout="double-split"><span>Studio Counters · DOUBLE SPLIT · STANDARD</span><StudioCounter size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Studio counter double-split representative" /></div>
+        
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLeftWordCounter"><span>Left Word Counter · STANDARD</span><StudioLeftWordCounter size="standard" value={leftWordValue} onValueChange={setLeftWordValue} ariaLabel="Studio left word counter standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitWordCounter"><span>Double-Split Word Counter · STANDARD</span><StudioDoubleSplitWordCounter size="standard" value={doubleWordCounterValue} onValueChange={setDoubleWordCounterValue} ariaLabel="Double-split word counter standard representative" /></div>
-        <h4 className="vt-confirmed-representative-heading">STEPPERS & SLIDERS</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitSlider"><span>Double Split Slider · STANDARD</span><StudioDoubleSplitSlider size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Double split slider standard specimen" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLeftWordSlider"><span>Left Word Slider · STANDARD</span><StudioLeftWordSlider size="standard" value={leftWordSliderValue} onValueChange={setLeftWordSliderValue} ariaLabel="Left word slider standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitSideTextCounter"><span>Double Split Side Text Counter · STANDARD</span><StudioDoubleSplitSideTextCounter size="standard" actionSide="left" value={doubleSplitSideTextValue} onValueChange={setDoubleSplitSideTextValue} resetValue="42" ariaLabel="Double split side text counter standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitSideCounter"><span>Double Split Side Counter · STANDARD</span><StudioDoubleSplitSideCounter size="standard" actionSide="right" value={doubleSplitSideNumberValue} onValueChange={setDoubleSplitSideNumberValue} resetValue={24} ariaLabel="Double split side number counter standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitBarToggle" data-vt-counter-layout="double-split"><span>Double Split Bar Toggle · STANDARD</span><StudioDoubleSplitBarToggle size="standard" value={barValue} onValueChange={setBarValue} ariaLabel="Double split bar toggle standard representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioDoubleSplitBarToggleReset" data-vt-library-component="StudioDoubleSplitBarToggle"><span>Double Split Bar Toggle · RESET LEFT + DIVIDED CHEVRONS RIGHT</span><StudioDoubleSplitBarToggle size="standard" actionSide="right" resetValue={barResetValue} value={barValue} onValueChange={setBarValue} ariaLabel="Double split bar toggle with circular reset left and divided chevrons right" /></div>
+        <h4 className="vt-confirmed-representative-heading">STUDIO SLIDERS · THREE LAYOUTS</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSlider" data-vt-slider-layout="left"><span>Studio Slider · SPLIT LEFT · STANDARD</span><StudioSlider layout="left" size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Studio slider split-left representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSlider" data-vt-slider-layout="split-right"><span>Studio Slider · SPLIT RIGHT · STANDARD</span><StudioSlider layout="right" size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Studio slider split-right representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSlider" data-vt-slider-layout="double-split"><span>Studio Slider · DOUBLE SPLIT · STANDARD</span><StudioSlider layout="double" size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Studio slider double-split representative" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSlider" data-vt-library-design="StudioSliderResetLeftCounterRight" data-vt-slider-layout="double-split-reset"><span>Studio Slider · RESET LEFT + DIVIDED CHEVRONS RIGHT · STANDARD</span><StudioSlider layout="double" leftControls="reset" rightControls="counter" resetValue={sliderResetValue} value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Studio slider with circular reset left and divided chevrons right" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitSlider"><span>StudioDoubleSplitSlider · COMPATIBILITY ALIAS · STANDARD</span><StudioDoubleSplitSlider size="standard" value={sliderValue} onValueChange={setSliderValue} min={0} max={100} ariaLabel="Studio double split slider compatibility alias representative" /></div>
         <h4 className="vt-confirmed-representative-heading">DROPDOWNS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDropdown"><span>Studio Dropdown · STANDARD</span><StudioDropdown sizeVariant="standard" ariaLabel="Studio dropdown standard specimen" defaultValue="balanced" options={dropdownOptions} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftDropdown"><span>Split Left Dropdown · STANDARD</span><StudioSplitLeftDropdown sizeVariant="standard" ariaLabel="Split left dropdown standard specimen" defaultValue="balanced" options={dropdownOptions} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLegendMultiDropdown"><span>Legend Multi Dropdown · STANDARD</span><StudioLegendMultiDropdown label="VIDEOS" sizeVariant="standard" ariaLabel="Legend multi dropdown standard specimen" defaultValue={["videos"]} options={[{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLegendMultiDropdown"><span>Legend Multi Dropdown · STANDARD</span><StudioLegendMultiDropdown label="VIDEOS" sizeVariant="standard" accessibleLabel="Legend multi dropdown standard specimen" defaultValue={["videos"]} options={[
+          { value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" },
+          { value: "live", label: "LIVE" }, { value: "premieres", label: "PREMIERES" },
+          { value: "playlists", label: "PLAYLISTS" }, { value: "community", label: "COMMUNITY" },
+          { value: "podcasts", label: "PODCASTS" }, { value: "clips", label: "CLIPS" },
+          { value: "streams", label: "STREAMS" }, { value: "archived", label: "ARCHIVED" },
+        ]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVideoCatalogDropdown"><span>Video Catalog Dropdown · STANDARD</span><StudioVideoCatalogDropdown label="Video catalog standard specimen" options={CATALOG_DROPDOWN_VIDEOS} defaultValue="catalog-2" sizeVariant="standard" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronLeftDropdown"><span>CHEVRON SPLIT-LEFT DROPDOWN · STANDARD</span><StudioChevronLeftDropdown label="Chevron split-left dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronRightDropdown"><span>CHEVRON SPLIT-RIGHT DROPDOWN · STANDARD</span><StudioChevronRightDropdown label="Chevron split-right dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconChevronDropdown"><span>DOUBLE SPLIT DROPDOWN · ICON LEFT + CHEVRON RIGHT</span><StudioIconChevronDropdown label="Icon and chevron dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTagInputEditor"><span>Tag Input Editor · STANDARD</span><StudioTagInputEditor variant="closeable" sizeVariant="standard" defaultValue={["EDITING", "SHORTS"]} /></div>
         <h4 className="vt-confirmed-representative-heading">MODULES & FRAMES</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTopSplitModule"><span>Top Split Module · STANDARD</span><StudioTopSplitModule title="MODULE HEADER" split="double" startIcon={<Home aria-hidden="true" />} endIcon={<Settings2 aria-hidden="true" />} sizeVariant="standard"><p>Production top-split module body.</p></StudioTopSplitModule></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCollapsingSplitModule"><span>Collapsing Split Module · STANDARD · OPEN</span><StudioCollapsingSplitModule title="COLLAPSING MODULE" split="double" startIcon={<Info aria-hidden="true" />} sizeVariant="standard" defaultOpen><p>Expanded body separated from its header by the required horizontal divider.</p><StudioInterModule title="INNER SECTION" sizeVariant="standard" defaultOpen><p>Inner section content.</p></StudioInterModule></StudioCollapsingSplitModule></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCollapsingSplitModule"><span>Collapsing Split Module · STANDARD · CLOSED</span><StudioCollapsingSplitModule title="COLLAPSING MODULE" split="double" startIcon={<Info aria-hidden="true" />} sizeVariant="standard" defaultOpen={false}><p>Collapsed body is hidden; shell keeps the bottom perimeter aligned with the header divider.</p></StudioCollapsingSplitModule></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCollapsingSplitModule" data-vt-state="open"><span>Collapsing Split Module · STANDARD · OPEN</span><StudioCollapsingSplitModule title="COLLAPSING MODULE" split="double" startIcon={<Info aria-hidden="true" />} sizeVariant="standard" defaultOpen><p>Expanded body separated from its header by the required horizontal divider.</p><StudioInterModule title="INNER SECTION" sizeVariant="standard" defaultOpen><p>Inner section content.</p></StudioInterModule></StudioCollapsingSplitModule></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCollapsingSplitModule" data-vt-state="closed"><span>Collapsing Split Module · STANDARD · CLOSED</span><StudioCollapsingSplitModule title="COLLAPSING MODULE" split="double" startIcon={<Info aria-hidden="true" />} sizeVariant="standard" defaultOpen={false}><p>Collapsed body is hidden; shell keeps the bottom perimeter aligned with the header divider.</p></StudioCollapsingSplitModule></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCollapsingTwoLineModule"><span>Collapsing Two-Line Module · STANDARD</span><StudioCollapsingTwoLineModule title="CREATOR SETTINGS" description="Identity and publishing preferences" split="double" sizeVariant="standard" defaultOpen><p>Two-line collapsible module body.</p></StudioCollapsingTwoLineModule></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInterModule"><span>InterModule · STANDARD REPRESENTATIVE</span><StudioInterModule className="vt-studio-inter-host--bleed" title="INTERMODULE" startIcon={<Home aria-hidden="true" />} sizeVariant="standard" defaultOpen><p className="vt-confirmed-intermodule-prompt">Production intermodule with its rails extending to the containing module's inner borders.</p></StudioInterModule></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTwoLineInterModule"><span>Two-Line InterModule · STANDARD</span><StudioTwoLineInterModule title="CHANNEL SETTINGS" description="Identity and publishing preferences" startIcon={<Settings2 aria-hidden="true" />} sizeVariant="standard" defaultOpen><p>Two-line production intermodule specimen.</p></StudioTwoLineInterModule></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioMultiSectionModule"><span>Multi Section Module · STANDARD</span><StudioMultiSectionModule sizeVariant="standard" accessibleLabel="Multi section module specimen" items={[{ label: "OVERVIEW", icon: <Home aria-hidden="true" />, content: <p>Overview content.</p> }, { label: "SCHEDULE", icon: <Info aria-hidden="true" />, content: <p>Schedule content.</p> }, { label: "METADATA", icon: <Settings2 aria-hidden="true" />, content: <p>Metadata content.</p> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioToneIconTitleModule"><span>Tone Icon Title Module · SPLIT-LEFT</span><StudioToneIconTitleModule spectrum="green" icon={<Check aria-hidden="true" />} title="Upload verified" subtitle="Tone-based split-left icon + title module." size="standard" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioToneIconTitleModule"><span>Tone Icon Title Module · SPLIT-LEFT</span><StudioToneIconTitleModule tone="analytics" icon={<Check aria-hidden="true" />} title="Upload verified" subtitle="Tone-based split-left icon + title module." size="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumSurface"><span>Spectrum Surface · STANDARD</span><StudioSpectrumSurface title="SPECTRUM SURFACE" size="standard"><p style={{ margin: 0 }}>Full-bleed gradient panel with a spectrum divider.</p></StudioSpectrumSurface></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDailyOracleModule"><span>Daily Oracle Module · STANDARD</span><StudioDailyOracleModule title="Daily Oracle" body="Your recent uploads are building a stronger returning-viewer pattern." actionIcon={<Sparkles aria-hidden="true" />} actionAriaLabel="Open Daily Oracle insight" size="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInteractiveChecklist"><span>Interactive Checklist · STANDARD</span><StudioInteractiveChecklist title="LAUNCH CHECKLIST" size="standard" items={[{ id: "thumb", label: "Thumbnail approved", description: "Final art exported", badge: "HIGH", badgeTone: "high", checked: true }, { id: "title", label: "Title locked", badge: "TODAY", badgeTone: "today" }, { id: "schedule", label: "Schedule premiere", badgeTone: "neutral" }]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioUploadFrame"><span>Upload Frame · STANDARD REPRESENTATIVE</span><StudioUploadFrame prompt="UPLOAD IMAGE OR VIDEO" aria-label="Upload frame standard specimen" /></div>
         <h4 className="vt-confirmed-representative-heading">ACCORDIONS & LAYOUT</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitAccordion"><span>Split Accordion · STANDARD</span><StudioSplitAccordion sizeVariant="standard" accessibleLabel="Confirmed split accordion" items={[{accessibleLabel:"OVERVIEW",icon:<Home aria-hidden="true" />,content:<p>Overview section content.</p>},{accessibleLabel:"SETTINGS",icon:<Settings2 aria-hidden="true" />,content:<p>Settings section content.</p>},{accessibleLabel:"STATUS",icon:<Info aria-hidden="true" />,content:<p>Status section content.</p>}]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelAccordion"><span>Panel Accordion · STANDARD</span><StudioPanelAccordion size="standard" items={[{label:"OVERVIEW",icon:<Home aria-hidden="true" />,content:<p>Overview panel content rendered by StudioPanelAccordion.</p>},{label:"SETTINGS",icon:<Settings2 aria-hidden="true" />,content:<p>Settings panel content rendered by StudioPanelAccordion.</p>},{label:"STATUS",icon:<Info aria-hidden="true" />,content:<p>Status panel content rendered by StudioPanelAccordion.</p>}]}/></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelModule"><span>Panel Module · STANDARD</span><StudioPanelModule size="standard" items={[{label:"OVERVIEW",icon:<Home aria-hidden="true" />,content:<p>Overview panel content rendered by StudioPanelModule.</p>},{label:"SETTINGS",icon:<Settings2 aria-hidden="true" />,content:<p>Settings panel content rendered by StudioPanelModule.</p>},{label:"STATUS",icon:<Info aria-hidden="true" />,content:<p>Status panel content rendered by StudioPanelModule.</p>}]}/></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioBetaButtonDesignModule"><span>Beta Button Design Module · STANDARD</span><StudioBetaButtonDesignModule note="Scoped shadow and hover/press travel; canonical buttons stay flat." /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGrid"><span>StudioComponentGrid · STANDARD</span><StudioComponentGrid cols={2} rows={2} size="standard" aria-label="Studio component grid specimen"><div data-vt-library-component="StudioComponentGridCell"><StudioComponentGridCell col={1} row={1}>GRID CELL · 1×1</StudioComponentGridCell></div><div data-vt-library-component="StudioComponentGridRow"><StudioComponentGridRow row={2}>GRID ROW · FULL WIDTH</StudioComponentGridRow></div></StudioComponentGrid></div>
-        <h4 className="vt-confirmed-representative-heading">CHAT & META</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatComposerDock"><span>Chat Composer Dock · STANDARD</span><StudioChatComposerDock status={<span>READY TO SEND</span>} chips={<StudioSpectrumTag label="PUBLIC CONTEXT" spectrumKey="public-context" />} field={<StudioTextInput sizeVariant="standard" value={composerValue} onChange={event => setComposerValue(event.target.value)} aria-label="Composer representative input" />} action={<StudioButton sizeVariant="standard">SEND</StudioButton>} layout="inline-actions" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResponseMetaRow"><span>Response Meta Row · STANDARD</span><StudioResponseMetaRow sizeVariant="standard" title="BRAIN RESPONSE" status={<StudioBrainStatusBadge label="READY" tone="green" appearance="tinted" sizeVariant="compact" />} metadata="GROUNDED · 3 SOURCES" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatResponseShell"><span>Chat Response Shell · STANDARD</span><StudioChatResponseShell sizeVariant="standard" metadata={<StudioResponseMetaRow sizeVariant="standard" title="BRAIN RESPONSE" metadata="GROUNDED · 3 SOURCES" />} evidence={<span>EVIDENCE · CHANNEL ANALYTICS</span>} actions={<StudioButton sizeVariant="compact" onClick={() => undefined}>COPY</StudioButton>}><p style={{ margin: 0 }}>Your last three uploads held attention longer than the channel average.</p></StudioChatResponseShell></div>
         <h4 className="vt-confirmed-representative-heading">CALENDAR</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCalendarEventChip"><span>Calendar Event Chip · STANDARD</span><StudioCalendarEventChip label="PUBLISH VIDEO" kind="publish" status="READY" selected /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCalendarMultiDayBar"><span>Calendar Multi-Day Bar · TIMELINE / 20PX</span><StudioCalendarMultiDayBar label="CAMPAIGN WINDOW" kind="milestone" status="DAY 1–3" segment="start" channelWide /></div>
@@ -676,6 +753,20 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPublishingCard"><span>Publishing Card · STANDARD</span><StudioPublishingCard sizeVariant="standard" title="A CREATOR UPDATE" description="A representative publishing workflow card." tags={["VIEWTUBE", "CREATOR UPDATE"]} /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLayoutBuilder"><span>Layout Builder · STANDARD</span><StudioLayoutBuilder /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioConfirmedModuleLayoutBuilder"><span>Module Layout Builder · STANDARD</span><StudioConfirmedModuleLayoutBuilder /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGrid-direct-2x2">
+          <span>Studio Component Grid · 2×2 Direct Primitive Composition</span>
+          <StudioComponentGrid cols={2} rows={2} size="standard" aria-label="Direct primitive two by two component grid">
+            <StudioComponentGridCell><StudioCounter layout="left" size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Direct primitive grid counter" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioSideToggle size="standard" value={sideValue} options={["LOW", "MID", "HIGH"]} onValueChange={setSideValue} ariaLabel="Direct primitive grid side toggle" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioDropdown sizeVariant="standard" defaultValue="balanced" options={dropdownOptions} ariaLabel="Direct primitive grid dropdown" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioButton sizeVariant="standard">ACTION CELL</StudioButton></StudioComponentGridCell>
+          </StudioComponentGrid>
+        </div>
+        
+        <div className="vt-confirmed-variant is-full-row">
+          <span>NEW PRIMITIVE BUILDING BLOCKS · STANDARD</span>
+          <ConfirmedNewDesignSpecimens />
+        </div>
       </div>
     </Family>
   )
@@ -687,15 +778,19 @@ const ConfirmedStudioCounterFamily: React.FC = () => {
   const [miniPrimary, setMiniPrimary] = React.useState(3)
   const [compactPrimary, setCompactPrimary] = React.useState(3)
   const [microPrimary, setMicroPrimary] = React.useState(7)
+  const [leftValues, setLeftValues] = React.useState([22, 22, 3, 3, 7])
+  const [rightValues, setRightValues] = React.useState([22, 22, 3, 3, 7])
   return (
     <Family
-      title="StudioCounter · Supreme + Standard + Compact + Mini + Micro"
+      title="Studio Counters · Split Left / Split Right / Double Split · Five Sizes"
       nonDefaultSettings={[
-        "Uses button-only increment/decrement rails; no legacy stepper shell or nested numeric field.",
-        "Both action rails use the secondary fill; the numeric value face remains primary across size variants.",
-        "All size specimens constrain the numeric value to 0–100.",
+        "One counter family with three visual layouts: Split Left, Split Right, and Double Split; all expose the same bounded numeric increment/decrement behavior.",
+        "Split Left places the vertically divided up/down action rail on the left; Split Right mirrors it on the right; Double Split uses left/right horizontal action cells at both ends.",
+        "All layouts share the Studio split-shell geometry, five canonical size tiers, hold-repeat behavior, and 0–100 specimen range.",
+        "Split Left, Split Right, and Double Split are layout variants of the single StudioCounter primitive; no separate counter design families are catalogued.",
+        "The stepper chevron action is imported from the double-split word counter: one shared chevron button at 82% of the control height with a 3.75 stroke, transparent faces, and no rail border.",
       ]}
-      provenance={<Provenance primitive="StudioCounter" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · fixed geometry · 0–100 specimen range." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+      provenance={<Provenance primitive="StudioCounter (layout: left | right | double)" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-split-foundation.css" tokens="60px / 44px / 28px / 20px / 12px · shared split-shell · left / right / double layouts · bounded numeric stepping." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
     >
       <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioCounter">
         <div className="vt-confirmed-counter-size-rows">
@@ -706,67 +801,55 @@ const ConfirmedStudioCounterFamily: React.FC = () => {
           <div className="vt-confirmed-counter-size-row"><small>12px MICRO</small><div className="vt-confirmed-counter-pair"><StudioCounter value={microPrimary} onValueChange={setMicroPrimary} size="micro" min={0} max={100} ariaLabel="Micro counter" /></div></div>
         </div>
       </div>
-    </Family>
-  )
-}
-
-
-const ConfirmedStudioDoubleSplitSliderFamily: React.FC = () => {
-  const [supremeA, setSupremeA] = React.useState(62)
-  const [standardA, setStandardA] = React.useState(62)
-  const [standardC, setStandardC] = React.useState(62)
-  const [miniA, setMiniA] = React.useState(38)
-  const [compactA, setCompactA] = React.useState(38)
-  const [microA, setMicroA] = React.useState(7)
-  return (
-    <Family
-      title="StudioDoubleSplitSlider · Supreme + Standard + Compact + Mini + Micro"
-      nonDefaultSettings={[
-        "Uses an L1 range track inside the double-split shell; the numeric readout is bound to the same slider value.",
-        "Handle is white with a rounded corner radius and black structural stroke; the track has no black bar or inset stroke.",
-        "Both split rails use secondary; the center track stays primary, and the active progress fill is a 50% white/secondary blend.",
-        "The counter-controlled specimen shares its value with the slider.",
-      ]}
-      provenance={<Provenance primitive="StudioDoubleSplitSlider" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · square double-split rails · rectangular v2 handle · 0–100 range." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
-    >
-      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioDoubleSplitSlider">
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter" data-vt-counter-layout="split-left">
+        <strong>STUDIO COUNTERS · SPLIT LEFT</strong>
         <div className="vt-confirmed-counter-size-rows">
-          <div className="vt-confirmed-counter-size-row"><small>60px SUPREME</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={supremeA} onValueChange={setSupremeA} size="supreme" ariaLabel="Supreme slider" /></div></div>
-          <div className="vt-confirmed-counter-size-row"><small>44px STANDARD</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={standardA} onValueChange={setStandardA} size="standard" ariaLabel="Standard slider" /></div></div>
-          <div className="vt-confirmed-counter-size-row"><small>28px COMPACT</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={compactA} onValueChange={setCompactA} size="compact" ariaLabel="Compact slider" /></div></div>
-          <div className="vt-confirmed-counter-size-row"><small>COUNTER-CONTROLLED · UP / DOWN</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={standardC} onValueChange={setStandardC} size="standard" leftControls="counter" ariaLabel="Counter-controlled slider" /></div></div>
-          <div className="vt-confirmed-counter-size-row"><small>20px MINI</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={miniA} onValueChange={setMiniA} size="mini" ariaLabel="Mini slider" /></div></div>
-          <div className="vt-confirmed-counter-size-row"><small>12px MICRO</small><div className="vt-confirmed-slider-pair"><StudioDoubleSplitSlider value={microA} onValueChange={setMicroA} size="micro" ariaLabel="Micro slider" /></div></div>
+          {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"][index]}</small><StudioCounter layout="left" value={leftValues[index]} onValueChange={next => setLeftValues(current => current.map((value, item) => item === index ? next : value))} size={size} min={0} max={100} ariaLabel={size + " split-left counter"} /></div>)}
+        </div>
+      </div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCounter" data-vt-counter-layout="split-right">
+        <strong>STUDIO COUNTERS · SPLIT RIGHT</strong>
+        <div className="vt-confirmed-counter-size-rows">
+          {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"][index]}</small><StudioCounter layout="right" value={rightValues[index]} onValueChange={next => setRightValues(current => current.map((value, item) => item === index ? next : value))} size={size} min={0} max={100} ariaLabel={size + " split-right counter"} /></div>)}
         </div>
       </div>
     </Family>
   )
 }
 
-const ConfirmedStudioSideCounterFamily: React.FC = () => {
-  const [values, setValues] = React.useState([5, 5, 3, 3, 8])
+
+const ConfirmedStudioSliderFamily: React.FC = () => {
+  const [values, setValues] = React.useState({
+    left: [62, 62, 38, 38, 7],
+    right: [62, 62, 38, 38, 7],
+    double: [62, 62, 38, 38, 7],
+  })
   const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
   const labels = ["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"]
+  const update = (layout: "left" | "right" | "double", index: number, next: number) => {
+    setValues(current => ({ ...current, [layout]: current[layout].map((value, item) => item === index ? next : value) }))
+  }
   return (
     <Family
-      title="StudioSideCounter · Supreme + Standard + Compact + Mini + Micro"
+      title="Studio Slider · Split Left / Split Right / Double Split · Five Sizes"
       nonDefaultSettings={[
-        "This is the right-rail numeric counter: increment/decrement actions sit on the right.",
-        "The value face and square action rail use the shared Studio split-shell geometry.",
-        "All five size specimens constrain the numeric value to 0–100.",
+        "One canonical StudioSlider exposes Split Left, Split Right, and Double Split through its layout prop.",
+        "The left and right layouts place the paired up/down counter rail on the corresponding side; double split retains the counter rail and live numeric readout.",
+        "All three layouts share the L1 range track, rectangular v2 handle, bounded range behavior, hold-repeat stepping, and five canonical size tiers.",
       ]}
-      provenance={<Provenance primitive="StudioSideCounter" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · right square action rail · 0–100 range." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+      provenance={<Provenance primitive="StudioSlider (layout: left | right | double) · StudioDoubleSplitSlider (compatibility alias)" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-split-foundation.css" tokens="60px / 44px / 28px / 20px / 12px · shared split-shell · left / right / double layouts · bounded range input." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
     >
-      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioSideCounter">
-        <div className="vt-confirmed-counter-size-rows">
-          {sizes.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{labels[index]}</small><div className="vt-confirmed-counter-pair"><StudioSideCounter value={values[index]} onValueChange={next => setValues(current => current.map((value, item) => item === index ? next : value))} size={size} min={0} max={100} ariaLabel={size + " side counter"} /></div></div>)}
+      {(["left", "right", "double"] as const).map(layout => (
+        <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioSlider" data-vt-slider-layout={layout} key={layout}>
+          <strong>STUDIO SLIDER · {layout === "left" ? "SPLIT LEFT" : layout === "right" ? "SPLIT RIGHT" : "DOUBLE SPLIT"}</strong>
+          <div className="vt-confirmed-counter-size-rows">
+            {sizes.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{labels[index]}</small><div className="vt-confirmed-slider-pair"><StudioSlider layout={layout} value={values[layout][index]} onValueChange={next => update(layout, index, next)} size={size} min={0} max={100} ariaLabel={size + " " + layout + " slider"} /></div></div>)}
+          </div>
         </div>
-      </div>
+      ))}
     </Family>
   )
-
 }
-
 
 const ConfirmedStudioSideTextCounterFamily: React.FC = () => {
   const [values, setValues] = React.useState(["36", "36", "36", "36", "36"])
@@ -791,6 +874,36 @@ const ConfirmedStudioSideTextCounterFamily: React.FC = () => {
   )
 }
 
+
+
+const ConfirmedStudioDoubleSideTextCounterFamily: React.FC = () => {
+  const [lefts, setLefts] = React.useState(["120", "120", "120", "120", "120"])
+  const [rights, setRights] = React.useState(["64", "64", "64", "64", "64"])
+  const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
+  const labels = ["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"]
+  const updateAt = (setter: React.Dispatch<React.SetStateAction<string[]>>, index: number, next: string) =>
+    setter(current => current.map((value, item) => item === index ? next : value))
+  return (
+    <Family title="StudioDoubleSideTextCounter · Two Editable Counters in the Double Side Toggle Layout · Five Sizes"
+      nonDefaultSettings={[
+        "Uses the Double Side Toggle frame: the left half keeps its up/down rail on the outer left edge, the right half on the outer right edge, and the two editable text faces meet at the centre divider.",
+        "Each half is a full StudioSideTextCounter, so typing, hold-to-repeat and min/max clamping match the single counter.",
+        "V1 draws the centre divider and V2 omits it, matching StudioDoubleSideToggle. Used for paired values such as X / Y and Width / Height.",
+      ]}
+      provenance={<Provenance primitive="StudioDoubleSideTextCounter" tsx="src/studio-ui/primitives/StudioValueToggles.tsx" css="src/styles/studio-control-value-toggles.css + src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · two editable text faces · outer left and right square counter rails · V1 / V2 divider." imports={["src/studio-ui/primitives/StudioValueToggles.tsx", "src/studio-ui/primitives/StudioControls.tsx"]} />}
+    >
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSideTextCounter">
+        <div className="vt-confirmed-counter-size-rows">
+          {sizes.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{labels[index]}</small>
+            <StudioDoubleSideTextCounter size={size} ariaLabel={`${size} double side text counter`}
+              left={{ value: lefts[index], onValueChange: next => updateAt(setLefts, index, next), min: 0, max: 9999, step: 1, ariaLabel: `${size} left value`, inputMode: "numeric" }}
+              right={{ value: rights[index], onValueChange: next => updateAt(setRights, index, next), min: 0, max: 9999, step: 1, ariaLabel: `${size} right value`, inputMode: "numeric" }} />
+          </div>)}
+        </div>
+      </div>
+    </Family>
+  )
+}
 
 
 const ConfirmedStudioSideTextCounterIconFamily: React.FC = () => {
@@ -824,40 +937,6 @@ const ConfirmedStudioSideTextCounterIconFamily: React.FC = () => {
 const SPLIT_TEXT_INPUT_SIZE_TIERS = ["supreme", "standard", "compact", "mini", "micro"] as const
 const SPLIT_TEXT_INPUT_SIZE_LABELS = ["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"]
 
-const ConfirmedStudioSplitTextInputFamily: React.FC = () => {
-  const layouts = ["left", "right", "double"] as const
-  const [values, setValues] = React.useState(Array(15).fill(""))
-  const update = (index: number, value: string) => setValues(current => current.map((old, item) => item === index ? value : old))
-  return (
-    <Family title="StudioSplitTextInput · Left / Right / Double · Five Sizes"
-      nonDefaultSettings={[
-        "Generic split input API; each of the left, right, and double rail layouts is shown at all five canonical size tiers.",
-        "The production StudioSplitShell owns the black outer perimeter and square 1×1 rails; StudioTextInput owns one persistent primary inset stroke.",
-        "All examples remain editable and left-aligned; the catalog does not recreate shell, rail, or field styling.",
-      ]}
-      provenance={<Provenance primitive="StudioSplitTextInput" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-control-fields.css" tokens="60px / 44px / 28px / 20px / 12px · left / right / double layouts · shared SideTextCounter rail geometry." imports={["src/studio-ui/index.ts", "src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-control-fields.css"]} />}
-    >
-      <div className="vt-confirmed-variant is-full-row">
-        {layouts.map((layout, layoutIndex) => (
-          <div className="vt-confirmed-counter-size-rows" key={layout}>
-            <strong>{layout.toUpperCase()} RAIL LAYOUT</strong>
-            {SPLIT_TEXT_INPUT_SIZE_TIERS.map((size, sizeIndex) => {
-              const index = layoutIndex * SPLIT_TEXT_INPUT_SIZE_TIERS.length + sizeIndex
-              return <div className="vt-confirmed-counter-size-row" key={size}>
-                <small>{SPLIT_TEXT_INPUT_SIZE_LABELS[sizeIndex]}</small>
-                <StudioSplitTextInput split={layout} sizeVariant={size} value={values[index]} onValueChange={next => update(index, next)}
-                  leftIcon={layout !== "right" ? <Search aria-hidden="true" /> : undefined}
-                  rightIcon={layout !== "left" ? <Check aria-hidden="true" /> : undefined}
-                  ariaLabel={layout + " split text input " + size} placeholder="TYPE TEXT" />
-              </div>
-            })}
-          </div>
-        ))}
-      </div>
-    </Family>
-  )
-}
-
 const ConfirmedStudioSplitLeftTextInputFamily: React.FC = () => {
   const [values, setValues] = React.useState(["", "", "", "", ""])
   return (
@@ -865,6 +944,7 @@ const ConfirmedStudioSplitLeftTextInputFamily: React.FC = () => {
       nonDefaultSettings={[
         "Single square leading icon rail with an editable, left-aligned field face.",
         "The leading rail and field use the same black perimeter, square rail geometry, and single primary inset as the SideTextCounter family.",
+        "Field text is edge-flush on the right and keeps the wide block caret; the field surface never paints past the shell.",
       ]}
       provenance={<Provenance primitive="StudioSplitLeftTextInput" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-control-fields.css" tokens="60px / 44px / 28px / 20px / 12px · one leading 1×1 rail." imports={["src/studio-ui/index.ts", "src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-control-fields.css"]} />}
     >
@@ -888,6 +968,8 @@ const ConfirmedStudioSplitRightTextInputFamily: React.FC = () => {
       nonDefaultSettings={[
         "Single square trailing icon rail with an editable, left-aligned field face.",
         "The trailing rail and field use the same black perimeter, square rail geometry, and single primary inset as the SideTextCounter family.",
+        "The trailing rail is a fixed 1x1 square: the icon section is sized by the rail, so the primary fill cannot extend outside the right section.",
+        "Text is edge-flush and keeps the wide block caret inside the field, with no right inset reserving space for the rail.",
       ]}
       provenance={<Provenance primitive="StudioSplitRightTextInput" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-control-fields.css" tokens="60px / 44px / 28px / 20px / 12px · one trailing 1×1 rail." imports={["src/studio-ui/index.ts", "src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-control-fields.css"]} />}
     >
@@ -903,35 +985,6 @@ const ConfirmedStudioSplitRightTextInputFamily: React.FC = () => {
     </Family>
   )
 }
-
-const ConfirmedStudioDoubleSplitTextInputFamily: React.FC = () => {
-  const [values, setValues] = React.useState(["", "", "", "", ""])
-  const [actionCount, setActionCount] = React.useState(0)
-  return (
-    <Family title="StudioDoubleSplitTextInput · Five Sizes"
-      nonDefaultSettings={[
-        "Two square icon rails flank one editable, left-aligned field face; each rail remains a shared 1×1 side-counter rail.",
-        "The trailing icon is an action button and increments the live action count; the leading icon is decorative.",
-        "The field retains exactly one primary inset inside the black outer shell.",
-      ]}
-      provenance={<Provenance primitive="StudioDoubleSplitTextInput" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-control-fields.css" tokens="60px / 44px / 28px / 20px / 12px · two square 1×1 rails · single primary inset." imports={["src/studio-ui/index.ts", "src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-control-fields.css"]} />}
-    >
-      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDoubleSplitTextInput">
-        <div className="vt-confirmed-counter-size-rows">
-          {SPLIT_TEXT_INPUT_SIZE_TIERS.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}>
-            <small>{SPLIT_TEXT_INPUT_SIZE_LABELS[index]}</small>
-            <StudioDoubleSplitTextInput sizeVariant={size} value={values[index]} onValueChange={next => setValues(current => current.map((old, item) => item === index ? next : old))}
-              leftIcon={<Search aria-hidden="true" />} rightIcon={<Check aria-hidden="true" />}
-              onRightIconClick={() => setActionCount(count => count + 1)}
-              ariaLabel={"double split text input " + size} placeholder="ENTER TEXT" />
-          </div>)}
-        </div>
-        <span aria-live="polite">TRAILING ACTIONS: {actionCount}</span>
-      </div>
-    </Family>
-  )
-}
-
 
 const ConfirmedStudioLeftWordCounterFamily: React.FC = () => {
   const [variantValues, setVariantValues] = React.useState([1, 2, 3, 4])
@@ -963,6 +1016,77 @@ const ConfirmedStudioLeftWordCounterFamily: React.FC = () => {
 }
 
 
+const STUDIO_DOUBLE_SPLIT_COUNTER_SIZES = ["supreme", "standard", "compact", "mini", "micro"] as const
+const STUDIO_DOUBLE_SPLIT_COUNTER_SIZE_LABELS: Record<typeof STUDIO_DOUBLE_SPLIT_COUNTER_SIZES[number], string> = {
+  supreme: "60px SUPREME", standard: "44px STANDARD", compact: "28px COMPACT", mini: "20px MINI", micro: "12px MICRO",
+}
+
+const ConfirmedStudioDoubleSplitSideCounterFamily: React.FC = () => {
+  const [textValues, setTextValues] = React.useState(["42", "42", "42", "42", "42"])
+  const [numberValues, setNumberValues] = React.useState([24, 24, 24, 24, 24])
+  const [barValues, setBarValues] = React.useState([40, 40, 40, 40, 40])
+  const updateTextAt = (index: number, value: string) => setTextValues(current => current.map((previous, itemIndex) => itemIndex === index ? value : previous))
+  const updateNumberAt = (index: number, value: number) => setNumberValues(current => current.map((previous, itemIndex) => itemIndex === index ? value : previous))
+  const updateBarAt = (index: number, value: number) => setBarValues(current => current.map((previous, itemIndex) => itemIndex === index ? value : previous))
+  return (
+    <Family
+      title="Studio Double Split Side Counters · Split Action Rails + Circular Reset"
+      nonDefaultSettings={[
+        "Double split anatomy: the up/down action stack occupies one square rail and the circular reset button occupies the opposite rail.",
+        "Two representatives per size: ACTION SIDE LEFT and ACTION SIDE RIGHT, so both rail orders ship.",
+        "The circular reset button always restores the input's original setting (the mount value unless resetValue is supplied).",
+        "StudioDoubleSplitBarToggle keeps the up/down stack on one rail and the slider-style number readout on the other.",
+        "Available in Supreme, Standard, Compact, Mini, and Micro sizes.",
+      ]}
+      provenance={<Provenance primitive="StudioDoubleSplitSideTextCounter · StudioDoubleSplitSideCounter · StudioDoubleSplitBarToggle" tsx="src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx" css="src/styles/studio-control-requested-refinements-2026-12-09.css" tokens="Shared Studio tier height / stroke / radius / font · square action rails · circular reset rail · five sizes." imports={["src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioValueToggles.tsx", "src/styles/studio-control-requested-refinements-2026-12-09.css"]} />}
+    >
+      <h4 className="vt-confirmed-representative-heading">DOUBLE SPLIT SIDE TEXT COUNTER</h4>
+      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioDoubleSplitSideTextCounter">
+        <div className="vt-confirmed-counter-size-rows">
+          {STUDIO_DOUBLE_SPLIT_COUNTER_SIZES.map((size, index) => (
+            <div className="vt-confirmed-counter-size-row" key={`double-text-${size}`}>
+              <small>{STUDIO_DOUBLE_SPLIT_COUNTER_SIZE_LABELS[size]}</small>
+              <div className="vt-confirmed-counter-pair">
+                <StudioDoubleSplitSideTextCounter size={size} actionSide="left" value={textValues[index]} onValueChange={value => updateTextAt(index, value)} resetValue={42} ariaLabel={`${size} double split side text counter, actions left`} />
+                <StudioDoubleSplitSideTextCounter size={size} actionSide="right" value={textValues[index]} onValueChange={value => updateTextAt(index, value)} resetValue={42} ariaLabel={`${size} double split side text counter, actions right`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <h4 className="vt-confirmed-representative-heading">DOUBLE SPLIT NUMBER COUNTER</h4>
+      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioDoubleSplitSideCounter">
+        <div className="vt-confirmed-counter-size-rows">
+          {STUDIO_DOUBLE_SPLIT_COUNTER_SIZES.map((size, index) => (
+            <div className="vt-confirmed-counter-size-row" key={`double-number-${size}`}>
+              <small>{STUDIO_DOUBLE_SPLIT_COUNTER_SIZE_LABELS[size]}</small>
+              <div className="vt-confirmed-counter-pair">
+                <StudioDoubleSplitSideCounter size={size} actionSide="left" value={numberValues[index]} onValueChange={value => updateNumberAt(index, value)} resetValue={24} ariaLabel={`${size} double split number counter, actions left`} />
+                <StudioDoubleSplitSideCounter size={size} actionSide="right" value={numberValues[index]} onValueChange={value => updateNumberAt(index, value)} resetValue={24} ariaLabel={`${size} double split number counter, actions right`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <h4 className="vt-confirmed-representative-heading">DOUBLE SPLIT BAR TOGGLE</h4>
+      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioDoubleSplitBarToggle">
+        <div className="vt-confirmed-counter-size-rows">
+          {STUDIO_DOUBLE_SPLIT_COUNTER_SIZES.map((size, index) => (
+            <div className="vt-confirmed-counter-size-row" key={`double-bar-${size}`}>
+              <small>{STUDIO_DOUBLE_SPLIT_COUNTER_SIZE_LABELS[size]}</small>
+              <div className="vt-confirmed-counter-pair">
+                <StudioDoubleSplitBarToggle size={size} actionSide="left" value={barValues[index]} onValueChange={value => updateBarAt(index, value)} ariaLabel={`${size} double split bar toggle, actions left`} />
+                <StudioDoubleSplitBarToggle size={size} actionSide="right" value={barValues[index]} onValueChange={value => updateBarAt(index, value)} ariaLabel={`${size} double split bar toggle, actions right`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Family>
+  )
+}
+ConfirmedStudioDoubleSplitSideCounterFamily.displayName = "ConfirmedStudioDoubleSplitSideCounterFamily"
+
 const ConfirmedStudioDoubleSplitWordCounterFamily: React.FC = () => {
   const [values, setValues] = React.useState([1, 2, 3, 4, 1])
   const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
@@ -974,6 +1098,7 @@ const ConfirmedStudioDoubleSplitWordCounterFamily: React.FC = () => {
         "Both square rails step the same four-state word sequence; the left rail moves backward and the right rail moves forward.",
         "One primary-palette specimen per size; inverse color variants are not part of the primitive contract.",
         "Both rails use the shared token-backed chevron button styling and focus behavior; no legacy stepper component is used.",
+        "This family is the chevron source of record: the 82%-height, 3.75-stroke, transparent-face chevron button defined here is what StudioCounter and the split-left word counter now import.",
         "Available in Supreme, Standard, Compact, Mini, and Micro sizes.",
       ]}
       provenance={<Provenance primitive="StudioDoubleSplitWordCounter" tsx="src/studio-ui/primitives/StudioValueToggles.tsx" css="src/styles/studio-control-value-toggles.css" tokens="Shared Studio chevron button tokens · double-split 1:2:1 geometry · four-state word cycle · five sizes." imports={["src/studio-ui/primitives/StudioValueToggles.tsx", "src/studio-ui/tokens.ts"]} />}
@@ -989,34 +1114,6 @@ const ConfirmedStudioDoubleSplitWordCounterFamily: React.FC = () => {
   )
 }
 
-const ConfirmedStudioLeftWordSliderFamily: React.FC = () => {
-  const [values, setValues] = React.useState([1, 2, 3, 4, 1])
-  const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
-  const updateAt = (index: number, value: number) => setValues(current => current.map((previous, itemIndex) => itemIndex === index ? value : previous))
-  return (
-    <Family
-      title="StudioLeftWordSlider · Slider + Numeric Right Rail"
-      nonDefaultSettings={[
-        "Slider and counter share one integer value in the 1–4 range; counter buttons use the shared accelerated hold behavior.",
-        "The slider position and right-hand numeric readout always represent the same value.",
-        "One primary-palette specimen per size; inverse color variants are not part of the primitive contract.",
-        "Available in Supreme, Standard, Compact, Mini, and Micro; shared flat, focus, disabled, and reduced-motion rules remain unchanged.",
-      ]}
-      provenance={<Provenance primitive="StudioLeftWordSlider" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-control-word-counter.css" tokens="60px / 44px / 28px / 20px / 12px · integer range 1–4 · numeric output on right rail · two palette faces" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-control-word-counter.css"]} />}
-    >
-      <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioLeftWordSlider">
-        <div className="vt-confirmed-counter-size-rows">
-          {sizes.map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{({ supreme: "60px SUPREME", standard: "44px STANDARD", compact: "28px COMPACT", mini: "20px MINI", micro: "12px MICRO" } as const)[size]}</small><div className="vt-confirmed-slider-pair">
-            <StudioLeftWordSlider size={size} value={values[index]} onValueChange={value => updateAt(index, value)} ariaLabel={`${size} word slider specimen`} />
-          </div></div>)}
-        </div>
-      </div>
-    </Family>
-  )
-}
-
-/** Certified production examples only. This catalog uses the real Studio Hub exports. */
-/** Certified StudioButton examples arranged by the reusable PR #756 specimen grid. */
 const buttonVariantNumbers = [1, 2, 3, 4, 5, 6, 7] as const
 type StudioButtonGridTier = "supreme" | "standard" | "compact" | "mini" | "micro"
 
@@ -1093,7 +1190,7 @@ const ConfirmedStudioButtonFamily: React.FC = () => {
       "Row 7 keeps five compact specimens in the left half (3×1/8 + 2×1/16 of module width) and the Micro rows in the right half: 7A has 2×1/4; 7B has 2×1/8 + 4×1/16.",
       "V1 primary/black; V2 secondary/black; V3 independently toggles V1 and V2; V4 black/primary; V5 toggles V1/V2 with OFF/ON text; V6 toggles V1/black with NO/YES text; V7 primary/white.",
       "Each specimen is a real StudioButton. The grid controls arrangement only; production primitive owns size geometry, face styling, toggle state, accessibility, and clipped single-line text behavior (never ellipsis).",
-    ]} provenance={<Provenance primitive="StudioButton · V1–V7" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + ConfirmedSpecimenGrid.css" tokens="60px Supreme · 44px Standard · 28px Compact · 20px Mini · 12px Micro · proportional 144-unit grid · 4px gap" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/components/studio-hub/ConfirmedSpecimenGrid.tsx"]} />}>
+    ]} provenance={<Provenance primitive="StudioButton · V1–V7" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/components/studio-hub/ConfirmedSpecimenGrid.css" tokens="60px Supreme · 44px Standard · 28px Compact · 20px Mini · 12px Micro · proportional 144-unit grid · 4px gap" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/components/studio-hub/ConfirmedSpecimenGrid.tsx"]} />}>
       <div className="vt-confirmed-variant is-full-row vt-confirmed-button-gallery">
         <ConfirmedSpecimenGrid
           familyName="Original StudioButton variants"
@@ -1126,15 +1223,20 @@ const ConfirmedStudioSplitButtonFamily: React.FC = () => {
   return (
     <Family title="Split Button Family · All Sizes × Left / Right / Double / Two-Line" nonDefaultSettings={[
       "Every supported size is shown for split-left, split-right, double-split, two-line, and split two-line designs.",
+      "All three split-button layouts and all three split-badge layouts are composed through the same StudioSplitShell source; buttons use faceOnly while the native button owns the single outer perimeter.",
+      "The split button root owns exactly one black perimeter; its face is a borderless, box-contained layout wrapper. Rails own only their internal dividers.",
       "Split-left and split-right use one square rail; double-split uses two square rails; all keep a single black divider per boundary.",
       "Two-line variants keep both lines inside one face at the selected size; no second control or increased shell height is introduced.",
-      "Primary face and secondary rails remain the canonical palette; no catalog-only style overrides are applied.",
-    ]} provenance={<Provenance primitive="StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary square rails · single black divider · clipped centered labels" imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+      "Primary face and secondary rails remain the canonical palette; editable split faces use the shared 50% white / 50% primary resting field fill.",
+    ]} provenance={<Provenance primitive="StudioSplitShell · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioSplitLeftBadge · StudioSplitLeftBadgeSwitch · StudioSplitRightBadge · StudioDoubleSplitBadge · StudioTwoLineButton · StudioSplitTwoLineButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-split-foundation.css + src/styles/studio-control-split.css + src/styles/studio-split-button-geometry.css" tokens="Supreme / Standard / Compact / Mini / Micro · shared shell anatomy · one button perimeter · secondary square rails · single black divider per boundary" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-split-foundation.css", "src/styles/studio-split-button-geometry.css"]} />}>
       {sizes.map(size => <div className="vt-confirmed-variant is-full-row" data-vt-library-component={`StudioSplitButtonFamily-${size}`} key={size}>
         <span>{size.toUpperCase()} · SPLIT VARIANTS</span>
         <StudioSplitLeftButton sizeVariant={size} icon={<Check aria-hidden="true" />} aria-label={`${size} split-left button`}>LEFT</StudioSplitLeftButton>
         <StudioSplitRightButton sizeVariant={size} icon={<Settings2 aria-hidden="true" />} aria-label={`${size} split-right button`}>RIGHT</StudioSplitRightButton>
         <StudioDoubleSplitButton sizeVariant={size} leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />} aria-label={`${size} double-split button`}>DOUBLE</StudioDoubleSplitButton>
+        <StudioSplitLeftBadge sizeVariant={size} icon={<Check aria-hidden="true" />}>LEFT BADGE</StudioSplitLeftBadge>
+        <StudioSplitRightBadge sizeVariant={size} icon={<Settings2 aria-hidden="true" />}>RIGHT BADGE</StudioSplitRightBadge>
+        <StudioDoubleSplitBadge sizeVariant={size} leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />}>DOUBLE BADGE</StudioDoubleSplitBadge>
         <StudioTwoLineButton sizeVariant={size} firstLine="TWO LINE" secondLine="BUTTON" aria-label={`${size} two-line button`} />
         {(size === "standard" || size === "compact") && <StudioSplitTwoLineButton sizeVariant={size} icon={<Settings2 aria-hidden="true" />} firstLine="TWO LINE" secondLine="SPLIT BUTTON" aria-label={`${size} two-line split button`} />}
       </div>)}
@@ -1144,8 +1246,20 @@ const ConfirmedStudioSplitButtonFamily: React.FC = () => {
 
 const ConfirmedStudioDropdownFamily: React.FC = () => {
   const sizes = ["supreme", "standard", "compact", "mini", "micro"] as const
-  const options = [{ value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "explore", label: "EXPLORE" }]
-  const multiOptions = [{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }, { value: "live", label: "LIVE" }]
+  const options = [
+    { value: "balanced", label: "BALANCED" }, { value: "focused", label: "FOCUSED" }, { value: "explore", label: "EXPLORE" },
+    { value: "option-4", label: "OPTION 4" }, { value: "option-5", label: "OPTION 5" },
+    { value: "option-6", label: "OPTION 6" }, { value: "option-7", label: "OPTION 7" },
+    { value: "option-8", label: "OPTION 8" }, { value: "option-9", label: "OPTION 9" },
+    { value: "option-10", label: "OPTION 10" }, { value: "option-11", label: "OPTION 11" },
+  ]
+  const multiOptions = [
+    { value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }, { value: "live", label: "LIVE" },
+    { value: "premieres", label: "PREMIERES" }, { value: "playlists", label: "PLAYLISTS" },
+    { value: "community", label: "COMMUNITY" }, { value: "podcasts", label: "PODCASTS" },
+    { value: "clips", label: "CLIPS" }, { value: "streams", label: "STREAMS" },
+    { value: "archived", label: "ARCHIVED" }, { value: "members-only", label: "MEMBERS ONLY" },
+  ]
   return (
     <Family title="Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select" nonDefaultSettings={[
       "All supported size tiers are represented for the canonical single-select, simple presentation, split-left layout, and multi-select menu.",
@@ -1160,6 +1274,12 @@ const ConfirmedStudioDropdownFamily: React.FC = () => {
         <StudioSplitLeftDropdown sizeVariant={size} defaultValue="explore" options={options} ariaLabel={`${size} split-left dropdown`} />
         <StudioLegendMultiDropdown sizeVariant={size} label="FORMAT" defaultValue={["videos"]} options={multiOptions} />
       </div>)}
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronDropdownFamily">
+        <span>STANDARD · CHEVRON SPLIT-LEFT / SPLIT-RIGHT / DOUBLE-SPLIT</span>
+        <StudioChevronLeftDropdown label="Chevron split-left dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+        <StudioChevronRightDropdown label="Chevron split-right dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+        <StudioIconChevronDropdown label="Icon and chevron dropdown" options={[...CHEVRON_DROPDOWN_OPTIONS]} defaultValue="a" />
+      </div>
       <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDropdown-disabled">
         <span>STANDARD · DISABLED / NO OPTIONS / CONNECTION MESSAGE</span>
         <StudioDropdown sizeVariant="standard" defaultValue="" options={[]} disabled placeholder="UNAVAILABLE" ariaLabel="Disabled dropdown specimen" />
@@ -1254,7 +1374,6 @@ const ConfirmedCatalogFamilyGroups: React.FC<{ children: React.ReactNode }> = ({
 
 const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
   const [choiceChecks, setChoiceChecks] = React.useState<boolean[]>(Array(5).fill(false))
-  const [leftCounterValues, setLeftCounterValues] = React.useState([6, 6, 6, 6, 6])
   const [number, setNumber] = React.useState("12")
   const [arrowValue, setArrowValue] = React.useState("ONE")
   const [sideValue, setSideValue] = React.useState("LOW")
@@ -1267,54 +1386,10 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
   ]
   const content = (
     <>
-      <Family title="StudioChatComposerDock · Message Composer Layout" nonDefaultSettings={[
-        "The dock owns responsive placement only; field state, tool state, and message submission remain caller-owned.",
-        "The inline-actions variant puts tools before the field row; toolbar-actions moves tools and actions below the field.",
-        "Status/context chips and tools tray are optional slots; catalog chips are static and are not connected to live Brain state.",
-      ]} provenance={<Provenance primitive="StudioChatComposerDock" tsx="src/studio-ui/primitives/StudioChatComposerDock.tsx" css="src/styles/studio-chat-composer-dock.css" tokens="Responsive composer shell · inline-actions / toolbar-actions layouts · optional status, context chips and tools tray" imports={["src/studio-ui/primitives/StudioChatComposerDock.tsx", "src/styles/studio-chat-composer-dock.css"]} />}>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatComposerDock">
-          <span>STANDARD · INLINE ACTIONS</span>
-          <StudioChatComposerDock
-            aria-label="Static composer dock representative"
-            status={<StudioBrainStatusBadge label="READY" tone="green" appearance="tinted" sizeVariant="compact" />}
-            chips={<span>CHANNEL CONTEXT</span>}
-            tray={<StudioButton sizeVariant="compact" variant="v2">PROMPTS</StudioButton>}
-            field={<StudioTextArea aria-label="Composer dock specimen field" placeholder="WRITE A MESSAGE…" />}
-            action={<StudioButton sizeVariant="standard" onClick={() => undefined}>SEND</StudioButton>}
-          />
-        </div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatComposerDock-toolbar">
-          <span>COMPACT · TOOLBAR ACTIONS</span>
-          <StudioChatComposerDock
-            layout="toolbar-actions"
-            aria-label="Static toolbar composer dock representative"
-            tray={<StudioButton sizeVariant="compact" variant="v2">CONTEXT</StudioButton>}
-            field={<StudioTextArea aria-label="Toolbar composer dock specimen field" placeholder="WRITE A MESSAGE…" />}
-            action={<StudioButton sizeVariant="compact" onClick={() => undefined}>SEND</StudioButton>}
-          />
-        </div>
-      </Family>
-      <Family title="Chat Response Shell + Response Metadata Row" nonDefaultSettings={[
-        "The shell owns slot placement only (metadata, response, evidence, actions); response content, evidence and actions stay caller-owned.",
-        "The metadata row is title + optional status + optional metadata + optional trailing slot; catalog values are static and not connected to live Brain state.",
-        "Standard, compact and micro size tiers share the Studio size ladder; no catalog-only style overrides are applied.",
-      ]} provenance={<Provenance primitive="StudioResponseMetaRow / StudioChatResponseShell" tsx="src/studio-ui/primitives/StudioResponseMetaRow.tsx + src/studio-ui/primitives/StudioChatResponseShell.tsx" css="src/styles/studio-response-meta-row.css + src/styles/studio-chat-response-shell.css" tokens="Standard / Compact / Micro · metadata, response, evidence and actions slots" imports={["src/studio-ui/primitives/StudioResponseMetaRow.tsx", "src/studio-ui/primitives/StudioChatResponseShell.tsx", "src/styles/studio-response-meta-row.css", "src/styles/studio-chat-response-shell.css"]} />}>
-        {(["standard", "compact", "micro"] as const).map(size => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResponseMetaRow" key={"meta-" + size}>
-          <span>{size.toUpperCase()} · RESPONSE META ROW</span>
-          <StudioResponseMetaRow sizeVariant={size} title="BRAIN RESPONSE" status={<StudioBrainStatusBadge label="READY" tone="green" appearance="tinted" sizeVariant="compact" />} metadata="GROUNDED · 3 SOURCES" />
-        </div>)}
-        {(["standard", "compact"] as const).map(size => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChatResponseShell" key={"shell-" + size}>
-          <span>{size.toUpperCase()} · CHAT RESPONSE SHELL</span>
-          <StudioChatResponseShell sizeVariant={size}
-            metadata={<StudioResponseMetaRow sizeVariant={size} title="BRAIN RESPONSE" metadata="GROUNDED · 3 SOURCES" />}
-            evidence={<span>EVIDENCE · CHANNEL ANALYTICS · LAST 28 DAYS</span>}
-            actions={<StudioButton sizeVariant="compact" onClick={() => undefined}>COPY</StudioButton>}>
-            <p style={{ margin: 0 }}>Your last three uploads held attention longer than the channel average. Plan the next release around the same opening structure.</p>
-          </StudioChatResponseShell>
-        </div>)}
-      </Family>
       
-      <Family title="StudioRadio · All Five Sizes" nonDefaultSettings={["The single canonical radio shown at all five size tiers; checkbox and X checkbox are square by default.", "All five size tiers are shown using the canonical radio choice face."]} provenance={<Provenance primitive="StudioRadio" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-distill-overrides.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary focus outline at 65% of the active border." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+      
+      
+      <Family title="StudioRadio · All Five Sizes" nonDefaultSettings={["The single canonical radio shown at all five size tiers; checkbox and X checkbox are square by default.", "All five size tiers are shown using the canonical radio choice face."]} provenance={<Provenance primitive="StudioRadio" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-distill-overrides.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary outline derived from size + stroke width (stroke × 0.65), not from focus state." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
         {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioRadio" key={size}><span>{size.toUpperCase()} · RADIO</span><StudioRadio skin="solid" checked={choiceChecks[index]} onClick={() => setChoiceChecks(current => current.map((value, itemIndex) => itemIndex === index ? !value : value))} sizeVariant={size} aria-label={size + " radio specimen"} /></div>)}
       </Family>
             <Family title="Compatibility Field Exports · Standard" nonDefaultSettings={[
@@ -1344,6 +1419,20 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
       </Family>
 
 
+      <Family title="StudioChoice · Canonical Choice Face · Radio / Check / X" nonDefaultSettings={[
+        "StudioChoice is the canonical low-level choice face; StudioRadio, StudioCheckbox, and StudioXCheckbox are the named public faces built from it.",
+        "Shown at Standard with every documented mark so the face contract is visible in one module.",
+      ]} provenance={<Provenance primitive="StudioChoice" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="44px standard · solid skin · round radio face, square checkbox + X faces · secondary focus outline at 65% of border width" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/index.ts"]} />}>
+        {([
+          { kind: "radio" as const, mark: "check" as const, label: "RADIO · ROUND" },
+          { kind: "checkbox" as const, mark: "check" as const, label: "CHECKBOX · SQUARE CHECK" },
+          { kind: "checkbox" as const, mark: "xwide" as const, label: "CHECKBOX · SQUARE X" },
+        ]).map((row) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChoice" data-vt-choice-kind={row.kind} key={row.label}>
+          <span>{row.label}</span>
+          <StudioChoice kind={row.kind} mark={row.mark} checked={choiceChecks[1]} sizeVariant="standard" onClick={() => setChoiceChecks(current => current.map((value, index) => index === 1 ? !value : value))} aria-label={row.label + " specimen"} />
+        </div>)}
+      </Family>
+
       <Family title="Module Layout Builder · Compose with Confirmed Components" nonDefaultSettings={["Select only production exports from the confirmed primitive registry.", "Each row supports full, one-half, one-third, or one-fourth width cells; adding an item appends it to the current row when space remains.", "Component size is selected independently from cell width; New Row starts an explicit new composition row."]} provenance={<Provenance primitive="StudioConfirmedModuleLayoutBuilder composition" tsx="src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx" css="src/styles/studio-confirmed-module-layout-builder.css" tokens="Uses production Studio dropdown, square icon button, and confirmed primitive exports; layout-only fractional columns." imports={["src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx", "src/studio-ui/index.ts"]} />}>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioConfirmedModuleLayoutBuilder">
           <StudioConfirmedModuleLayoutBuilder />
@@ -1357,6 +1446,15 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
           <StudioComponentGrid cols={2} rows={1} size="standard" aria-label="Component grid composition specimen">
             <StudioComponentGridCell><StudioButton sizeVariant="standard">GRID CELL A</StudioButton></StudioComponentGridCell>
             <StudioComponentGridCell><StudioButton sizeVariant="standard">GRID CELL B</StudioButton></StudioComponentGridCell>
+          </StudioComponentGrid>
+        </div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGrid-controls-2x2">
+          <span>STUDIO COMPONENT GRID · 2×2 CONTROL COMPOSITION</span>
+          <StudioComponentGrid cols={2} rows={2} size="standard" aria-label="Component grid two by two control composition">
+            <StudioComponentGridCell><StudioCounter layout="left" size="standard" value={counterValue} onValueChange={setCounterValue} min={0} max={100} ariaLabel="Grid two by two counter" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioSideToggle size="standard" value={sideValue} options={["LOW", "MID", "HIGH"]} onValueChange={setSideValue} ariaLabel="Grid two by two side toggle" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioDropdown sizeVariant="standard" defaultValue="balanced" options={dropdownOptions} ariaLabel="Grid two by two dropdown" /></StudioComponentGridCell>
+            <StudioComponentGridCell><StudioButton sizeVariant="standard">ACTION CELL</StudioButton></StudioComponentGridCell>
           </StudioComponentGrid>
         </div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioComponentGridCell">
@@ -1373,6 +1471,34 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
         </div>
       </Family>
 
+      <Family title="Counter + Side Toggle · Double-Split Composition" nonDefaultSettings={[
+        "A numeric split-left counter and a right-side toggle share one double-split shell; both controls retain independent interactive state.",
+        "This is a composition specimen, not a standalone primitive representative.",
+      ]} provenance={<Provenance primitive="StudioCounterSideToggleDesign" tsx="src/components/studio-hub/StudioCounterSideToggleDesign.tsx" css="src/styles/studio-control-value-toggles.css" tokens="Standard double-split shell · independent counter and side-toggle behavior" imports={["src/components/studio-hub/StudioCounterSideToggleDesign.tsx", "src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioValueToggles.tsx"]} />}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-design="StudioCounterSideToggle"><span>COUNTER LEFT + SIDE TOGGLE RIGHT · STANDARD</span><StudioCounterSideToggleDesign /></div>
+      </Family>
+      <Family title="StudioSplitLeftBadgeSwitch · Standard Badge + Compact Color-Swap Switch" nonDefaultSettings={[
+        "Standard-size split-left badge carries the text label; a compact round color-swap switch sits to its right.",
+        "The switch has independent controlled and uncontrolled modes and does not make the badge itself interactive.",
+      ]} provenance={<Provenance primitive="StudioSplitLeftBadgeSwitch" tsx="src/studio-ui/compositions/StudioSplitLeftBadgeSwitch.tsx" css="src/styles/studio-control-system.css" tokens="Standard split-left badge · compact round switch · color-swap skin" imports={["src/studio-ui/compositions/StudioSplitLeftBadgeSwitch.tsx", "src/studio-ui/primitives/StudioControls.tsx"]} />}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitch">
+          <StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />
+          <StudioSplitLeftBadgeSwitch label="AUTO PUBLISH" />
+          <StudioSplitLeftBadgeSwitch label="SYNC STATUS" defaultChecked />
+        </div>
+      </Family>
+      <Family title="Split-left Badge Switch Composition" nonDefaultSettings={[
+        "Interactive action variant of the informational StudioSplitLeftBadge; the icon rail remains visible while the selected state changes.",
+        "Keyboard activation and aria-pressed expose the selected state.",
+      ]} provenance={<Provenance primitive="StudioSplitLeftBadgeSwitchComposition · StudioSplitLeftButton" tsx="src/components/studio-hub/StudioSplitLeftBadgeSwitchComposition.tsx + src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + src/styles/studio-split-foundation.css + src/styles/studio-control-split.css" tokens="Canonical split-left geometry · accessible pressed state" imports={["src/components/studio-hub/StudioSplitLeftBadgeSwitchComposition.tsx", "src/studio-ui/primitives/StudioControls.tsx"]} />}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftBadgeSwitchComposition"><StudioSplitLeftBadgeSwitchComposition /></div>
+      </Family>
+      <Family title="Shared Chevron Stepper Composition · Counter / Arrow / Bar" nonDefaultSettings={[
+        "Shows the same chevron glyph, stroke weight and press-growth interaction across counter, side toggle, arrow toggle and bar toggle rails.",
+        "This is the interactive shared-chevron composition, not a duplicate primitive family.",
+      ]} provenance={<Provenance primitive="StudioChevronStepperComposition" tsx="src/components/studio-hub/StudioChevronStepperComposition.tsx" css="src/styles/studio-control-value-toggles.css" tokens="3.75px chevron stroke · shared press-growth treatment · standard controls" imports={["src/components/studio-hub/StudioChevronStepperComposition.tsx", "src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioValueToggles.tsx"]} />}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChevronStepperComposition"><StudioChevronStepperComposition /></div>
+      </Family>
       <Family title="Layout Builder · Module + Tool" primitive="StudioLayoutBuilder" nonDefaultSettings={[
         "Composes existing production primitives only; the builder owns layout, never control anatomy.",
         "ADD places the selected component at the right end of the current row; NEW ROW starts a row; the size bracket applies to every placed component; grid width is the full module or a 1/2, 1/3 or 1/4 column.",
@@ -1380,14 +1506,6 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioLayoutBuilder">
           <span>LAYOUT BUILDER · MODULE + TOOL</span>
           <StudioLayoutBuilder />
-        </div>
-      </Family>
-
-      <Family title="StudioLeftCounter · Supreme + Standard + Compact + Mini + Micro" nonDefaultSettings={["Left-action counter variant with the same shared 2:1 numeric display at all five canonical sizes."]} provenance={<Provenance primitive="StudioLeftCounter" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="60px / 44px / 28px / 20px / 12px · left square action rail and 2:1 value region." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
-        <div className="vt-confirmed-variant is-full-row vt-confirmed-counter-row" data-vt-library-component="StudioLeftCounter">
-          <div className="vt-confirmed-counter-size-rows">
-            {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-counter-size-row" key={size}><small>{["60px SUPREME", "44px STANDARD", "28px COMPACT", "20px MINI", "12px MICRO"][index]}</small><div className="vt-confirmed-counter-pair"><StudioLeftCounter value={leftCounterValues[index]} onValueChange={next => setLeftCounterValues(current => current.map((value, item) => item === index ? next : value))} size={size} min={0} max={100} ariaLabel={size + " left counter dedicated specimen"} /></div></div>)}
-          </div>
         </div>
       </Family>
 
@@ -1463,7 +1581,7 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
       <Family title="Studio Tag Input Editor · Closeable + Spectrum" nonDefaultSettings={[
         "Composition of StudioTextInput + StudioSquareIconButton over a wrapping tag list; Enter, comma or the add button commits, Backspace on an empty input removes the last tag, duplicates are ignored.",
         "Closeable variant: StudioCloseableBadge is sized to the selected size bracket, so input, add button and tags all share the tier height (60 / 44 / 28 / 20 / 12).",
-        "Spectrum variant: StudioSpectrumTag keeps its registered 20px or 15px height and the input + add button are sized to match it (20px = Mini tier; 15px drives the row to 15px). Clicking a tag removes it.",
+        "Spectrum variant: StudioSpectrumTag keeps its registered bracket — 16px height with 10px type, or 20px height with 16px type via tagSize — and the input + add button are sized to match it (20px = Mini tier; 16px drives the row to 16px). Clicking a tag removes it.",
         "Controlled or uncontrolled via value / defaultValue + onChange; maxTags and maxTagLength cap input.",
       ]} provenance={<Provenance primitive="StudioTagInputEditor" tsx="src/studio-ui/primitives/StudioTagInputEditor.tsx" css="src/styles/studio-extended-primitives.css" tokens="Five-size Studio tiers · StudioTextInput · StudioSquareIconButton · StudioCloseableBadge · StudioSpectrumTag" imports={["src/studio-ui/primitives/StudioTagInputEditor.tsx"]} />}>
         {(["supreme", "standard", "compact", "mini", "micro"] as const).map((tier) => (
@@ -1477,8 +1595,8 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
           <StudioTagInputEditor variant="spectrum" tagSize="20px" defaultValue={["EDITING", "YOUTUBE SEO", "THUMBNAILS", "RETENTION"]} />
         </div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTagInputEditor">
-          <span>SPECTRUM · 15PX TAGS · 15PX INPUT + BUTTON</span>
-          <StudioTagInputEditor variant="spectrum" tagSize="15px" defaultValue={["EDITING", "YOUTUBE SEO", "THUMBNAILS", "RETENTION"]} />
+          <span>SPECTRUM · 16PX TAGS · 16PX INPUT + BUTTON</span>
+          <StudioTagInputEditor variant="spectrum" tagSize="16px" defaultValue={["EDITING", "YOUTUBE SEO", "THUMBNAILS", "RETENTION"]} />
         </div>
       </Family>
     </>
@@ -1573,7 +1691,6 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
   return (
   <ConfirmedCatalogSizeProvider>
     <ConfirmedCatalogChrome />
-    <StudioHubRedesignedModulesCatalog />
     <div className="vt-confirmed-catalog vt-confirmed-catalog--representatives" data-vt-representatives="true">
       <ConfirmedPrimitiveGridOverview />
       <ConfirmedDirectPrimitiveRows />
@@ -1595,12 +1712,11 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         </div>
         <div className="vt-confirmed-size-card"><strong>SINGLE-LINE INPUTS · GLOBAL TYPOGRAPHY</strong><span>Standard {STUDIO_COMPONENT_SIZE_DEFAULTS.textInput.standardFontSize}px · compact {STUDIO_COMPONENT_SIZE_DEFAULTS.textInput.compactFontSize}px · weight {STUDIO_COMPONENT_SIZE_DEFAULTS.textInput.fontWeight} · line-height {STUDIO_COMPONENT_SIZE_DEFAULTS.textInput.lineHeight}</span><span>Inputs keep the selected 44px / 28px geometry and use the global single-line type scale.</span></div>
         <div className="vt-confirmed-size-card vt-confirmed-field-typography-exception"><strong>MULTILINE TEXTAREA · REGISTERED EXCEPTION</strong><span>Standard {STUDIO_COMPONENT_SIZE_DEFAULTS.multiline.standardFontSize}px · compact {STUDIO_COMPONENT_SIZE_DEFAULTS.multiline.compactFontSize}px · minimum surface {STUDIO_COMPONENT_SIZE_DEFAULTS.multiline.minHeight}px · weight {STUDIO_COMPONENT_SIZE_DEFAULTS.multiline.fontWeight}</span><span>Textarea-only multiline line-height, padding, and vertical resizing; selected size still controls height family, border, and radius.</span></div>
-        <div className="vt-confirmed-size-card vt-confirmed-action-exception"><strong>PROMINENT ACTION · SUPREME DEFAULT</strong><span>60px Supreme default; standard and compact variants use shared tier tokens · flat and stationary.</span><span>StudioActionButton is a workflow role, not a separate fixed-height size family; shell shadows, transitions, and hover/press movement are removed.</span></div>
-        <div className="vt-confirmed-global-grid">{Object.entries(STUDIO_COMPONENT_GLOBAL_DEFAULTS).map(([key, value]) => <div key={key}><strong>{key.replace(/([A-Z])/g, " $1")}</strong><span>{formatDefaultValue(value)}</span></div>)}</div>
+                <div className="vt-confirmed-global-grid">{Object.entries(STUDIO_COMPONENT_GLOBAL_DEFAULTS).map(([key, value]) => <div key={key}><strong>{key.replace(/([A-Z])/g, " $1")}</strong><span>{formatDefaultValue(value)}</span></div>)}</div>
         <div className="vt-confirmed-defaults-explainer">
           <strong>HOW TO READ THE CURRENT CONTRACT</strong>
-          <p><b>Geometry:</b> standard is 44px high / 3px border / 6px radius; compact is 28px / 2px / 4px; Mini is 20px / 1.5px / 3px; Micro is 12px / 1.5px / 3px; Supreme is 60px / 3px / 6px. Default type is Inter, weight 1000, uppercase, -0.02em tracking, and default line-height (1) unless a family exception is documented.</p>
-          <p><b>Field colors:</b> At rest, value, placeholder, caret, and inline text stroke use primary (--pair-a); fill uses primary at 50% opacity and the outer border is black. Focus uses primary fill at 15%, black text fill with primary inline stroke, plus a secondary-color outline at 65% of border width with 0px offset.</p>
+          <p><b>Geometry:</b> standard is 44px high / 3px border / 6px radius; compact is 28px / 2px / 4px; Mini is 20px / 1.5px / 3px; Micro is 12px / 1.5px / 3px; Supreme is 60px / 3px / 6px. Default type is Inter, weight 1000, uppercase, 0 tracking, and default line-height (1) unless a family exception is documented.</p>
+          <p><b>Field colors:</b> At rest, value, placeholder, caret, and inline text stroke use primary (--pair-a); fill uses primary at 50% opacity and the outer border is black. Focus uses primary fill at 15%, black text fill with primary inline stroke, plus a secondary-color outline derived from size and stroke width (stroke × 0.65) with 0px offset. Field text carries no right inset, so value and caret reach the field edge.</p>
           <p><b>Global interaction defaults:</b> primitive shells are flat and stationary. No shell shadow, hover/press movement, or transition is part of the default contract; explicitly registered inner-icon effects must remain isolated and honor reduced motion.</p>
           <p><b>Icon presets:</b> the default production preset is 38px / 1.9 stroke standard and 24px / 2.0 compact. Current (28px / 18px) and moderate (34px / 22px) presets are opt-in. Circle icon buttons scale the large preset to 80%.</p>
           <p><b>Certification boundary:</b> This section describes the intended canonical contract. Focus, responsive layout, accessibility, and any explicitly registered inner-icon effect require browser verification before certification; primitive shells remain flat and stationary.</p>
@@ -1612,24 +1728,45 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         <li><strong>BASE SIZE LATTICE:</strong> standard is 44px / 3px stroke / 6px radius; compact is 28px / 2px stroke / 4px radius; Mini is 20px / 1.5px / 3px; Micro is 12px / 1.5px / 3px; Supreme is 60px / 3px / 6px. These are ordinary component sizes, not universal dimensions for every metadata element.</li>
         <li><strong>SINGLE-LINE INPUT TYPOGRAPHY:</strong> 38px standard / 24px compact, weight 1000 and default line-height (1) while retaining selected-size geometry.</li>
         <li><strong>MULTILINE TEXTAREA:</strong> 18px standard / 14px compact, multiline line-height and padding, 92px minimum writing surface, and vertical resize.</li>
-        <li><strong>PROMINENT WORKFLOW ACTION:</strong> StudioActionButton is a Supreme 60px default with standard/compact variants and token-driven geometry, and no shell shadow, transition, or hover/press translation.</li>
-        <li><strong>GLOBAL SHADOW + MOTION POLICY:</strong> canonical primitive shells and faces are flat and stationary; obsolete shadow/movement declarations must be removed, not masked by override layers. Browser computed-style verification remains a release gate.</li>
+                <li><strong>GLOBAL SHADOW + MOTION POLICY:</strong> canonical primitive shells and faces are flat and stationary; obsolete shadow/movement declarations must be removed, not masked by override layers. Browser computed-style verification remains a release gate.</li>
         <li><strong>DROPDOWN:</strong> the trigger uses standard/compact sizing; menu rows and options are not button-press surfaces. A floating panel may have its own stationary shadow. Panel typography and stacking use dropdown-specific CSS.</li>
-        <li><strong>SQUARE / CIRCLE ICON BUTTONS:</strong> share the standard/compact size lattice and default flat, stationary shell behavior. Large icon preset is default; circle buttons scale it to 80%. V1–V4 skins and documented inner-icon effects are explicit variants, not global shell behavior.</li>
-        <li><strong>VAULT SPECTRUM TAG:</strong> registered 15px dense metadata chip with 2px border, 4px radius, 8px / weight-900 type, 35% white-mixed spectrum fill, and flat selected-state color treatment with no shadow, glow, or geometry offset.</li>
-        <li><strong>CLOSEABLE BADGE:</strong> registered family exception: 20px pill height, no outer border, 16px Inter 1000 uppercase label, primary fill, and 16px circular secondary close control with primary glyph. This fixed removable-chip geometry does not redefine the five-tier lattice.</li>
+        <li><strong>SQUARE / CIRCLE ICON BUTTONS:</strong> share the standard/compact size lattice and default flat, stationary shell behavior. Large icon preset is default; circle buttons scale it to 80%. Both shapes take their icon svg box from the split icon source (<code>studio-split-icon-section.css</code>) so rail, square, and circle icons stay in one sizing system. V1–V4 skins and documented inner-icon effects are explicit variants, not global shell behavior.</li>
+        <li><strong>VAULT SPECTRUM TAG:</strong> two brackets only — 16px height / 10px type / 4px radius (default) and 20px height / 16px type / 5px radius; 2px border in both, mixed 50% from the tag text colour and 50% from the tag fill, 35% white-mixed spectrum fill, weight 900, 0 tracking, and a flat selected-state colour swap with no shadow, glow, or geometry offset. The 15px donor height is retired.</li>
+        <li><strong>CLOSEABLE BADGE:</strong> follows the dense badge ladder rather than a fixed height — supreme 44 / standard 28 / compact 20 / mini 16 / micro 12, with the current 20px render being the compact tier (the default sizeVariant). No outer border, label type at 90% of the tier height with 0 tracking, and an 80%-height circular secondary close control with a primary glyph.</li>
         <li><strong>TAG EDITOR ACTION:</strong> registered compact 28px square plus/check action, 2px stroke and 4px radius with a no shadow under the global flat-control contract.</li>
         <li><strong>SPLIT-LEFT BADGE MICRO DENSITY:</strong> the informational badge uses the global Micro tier: 12px height / 1.5px stroke / 3px radius / 10px type and icons, matching the shared token contract.</li>
-        <li><strong>FIELD CARET + FOCUS:</strong> native insertion caret is retained; <code>caret-shape: block</code> is requested where supported and must not be simulated with a fake overlay. Focus uses the secondary outline at 65% of the selected border width and 0px offset; verify computed styles in a rendered browser.</li>
+        <li><strong>FIELD CARET + FOCUS:</strong> the wide native insertion caret is retained on every text input and textarea; <code>caret-shape: block</code> is requested where supported and must not be simulated with a fake overlay. Fields carry zero right inset so text and caret reach the edge. The secondary outline is derived from size and stroke width (stroke × 0.65) with 0px offset; verify computed styles in a rendered browser.</li>
         <li><strong>REDUCED MOTION:</strong> primitive shells have no default transitions or movement. Explicitly registered inner-icon effects must honor reduced-motion preferences.</li>
         <li><strong>VERIFICATION BOUNDARY:</strong> source text and source tests do not certify the live deployment. Verify standard/compact dimensions, effective shadows/transforms, selected/disabled/loading states, keyboard focus, dropdown stacking, narrow layouts, and reduced motion in a browser.</li>
       </ul>
       <p><strong>Audit status:</strong> this library records the canonical global defaults. A primitive is not certified until its production rendering, tokens, effective CSS, and responsive/accessibility behavior agree with this contract.</p>
       </details>
     </details>
+
+    <Family
+      title="44px StudioSwitch"
+      primitive="StudioSwitch"
+      nonDefaultSettings={[
+        "Alternate selected-indicator skins: COLOR SWAP, BLACK, and WHITE.",
+        "Round and rectangular variants change track/handle geometry.",
+      ]}
+      provenance={<Provenance primitive="StudioSwitch" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="75.68×44px track; shared four-skin variants." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+    >
+      <ConfirmedSwitchVariantRows />
+    </Family>
+    <Family
+      title="44px StudioRadio, StudioCheckbox & StudioXCheckbox"
+      primitive="StudioRadio StudioCheckbox StudioXCheckbox"
+      nonDefaultSettings={[...CONFIRMED_CHOICE_COLOURING_SETTINGS]}
+      provenance={<Provenance primitive="StudioRadio StudioCheckbox StudioXCheckbox" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="44px standard; four skins." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+    >
+      <ConfirmedChoiceVariantRows />
+    </Family>
     <Family title="Studio Text Input · Standalone + Simple + Floating + Fixed Label" nonDefaultSettings={[
         "Typography is intentionally 38px Standard, 24px Compact, and 10px Micro; label variants do not change those sizes.",
         "Floating labels use 80% of the input font size; fixed-label mode reserves a separate label box matching the multi-select dropdown.",
+        "The field carries no right inset: value and placeholder flow to the field edge, and the wide block caret is retained across every variant and tier.",
+        "Tracking is 0 on every field tier; size is expressed through height, stroke, and radius only.",
       ]} provenance={<Provenance primitive="StudioTextInput" tsx="src/studio-ui/primitives/StudioTextInput.tsx" css="src/styles/studio-control-system.css + src/styles/studio-text-input.css" tokens="One native input family with simple, floating-label, and fixed-label variants; standard 44px / 38px, compact 28px / 24px, micro 12px / 10px." imports={["src/studio-ui/primitives/StudioTextInput.tsx", "src/styles/studio-control-entry.css", "src/styles/studio-text-input.css"]} />}>
       <div className="vt-confirmed-variant is-full-row"><span>60px supreme · simple input</span><StudioTextInput sizeVariant="supreme" aria-label="Studio plain text input supreme" placeholder="TYPE HERE" data-vt-library-component="StudioTextInput" /></div>
       <div className="vt-confirmed-variant is-full-row"><span>44px standard · simple input</span><StudioTextInput sizeVariant="standard" aria-label="Studio plain text input standard" placeholder="TYPE HERE" data-vt-library-component="StudioTextInput" /></div>
@@ -1650,6 +1787,7 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     </Family>
     <Family title="Studio Text Area · Standalone + Simple + Floating + Fixed Label" nonDefaultSettings={[
         "Textarea exception: 18px Standard / 14px Compact text, multiline line-height/padding, and 92px minimum writing height.",
+        "Textareas share the field trait contract: zero right inset so wrapped lines reach the edge, wide block caret, and 0 tracking.",
       ]} provenance={<Provenance primitive="StudioTextArea" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="One native textarea family with simple and floating-label variants; 92px minimum surface and standard 18px / compact 14px multiline typography." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
       <div className="vt-confirmed-variant is-full-row"><span>60px supreme · StudioTextArea</span><StudioTextArea sizeVariant="supreme" rows={4} aria-label="Studio text area supreme" placeholder="TYPE HERE" data-vt-library-component="StudioTextArea" /></div>
       <div className="vt-confirmed-variant is-full-row"><span>44px standard · StudioTextArea</span><StudioTextArea sizeVariant="standard" rows={4} aria-label="Studio text area 44px" placeholder="TYPE HERE" data-vt-library-component="StudioTextArea" /></div>
@@ -1671,6 +1809,7 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         "Read-only display exception: selectable text, preserved newlines, wrapping long words, and no caret, editing behavior, or tab stop.",
         "Display text stays black with black glyph stroke; primary inset and secondary 65%-stroke outline remain visible, with 0.85 line-height.",
         "Height is content-driven; newlines are preserved and long words wrap rather than overflow.",
+        "The read-only surface is also edge-flush on the right and uses 0 tracking; its secondary outline is derived from size and stroke width rather than focus.",
       ]} provenance={<Provenance primitive="StudioTextBox" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Shared field geometry across Supreme / Standard / Compact / Mini / Micro; black text and black glyph stroke; primary inset and secondary outline at 65% of the selected border; 0.85 line-height." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
       <div className="vt-confirmed-variant is-full-row"><span>SUPREME · 24.55PX</span><StudioTextBox size="supreme" aria-label="Studio text box supreme" data-vt-library-component="StudioTextBox">Supreme read-only text uses the shared field border and focus contract.</StudioTextBox></div>
       <div className="vt-confirmed-variant is-full-row"><span>STANDARD · 18PX</span><StudioTextBox aria-label="Studio text box standard" data-vt-library-component="StudioTextBox">A read-only description that can contain as little or as much text as needed.</StudioTextBox></div>
@@ -1687,19 +1826,13 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     <CanonicalSplitBadgeFamily />
 
 
-    <Family title="Prominent Action · 60px Supreme" nonDefaultSettings={[
-        "Supreme 60px is the default; Standard 44px and Compact 28px are explicit opt-down variants.",
-        "Workflow prominence changes role, not geometry; dimensions still come from the shared size tokens.",
-      ]} provenance={<Provenance primitive="StudioActionButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Supreme 60px default · Standard 44px · Compact 28px; workflow role shares canonical size tokens." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
-      <div className="vt-confirmed-variant is-full-row"><span>60px Supreme · default</span><StudioActionButton sizeVariant="supreme" data-vt-library-component="StudioActionButton">CREATE PACKAGE</StudioActionButton></div>
-      <div className="vt-confirmed-variant"><span>44px standard</span><StudioActionButton sizeVariant="standard" data-vt-library-component="StudioActionButton">CREATE PACKAGE</StudioActionButton></div>
-      <div className="vt-confirmed-variant"><span>28px compact</span><StudioActionButton sizeVariant="compact" data-vt-library-component="StudioActionButton">CREATE</StudioActionButton></div>
-    </Family>
+    
 
     <Family title="Square Icon Button · Standard + Compact" nonDefaultSettings={[
         "All skins and interaction effects are arranged by size, not split into separate effect modules.",
         "Bell ring and download/check variants are interactive toggles; success feedback is shown only for a confirmed outcome.",
         "Badges, tooltips, and effect ripples are allowed to extend beyond the square button face.",
+        "Icon box sizing is imported from the split icon source (studio-split-icon-section.css), so square, circle, and rail icons resolve to one shared svg box instead of per-family sizes.",
       ]} provenance={<Provenance primitive="StudioSquareIconButton · V1–V4 + activation, badge, heart, bell, refresh, like, download/check effects" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="44px standard / 28px compact; token-owned control geometry; optional effects and state feedback." imports={["src/studio-ui/index.ts", "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"]} />}>
       <div className="vt-confirmed-variant is-full-row vt-confirmed-square-variant-row">
         <span>44px STANDARD · ALL SKINS + EFFECTS</span>
@@ -1767,6 +1900,86 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     
     
     <Family
+      title="Tone Icon Title Information Module · Four Tones"
+      primitive="StudioToneIconTitleModule"
+      nonDefaultSettings={[
+        "One production split-left icon + title module; tone selects the semantic pair and never changes geometry.",
+        "Four documented tones (brain, analytics, quick-action, control) are the complete production tone API.",
+        "Informational module, not an action surface: the icon rail is secondary and the title bay is primary.",
+      ]}
+      provenance={<Provenance primitive="StudioToneIconTitleModule (StudioIconTitleModule)" tsx="src/studio-ui/primitives/StudioIconTitleModule.tsx" css="src/styles/studio-control-system.css" tokens="44px standard · secondary icon rail · primary title bay · four semantic tones" imports={["src/studio-ui/primitives/StudioIconTitleModule.tsx", "src/studio-ui/index.ts"]} />}
+    >
+      {([
+        { tone: "brain" as const, icon: <Sparkles aria-hidden="true" />, title: "CHANNEL BRAIN", subtitle: "Context, memory, and recommendations" },
+        { tone: "analytics" as const, icon: <Home aria-hidden="true" />, title: "ANALYTICS", subtitle: "Canonical channel performance data" },
+        { tone: "quick-action" as const, icon: <Check aria-hidden="true" />, title: "QUICK ACTION", subtitle: "One-tap creator workflow handoff" },
+        { tone: "control" as const, icon: <Settings2 aria-hidden="true" />, title: "CONTROL", subtitle: "Preferences and system configuration" },
+      ]).map((row) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioToneIconTitleModule" data-vt-tone={row.tone} key={row.tone}>
+        <span>{row.tone.toUpperCase()} · TONE ICON TITLE</span>
+        <StudioToneIconTitleModule tone={row.tone} icon={row.icon} title={row.title} subtitle={row.subtitle} size="standard" />
+      </div>)}
+    </Family>
+    <Family
+      title="Studio Daily Oracle Module · Accent Rail Information"
+      primitive="StudioDailyOracleModule"
+      nonDefaultSettings={[
+        "The accent rail touches the outer module stroke; rail color carries the semantic category.",
+        "Informational insight module with one optional action icon; it does not own scheduling or analytics data.",
+      ]}
+      provenance={<Provenance primitive="StudioDailyOracleModule" tsx="src/studio-ui/primitives/StudioDailyOracleModule.tsx" css="src/styles/studio-control-system.css" tokens="44px standard · accent rail color · primary body · flat stationary shell" imports={["src/studio-ui/primitives/StudioDailyOracleModule.tsx", "src/studio-ui/index.ts"]} />}
+    >
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDailyOracleModule">
+        <span>DAILY ORACLE · ACCENT RAIL</span>
+        <StudioDailyOracleModule
+          title="Publish cadence needs attention"
+          body="The color rail touches the outer module stroke. Review the latest audience signals before planning the next release."
+          railColor="#ff4d6d"
+          actionIcon={<Sparkles aria-hidden="true" />}
+          actionAriaLabel="Open publish cadence"
+          size="standard"
+        />
+      </div>
+    </Family>
+    <Family
+      title="Studio Interactive Checklist · Progress Bar"
+      primitive="StudioInteractiveChecklist"
+      nonDefaultSettings={[
+        "Rows are interactive production checkboxes; the progress bar reflects checked rows.",
+        "Badge tones are limited to the documented high / medium / today / urgent / neutral set.",
+      ]}
+      provenance={<Provenance primitive="StudioInteractiveChecklist" tsx="src/studio-ui/primitives/StudioInteractiveChecklist.tsx" css="src/styles/studio-control-system.css" tokens="44px standard rows · secondary progress bar · paired badge tones · flat stationary shell" imports={["src/studio-ui/primitives/StudioInteractiveChecklist.tsx", "src/studio-ui/index.ts"]} />}
+    >
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInteractiveChecklist">
+        <span>INTERACTIVE CHECKLIST · FOUR ROWS</span>
+        <StudioInteractiveChecklist
+          title="LAUNCH CHECKLIST"
+          size="standard"
+          items={[
+            { id: "thumb", label: "Thumbnail approved", description: "Final art exported", badge: "HIGH", badgeTone: "high", checked: true },
+            { id: "title", label: "Title locked", badge: "TODAY", badgeTone: "today" },
+            { id: "sponsor", label: "Sponsor deliverables approved", badge: "URGENT", badgeTone: "urgent", checked: true },
+            { id: "schedule", label: "Schedule premiere", badgeTone: "neutral" },
+          ]}
+        />
+      </div>
+    </Family>
+    <Family
+      title="Studio Spectrum Surface · Full-Bleed Gradient"
+      primitive="StudioSpectrumSurface"
+      nonDefaultSettings={[
+        "Gradient reaches every module edge and the divider spans left to right.",
+        "Surface only: it carries content, it is not a control and adds no interaction states.",
+      ]}
+      provenance={<Provenance primitive="StudioSpectrumSurface" tsx="src/studio-ui/primitives/StudioSpectrumSurface.tsx" css="src/styles/studio-control-system.css" tokens="Full-bleed spectrum gradient · secondary divider · content padding from the Studio spacing scale" imports={["src/studio-ui/primitives/StudioSpectrumSurface.tsx", "src/studio-ui/index.ts"]} />}
+    >
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumSurface">
+        <span>SPECTRUM SURFACE · STANDARD</span>
+        <StudioSpectrumSurface title="VIEWTUBE SPECTRUM SURFACE" size="standard">
+          Gradient reaches every module edge; the divider spans left to right.
+        </StudioSpectrumSurface>
+      </div>
+    </Family>
+    <Family
       title="Top Split Module · Left / Right / Double / None"
       nonDefaultSettings={[
         "The canonical module composes a split-control header with a white content body; it does not replace the retired split-rail accordion.",
@@ -1828,6 +2041,7 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       title="Circle Icon Button · 44px + 28px"
       nonDefaultSettings={[
         "Circular shape uses 80% of the canonical large icon preset: 30.4px / 1.9 stroke standard and 19.2px / 2.0 compact.",
+        "The circle shares the split icon source box with the square icon button, so icon sizing changes in one place and both shapes follow.",
       ]}
       provenance={<Provenance primitive="StudioCircleIconButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Circular shape wrapper over StudioSquareIconButton; shared V1–V4, sizing, effects, and accessibility contracts." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
     >
@@ -1852,23 +2066,24 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       {(["supreme", "mini", "micro"] as const).map(size => <div className="vt-confirmed-variant is-full-row vt-confirmed-square-variant-row" key={size}><span>{size.toUpperCase()} · VARIANTS 1–4</span><div className="vt-confirmed-square-variant-grid">{(["v1", "v2", "v3", "v4"] as const).map(variant => <StudioCircleIconButton key={variant} icon={<Settings2 aria-hidden="true" />} label={size + " circle icon " + variant} variant={variant} sizeVariant={size} data-vt-library-component="StudioCircleIconButton" />)}</div></div>)}
       <div className="vt-confirmed-variant"><span>44px standard · disabled</span><StudioCircleIconButton icon={<Settings2 aria-hidden="true" />} label="Disabled circle icon button" variant="v1" sizeVariant="standard" disabled data-vt-library-component="StudioCircleIconButton" /></div>
     </Family>
-
     <Family
-      title="StudioSpectrumTag · Vault Metadata Exception"
+      title="StudioSpectrumTag · 16px Default + 20px Bracket"
       nonDefaultSettings={[
-        "Dense metadata exception: 15px height, spectrum-derived border/text, 35% color fill, and opt-in selected glow.",
+        "Two brackets only: 16px height with 10px type (default), and 20px height with 16px type via size=\"20px\". The 15px donor height is retired and renders as 16px.",
+        "The perimeter is 2px in both brackets and derives from the tag itself: 50% text colour mixed with 50% background fill, so the border reads as part of the tint rather than a separate outline.",
+        "Fill is 35% of the alphabetical spectrum colour mixed with white; text is the resolved spectrum colour; tracking is 0. Selected state inverts the fill and stays flat with no shadow, glow, or geometry offset.",
       ]}
       provenance={<Provenance
         primitive="StudioSpectrumTag"
         tsx="src/studio-ui/primitives/StudioControls.tsx"
         css="src/styles/studio-control-system.css"
-        tokens={`H ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.height}px · border ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.borderWidth}px · radius ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.radius}px · ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.fontSize}px / weight ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.fontWeight} · fill 35% white mix`}
+        tokens={`H ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.height} · border ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.borderWidth} · radius ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.radius} · ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.fontSize} · weight ${STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS.vaultSpectrumTag.fontWeight} · fill 35% white mix · tracking 0`}
         imports={["src/components/subtoolbox/VaultAssetModule.tsx", "src/studio-ui/primitives/StudioControls.tsx"]}
       />}
     >
-      <p className="vt-confirmed-defaults-summary">Intentional exception to global control geometry · exact Vault asset-module chip styling</p>
+      <p className="vt-confirmed-defaults-summary">Intentional exception to global control geometry · 50 continuous alphabetical spectrum samples · exact Vault asset-module chip styling</p>
       <div className="vt-confirmed-variant is-full-row vt-confirmed-spectrum-tag-variant" data-vt-library-component="StudioSpectrumTag">
-        <span>50 continuous alphabetical spectrum samples</span>
+        <span>16PX · 50 SPECTRUM SAMPLES</span>
         <div className="vt-confirmed-spectrum-tag-grid">
           <StudioSpectrumTag label="AARDVARK" />
           <StudioSpectrumTag label="AZURE" />
@@ -1922,25 +2137,43 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
           <StudioSpectrumTag label="ZUCCHINI" />
         </div>
         <div className="vt-confirmed-spectrum-tag-selected">
-          <span>Selected-state treatment</span>
+          <span>Selected-state treatment · both brackets</span>
           <StudioSpectrumTag label="DESIGN" selected />
+          <StudioSpectrumTag label="DESIGN" size="20px" selected />
+        </div>
+      </div>
+      <div className="vt-confirmed-variant is-full-row vt-confirmed-spectrum-tag-variant" data-vt-library-component="StudioSpectrumTag" data-vt-spectrum-tag-size="20px">
+        <span>20PX · 16PX TYPE</span>
+        <div className="vt-confirmed-spectrum-tag-grid">
+          {["AARDVARK", "AZURE", "BANANA", "BLUEBELL", "CANDY", "CITRUS", "DAFFODIL", "DENIM", "EBONY", "EMERALD", "FERN", "FROST", "GOLD", "GREEN", "HAZEL", "HONEY", "INDIGO", "IVORY", "JADE", "JASMINE", "KIWI", "KUMQUAT", "LAVENDER", "LEMON", "MAGENTA", "MINT", "NAVY", "NEON", "OPAL", "ORANGE"].map(label => <StudioSpectrumTag key={label} label={label} size="20px" />)}
         </div>
       </div>
     </Family>
     <Family
-      title="StudioCloseableBadge · Fixed 20px Exception"
+      title="StudioCloseableBadge · Size System · 44 / 28 / 20 / 16 / 12"
       nonDefaultSettings={[
-        "Fixed 20px metadata pill with a secondary-pair close affordance and explicit close feedback.",
-        "This metadata badge is an intentional family exception, not an ordinary size-tier control.",
+        "Aligned to the dense badge ladder rather than a fixed height: supreme 44, standard 28, compact 20, mini 16, micro 12.",
+        "The 20px version people see by default is the compact tier: sizeVariant defaults to compact, so the default render stays 20px tall.",
+        "Label type is 90% of the tier height with 0 tracking, the close affordance is 80% of the tier height, and the badge stays content-width with no outer border.",
       ]}
-      provenance={<Provenance primitive="StudioCloseableBadge" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="20px pill · no border · 16px heavy type · content width · secondary close affordance." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+      provenance={<Provenance primitive="StudioCloseableBadge" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="44 / 28 / 20 / 16 / 12 ladder · default compact 20px · no border · type at 90% of tier height · close control at 80% · content width · secondary close affordance." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
     >
       <div className="vt-confirmed-variant is-full-row vt-confirmed-tag-editor-variant" data-vt-library-component="StudioCloseableBadge">
-        <span>20PX FIXED · CLOSE / REMOVE</span>
+        <span>SIZE LADDER · 44 / 28 / 20 / 16 / 12</span>
         <div className="vt-confirmed-tag-editor-badge-row">
-          <StudioCloseableBadge label="Tag One" />
-          <StudioCloseableBadge label="Featured" />
-          <StudioCloseableBadge label="Live" />
+          <StudioCloseableBadge label="Supreme" sizeVariant="supreme" entering={false} />
+          <StudioCloseableBadge label="Standard" sizeVariant="standard" entering={false} />
+          <StudioCloseableBadge label="Compact" sizeVariant="compact" entering={false} />
+          <StudioCloseableBadge label="Mini" sizeVariant="mini" entering={false} />
+          <StudioCloseableBadge label="Micro" sizeVariant="micro" entering={false} />
+        </div>
+      </div>
+      <div className="vt-confirmed-variant is-full-row vt-confirmed-tag-editor-variant" data-vt-library-component="StudioCloseableBadge" data-vt-badge-variant="default">
+        <span>DEFAULT · COMPACT 20PX</span>
+        <div className="vt-confirmed-tag-editor-badge-row">
+          <StudioCloseableBadge label="Tag One" entering={false} />
+          <StudioCloseableBadge label="Featured" entering={false} />
+          <StudioCloseableBadge label="Live" entering={false} />
         </div>
       </div>
     </Family>
@@ -2005,19 +2238,18 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         </div>)}
       </div>
     </Family>
+    
     <ConfirmedStudioValueToggleFamily />
     <ConfirmedStudioCounterFamily />
-    <ConfirmedStudioSideCounterFamily />
     <ConfirmedStudioSideTextCounterFamily />
     <ConfirmedStudioSideTextCounterIconFamily />
-    <ConfirmedStudioSplitTextInputFamily />
+    <ConfirmedStudioDoubleSideTextCounterFamily />
     <ConfirmedStudioSplitLeftTextInputFamily />
     <ConfirmedStudioSplitRightTextInputFamily />
-    <ConfirmedStudioDoubleSplitTextInputFamily />
-    <ConfirmedStudioDoubleSplitSliderFamily />
+    <ConfirmedStudioSliderFamily />
     <ConfirmedStudioLeftWordCounterFamily />
+    <ConfirmedStudioDoubleSplitSideCounterFamily />
     <ConfirmedStudioDoubleSplitWordCounterFamily />
-    <ConfirmedStudioLeftWordSliderFamily />
     <Family
       title="Split Accordion · Train Motion"
       primitive="StudioSplitAccordion"
@@ -2083,7 +2315,7 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         "Vertical multi-section module: every section header remains visible when collapsed.",
         "Independent multi-open panels (catalog HTML Overview / Schedule / Metadata behavior).",
         "Secondary icon rail + primary header face; open header keeps bottom stroke on the color edge.",
-        "Distinct from StudioSplitAccordion (horizontal train) and StudioPanelAccordion (rail switcher).",
+        "Distinct from StudioSplitAccordion (horizontal train) and StudioPanelModule (rail switcher).",
       ]}
       provenance={
         <Provenance
@@ -2101,28 +2333,55 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       <StudioMultiSectionModuleCatalogSpecimen />
     </Family>
     <Family
-      title="Panel Accordion"
-      primitive="StudioPanelAccordion"
+      title="Panel Module"
+      primitive="StudioPanelModule"
       nonDefaultSettings={[
         "One icon-selected panel at a time; the content surface is the canonical StudioTextBox.",
         "Standard and Compact inherit their global size, border, inset, and typography tokens.",
       ]}
-      provenance={<Provenance primitive="StudioPanelAccordion" tsx="src/studio-ui/primitives/StudioPanelAccordion.tsx" css="src/styles/studio-panel-accordion.css + src/styles/studio-text-input.css" tokens="44px Standard / 28px Compact · secondary icon rail · canonical black-text StudioTextBox surface" imports={["src/studio-ui/primitives/StudioPanelAccordion.tsx", "src/styles/studio-panel-accordion.css", "src/styles/studio-text-input.css"]} />}
+      provenance={<Provenance primitive="StudioPanelModule" tsx="src/studio-ui/primitives/StudioPanelModule.tsx" css="src/styles/studio-panel-module.css + src/styles/studio-text-input.css" tokens="44px Standard / 28px Compact · secondary icon rail · canonical black-text StudioTextBox surface" imports={["src/studio-ui/primitives/StudioPanelModule.tsx", "src/styles/studio-panel-module.css", "src/styles/studio-text-input.css"]} />}
     >
-      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelAccordion">
-        <span>STANDARD · PANEL ACCORDION</span>
-        <StudioPanelAccordion size="standard" items={[
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelModule">
+        <span>STANDARD · PANEL MODULE</span>
+        <StudioPanelModule size="standard" items={[
           { label: "OVERVIEW", icon: <Home aria-hidden="true" />, content: <p>Overview content uses the shared read-only text-box surface.</p> },
           { label: "DETAILS", icon: <Info aria-hidden="true" />, content: <p>Details remain in the same canonical text-box surface.</p> },
           { label: "SETTINGS", icon: <Settings2 aria-hidden="true" />, content: <p>Settings use the same global field defaults.</p> },
         ]} />
       </div>
-      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelAccordion">
-        <span>COMPACT · PANEL ACCORDION</span>
-        <StudioPanelAccordion size="compact" items={[
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPanelModule">
+        <span>COMPACT · PANEL MODULE</span>
+        <StudioPanelModule size="compact" items={[
           { label: "OVERVIEW", icon: <Home aria-hidden="true" />, content: <p>Compact overview content.</p> },
           { label: "DETAILS", icon: <Info aria-hidden="true" />, content: <p>Compact details content.</p> },
         ]} />
+      </div>
+    </Family>
+    <Family
+      title="Beta Button Design Module"
+      primitive="StudioBetaButtonDesignModule"
+      nonDefaultSettings={[
+        "Scoped exception: only buttons inside .vt-studio-beta-button-design carry a shadow or travel. Canonical Studio buttons stay flat.",
+        "Rest sits 3px up and left with a 3px 50% secondary cast in the standard location; hover spends half the lift; press seats at 0 with no cast.",
+        "Applies to Button, Split Button, Square Icon Button and Circle Icon Button at the 44px standard tier only.",
+      ]}
+      provenance={
+        <Provenance
+          primitive="StudioBetaButtonDesignModule"
+          tsx="src/studio-ui/primitives/StudioBetaButtonDesignModule.tsx"
+          css="src/styles/studio-beta-button-design-module.css + src/styles/studio-beta-button-design.css"
+          tokens="Standard 44px tier · 120ms translate/box-shadow transition · 50% secondary shadow"
+          imports={[
+            "src/studio-ui/primitives/StudioBetaButtonDesignModule.tsx",
+            "src/styles/studio-beta-button-design-module.css",
+            "src/styles/studio-beta-button-design.css",
+          ]}
+        />
+      }
+    >
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioBetaButtonDesignModule">
+        <span>STANDARD · BETA BUTTON DESIGN</span>
+        <StudioBetaButtonDesignModule />
       </div>
     </Family>
     <Family
@@ -2334,17 +2593,13 @@ CanonicalSplitBadgeFamily.displayName = "CanonicalSplitBadgeFamily"
 CanonicalWordToggleFamily.displayName = "CanonicalWordToggleFamily"
 ConfirmedStudioButtonFamily.displayName = "ConfirmedStudioButtonFamily"
 ConfirmedStudioCounterFamily.displayName = "ConfirmedStudioCounterFamily"
-ConfirmedStudioDoubleSplitSliderFamily.displayName = "ConfirmedStudioDoubleSplitSliderFamily"
-ConfirmedStudioDoubleSplitTextInputFamily.displayName = "ConfirmedStudioDoubleSplitTextInputFamily"
+ConfirmedStudioSliderFamily.displayName = "ConfirmedStudioSliderFamily"
 ConfirmedStudioDoubleSplitWordCounterFamily.displayName = "ConfirmedStudioDoubleSplitWordCounterFamily"
 ConfirmedStudioDropdownFamily.displayName = "ConfirmedStudioDropdownFamily"
 ConfirmedStudioLeftWordCounterFamily.displayName = "ConfirmedStudioLeftWordCounterFamily"
-ConfirmedStudioLeftWordSliderFamily.displayName = "ConfirmedStudioLeftWordSliderFamily"
-ConfirmedStudioSideCounterFamily.displayName = "ConfirmedStudioSideCounterFamily"
 ConfirmedStudioSideTextCounterFamily.displayName = "ConfirmedStudioSideTextCounterFamily"
 ConfirmedStudioSideTextCounterIconFamily.displayName = "ConfirmedStudioSideTextCounterIconFamily"
 ConfirmedStudioSplitButtonFamily.displayName = "ConfirmedStudioSplitButtonFamily"
 ConfirmedStudioSplitLeftTextInputFamily.displayName = "ConfirmedStudioSplitLeftTextInputFamily"
 ConfirmedStudioSplitRightTextInputFamily.displayName = "ConfirmedStudioSplitRightTextInputFamily"
-ConfirmedStudioSplitTextInputFamily.displayName = "ConfirmedStudioSplitTextInputFamily"
 ConfirmedStudioValueToggleFamily.displayName = "ConfirmedStudioValueToggleFamily"

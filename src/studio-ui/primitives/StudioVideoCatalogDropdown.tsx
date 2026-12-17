@@ -1,8 +1,10 @@
 import React from "react"
-import { ChevronDown, Search } from "lucide-react"
+import { ChevronDown, Search, X } from "lucide-react"
 import { VT_SPECTRUM_PALETTE_06 } from "../../styles/toolboxPalette"
 import { STUDIO_DROPDOWN_TOKENS, type StudioControlInteractiveSize } from "../tokens"
-import { StudioSplitLeftTextInput, StudioSplitShell } from "./StudioControls"
+import { StudioDoubleSplitTextInput, StudioSplitShell, StudioSpectrumTag } from "./StudioControls"
+import { StudioLabeledDoubleSideToggle } from "./StudioLabeledDoubleSideToggle"
+import { useStudioMenuPresence } from "./useStudioMenuPresence"
 import "../../styles/studio-video-catalog-dropdown.css"
 
 /** Catalog record shown by StudioVideoCatalogDropdown. */
@@ -13,6 +15,11 @@ export interface StudioVideoOption {
   duration?: string
   metadata?: string
   status?: string
+  /** Catalog statistics rendered as the stacked spectrum tag column on each row. */
+  viewCount?: string
+  publishedAt?: string
+  /** Format bracket used by the mini format side toggle. */
+  format?: "short" | "long"
 }
 
 export interface StudioVideoCatalogDropdownProps {
@@ -31,7 +38,16 @@ export interface StudioVideoCatalogDropdownProps {
   sizeVariant?: StudioControlInteractiveSize
   className?: string
   id?: string
+  /** Closed-trigger height multiplier; the search bar and menu rows keep their tier height. */
+  closedHeightScale?: number
+  formatFilter?: string
+  onFormatFilterChange?: (value: string) => void
+  sortBy?: string
+  onSortByChange?: (value: string) => void
 }
+
+export const STUDIO_VIDEO_FORMAT_OPTIONS = ["ALL VIDEOS", "SHORTS ONLY", "LONG FORM ONLY"] as const
+export const STUDIO_VIDEO_SORT_OPTIONS = ["DATE", "VIEWS", "LENGTH", "TITLE"] as const
 
 /**
  * Stand-in for a missing thumbnail: a 16:9 spectrum-tinted frame with a play mark and a simple
@@ -59,7 +75,7 @@ const Thumb: React.FC<{ video?: StudioVideoOption; tone?: number }> = ({ video, 
 /**
  * Searchable dropdown for a creator's video catalog. Same trigger and menu chrome as the
  * StudioDropdown split-left variant; the left split is a 16:9 thumbnail section, the menu
- * opens with a fixed split-left search input, and options are full-width split-left rows: a
+ * opens with a fixed double-split search input (X clear on the left, magnifier on the right), and options are full-width split-left rows: a
  * flush-left thumbnail section with a single vertical divider (no box, no left gap) and up to two
  * lines of title. The selected row is shown by its colour fill alone (no check mark). The closed
  * trigger switches to the same two-line row typography when its title is too long for one line.
@@ -78,10 +94,28 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
   sizeVariant = "standard",
   className = "",
   id,
+  closedHeightScale = 1.75,
+  formatFilter,
+  onFormatFilterChange,
+  sortBy,
+  onSortByChange,
 }) => {
   const [open, setOpen] = React.useState(false)
   const [query, setQuery] = React.useState("")
   const [internalValue, setInternalValue] = React.useState(defaultValue ?? "")
+  const menuPresence = useStudioMenuPresence(open && !disabled)
+  const [internalFormat, setInternalFormat] = React.useState<string>(STUDIO_VIDEO_FORMAT_OPTIONS[0])
+  const [internalSort, setInternalSort] = React.useState<string>(STUDIO_VIDEO_SORT_OPTIONS[0])
+  const activeFormat = formatFilter ?? internalFormat
+  const activeSort = sortBy ?? internalSort
+  const setFormat = (next: string) => {
+    if (formatFilter === undefined) setInternalFormat(next)
+    onFormatFilterChange?.(next)
+  }
+  const setSort = (next: string) => {
+    if (sortBy === undefined) setInternalSort(next)
+    onSortByChange?.(next)
+  }
   const rootRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const searchRef = React.useRef<HTMLInputElement>(null)
@@ -91,7 +125,52 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
   const currentValue = controlled ? value : internalValue
   const selected = options.find(option => option.id === currentValue)
   const needle = query.trim().toLocaleLowerCase()
-  const visible = needle ? options.filter(option => option.title.toLocaleLowerCase().includes(needle)) : options
+  const matchesQuery = needle ? options.filter(option => option.title.toLocaleLowerCase().includes(needle)) : [...options]
+  const matchesFormat = matchesQuery.filter(option => {
+    if (activeFormat === "SHORTS ONLY") return option.format === "short"
+    if (activeFormat === "LONG FORM ONLY") return option.format === "long"
+    return true
+  })
+  const parseSeconds = (duration?: string) => {
+    if (!duration) return 0
+    return duration.split(":").reduce((total, part) => total * 60 + (Number.parseFloat(part) || 0), 0)
+  }
+  const parseViews = (views?: string) => {
+    if (!views) return 0
+    const numeric = Number.parseFloat(views.replace(/[^0-9.]/g, ""))
+    if (!Number.isFinite(numeric)) return 0
+    return /m/i.test(views) ? numeric * 1_000_000 : /k/i.test(views) ? numeric * 1_000 : numeric
+  }
+  const formatViewCount = (raw?: string) => {
+    const numeric = parseViews(raw)
+    if (!Number.isFinite(numeric) || numeric <= 0) return "0"
+    const trim = (value: number) => (value >= 100 ? String(Math.round(value)) : value >= 10 ? String(Math.round(value)) : value.toFixed(1))
+    if (numeric < 1000) return String(Math.round(numeric)).slice(0, 3)
+    if (numeric < 1_000_000) return `${trim(numeric / 1_000)}K`
+    if (numeric < 1_000_000_000) return `${trim(numeric / 1_000_000)}M`
+    return `${trim(numeric / 1_000_000_000)}B`
+  }
+  const formatDate = (raw?: string) => {
+    if (!raw) return "--/--/--"
+    const parsed = new Date(raw)
+    if (Number.isNaN(parsed.getTime())) return raw
+    return `${parsed.getMonth() + 1}/${parsed.getDate()}/${String(parsed.getFullYear()).slice(2)}`
+  }
+  const formatClock = (raw?: string) => {
+    if (!raw) return "--:--:--"
+    const parts = raw.split(":").map(part => part.trim())
+    if (!parts.length || parts.some(part => part === "" || Number.isNaN(Number(part)))) return raw
+    const pad = (value: string) => value.padStart(2, "0")
+    if (parts.length >= 3) return `${pad(parts[0])}:${pad(parts[1])}:${pad(parts[2])}`
+    if (parts.length === 2) return `00:${pad(parts[0])}:${pad(parts[1])}`
+    return `00:00:${pad(parts[0])}`
+  }
+  const visible = matchesFormat.slice().sort((a, b) => {
+    if (activeSort === "VIEWS") return parseViews(b.viewCount) - parseViews(a.viewCount)
+    if (activeSort === "LENGTH") return parseSeconds(b.duration) - parseSeconds(a.duration)
+    if (activeSort === "TITLE") return a.title.localeCompare(b.title)
+    return String(b.publishedAt ?? "").localeCompare(String(a.publishedAt ?? ""))
+  })
 
   const triggerTitle = selected?.title ?? placeholder
 
@@ -134,6 +213,11 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
     close(true)
   }
 
+  const clearSearch = () => {
+    setQuery("")
+    searchRef.current?.focus()
+  }
+
   const onMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") { event.preventDefault(); close(true); return }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return
@@ -159,6 +243,7 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
       data-vt-studio-dropdown-variant="video-catalog"
       data-size={sizeVariant}
       data-open={open ? "true" : "false"}
+      style={{ "--vt-video-catalog-closed-scale": String(closedHeightScale) } as React.CSSProperties}
     >
       <button
         ref={triggerRef}
@@ -191,20 +276,35 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
           <span ref={titleRef} className="vt-studio-video-catalog-trigger-title">{triggerTitle}</span>
         </StudioSplitShell>
       </button>
-      {open && !disabled ? (
-        <div className="vt-studio-video-catalog-menu" data-size={sizeVariant} onKeyDown={onMenuKeyDown}>
+      {menuPresence.mounted && !disabled ? (
+        <div className="vt-studio-video-catalog-menu" data-size={sizeVariant} data-state={menuPresence.state} aria-hidden={open ? undefined : true} onKeyDown={onMenuKeyDown}>
           <div className="vt-studio-video-catalog-menu__search">
-            <StudioSplitLeftTextInput
+            <StudioDoubleSplitTextInput
               ref={searchRef}
               sizeVariant={sizeVariant}
               ariaLabel={`Search ${label}`}
-              leftIcon={<Search aria-hidden="true" focusable="false" />}
+              leftIcon={<X aria-hidden="true" focusable="false" />}
+              leftIconLabel="Clear search"
+              onLeftIconClick={clearSearch}
+              rightIcon={<Search aria-hidden="true" focusable="false" />}
+              rightIconLabel="Search"
+              onRightIconClick={() => searchRef.current?.focus()}
               value={query}
               onValueChange={setQuery}
               placeholder={searchPlaceholder}
               type="search"
               autoComplete="off"
             />
+            <div className="vt-studio-video-catalog-menu__filters">
+              <StudioLabeledDoubleSideToggle
+                className="vt-studio-video-catalog-filter-toggle"
+                size="compact"
+                ariaLabel={`Filter and sort ${label}`}
+                centerLabel="SORT BY:"
+                left={{ options: STUDIO_VIDEO_FORMAT_OPTIONS, value: activeFormat, onValueChange: setFormat, ariaLabel: `Filter ${label} by format` }}
+                right={{ options: STUDIO_VIDEO_SORT_OPTIONS, value: activeSort, onValueChange: setSort, ariaLabel: `Sort ${label}` }}
+              />
+            </div>
           </div>
           <div id={listId} className="vt-studio-video-catalog-menu__list" role="listbox" aria-label={label} aria-busy={loading || undefined}>
             {loading ? (
@@ -221,6 +321,11 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
               >
                 <span className="vt-studio-video-catalog-option__thumb"><Thumb video={option} tone={options.indexOf(option)} /></span>
                 <span className="vt-studio-video-catalog-option__title">{option.title}</span>
+                <span className="vt-studio-video-catalog-option__tags">
+                  <StudioSpectrumTag label={`${formatViewCount(option.viewCount)} VIEWS`} spectrumKey={`views-${option.id}`} size="16px" />
+                  <StudioSpectrumTag label={formatClock(option.duration)} spectrumKey={`length-${option.id}`} size="16px" />
+                  <StudioSpectrumTag label={formatDate(option.publishedAt)} spectrumKey={`date-${option.id}`} size="16px" />
+                </span>
               </button>
             )) : (
               <div className="vt-studio-video-catalog-menu__status" role="status">{emptyMessage}</div>

@@ -13,10 +13,10 @@ describe("Confirmed Primitive Library recovery", () => {
   it("registers restored public primitives in the canonical inventory", () => {
     const expected = [
       "StudioSideTextCounter", "StudioSideTextCounterIcon",
-      "StudioPanelAccordion", "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
+      "StudioPanelModule", "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
       "StudioVideoCatalogDropdown", "StudioTagInputEditor",
       "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn",
-      "StudioResponseMetaRow", "StudioChatResponseShell", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
+      "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
     ]
     for (const name of expected) expect(CONFIRMED_CATALOG_REQUIRED_EXPORTS).toContain(name)
   })
@@ -24,8 +24,7 @@ describe("Confirmed Primitive Library recovery", () => {
   it("classifies every restored family under its canonical category", () => {
     expect(classifyConfirmedCatalogTitle("StudioSideTextCounter · Editable Text + Numeric Stepper · Five Sizes")).toBe("split-text-fields")
     expect(classifyConfirmedCatalogTitle("StudioSideTextCounterIcon · Editable Text + Single Icon Rail · Five Sizes")).toBe("split-text-fields")
-    expect(classifyConfirmedCatalogTitle("Panel Accordion · StudioPanelAccordion · Standard + Compact")).toBe("accordions-layout")
-    expect(classifyConfirmedCatalogTitle("Chat Response Shell + Response Metadata Row")).toBe("chat-meta")
+    expect(classifyConfirmedCatalogTitle("Panel Module · StudioPanelModule · Standard + Compact")).toBe("accordions-layout")
     expect(classifyConfirmedCatalogTitle("Calendar Event Chips + Multi-day Bars + Thumbnail Events")).toBe("calendar")
     expect(classifyConfirmedCatalogTitle("Studio Spectrum + Metric Icons · Semantic Icon System")).toBe("tags-status")
     expect(classifyConfirmedCatalogTitle("Icon Title Information Modules")).toBe("modules-frames")
@@ -34,20 +33,23 @@ describe("Confirmed Primitive Library recovery", () => {
   it("keeps the restored representatives and family specimens in the active nested catalog", () => {
     for (const name of [
       "StudioSideTextCounter", "StudioSideTextCounterIcon",
-      "StudioPanelAccordion", "StudioSpectrumIcon", "StudioMetricIcon",
+      "StudioPanelModule", "StudioSpectrumIcon", "StudioMetricIcon",
       "StudioVideoCatalogDropdown", "StudioTagInputEditor",
-    "StudioDataVisualModule", "StudioResponseMetaRow",
-      "StudioChatResponseShell", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
+    "StudioDataVisualModule", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip",
     ]) {
       expect(catalogSource).toContain(name)
     }
-    expect(CONFIRMED_CATALOG_MODULE_INVENTORY.some(item => item.title.includes("Studio Numeric Steppers"))).toBe(false)
   })
 
 
-  it("imports every icon used by restored catalog specimens", () => {
-    const lucideImport = catalogSource.match(/import\\s*\\{([^}]+)\\}\\s*from\\s*["']lucide-react["']/)
-    expect(lucideImport?.[1].split(",").map((name) => name.trim())).toContain("Search")
+  it("keeps retired chat compositions out of the active catalog", () => {
+    expect(catalogSource).not.toMatch(/StudioResponseMetaRow|StudioChatResponseShell|StudioChatComposerDock/)
+  })
+
+  it("imports every icon used by catalog specimens", () => {
+    const lucideImport = catalogSource.match(/import\s*\{([^}]+)\}\s*from\s*["']lucide-react["']/)
+    const imported = (lucideImport?.[1] ?? "").split(",").map((name) => name.trim())
+    for (const icon of ["Search", "Home", "Info", "Settings2", "Sparkles", "Check"]) expect(imported, icon).toContain(icon)
   })
 
   it("registers the split text input families under split-text-fields", () => {

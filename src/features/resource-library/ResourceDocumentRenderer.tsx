@@ -394,7 +394,7 @@ export const ResourceDocumentRenderer: React.FC<ResourceDocumentRendererProps> =
         </div>
         <div className="vt-resource-tag-row">
           {resource.tags.slice(0, 8).map((tag) => (
-            <StudioSpectrumTag key={tag} label={tag} spectrumKey={tag} size="15px" />
+            <StudioSpectrumTag key={tag} label={tag} spectrumKey={tag} size="16px" />
           ))}
         </div>
       </header>

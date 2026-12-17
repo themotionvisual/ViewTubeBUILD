@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { resolveBrainRetryInput, resolveBrainModelInputSnapshot, type BrainGenerationInputSnapshot } from "./BrainRetryContinuity"
+import { resolveBrainRetryInput, resolveBrainModelInputSnapshot, type BrainGenerationInputSnapshot, type BrainModelInputSnapshot } from "./BrainRetryContinuity"
 
 type Snapshot = { evidenceIds: string[]; revision: string }
 const input = (revision: string): BrainGenerationInputSnapshot<Snapshot> => ({
@@ -45,7 +45,7 @@ describe("resolveBrainRetryInput", () => {
 
 
 describe("resolveBrainModelInputSnapshot", () => {
- const saved = {
+ const saved: BrainModelInputSnapshot<{ id: string; value: number | string }> = {
   systemInstruction: "exact original system instruction",
   history: [{ role: "user", content: "original history" }],
   userText: "original question",

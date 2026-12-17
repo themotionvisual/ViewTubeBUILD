@@ -120,7 +120,7 @@ test("canonical Studio buttons have no default shell shadow or press movement", 
   assert.doesNotMatch(fieldCss, /button\[data-vt-studio-button="true"\]:active:not\(:disabled\) > \[data-vt-studio-button-face\][^\n]*transform:\s*translate/);
   assert.doesNotMatch(fieldCss, /--vt-studio-control-shadow-x|--vt-studio-control-shadow-y/);
   assert.match(fieldCss, /button\[data-vt-studio-button="true"\]\[data-split-left="true"\] > \[data-vt-studio-button-face\][^}]*border:\s*var\(--vt-studio-control-stroke\) solid #000/);
-  assert.match(fieldCss, /button\[data-vt-studio-control="true"\]\[data-vt-studio-action-button="true"\][\s\S]*?min-height:\s*56px/);
+  assert.match(fieldCss, /button\[data-vt-studio-button="true"\]\[data-size="supreme"\] \{ --vt-studio-control-height:60px/);
 });
 
 test("split-left buttons do not clip the stationary shadow or expose a wrapper border", () => {
@@ -547,8 +547,8 @@ test("confirmed primitive grid is visible first and covers core and advanced Stu
     "StudioTextInput",
     "StudioTextArea",
     "StudioCounter",
-    "StudioSideCounter",
-    "StudioDoubleSplitSlider",
+    "StudioCounter",
+    "StudioSlider",
     "StudioArrowToggle",
   ]) assert.ok(grid.includes(`data-vt-library-component="${primitive}"`), `top grid is missing ${primitive}`);
   for (const primitive of [
@@ -597,11 +597,11 @@ test("split-left, split-right, double-split, and two-line buttons share one fami
 test("counter and slider primitive modules preserve the global full-row auto-width contract", () => {
   const moduleTitles = [
     "StudioCounter",
-    "StudioSideCounter",
-    "StudioDoubleSplitSlider",
+    "StudioCounter",
+    "StudioSlider",
     "StudioLeftWordCounter",
     "StudioDoubleSplitWordCounter",
-    "StudioLeftWordSlider",
+    
   ];
   for (const title of moduleTitles) {
     assert.ok(catalog.includes(`title="${title}`), `${title} module remains in the confirmed library`);
@@ -627,15 +627,29 @@ test("counter and slider primitive modules preserve the global full-row auto-wid
 test("six confirmed counter and slider families stretch through every catalog wrapper", () => {
   const familyNames = [
     "StudioCounter",
-    "StudioSideCounter",
-    "StudioDoubleSplitSlider",
+    "StudioCounter",
+    "StudioSlider",
     "StudioLeftWordCounter",
     "StudioDoubleSplitWordCounter",
-    "StudioLeftWordSlider",
+    
   ];
   for (const name of familyNames) {
     assert.ok(styles.includes(`[data-vt-primitive-title^="${name}"]`), `${name} family is included in the full-row contract`);
   }
   assert.match(styles, /\.vt-confirmed-family:is\([\s\S]*?\)\s*\{[\s\S]*?grid-column:\s*1 \/ -1;[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/);
   assert.match(styles, /\.vt-confirmed-family:is\([\s\S]*?\)\s+:is\(\.vt-studio-counter,[\s\S]*?width:\s*100%;[\s\S]*?max-width:\s*none;/);
+});
+
+
+const referenceLibrary = readFileSync("src/components/ToolboxUIReferenceLibrary.tsx", "utf8");
+const developmentPage = readFileSync("src/views/DevelopmentPage.tsx", "utf8");
+
+test("Development page puts the Confirmed Primitive Library first in the toolbox stack", () => {
+  const renderStart = referenceLibrary.indexOf("export const ToolboxUIReferenceLibrary:");
+  assert.ok(renderStart >= 0, "reference library render root exists");
+  const renderSource = referenceLibrary.slice(renderStart);
+  const trackOrder = [...renderSource.matchAll(/track="(hardcoded|primitive|confirmed)"/g)].map(match => match[1]);
+  assert.deepEqual(trackOrder, ["confirmed", "primitive", "hardcoded"]);
+  assert.ok(developmentPage.indexOf("<ToolboxUIReferenceLibrary") < developmentPage.indexOf('<ToolboxScaffold title="All registered site paths"'),
+    "component library stack remains above the site path directory");
 });

@@ -19,6 +19,7 @@ import {
 import { dataVisualSourceTables } from "../../features/vt-sync-local/shell/dataVisualSourceTables"
 import { VtSyncVisualDataSourceProvider } from "../../features/vt-sync-local/shell/VtSyncVisualDataSourceContext"
 import { buildDataVisualAuditProps } from "./dataVisualAuditFixture"
+import { StudioDataVisualAnalyticsModule } from "../../components/StudioDataVisualAnalyticsModule"
 
 /**
  * Deterministic audit bench for the migrated Data Visual modules.
@@ -54,6 +55,7 @@ const AUDIT_MODULES: AuditEntry[] = [
  { id: "traffic-source-evolution", registryId: "traffic-source-evolution", title: "Traffic Source Evolution", render: (props) => <TrafficSourceEvolutionModule {...props} /> },
  { id: "engagement-pulse", registryId: "engagement-lines", title: "Engagement Pulse", render: (props) => <EngagementLinesModule {...props} /> },
  { id: "channel-progress", registryId: "combo-channel-progress", title: "Channel Progress", render: (props) => <ComboChannelProgress {...props} /> },
+ { id: "video-performance", registryId: "video-performance", title: "Video Performance", render: (props) => <StudioDataVisualAnalyticsModule rowsOverride={props.data} /> },
 ]
 
 const DataVisualMobileAudit: React.FC = () => {

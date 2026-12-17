@@ -1,39 +1,31 @@
-import { getAccessToken } from "../auth/authSession"
-import { isUnifiedYouTubeWriteTransportEnabled, uploadUnifiedVideo, type UploadMetadata } from "./youtubeWriteTransport"
+import { YouTubeWriteError, isUnifiedYouTubeWriteTransportEnabled, uploadUnifiedVideo, type UploadMetadata } from "./youtubeWriteTransport"
 
+/**
+ * Task 7 — uploads are server-transport only.
+ *
+ * This class used to fall back to a direct XHR PUT to googleapis.com carrying
+ * a Google access token that the browser held. That
+ * bypassed the scope-checked server proxy at /api/account/youtube/uploads and
+ * depended on the implicit grant that has now been removed, so the fallback
+ * could not work anyway. Rather than delete the entry point and break callers,
+ * it now fails with a classifiable error.
+ */
 export class YouTubeUploadService {
- /**
-  * Uploads a video blob to YouTube using the resumable upload protocol.
-  */
- public static async uploadVideo(
-  file: Blob,
- metadata: UploadMetadata,
-  onProgress?: (progress: number) => void
- ): Promise<any> {
-  if (isUnifiedYouTubeWriteTransportEnabled()) return uploadUnifiedVideo(file, metadata, onProgress)
+  /**
+   * Uploads a video blob through the account server's resumable upload proxy.
+   */
+  public static async uploadVideo(
+    file: Blob,
+    metadata: UploadMetadata,
+    onProgress?: (progress: number) => void
+  ): Promise<any> {
+    if (!isUnifiedYouTubeWriteTransportEnabled()) {
+      throw new YouTubeWriteError(
+        "Uploading requires the account server. Connect your channel, then retry.",
+        { code: "YOUTUBE_UPLOAD_REQUIRES_SERVER", status: 503, retryable: false, reconnectRequired: true }
+      )
+    }
 
-  const token = await getAccessToken()
-  if (!token) throw new Error("No access token available")
-  const initialResponse = await fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", {
-   method: "POST",
-   headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-Upload-Content-Length": String(file.size), "X-Upload-Content-Type": file.type || "video/*" },
-   body: JSON.stringify({ snippet: { title: metadata.title, description: metadata.description, categoryId: metadata.categoryId || "22", tags: metadata.tags || [] }, status: { privacyStatus: metadata.privacyStatus || "private" } }),
-  })
-  if (!initialResponse.ok) throw new Error("Failed to initiate legacy YouTube upload.")
-  const uploadUrl = initialResponse.headers.get("Location")
-  if (!uploadUrl) throw new Error("No upload URL returned from YouTube")
-  return new Promise((resolve, reject) => {
-   const xhr = new XMLHttpRequest()
-   xhr.open("PUT", uploadUrl, true)
-   xhr.setRequestHeader("Content-Type", file.type || "video/*")
-   if (xhr.upload && onProgress) xhr.upload.onprogress = (event) => {
-    if (event.lengthComputable) onProgress((event.loaded / event.total) * 100)
-   }
-   xhr.onload = () => xhr.status === 200 || xhr.status === 201
-    ? resolve(JSON.parse(xhr.responseText || "{}"))
-    : reject(new Error(`Upload failed with status ${xhr.status}: ${xhr.responseText}`))
-   xhr.onerror = () => reject(new Error("Network error during upload"))
-   xhr.send(file)
-  })
- }
+    return uploadUnifiedVideo(file, metadata, onProgress)
+  }
 }

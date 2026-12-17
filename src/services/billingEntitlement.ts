@@ -213,16 +213,17 @@ const PLAN_DEFINITIONS: PlanDefinition[] = [
 ]
 
 export const TOPUP_DEFINITIONS: TopupDefinition[] = [
- { sku: "topup_5", priceUsd: 5, creditAmount: 8_000 },
- { sku: "topup_10", priceUsd: 10, creditAmount: 18_000 },
- { sku: "topup_25", priceUsd: 25, creditAmount: 50_000 },
+ { sku: "pack_10", priceUsd: 10, creditAmount: 1_000 },
+ { sku: "pack_25", priceUsd: 25, creditAmount: 2_750 },
+ { sku: "pack_50", priceUsd: 50, creditAmount: 5_500 },
+ { sku: "pack_100", priceUsd: 100, creditAmount: 12_500 },
 ]
 
 const TIER_RANK: Record<LaunchTier, number> = { free: 0, medium: 1, large: 2 }
 const DEFAULT_AUTO_RECHARGE: AutoRechargeConfig = {
  enabled: false,
  thresholdCredits: 2_500,
- topupSku: "topup_10",
+ topupSku: "pack_10",
  cooldownHours: 24,
  lastTriggeredIso: null,
 }

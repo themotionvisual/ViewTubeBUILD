@@ -16,7 +16,6 @@ import { EndScreenTool } from "../components/EndScreenTool"
 import StudioPublishingCockpit from "../components/studio-hub/StudioPublishingCockpit"
 import MetadataMaster from "./MetadataMaster"
 
-const ToolboxUIReferenceLibrary = React.lazy(() => import("../components/ToolboxUIReferenceLibrary"))
 const VideoDirector = React.lazy(() => import("./VideoDirector"))
 
 const StudioHub: React.FC = () => {
@@ -42,10 +41,6 @@ const StudioHub: React.FC = () => {
 
    {/* Accordion Modules */}
    <div className="space-y-2 sm:space-y-4 lg:space-y-6">
-    <React.Suspense fallback={null}>
-     <ToolboxUIReferenceLibrary collapsible isOpenInitial={false} paletteIndex={8} />
-    </React.Suspense>
-
     {/* Natively Supported Tools */}
     <VideoManager collapsible isOpenInitial={true} paletteIndex={9} />
     <ConceptSceneStudio collapsible isOpenInitial={false} paletteIndex={10} />

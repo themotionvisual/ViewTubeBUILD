@@ -76,6 +76,23 @@ Do not wait until context is already lost.
 10. MARK RECONCILIATION
    Normally `UNREVIEWED` until the reconciliation skill runs. Keep the package open while requirements, branch/PR history, integration gaps or work items remain unresolved.
    
+
+## Sovereign handoff defaults
+
+When a handoff includes work in the Sovereign Master System, Task Index, Task Authority, or governance stewardship, include the following compact continuation block in the handoff's **Read first / Agent continuity** section. Keep it verbatim so new agents inherit the current authority and safety boundaries. Do not include account identifiers or secrets.
+
+Source: `docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md` — Copy block.
+
+```text
+Sovereign agent: use the Master front door, Task Authority, Task Index bind/guide,
+Conversation OS/Handoffs, Crown and Verification. Treat the repository Task Index HTML
+as the versioned projection/UI; lifecycle/status changes remain READ / RECONCILE /
+PROPOSE until a receipt-backed Task Authority writer is certified. Record every
+substantial session in the existing agentSession worklog schema. Never mutate
+canonical status directly through the HTML.
+Preserve vt-* identity, evidence, provenance and branch safety. No second task DB. Domains remain independent siblings; create cross-domain integration only when a demonstrated dependency requires it.
+```
+
 ## Emergency mode
 
 If context is critically constrained, capture:

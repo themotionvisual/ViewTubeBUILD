@@ -201,3 +201,65 @@ Branch-name discovery is complete for the Gemini query; the eight comparisons ab
 - Google-owned media generation guide: `https://github.com/google/skills/blob/main/skills/cloud/gemini-api/references/media_generation.md`
 
 **Important evidence rule:** model names, capabilities and lifecycle dates change. Refresh official model documentation and run key-specific availability/generation probes before changing production defaults, billing rates or selectable UI options.
+
+## 9. Implementation posture after task 11 (2026-12-09)
+
+This section records what the code now enforces, so a later reader does not
+mistake catalogue coverage for provider certification.
+
+### Catalogue is separated from availability
+
+`src/services/geminiModelGovernance.ts` now has two layers:
+
+- `GEMINI_MODEL_REGISTRY` — the selectable production models. Every record
+  carries `selectable` and `availability`. All eight existing records are
+  `selectable: true, availability: "unverified"`, which preserves previous
+  behaviour while stating plainly that registry membership does not prove a
+  model works for the active key, project or region.
+- `GEMINI_CANDIDATE_MODELS` — the 3.8/4 text families, `gemini-3.5-flash-lite`,
+  the Nano Banana image family, `gemini-3-pro-image`, `gemini-omni-1.2-flash`,
+  `gemini-3.8-live`, both 3.8 TTS models, `gemini-3.5-transcribe` and
+  `gemini-embedding-2`. Every record is `selectable: false`,
+  `lifecycle: "candidate"`, `availability: "unverified"` and carries no pricing.
+  No rate exists for this account, so none is written down.
+
+`resolveGeminiModel` diverts a requested candidate to the capability policy
+rather than serving it. Genuinely unknown IDs still pass through untouched, so a
+new provider model surfaces as a real provider error instead of being silently
+rewritten to something else.
+
+### SDK version is gated, not bumped
+
+The Gemini SDK version, the Google API version, the provider model ID and the
+model lifecycle are four separate version concepts. `assessGeminiSdkCompatibility`
+answers only the first question: can the installed `@google/genai` speak the
+surface a caller intends to use?
+
+- `>= 1.46.0` → `generateContent` remains available.
+- `< 3.8.0` → `interactions_api_blocked`; `generateContent` remains available.
+- unparseable version → `unsupported` (fails closed).
+
+The installed SDK stays at 1.46.0. Bumping it is a deliberate, separately
+reviewed change because it moves every 1.x caller at once, not a side effect of
+cataloguing new models.
+
+### The audit
+
+`node scripts/audit/gemini-sdk-compat.mjs` (also `npm run audit:gemini-sdk`)
+fails when any of the following is true: the installed SDK is unresolvable, the
+declared minimums cannot be parsed, a source file calls an Interactions-only
+surface while the SDK is below the floor, no candidates are catalogued, a
+candidate record declares `selectable: true`, the UI projection stops filtering
+on selectability, or a candidate ID leaks into `src/config/aiConfig.ts`.
+`node --test scripts/audit/gemini-sdk-compat.test.mjs` covers the same rules.
+
+### What is still open
+
+Engine work is not done by cataloguing. Promoting any candidate requires, in
+order: exact API surface confirmation, a live availability probe for the
+platform credentials, a quality/latency/cost evaluation against the current
+served model, an effective-dated rate, and only then a `selectable: true`
+record. `gemini-omni-1.2-flash` additionally requires the Interactions API and
+therefore an SDK upgrade before it can be served at all. Live voice, TTS and
+transcription each need a separate streaming/session contract rather than reuse
+of the text gateway.

@@ -101,6 +101,65 @@ export const CROWN_EXCHANGE_RECORDS = [
     }
   },
   {
+    "path": ".viewtube/exchange/decisions/VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12.json",
+    "record": {
+      "schemaVersion": "viewtube.decision.v1",
+      "decisionId": "VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12",
+      "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+      "question": "Approve the recovered Task Index VNext Section 9C design as the basis for a repo-native Task Authority structured writer/storage implementation and a later no-loss migration from the current HTML corpus?",
+      "state": "needs-creator-decision",
+      "options": [
+        {
+          "id": "approve-design-phase",
+          "label": "Approve implementation design work only; require a separate approval before canonical cutover or destructive donor migration."
+        },
+        {
+          "id": "approve-design-and-implementation",
+          "label": "Approve schema/writer/importer implementation on the default branch, but retain a separate approval gate for canonical cutover."
+        },
+        {
+          "id": "defer",
+          "label": "Defer Task Index VNext implementation; continue READ / RECONCILE / PROPOSE and preserve the current HTML corpus."
+        }
+      ],
+      "recommendation": "Approve design/specification and isolated, reversible implementation work first; require a separate explicit approval for canonical cutover and any destructive donor migration.",
+      "requiredApprover": "Creator / repository owner",
+      "evidence": [
+        {
+          "source": "docs/governance/TASK_AUTHORITY.md",
+          "claim": "Task Authority owns canonical task identity and lifecycle; no certified repo-native writer/storage is present."
+        },
+        {
+          "source": "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+          "claim": "Section 9C preserves the proposed Task Index VNext storage, writer, history, import/export, backup/restore and verification contract."
+        },
+        {
+          "source": "https://github.com/viewtube-dev/viewtube/blob/docs/sovereign-system-implementation-plan-2026-12-08/docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+          "claim": "The full source plan is the donor authority for the 9C design; prototype shard/alias counts are unverified."
+        },
+        {
+          "source": "docs/recovery/task-index/ViewTube-Task-Index.html",
+          "claim": "Current versioned HTML corpus contains 1,577 unique ROADMAP task IDs across 36 modules; it is not a certified Task Authority writer."
+        }
+      ],
+      "taskIds": [
+        "vt-2943",
+        "vt-2944",
+        "vt-2945",
+        "vt-2957",
+        "vt-2958",
+        "vt-2959",
+        "vt-2964",
+        "vt-2974"
+      ],
+      "constraints": [
+        "No task status or ID changes before Task Authority writer and accepted proposal receipt exist.",
+        "No canonical cutover before no-loss parity, idempotent import/export, history atomicity, backup/restore, concurrency, UI and independent verification gates pass.",
+        "Preserve the existing HTML and donor lineage; no deletion or destructive migration without separate explicit approval."
+      ]
+    }
+  },
+  {
     "path": ".viewtube/exchange/decisions/VT-MISSION-EXAMPLE-dashboard-canonical__owner-decision.json",
     "record": {
       "schemaVersion": "viewtube.decision.v1",
@@ -505,6 +564,96 @@ export const CROWN_EXCHANGE_RECORDS = [
     }
   },
   {
+    "path": ".viewtube/exchange/missions/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12.json",
+    "record": {
+      "schemaVersion": "viewtube.mission.v2",
+      "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+      "taskIds": [
+        "vt-2940",
+        "vt-2942",
+        "vt-2943",
+        "vt-2944",
+        "vt-2945",
+        "vt-2946",
+        "vt-2947",
+        "vt-2948",
+        "vt-2949",
+        "vt-2950",
+        "vt-2951",
+        "vt-2952",
+        "vt-2953",
+        "vt-2954",
+        "vt-2955",
+        "vt-2956",
+        "vt-2957",
+        "vt-2958",
+        "vt-2959",
+        "vt-2961",
+        "vt-2968",
+        "vt-2969",
+        "vt-2970",
+        "vt-2971",
+        "vt-2973",
+        "vt-2974"
+      ],
+      "objective": "Finalize and operationalize the existing ViewTube Sovereign Master System by reconciling Task Index and Task Authority, agent continuity, documentation registry, stewardship automation, coordination and evidence-backed certification.",
+      "why": "Use existing Task Authority, Task Index, Conversation OS, Crown, documentation registry and stewardship workflows; do not create parallel authorities.",
+      "nonGoals": [
+        "No second task ledger, governance hierarchy, registry or cross-domain integration framework.",
+        "No canonical Task Index lifecycle/status mutation without Task Authority acceptance and receipt.",
+        "No production main changes, deployment, unrelated PR merge or permission/secret change.",
+        "No donor archive/delete before no-loss harvesting and inbound-reference verification.",
+        "Do not implement the Task Index VNext canonical writer/storage or perform donor cutover before Creator approval of the recovered Section 9C design and migration contract."
+      ],
+      "domains": [
+        "documentation",
+        "task-index",
+        "agent-continuity",
+        "governance-automation",
+        "multi-agent-coordination"
+      ],
+      "canonicalOwners": {
+        "program": "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "documentation": "docs/governance/DOCUMENTATION.md",
+        "taskState": "docs/governance/TASK_AUTHORITY.md",
+        "conversation": "docs/governance/CONVERSATION_OS.md",
+        "coordination": "docs/governance/CROWN.md",
+        "verification": "docs/governance/VERIFICATION.md"
+      },
+      "acceptance": [
+        "Canonical Task Index corpus and provenance reconciled.",
+        "Task Authority lifecycle mutation separated from Task Index display projection.",
+        "Agent handoff captures identity, model/platform, repository, branch, starting/resulting commit, paths, decisions, blockers, tests and next action without secrets.",
+        "Sovereign governance sources registered without competing authority claims.",
+        "Stewardship checks are report-only and validate canonical Task Index/Crown exchange.",
+        "Three agent continuity/conflict scenarios exercised with evidence or explicit limitations.",
+        "Final readiness report records tests, blockers and production safety.",
+        "Recover and review the existing Task Index VNext Section 9C design; obtain Creator approval before canonical writer/storage or destructive donor migration."
+      ],
+      "authorization": {
+        "externalWrites": false,
+        "deploy": false,
+        "billingChange": false,
+        "oauthScopeChange": false,
+        "productionMainWrite": false,
+        "taskLifecycleMutation": false
+      },
+      "risk": "low",
+      "rollback": "Revert only this mission's docs, schema, workflow and Crown records; do not alter task IDs/statuses, donors, production main or unrelated work.",
+      "state": "in_progress",
+      "sourceRefs": [
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md",
+        "https://github.com/viewtube-dev/viewtube/blob/docs/sovereign-system-implementation-plan-2026-12-08/docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md"
+      ],
+      "decisionRefs": [
+        "VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12"
+      ]
+    }
+  },
+  {
     "path": ".viewtube/exchange/receipts/VT-MISSION-BRAIN-evidence-tool-connection__schema-check.json",
     "record": {
       "schemaVersion": "viewtube.receipt.v1",
@@ -875,6 +1024,134 @@ export const CROWN_EXCHANGE_RECORDS = [
         "No dashboard implementation has been executed under this mission yet."
       ],
       "status": "partial"
+    }
+  },
+  {
+    "path": ".viewtube/exchange/receipts/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12__partial-01.json",
+    "record": {
+      "schemaVersion": "viewtube.receipt.v1",
+      "receiptId": "VT-RECEIPT-SOVEREIGN-MASTER-FINALIZATION-2026-12-01",
+      "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+      "worker": "ChatGPT GPT-6 via connected GitHub integration",
+      "createdAt": "2026-12-09",
+      "status": "partial",
+      "summary": "Verified and reconciled the canonical Task Index corpus, aligned lifecycle projection guidance, registered sovereign governance sources, added resumable agent-session schema support, and corrected the read-only steward workflow to audit the canonical Task Index path. Full runtime and agent-simulation certification remains open.",
+      "checks": [
+        {
+          "name": "Default branch and write access",
+          "result": "PASS",
+          "evidence": [
+            "Repository default branch verified as fix/studio-controls-regression-recovery-2026-10-31",
+            "GitHub permission response includes push:true"
+          ]
+        },
+        {
+          "name": "Task Index corpus integrity",
+          "result": "PASS",
+          "evidence": [
+            "Embedded ROADMAP parsed: 36 modules, 1,577 rows, 1,577 unique valid VT IDs, zero duplicates",
+            "44 SOURCE_TASK_ADDITIONS rows overlap existing ROADMAP IDs and are not additive"
+          ]
+        },
+        {
+          "name": "Documentation registry",
+          "result": "PASS",
+          "evidence": [
+            "Seven sovereign source entries added",
+            "npm run audit:documents completed successfully: 80 documents, 13 capabilities, 0 issues"
+          ]
+        },
+        {
+          "name": "Governance tests",
+          "result": "PASS",
+          "evidence": [
+            "Document-system tests: 5 passed",
+            "Handoff contract tests: 7 passed",
+            "AI systems governance tests: 12 passed",
+            "Herald projection tests: 8 passed",
+            "Convergence tests: 11 passed",
+            "Convergence audit: zero issues"
+          ]
+        },
+        {
+          "name": "Crown exchange",
+          "result": "PARTIAL",
+          "evidence": [
+            "Eight missions, 36 records, zero orphan records",
+            "Task Index link report found canonical HTML and 1,584 distinct VT ID strings",
+            "No taskRefs populated in pre-existing mission dossiers"
+          ]
+        },
+        {
+          "name": "Task Authority writer",
+          "result": "NOT_VERIFIED",
+          "evidence": [
+            "Task Authority mutation protocol is documented; receipt-backed HTML projection writer not proven"
+          ]
+        },
+        {
+          "name": "Browser runtime and mobile",
+          "result": "NOT_VERIFIED",
+          "evidence": [
+            "No interactive browser session or screenshot verification performed"
+          ]
+        },
+        {
+          "name": "Release gates",
+          "result": "FAIL_BASELINE",
+          "evidence": [
+            "Run 48242435870 completed with FAILURE.",
+            "Production build, local smoke, Brain quality, calendar contracts and handoff contract passed.",
+            "Typecheck, Gemini governance, confirmed-catalog audit, Studio counter/dropdown regression contract and full suite failed.",
+            "Full-suite, confirmed-catalog and Studio tooltip failures reproduce on starting baseline 00570; the Studio tooltip assertion is identical.",
+            "No deployment occurred."
+          ]
+        }
+      ],
+      "limitations": [
+        "Historical 1,598-task donor remains unrecovered; current canonical branch corpus is 1,577.",
+        "Current browser localStorage state is not observable from repository source.",
+        "Pre-existing mission dossiers currently have zero taskRefs.",
+        "Full agent onboarding, interrupted-work and writer-conflict simulations remain pending.",
+        "No canonical task lifecycle or ID mutations were performed.",
+        "Release-gates run 48242435870 completed with failure; same full-suite, confirmed-catalog and Studio tooltip issues are present on baseline 00570.",
+        "Creator decision VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12 is pending before Task Index VNext writer/storage implementation and donor cutover."
+      ],
+      "relatedTaskIds": [
+        "vt-2940",
+        "vt-2942",
+        "vt-2943",
+        "vt-2944",
+        "vt-2945",
+        "vt-2946",
+        "vt-2947",
+        "vt-2948",
+        "vt-2949",
+        "vt-2950",
+        "vt-2951",
+        "vt-2952",
+        "vt-2953",
+        "vt-2954",
+        "vt-2955",
+        "vt-2956",
+        "vt-2957",
+        "vt-2958",
+        "vt-2959",
+        "vt-2961",
+        "vt-2968",
+        "vt-2969",
+        "vt-2970",
+        "vt-2971",
+        "vt-2973",
+        "vt-2974"
+      ],
+      "evidenceRefs": [
+        "018b6344626638f764ceff9b457841226d4bae8e",
+        "5819d3d1dcbb8e0af5e69a1bab00a4368414e44d",
+        "2c11a121a637d96dc47ce83d7a63d28c18d5386d",
+        "https://github.com/ViewtubeConor/Viewtube/actions/runs/48240195246",
+        "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/.viewtube/exchange/decisions/VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12.json"
+      ]
     }
   },
   {
@@ -1375,6 +1652,73 @@ export const CROWN_EXCHANGE_RECORDS = [
       ],
       "releaseRequired": false,
       "status": "planned"
+    }
+  },
+  {
+    "path": ".viewtube/exchange/work-orders/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12__emperor.json",
+    "record": {
+      "schemaVersion": "viewtube.work-order.v1",
+      "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+      "executionId": "VT-EXEC-SOVEREIGN-MASTER-FINALIZATION-2026-12-01",
+      "checkout": "ViewtubeConor/Viewtube",
+      "baseRef": "fix/studio-controls-regression-recovery-2026-10-31",
+      "baseSha": "00570fcb5689ba9323de5d8ee8055fbb1753e170",
+      "headRef": "fix/studio-controls-regression-recovery-2026-10-31",
+      "writers": [
+        {
+          "role": "sovereign-documentation-steward",
+          "paths": [
+            "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+            "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+            "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+            "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md",
+            "docs/governance/conversation-work-log.schema.json",
+            "docs/governance/CONVERSATION_HANDOFFS.md",
+            "docs/registry.json",
+            "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/**"
+          ]
+        },
+        {
+          "role": "sovereign-stewardship-automation",
+          "paths": [
+            ".github/workflows/governance-steward.yml"
+          ]
+        },
+        {
+          "role": "crown-coordination",
+          "paths": [
+            ".viewtube/exchange/**"
+          ]
+        }
+      ],
+      "reviewers": [
+        "viewtube-archivist",
+        "viewtube-verification-chancellor"
+      ],
+      "orderedSteps": [
+        "Resolve Crown decision VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12; do not implement canonical Task Index VNext writer/storage or cut over legacy HTML until Creator approval is recorded.",
+        "Reconcile Task Index artifact, task ID corpus, status baseline and provenance against Task Authority.",
+        "Clarify Task Index projection versus Task Authority lifecycle mutation; preserve all IDs and history.",
+        "Standardize agent session metadata and handoff/resumption fields.",
+        "Register sovereign governance/program sources without duplicate authority claims.",
+        "Run report-only document, Task Index, Crown, convergence and agent-governance checks.",
+        "Exercise onboarding, interrupted-work resumption and overlapping-writer conflict scenarios.",
+        "Publish evidence-backed readiness report and update Master journal and plan."
+      ],
+      "testsRequired": [
+        "npm run test:conversation-handoff-contract",
+        "npm run test:document-system",
+        "npm run audit:documents",
+        "node scripts/validate-crown-exchange.mjs",
+        "node scripts/report-crown-links.mjs --task-index=docs/recovery/task-index/ViewTube-Task-Index.html",
+        "npm run test:ai-systems-governance",
+        "npm run test:ai-systems-herald",
+        "npm run audit:ai-systems",
+        "npm run test:convergence-governance",
+        "npm run audit:convergence"
+      ],
+      "releaseRequired": false,
+      "status": "in_progress"
     }
   }
 ] as const

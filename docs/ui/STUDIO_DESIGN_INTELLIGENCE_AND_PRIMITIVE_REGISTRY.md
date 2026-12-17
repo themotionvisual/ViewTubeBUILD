@@ -46,7 +46,7 @@ The following paths were fetched from `fix/studio-controls-regression-recovery-2
 | Text input primitive | `src/studio-ui/primitives/StudioTextInput.tsx` | Simple, floating-label, and fixed-label single-line input API |
 | Textarea primitive | `src/studio-ui/primitives/StudioTextArea.tsx` | Simple, floating-label, and fixed-label multiline API |
 | Value toggles and double-split word counter | `src/studio-ui/primitives/StudioValueToggles.tsx` | Arrow/side/double-side/bar toggle family and shared counter variant |
-| Standalone primitive modules | `src/studio-ui/primitives/StudioSplitTextInput.tsx`, `StudioSplitAccordion.tsx`, `StudioDropdown.tsx`, `StudioComponentGrid.tsx`, `StudioCalendarPrimitives.tsx`, `StudioInterModule.tsx`, `StudioResponseMetaRow.tsx`, `StudioLedBadgeTab.tsx`, `StudioChatComposerDock.tsx`, `StudioChatResponseShell.tsx` | Dedicated modules where the family is intentionally separate |
+| Standalone primitive modules | `src/studio-ui/primitives/StudioSplitTextInput.tsx`, `StudioSplitAccordion.tsx`, `StudioDropdown.tsx`, `StudioComponentGrid.tsx`, `StudioCalendarPrimitives.tsx`, `StudioInterModule.tsx`, `StudioLedBadgeTab.tsx` | Dedicated modules where the family is intentionally separate |
 | Public export surface | `src/studio-ui/index.ts` | Public barrel; a catalog import alone does not prove public API status |
 | Confirmed production specimens and provenance | `src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx` | Active catalog registry and rendered specimens |
 | Catalog disclosure primitives | `src/components/studio-hub/ConfirmedCatalogModules.tsx` | Family/primitive disclosure shells only; not a primitive registry |
@@ -124,10 +124,7 @@ The Confirmed catalog currently imports and renders specimens from the following
 | `StudioComponentGrid.tsx` | Component grid composition primitive |
 | `StudioCalendarPrimitives.tsx` | Calendar event chips, multi-day bars, thumbnail chips, and media rail |
 | `StudioInterModule.tsx` | InterModule and two-line InterModule |
-| `StudioResponseMetaRow.tsx` | Response metadata row |
 | `StudioLedBadgeTab.tsx` | LED badge tab |
-| `StudioChatComposerDock.tsx` | Chat composer dock |
-| `StudioChatResponseShell.tsx` | Chat response shell |
 | `StudioPublishingCard.tsx` | Publishing-card composition |
 
 ### Automated consumer and API audit

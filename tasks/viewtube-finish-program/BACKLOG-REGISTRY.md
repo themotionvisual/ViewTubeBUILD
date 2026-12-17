@@ -1,9 +1,9 @@
 # ViewTube Finish Backlog Registry — 2026-10-29
 
 **Status:** ACTIVE planning registry for unfinished cross-system work.  
-**Last reconciled:** 2026-10-29  
-**Target branch:** `master/consolidated-feature-integration`  
-**Inspected target base:** `aeadc6e42f881b3bc5c2bc96f158892213502e1a`  
+**Last reconciled:** 2026-12-10  
+**Target branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
+**Inspected target code baseline HEAD:** `ab21f8260a18034fb8bb09db51d7d94df9153f27`  
 **Authority:** `docs/programs/INTEGRATED_APPLICATION.md` owns cross-system program structure; `docs/governance/TASK_AUTHORITY.md` owns exact task identity and lifecycle. This registry is a scoped planning projection, not a second task ledger.
 
 This registry complements the active Settings redesign under `tasks/plan.md` and `tasks/todo.md`. Cross-system completion work lives in `tasks/viewtube-finish-program/`.
@@ -167,3 +167,8 @@ A backlog item is not complete because a type/interface exists or a PR merged. I
 ## Reconciliation limitation
 
 This update reconciles the three Finish Program files, their referenced authorities, capability homes/plan families and recent PR metadata/descriptions through #1168. It does not execute repository tests/builds/runtime checks, inspect every changed file in all historical PRs, or complete the Task Index VNext migration. No such verification is claimed.
+
+
+## Active source-workspace crosswalk — 2026-12-10
+
+The detailed Vault, Brain, AI Platform, AI Systems, Studio Controls, UI System, Toolbox Workflow, System Convergence and P1 workstream checklists remain in their owning workspaces. Their source inventory, local-ID relationships, stale-source dispositions and canonical VT crosswalk are recorded in `tasks/documentation-backlog-integration/ACTIVE-WORK-CROSSWALK-2026-12-10.md`. This registry remains a program-level projection; it does not duplicate leaf tasks or own lifecycle. The 2026-10-29 status/evidence descriptions above remain provisional until individually reconciled against the current target SHA.

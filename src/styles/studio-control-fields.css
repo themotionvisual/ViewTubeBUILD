@@ -1,3 +1,11 @@
+/* Editable split shells expose no saturated primary backing fill.
+   Their nested [data-vt-studio-split-field] surfaces own the resting field tint;
+   the outer shell remains transparent so rounding cannot reveal a primary strip. */
+html body .vt-studio-split-text-input,
+html body .vt-studio-side-text-counter {
+  background: transparent !important;
+}
+
 /* Text fields share the Studio border/focus contract without geometry movement. */
 input[data-vt-studio-control="true"],
 textarea[data-vt-studio-control="true"],
@@ -34,7 +42,7 @@ textarea[data-vt-studio-control="true"]:focus-visible,
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
   font-weight: var(--vt-studio-control-font-weight, 1000);
   text-transform: var(--vt-studio-control-text-transform, uppercase);
-  letter-spacing: var(--vt-studio-control-letter-spacing, -0.02em);
+  letter-spacing: var(--vt-studio-control-letter-spacing, 0);
   outline: none;
 
 }
@@ -343,4 +351,12 @@ html body .vt-studio-split-text-input .vt-studio-side-text-input__icon {
 html body .vt-studio-split-text-input input.vt-studio-side-text-counter__input:is(:focus, :focus-visible),
 html body .vt-studio-split-text-input input.vt-studio-split-text-input__field:is(:focus, :focus-visible) {
   background: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 15%)) !important;
+}
+
+/* Editable split fields own their fill on the input, never on the outer shell.
+   A transparent shell prevents the saturated primary backing from showing at
+   the edges of the field slot or beside its action rail. */
+html body .vt-studio-split-text-input,
+html body .vt-studio-side-text-counter {
+  background: transparent !important;
 }

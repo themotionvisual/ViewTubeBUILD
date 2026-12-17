@@ -1,7 +1,6 @@
 import React from "react"
 import { Check, Plus, Rows3, Settings2, Sparkles } from "lucide-react"
 import {
-  StudioActionButton,
   StudioBrainStatusBadge,
   StudioButton,
   StudioCheckbox,
@@ -12,16 +11,13 @@ import {
   StudioCounter,
   StudioDoubleSplitBadge,
   StudioDoubleSplitButton,
-  StudioDoubleSplitSlider,
+  StudioSlider,
   StudioDropdown,
-  StudioLeftCounter,
   StudioLeftWordCounter,
-  StudioLeftWordSlider,
   StudioLegendMultiDropdown,
   StudioNumberInput,
   StudioPlayPauseButton,
   StudioRadio,
-  StudioSideCounter,
   StudioSideTextCounter,
   StudioSideTextCounterIcon,
   StudioSpectrumTag,
@@ -46,7 +42,7 @@ import {
 } from "./StudioControls"
 import { StudioArrowToggle, StudioBarToggle, StudioDoubleSideToggle, StudioDoubleSplitWordCounter, StudioSideToggle } from "./StudioValueToggles"
 import { StudioComponentGrid, StudioComponentGridCell } from "./StudioComponentGrid"
-import { StudioPanelAccordion } from "./StudioPanelAccordion"
+import { StudioPanelModule } from "./StudioPanelModule"
 import { StudioSplitAccordion } from "./StudioSplitAccordion"
 import { StudioTextInput } from "./StudioTextInput"
 import { StudioTextArea } from "./StudioTextArea"
@@ -96,6 +92,7 @@ const clamp = <T extends StudioControlSize>(size: StudioControlSize, allowed: re
   (allowed.includes(size as T) ? size : allowed.includes("standard" as T) ? "standard" : allowed[0]) as T
 const TWO_SIZES = ["standard", "compact"] as const
 const THREE_SIZES = ["standard", "compact", "micro"] as const
+const TEXT_AREA_SIZES = ["supreme", "standard", "compact", "mini"] as const
 
 const entry = (id: string, label: string, render: StudioLayoutBuilderEntry["render"], intrinsic?: boolean): StudioLayoutBuilderEntry =>
   ({ id, label, render, ...(intrinsic ? { intrinsic } : {}) })
@@ -110,7 +107,6 @@ const OPTIONS_AB: StudioDropdownOption[] = [{ value: "a", label: "OPTION A" }, {
 export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] = [
   // Buttons
   entry("button", "Button", size => <StudioButton sizeVariant={size}>BUTTON</StudioButton>),
-  entry("action-button", "Action Button", size => <StudioActionButton sizeVariant={size}>ACTION</StudioActionButton>),
   entry("split-left-button", "Split Left Button", size => <StudioSplitLeftButton sizeVariant={size} icon={<Sparkles aria-hidden="true" />}>SPLIT LEFT</StudioSplitLeftButton>),
   entry("split-right-button", "Split Right Button", size => <StudioSplitRightButton sizeVariant={size} icon={<Settings2 aria-hidden="true" />}>SPLIT RIGHT</StudioSplitRightButton>),
   entry("double-split-button", "Double Split Button", size => <StudioDoubleSplitButton sizeVariant={size} leftIcon={<Check aria-hidden="true" />} rightIcon={<Sparkles aria-hidden="true" />}>DOUBLE</StudioDoubleSplitButton>),
@@ -130,7 +126,7 @@ export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] 
   // Text fields and inputs
   entry("text-input", "Text Input", size => <StudioTextInput sizeVariant={size} aria-label="Text input" placeholder="TYPE HERE" />),
   entry("number-input", "Number Input", size => <StudioNumberInput sizeVariant={size} aria-label="Number input" defaultValue={12} />),
-  entry("text-area", "Text Area", size => <StudioTextArea sizeVariant={size} rows={2} aria-label="Text area" placeholder="TYPE HERE" />),
+  entry("text-area", "Text Area", size => <StudioTextArea sizeVariant={clamp(size, TEXT_AREA_SIZES)} rows={2} aria-label="Text area" placeholder="TYPE HERE" />),
   entry("text-box", "Text Box", size => <StudioTextBox size={size}>TEXT BOX CONTENT</StudioTextBox>),
   entry("side-text-counter", "Side Text Counter", size => <Live initial="12">{(value, set) => <StudioSideTextCounter size={size} value={value} onValueChange={set} ariaLabel="Side text counter" />}</Live>),
   entry("side-text-counter-icon", "Side Text Counter · Icon Rail", size => <Live initial="12">{(value, set) => <StudioSideTextCounterIcon size={size} value={value} onValueChange={set} icon={<Sparkles aria-hidden="true" />} iconLabel="Icon action" ariaLabel="Side text counter with icon" />}</Live>),
@@ -140,9 +136,9 @@ export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] 
   entry("legend-multi-dropdown", "Legend Multi Dropdown", size => <StudioLegendMultiDropdown sizeVariant={size} label="LEGEND" options={[{ value: "a", label: "SERIES A" }, { value: "b", label: "SERIES B" }, { value: "c", label: "SERIES C" }]} defaultValue={["a"]} selectionMode="multiple" />),
   // Switches, toggles, choices
   entry("switch", "Switch", size => <Live initial={false}>{(on, set) => <StudioSwitch shape="rect" checked={on} onClick={() => set(!on)} sizeVariant={size} aria-label="Switch" />}</Live>, true),
-  entry("radio", "Radio", size => <StudioRadio sizeVariant={size} aria-label="Radio" />, true),
-  entry("checkbox", "Checkbox", size => <StudioCheckbox sizeVariant={size} aria-label="Checkbox" />, true),
-  entry("x-checkbox", "X Checkbox", size => <StudioXCheckbox sizeVariant={size} aria-label="X checkbox" />, true),
+  entry("radio", "Radio", size => <Live initial={false}>{(checked, set) => <StudioRadio checked={checked} onClick={() => set(!checked)} sizeVariant={size} aria-label="Radio" />}</Live>, true),
+  entry("checkbox", "Checkbox", size => <Live initial={false}>{(checked, set) => <StudioCheckbox checked={checked} onClick={() => set(!checked)} sizeVariant={size} aria-label="Checkbox" />}</Live>, true),
+  entry("x-checkbox", "X Checkbox", size => <Live initial={false}>{(checked, set) => <StudioXCheckbox checked={checked} onClick={() => set(!checked)} sizeVariant={size} aria-label="X checkbox" />}</Live>, true),
   entry("word-toggle", "Word Toggle", size => <Live initial={false}>{(value, set) => <StudioWordToggle value={value} onValueChange={set} words={["OFF", "ON"]} size={WORD_TOGGLE_SIZE[size]} aria-label="Word toggle" />}</Live>, true),
   entry("vertical-word-toggle", "Vertical Word Toggle", size => <Live initial={false}>{(value, set) => <StudioVerticalWordToggle value={value} onValueChange={set} sizeVariant={size} aria-label="Vertical word toggle" />}</Live>, true),
   entry("arrow-toggle", "Arrow Toggle", size => <Live initial="ONE">{(value, set) => <StudioArrowToggle size={size} options={["ONE", "TWO", "THREE"]} value={value} onValueChange={set} ariaLabel="Arrow toggle" />}</Live>),
@@ -154,13 +150,14 @@ export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] 
   )),
   entry("bar-toggle", "Bar Toggle", size => <Live initial={60}>{(value, set) => <StudioBarToggle size={size} value={value} onValueChange={set} barCount={8} ariaLabel="Bar toggle" />}</Live>),
   // Counters and sliders
-  entry("counter", "Counter", size => <Live initial={12}>{(value, set) => <StudioCounter size={size} value={value} onValueChange={set} ariaLabel="Counter" />}</Live>),
-  entry("side-counter", "Side Counter", size => <Live initial={12}>{(value, set) => <StudioSideCounter size={size} value={value} onValueChange={set} ariaLabel="Side counter" />}</Live>),
-  entry("left-counter", "Left Counter", size => <Live initial={12}>{(value, set) => <StudioLeftCounter size={size} value={value} onValueChange={set} ariaLabel="Left counter" />}</Live>),
+  entry("counter-split-left", "Studio Counter · Split Left", size => <Live initial={12}>{(value, set) => <StudioCounter layout="left" size={size} value={value} onValueChange={set} ariaLabel="Split-left counter" />}</Live>),
+  entry("counter-split-right", "Studio Counter · Split Right", size => <Live initial={12}>{(value, set) => <StudioCounter layout="right" size={size} value={value} onValueChange={set} ariaLabel="Split-right counter" />}</Live>),
+  entry("counter-double-split", "Studio Counter · Double Split", size => <Live initial={12}>{(value, set) => <StudioCounter layout="double" size={size} value={value} onValueChange={set} ariaLabel="Double-split counter" />}</Live>),
   entry("left-word-counter", "Left Word Counter", size => <Live initial={1}>{(value, set) => <StudioLeftWordCounter size={size} value={value} onValueChange={set} ariaLabel="Left word counter" />}</Live>),
   entry("double-split-word-counter", "Double Split Word Counter", size => <Live initial={1}>{(value, set) => <StudioDoubleSplitWordCounter size={size} value={value} onValueChange={set} ariaLabel="Double split word counter" />}</Live>),
-  entry("double-split-slider", "Double Split Slider", size => <Live initial={40}>{(value, set) => <StudioDoubleSplitSlider size={size} value={value} onValueChange={set} ariaLabel="Double split slider" />}</Live>),
-  entry("left-word-slider", "Left Word Slider", size => <Live initial={50}>{(value, set) => <StudioLeftWordSlider size={size} value={value} onValueChange={set} ariaLabel="Left word slider" />}</Live>),
+  entry("slider-split-left", "Studio Slider · Split Left", size => <Live initial={40}>{(value, set) => <StudioSlider layout="left" size={size} value={value} onValueChange={set} ariaLabel="Split-left slider" />}</Live>),
+  entry("slider-split-right", "Studio Slider · Split Right", size => <Live initial={40}>{(value, set) => <StudioSlider layout="right" size={size} value={value} onValueChange={set} ariaLabel="Split-right slider" />}</Live>),
+  entry("slider-double-split", "Studio Slider · Double Split", size => <Live initial={40}>{(value, set) => <StudioSlider layout="double" size={size} value={value} onValueChange={set} ariaLabel="Double-split slider" />}</Live>),
   // Badges, tags, status
   entry("split-left-badge", "Split Left Badge", size => <StudioSplitLeftBadge sizeVariant={size} icon={<Sparkles aria-hidden="true" />}>SPLIT LEFT</StudioSplitLeftBadge>, true),
   entry("split-right-badge", "Split Right Badge", size => <StudioSplitRightBadge sizeVariant={size} icon={<Settings2 aria-hidden="true" />}>SPLIT RIGHT</StudioSplitRightBadge>, true),
@@ -175,7 +172,7 @@ export const STUDIO_LAYOUT_BUILDER_ENTRIES: readonly StudioLayoutBuilderEntry[] 
   entry("collapsing-two-line-module", "Collapsing Two Line Module", size => <StudioCollapsingTwoLineModule sizeVariant={size} title="TWO LINE MODULE" description="SECOND LINE" defaultOpen><span>MODULE CONTENT</span></StudioCollapsingTwoLineModule>),
   entry("inter-module", "InterModule", size => <StudioInterModule sizeVariant={size} title="INTERMODULE"><span>MODULE CONTENT</span></StudioInterModule>),
   entry("upload-frame", "Upload Frame", size => <StudioUploadFrame sizeVariant={size} prompt="UPLOAD FRAME PREVIEW" aria-label="Upload frame preview" />),
-  entry("panel-accordion", "Panel Accordion", size => <StudioPanelAccordion size={clamp(size, TWO_SIZES)} items={[{ icon: <Plus aria-hidden="true" />, label: "PANEL ONE", content: "PANEL CONTENT" }, { icon: <Rows3 aria-hidden="true" />, label: "PANEL TWO", content: "SECOND PANEL" }]} />),
+  entry("panel-module", "Panel Module", size => <StudioPanelModule size={clamp(size, TWO_SIZES)} items={[{ icon: <Plus aria-hidden="true" />, label: "PANEL ONE", content: "PANEL CONTENT" }, { icon: <Rows3 aria-hidden="true" />, label: "PANEL TWO", content: "SECOND PANEL" }]} />),
   entry("split-accordion", "Split Accordion", size => <StudioSplitAccordion sizeVariant={size} items={[{ id: "one", accessibleLabel: "Panel one", icon: <Plus aria-hidden="true" />, content: "PANEL ONE" }, { id: "two", accessibleLabel: "Panel two", icon: <Rows3 aria-hidden="true" />, content: "PANEL TWO" }]} />),
   entry("component-grid", "Component Grid", size => <StudioComponentGrid cols={2} rows={1} size={size}><StudioComponentGridCell><span>GRID CELL 1</span></StudioComponentGridCell><StudioComponentGridCell><span>GRID CELL 2</span></StudioComponentGridCell></StudioComponentGrid>),
 ]

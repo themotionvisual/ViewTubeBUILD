@@ -140,7 +140,8 @@ export const resolveAnalyticsVisualContextBarHeight = (
 }
 
 /** Rough advance width of a string at the stat row's 13px face. */
-const statTextWidth = (value: string): number => Math.ceil(value.trim().length * 13 * 0.72) + 8
+const statTextWidth = (value: unknown): number =>
+  Math.ceil(String(value ?? "").trim().length * 13 * 0.72) + 8
 
 const analyticsMetricIconKey = (label: string): string => {
   const normalized = label.toLowerCase()

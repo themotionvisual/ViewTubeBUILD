@@ -39,6 +39,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:studio-primitive-registry
+      - run: npm run audit:studio-work
+      - name: Generate Studio source, consumer, and CSS ownership report
+        run: npm run audit:studio-primitive-registry
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-primitive-registry-${{ github.sha }}
+          path: reports/studio-primitive-registry/
+          if-no-files-found: ignore
+          retention-days: 14
       - run: npm run test:studio-component-grid-css
       - run: npm run audit:confirmed-catalog
       - run: npm run check:src-governance
@@ -82,9 +92,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Test Studio Data Visual analytics module
+        run: npx vitest run src/components/StudioDataVisualAnalyticsModule.test.ts
+      - name: Verify split button perimeter and field surface contract
+        run: |
+          node --test scripts/audit/studio-split-foundation.test.mjs
+          node --test scripts/audit/studio-split-visual-contract.test.mjs
+          npx vitest run src/studio-ui/primitives/StudioControls.test.tsx
       - run: npm run test:public-page-resolver
       - run: npm run test:vault-operation-store
       - run: npm run test:vault-workspace
+      - name: Verify Vault notes export
+        run: npx vitest run src/services/__tests__/vaultScratchpadExport.test.ts
       - name: Verify Vault Inspector and workspace consolidation
         run: npx vitest run src/views/CreatorVaultOS.selection-toolbar.test.ts
       - name: Verify Studio counter and dropdown regression contracts
@@ -113,6 +132,8 @@ jobs:
       - name: Generate exact-commit Gemini caller inventory
         run: npm run audit:ai-generation-callers > "$RUNNER_TEMP/ai-generation-callers.json"
       - run: npx vitest run src/context/geminiKeyValidation.test.ts src/context/GeminiKeyContext.test.ts src/context/GeminiKeyContext.runtime.test.tsx src/services/__tests__/geminiModelGovernance.test.ts src/services/__tests__/geminiCustomKeyAccess.test.ts src/services/CollabEngine.test.ts src/services/brain/CoreGateway.contract.test.ts src/services/brain/__tests__/BrainModelGatewayBoundary.test.ts src/services/brain/__tests__/assetModelRunner.test.ts src/services/brain/assetStrategies/commentReply.test.ts src/services/brain/assetStrategies/videoPublisherSeo.test.ts src/services/brain/assetStrategies/tagSuggestions.test.ts src/services/brain/assetStrategies/educationalTimestamps.test.ts src/services/brain/commentEngagement.test.ts src/services/__tests__/scriptGenerationGateway.test.ts src/services/brain/__tests__/pinnedCommentDraft.test.ts src/services/asset-engine/GenerationWorkflow.test.ts src/services/operations/OperationRecord.test.ts src/services/brain/__tests__/brainProviderArchitectureGuard.test.ts src/services/channelPlanningIntelligence.test.ts src/services/projectPlanningIntelligence.test.ts
+      - name: Verify the model catalogue against the installed SDK
+        run: npm run test:gemini-sdk
       - name: Upload Gemini caller inventory
         if: always()
         uses: actions/upload-artifact@v4

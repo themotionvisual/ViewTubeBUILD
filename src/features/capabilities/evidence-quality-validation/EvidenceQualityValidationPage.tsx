@@ -22,7 +22,7 @@ export default function EvidenceQualityValidationPage() {
             onClick={load}
             className="rounded-md border px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
           >
-            Load (stub API)
+            Load quality report
           </button>
           <button
             type="button"
@@ -40,7 +40,7 @@ export default function EvidenceQualityValidationPage() {
               {JSON.stringify(data, null, 2)}
             </pre>
           )}
-          emptyHint={`Expected fields when wired: ["evidencePackId", "items"]`}
+          emptyHint="Load the canonical analytics evidence quality report for the selected channel."
         />
 
         <p className="text-xs opacity-60">

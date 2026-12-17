@@ -62,8 +62,8 @@
 - The tone icon-title module supports monochromatic split-left anatomy, title/subtitle, semantic icon, and optional action.
 - Preserve full-width default and avoid fixed content height.
 
-### Phase 3 — Video modules and selector
-- (Removed 2026-12-09, STUDIO-41: `StudioVideoModule` and `StudioVideoSelector`.)
+### Phase 3 — Video modules and selector (superseded: `StudioVideoModule`/`StudioVideoSelector` removed 2026-12-09, STUDIO-41)
+- Export `StudioVideoModule` and `StudioVideoSelector`.
 - Preserve 16:9 thumbnails, optional upper/lower text, metadata, selection, loading/empty states, and missing-thumbnail fallback.
 - Selector supports controlled selection, searchable menu, keyboard navigation, Escape dismissal, and accessible listbox/option semantics.
 - No data fetching; caller supplies video options and image URLs.

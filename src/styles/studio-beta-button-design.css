@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Beta button design — scoped, opt-in, standard size only
+   --------------------------------------------------------------------------
+   Canonical Studio buttons are flat and motionless: studio-control-system.css
+   ends with a global `box-shadow: none; transition: none; translate: none`
+   policy, and that stays true everywhere. This sheet is the documented
+   exception. Anything inside `.vt-studio-beta-button-design` opts back into a
+   hard drop shadow plus hover / press travel, and nothing outside that scope
+   changes.
+
+   Geometry contract
+     rest    translate(-6px, -6px)   shadow 6px 6px  (the shadow fills the
+                                     button's standard, un-lifted location)
+     hover   translate(-3px, -3px)   shadow 3px 3px
+     press   translate(0, 0)          shadow 0        (seated in the standard
+                                     location; the full 6px of lift is spent)
+     The shadow is 50% secondary, so the pair's second colour reads as a cast
+     rather than a second border.
+
+   Scope: Button, Split Button, Square Icon Button and Circle Icon Button at
+   the 44px standard tier, per the beta brief. Other tiers and families are
+   untouched.
+   ========================================================================== */
+
+.vt-studio-beta-button-design {
+  --vt-beta-button-lift: 6px;
+  --vt-beta-button-hover-lift: 3px;
+  --vt-beta-button-shadow-color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, transparent);
+  --vt-beta-button-shadow: var(--vt-beta-button-lift) var(--vt-beta-button-lift) 0 var(--vt-beta-button-shadow-color);
+  --vt-beta-button-timing: 120ms cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Rest: lifted up and left, with the secondary cast left behind. */
+html body .vt-studio-beta-button-design :is(
+  button[data-vt-studio-button="true"],
+  button[data-vt-studio-square-icon-button="true"],
+  button[data-vt-studio-circle-icon-button="true"]
+)[data-size="standard"] {
+  translate: calc(-1 * var(--vt-beta-button-lift)) calc(-1 * var(--vt-beta-button-lift)) !important;
+  box-shadow: var(--vt-beta-button-shadow) !important;
+  text-shadow: none !important;
+  transition:
+    translate var(--vt-beta-button-timing),
+    box-shadow var(--vt-beta-button-timing) !important;
+  will-change: translate, box-shadow;
+}
+
+/* Hover: half the lift is spent, shadow closes to a half step. */
+html body .vt-studio-beta-button-design :is(
+  button[data-vt-studio-button="true"],
+  button[data-vt-studio-square-icon-button="true"],
+  button[data-vt-studio-circle-icon-button="true"]
+)[data-size="standard"]:where(:hover:not(:disabled)) {
+  /* :where() keeps hover at the same specificity as press, so the press block
+     below wins on source order instead of losing to a heavier hover selector. */
+  translate: calc(-1 * var(--vt-beta-button-hover-lift)) calc(-1 * var(--vt-beta-button-hover-lift)) !important;
+  box-shadow: var(--vt-beta-button-hover-lift) var(--vt-beta-button-hover-lift) 0 var(--vt-beta-button-shadow-color) !important;
+}
+
+/* Press: the button sits in its standard location and the cast is gone. */
+html body .vt-studio-beta-button-design :is(
+  button[data-vt-studio-button="true"],
+  button[data-vt-studio-square-icon-button="true"],
+  button[data-vt-studio-circle-icon-button="true"]
+)[data-size="standard"]:where(:active, [data-press-holding="true"]) {
+  translate: 0 0 !important;
+  box-shadow: 0 0 0 var(--vt-beta-button-shadow-color) !important;
+}
+
+/* Disabled beta buttons never lift. */
+html body .vt-studio-beta-button-design :is(
+  button[data-vt-studio-button="true"],
+  button[data-vt-studio-square-icon-button="true"],
+  button[data-vt-studio-circle-icon-button="true"]
+)[data-size="standard"]:where(:disabled) {
+  translate: 0 0;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .vt-studio-beta-button-design :is(
+    button[data-vt-studio-button="true"],
+    button[data-vt-studio-square-icon-button="true"],
+    button[data-vt-studio-circle-icon-button="true"]
+  )[data-size="standard"] {
+    transition: none !important;
+  }
+}

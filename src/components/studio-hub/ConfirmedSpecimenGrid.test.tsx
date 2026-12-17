@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import React, { act } from "react"
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
@@ -30,12 +31,12 @@ describe("ConfirmedSpecimenGrid", () => {
     ))
     const container = render(<ConfirmedSpecimenGrid familyName="Button" renderSpecimen={renderSpecimen} documentation={<p>Family docs</p>} />)
 
-    expect(container.querySelector('[role="region"][aria-label="Button"]')?.getAttribute("data-view")).toBe("reference")
+    expect(container.querySelector('.vt-specimen-module[aria-label="Button"]')?.getAttribute("data-view")).toBe("reference")
     expect(container.textContent).toContain("Family docs")
     for (const tier of ["supreme", "standard", "compact", "micro"]) {
       expect(renderSpecimen.mock.calls.some(([request]) => request.tier === tier)).toBe(true)
     }
-    expect(container.querySelectorAll(".vt-specimen-row--4")).toHaveLength(4)
+    expect(container.querySelectorAll(".vt-specimen-row--4")).toHaveLength(5)
   })
 
   it("toggles clean mode with an accessible, controlled switch and unmounts documentation", () => {
@@ -49,10 +50,10 @@ describe("ConfirmedSpecimenGrid", () => {
     act(() => toggle?.dispatchEvent(new MouseEvent("click", { bubbles: true })))
 
     expect(toggle?.getAttribute("aria-checked")).toBe("true")
-    expect(container.querySelector('[role="region"][aria-label="Input"]')?.getAttribute("data-view")).toBe("clean")
+    expect(container.querySelector('.vt-specimen-module[aria-label="Input"]')?.getAttribute("data-view")).toBe("clean")
     expect(container.textContent).not.toContain("Documentation action")
-    expect(container.querySelectorAll(".vt-specimen-row--3")).toHaveLength(4)
-    expect(container.querySelectorAll(".vt-specimen-row--4")).toHaveLength(4)
+    expect(container.querySelectorAll(".vt-specimen-row--3")).toHaveLength(5)
+    expect(container.querySelectorAll(".vt-specimen-row--4")).toHaveLength(5)
   })
 
   it("renders Supreme and Micro comparison rows side-by-side in independent stacks", () => {
@@ -73,15 +74,15 @@ describe("ConfirmedSpecimenGrid", () => {
         ]}
       />,
     )
-    const comparison = container.querySelector(".vt-specimen-size-comparison")
-    expect(comparison).toBeTruthy()
-    expect(comparison?.querySelectorAll(".vt-specimen-comparison-column--supreme .vt-specimen-row")).toHaveLength(2)
-    expect(comparison?.querySelectorAll(".vt-specimen-comparison-column--micro .vt-specimen-row")).toHaveLength(4)
-    expect(comparison?.querySelectorAll('[data-specimen-id^="s"]')).toHaveLength(3)
-    expect(comparison?.querySelectorAll('[data-specimen-id^="m"]')).toHaveLength(10)
+    const supreme = container.querySelector('[data-vt-specimen-tier-column="supreme"]')
+    const micro = container.querySelector('[data-vt-specimen-tier-column="micro"]')
+    expect(supreme?.querySelectorAll(".vt-specimen-row")).toHaveLength(2)
+    expect(micro?.querySelectorAll(".vt-specimen-row")).toHaveLength(4)
+    expect(supreme?.querySelectorAll('[data-specimen-id^="s"]')).toHaveLength(3)
+    expect(micro?.querySelectorAll('[data-specimen-id^="m"]')).toHaveLength(10)
   })
 
-  it("places Supreme, Standard, Compact, and Micro in four parallel size columns", () => {
+  it("places Supreme, Standard, Compact, Mini, and Micro in five parallel size columns", () => {
     const renderSpecimen = ({ id, tier, label }: { id: string; tier: string; label: string }) => (
       <output data-specimen-id={id} data-tier={tier}>{label}</output>
     )
@@ -92,14 +93,14 @@ describe("ConfirmedSpecimenGrid", () => {
     ])
     const container = render(<ConfirmedSpecimenGrid familyName="Button variants" renderSpecimen={renderSpecimen} specimenRows={rows} />)
     const grid = container.querySelector(".vt-specimen-tier-grid")
-    expect(grid?.children).toHaveLength(4)
+    expect(grid?.children).toHaveLength(5)
     for (const tier of ["supreme", "standard", "compact", "micro"]) {
       const column = grid?.querySelector(`[data-vt-specimen-tier-column="${tier}"]`)
       expect(column).toBeTruthy()
       expect(column?.querySelectorAll("[data-vt-specimen-row]")).toHaveLength(3)
       expect(column?.querySelectorAll("[data-specimen-id]")).toHaveLength(7)
     }
-    expect(container.querySelectorAll(".vt-specimen-tier-column")).toHaveLength(4)
+    expect(container.querySelectorAll(".vt-specimen-tier-column")).toHaveLength(5)
   })
 
   it("renders authored full-module proportional rows and the paired compact/micro half panels", () => {

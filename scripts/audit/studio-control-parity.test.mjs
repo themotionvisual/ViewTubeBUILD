@@ -32,7 +32,7 @@ test("canonical size tokens preserve the five-tier geometry contract", () => {
       assert.match(generated, new RegExp("--vt-studio-" + tier + "-" + key.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()) + ":\\s*" + value + "(?:px)?;"), tier + "." + key + " generated variable");
     }
   }
-  assert.match(tokens, /letterSpacing:\s*-0\.02/);
+  assert.match(tokens, /letterSpacing:\s*0,/);
 });
 
 test("side-toggle stack uses a centered overlay divider, not a half-cell border", () => {
@@ -146,15 +146,15 @@ test("top direct-representative module covers the full explicitly exported contr
   assert.ok(start >= 0 && end > start, "representative module boundaries must remain explicit");
   const representative = catalog.slice(start, end);
   for (const primitive of [
-    "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton",
+    "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton",
     "StudioSquareIconButton", "StudioSquareIconButtonGroup", "StudioCircleIconButton",
     "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
     "StudioPlayPauseButton", "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",
     "StudioNumberInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
     "StudioDropdown", "StudioLegendMultiDropdown", "StudioSplitLeftDropdown",
     "StudioArrowToggle", "StudioBarToggle", "StudioWordToggle", "StudioVerticalWordToggle",
-    "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter", "StudioSideCounter", "StudioSideTextCounterIcon", "StudioLeftCounter",
-    "StudioDoubleSplitSlider", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
+    "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter", "StudioSideTextCounterIcon",
+    "StudioSlider", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
     "StudioSpectrumTag", "StudioCloseableBadge", "StudioBrainStatusBadge", "StudioTagEditor", "StudioUploadFrame",
   ]) {
     assert.match(representative, new RegExp(`data-vt-library-component="${primitive}"`), `${primitive} needs a direct top-module specimen`);

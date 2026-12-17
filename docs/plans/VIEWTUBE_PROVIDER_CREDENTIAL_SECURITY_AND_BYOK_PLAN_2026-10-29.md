@@ -80,11 +80,12 @@ ViewTube owns provider credentials and charges/limits usage through its account/
 
 ### Decision record
 
-- [ ] Product owner selects Option A, B, C, or an explicitly scoped hybrid.
-- [ ] Security owner approves threat model and residual risk.
-- [ ] Billing owner approves quota, spend, and credit semantics.
-- [ ] Data/privacy owner approves retention, deletion, and incident-response requirements.
-- [ ] Architecture decision record is added before implementation.
+- [x] Product direction selected: browser-held BYOK credential with transient authenticated server-side provider execution; no server-side per-user credential vault in this phase. See `docs/architecture/decisions/ADR-2026-12-10-browser-held-transient-byok.md`.
+- [x] BYOK remains a special owner-granted `byok` permission, not a plan entitlement; the server must check the verified Google login email on every request.
+- [ ] Security review approves the threat model and residual risk before production enablement.
+- [ ] Billing owner approves per-account rate limits and no-credit BYOK semantics.
+- [ ] Data/privacy owner approves telemetry, retention, deletion, and incident-response requirements.
+- [x] Architecture decision record is added; runtime route and grant-store implementation remain incomplete.
 
 ## 4. Scope and boundaries
 

@@ -45,7 +45,7 @@ import {
 } from "../components/Toolbox"
 import { SubToolboxActions } from "../components/subtoolbox/SubToolboxLayouts"
 import { ToolboxHeaderToggle } from "../components/subtoolbox/SubToolboxPrimitives"
-import { StudioSplitLeftButton } from "../studio-ui"
+import { StudioSplitLeftButton, StudioVideoCatalogDropdown } from "../studio-ui"
 import { SubToolboxShellAction } from "../components/subtoolbox/SubToolboxSplitPrimitives"
 import {
  SubToolboxAlert,
@@ -56,7 +56,6 @@ import {
  SubToolboxOutputCard,
  SubToolboxStatePanel,
  SubToolboxTag,
- SubToolboxVideoSelector,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 
 interface VideoManagerProps {
@@ -619,11 +618,11 @@ const VideoManager: React.FC<VideoManagerProps> = ({
  )
 
  const selectorOptions = videos.map((video) => ({
-  value: video.videoId,
+  id: video.videoId,
   title: video.title,
-  thumbnail: video.thumbnail,
-  dateLabel: formatPublishedDate(video.publishedAt),
-  durationLabel: video.duration ? formatDuration(video.duration) : "",
+  thumbnailUrl: video.thumbnail ?? null,
+  duration: video.duration ? formatDuration(video.duration) : undefined,
+  metadata: formatPublishedDate(video.publishedAt),
  }))
  const connectionLabel = auth.loading
   ? "CONNECTING YOUR YOUTUBE CHANNEL…"
@@ -758,16 +757,13 @@ const VideoManager: React.FC<VideoManagerProps> = ({
         disabled
        />
       ) : connected ? (
-       <SubToolboxVideoSelector
-        level="l0"
+       <StudioVideoCatalogDropdown
+        label="Choose video"
         value={selectedVideoId || ""}
         options={selectorOptions}
         onValueChange={(videoId) => void handleSelectVideo(videoId)}
-        searchValue={videoSearchQuery}
-        onSearchValueChange={setVideoSearchQuery}
-        searchIcon={<Search size={20} strokeWidth={3} />}
         searchPlaceholder="SEARCH VIDEOS..."
-        ariaLabel="Choose video"
+        sizeVariant="standard"
        />
       ) : (
        <SubToolboxShellAction

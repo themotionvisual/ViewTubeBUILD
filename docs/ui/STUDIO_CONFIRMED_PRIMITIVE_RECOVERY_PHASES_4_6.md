@@ -13,7 +13,7 @@ The active catalog had drifted from the preserved donor. This recovery restores:
 - Semantic spectrum icons, icon badges, and the stable metric icon registry.
 - Daily Oracle module and the tone split-left Icon + Title module (the Accent Rail Module and spectrum Icon Title Module were removed 2026-12-09, STUDIO-39).
 - 16:9 video module and searchable split-left video selector.
-- Panel Accordion.
+- Panel Module.
 - Chat Response Shell and Response Metadata Row.
 - Calendar multi-day bars and thumbnail event chips.
 - Full five-tier StudioLeftCounter specimen coverage.

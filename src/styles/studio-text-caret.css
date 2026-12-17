@@ -12,11 +12,37 @@
    Do not declare caret-color or caret-shape anywhere else; the guard test
    scripts/audit/split-icon-single-source.test.mjs enforces this.
    Browsers without caret-shape (Firefox) keep a primary-coloured bar caret.
+
+   Every family is listed explicitly, not just the generic element selector:
+   the wide caret has to come back to plain fields, split fields, side
+   counters, the tag editor, text areas and contenteditable surfaces alike,
+   and a family rule that resets `caret` shorthand would otherwise win.
    ========================================================================== */
+
+/* -- 1. Every editable surface -------------------------------------------- */
 :is(
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]),
   textarea,
   [contenteditable]:not([contenteditable="false"])
+) {
+  --vt-text-caret-color: var(--vt-field-primary, var(--widget-color, var(--pair-a, #36e0f6)));
+  caret-color: var(--vt-text-caret-color);
+  caret-shape: block;
+}
+
+/* -- 2. Named field families ----------------------------------------------
+   Same declaration repeated per family so the caret cannot be dropped by a
+   later family sheet that re-declares the shorthand on the same element. */
+:is(
+  input.vt-studio-text-input,
+  input.vt-studio-split-text-input__field,
+  input.vt-studio-side-text-counter__input,
+  input.vt-studio-side-text-input__input,
+  input[data-vt-studio-control="true"]:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="hidden"]),
+  textarea[data-vt-studio-control="true"],
+  .vt-studio-tag-editor input,
+  .vt-studio-username-input input,
+  [contenteditable][data-vt-studio-control="true"]
 ) {
   --vt-text-caret-color: var(--vt-field-primary, var(--widget-color, var(--pair-a, #36e0f6)));
   caret-color: var(--vt-text-caret-color);

@@ -22,7 +22,6 @@ export type UnifiedAccountSettingsSectionProps = {
   currentEmail: string
   currentHandleValue: string
   customReferralCode: string
-  customTopupAmount: string
   dataResetStatus: string | null
   entitlement: EntitlementState
   exportStatus: string | null
@@ -37,8 +36,6 @@ export type UnifiedAccountSettingsSectionProps = {
   onChoosePlan: (planId: SubscriptionPlanId) => void
   onConnectChannel: () => void
   onCustomReferralCodeChange: (value: string) => void
-  onCustomTopup: () => void
-  onCustomTopupAmountChange: (value: string) => void
   onDeleteAccount: () => void
   onDisconnectChannel: () => void
   onExport: () => void
@@ -136,7 +133,6 @@ export const UnifiedAccountSettingsSection: React.FC<UnifiedAccountSettingsSecti
         <SettingsBillingPanel
           billingStatus={props.billingStatus}
           customReferralCode={props.customReferralCode}
-          customTopupAmount={props.customTopupAmount}
           entitlement={props.entitlement}
           loadingPlan={props.loadingPlan}
           meterLeft={props.meterLeft}
@@ -145,8 +141,6 @@ export const UnifiedAccountSettingsSection: React.FC<UnifiedAccountSettingsSecti
           meterUsed={props.meterUsed}
           onChoosePlan={props.onChoosePlan}
           onCustomReferralCodeChange={props.onCustomReferralCodeChange}
-          onCustomTopup={props.onCustomTopup}
-          onCustomTopupAmountChange={props.onCustomTopupAmountChange}
           onOpenBillingPortal={props.onOpenBillingPortal}
           onSetCustomReferralCode={props.onSetCustomReferralCode}
           onTopup={props.onTopup}

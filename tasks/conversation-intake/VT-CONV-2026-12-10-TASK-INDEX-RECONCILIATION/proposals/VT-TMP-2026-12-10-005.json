@@ -1,0 +1,27 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-005",
+  "taskId": "vt-2666",
+  "candidateTitle": null,
+  "reason": "PRs #18, #27, #29–31 and #32–33 add split perimeter/field geometry, caret/field-edge behavior and new control designs. This is partial progress on application-wide input/form consolidation; full consumer migration and responsive verification remain open.",
+  "proposedChanges": {
+    "lifecycle": "IN_PROGRESS",
+    "taskIndexDisplayStatus": 1,
+    "acceptanceCriteria": [
+      "Canonical input/textarea/select/focus contracts are documented and covered by focused tests.",
+      "Production consumers are migrated without duplicate CSS ownership or regressions.",
+      "Split-left, split-right and double variants preserve the correct single perimeter and contained field face.",
+      "Desktop/mobile visual checks and full relevant tests pass on exact default-branch HEAD."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/18",
+    "https://github.com/ViewtubeConor/Viewtube/pull/30",
+    "https://github.com/ViewtubeConor/Viewtube/pull/31",
+    "docs/governance/TASK_AUTHORITY.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 30,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": false
+}

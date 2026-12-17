@@ -185,3 +185,48 @@ These are existing permanent IDs. The Task Index's embedded `initialStatus` valu
 4. Certify Stripe test-mode and billing persistence.
 5. Build the unified account AI settings/usage experience.
 6. Certify hosted AI and live billing behind explicit release gates.
+
+
+## 8. Prompt governance and unified AI Control Center UI
+
+**UI/domain contract:** `docs/specifications/AI_PLATFORM_CONTROL_CENTER_UI_AND_DOMAIN_CONTRACT.md`.
+
+- [ ] Reconcile the existing prompt registry/specification and prompt-quality plans; do not create a second prompt catalogue.
+- [ ] Inventory prompt IDs, versions, owners, consuming operations, input/output schemas and evaluation coverage.
+- [ ] Ensure generation receipts preserve prompt ID/version without storing raw prompt text in ordinary usage logs.
+- [ ] Build the read-only AI Overview, Providers, Models, Prompts and Usage surfaces from canonical service projections.
+- [ ] Add safe prompt detail/version/preview/test views using synthetic inputs and existing governance.
+- [ ] Add server-backed provider/key status, model preference and account AI settings mutations.
+- [ ] Add token/media usage detail that distinguishes provider-reported, estimated and unavailable dimensions.
+- [ ] Add credit/plan/payment views using authoritative account and billing state; no local balance arithmetic.
+- [ ] Verify BYOK usage appears as telemetry without a ViewTube credit debit.
+- [ ] Certify responsive mobile/desktop behavior, keyboard access, loading/empty/error states and accessibility.
+
+**Exit:** one account-facing AI control center explains connection, model, prompts, usage, allowance and billing without duplicating canonical domain stores. This UI gate does not authorize hosted paid AI, top-ups or live Stripe.
+
+
+## Phase 2 implementation update — 2026-12-09
+
+- [x] Add an explicit billing checkout kill-switch policy for new Stripe sessions.
+- [x] Enforce `VT_KILL_LIVE_BILLING` for new subscription and top-up checkout.
+- [x] Enforce `VT_KILL_AI_TOPUP` for top-up checkout while leaving subscription checkout available.
+- [x] Preserve webhook processing and customer portal access during checkout shutdown so existing payment and cancellation events can still be reconciled.
+- [x] Add focused policy tests and register the AI billing safety suites in `npm run test:ai-billing-guards` and the main `npm test` command.
+- [ ] Execute focused tests, full tests, typecheck and build on the exact branch head; no test runner result is claimed from this session.
+- [ ] Add an HTTP-level checkout test proving a tripped switch returns 503 before any Stripe request is attempted.
+- [ ] Move provider execution behind a trusted server boundary; current signed quote issuance still accepts client-supplied token estimates and therefore does not establish trusted usage.
+- [ ] Replace registry-derived unverified multipliers with invoice-backed rates before hosted paid generation is enabled.
+
+**Scope note:** this phase wires the existing operator controls into the Stripe checkout boundary. It does not enable or certify live billing, and it does not solve trusted provider execution or globally shared spend-window accounting.
+
+
+## Task-list integration refresh — 2026-12-10
+
+**Current target:** `fix/studio-controls-regression-recovery-2026-10-31`  
+**Inspected code baseline:** `ab21f8260a18034fb8bb09db51d7d94df9153f27` (PR #37 merge commit; subsequent commits in this pass are task-index/documentation integration).
+
+Crosswalk this workstream through `tasks/documentation-backlog-integration/ACTIVE-WORK-CROSSWALK-2026-12-10.md`. Reuse existing Task Index identities: VT-1502, VT-1520–1529, VT-1537–1542, VT-1725–1727, VT-1851–1853, VT-2190–2196, VT-2653 and VT-2778. Do not create local replacements.
+
+VT-2711 is present in the Task Index as one of seven unique code-audit additions in the `product-ux` module. It covers the narrow inline Gemini API-key Save/Enter behavior; keep it distinct from the broader Task 20 key-state/picker wiring. Do not allocate a replacement ID. The Task Index descriptions for 26 existing AI Platform tasks were expanded on 2026-12-10. The rendered Task Index contains 1,584 unique IDs (1,577 base ROADMAP tasks plus seven unique code-audit additions); no status or identity fields were changed.
+
+PR #37 is merged, but `TASKS_20_22_27_FINDINGS_2026-12-10.md` explicitly records that the repository caller-audit command, Vitest, typecheck and build were not run for that findings pass. Treat its delivered artifacts as source/contract evidence only, not runtime or release certification.

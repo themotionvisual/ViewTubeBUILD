@@ -1,84 +1,138 @@
-import { readFileSync, existsSync } from "node:fs"
+/**
+ * Confirmed Primitive Library coverage audit.
+ *
+ * Verifies that the catalog is an accurate representation of the real Studio public
+ * surface: every value export from src/studio-ui/index.ts must render a tagged specimen
+ * in the catalog, every tagged specimen must map back to a real export (or a documented
+ * local composition id), and the module inventory must stay in one-to-one sync with the
+ * family titles the catalog actually renders.
+ */
+import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
+
+const catalogPath = "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"
+const taxonomyPath = "src/components/studio-hub/confirmedCatalogTaxonomy.ts"
+const barrelPath = "src/studio-ui/index.ts"
+const specimenFiles = [
+  "src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx",
+  "src/components/studio-hub/StudioSplitAccordionCatalogSpecimens.tsx",
+  "src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx",
+  "src/components/studio-hub/ConfirmedSpecimenGrid.tsx",
+]
+/** Components defined inside the catalog package, not re-exports of the Studio barrel. */
+const localCompositionIds = new Set(["StudioConfirmedModuleLayoutBuilder", "ResourceLibrarySplitButton"])
+
+const failures = []
+const check = (label, ok, detail = "") => {
+  if (!ok) failures.push(detail ? `${label}: ${detail}` : label)
+  console.log(`${ok ? "PASS" : "FAIL"} ${label}`)
+}
 
 const read = (path) => {
   const fullPath = resolve(process.cwd(), path)
   if (!existsSync(fullPath)) {
-    console.error("Missing file:", path)
-    process.exitCode = 1
+    failures.push(`missing file ${path}`)
+    console.log(`FAIL missing file ${path}`)
     return ""
   }
   return readFileSync(fullPath, "utf8")
 }
 
-const entry = read("src/styles/studio-control-entry.css")
-const splitInput = read("src/styles/studio-control-fields.css")
-const splitInputComponent = read("src/studio-ui/primitives/StudioControls.tsx")
-const overrides = read("src/styles/studio-control-distill-overrides.css")
-const recovery = read("src/styles/studio-control-recovery-overrides.css")
-const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
-const specimenGrid = read("src/components/studio-hub/ConfirmedSpecimenGrid.tsx")
-const libraryAuthority = read("docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md")
-const controls = read("src/studio-ui/primitives/StudioControls.tsx")
-const index = read("src/studio-ui/index.ts")
-const moduleFile = read("src/components/studio-hub/ConfirmedCatalogModules.tsx")
-const catalogStyles = read("src/styles/studio-confirmed-catalog-modules.css")
-const brain = read("src/views/AIBrainCommandInterface.tsx")
-const fields = read("src/styles/studio-control-fields.css")
-const system = read("src/styles/studio-control-system.css")
+const catalog = read(catalogPath)
+const taxonomy = read(taxonomyPath)
+const barrel = read(barrelPath)
+const specimenSources = specimenFiles.map(read)
 
-const checks = [
-  ["distill overrides imported after field/parity styles", entry.indexOf('./studio-control-distill-overrides.css') > entry.indexOf('./studio-field-parity.css')],
-  ["focused field text is black", fields.includes("color: #000;") && fields.includes("-webkit-text-fill-color: #000;") && system.includes("--vt-field-text-focus: #000;")],
-  ["focused field keeps black glyph stroke with black text fill", fields.includes("-webkit-text-stroke-color: #000;") && system.includes("--vt-field-text-stroke-focus: #000;") && fields.includes("-webkit-text-fill-color: #000;")],
-  ["focus fill uses primary at 15 percent", system.includes("--vt-field-fill-focus: color-mix(in srgb, white 85%, var(--vt-field-primary) 15%);") && fields.includes("background-color: var(--vt-field-fill-focus,")],
-  ["single-line labels clip instead of ellipsis", overrides.includes("text-overflow: clip") && !overrides.includes("text-overflow: ellipsis")],
-  ["square icon group uses content width", overrides.includes(".vt-studio-square-icon-button-group") && overrides.includes("width: max-content")],
-  ["bar toggle uses 50% primary fill, black active bars, and a 2.5:1 height/width ratio", overrides.includes(".vt-studio-value-toggle__bar") && overrides.includes("--vt-bar-height: var(--vt-studio-control-font-size") && overrides.includes("aspect-ratio: 2 / 5") && overrides.includes("color-mix(in srgb, #fff 50%, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%)") && overrides.includes('data-active="true"') && overrides.includes("background: #000 !important")],
-  ["stacked toggle divider is centered", read("src/styles/studio-side-rail-unify.css").includes(".vt-studio-value-toggle__arrow-stack::after") && read("src/styles/studio-side-rail-unify.css").includes("top: 50%") && read("src/styles/studio-side-rail-unify.css").includes("translateY(-50%)")],
-  ["side-toggle rails reuse Side Counter arrow metrics", read("src/styles/studio-side-rail-unify.css").includes(".vt-studio-side-counter__actions,") && read("src/styles/studio-side-rail-unify.css").includes(".vt-studio-value-toggle__arrow-stack") && read("src/styles/studio-side-rail-unify.css").includes("width: var(--vt-studio-control-height, 44px)")],
-  ["side-toggle arrow stack has one horizontal divider owner", !read("src/styles/studio-side-rail-unify.css").includes(".vt-studio-value-toggle__arrow + .vt-studio-value-toggle__arrow") && read("src/styles/studio-side-rail-unify.css").includes(".vt-studio-value-toggle__arrow-stack::after")],
-  ["split text inputs reuse StudioSplitShell, shared square rails, and the SideTextCounter field contract", splitInputComponent.includes("export const StudioSplitTextInput") && splitInputComponent.includes("export const StudioSplitLeftTextInput") && splitInputComponent.includes("export const StudioSplitRightTextInput") && splitInputComponent.includes("export const StudioDoubleSplitTextInput") && splitInput.includes(".vt-studio-split-text-input input.vt-studio-side-text-counter__input") && splitInput.includes("--vt-field-fill-rest") && splitInput.includes("--vt-field-fill-focus")],
-  ["catalog uses canonical StudioTopSplitModule", catalog.includes("StudioTopSplitModule") && controls.includes("StudioTopSplitModule")],
-  ["catalog uses canonical StudioSquareIconButtonGroup", catalog.includes("StudioSquareIconButtonGroup") && controls.includes("StudioSquareIconButtonGroup")],
-  ["Brain Status Badge has its own production representative row", catalog.includes('data-vt-library-component="StudioBrainStatusBadge"') && catalog.includes('<StudioBrainStatusBadge label="READY" tone="green" appearance="tinted" />')],
-  ["Brain feedback uses canonical icon-button group", brain.includes("BrainFeedbackControls") && brain.includes("<StudioSquareIconButtonGroup")],
-  ["primitive specimen sections use collapsed disclosures by default and keep counter specimens expanded", catalog.includes('data-vt-confirmed-primitive="true"') && catalog.includes('className="vt-confirmed-primitive-summary"') && catalog.includes("defaultOpen = false") && !/const Family:[\s\S]*?<details[^>]*\bopen\s*=\s*\{true\}/.test(catalog) && ["StudioCounter", "StudioSideCounter", "StudioDoubleSplitSlider", "StudioLeftWordCounter", "StudioDoubleSplitWordCounter", "StudioLeftWordSlider"].every((name) => new RegExp(`<Family\\s+title="${name}[^"]*"\\s+defaultOpen`).test(catalog))],
-  ["global defaults is collapsed by default", catalog.includes('data-vt-confirmed-family="defaults"') && !/data-vt-confirmed-family="defaults"[^>]*\bopen=/.test(catalog)],
-  ["catalog imports disclosure styles", catalog.includes('import "../../styles/studio-confirmed-catalog-modules.css"') && catalogStyles.includes(".vt-confirmed-primitive-summary")],
-  ["module components are exported", moduleFile.includes("ConfirmedFamilyModule") && moduleFile.includes("ConfirmedPrimitiveModule") && index.includes("ConfirmedDefaultsModule")],
-  ["all six requested family groups are declared", [
-    "Text Fields", "Buttons & Badges", "Dropdowns", "Controls",
-    "Modules & Frames", "Compositions",
-  ].every((family) => catalog.includes(`"${family}"`)) && !catalog.includes('"Counters & Sliders"') && catalog.includes("CONFIRMED_CATALOG_FAMILIES")],
-  ["global defaults render before the six family groups", catalog.indexOf("{defaults}") >= 0 && catalog.indexOf("{defaults}") < catalog.indexOf("vt-confirmed-family-grid")],
-  ["unknown catalog families fail closed instead of falling back to Compositions", catalog.includes("Unclassified family") && catalog.includes("Add an explicit category rule")],
-  ["dropdown menus and value controls are classified by their owning family", /Dropdown/.test(catalog) && /StudioCounter[\s\S]*return "Controls"/.test(catalog) && /StudioDoubleSplitSlider[\s\S]*return "Controls"/.test(catalog)],
-
-  ["retired CLEAN COMPOSITION specimen is absent from confirmed catalog", !/CLEAN COMPOSITION|Confirmed Specimen Grid\s*[·-]\s*Layout Contract/i.test(catalog)],
-  ["side text counter has exactly one standard representative", (catalog.match(/data-vt-library-component="StudioSideTextCounter"/g) ?? []).length === 1],
-  ["all four SideTextCounter-based split text inputs have one Standard representative each", ["StudioSplitTextInput", "StudioSplitLeftTextInput", "StudioSplitRightTextInput", "StudioDoubleSplitTextInput"].every((name) => catalog.includes('data-vt-library-component="' + name + '" '))],
-  ["specimen grid supports the complete five-tier global size vocabulary", specimenGrid.includes('export type SpecimenTier = "supreme" | "standard" | "compact" | "mini" | "micro"') && specimenGrid.includes('const SPECIMEN_TIERS = ["supreme", "standard", "compact", "mini", "micro"] as const')],
-  ["confirmed library owns canonical production representatives while legacy tracks remain comparison-only", libraryAuthority.includes("The **Confirmed Primitive Library**") && libraryAuthority.includes("not evidence that a control is part of the public API") && libraryAuthority.includes("must not silently override the Confirmed catalog's ownership")],
-]
-
-const requiredP0 = [
-  "StudioTextInput", "StudioTextArea", "StudioTextBox", "StudioButton", "StudioSideTextCounter", "StudioSideTextCounterIcon", "StudioSplitTextInput", "StudioSplitLeftTextInput", "StudioSplitRightTextInput", "StudioDoubleSplitTextInput",
-  "StudioActionButton", "StudioSquareIconButtonGroup", "StudioTopSplitModule", "StudioCollapsingTwoLineModule",
-  "StudioUploadFrame", "StudioDropdown", "StudioLegendMultiDropdown", "StudioSplitLeftDropdown", "StudioSplitTextInput", "StudioSplitLeftTextInput", "StudioSplitRightTextInput", "StudioDoubleSplitTextInput",
-  "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioSplitRightButton",
-  "StudioWordToggle", "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle",
-  "StudioBarToggle", "StudioSplitAccordion", "StudioPublishingCard", "StudioBrainStatusBadge",
-  "StudioCounter", "StudioSideCounter", "StudioLeftCounter", "StudioDoubleSplitSlider", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioCalendarEventChip", "StudioCalendarMediaRail",
-]
-const missingP0 = requiredP0.filter((name) => !catalog.includes(name))
-checks.push(["P0 canonical specimen coverage", missingP0.length === 0])
-
-let failed = false
-for (const [label, ok] of checks) {
-  console.log(`${ok ? "PASS" : "FAIL"} ${label}`)
-  if (!ok) failed = true
+const uniq = (values) => [...new Set(values)]
+const block = (source, marker) => {
+  const start = source.indexOf(marker)
+  if (start < 0) return ""
+  const close = source.indexOf("\n]", start)
+  return close < 0 ? source.slice(start) : source.slice(start, close)
 }
-if (missingP0.length) console.error("Missing P0 specimens:", missingP0.join(", "))
-if (failed) process.exit(1)
-console.log("Static wiring checks passed. Six-family grouping and browser verification remain release gates.")
+
+// ── Barrel exports ───────────────────────────────────────────────────────────
+const barrelExports = uniq([
+  ...[...barrel.matchAll(/export\s+(?:const|function|class)\s+([A-Z][A-Za-z0-9_]*)/g)].map((m) => m[1]),
+  ...[...barrel.matchAll(/export\s*\{([^}]+)\}\s*from/g)].flatMap((m) =>
+    m[1].split(",").map((part) => part.trim().split(/\s+as\s+/).pop()).filter(Boolean),
+  ),
+]).filter((name) => /^[A-Za-z][A-Za-z0-9_]*$/.test(name))
+
+check("barrel exposes the Studio public surface", barrelExports.length >= 100, `${barrelExports.length} exports`)
+
+// ── Catalog specimen tags ────────────────────────────────────────────────────
+const tagged = uniq([
+  ...[...catalog.matchAll(/data-vt-library-(?:component|module|specimen)="([^"]+)"/g)].map((m) => m[1]),
+  ...specimenSources.flatMap((source) =>
+    [...source.matchAll(/data-vt-library-(?:component|module)="([^"]+)"/g)].map((m) => m[1]),
+  ),
+])
+check("catalog renders tagged specimens", tagged.length >= 90, `${tagged.length} tags`)
+
+// ── Required exports ─────────────────────────────────────────────────────────
+const required = uniq([...block(taxonomy, "export const CONFIRMED_CATALOG_REQUIRED_EXPORTS").matchAll(/"([A-Za-z][A-Za-z0-9_]*)"/g)].map((m) => m[1]))
+check("taxonomy declares the required export list", required.length >= 90, `${required.length} entries`)
+const missingRequired = required.filter((name) => !tagged.includes(name))
+check("every required export renders a specimen", missingRequired.length === 0, missingRequired.join(", "))
+
+// ── Non-specimen exclusions ──────────────────────────────────────────────────
+const exclusions = new Set(
+  [...block(taxonomy, "export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS").matchAll(/(?:^|\n)\s*([A-Za-z_][A-Za-z0-9_]*)\s*:/g)].map((m) => m[1]),
+)
+const untagged = barrelExports.filter((name) => !tagged.includes(name) && !exclusions.has(name))
+check("every public export is catalogued or explicitly excluded", untagged.length === 0, untagged.join(", "))
+
+const exportedOrVariant = (name) => barrelExports.includes(name) || barrelExports.includes(name.split("-")[0])
+const orphans = tagged.filter((name) => !exportedOrVariant(name) && !localCompositionIds.has(name))
+check("no specimen references a removed export", orphans.length === 0, orphans.join(", "))
+
+// ── Module inventory ────────────────────────────────────────────────────────
+const inventoryTitles = [...block(taxonomy, "export const CONFIRMED_CATALOG_MODULE_INVENTORY").matchAll(/title:\s*"([^"]+)"/g)].map((m) => m[1])
+const renderedTitles = uniq([...catalog.matchAll(/title="([^"]+)"/g)].map((m) => m[1]))
+const catalogFamilyTitles = [...catalog.matchAll(/<Family\s+title="([^"]+)"/g)].map((m) => m[1])
+const missingModules = inventoryTitles.filter((title) => !renderedTitles.includes(title))
+check("every inventory module is rendered", missingModules.length === 0, missingModules.join(" | "))
+const declaredFamilies = [...taxonomy.matchAll(/title:\s*"([^"]+)"/g)].map((m) => m[1])
+check(
+  "every rendered family title is declared in the taxonomy",
+  catalogFamilyTitles.every((title) => title === "Confirmed Primitive Library" || required.includes(title) || declaredFamilies.some((declared) => title.startsWith(declared)) || inventoryTitles.some((declared) => title.startsWith(declared)) || renderedTitles.includes(title)),
+  catalogFamilyTitles.join(" | "),
+)
+check("inventory and rendered family titles stay 1:1", inventoryTitles.length === uniq(inventoryTitles).length && inventoryTitles.length >= 20, `${inventoryTitles.length} modules`)
+
+// ── Retired primitives ─────────────────────────────────────────────────────
+const retired = ["StudioInlineStepper", "StudioSplitStepper", "StudioVideoModule", "StudioVideoSelector", "StudioAccentRailModule", "WidgetAccentRailModule", "WidgetIconTitleModule"]
+const retiredPresent = retired.filter((name) => catalog.includes(name) || barrel.includes(name))
+check("retired primitives stay out of the catalog and barrel", retiredPresent.length === 0, retiredPresent.join(", "))
+
+// ── Representative hygiene ─────────────────────────────────────────────────
+const representativeBlock = catalog.slice(
+  catalog.indexOf('data-vt-confirmed-representatives="true"'),
+  catalog.indexOf("</Family>", catalog.indexOf('data-vt-confirmed-representatives="true"')),
+)
+const representativeRows = [...representativeBlock.matchAll(/<div className="vt-confirmed-variant[^"]*"[^>]*>/g)].map((m) => m[0])
+const duplicateRows = representativeRows.filter((row, index) => representativeRows.indexOf(row) !== index)
+check("representative rows are unique per state", duplicateRows.length === 0, `${duplicateRows.length} duplicates`)
+
+// ── Specimen tiers ────────────────────────────────────────────────────────
+const specimenGrid = read("src/components/studio-hub/ConfirmedSpecimenGrid.tsx")
+check(
+  "specimen grid supports the five-tier size vocabulary",
+  specimenGrid.includes('export type SpecimenTier = "supreme" | "standard" | "compact" | "mini" | "micro"'),
+  "SpecimenTier",
+)
+
+// ── Stale duplicate catalogs ───────────────────────────────────────────────
+check(
+  "the superseded duplicate catalog stays archived",
+  !existsSync(resolve(process.cwd(), "src/components/StudioHubConfirmedPrimitiveCatalog.tsx")),
+  "src/components/StudioHubConfirmedPrimitiveCatalog.tsx",
+)
+
+if (failures.length) {
+  console.error(`\n${failures.length} coverage failure(s):`)
+  for (const failure of failures) console.error(` - ${failure}`)
+  process.exit(1)
+}
+console.log("\nConfirmed Primitive Library coverage matches the Studio barrel and the declared taxonomy.")

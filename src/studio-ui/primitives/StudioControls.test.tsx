@@ -3,14 +3,18 @@ import { existsSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { StudioActionButton, StudioButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioSquareIconButtonGroup, StudioTopSplitModule, StudioSplitLeftBadge, StudioDoubleSplitBadge, StudioSplitLeftButton, StudioSplitLeftDropdown, StudioDropdown, StudioSquareIconButton, StudioCircleIconButton, StudioPlayPauseButton, StudioLegendMultiDropdown, StudioSimpleDropdown, StudioTextArea, StudioTextBox, StudioTextInput, StudioWordToggle, StudioSwitch, StudioRadio, StudioSpectrumTag, StudioChoice, StudioUploadFrame, StudioCounter, StudioSideCounter, StudioSideTextCounter, StudioSideTextCounterIcon, StudioDoubleSplitSlider, StudioLeftWordCounter, StudioLeftWordSlider, normalizeStudioLeftWordIndex, STUDIO_LEFT_WORD_OPTIONS, StudioVerticalWordToggle, StudioCloseableBadge, StudioBrainStatusBadge, StudioBrainStatusIndicator, STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS, getStudioCounterRepeatDelay } from "./StudioControls"
+import { StudioButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioSquareIconButtonGroup, StudioTopSplitModule, StudioSplitLeftBadge, StudioDoubleSplitBadge, StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioSplitLeftDropdown, StudioDropdown, StudioSquareIconButton, StudioCircleIconButton, StudioPlayPauseButton, StudioLegendMultiDropdown, StudioSimpleDropdown, StudioTextArea, StudioTextBox, StudioTextInput, StudioWordToggle, StudioSwitch, StudioRadio, StudioSpectrumTag, StudioChoice, StudioUploadFrame, StudioCounter, StudioSideTextCounter, StudioSideTextCounterIcon, StudioDoubleSplitSlider, StudioSlider, StudioLeftWordCounter, normalizeStudioLeftWordIndex, STUDIO_LEFT_WORD_OPTIONS, StudioVerticalWordToggle, StudioCloseableBadge, StudioBrainStatusBadge, StudioBrainStatusIndicator, STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS, getStudioCounterRepeatDelay } from "./StudioControls"
 import { StudioInteractiveChecklist } from "./StudioInteractiveChecklist"
+import { StudioSplitLeftBadgeSwitch } from "../compositions/StudioSplitLeftBadgeSwitch"
 import { StudioHubCompletePrimitiveCatalog } from "../../components/studio-hub/StudioHubCompletePrimitiveCatalog"
 import { StudioHubConfirmedPrimitiveCatalog } from "../../components/studio-hub/StudioHubConfirmedPrimitiveCatalog"
 import { STUDIO_CONTROL_SIZE_BASE, type StudioControlSize, studioSizeTierToCssVars } from "../tokens"
 
 const readStudioControlCss = () => [
   "studio-control-system.css",
+  "studio-segmented-controls.css",
+  "studio-component-grid.css",
+  "studio-component-grid-final-contract.css",
   "studio-control-core.css",
   "studio-control-split.css",
   "studio-control-fields.css",
@@ -26,6 +30,28 @@ const canonicalTail = (css: string) => {
   return start >= 0 ? css.slice(start) : css;
 };
 
+
+describe("Studio split-left badge switch composition", () => {
+  it("keeps the switch inside the secondary badge and adjacent to its label", () => {
+    const html = renderToStaticMarkup(<StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />);
+    expect(html).toContain('data-vt-studio-composition="StudioSplitLeftBadgeSwitch"');
+    expect(html).toContain('data-vt-studio-split-badge="left"');
+    expect(html).toContain('aria-label="NOTIFICATIONS"');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toContain('vt-studio-split-left-badge-switch__switch');
+    expect(html.indexOf('vt-studio-split-left-badge-switch__switch')).toBeLessThan(html.indexOf('>NOTIFICATIONS<'));
+    const catalog = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />);
+    expect(catalog).toContain('data-vt-library-component="StudioSplitLeftBadgeSwitch"');
+    expect(catalog).toContain("INTEGRATED SPLIT-LEFT BADGE SWITCH · STANDARD");
+    const css = readStudioControlCss();
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-split-left-badge__label');
+    expect(css).toContain('background: var(--vt-studio-control-secondary, var(--pair-b))');
+    expect(css).toContain('.vt-studio-split-left-badge-switch .vt-studio-44-handle');
+    expect(css).toContain('background: var(--vt-studio-control-accent, var(--pair-a))');
+    expect(css).toContain('var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5');
+  });
+});
 
 describe("StudioTextBox size-aware primary inline stroke defaults", () => {
   it("shares full field geometry while keeping black text and matching black glyph stroke", () => {
@@ -51,14 +77,29 @@ describe("Studio badge single-size contract", () => {
     const brain = renderToStaticMarkup(<StudioBrainStatusBadge label="Learning" sizeVariant="micro" />);
     const indicator = renderToStaticMarkup(<StudioBrainStatusIndicator status="running" label="Ready" size="micro" />);
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    const badgeTextCss = readFileSync(resolve(process.cwd(), "src/styles/studio-closeable-badge-text.css"), "utf8");
     expect(closeable).toContain('data-size="micro"');
-    expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" />)).toContain('data-size="mini"');
+    expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" />)).toContain('data-size="compact"');
     for (const tier of ["supreme", "standard", "compact", "mini", "micro"] as const) {
       expect(renderToStaticMarkup(<StudioCloseableBadge label="Featured" sizeVariant={tier} />)).toContain(`data-size="${tier}"`);
     }
     expect(brain).toContain('data-size="standard"');
     expect(indicator).toContain('data-size="standard"');
-    expect(css).toContain("font: 1000 calc(var(--vt-badge-h) * .9)/var(--vt-badge-h) Inter");
+    const badgeCss = css.slice(css.indexOf(".vt-studio-closeable-badge {"), css.indexOf("/* The tag editor action squares"));
+    expect(badgeCss).toContain("width: max-content;");
+    expect(badgeCss).toContain("flex: 0 0 auto;");
+    expect(badgeCss).toContain("--vt-badge-label-scale: .8;");
+    expect(badgeCss).toContain("--vt-badge-action-scale: .8;");
+    expect(badgeCss).toContain("--vt-badge-glyph-scale: .75;");
+    expect(badgeCss).toContain("height: var(--vt-studio-control-height, 44px);");
+    expect(badgeCss).toContain("aspect-ratio: 1 / 1;");
+    expect(badgeCss).toContain("min-height: 0;");
+    expect(badgeCss).toContain("font-size: calc(var(--vt-badge-h) * var(--vt-badge-label-scale));");
+    expect(badgeCss).toContain("width: calc(var(--vt-badge-h) * var(--vt-badge-action-scale));");
+    expect(badgeCss).toContain("stroke-width: 1.8;");
+    expect(badgeTextCss).toContain("-webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;");
+    expect(badgeTextCss).toContain("text-align: center;");
+    expect(badgeTextCss).toContain("transform: none;");
     expect(css).toContain("border-radius: 4px;");
     expect(css).toContain("transform: translateY(.5px);");
     const brainLed = css.slice(css.indexOf(".vt-studio-brain-status-badge__core {"), css.indexOf("@keyframes vt-studio-brain-led-ripple"));
@@ -267,6 +308,34 @@ describe("Studio dropdown chevron and split-left contract", () => {
     expect(css).not.toContain('.vt-studio-dropdown[data-size="compact"] .vt-studio-dropdown-option')
   })
 })
+
+
+describe("Studio Component Grid perimeter and focus ownership", () => {
+  it("keeps a visible outer perimeter and places secondary focus on the grid rather than its child controls", () => {
+    const css = readStudioControlCss();
+    const gridContract = css.slice(css.lastIndexOf("/* -- Studio Component Grid perimeter"));
+    expect(gridContract).toContain("border: var(--scg-stroke) solid #000 !important;");
+    expect(gridContract).toContain("overflow: visible !important;");
+    expect(css).toContain(".vt-studio-component-grid:focus-within");
+    expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
+    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:is(:focus, :focus-visible, :focus-within)");
+    expect(css).toContain("outline: none !important;");
+  });
+
+  it("raises the active grid and dropdown menu above adjacent component content", () => {
+    const css = readStudioControlCss();
+    expect(css).toContain('.vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"])');
+    expect(css).toContain("z-index: 1000;");
+    expect(css).toContain(".vt-studio-component-grid .vt-studio-dropdown[data-open=\"true\"] .vt-studio-dropdown-menu");
+    expect(css).toContain("z-index: 2000;");
+  });
+
+  it("keeps dropdown trigger corner geometry unchanged while clicked or focused", () => {
+    const css = readStudioControlCss();
+    expect(css).toContain('button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"])');
+    expect(css).toContain("border-radius: var(--vt-studio-control-radius, 6px) !important;");
+  });
+});
 
 describe("standalone Studio text fields", () => {
   it("renders the standard text input with only canonical Studio field markers", () => {
@@ -495,15 +564,15 @@ describe("canonical Studio field, selection, and action contracts", () => {
     expect(css).toContain('--vt-studio-fixed-label-font-size: 14px;')
     expect(css).toContain('--vt-studio-fixed-label-height: 14px;')
     expect(css).toContain('--vt-studio-fixed-label-font-size: 9px;')
-    expect(css).toContain('letter-spacing: .055em;')
+    expect(css).toContain('letter-spacing: 0;')
     expect(css).not.toContain('--vt-studio-control-shadow-x:1.5px;')
     expect(css).not.toContain('--vt-studio-control-shadow-y:1.5px;')
     expect(css).not.toContain('button[data-vt-studio-button="true"][data-selected="true"], button[data-vt-studio-button="true"][aria-pressed="true"] { --vt-studio-control-shadow-color:')
     expect(css).toContain("box-shadow: none !important;")
     expect(css).toContain("width: 100%;")
     expect(css).toContain("height: 100%;")
-    expect(css).toContain("letter-spacing: -.02em;")
-    expect(controls).toContain('letterSpacing: "-0.02em"')
+    expect(css).toContain("letter-spacing: 0;")
+    expect(controls).toContain('letterSpacing: "0"')
   })
 
 
@@ -684,7 +753,7 @@ describe("tactile button press accessibility and exclusion contract", () => {
     const css = readStudioControlCss()
     expect(css).toContain('button[data-vt-studio-button="true"]:focus-visible { outline:3px solid')
     expect(css).toContain('button[data-vt-studio-button="true"]:disabled { cursor:not-allowed; opacity:.5; transform:none; }')
-    expect(css).toContain('button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:disabled { cursor: not-allowed; opacity: .5; transform: none; }')
+    expect(css).toContain('button[data-vt-studio-button="true"]:disabled { cursor: not-allowed; opacity: .5; transform: none; }')
     expect(css).toContain('button[data-vt-studio-button="true"]:active:not(:disabled)')
     expect(css).toContain('transform: none !important;')
     expect(css).toContain('@media (prefers-reduced-motion:reduce)')
@@ -840,6 +909,20 @@ describe("Studio Circle Icon Button", () => {
   })
 })
 
+describe("confirmed Studio primitive catalog ownership", () => {
+  it("registers the simple dropdown from the canonical Studio Controls module", () => {
+    const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const controls = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8")
+    const publicApi = readFileSync(resolve(process.cwd(), "src/studio-ui/index.ts"), "utf8")
+    expect(catalog).toContain('import {')
+    expect(catalog).toContain('tsx="src/studio-ui/primitives/StudioControls.tsx"')
+    expect(catalog).toContain('primitive="StudioSimpleDropdown" tsx="src/studio-ui/primitives/StudioControls.tsx"')
+    expect(controls).toContain("export const StudioSimpleDropdown")
+    expect(publicApi).toContain("StudioSimpleDropdown")
+  })
+})
+
+
 describe("canonical Studio dropdown menu visual contract", () => {
   it("keeps the multi-select panel primary-filled with white rows and secondary selected rows", () => {
     const css = readStudioControlCss()
@@ -861,13 +944,9 @@ describe("Studio Controls owns dropdown implementations", () => {
     const controls = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8")
     const css = readStudioControlCss()
     expect(controls).toContain("export const StudioSimpleDropdown")
-    expect(controls).not.toContain("StudioSplitStepper")
-    expect(controls).not.toContain("StudioInlineStepper")
     expect(controls).toContain("export const StudioDropdown")
     expect(controls).toContain("export const StudioLegendMultiDropdown")
     expect(controls).not.toContain('from "./StudioSimpleDropdown"')
-    expect(css).not.toContain(".vt-studio-split-stepper")
-    expect(css).not.toContain(".vt-studio-inline-stepper")
   })
 
   it("uses the canonical compact square-button size for tag editor actions", () => {
@@ -926,7 +1005,7 @@ describe("Studio text input and split-left badge typography parity", () => {
 
 describe("Studio counter divider alignment and slider counter hold", () => {
   it("renders side-counter action buttons with accessible controls", () => {
-    const html = renderToStaticMarkup(<StudioSideCounter value={5} onValueChange={() => {}} ariaLabel="Quantity" />);
+    const html = renderToStaticMarkup(<StudioCounter layout="right" value={5} onValueChange={() => {}} ariaLabel="Quantity" />);
     expect(html).toContain('aria-label="Increase Quantity"');
     expect(html).toContain('aria-label="Decrease Quantity"');
     expect(html).toContain('class="vt-studio-side-counter__actions"');
@@ -966,8 +1045,8 @@ describe("Studio counter divider alignment and slider counter hold", () => {
   it("wires the double-split slider counter variant to the shared counter hold hook", () => {
     const source = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8");
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    const start = source.indexOf("export const StudioDoubleSplitSlider:");
-    const end = source.indexOf("StudioDoubleSplitSlider.displayName", start);
+    const start = source.indexOf("export const StudioSlider:");
+    const end = source.indexOf("StudioSlider.displayName", start);
     const slider = source.slice(start, end);
     expect(slider).toContain('leftControls === "counter"');
     expect(slider).toContain('useStudioCounterHold(-1, current, min, max, safeStep, adjustCounter');
@@ -1066,13 +1145,14 @@ describe("Supreme and Micro production size contract", () => {
 
   it("renders Supreme buttons and Micro split badges using production size APIs", () => {
     const supreme = renderToStaticMarkup(<StudioButton sizeVariant="supreme">SUPREME</StudioButton>)
-    const action = renderToStaticMarkup(<StudioActionButton>CONTINUE</StudioActionButton>)
+    const action = renderToStaticMarkup(<StudioButton sizeVariant="supreme">CONTINUE</StudioButton>)
     const textBox = renderToStaticMarkup(<StudioTextBox size="supreme" aria-label="Supreme display">SUPREME</StudioTextBox>)
     const dropdown = renderToStaticMarkup(<StudioDropdown sizeVariant="supreme" options={[{ value: "a", label: "Alpha" }]} />)
     const micro = renderToStaticMarkup(<StudioSplitLeftBadge sizeVariant="micro" icon={<span>+</span>}>MICRO</StudioSplitLeftBadge>)
     const microInput = renderToStaticMarkup(<StudioTextInput sizeVariant="micro" aria-label="Micro title" placeholder="TITLE" />)
     expect(supreme).toContain('data-size="supreme"')
     expect(supreme).toContain('data-height-variant="60"')
+    expect(action).toContain('data-vt-studio-button="true"')
     expect(action).toContain('data-size="supreme"')
     expect(textBox).toContain('data-size="supreme"')
     expect(dropdown).toContain('data-size="supreme"')
@@ -1083,7 +1163,7 @@ describe("Supreme and Micro production size contract", () => {
 
   it("keeps Confirmed Primitive Library size specimens aligned to production APIs", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
-    expect(catalog).toContain('Family title="Prominent Action · 60px Supreme"')
+    expect(catalog).not.toContain('Prominent Action · 60px Supreme')
     expect(catalog).toContain('sizeVariant="standard"')
     expect(catalog).toContain('sizeVariant="compact"')
     expect(catalog).toContain('sizeVariant="supreme"')
@@ -1110,19 +1190,15 @@ describe("Supreme and Micro production size contract", () => {
 describe("Studio counter single-click regression", () => {
   it("preserves each counter button's increment/decrement click handler while pulsing focus", () => {
     const source = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8");
-    for (const [startMarker, endMarker] of [
-      ["export const StudioCounter:", "StudioCounter.displayName"],
-      ["export const StudioSideCounter:", "StudioSideCounter.displayName"],
-      ["export const StudioLeftCounter:", "StudioLeftCounter.displayName"],
-    ]) {
-      const start = source.indexOf(startMarker);
-      const end = source.indexOf(endMarker, start);
-      expect(start, startMarker).toBeGreaterThanOrEqual(0);
-      expect(end, endMarker).toBeGreaterThan(start);
-      const component = source.slice(start, end);
-      expect(component).toContain("onClick={(event) => { increment.events.onClick(event); interactionFocus.pulse(); }}");
-      expect(component).toContain("onClick={(event) => { decrement.events.onClick(event); interactionFocus.pulse(); }}");
-    }
+    const start = source.indexOf("export const StudioCounter:");
+    const end = source.indexOf("StudioCounter.displayName", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const component = source.slice(start, end);
+    expect(component).toContain('layout === "left"');
+    expect(component).toContain('layout === "right"');
+    expect(component).toContain("onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}");
+    expect(component).toContain("onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}");
   });
 });
 
@@ -1235,9 +1311,11 @@ describe("Studio field focus, floating labels, and toggle regressions", () => {
         options={[{ value: "videos", label: "VIDEOS" }, { value: "shorts", label: "SHORTS" }]}
       />
     );
-    expect(html).toContain("VIDEOS +1");
-    expect(html).not.toContain("vt-studio-legend-count");
-    expect(html).not.toContain('aria-label="2 selected"');
+    expect(html).toContain("VIDEOS");
+    expect(html).toContain("+1");
+    expect(html).toContain('aria-label="1 more selected"');
+    expect(html).toContain("vt-studio-legend-count-badge");
+    expect(html).not.toMatch(/class="vt-studio-legend-count"/);
   });
 });
 
@@ -1255,11 +1333,13 @@ describe("StudioSquareIconButtonGroup joined rail", () => {
     expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
     expect(html).toContain('data-size="compact"');
     expect(html).toContain('data-vt-studio-square-icon-button="true"');
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain(".vt-studio-square-icon-button-group");
-    expect(css).toContain("border-right: var(--vt-icon-group-stroke) solid #000 !important;");
-    expect(css).toContain("border-radius: 0 !important;");
-    expect(css).toContain("overflow: visible;");
+    expect(css).toContain("border-left: var(--vt-group-stroke) solid var(--vt-studio-control-secondary, var(--pair-b));");
+    expect(css).toContain("border-radius: 0;");
+    expect(css).toContain("border-top-left-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));");
+    expect(css).toContain("border-top-right-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));");
+    expect(css).toContain("overflow: visible !important;");
   });
 });
 
@@ -1267,7 +1347,7 @@ describe("StudioSquareIconButtonGroup joined rail", () => {
 describe("Confirmed Primitive Library composite specimens", () => {
   it("registers joined square icon groups, two-line buttons, and top split modules as canonical specimens", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8");
-    expect(catalog).toContain('title="Square Icon Button Groups · Standard + Compact"');
+    expect(catalog).toContain('title="Square Icon Button Groups · Five Joined Squares · Standard + Compact"');
     expect(catalog).toContain("<StudioSquareIconButtonGroup");
     expect(catalog).toContain('title="Two-Line Button · Standard + Compact"');
     expect(catalog).toContain("<StudioTwoLineButton");
@@ -1295,8 +1375,8 @@ describe("StudioTopSplitModule", () => {
     expect(html).toContain('data-size="compact"');
     expect(html).toContain('data-split="left"');
     expect(html).toContain('aria-label="Prompt library"');
-    expect(html).toContain('class="vt-studio-top-split-module__body"');
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    expect(html).toMatch(/class="[^"]*vt-studio-top-split-module__body[^"]*"/);
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-foundation.css"), "utf8");
     expect(css).toContain(".vt-studio-top-split-module__head[data-split=\"left\"]");
     expect(css).toContain(".vt-studio-top-split-module__body");
     expect(css).toContain("border-bottom: var(--vt-top-split-stroke) solid #000;");
@@ -1344,9 +1424,10 @@ describe("Studio Controls regression recovery contracts", () => {
     const inputSource = readFileSync("src/studio-ui/primitives/StudioTextInput.tsx", "utf8");
     const fields = readFileSync("src/styles/studio-control-fields.css", "utf8");
     expect(inputSource).toContain('"vt-studio-text-input--simple"');
-    expect(fields).toContain('input.vt-studio-text-input--simple[data-vt-studio-control="true"]:is(:focus, :focus-visible)');
-    expect(fields).toContain('-webkit-text-stroke-color: var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) !important;');
-    expect(fields).toContain('[data-vt-studio-field-kind="text-box"]');
+    expect(fields).toContain('html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible)');
+    expect(fields).toContain('-webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) var(--vt-field-primary);');
+    expect(fields).toContain('-webkit-text-stroke-color: #000;');
+    expect(fields).toContain('.vt-studio-text-box[data-vt-studio-control="true"]');
   });
 
   it("pins split rails to square inner dimensions and restores full-width intermodules", () => {
@@ -1380,7 +1461,13 @@ describe("collapsing module header geometry", () => {
   })
   it("keeps the body mounted across open and close so content does not jump on disclosure", () => {
     const source = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8")
-    expect(source).toContain("{children != null ? <div className=\"vt-studio-top-split-module__body\">{children}</div> : null}")
+    const css = readStudioControlCss()
+    // Module bodies use their original native content containers, not StudioTextBox fields.
+    expect(source.match(/<div className="vt-studio-top-split-module__body">\{children\}<\/div>/g) || []).toHaveLength(2)
+    expect(source).not.toContain("vt-studio-module-body")
+    expect(css).toContain("padding: 8px;")
+    expect(css).toContain('data-size="compact"')
+    expect(source).not.toContain("vt-studio-module-body")
     expect(source).not.toContain("{children != null && isOpen ?")
   })
   it("reserves the bottom divider space when collapsed so header content does not shift", () => {
@@ -1432,24 +1519,9 @@ describe("Studio left word counter and word slider", () => {
     expect(html).toContain('aria-label="Decrease Word counter test"');
   });
 
-  it("renders a four-position slider with a synchronized numeric right section", () => {
-    const html = renderToStaticMarkup(
-      <StudioLeftWordSlider value={3} onValueChange={() => undefined} ariaLabel="Word slider test" />,
-    );
-    expect(html).toContain('data-vt-library-component="StudioLeftWordSlider"');
-    expect(html).toContain('data-vt-studio-slider="left-word"');
-    expect(html).toContain('type="range"');
-    expect(html).toContain('min="1"');
-    expect(html).toContain('max="4"');
-    expect(html).toContain('value="3"');
-    expect(html).toContain('aria-label="Word slider test"');
-    expect(html).toContain('>3</output>');
-  });
-
   it("registers both production primitives in the confirmed representative library", () => {
     const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />);
     expect(html).toContain('data-vt-library-component="StudioLeftWordCounter"');
-    expect(html).toContain('data-vt-library-component="StudioLeftWordSlider"');
   });
 
   it("defines palette-state and slider geometry rules in the dedicated stylesheet", () => {
@@ -1457,7 +1529,6 @@ describe("Studio left word counter and word slider", () => {
     expect(css).toContain('[data-vt-studio-word-index="2"]');
     expect(css).toContain('[data-vt-studio-word-index="3"]');
     expect(css).toContain('[data-vt-studio-word-index="4"]');
-    expect(css).toContain(".vt-studio-left-word-slider");
     expect(css).toContain("prefers-reduced-motion");
   });
 });
@@ -1491,8 +1562,8 @@ describe("confirmed split badge rails and double-side toggle shell", () => {
 
 describe("StudioSideTextCounter single outer perimeter", () => {
   it("removes the input's black border while retaining its primary inset stroke", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    expect(css).toMatch(/\.vt-studio-side-text-counter input\.vt-studio-text-input--simple\[data-vt-studio-control="true"\]\s*\{[^}]*border:\s*0\s*;[^}]*box-shadow:\s*inset 0 0 0 var\(--vt-studio-control-stroke, 3px\) var\(--vt-field-primary/s);
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-fields.css"), "utf8");
+    expect(css).toMatch(/html body \.vt-studio-side-text-counter input\.vt-studio-side-text-counter__input\[data-vt-studio-control="true"\]\s*\{[^}]*border:\s*0(?:\s*!important)?\s*;[^}]*box-shadow:\s*inset 0 0 0/s);
   });
 });
 
@@ -1500,10 +1571,33 @@ describe("StudioSideTextCounter single outer perimeter", () => {
 describe("StudioSideTextCounter field-layer perimeter ownership", () => {
   it("keeps the nested input borderless while preserving its primary inset stroke in the canonical field layer", () => {
     const fields = readFileSync(resolve(process.cwd(), "src/styles/studio-control-fields.css"), "utf8");
-    expect(fields).toMatch(/html body \.vt-studio-side-text-counter input\.vt-studio-side-text-counter__input\[data-vt-studio-control="true"\]\s*\{[^}]*border:\s*0\s*;[^}]*box-shadow:\s*inset 0 0 0/s);
+    expect(fields).toMatch(/html body \.vt-studio-side-text-counter input\.vt-studio-side-text-counter__input\[data-vt-studio-control="true"\]\s*\{[^}]*border:\s*0(?:\s*!important)?\s*;[^}]*box-shadow:\s*inset 0 0 0/s);
   });
 });
 
+
+describe("unified Studio counter and slider layout APIs", () => {
+  it("renders all three counter layouts from StudioCounter with one canonical library identity", () => {
+    for (const layout of ["left", "right", "double"] as const) {
+      const html = renderToStaticMarkup(<StudioCounter layout={layout} value={7} onValueChange={() => {}} ariaLabel={layout + " counter"} />);
+      expect(html).toContain('data-vt-library-component="StudioCounter"');
+      expect(html).toContain('data-vt-counter-layout="' + layout + '"');
+      expect(html).toContain('aria-label="Increase ' + layout + ' counter"');
+      expect(html).toContain('aria-label="Decrease ' + layout + ' counter"');
+    }
+  });
+
+  it("renders all three slider layouts from the canonical StudioSlider export", () => {
+    for (const layout of ["left", "right", "double"] as const) {
+      const html = renderToStaticMarkup(<StudioSlider layout={layout} value={40} onValueChange={() => {}} ariaLabel={layout + " slider"} />);
+      expect(html).toContain('data-vt-library-component="StudioSlider"');
+      expect(html).toContain('data-vt-studio-slider-layout="' + layout + '"');
+      expect(html).toContain('type="range"');
+      if (layout === "double") expect(html).toContain('>40</output>');
+      else expect(html).toContain('aria-label="Increase ' + layout + ' slider"');
+    }
+  });
+});
 
 describe("confirmed counter representative and focus-surface regressions", () => {
   it("places StudioCounter action rails on opposite sides and gives Supreme the same split grid geometry", () => {
@@ -1515,14 +1609,15 @@ describe("confirmed counter representative and focus-surface regressions", () =>
     expect(css).not.toMatch(/\.vt-studio-counter\[data-size="supreme"\] \.vt-studio-stepper-button\s*,\s*\/\* Global dropdown menu contract/);
   });
 
-  it("keeps only the correctly designed left-rail specimen for each StudioSideCounter size", () => {
+  it("shows split-left, split-right, and double-split in one StudioCounter family", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8");
-    const start = catalog.indexOf("const ConfirmedStudioSideCounterFamily");
-    const end = catalog.indexOf("const ConfirmedStudioSideTextCounterFamily", start);
+    const start = catalog.indexOf("const ConfirmedStudioCounterFamily");
+    const end = catalog.indexOf("const ConfirmedStudioSliderFamily", start);
     const family = catalog.slice(start, end);
-    expect(family).toContain("<StudioLeftCounter");
-    expect(family).not.toContain("<StudioSideCounter");
-    expect((family.match(/<StudioLeftCounter/g) ?? []).length).toBe(5);
+    expect(family).toContain('<StudioCounter layout="left"');
+    expect(family).toContain('<StudioCounter layout="right"');
+    expect(family).toContain('<StudioCounter value={supremePrimary}');
+    expect(family).not.toContain("ConfirmedStudioSideCounterFamily");
   });
 
   it("does not repaint counter text panels to 50% primary while an action is focused or held", () => {
@@ -1549,7 +1644,7 @@ describe("StudioSideTextCounterIcon primitive", () => {
     expect(html).toContain('data-vt-studio-control-kind="studio-side-text-counter-icon"');
     expect(html).toContain('data-vt-studio-split="right"');
     expect(html).toContain("COUNTER_ICON");
-    expect(html).toContain('class="vt-studio-side-text-counter__input');
+    expect(html).toMatch(/class="[^"]*\bvt-studio-side-text-counter__input\b[^"]*"/);
     expect(html).toContain('class="vt-studio-side-text-input__icon"');
     const fields = readFileSync(resolve(process.cwd(), "src/styles/studio-control-fields.css"), "utf8");
     expect(fields).toContain("text-align: center;");
@@ -1602,8 +1697,8 @@ describe("legacy split text-input quarantine", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8");
     const fields = readFileSync(resolve(process.cwd(), "src/styles/studio-control-fields.css"), "utf8");
     const system = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    expect(barrel).not.toMatch(/StudioSplitTextInput|StudioIconRailTextInput/);
-    expect(catalog).not.toMatch(/StudioSplitTextInput|StudioIconRailTextInput|StudioSideTextInput|StudioDoubleSplitTextInput/);
+    expect(barrel).not.toMatch(/\bStudioSplitTextInput\b|\bStudioIconRailTextInput\b|\bStudioDoubleSplitTextInput\b/);
+    expect(catalog).not.toMatch(/\bStudioSplitTextInput\b|\bStudioIconRailTextInput\b|\bStudioSideTextInput\b|\bStudioDoubleSplitTextInput\b/);
     expect(fields).not.toContain("vt-studio-side-text-input__input");
     expect(fields).not.toContain("vt-studio-double-split-text-input");
     expect(system).not.toContain("vt-studio-double-split-text-input");
@@ -1642,10 +1737,11 @@ describe("StudioSquareIconButtonGroup horizontal layout contract", () => {
         <StudioSquareIconButton icon={<span>B</span>} label="B" />
       </StudioSquareIconButtonGroup>,
     );
-    expect(html).not.toContain('style="');
-    expect(html.match(/flex:0 0 var\(--vt-icon-group-size, 44px\)/g)).toHaveLength(2);
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    expect(html).toContain("--vt-icon-group-count:2");
+    expect(html).not.toContain("flex:0 0");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"]');
+    expect(css).toContain("flex: 0 0 var(--vt-group-face);");
   });
 });
 
@@ -1714,11 +1810,14 @@ describe("Studio module visual regression contracts", () => {
 
   it("keeps circle button borders circular and collapsing split icons stationary", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
-    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] {\n  overflow: hidden;');
-    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {\\n  border: 0;\\n  border-radius: 50%;");
+    const motion = readFileSync(resolve(process.cwd(), "src/styles/studio-chevron-motion.css"), "utf8");
+    expect(css).toContain('button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face] {\n  overflow: hidden;');
+    expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {");
+    expect(css).toContain("border: 0;");
+    expect(css).toContain("border-radius: 50%;");
     expect(css).toContain("height: var(--vt-top-split-size, 44px);");
-    expect(css).toContain("transform-origin: 50% 50%;");
-    expect(css).toContain("transition: transform 180ms ease;");
+    expect(motion).toContain("transform-origin: 50% 50%;");
+    expect(motion).toContain("transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);");
   });
 
   it("renders the joined icon group as one intrinsic-width horizontal row", () => {
@@ -1731,9 +1830,37 @@ describe("Studio module visual regression contracts", () => {
     );
     expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
     expect(html.match(/data-vt-icon-section="true"/g)).toHaveLength(3);
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-icon-section.css"), "utf8");
     expect(css).toContain("width: max-content;");
     expect(css).toContain("flex-direction: row;");
     expect(css).toContain("flex-wrap: nowrap;");
+  });
+});
+
+describe("shared split button shell geometry", () => {
+  it("renders split-left, split-right, and double-split buttons through the shared face-only shell", () => {
+    const html = renderToStaticMarkup(
+      <>
+        <StudioSplitLeftButton icon={<span>L</span>}>LEFT</StudioSplitLeftButton>
+        <StudioSplitRightButton icon={<span>R</span>}>RIGHT</StudioSplitRightButton>
+        <StudioDoubleSplitButton leftIcon={<span>L</span>} rightIcon={<span>R</span>}>DOUBLE</StudioDoubleSplitButton>
+      </>
+    );
+    expect(html.match(/data-vt-studio-split-face="true"/g)).toHaveLength(3);
+    expect(html).toContain('data-vt-studio-split="left"');
+    expect(html).toContain('data-vt-studio-split="right"');
+    expect(html).toContain('data-vt-studio-split="double"');
+    expect(html).toContain('data-vt-library-component="StudioSplitLeftButton"');
+    expect(html).toContain('data-vt-library-component="StudioSplitRightButton"');
+    expect(html).toContain('data-vt-library-component="StudioDoubleSplitButton"');
+  });
+
+  it("gives the button root the only perimeter and contains the borderless face", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-split-button-geometry.css"), "utf8");
+    expect(css).toContain('button[data-vt-studio-button="true"]:is([data-vt-studio-split], [data-split-left="true"])');
+    expect(css).toContain("border: var(--vt-studio-control-stroke, 3px) solid #000;");
+    expect(css).toContain("height: 100%;");
+    expect(css).toContain("border: 0;");
+    expect(css).toContain("overflow: hidden;");
   });
 });

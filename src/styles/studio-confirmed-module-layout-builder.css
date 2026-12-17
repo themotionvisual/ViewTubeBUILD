@@ -2,7 +2,7 @@
 .vt-studio-confirmed-layout-builder { display:flex; flex-direction:column; gap:12px; width:100%; min-width:0; }
 .vt-studio-confirmed-layout-builder__toolbar { display:grid; grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(150px,1.2fr) 44px auto; align-items:end; gap:8px; width:100%; min-width:0; }
 .vt-studio-confirmed-layout-builder__field { display:flex; flex-direction:column; gap:4px; min-width:0; }
-.vt-studio-confirmed-layout-builder__field > span, .vt-studio-confirmed-layout-builder__row-label, .vt-studio-confirmed-layout-builder__cell-meta { font:1000 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:.02em; }
+.vt-studio-confirmed-layout-builder__field > span, .vt-studio-confirmed-layout-builder__row-label, .vt-studio-confirmed-layout-builder__cell-meta { font:1000 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing: 0; }
 .vt-studio-confirmed-layout-builder__add { width:44px; min-width:44px; max-width:44px; height:44px; min-height:44px; max-height:44px; aspect-ratio:1/1; }
 .vt-studio-confirmed-layout-builder__new-row { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:max-content; }
 .vt-studio-confirmed-layout-builder__new-row svg { width:16px; height:16px; }

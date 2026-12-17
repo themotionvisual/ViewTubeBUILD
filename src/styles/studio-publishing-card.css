@@ -27,7 +27,7 @@
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
   font-weight: 1000;
   text-transform: uppercase;
-  letter-spacing: -.02em;
+  letter-spacing: 0;
 }
 .vt-studio-publishing-card[data-size="compact"] {
   --vt-publishing-stroke: 2px;
@@ -150,7 +150,7 @@
   background: color-mix(in srgb, var(--vt-publishing-primary) 50%, transparent);
   color: #000;
   font: 1000 var(--vt-publishing-control-font)/.86 Inter, ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   padding: 4px;
 }

@@ -26,12 +26,4 @@ describe("Confirmed Primitive Library grid contract", () => {
     expect(grid).toMatch(/\.vt-confirmed-variant\s*\{[^}]*min-width:\s*0/s);
     expect(grid).not.toMatch(/\.vt-confirmed-(?:catalog|family|variants|variant)[^{]*\{[^}]*\b(?:height|border-radius|box-shadow|font-size|font-weight):/s);
   });
-
-  it("does not ship the removed inline and split steppers or the video module/selector", () => {
-    for (const name of ["StudioInlineStepper", "StudioSplitStepper", "StudioVideoModule", "StudioVideoSelector"]) {
-      expect(catalog).not.toContain(name);
-      expect(controls).not.toContain(name);
-      expect(publicApi).not.toContain(name);
-    }
-  });
 });

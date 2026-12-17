@@ -8,7 +8,7 @@
  */
 export type GeminiCapability =
   | "text" | "image" | "video" | "thinking" | "analysis"
-  | "fast-text" | "audio" | "tts" | "live"
+  | "fast-text" | "audio" | "tts" | "live" | "embedding"
 
 export type GeminiModelPricing = {
   inputUsdPer1k: number
@@ -17,15 +17,33 @@ export type GeminiModelPricing = {
   verified: false
 }
 
+export type GeminiModelFamily = "3.0" | "3.1" | "3.5" | "3.8" | "4.0" | "media"
+export type GeminiModelTier = "flash" | "pro" | "lite" | "image" | "video" | "audio" | "embedding"
+
+/**
+ * A model is `selectable` only when the platform has decided it may serve
+ * production traffic. Candidate records exist so the catalogue can be
+ * reconciled against provider documentation without presenting an
+ * unverified model as available.
+ *
+ * Registry membership is never proof of availability to a key, project,
+ * region or API version. `availability` records what has actually been
+ * proven for the current platform credentials.
+ */
+export type GeminiModelAvailability = "unverified" | "certified" | "unavailable"
+
 export interface GeminiModelMetadata {
   id: string
   displayName: string
-  family: "3.0" | "3.1"
-  tier: "flash" | "pro" | "lite" | "image"
+  family: GeminiModelFamily
+  tier: GeminiModelTier
   capabilities: readonly GeminiCapability[]
-  lifecycle: "preview" | "stable" | "legacy"
+  lifecycle: "preview" | "stable" | "legacy" | "candidate"
   costMultiplier: number
   pricing?: GeminiModelPricing
+  /** False for candidate records that are catalogued but must not be served. */
+  selectable: boolean
+  availability: GeminiModelAvailability
 }
 
 const legacyPricing = (inputUsdPer1k: number, outputUsdPer1k: number): GeminiModelPricing => ({
@@ -39,52 +57,167 @@ export const GEMINI_MODEL_REGISTRY: Readonly<Record<string, GeminiModelMetadata>
   "gemini-3.1-pro-preview": {
     id: "gemini-3.1-pro-preview", displayName: "Gemini 3.1 Pro Preview", family: "3.1",
     tier: "pro", capabilities: ["text", "thinking", "analysis"], lifecycle: "preview",
+    selectable: true, availability: "unverified",
     costMultiplier: 15,
     pricing: legacyPricing(0.0035, 0.0105),
   },
   "gemini-3.1-flash-lite": {
     id: "gemini-3.1-flash-lite", displayName: "Gemini 3.1 Flash Lite", family: "3.1",
     tier: "lite", capabilities: ["text", "fast-text"], lifecycle: "preview",
+    selectable: true, availability: "unverified",
     costMultiplier: 1,
     pricing: legacyPricing(0.0001, 0.0003),
   },
   "gemini-3.1-flash-image-preview": {
     id: "gemini-3.1-flash-image-preview", displayName: "Gemini 3.1 Flash Image Preview", family: "3.1",
     tier: "image", capabilities: ["image", "text"], lifecycle: "preview",
+    selectable: true, availability: "unverified",
     costMultiplier: 5,
     pricing: legacyPricing(0.001, 0.005),
   },
   "gemini-3-flash-preview": {
     id: "gemini-3-flash-preview", displayName: "Gemini 3 Flash Preview", family: "3.0",
     tier: "flash", capabilities: ["text", "video", "audio"], lifecycle: "preview",
+    selectable: true, availability: "unverified",
     costMultiplier: 2,
     pricing: legacyPricing(0.0004, 0.0012),
   },
   "gemini-3.1-pro": {
     id: "gemini-3.1-pro", displayName: "Gemini 3.1 Pro", family: "3.1",
     tier: "pro", capabilities: ["text", "thinking", "analysis"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
     costMultiplier: 15,
     pricing: legacyPricing(0.0035, 0.0105),
   },
   "gemini-3.1-flash": {
     id: "gemini-3.1-flash", displayName: "Gemini 3.1 Flash", family: "3.1",
     tier: "flash", capabilities: ["text", "fast-text"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
     costMultiplier: 1.5,
     pricing: legacyPricing(0.00035, 0.00105),
   },
   "gemini-3.0-pro": {
     id: "gemini-3.0-pro", displayName: "Gemini 3.0 Pro (legacy)", family: "3.0",
     tier: "pro", capabilities: ["text", "thinking", "analysis"], lifecycle: "legacy",
+    selectable: true, availability: "unverified",
     costMultiplier: 10,
     pricing: legacyPricing(0.003, 0.009),
   },
   "gemini-3.0-flash": {
     id: "gemini-3.0-flash", displayName: "Gemini 3.0 Flash (legacy)", family: "3.0",
     tier: "flash", capabilities: ["text", "fast-text"], lifecycle: "legacy",
+    selectable: true, availability: "unverified",
     costMultiplier: 1,
     pricing: legacyPricing(0.0003, 0.0009),
   },
 })
+
+/**
+ * Candidate models catalogued from the 2026-12-09 provider modernization
+ * inventory. None of these are selectable. They carry no pricing because no
+ * rate has been verified against the actual provider account, and the AI
+ * Platform & Monetization domain forbids fabricating prices for unverified
+ * models. Promotion requires: exact API surface check, live availability for
+ * the platform key, quality/latency evaluation, and an effective-dated rate.
+ */
+const candidate = (
+  id: string,
+  displayName: string,
+  family: GeminiModelFamily,
+  tier: GeminiModelTier,
+  capabilities: readonly GeminiCapability[],
+): GeminiModelMetadata => ({
+  id, displayName, family, tier, capabilities,
+  lifecycle: "candidate", costMultiplier: 0, selectable: false, availability: "unverified",
+})
+
+export const GEMINI_CANDIDATE_MODELS: Readonly<Record<string, GeminiModelMetadata>> = Object.freeze({
+  "gemini-4-hydrogen": candidate("gemini-4-hydrogen", "Gemini 4 Hydrogen", "4.0", "flash", ["text", "fast-text", "analysis"]),
+  "gemini-3.8-flash": candidate("gemini-3.8-flash", "Gemini 3.8 Flash", "3.8", "flash", ["text", "fast-text", "analysis"]),
+  "gemini-4-neon": candidate("gemini-4-neon", "Gemini 4 Neon", "4.0", "flash", ["text", "thinking", "analysis"]),
+  "gemini-4-carbon": candidate("gemini-4-carbon", "Gemini 4 Carbon", "4.0", "pro", ["text", "thinking", "analysis"]),
+  "gemini-4-argon": candidate("gemini-4-argon", "Gemini 4 Argon", "4.0", "pro", ["text", "thinking", "analysis"]),
+  "gemini-3.5-flash-lite": candidate("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", "3.5", "lite", ["text", "fast-text"]),
+  "gemini-nano-banana-3": candidate("gemini-nano-banana-3", "Nano Banana 3", "media", "image", ["image", "text"]),
+  "gemini-nano-banana-2.1": candidate("gemini-nano-banana-2.1", "Nano Banana 2.1", "media", "image", ["image", "text"]),
+  "gemini-3-pro-image": candidate("gemini-3-pro-image", "Gemini 3 Pro Image", "media", "image", ["image", "text"]),
+  "gemini-omni-1.2-flash": candidate("gemini-omni-1.2-flash", "Gemini Omni 1.2 Flash", "media", "video", ["video", "text"]),
+  "gemini-3.8-live": candidate("gemini-3.8-live", "Gemini 3.8 Live", "3.8", "audio", ["live", "audio"]),
+  "gemini-3.8-flash-tts": candidate("gemini-3.8-flash-tts", "Gemini 3.8 Flash TTS", "3.8", "audio", ["tts"]),
+  "gemini-3.8-flash-lite-tts": candidate("gemini-3.8-flash-lite-tts", "Gemini 3.8 Flash Lite TTS", "3.8", "audio", ["tts"]),
+  "gemini-3.5-transcribe": candidate("gemini-3.5-transcribe", "Gemini 3.5 Transcribe", "3.5", "audio", ["audio"]),
+  "gemini-embedding-2": candidate("gemini-embedding-2", "Gemini Embedding 2", "media", "embedding", ["embedding"]),
+})
+
+/** Selectable models only: the closest thing this repository has to a safe list. */
+export const listSelectableGeminiModels = (): GeminiModelMetadata[] =>
+  Object.values(GEMINI_MODEL_REGISTRY).filter((model) => model.selectable)
+
+export const isGeminiModelSelectable = (modelId: string): boolean => {
+  const metadata = getGeminiModel(modelId)
+  return Boolean(metadata?.selectable)
+}
+
+export const getGeminiCandidateModel = (modelId: string): GeminiModelMetadata | undefined =>
+  GEMINI_CANDIDATE_MODELS[normalizeGeminiModelId(modelId)]
+
+// --- Provider SDK compatibility ------------------------------------------------
+//
+// The Gemini SDK version, the Google API version, the provider model ID and the
+// model lifecycle are four distinct version concepts. This gate only answers
+// "can this installed SDK speak the API surface we intend to use", so a
+// dependency bump cannot silently enable callers against an unsupported API.
+
+const SDK_REQUIREMENTS = Object.freeze({
+  package: "@google/genai",
+  /** Minimum for the GenerateContent surface currently used by production callers. */
+  minimumForGenerateContent: "1.46.0",
+  /** Minimum stated by Google's Interactions API migration guide. */
+  minimumForInteractionsApi: "3.8.0",
+})
+
+export type GeminiSdkCompatibility =
+  | { status: "ok"; installed: string; supportedApis: readonly string[] }
+  | { status: "interactions_api_blocked"; installed: string; required: string; supportedApis: readonly string[] }
+  | { status: "unsupported"; installed: string; required: string; supportedApis: readonly string[] }
+
+export const parseSemver = (value: string): [number, number, number] | null => {
+  const match = /^(\d+)\.(\d+)\.(\d+)/.exec(String(value ?? "").trim().replace(/^[^\d]*/, ""))
+  if (!match) return null
+  return [Number(match[1]), Number(match[2]), Number(match[3])]
+}
+
+export const compareSemver = (left: string, right: string): number => {
+  const a = parseSemver(left)
+  const b = parseSemver(right)
+  if (!a || !b) return Number.NaN
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] !== b[index]) return a[index] < b[index] ? -1 : 1
+  }
+  return 0
+}
+
+/**
+ * Fails closed: an unparseable version is never treated as compatible.
+ */
+export const assessGeminiSdkCompatibility = (installedVersion: string): GeminiSdkCompatibility => {
+  const installed = String(installedVersion ?? "").trim()
+  const compare = compareSemver(installed, SDK_REQUIREMENTS.minimumForInteractionsApi)
+  if (Number.isNaN(compare)) {
+    return { status: "unsupported", installed, required: SDK_REQUIREMENTS.minimumForGenerateContent, supportedApis: [] }
+  }
+  if (compare < 0) {
+    return {
+      status: "interactions_api_blocked",
+      installed,
+      required: SDK_REQUIREMENTS.minimumForInteractionsApi,
+      supportedApis: ["generateContent"],
+    }
+  }
+  return { status: "ok", installed, supportedApis: ["generateContent", "interactions"] }
+}
+
+export const GEMINI_SDK_REQUIREMENTS = SDK_REQUIREMENTS
 
 const MODEL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   "gemini-3.1-flash-latest": "gemini-3.1-flash",
@@ -137,14 +270,21 @@ export const resolveGeminiModel = (input: {
 }): GeminiModelResolution => {
   const requested = normalizeGeminiModelId(input.preference)
   const metadata = getGeminiModel(requested)
+  // A catalogued candidate is known but not approved to serve traffic. It is
+  // deliberately treated differently from an unknown ID: unknown IDs stay
+  // unknown (bounded compatibility), candidates are diverted to policy.
+  const unselectable = metadata ? !metadata.selectable : Boolean(GEMINI_CANDIDATE_MODELS[requested])
   const required = MODALITY_REQUIRED[input.capability]
   const policy = CAPABILITY_POLICY[input.capability]
   // Modality constraints always win. Otherwise honor a known compatible user
-  // choice; only apply the capability default when metadata proves incompatibility.
+  // choice; only apply the capability default when metadata proves
+  // incompatibility or the requested model is not selectable.
   const served = required
-    ?? (!metadata || metadata.capabilities.includes(input.capability)
-      ? requested
-      : policy ?? requested)
+    ?? (unselectable
+      ? policy ?? requested
+      : !metadata || metadata.capabilities.includes(input.capability)
+        ? requested
+        : policy ?? requested)
   const reason: GeminiSubstitutionReason = required
     ? "capability_requires_model"
     : served !== requested

@@ -220,7 +220,7 @@ This inventory was checked against the current rendered source in `CreatorVaultO
 
 | Current action | Useful? | Decision |
 |---|---|---|
-| Standalone scratchpad title/content | Not central to asset management. | Remove from core Vault unless user testing proves recurring use. |
+| Standalone scratchpad title/content | Not central to asset management. | Remove from core Vault unless user testing proves recurring use; export notes and checklist items non-destructively first. |
 | Save/delete scratchpad | Not a core Vault workflow. | Deprecate with export/migration for existing notes. |
 | Checklist items | Could be useful for production planning, but that is Project/task territory. | Move to canonical Project/Task system if supported; otherwise retire after preserving user content. |
 
@@ -290,3 +290,8 @@ Inspector currently combines a large number of unrelated actions. Keep the Inspe
 The highest-value permanent creator surfaces are **Library**, **Import**, and **selected-asset details**. Editing and processing are valuable but contextual. Activity is necessary when work is running or failed. Workspace Notes, standalone Asset Health, and standalone Relationships & Duplicates do not currently justify separate permanent SubToolboxes.
 
 The next implementation should therefore reduce the number of visible surfaces, not add more features. First inventory all call sites and migration dependencies, then move the retained controls to their single owners, and only then remove redundant UI.
+
+
+## 2026-12-09 implementation note — preservation export
+
+The opt-in Workspace Notes panel now has an **Export Notes & Checklist** action. It downloads a versioned JSON archive containing saved scratchpads and checklist items. Export is non-destructive and does not change the recommendation to retire the standalone panel after callers, user data, and migration paths are reconciled. CI and browser-download verification remain pending.

@@ -1,21 +1,38 @@
 import React from "react"
 import { Image as ImageIcon, RotateCcw } from "lucide-react"
-import { StudioSideTextCounter, StudioSquareIconButton, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
-import { SubToolboxInnerActionButton } from "../../components/Toolbox"
 import {
-  SubToolboxInput,
-  SubToolboxSelect,
-  SubToolboxStatePanel,
-} from "../../components/subtoolbox/SubToolboxPrimitives"
+  StudioCheckbox,
+  StudioDoubleSideTextCounter,
+  StudioDoubleSplitSlider,
+  StudioSideTextCounter,
+  StudioSideToggle,
+  StudioSplitLeftDropdown,
+  StudioSquareIconButton,
+  StudioTextBox,
+  StudioWordToggle,
+} from "../../studio-ui/primitives/StudioControls"
+import { SubToolboxInnerActionButton } from "../../components/Toolbox"
+import { SubToolboxStatePanel } from "../../components/subtoolbox/SubToolboxPrimitives"
 import { createImportedVaultAsset } from "../../services/vaultAdapter"
 import { createVaultOperation, transitionVaultOperation } from "../../services/vaultOperationLedger"
 import { resolveVaultMediaOperationPlan } from "../../services/vaultMediaOperations"
 import { computeVaultImagePalette } from "../../services/vaultImagePalette"
 import {
   DEFAULT_VAULT_IMAGE_TRANSFORM,
+  VAULT_IMAGE_ADJUSTMENT_KEYS,
+  createVaultImagePreviewProxy,
+  mapVaultImageRectFromView,
+  mapVaultImageRectToView,
+  normalizeVaultImageCrop,
+  renderVaultImagePreview,
+  resolveVaultImageOutputDimensions,
   transformVaultImage,
+  vaultImageAdjustmentsOf,
+  vaultImageViewSize,
+  type VaultImageAdjustmentKey,
   type VaultImageCrop,
   type VaultImageOutputFormat,
+  type VaultImagePreviewProxy,
   type VaultImageTransform,
   type VaultImageTransformResult,
 } from "../../services/vaultImageWorkbench"
@@ -38,72 +55,202 @@ export interface VaultImageWorkbenchProps {
   onOperationUpdated?: () => void
 }
 
+const ADJUSTMENT_CONTROLS: ReadonlyArray<{ key: VaultImageAdjustmentKey; label: string; hint: string }> = [
+  { key: "brightness", label: "Brightness", hint: "dark ↔ light" },
+  { key: "contrast", label: "Contrast", hint: "flat ↔ punchy" },
+  { key: "saturation", label: "Saturation", hint: "grey ↔ vivid" },
+  { key: "warmth", label: "Warmth / Temp", hint: "cool ↔ warm" },
+  { key: "tint", label: "Tint", hint: "green ↔ magenta" },
+  { key: "sharpness", label: "Sharpness", hint: "soft ↔ sharp" },
+  { key: "noise", label: "Noise", hint: "reduce ↔ add grain" },
+]
+
+const ROTATION_OPTIONS = ["0°", "90°", "180°", "270°"] as const
+
+const FORMAT_OPTIONS: Array<{ value: VaultImageOutputFormat; label: string }> = [
+  { value: "image/png", label: "PNG" },
+  { value: "image/jpeg", label: "JPEG" },
+  { value: "image/webp", label: "WEBP" },
+]
+
+const parseCount = (value: string): number | null => {
+  if (value.trim() === "") return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
+
+const FieldLabel: React.FC<{ children: React.ReactNode; hint?: string; htmlFor?: string }> = ({ children, hint, htmlFor }) => (
+  <div className="flex items-baseline justify-between gap-2">
+    <label htmlFor={htmlFor} className="text-xs font-black uppercase">{children}</label>
+    {hint ? <span className="truncate text-[10px] font-bold uppercase opacity-55">{hint}</span> : null}
+  </div>
+)
+
+const CheckRow: React.FC<{ checked: boolean; label: string; onChange: (checked: boolean) => void }> = ({ checked, label, onChange }) => (
+  <label className="flex min-w-0 items-center gap-2 text-xs font-black uppercase">
+    <StudioCheckbox sizeVariant="compact" checked={checked} aria-label={label} onClick={() => onChange(!checked)} />
+    <span className="min-w-0 truncate">{label}</span>
+  </label>
+)
+
 export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset, onDerivativeCreated, onOperationUpdated }) => {
   const [transform, setTransform] = React.useState<VaultImageTransform>({ ...DEFAULT_VAULT_IMAGE_TRANSFORM })
   const [cropEnabled, setCropEnabled] = React.useState(false)
   const [crop, setCrop] = React.useState<VaultImageCrop>({ x: 0, y: 0, width: 1, height: 1 })
   const [sourceDimensions, setSourceDimensions] = React.useState({ width: 1, height: 1 })
   const [result, setResult] = React.useState<VaultImageTransformResult | null>(null)
-  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState("")
   const [message, setMessage] = React.useState("")
   const [savedDerivativeId, setSavedDerivativeId] = React.useState<string | null>(null)
   const [palette, setPalette] = React.useState<string[]>([])
   const [focalPoint, setFocalPoint] = React.useState({ x: 50, y: 50 })
-  const [cropDragStart, setCropDragStart] = React.useState<{ x: number; y: number } | null>(null)
+  const [showOriginal, setShowOriginal] = React.useState(false)
+  const [proxyVersion, setProxyVersion] = React.useState(0)
+  const [previewStatus, setPreviewStatus] = React.useState<"loading" | "ready" | "failed">("loading")
+  const [viewSize, setViewSize] = React.useState({ width: 1, height: 1 })
+  const [canvasSize, setCanvasSize] = React.useState({ width: 1, height: 1 })
+  const proxyRef = React.useRef<VaultImagePreviewProxy | null>(null)
+  const previewCanvasRef = React.useRef<HTMLCanvasElement | null>(null)
+  const stageRef = React.useRef<HTMLDivElement | null>(null)
+  const dragRef = React.useRef<
+    | { mode: "draw"; origin: { x: number; y: number } }
+    | { mode: "move"; offset: { x: number; y: number }; size: { width: number; height: number } }
+    | null
+  >(null)
 
   React.useEffect(() => {
     let cancelled = false
-    const loadDimensions = async () => {
+    proxyRef.current = null
+    setPreviewStatus("loading")
+    const load = async () => {
       const sourceUrl = asset.url || asset.previewUrl
       if (!sourceUrl) {
         setError("This image has no readable source URL. Re-import the original image to edit it.")
+        setPreviewStatus("failed")
         return
       }
       try {
         const response = await fetch(sourceUrl)
         if (!response.ok) throw new Error(`Image source returned HTTP ${response.status}.`)
-        const blob = await response.blob()
-        const bitmap = await createImageBitmap(blob)
-        if (cancelled) {
-          bitmap.close()
-          return
-        }
-        const dimensions = { width: bitmap.width, height: bitmap.height }
-        bitmap.close()
+        const proxy = await createVaultImagePreviewProxy(await response.blob())
+        if (cancelled) return
+        proxyRef.current = proxy
+        const dimensions = { width: proxy.sourceWidth, height: proxy.sourceHeight }
         setSourceDimensions(dimensions)
+        setViewSize(dimensions)
         setCrop({ x: 0, y: 0, ...dimensions })
         setTransform((current) => ({ ...current, crop: null }))
         setError("")
+        setPreviewStatus("ready")
+        setProxyVersion((value) => value + 1)
       } catch {
-        if (!cancelled) setError("The source image cannot be read by this browser. Check its access/CORS permissions or import a local copy.")
+        if (cancelled) return
+        setError("The source image cannot be read by this browser. Check its access/CORS permissions or import a local copy.")
+        setPreviewStatus("failed")
       }
     }
-    void loadDimensions()
+    void load()
     return () => {
       cancelled = true
     }
   }, [asset.id, asset.url, asset.previewUrl])
 
-  React.useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl)
-  }, [previewUrl])
+  // Live preview: re-render whenever an edit, the crop mode or Show Original changes.
+  React.useEffect(() => {
+    const proxy = proxyRef.current
+    const canvas = previewCanvasRef.current
+    if (!proxy || !canvas || previewStatus !== "ready") return
+    const frame = window.requestAnimationFrame(() => {
+      try {
+        const view = renderVaultImagePreview(canvas, proxy, transform, { original: showOriginal, applyResize: !cropEnabled })
+        setViewSize((current) => current.width === view.width && current.height === view.height ? current : view)
+        const drawn = { width: canvas.width, height: canvas.height }
+        setCanvasSize((current) => current.width === drawn.width && current.height === drawn.height ? current : drawn)
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "The live preview could not be drawn.")
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [proxyVersion, previewStatus, transform, cropEnabled, showOriginal])
 
-  const invalidatePreview = () => {
+  const invalidateResult = () => {
     setResult(null)
     setSavedDerivativeId(null)
-    setPreviewUrl((previous) => {
-      if (previous) URL.revokeObjectURL(previous)
-      return null
-    })
   }
 
   const patchTransform = (patch: Partial<VaultImageTransform>) => {
     setTransform((current) => ({ ...current, ...patch }))
-    invalidatePreview()
+    invalidateResult()
     setMessage("")
   }
+
+  const updateCrop = (next: VaultImageCrop) => {
+    setCrop(normalizeVaultImageCrop(next, sourceDimensions.width, sourceDimensions.height))
+    invalidateResult()
+    setMessage("")
+  }
+
+  const orientation = {
+    rotation: transform.rotation,
+    flipHorizontal: transform.flipHorizontal,
+    flipVertical: transform.flipVertical,
+  }
+  const cropOnView = mapVaultImageRectToView(crop, sourceDimensions.width, sourceDimensions.height, orientation)
+  const basis = cropEnabled ? crop : sourceDimensions
+  const turned = vaultImageViewSize(basis.width, basis.height, transform.rotation)
+  const outputDimensions = resolveVaultImageOutputDimensions(turned.width, turned.height, transform)
+  const cropIsPartial = crop.x > 0 || crop.y > 0 || crop.width < sourceDimensions.width || crop.height < sourceDimensions.height
+
+  const pointerToView = (event: React.PointerEvent<HTMLDivElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    return {
+      x: Math.max(0, Math.min(viewSize.width, (event.clientX - bounds.left) / Math.max(1, bounds.width) * viewSize.width)),
+      y: Math.max(0, Math.min(viewSize.height, (event.clientY - bounds.top) / Math.max(1, bounds.height) * viewSize.height)),
+    }
+  }
+
+  const commitViewRect = (rect: VaultImageCrop) => {
+    updateCrop(mapVaultImageRectFromView(rect, sourceDimensions.width, sourceDimensions.height, orientation))
+  }
+
+  const onStagePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!cropEnabled || showOriginal || previewStatus !== "ready") return
+    const point = pointerToView(event)
+    const inside = cropIsPartial
+      && point.x >= cropOnView.x && point.x <= cropOnView.x + cropOnView.width
+      && point.y >= cropOnView.y && point.y <= cropOnView.y + cropOnView.height
+    event.currentTarget.setPointerCapture(event.pointerId)
+    if (inside) {
+      dragRef.current = { mode: "move", offset: { x: point.x - cropOnView.x, y: point.y - cropOnView.y }, size: { width: cropOnView.width, height: cropOnView.height } }
+    } else {
+      dragRef.current = { mode: "draw", origin: point }
+      commitViewRect({ x: point.x, y: point.y, width: 1, height: 1 })
+    }
+  }
+
+  const onStagePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current
+    if (!drag) return
+    const point = pointerToView(event)
+    if (drag.mode === "draw") {
+      commitViewRect({
+        x: Math.min(drag.origin.x, point.x),
+        y: Math.min(drag.origin.y, point.y),
+        width: Math.max(1, Math.abs(point.x - drag.origin.x)),
+        height: Math.max(1, Math.abs(point.y - drag.origin.y)),
+      })
+    } else {
+      commitViewRect({
+        x: Math.max(0, Math.min(viewSize.width - drag.size.width, point.x - drag.offset.x)),
+        y: Math.max(0, Math.min(viewSize.height - drag.size.height, point.y - drag.offset.y)),
+        width: drag.size.width,
+        height: drag.size.height,
+      })
+    }
+  }
+
+  const endStageDrag = () => { dragRef.current = null }
 
   const apply = async () => {
     setBusy(true)
@@ -125,16 +272,10 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
         }],
       })
       if (!plan.allowed) throw new Error(plan.reason || "Image transformation is not available for this asset.")
-      const nextTransform = { ...transform, crop: cropEnabled ? crop : null }
-      const transformed = await transformVaultImage(sourceBlob, nextTransform)
+      const transformed = await transformVaultImage(sourceBlob, { ...transform, crop: cropEnabled ? crop : null })
       setSavedDerivativeId(null)
-      const nextUrl = URL.createObjectURL(transformed.blob)
-      setPreviewUrl((previous) => {
-        if (previous) URL.revokeObjectURL(previous)
-        return nextUrl
-      })
       setResult(transformed)
-      setMessage("Preview generated from real image bytes. The source asset has not been changed.")
+      setMessage("Output rendered from real image bytes. The source asset has not been changed.")
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "The image transformation failed.")
     } finally {
@@ -168,12 +309,10 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
     setFocalPoint({ x: 50, y: 50 })
     setPalette([])
     setCropEnabled(false)
+    setShowOriginal(false)
     setCrop({ x: 0, y: 0, ...sourceDimensions })
     setResult(null)
-    setPreviewUrl((previous) => {
-      if (previous) URL.revokeObjectURL(previous)
-      return null
-    })
+    setSavedDerivativeId(null)
     setError("")
     setMessage("Operation settings reset. The source asset remains unchanged.")
   }
@@ -190,6 +329,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
 
   const saveToVault = async () => {
     if (!result) return
+    const adjustments = vaultImageAdjustmentsOf(transform)
     const operationRecord = createVaultOperation({
       type: "image-transform",
       label: "Image derivative · " + asset.name,
@@ -203,6 +343,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
         resizeHeight: transform.resizeHeight,
         outputFormat: result.mimeType,
         quality: transform.quality,
+        ...adjustments,
       },
     })
     transitionVaultOperation(operationRecord.id, "queued")
@@ -236,9 +377,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
             preserveAspectRatio: transform.preserveAspectRatio,
             outputFormat: result.mimeType,
             quality: transform.quality,
-            brightness: transform.brightness || 0,
-            contrast: transform.contrast || 0,
-            saturation: transform.saturation || 0,
+            ...adjustments,
           },
           focalPoint,
           extractedPalette: palette,
@@ -270,198 +409,215 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
     return <StudioTextBox size="standard" role="status" aria-live="polite">Select one image asset to use the Image Workbench.</StudioTextBox>
   }
 
+  const adjustments = vaultImageAdjustmentsOf(transform)
+  const stageAspect = canvasSize.width / Math.max(1, canvasSize.height)
+  const editedCount = VAULT_IMAGE_ADJUSTMENT_KEYS.filter((key) => adjustments[key] !== 0).length
+  const cropPercent = (value: number, total: number) => `${(value / Math.max(1, total)) * 100}%`
+
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-md border-2 border-current p-3" data-vault-image-workbench aria-label="Image Workbench">
       <header className="flex items-start gap-2">
         <ImageIcon aria-hidden="true" className="mt-0.5 shrink-0" />
         <div>
           <h3 className="text-sm font-black uppercase">Image Workbench</h3>
-          <p className="text-xs font-bold opacity-65">Non-destructive crop, transform, resize, optimize, and derivative preview</p>
+          <p className="text-xs font-bold opacity-65">Non-destructive live edits, crop, resize, optimize, and derivative output</p>
         </div>
       </header>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-black uppercase">Source: {asset.name}</span>
-          <span className="text-xs font-bold opacity-65">{sourceDimensions.width} × {sourceDimensions.height}</span>
-          <span className="text-xs font-bold opacity-65">{Math.ceil((asset.metadata?.byteSize as number || 0) / 1024)} KB source metadata</span>
-        </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-black uppercase" htmlFor="vault-image-rotation">Rotate</label>
-            <SubToolboxSelect id="vault-image-rotation" value={String(transform.rotation)} onChange={(event) => patchTransform({ rotation: Number(event.target.value) })}>
-              <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option>
-            </SubToolboxSelect>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs font-black uppercase" htmlFor="vault-image-format">Output format</label>
-            <SubToolboxSelect id="vault-image-format" value={transform.outputFormat} onChange={(event) => patchTransform({ outputFormat: event.target.value as VaultImageOutputFormat })}>
-              <option value="image/png">PNG · lossless</option><option value="image/jpeg">JPEG · compressed</option><option value="image/webp">WebP · compact</option>
-            </SubToolboxSelect>
-          </div>
+      <div data-vault-image-preview className="sticky top-0 z-10 flex min-w-0 flex-col gap-2 rounded-md border-2 border-current bg-white p-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-xs font-black uppercase" title={asset.name}>{asset.name}</span>
+          <StudioWordToggle
+            size="28"
+            aria-label="Preview mode"
+            data-vault-image-preview-toggle
+            words={["SHOW EDITS", "SHOW ORIGINAL"]}
+            value={showOriginal}
+            onValueChange={setShowOriginal}
+          />
         </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="flex items-center gap-2 text-xs font-black uppercase">
-            <input type="checkbox" checked={transform.flipHorizontal} onChange={(event) => patchTransform({ flipHorizontal: event.target.checked })} /> Flip horizontal
-          </label>
-          <label className="flex items-center gap-2 text-xs font-black uppercase">
-            <input type="checkbox" checked={transform.flipVertical} onChange={(event) => patchTransform({ flipVertical: event.target.checked })} /> Flip vertical
-          </label>
-          <label className="flex items-center gap-2 text-xs font-black uppercase">
-            <input type="checkbox" checked={transform.preserveAspectRatio} onChange={(event) => patchTransform({ preserveAspectRatio: event.target.checked })} /> Preserve aspect ratio
-          </label>
-          <label className="flex items-center gap-2 text-xs font-black uppercase">
-            <input type="checkbox" checked={cropEnabled} onChange={(event) => { setCropEnabled(event.target.checked); invalidatePreview(); setMessage("") }} /> Enable pixel crop
-          </label>
-        </div>
-
-        {cropEnabled ? (
-          <>
-          <div className="flex flex-col gap-1">
-            <p className="text-xs font-black uppercase">Drag on the source image to set the crop area</p>
+        <div
+          className="flex w-full justify-center rounded border-2 border-current"
+          style={{ backgroundImage: "conic-gradient(#d8d8d8 25%, #f4f4f4 0 50%, #d8d8d8 0 75%, #f4f4f4 0)", backgroundSize: "16px 16px" }}
+        >
+          {previewStatus === "failed" ? (
+            asset.previewUrl || asset.url
+              ? <img src={asset.previewUrl || asset.url || ""} alt={`Source image: ${asset.name}`} className="max-h-[42vh] w-full object-contain" />
+              : <div className="p-6 text-xs font-black uppercase">No preview available</div>
+          ) : (
             <div
-              className="relative w-full touch-none select-none overflow-hidden rounded border-2 border-current"
-              style={{ aspectRatio: sourceDimensions.width + " / " + sourceDimensions.height }}
-              onPointerDown={(event) => {
-                const bounds = event.currentTarget.getBoundingClientRect()
-                const x = Math.max(0, Math.min(sourceDimensions.width - 1, Math.round((event.clientX - bounds.left) / bounds.width * sourceDimensions.width)))
-                const y = Math.max(0, Math.min(sourceDimensions.height - 1, Math.round((event.clientY - bounds.top) / bounds.height * sourceDimensions.height)))
-                event.currentTarget.setPointerCapture(event.pointerId)
-                setCropDragStart({ x, y })
-                invalidatePreview()
-                setCrop({ x, y, width: 1, height: 1 })
-              }}
-              onPointerMove={(event) => {
-                if (!cropDragStart) return
-                const bounds = event.currentTarget.getBoundingClientRect()
-                const x = Math.max(0, Math.min(sourceDimensions.width, Math.round((event.clientX - bounds.left) / bounds.width * sourceDimensions.width)))
-                const y = Math.max(0, Math.min(sourceDimensions.height, Math.round((event.clientY - bounds.top) / bounds.height * sourceDimensions.height)))
-                invalidatePreview()
-                setCrop({ x: Math.min(cropDragStart.x, x), y: Math.min(cropDragStart.y, y), width: Math.max(1, Math.abs(x - cropDragStart.x)), height: Math.max(1, Math.abs(y - cropDragStart.y)) })
-              }}
-              onPointerUp={() => setCropDragStart(null)}
-              onPointerCancel={() => setCropDragStart(null)}
+              ref={stageRef}
+              data-vault-image-stage
+              data-crop-active={cropEnabled && !showOriginal ? "true" : undefined}
+              className={`relative overflow-hidden touch-none select-none ${cropEnabled && !showOriginal ? "cursor-crosshair" : ""}`}
+              style={{ overflow: "hidden", width: `min(100%, ${(42 * stageAspect).toFixed(3)}vh)`, aspectRatio: `${canvasSize.width} / ${canvasSize.height}` }}
+              onPointerDown={onStagePointerDown}
+              onPointerMove={onStagePointerMove}
+              onPointerUp={endStageDrag}
+              onPointerCancel={endStageDrag}
             >
-              <img src={asset.previewUrl || asset.url || ""} alt="Source crop selection" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-fill" />
-              <div className="pointer-events-none absolute border-2 border-dashed border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" style={{ left: (crop.x / sourceDimensions.width * 100) + "%", top: (crop.y / sourceDimensions.height * 100) + "%", width: (crop.width / sourceDimensions.width * 100) + "%", height: (crop.height / sourceDimensions.height * 100) + "%" }} />
-            </div>
-          </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(["x", "y", "width", "height"] as const).map((key) => (
-              <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase" key={key}>
-                {key}
-                <StudioSideTextCounter
-                  ariaLabel={`Crop ${key}`}
-                  value={crop[key]}
-                  min={key === "width" || key === "height" ? 1 : 0}
-                  max={key === "x" ? sourceDimensions.width - 1 : key === "y" ? sourceDimensions.height - 1 : 16384}
-                  step={1}
-                  inputMode="numeric"
-                  onValueChange={(value) => { invalidatePreview(); setCrop((current) => ({ ...current, [key]: value.trim() === "" ? (key === "width" || key === "height" ? 1 : 0) : Number(value) })) }}
+              <canvas
+                ref={previewCanvasRef}
+                role="img"
+                aria-label={showOriginal ? `Original image: ${asset.name}` : `Live edited preview of ${asset.name}`}
+                className="pointer-events-none absolute inset-0 block h-full w-full"
+              />
+              {cropEnabled && !showOriginal ? (
+                <div
+                  data-vault-image-crop-overlay
+                  className="pointer-events-none absolute border-2 border-dashed border-white shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]"
+                  style={{
+                    left: cropPercent(cropOnView.x, viewSize.width),
+                    top: cropPercent(cropOnView.y, viewSize.height),
+                    width: cropPercent(cropOnView.width, viewSize.width),
+                    height: cropPercent(cropOnView.height, viewSize.height),
+                  }}
                 />
-              </label>
-            ))}
-          </div>
-          </>
-        ) : null}
+              ) : null}
+              {previewStatus === "loading" ? <div className="absolute inset-0 grid place-items-center bg-white/70 text-xs font-black uppercase">Loading preview…</div> : null}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold uppercase opacity-70" aria-live="polite">
+          <span>Source {sourceDimensions.width} × {sourceDimensions.height}</span>
+          <span>Output {outputDimensions.width} × {outputDimensions.height}</span>
+          <span>{showOriginal ? "Showing original" : editedCount || transform.rotation || transform.flipHorizontal || transform.flipVertical || cropEnabled ? "Live edits" : "No edits yet"}</span>
+          {cropEnabled && !showOriginal ? <span>Drag the image to set the crop · drag inside the box to move it</span> : null}
+        </div>
+      </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            <label htmlFor="vault-image-resize-width">Resize width</label>
-            <div className="flex min-w-0 items-stretch gap-1">
-              <div className="min-w-0 flex-1">
-                <StudioSideTextCounter id="vault-image-resize-width" ariaLabel="Resize width" value={transform.resizeWidth ?? ""} min={1} max={16384} step={1} inputMode="numeric" placeholder="Original" onValueChange={(value) => patchTransform({ resizeWidth: value.trim() ? Number(value) : null })} />
-              </div>
-              <StudioSquareIconButton label="Reset resize width to original" tooltip={`Original width: ${sourceDimensions.width}px`} icon={<RotateCcw aria-hidden="true" size={14} />} sizeVariant="compact" onClick={() => patchTransform({ resizeWidth: sourceDimensions.width })} />
-            </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2" data-vault-image-adjustments>
+        {ADJUSTMENT_CONTROLS.map(({ key, label, hint }) => (
+          <div key={key} className="flex min-w-0 flex-col gap-1">
+            <FieldLabel hint={hint}>{label}</FieldLabel>
+            <StudioDoubleSplitSlider
+              ariaLabel={label}
+              value={adjustments[key]}
+              min={-100}
+              max={100}
+              step={1}
+              onValueChange={(value) => patchTransform({ [key]: value })}
+            />
           </div>
-          <div className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            <label htmlFor="vault-image-resize-height">Resize height</label>
-            <div className="flex min-w-0 items-stretch gap-1">
-              <div className="min-w-0 flex-1">
-                <StudioSideTextCounter id="vault-image-resize-height" ariaLabel="Resize height" value={transform.resizeHeight ?? ""} min={1} max={16384} step={1} inputMode="numeric" placeholder="Original" onValueChange={(value) => patchTransform({ resizeHeight: value.trim() ? Number(value) : null })} />
-              </div>
-              <StudioSquareIconButton label="Reset resize height to original" tooltip={`Original height: ${sourceDimensions.height}px`} icon={<RotateCcw aria-hidden="true" size={14} />} sizeVariant="compact" onClick={() => patchTransform({ resizeHeight: sourceDimensions.height })} />
-            </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3" data-vault-image-rotate-format-row>
+        <div className="flex min-w-0 flex-col gap-1">
+          <FieldLabel>Rotate</FieldLabel>
+          <StudioSideToggle
+            ariaLabel="Rotate"
+            options={ROTATION_OPTIONS}
+            value={`${transform.rotation}°`}
+            onValueChange={(value) => patchTransform({ rotation: parseInt(value, 10) || 0 })}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-1">
+          <FieldLabel>Output format</FieldLabel>
+          <StudioSplitLeftDropdown
+            ariaLabel="Output format"
+            options={FORMAT_OPTIONS}
+            value={transform.outputFormat}
+            onChange={(value) => patchTransform({ outputFormat: value as VaultImageOutputFormat })}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <CheckRow checked={transform.flipHorizontal} label="Flip horizontal" onChange={(checked) => patchTransform({ flipHorizontal: checked })} />
+        <CheckRow checked={transform.flipVertical} label="Flip vertical" onChange={(checked) => patchTransform({ flipVertical: checked })} />
+        <CheckRow checked={transform.preserveAspectRatio} label="Preserve aspect ratio" onChange={(checked) => patchTransform({ preserveAspectRatio: checked })} />
+        <CheckRow checked={cropEnabled} label="Enable pixel crop" onChange={(checked) => { setCropEnabled(checked); invalidateResult(); setMessage("") }} />
+      </div>
+
+      {cropEnabled ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-vault-image-crop-controls>
+          <div className="flex min-w-0 flex-col gap-1">
+            <FieldLabel hint="px">Crop position · X / Y</FieldLabel>
+            <StudioDoubleSideTextCounter
+              ariaLabel="Crop position"
+              left={{ ariaLabel: "Crop X", value: crop.x, min: 0, max: sourceDimensions.width - 1, step: 1, inputMode: "numeric", onValueChange: (value) => updateCrop({ ...crop, x: parseCount(value) ?? 0 }) }}
+              right={{ ariaLabel: "Crop Y", value: crop.y, min: 0, max: sourceDimensions.height - 1, step: 1, inputMode: "numeric", onValueChange: (value) => updateCrop({ ...crop, y: parseCount(value) ?? 0 }) }}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <FieldLabel hint="px">Crop size · Width / Height</FieldLabel>
+            <StudioDoubleSideTextCounter
+              ariaLabel="Crop size"
+              left={{ ariaLabel: "Crop width", value: crop.width, min: 1, max: Math.max(1, sourceDimensions.width - crop.x), step: 1, inputMode: "numeric", onValueChange: (value) => updateCrop({ ...crop, width: parseCount(value) ?? 1 }) }}
+              right={{ ariaLabel: "Crop height", value: crop.height, min: 1, max: Math.max(1, sourceDimensions.height - crop.y), step: 1, inputMode: "numeric", onValueChange: (value) => updateCrop({ ...crop, height: parseCount(value) ?? 1 }) }}
+            />
           </div>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            Brightness (-100 to 100)
-            <StudioSideTextCounter ariaLabel="Brightness" value={transform.brightness ?? 0} min={-100} max={100} step={1} inputMode="decimal" onValueChange={(value) => patchTransform({ brightness: value.trim() === "" ? 0 : Number(value) })} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            Contrast (-100 to 100)
-            <StudioSideTextCounter ariaLabel="Contrast" value={transform.contrast ?? 0} min={-100} max={100} step={1} inputMode="decimal" onValueChange={(value) => patchTransform({ contrast: value.trim() === "" ? 0 : Number(value) })} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            Saturation (-100 to 100)
-            <StudioSideTextCounter ariaLabel="Saturation" value={transform.saturation ?? 0} min={-100} max={100} step={1} inputMode="decimal" onValueChange={(value) => patchTransform({ saturation: value.trim() === "" ? 0 : Number(value) })} />
-          </label>
-        </div>
+      ) : null}
 
-        <div className="grid grid-cols-3 gap-2">
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            Focal point X (%)
-            <StudioSideTextCounter ariaLabel="Focal point X" value={focalPoint.x} min={0} max={100} step={1} inputMode="decimal" onValueChange={(value) => { invalidatePreview(); setFocalPoint((current) => ({ ...current, x: Math.max(0, Math.min(100, value.trim() === "" ? 0 : Number(value))) })) }} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            Focal point Y (%)
-            <StudioSideTextCounter ariaLabel="Focal point Y" value={focalPoint.y} min={0} max={100} step={1} inputMode="decimal" onValueChange={(value) => { invalidatePreview(); setFocalPoint((current) => ({ ...current, y: Math.max(0, Math.min(100, value.trim() === "" ? 0 : Number(value))) })) }} />
-          </label>
-          <label className="flex min-w-0 flex-col gap-1 text-xs font-black uppercase">
-            JPEG / WebP quality
-            <StudioSideTextCounter ariaLabel="JPEG / WebP quality" value={transform.quality} min={0.1} max={1} step={0.05} inputMode="decimal" onValueChange={(value) => patchTransform({ quality: value.trim() === "" ? DEFAULT_VAULT_IMAGE_TRANSFORM.quality : Number(value) })} />
-          </label>
-          <div className="col-span-3 flex flex-wrap items-end gap-2">
-            <SubToolboxInnerActionButton label="Thumbnail Preset" iconName="image" tone="orange" onClick={() => patchTransform({ resizeWidth: 1280, resizeHeight: 720, preserveAspectRatio: true })} disabled={busy} />
-            <SubToolboxInnerActionButton label="Web Optimize" iconName="refresh" tone="green" onClick={() => patchTransform({ resizeWidth: 1920, resizeHeight: 1080, preserveAspectRatio: true, outputFormat: "image/webp", quality: 0.82 })} disabled={busy} />
+      <div className="flex min-w-0 flex-col gap-1">
+        <FieldLabel hint="px · blank keeps original">Resize · Width / Height</FieldLabel>
+        <div className="flex min-w-0 items-stretch gap-2">
+          <div className="min-w-0 flex-1">
+            <StudioDoubleSideTextCounter
+              ariaLabel="Resize"
+              left={{ ariaLabel: "Resize width", value: transform.resizeWidth ?? "", min: 1, max: 16384, step: 1, inputMode: "numeric", placeholder: String(outputDimensions.width), onValueChange: (value) => patchTransform({ resizeWidth: parseCount(value) }) }}
+              right={{ ariaLabel: "Resize height", value: transform.resizeHeight ?? "", min: 1, max: 16384, step: 1, inputMode: "numeric", placeholder: String(outputDimensions.height), onValueChange: (value) => patchTransform({ resizeHeight: parseCount(value) }) }}
+            />
           </div>
+          <StudioSquareIconButton label="Reset resize to original size" tooltip={`Original: ${basis.width} × ${basis.height}px`} icon={<RotateCcw aria-hidden="true" size={14} />} onClick={() => patchTransform({ resizeWidth: null, resizeHeight: null })} />
         </div>
-        <div className="flex flex-wrap gap-2">
-          <SubToolboxInnerActionButton label={busy ? "Processing…" : "Apply & Preview"} iconName="image" tone="cyan" onClick={() => void apply()} disabled={busy} />
-          <SubToolboxInnerActionButton label="Extract Palette" iconName="palette" tone="purple" onClick={() => void extractPalette()} disabled={busy} />
-          <SubToolboxInnerActionButton label="Reset" iconName="refresh" tone="yellow" onClick={reset} disabled={busy} />
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-1">
+          <FieldLabel hint="%">Focal point · X / Y</FieldLabel>
+          <StudioDoubleSideTextCounter
+            ariaLabel="Focal point"
+            left={{ ariaLabel: "Focal point X", value: focalPoint.x, min: 0, max: 100, step: 1, inputMode: "numeric", onValueChange: (value) => { invalidateResult(); setFocalPoint((current) => ({ ...current, x: Math.max(0, Math.min(100, parseCount(value) ?? 0)) })) } }}
+            right={{ ariaLabel: "Focal point Y", value: focalPoint.y, min: 0, max: 100, step: 1, inputMode: "numeric", onValueChange: (value) => { invalidateResult(); setFocalPoint((current) => ({ ...current, y: Math.max(0, Math.min(100, parseCount(value) ?? 0)) })) } }}
+          />
         </div>
-        {palette.length ? (
-          <div className="flex flex-wrap items-center gap-2" aria-label="Extracted image palette">
-            <span className="text-xs font-black uppercase">Palette</span>
-            {palette.map((color) => (
-              <div key={color} className="flex items-center gap-1 rounded border border-current p-1 text-xs font-black">
-                <span aria-hidden="true" className="inline-block h-5 w-5 rounded-sm border border-black/20" style={{ backgroundColor: color }} />
-                {color}
-              </div>
-            ))}
+        <div className="flex min-w-0 flex-col gap-1">
+          <FieldLabel hint="0.1 – 1">JPEG / WebP quality</FieldLabel>
+          <StudioSideTextCounter ariaLabel="JPEG / WebP quality" value={transform.quality} min={0.1} max={1} step={0.05} inputMode="decimal" onValueChange={(value) => patchTransform({ quality: parseCount(value) ?? DEFAULT_VAULT_IMAGE_TRANSFORM.quality })} />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2">
+        <SubToolboxInnerActionButton label="Thumbnail Preset" iconName="image" tone="orange" onClick={() => patchTransform({ resizeWidth: 1280, resizeHeight: 720, preserveAspectRatio: true })} disabled={busy} />
+        <SubToolboxInnerActionButton label="Web Optimize" iconName="refresh" tone="green" onClick={() => patchTransform({ resizeWidth: 1920, resizeHeight: 1080, preserveAspectRatio: true, outputFormat: "image/webp", quality: 0.82 })} disabled={busy} />
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <SubToolboxInnerActionButton label={busy ? "Processing…" : "Render Output"} iconName="image" tone="cyan" onClick={() => void apply()} disabled={busy || previewStatus === "failed"} />
+        <SubToolboxInnerActionButton label="Extract Palette" iconName="palette" tone="purple" onClick={() => void extractPalette()} disabled={busy} />
+        <SubToolboxInnerActionButton label="Reset" iconName="refresh" tone="yellow" onClick={reset} disabled={busy} />
+      </div>
+      {palette.length ? (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Extracted image palette">
+          <span className="text-xs font-black uppercase">Palette</span>
+          {palette.map((color) => (
+            <div key={color} className="flex items-center gap-1 rounded border border-current p-1 text-xs font-black">
+              <span aria-hidden="true" className="inline-block h-5 w-5 rounded-sm border border-black/20" style={{ backgroundColor: color }} />
+              {color}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? <SubToolboxStatePanel level="l1" state="error" message={error} /> : null}
+      {message ? <SubToolboxStatePanel level="l1" state="ready" message={message} /> : null}
+
+      {result ? (
+        <section className="flex min-w-0 flex-col gap-3 rounded-md border-2 border-current p-3" aria-label="Image transformation result">
+          <div className="text-xs font-black uppercase">Output · {result.width} × {result.height} · {(result.byteSize / 1024).toFixed(1)} KB · {result.mimeType}</div>
+          <div className="flex flex-wrap gap-2">
+            <SubToolboxInnerActionButton label="Download Output" iconName="download" tone="green" onClick={download} />
+            {result.byteSize <= MAX_INLINE_VAULT_DERIVATIVE_BYTES ? (
+              <SubToolboxInnerActionButton label={savedDerivativeId ? "Derivative Saved" : "Save Derivative to Vault"} iconName="database" tone="purple" onClick={() => void saveToVault()} disabled={Boolean(savedDerivativeId)} />
+            ) : (
+              <p className="text-xs font-bold">Output exceeds the safe inline Vault limit. Download it and import it through Import &amp; Tags to avoid exhausting local storage.</p>
+            )}
           </div>
-        ) : null}
-
-        {error ? <SubToolboxStatePanel level="l1" state="error" message={error} /> : null}
-        {message ? <SubToolboxStatePanel level="l1" state="ready" message={message} /> : null}
-
-        {result && previewUrl ? (
-          <section className="flex min-w-0 flex-col gap-3 rounded-md border-2 border-current p-3" aria-label="Image transformation result">
-            <div className="text-xs font-black uppercase">Result · {result.width} × {result.height} · {(result.byteSize / 1024).toFixed(1)} KB · {result.mimeType}</div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <figure className="min-w-0">
-                <figcaption className="mb-1 text-xs font-black uppercase">Source</figcaption>
-                <img src={asset.previewUrl || asset.url || ""} alt={`Source image: ${asset.name}`} className="max-h-72 w-full object-contain" />
-              </figure>
-              <figure className="min-w-0">
-                <figcaption className="mb-1 text-xs font-black uppercase">Before / After</figcaption>
-                <img src={previewUrl} alt={`Transformed preview of ${asset.name}`} className="max-h-72 w-full object-contain" />
-              </figure>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <SubToolboxInnerActionButton label="Download Output" iconName="download" tone="green" onClick={download} />
-              {result.byteSize <= MAX_INLINE_VAULT_DERIVATIVE_BYTES ? (
-                <SubToolboxInnerActionButton label={savedDerivativeId ? "Derivative Saved" : "Save Derivative to Vault"} iconName="database" tone="purple" onClick={() => void saveToVault()} disabled={Boolean(savedDerivativeId)} />
-              ) : (
-                <p className="text-xs font-bold">Output exceeds the safe inline Vault limit. Download it and import it through Import &amp; Tags to avoid exhausting local storage.</p>
-              )}
-            </div>
-          </section>
-        ) : null}
-        <p className="text-xs font-bold opacity-60">The source is never overwritten. Larger outputs are downloaded instead of being embedded in browser storage. Smart crop suggestions are intentionally omitted until a real vision provider is configured.</p>
+        </section>
+      ) : null}
+      <p className="text-xs font-bold opacity-60">The source is never overwritten. The preview is a screen-size copy; Render Output applies the same edits at full resolution. Larger outputs are downloaded instead of being embedded in browser storage. Smart crop suggestions are intentionally omitted until a real vision provider is configured.</p>
     </section>
   )
 }

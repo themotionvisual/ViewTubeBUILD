@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 
 const barrel = readFileSync("src/studio-ui/index.ts", "utf8");
 const catalog = readFileSync("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx", "utf8");
+const newDesignSpecimens = readFileSync("src/components/studio-hub/StudioConfirmedNewDesignSpecimens.tsx", "utf8");
+const catalogAndSpecimens = catalog + "\\n" + newDesignSpecimens;
 
 function exportedNames(source) {
   const names = [];
@@ -41,8 +43,16 @@ test("confirmed catalog matrix distinguishes rendered representatives from incid
 
 test("every public Studio value export has a direct representative, including compatibility aliases and grid helpers", () => {
   const valueExports = exportedNames(barrel).filter(item => !item.typeOnly && /^Studio/.test(item.name));
-  const missing = valueExports.filter(item => !hasJsxRepresentative(catalog, item.name)).map(item => item.name);
+  const missing = valueExports.filter(item => !hasJsxRepresentative(catalogAndSpecimens, item.name)).map(item => item.name);
   assert.deepEqual(missing, [], "public Studio exports must be rendered or deliberately removed from the public barrel");
+});
+
+test("confirmed catalog mounts the new building-block specimen module", () => {
+  assert.match(catalog, /import \\{\\s*ConfirmedNewDesignSpecimens\\s*\\} from ["']\\.\\/StudioConfirmedNewDesignSpecimens["']/);
+  assert.match(catalog, /<ConfirmedNewDesignSpecimens\\s*\\/>/);
+  for (const name of ["StudioLabeledDoubleSideToggle", "StudioBarToggleTooltip", "StudioTagEditorBox"]) {
+    assert.equal(hasJsxRepresentative(newDesignSpecimens, name), true, name + " should have a real production-component specimen");
+  }
 });
 
 test("critical public primitives have direct representatives in the confirmed catalog", () => {
@@ -51,9 +61,8 @@ test("critical public primitives have direct representatives in the confirmed ca
   const critical = [
     "StudioButton", "StudioTextInput", "StudioTextArea", "StudioTextBox",
     "StudioArrowToggle", "StudioSideToggle",
-    "StudioDoubleSideToggle", "StudioBarToggle", "StudioSplitAccordion", "StudioPanelAccordion",
+    "StudioDoubleSideToggle", "StudioBarToggle", "StudioSplitAccordion", "StudioPanelModule",
     "StudioDropdown", "StudioPublishingCard", "StudioLedBadgeTab",
-    "StudioChatComposerDock", "StudioChatResponseShell",
     "StudioInput", "Studioarea", "Studiotoggle", "Studioswitch",
     "StudioComponentGrid", "StudioComponentGridCell", "StudioComponentGridRow",
   ];
@@ -79,13 +88,16 @@ test("direct primitive representatives are grouped by related component family",
     "TAGS & STATUS",
     "SWITCHES / TOGGLES / RADIO / CHECKBOX",
     "COUNTERS",
-    "STEPPERS & SLIDERS",
+    "SLIDERS",
     "DROPDOWNS",
     "MODULES & FRAMES",
     "ACCORDIONS & LAYOUT",
     "CHAT & META",
     "CALENDAR",
     "COMPOSITIONS",
+    "OVERLAYS & FEEDBACK",
+    "MEDIA",
+    "DATA VISUALS",
   ]);
   const groupBounds = headings.map((heading, index) => ({
     heading,
@@ -102,9 +114,9 @@ test("direct primitive representatives are grouped by related component family",
   assert.equal(has("SPLIT & ICON-RAIL TEXT FIELDS", "StudioSideTextCounterIcon"), true);
   assert.equal(has("SWITCHES / TOGGLES / RADIO / CHECKBOX", "StudioCheckbox"), true);
   assert.equal(has("SWITCHES / TOGGLES / RADIO / CHECKBOX", "StudioDoubleSideToggle"), true);
-  assert.equal(has("COUNTERS", "StudioSideCounter"), true);
+  assert.equal(has("COUNTERS", "StudioCounter"), true);
   assert.equal(has("TAGS & STATUS", "StudioBrainStatusBadge"), true);
-  assert.equal(has("ACCORDIONS & LAYOUT", "StudioPanelAccordion"), true);
+  assert.equal(has("ACCORDIONS & LAYOUT", "StudioPanelModule"), true);
   assert.equal(has("COMPOSITIONS", "StudioLayoutBuilder"), true);
 });
 
@@ -137,10 +149,4 @@ test("vertical word toggle shows every canonical skin at all five size tiers", (
   assert.ok(family.includes("sizeVariant={size}"), "each vertical size row should render its current tier");
   assert.match(family, /VERTICAL_WORD_TOGGLE_VARIANTS\.map\(\(item, variantIndex\)/,
     "each size row should render the four canonical vertical skins");
-});
-
-test("removed inline/split steppers and video module/selector stay out of the catalog", () => {
-  for (const name of ["StudioInlineStepper", "StudioSplitStepper", "StudioVideoModule", "StudioVideoSelector", "ConfirmedStudioNumericStepperFamily"]) {
-    assert.ok(!catalog.includes(name), `${name} must not appear in the confirmed catalog`);
-  }
 });

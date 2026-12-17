@@ -1,0 +1,501 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video selector dropdown variants</title>
+<style>/*SPECIMEN-CHROME*/
+/* ═══════════════════════════════════════════════════════════════════════════
+   STUDIO SPECIMEN KIT (sv-*) — specimen layer only, NOT production CSS.
+   Values follow tokens.ts (STUDIO_CONTROL_SIZE_BASE): Supreme 60/3/6/52,
+   Standard 44/3/6/38, Compact 28/2/4/24, Mini 20/1.5/3/17.5, Micro 12/1/2/10.
+   Substrate: 12-hue palette, black strokes, flat, Inter 1000 uppercase, square rails.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --c0: #FA618A; --c1: #FF7F6B; --c2: #FFA85C; --c3: #FFDA47;
+  --c4: #C0F240; --c5: #3FEE56; --c6: #4EE4BE; --c7: #36E0F6;
+  --c8: #528FFA; --c9: #A467F4; --c10: #F55EFC; --c11: #FF7AC8;
+  --pair-a: var(--c7);            /* primary: faces, accents */
+  --pair-b: var(--c1);            /* secondary: rails, focus outline */
+  --space: 4px;                   /* external gaps only */
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ia: var(--pair-b); --ib: var(--pair-a);   /* inverted pair, resolved at the root; used by .sv-invert */
+}
+/* mix vars recompute per element so pair zones get their own 50% / 15% white mixes */
+*, *::before, *::after {
+  --mix50: color-mix(in srgb, white 50%, var(--pair-a) 50%);
+  --mix15: color-mix(in srgb, white 85%, var(--pair-a) 15%);
+}
+.sv-invert { --pair-a: var(--ia); --pair-b: var(--ib); }   /* pair invert zone (relative to the page pair) */
+[hidden] { display: none !important; }
+
+/* Tier variables. Default tier is Standard; nest data-size to switch locally. */
+:root, [data-size="standard"] {
+  --h: 44px; --stroke: 3px; --radius: 6px; --font-size: 38px; --text-stroke: 1px;
+  --icon: 38px; --icon-stroke: 1.9; --outline: 1.95px;
+}
+[data-size="supreme"] {
+  --h: 60px; --stroke: 3px; --radius: 6px; --font-size: 52px; --text-stroke: 1px;
+  --icon: 52px; --icon-stroke: 1.9; --outline: 1.95px;
+}
+[data-size="compact"] {
+  --h: 28px; --stroke: 2px; --radius: 4px; --font-size: 24px; --text-stroke: .5px;
+  --icon: 24px; --icon-stroke: 2; --outline: 1.3px;
+}
+[data-size="mini"] {
+  --h: 20px; --stroke: 1.5px; --radius: 3px; --font-size: 17.5px; --text-stroke: .4px;
+  --icon: 17.5px; --icon-stroke: 1.6; --outline: .975px;
+}
+[data-size="micro"], .sv-micro {
+  --h: 12px; --stroke: 1px; --radius: 2px; --font-size: 10px; --text-stroke: .4px;
+  --icon: 10px; --icon-stroke: 1.5; --outline: .65px;
+}
+
+/* Type contract: Inter 1000, uppercase, -0.02em, line-height 1, clip (never ellipsis). */
+.sv-ctrl, .sv-grid, .sv-text {
+  font-family: var(--font); font-weight: 1000; font-size: var(--font-size);
+  line-height: 1; letter-spacing: -.02em; text-transform: uppercase;
+  -webkit-text-stroke: var(--text-stroke) currentColor;
+  color: #000; box-sizing: border-box;
+}
+.sv-text { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+
+/* Shell */
+.sv-ctrl {
+  display: flex; align-items: stretch; width: 100%; max-width: 100%;
+  height: var(--h); border: var(--stroke) solid #000; border-radius: var(--radius);
+  overflow: hidden; background: #fff; user-select: none;
+}
+.sv-ctrl--auto { display: inline-flex; width: auto; }
+.sv-ctrl--tall { height: auto; }               /* content-driven (two-line / stacks): register as an exception */
+.sv-ctrl button { font: inherit; color: inherit; -webkit-text-stroke: inherit; letter-spacing: inherit; text-transform: inherit; }
+
+/* Face */
+.sv-face {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--pair-a); color: #000; white-space: nowrap; overflow: hidden; text-overflow: clip;
+  border: 0; padding: 0 .15em; cursor: default;
+}
+.sv-face--field {                       /* three-layer field: black outer + always-on primary inset + focus outline */
+  background: var(--mix50); color: var(--pair-a); justify-content: flex-start;
+  box-shadow: inset 0 0 0 var(--stroke) var(--pair-a); caret-color: var(--pair-a);
+}
+.sv-face--field:focus-within, .sv-face--field:focus {
+  background: var(--mix15); color: #000; outline: var(--outline) solid var(--pair-b); outline-offset: 0;
+}
+.sv-face--ghost { background: var(--mix15); }
+.sv-face--white { background: #fff; }
+.sv-face--black { background: #000; color: var(--pair-a); }
+.sv-face.is-selected { background: var(--pair-b); }
+.sv-face[role="button"], button.sv-face { cursor: pointer; }
+
+/* Rail: square, secondary fill, black divider on the inside edge */
+.sv-rail {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  height: 100%; width: calc(var(--h) - var(--stroke)); box-sizing: border-box;
+  background: var(--pair-b); color: #000; border: 0; padding: 0; margin: 0; cursor: pointer; border-radius: 0;
+}
+.sv-rail--start { border-right: var(--stroke) solid #000; }
+.sv-rail--end   { border-left:  var(--stroke) solid #000; }
+.sv-rail--hollow { background: #fff; }
+.sv-rail--primary { background: var(--pair-a); }
+.sv-rail:active { background: var(--pair-a); }              /* role swap, no movement */
+.sv-rail.is-selected { background: var(--pair-a); }
+.sv-rail:focus-visible { outline: var(--outline) solid #000; outline-offset: calc(var(--outline) * -1); }
+.sv-rail[disabled], .sv-rail.is-disabled { background: #fff; cursor: not-allowed; }
+.sv-rail[disabled] .sv-ico, .sv-rail.is-disabled .sv-ico { stroke: color-mix(in srgb, white 50%, #000 50%); }
+
+/* Icons: 24×24 viewBox line icons, black, tier-scaled */
+.sv-ico {
+  width: calc(var(--icon) * .74); height: calc(var(--icon) * .74);
+  fill: none; stroke: #000; stroke-width: var(--icon-stroke);
+  stroke-linecap: square; stroke-linejoin: miter; flex: none;
+}
+.sv-ico .fill { fill: #000; stroke: none; }
+
+/* Component grid: shared borders, gap = stroke, equal cells */
+.sv-grid {
+  display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: var(--stroke); background: #000; border: var(--stroke) solid #000;
+  border-radius: var(--radius); overflow: hidden; width: 100%;
+}
+.sv-grid--square { border-radius: 0; }
+.sv-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0;
+  min-height: calc(var(--h) - var(--stroke) * 2); background: var(--pair-a); color: #000;
+  white-space: nowrap; overflow: hidden; text-overflow: clip; border: 0; padding: 0 .15em;
+  font: inherit; -webkit-text-stroke: inherit; letter-spacing: inherit; text-transform: inherit;
+}
+.sv-cell--rail { background: var(--pair-b); cursor: pointer; }
+.sv-cell--white { background: #fff; }
+.sv-cell--black { background: #000; color: var(--pair-a); }
+.sv-cell--mix { background: var(--mix50); }
+.sv-cell.is-selected { background: var(--pair-b); }
+button.sv-cell { cursor: pointer; }
+
+/* Layout helpers: external gaps are multiples of 4px */
+.sv-stack { display: flex; flex-direction: column; gap: var(--space); width: 100%; }
+.sv-row   { display: flex; flex-direction: row; gap: var(--space); align-items: center; width: 100%; }
+.sv-row > * { flex: 1 1 0; min-width: 0; }
+
+/* Bars (bar-toggle logic): empty = 50% mix + border, full = black */
+.sv-bars { display: flex; gap: var(--space); align-items: stretch; flex: 1 1 0; min-width: 0; padding: var(--stroke); background: #fff; }
+.sv-bar { flex: 1 1 0; min-width: 0; border: calc(var(--stroke) * .66) solid #000; border-radius: 2px; background: var(--mix50); box-sizing: border-box; padding: 0; cursor: pointer; }
+.sv-bar.is-on { background: #000; }
+
+/* LED: square status lamp */
+.sv-led { display: inline-block; width: .6em; height: .6em; border: max(1px, calc(var(--stroke) * .66)) solid #000; background: var(--pair-b); box-sizing: border-box; flex: none; }
+.sv-led.is-on { background: var(--pair-a); }
+
+/* Extras: left-aligned faces, mix faces, button shells, inputs */
+.sv-face--left { justify-content: flex-start; padding-left: .2em; }
+.sv-face--mix { background: var(--mix50); }
+button.sv-ctrl { padding: 0; cursor: pointer; text-align: left; }
+.sv-ctrl.is-selected > .sv-face { background: var(--pair-b); }
+.sv-ctrl:focus-visible, .sv-cell:focus-visible { outline: var(--outline) solid var(--pair-b); outline-offset: 0; }
+input.sv-face { font: inherit; -webkit-text-stroke: inherit; text-transform: inherit; letter-spacing: inherit; border: 0; border-radius: 0; margin: 0; cursor: text; }
+input.sv-face::placeholder { color: var(--pair-a); opacity: 1; }
+/* two-line title: clips (no ellipsis), half type size is set by the caller */
+.sv-t2 { display: block; min-width: 0; white-space: normal; overflow: hidden; max-height: 2.3em; line-height: 1.15; overflow-wrap: anywhere; text-align: left; -webkit-text-stroke: calc(var(--text-stroke) * .5) currentColor; }
+/* 16px spectrum-style tag (fixed size, like the catalog rows) */
+.sv-tag { display: inline-flex; align-items: center; height: 16px; padding: 0 4px; box-sizing: border-box; border: 2px solid #000; border-radius: 3px; background: color-mix(in srgb, white 50%, var(--tc, var(--pair-a)) 50%); color: #000; font: 1000 11px/1 var(--font); letter-spacing: -.02em; text-transform: uppercase; white-space: nowrap; -webkit-text-stroke: 0; }
+
+/* 16:9 THUMBNAIL CELL: registered exception to the 1:1 icon rail (height = inner height, width = 16:9) */
+.sv-thumb { flex: none; display: block; box-sizing: content-box; height: 100%; aspect-ratio: 16 / 9; border-right: var(--stroke) solid #000; overflow: hidden; background: #fff; }
+.sv-thumb svg { display: block; width: 100%; height: 100%; }
+.sv-thumb--wide { width: 100%; height: auto; border-right: 0; border-bottom: var(--stroke) solid #000; }
+
+/* Open dropdown menu surface: primary fill, padding 4, row gap 3, menu gap 8 */
+.sv-menu { display: flex; flex-direction: column; gap: 3px; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 4px; background: var(--pair-a); border: var(--stroke) solid #000; border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) { .sv-ctrl *, .sv-grid * { animation: none !important; transition: none !important; } }
+
+
+body{margin:0;background:#fff;color:#000;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pg{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;font-size:28px;line-height:1;margin:0 0 6px}
+.sub{font-size:13px;color:#333;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:3px solid #000;border-radius:6px;padding:8px;margin:0 0 12px;position:sticky;top:0;background:#fff;z-index:5}
+.bar b{font-weight:1000;text-transform:uppercase;font-size:11px;letter-spacing:-.02em}
+.sw{width:28px;height:28px;border:3px solid #000;border-radius:4px;padding:0;cursor:pointer;background:var(--s)}
+.sw[aria-pressed="true"]{outline:3px solid #000;outline-offset:2px}
+.tb{font:inherit;font-weight:1000;text-transform:uppercase;font-size:12px;letter-spacing:-.02em;border:3px solid #000;border-radius:4px;padding:4px 8px;background:#fff;cursor:pointer}
+.tb[aria-pressed="true"]{background:#000;color:#fff}
+.pairname{font-size:12px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em}
+table.sum{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13px}
+table.sum th,table.sum td{border:2px solid #000;padding:6px 8px;text-align:left;vertical-align:top}
+table.sum th{background:#000;color:#fff;text-transform:uppercase;font-size:11px;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:12px}
+.card{border:3px solid #000;border-radius:6px;overflow:hidden;background:#fff}
+.card h2{margin:0;padding:8px 10px;font-size:18px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;border-bottom:3px solid #000;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:1000;text-transform:uppercase;letter-spacing:-.02em;border:2px solid #000;border-radius:3px;padding:1px 5px;background:#fff}
+.tag.prov{background:#000;color:#fff}
+.stagewrap{background:#f1f1f4;padding:16px;border-bottom:3px solid #000;overflow-x:auto}
+.stage{width:100%;max-width:420px;margin:0 auto}
+.meta{padding:8px 10px;font-size:12.5px;line-height:1.4}
+.meta p{margin:0 0 5px}.meta b{font-weight:1000;text-transform:uppercase;font-size:10.5px;letter-spacing:-.02em}
+.untested{display:none;margin:0 0 5px;font-weight:1000;font-size:11px;text-transform:uppercase}
+.card.ut .untested{display:block}
+
+/*/SPECIMEN-CHROME*/</style>
+<style>/*VARIANT-CSS:v1*/
+#v1 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v1 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v1 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v1 .vopt{--rh:calc(var(--h)*1.65);display:grid;grid-template-columns:calc(var(--rh)*16/9 + var(--stroke)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v1 .vopt+.vopt{border-top:calc(var(--stroke)*.65) solid #000}
+#v1 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v1 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v1 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v1 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v1 .vopt--lite{grid-template-rows:minmax(0,1fr)}#v1 .vopt--lite .vt{align-self:center;padding:0 8px}
+#v1 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v1 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v2*/
+#v2 .vmenu{margin-top:4px;border:var(--stroke) solid #000;border-radius:var(--radius);background:#fff;overflow:hidden;display:flex;flex-direction:column}
+#v2 .vhead{padding:4px;background:var(--pair-a);border-bottom:var(--stroke) solid #000}
+#v2 .vlist{max-height:calc(var(--h)*8);overflow-x:hidden;overflow-y:auto}
+#v2 .vopt{--rh:calc(var(--h)*1.65);display:grid;grid-template-columns:calc(var(--rh)*16/9 + var(--stroke)) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ width:100%;height:var(--rh);margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#000;text-align:left;cursor:pointer;box-sizing:border-box;
+ font-family:var(--font);font-weight:1000;letter-spacing:-.02em;text-transform:uppercase;line-height:1;-webkit-text-stroke:0}
+#v2 .vopt+.vopt{border-top:calc(var(--stroke)*.65) solid #000}
+#v2 .vopt.is-selected{background:color-mix(in srgb,var(--pair-a) 25%,white)}
+#v2 .vopt .sv-thumb{grid-column:1;grid-row:1/-1;width:calc(var(--rh)*16/9);height:100%;aspect-ratio:auto}
+#v2 .vopt .vt{grid-column:2;grid-row:1;align-self:end;padding:4px 8px 0;font-size:calc(var(--font-size)*.5)}
+#v2 .vopt .vtags{grid-column:2;grid-row:2;display:flex;gap:4px;padding:3px 8px 5px;overflow:hidden}
+#v2 .vopt--lite{grid-template-rows:minmax(0,1fr)}#v2 .vopt--lite .vt{align-self:center;padding:0 8px}
+#v2 .vopt:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+#v2 .vcenter{display:grid;place-items:center;padding:0 6px;background:var(--pair-b);border-left:var(--stroke) solid #000;border-right:var(--stroke) solid #000;font-size:calc(var(--font-size)*.5);line-height:.95;text-align:center;white-space:nowrap}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v3*/
+#v3 .it{display:flex;flex-direction:column;background:#fff;border:0;padding:0;margin:0;cursor:pointer;min-width:0;font:inherit}#v3 .it.is-selected>.sv-face{background:var(--pair-b)}#v3 [data-empty]{grid-column:1/-1}#v3 .vgw{padding:4px;background:var(--pair-a);border:var(--stroke) solid #000;border-radius:var(--radius);margin-top:4px;display:flex;flex-direction:column;gap:4px}
+/*/VARIANT-CSS*/</style>
+<style>/*VARIANT-CSS:v5*/
+#v5 .hero{display:flex;flex-direction:column;height:auto}#v5 .hero .row1{display:flex;height:calc(var(--h) - var(--stroke)*2)}
+#v5 .hero .sv-face{flex:1 1 0}
+#v5 .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--stroke);background:#000;flex:1 1 0;min-width:0}
+#v5 .ft{display:block;background:#fff;border:0;padding:0;margin:0;cursor:pointer;min-width:0;line-height:0}
+#v5 .ft.is-selected{background:var(--pair-b);padding:var(--stroke)}
+#v5 .ft .sv-thumb{width:100%;height:auto;border-right:0}
+#v5 .ft.is-peek .sv-thumb{outline:var(--outline) solid #000;outline-offset:calc(var(--outline)*-1)}
+#v5 .ft:focus-visible{outline:var(--outline) solid var(--pair-b);outline-offset:calc(var(--outline)*-1)}
+/*/VARIANT-CSS*/</style>
+</head><body><div class="pg"><!--SPECIMEN-CHROME-->
+<h1>Video selector dropdown variants</h1>
+<p class="sub">Subject: StudioVideoCatalogDropdown (split-left with 16:9 thumbnail, double-split search row, thumbnail + title rows) · Dial S1 · 5 variants · specimen layer (sv-*), not production code · tokens follow tokens.ts</p>
+<div class="bar"><b>Pair</b>
+<button class="sw" style="--s:var(--c0)" data-i="0" aria-label="Rose with Teal" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c1)" data-i="1" aria-label="Coral with Cyan" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c2)" data-i="2" aria-label="Orange with Royal" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c3)" data-i="3" aria-label="Yellow with Purple" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c4)" data-i="4" aria-label="Lime with Magenta" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c5)" data-i="5" aria-label="Green with Pink" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c6)" data-i="6" aria-label="Teal with Rose" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c7)" data-i="7" aria-label="Cyan with Coral" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c8)" data-i="8" aria-label="Royal with Orange" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c9)" data-i="9" aria-label="Purple with Yellow" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c10)" data-i="10" aria-label="Magenta with Lime" aria-pressed="false"></button>
+<button class="sw" style="--s:var(--c11)" data-i="11" aria-label="Pink with Green" aria-pressed="false"></button>
+<span class="pairname" id="pairname"></span><b style="margin-left:8px">Tier</b>
+<button class="tb" data-t="supreme" aria-pressed="false">supreme</button>
+<button class="tb" data-t="standard" aria-pressed="false">standard</button>
+<button class="tb" data-t="compact" aria-pressed="false">compact</button>
+<button class="tb" data-t="mini" aria-pressed="false">mini</button>
+<button class="tb" data-t="micro" aria-pressed="false">micro</button>
+</div>
+<table class="sum"><tr><th>#</th><th>Name</th><th>Distance</th><th>Status</th><th>Moves</th><th>Pitch</th></tr>
+<tr><td>1</td><td>Catalog Prime</td><td>close</td><td>CONFIRMED-PARTS</td><td>R12, P09</td><td>The existing StudioVideoCatalogDropdown anatomy, redrawn as the baseline: 1.75x trigger with a 16:9 thumbnail track, double-split search (X left, magnifier right), format / SORT BY toggle, divider-only rows with thumbnail, two-line title and three badges. Only change: the chevron flips when open.</td></tr>
+<tr><td>2</td><td>Split Desk</td><td>close</td><td>CONFIRMED-PARTS</td><td>P04, P01, T01, T03</td><td>The search row becomes its own instrument in an inverted pair zone (the head turns coral, the rails and field go cyan). The list drops to Compact with title-only rows so more videos fit, and a Micro strip counts matches.</td></tr>
+<tr><td>3</td><td>Contact Sheet</td><td>mid</td><td>EXTENDED</td><td>Z04, A07, T03, X06</td><td>The open menu stops being a list and becomes a component grid: full-width 16:9 thumbnails lead, Mini title strips ride underneath and clip like banners. Selection turns the strip secondary. Same search row.</td></tr>
+<tr><td>4</td><td>Recency Ladder</td><td>far</td><td>PROVISIONAL</td><td>T07, T02, R02, Z04</td><td>Size is the message. Rows step down a tier by rank (Standard, Compact, Mini, Micro): the freshest video is loudest, older ones whisper. A rank rail shows order. Thumbnails scale with their tier. Tiers re-deal live as search filters the list.</td></tr>
+<tr><td>5</td><td>Filmstrip</td><td>far</td><td>PROVISIONAL</td><td>Z08, A12, F10, I05</td><td>Reinvented as a contact reel. Closed, it is a hero: the full-width 16:9 frame with a title bar and chevron. Open, the list becomes a four-frame strip with prev/next rails; one readout face names the frame you hover or focus. Search filters the reel.</td></tr>
+</table><!--/SPECIMEN-CHROME--><div class="cards">
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="supreme,standard,compact"><h2>1. Catalog Prime<span class="tag">close</span><span class="tag" title="built only from real primitives">CONFIRMED-PARTS</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v1--><div id="v1"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span>
+<span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title>BATTLE MAPS PART 2</span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div class="sv-ctrl" data-size="compact" style="margin-top:4px"><button type="button" class="sv-face" data-fmt-btn aria-label="Filter by format">ALL VIDEOS</button>
+<span class="vcenter">SORT<br>BY:</span><button type="button" class="sv-face" data-sort-btn aria-label="Sort by">DATE</button></div></div><div role="listbox" aria-label="Videos" class="vlist"><button type="button" class="vopt is-selected" role="option" data-item data-title="BATTLE MAPS PART 2" data-fmt="long" data-views="48200" data-len="1241" data-age="2" aria-selected="true"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">BATTLE MAPS PART 2</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">48K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">20:41</span><span class="sv-tag" style="--tc:var(--pair-a)">2D AGO</span></span></button><button type="button" class="vopt" role="option" data-item data-title="CAVALRY CHARGE EXPLAINED" data-fmt="short" data-views="912000" data-len="58" data-age="9" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c5)"/><circle cx="124" cy="24" r="10" style="fill:var(--c9)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c9)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">CAVALRY CHARGE EXPLAINED</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">912K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">0:58</span><span class="sv-tag" style="--tc:var(--pair-a)">9D AGO</span></span></button><button type="button" class="vopt" role="option" data-item data-title="WINTER CAMPAIGN" data-fmt="long" data-views="15300" data-len="2310" data-age="21" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c7)"/><circle cx="124" cy="24" r="10" style="fill:var(--c11)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c11)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">WINTER CAMPAIGN</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">15K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">38:30</span><span class="sv-tag" style="--tc:var(--pair-a)">3W AGO</span></span></button><button type="button" class="vopt" role="option" data-item data-title="SUPPLY LINES 101" data-fmt="long" data-views="7800" data-len="905" data-age="40" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c9)"/><circle cx="124" cy="24" r="10" style="fill:var(--c1)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c1)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">SUPPLY LINES 101</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">7.8K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">15:05</span><span class="sv-tag" style="--tc:var(--pair-a)">1MO AGO</span></span></button><button type="button" class="vopt" role="option" data-item data-title="GENERALS RANKED" data-fmt="short" data-views="230000" data-len="47" data-age="65" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c2)"/><circle cx="124" cy="24" r="10" style="fill:var(--c6)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c6)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">GENERALS RANKED</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">230K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">0:47</span><span class="sv-tag" style="--tc:var(--pair-a)">2MO AGO</span></span></button><button type="button" class="vopt" role="option" data-item data-title="THE FINAL RETREAT PT 3" data-fmt="long" data-views="102000" data-len="1802" data-age="120" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c11)"/><circle cx="124" cy="24" r="10" style="fill:var(--c3)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c3)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">THE FINAL RETREAT PT 3</span><span class="vtags"><span class="sv-tag" style="--tc:var(--pair-a)">102K VIEWS</span><span class="sv-tag" style="--tc:var(--pair-b)">30:02</span><span class="sv-tag" style="--tc:var(--pair-a)">4MO AGO</span></span></button></div><div class="sv-ctrl sv-micro" data-empty hidden><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for supreme,standard,compact</p>
+<p><b>Moves</b> R12, P09</p>
+<p><b>Pitch</b> The existing StudioVideoCatalogDropdown anatomy, redrawn as the baseline: 1.75x trigger with a 16:9 thumbnail track, double-split search (X left, magnifier right), format / SORT BY toggle, divider-only rows with thumbnail, two-line title and three badges. Only change: the chevron flips when open.</p>
+<p><b>Contract</b> options[{id,title,thumb,views,length,date,format}], value in; onValueChange(id) out; search + format filter + sort</p>
+<p><b>Tiers</b> supreme, standard, compact</p>
+<p><b>What would break it</b> Micro/Mini: the 1.65x thumbnail rows and 16px badges don&#x27;t scale (badges are fixed 16px). Long titles clip at two lines (no ellipsis in this specimen; the source uses a line clamp). Menu scrolls with a native scrollbar here.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>2. Split Desk<span class="tag">close</span><span class="tag" title="built only from real primitives">CONFIRMED-PARTS</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v2--><div id="v2"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span>
+<span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title>BATTLE MAPS PART 2</span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vmenu" data-menu><div class="vhead sv-invert"><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div></div><div role="listbox" aria-label="Videos" class="vlist" data-size="compact"><button type="button" class="vopt vopt--lite is-selected" role="option" data-item data-title="BATTLE MAPS PART 2" data-fmt="long" data-views="48200" data-len="1241" data-age="2" aria-selected="true"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">BATTLE MAPS PART 2</span></button><button type="button" class="vopt vopt--lite" role="option" data-item data-title="CAVALRY CHARGE EXPLAINED" data-fmt="short" data-views="912000" data-len="58" data-age="9" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c5)"/><circle cx="124" cy="24" r="10" style="fill:var(--c9)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c9)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">CAVALRY CHARGE EXPLAINED</span></button><button type="button" class="vopt vopt--lite" role="option" data-item data-title="WINTER CAMPAIGN" data-fmt="long" data-views="15300" data-len="2310" data-age="21" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c7)"/><circle cx="124" cy="24" r="10" style="fill:var(--c11)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c11)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">WINTER CAMPAIGN</span></button><button type="button" class="vopt vopt--lite" role="option" data-item data-title="SUPPLY LINES 101" data-fmt="long" data-views="7800" data-len="905" data-age="40" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c9)"/><circle cx="124" cy="24" r="10" style="fill:var(--c1)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c1)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">SUPPLY LINES 101</span></button><button type="button" class="vopt vopt--lite" role="option" data-item data-title="GENERALS RANKED" data-fmt="short" data-views="230000" data-len="47" data-age="65" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c2)"/><circle cx="124" cy="24" r="10" style="fill:var(--c6)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c6)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">GENERALS RANKED</span></button><button type="button" class="vopt vopt--lite" role="option" data-item data-title="THE FINAL RETREAT PT 3" data-fmt="long" data-views="102000" data-len="1802" data-age="120" aria-selected="false"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c11)"/><circle cx="124" cy="24" r="10" style="fill:var(--c3)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c3)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="vt sv-t2">THE FINAL RETREAT PT 3</span></button></div><div class="sv-ctrl sv-micro" data-empty hidden><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div><div class="sv-ctrl sv-micro" aria-live="polite" style="border-width:0;border-top:var(--stroke) solid #000;border-radius:0"><div class="sv-face sv-face--white sv-face--left" data-count>6 VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> P04, P01, T01, T03</p>
+<p><b>Pitch</b> The search row becomes its own instrument in an inverted pair zone (the head turns coral, the rails and field go cyan). The list drops to Compact with title-only rows so more videos fit, and a Micro strip counts matches.</p>
+<p><b>Contract</b> same as Catalog Prime minus the badges; adds a derived count readout (aria-live)</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Compact rows are 28px-tier controls (hit area needs padding in production). One inverted zone only; a second would fight the page pair. Count strip is 12px tall.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>3. Contact Sheet<span class="tag">mid</span><span class="tag" title="a real primitive with a new variant/prop">EXTENDED</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v3--><div id="v3"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span>
+<span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title>BATTLE MAPS PART 2</span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="vgw" data-menu><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div role="listbox" aria-label="Videos" class="sv-grid" style="--cols:2" data-size="standard"><button type="button" class="it is-selected" role="option" data-item data-title="BATTLE MAPS PART 2" data-fmt="long" data-views="48200" data-len="1241" data-age="2" aria-selected="true" aria-label="BATTLE MAPS PART 2"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">BATTLE MAPS PART 2</span></button><button type="button" class="it" role="option" data-item data-title="CAVALRY CHARGE EXPLAINED" data-fmt="short" data-views="912000" data-len="58" data-age="9" aria-selected="false" aria-label="CAVALRY CHARGE EXPLAINED"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c5)"/><circle cx="124" cy="24" r="10" style="fill:var(--c9)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c9)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">CAVALRY CHARGE EXPLAINED</span></button><button type="button" class="it" role="option" data-item data-title="WINTER CAMPAIGN" data-fmt="long" data-views="15300" data-len="2310" data-age="21" aria-selected="false" aria-label="WINTER CAMPAIGN"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c7)"/><circle cx="124" cy="24" r="10" style="fill:var(--c11)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c11)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">WINTER CAMPAIGN</span></button><button type="button" class="it" role="option" data-item data-title="SUPPLY LINES 101" data-fmt="long" data-views="7800" data-len="905" data-age="40" aria-selected="false" aria-label="SUPPLY LINES 101"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c9)"/><circle cx="124" cy="24" r="10" style="fill:var(--c1)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c1)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">SUPPLY LINES 101</span></button><button type="button" class="it" role="option" data-item data-title="GENERALS RANKED" data-fmt="short" data-views="230000" data-len="47" data-age="65" aria-selected="false" aria-label="GENERALS RANKED"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c2)"/><circle cx="124" cy="24" r="10" style="fill:var(--c6)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c6)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">GENERALS RANKED</span></button><button type="button" class="it" role="option" data-item data-title="THE FINAL RETREAT PT 3" data-fmt="long" data-views="102000" data-len="1802" data-age="120" aria-selected="false" aria-label="THE FINAL RETREAT PT 3"><span class="sv-thumb sv-thumb--wide" data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c11)"/><circle cx="124" cy="24" r="10" style="fill:var(--c3)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c3)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left" data-size="mini" style="height:var(--h);min-height:var(--h);flex:none;font-size:var(--font-size);-webkit-text-stroke:var(--text-stroke) currentColor">THE FINAL RETREAT PT 3</span></button><div class="sv-ctrl sv-micro" data-empty hidden><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> Z04, A07, T03, X06</p>
+<p><b>Pitch</b> The open menu stops being a list and becomes a component grid: full-width 16:9 thumbnails lead, Mini title strips ride underneath and clip like banners. Selection turns the strip secondary. Same search row.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; options laid out in a 2-column grid</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Mini titles clip hard (full title only in aria-label; needs a tooltip). Odd counts leave a hole. Keyboard order must be row-major. Drops the badges, so catalog stats are not visible.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>4. Recency Ladder<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v4--><div id="v4"><div><button type="button" class="sv-ctrl" style="height:calc(var(--h)*1.75)" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb" data-thumb-slot><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span>
+<span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title>BATTLE MAPS PART 2</span></span>
+<span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></button><div class="sv-menu" data-menu><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div><div role="listbox" aria-label="Videos, newest first" class="sv-stack" style="gap:3px"><button type="button" class="sv-ctrl is-selected" role="option" data-item data-title="BATTLE MAPS PART 2" data-fmt="long" data-views="48200" data-len="1241" data-age="2" aria-selected="true" data-size="standard"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">BATTLE MAPS PART 2</span><span class="sv-rail sv-rail--end" data-rank>1</span></button><button type="button" class="sv-ctrl" role="option" data-item data-title="CAVALRY CHARGE EXPLAINED" data-fmt="short" data-views="912000" data-len="58" data-age="9" aria-selected="false" data-size="compact"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c5)"/><circle cx="124" cy="24" r="10" style="fill:var(--c9)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c9)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">CAVALRY CHARGE EXPLAINED</span><span class="sv-rail sv-rail--end" data-rank>2</span></button><button type="button" class="sv-ctrl" role="option" data-item data-title="WINTER CAMPAIGN" data-fmt="long" data-views="15300" data-len="2310" data-age="21" aria-selected="false" data-size="compact"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c7)"/><circle cx="124" cy="24" r="10" style="fill:var(--c11)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c11)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">WINTER CAMPAIGN</span><span class="sv-rail sv-rail--end" data-rank>3</span></button><button type="button" class="sv-ctrl" role="option" data-item data-title="SUPPLY LINES 101" data-fmt="long" data-views="7800" data-len="905" data-age="40" aria-selected="false" data-size="mini"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c9)"/><circle cx="124" cy="24" r="10" style="fill:var(--c1)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c1)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">SUPPLY LINES 101</span><span class="sv-rail sv-rail--end" data-rank>4</span></button><button type="button" class="sv-ctrl" role="option" data-item data-title="GENERALS RANKED" data-fmt="short" data-views="230000" data-len="47" data-age="65" aria-selected="false" data-size="mini"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c2)"/><circle cx="124" cy="24" r="10" style="fill:var(--c6)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c6)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">GENERALS RANKED</span><span class="sv-rail sv-rail--end" data-rank>5</span></button><button type="button" class="sv-ctrl" role="option" data-item data-title="THE FINAL RETREAT PT 3" data-fmt="long" data-views="102000" data-len="1802" data-age="120" aria-selected="false" data-size="micro"><span class="sv-thumb " data-thumb><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c11)"/><circle cx="124" cy="24" r="10" style="fill:var(--c3)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c3)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span><span class="sv-face sv-face--white sv-face--left">THE FINAL RETREAT PT 3</span><span class="sv-rail sv-rail--end" data-rank>6</span></button></div><div class="sv-ctrl sv-micro" data-empty hidden><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> T07, T02, R02, Z04</p>
+<p><b>Pitch</b> Size is the message. Rows step down a tier by rank (Standard, Compact, Mini, Micro): the freshest video is loudest, older ones whisper. A rank rail shows order. Thumbnails scale with their tier. Tiers re-deal live as search filters the list.</p>
+<p><b>Contract</b> options sorted newest first in; same onValueChange out. Tier = visible rank, recomputed on every filter</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Micro rows (12px) are not touchable and their titles are unreadable; ranks beyond 6 need a rule (clamp to Micro). Tier-by-rank is a new convention (T07), so it stays PROVISIONAL until product agrees recency deserves a size signal.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+<!--SPECIMEN-CHROME--><section class="card" data-tiers="standard,compact"><h2>5. Filmstrip<span class="tag">far</span><span class="tag prov" title="new primitive or convention-breaking; not existing">PROVISIONAL</span></h2><div class="stagewrap"><div class="stage" data-size-root data-size="standard"><!--/SPECIMEN-CHROME-->
+<!--VARIANT:v5--><div id="v5"><div><button type="button" class="sv-ctrl hero" data-trigger aria-haspopup="listbox" aria-expanded="true" aria-label="Select video">
+<span class="sv-thumb sv-thumb--wide" data-thumb-slot><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="160" height="90" style="fill:var(--c0)"/><circle cx="124" cy="24" r="10" style="fill:var(--c4)"/><path d="M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z" style="fill:var(--c4)"/><circle cx="80" cy="45" r="17" style="fill:#fff"/><path d="M75 37L90 45L75 53Z" style="fill:#000"/></svg></span>
+<span class="row1"><span class="sv-face sv-face--left" style="font-size:calc(var(--font-size)*.5)"><span class="sv-t2" data-title style="max-height:1.2em">BATTLE MAPS PART 2</span></span><span class="sv-rail sv-rail--end"><svg class="sv-ico" data-chev viewBox="0 0 24 24"><polyline points="6 15 12 9 18 15"/></svg></span></span></button>
+<div class="sv-menu" data-menu><div class="sv-ctrl" role="search"><button type="button" class="sv-rail sv-rail--start" data-clear aria-label="Clear search"><svg class="sv-ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<input class="sv-face sv-face--field" data-q type="search" placeholder="SEARCH" aria-label="Search videos" autocomplete="off">
+<button type="button" class="sv-rail sv-rail--end" data-go aria-label="Search"><svg class="sv-ico" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/></svg></button></div>
+<div class="sv-ctrl" style="height:auto"><button type="button" class="sv-rail sv-rail--start" data-prev aria-label="Previous videos" style="height:auto;align-self:stretch"><svg class="sv-ico" viewBox="0 0 24 24"><polyline points="15 6 9 12 15 18"/></svg></button>
+<div class="strip" role="listbox" aria-label="Videos" data-strip></div>
+<button type="button" class="sv-rail sv-rail--end" data-next aria-label="Next videos" style="height:auto;align-self:stretch"><svg class="sv-ico" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"/></svg></button></div>
+<div class="sv-ctrl"><div class="sv-face sv-face--white sv-face--left" data-read aria-live="polite"></div></div><div class="sv-ctrl sv-micro" data-empty hidden><div class="sv-face sv-face--white sv-face--left">NO MATCHING VIDEOS</div></div></div></div></div><!--/VARIANT-->
+<!--SPECIMEN-CHROME--></div></div><div class="meta"><p class="untested">Untested at this tier: designed for standard,compact</p>
+<p><b>Moves</b> Z08, A12, F10, I05</p>
+<p><b>Pitch</b> Reinvented as a contact reel. Closed, it is a hero: the full-width 16:9 frame with a title bar and chevron. Open, the list becomes a four-frame strip with prev/next rails; one readout face names the frame you hover or focus. Search filters the reel.</p>
+<p><b>Contract</b> same options in; onValueChange(id) out; paging internal. Readout shows hovered/focused item, else the selection</p>
+<p><b>Tiers</b> standard, compact</p>
+<p><b>What would break it</b> Titles are one step removed (readout only), which hurts scanning when thumbnails look alike. Touch has no hover, so the readout needs tap-to-peek. Paging needs a roving-tabindex keyboard model. Frames get small at Compact.</p>
+</div></section><!--/SPECIMEN-CHROME-->
+</div></div>
+<script>/*SPECIMEN-CHROME*/
+(function(){
+  var doc=document.documentElement, names=["Rose", "Coral", "Orange", "Yellow", "Lime", "Green", "Teal", "Cyan", "Royal", "Purple", "Magenta", "Pink"];
+  function setPair(i){
+    doc.style.setProperty('--pair-a','var(--c'+i+')');
+    doc.style.setProperty('--pair-b','var(--c'+((i+6)%12)+')');
+    document.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.i==i)});
+    document.getElementById('pairname').textContent=names[i]+' / '+names[(i+6)%12];
+  }
+  function setTier(t){
+    document.querySelectorAll('.stagewrap [data-size-root]').forEach(function(s){s.setAttribute('data-size',t)});
+    document.querySelectorAll('.tb').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t==t)});
+    document.querySelectorAll('.card').forEach(function(c){
+      var ok=(c.dataset.tiers||'').split(',').indexOf(t)>-1; c.classList.toggle('ut',!ok);
+    });
+  }
+  document.querySelectorAll('.sw').forEach(function(b){b.onclick=function(){setPair(+b.dataset.i)}});
+  document.querySelectorAll('.tb').forEach(function(b){b.onclick=function(){setTier(b.dataset.t)}});
+  setPair(7); setTier('standard');
+})();
+/*/SPECIMEN-CHROME*/</script>
+<script>/*VARIANT-JS:v1*/(function(root){
+var trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),q=root.querySelector('[data-q]'),
+items=[].slice.call(root.querySelectorAll('[data-item]')),empty=root.querySelector('[data-empty]'),cnt=root.querySelector('[data-count]'),
+tt=root.querySelector('[data-title]'),slot=root.querySelector('[data-thumb-slot]'),chev=root.querySelector('[data-chev] polyline'),
+fmtBtn=root.querySelector('[data-fmt-btn]'),sortBtn=root.querySelector('[data-sort-btn]'),list=root.querySelector('[role=listbox]'),
+FM=['ALL VIDEOS','SHORTS ONLY','LONG FORM ONLY'],SO=['DATE','VIEWS','LENGTH','TITLE'],fi=0,si=0;
+function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o)q.focus();}
+function sortItems(){if(!sortBtn)return;var k=SO[si];items.sort(function(a,b){var A=a.dataset,B=b.dataset;
+ return k==='DATE'?A.age-B.age:k==='VIEWS'?B.views-A.views:k==='LENGTH'?B.len-A.len:A.title.localeCompare(B.title);});
+ items.forEach(function(it){list.appendChild(it);});}
+function filter(){var s=q.value.trim().toLowerCase(),n=0;items.forEach(function(it){
+ var m=(!s||it.dataset.title.toLowerCase().indexOf(s)>-1)&&(fi===0||it.dataset.fmt===(fi===1?'short':'long'));it.hidden=!m;if(m)n++;});
+ empty.hidden=n>0;if(cnt)cnt.textContent=n+(n===1?' VIDEO':' VIDEOS');if(window.__relayout)window.__relayout();}
+function pick(it){items.forEach(function(x){var on=x===it;x.classList.toggle('is-selected',on);x.setAttribute('aria-selected',on);});
+ tt.textContent=it.dataset.title;slot.innerHTML=it.querySelector('[data-thumb]').innerHTML;setOpen(false);trig.focus();}
+trig.onclick=function(){setOpen(menu.hidden);};
+items.forEach(function(it){it.onclick=function(){pick(it);};});
+if(fmtBtn){fmtBtn.onclick=function(){fi=(fi+1)%3;fmtBtn.textContent=FM[fi];filter();};}
+if(sortBtn){sortBtn.onclick=function(){si=(si+1)%4;sortBtn.textContent=SO[si];sortItems();filter();};}
+q.oninput=filter;
+root.querySelector('[data-clear]').onclick=function(){q.value='';filter();q.focus();};
+root.querySelector('[data-go]').onclick=function(){filter();q.focus();};
+root.onkeydown=function(e){if(e.key==='Escape'&&!menu.hidden){setOpen(false);trig.focus();return;}
+ if(!menu.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){var vis=items.filter(function(x){return !x.hidden;}),i=vis.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(vis[Math.min(vis.length-1,i+1)]||vis[0]).focus();}
+  else if(i>0){e.preventDefault();vis[i-1].focus();}else if(i===0){e.preventDefault();q.focus();}}};
+
+})(document.getElementById("v1"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v2*/(function(root){
+var trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),q=root.querySelector('[data-q]'),
+items=[].slice.call(root.querySelectorAll('[data-item]')),empty=root.querySelector('[data-empty]'),cnt=root.querySelector('[data-count]'),
+tt=root.querySelector('[data-title]'),slot=root.querySelector('[data-thumb-slot]'),chev=root.querySelector('[data-chev] polyline'),
+fmtBtn=root.querySelector('[data-fmt-btn]'),sortBtn=root.querySelector('[data-sort-btn]'),list=root.querySelector('[role=listbox]'),
+FM=['ALL VIDEOS','SHORTS ONLY','LONG FORM ONLY'],SO=['DATE','VIEWS','LENGTH','TITLE'],fi=0,si=0;
+function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o)q.focus();}
+function sortItems(){if(!sortBtn)return;var k=SO[si];items.sort(function(a,b){var A=a.dataset,B=b.dataset;
+ return k==='DATE'?A.age-B.age:k==='VIEWS'?B.views-A.views:k==='LENGTH'?B.len-A.len:A.title.localeCompare(B.title);});
+ items.forEach(function(it){list.appendChild(it);});}
+function filter(){var s=q.value.trim().toLowerCase(),n=0;items.forEach(function(it){
+ var m=(!s||it.dataset.title.toLowerCase().indexOf(s)>-1)&&(fi===0||it.dataset.fmt===(fi===1?'short':'long'));it.hidden=!m;if(m)n++;});
+ empty.hidden=n>0;if(cnt)cnt.textContent=n+(n===1?' VIDEO':' VIDEOS');if(window.__relayout)window.__relayout();}
+function pick(it){items.forEach(function(x){var on=x===it;x.classList.toggle('is-selected',on);x.setAttribute('aria-selected',on);});
+ tt.textContent=it.dataset.title;slot.innerHTML=it.querySelector('[data-thumb]').innerHTML;setOpen(false);trig.focus();}
+trig.onclick=function(){setOpen(menu.hidden);};
+items.forEach(function(it){it.onclick=function(){pick(it);};});
+if(fmtBtn){fmtBtn.onclick=function(){fi=(fi+1)%3;fmtBtn.textContent=FM[fi];filter();};}
+if(sortBtn){sortBtn.onclick=function(){si=(si+1)%4;sortBtn.textContent=SO[si];sortItems();filter();};}
+q.oninput=filter;
+root.querySelector('[data-clear]').onclick=function(){q.value='';filter();q.focus();};
+root.querySelector('[data-go]').onclick=function(){filter();q.focus();};
+root.onkeydown=function(e){if(e.key==='Escape'&&!menu.hidden){setOpen(false);trig.focus();return;}
+ if(!menu.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){var vis=items.filter(function(x){return !x.hidden;}),i=vis.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(vis[Math.min(vis.length-1,i+1)]||vis[0]).focus();}
+  else if(i>0){e.preventDefault();vis[i-1].focus();}else if(i===0){e.preventDefault();q.focus();}}};
+
+})(document.getElementById("v2"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v3*/(function(root){
+var trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),q=root.querySelector('[data-q]'),
+items=[].slice.call(root.querySelectorAll('[data-item]')),empty=root.querySelector('[data-empty]'),cnt=root.querySelector('[data-count]'),
+tt=root.querySelector('[data-title]'),slot=root.querySelector('[data-thumb-slot]'),chev=root.querySelector('[data-chev] polyline'),
+fmtBtn=root.querySelector('[data-fmt-btn]'),sortBtn=root.querySelector('[data-sort-btn]'),list=root.querySelector('[role=listbox]'),
+FM=['ALL VIDEOS','SHORTS ONLY','LONG FORM ONLY'],SO=['DATE','VIEWS','LENGTH','TITLE'],fi=0,si=0;
+function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o)q.focus();}
+function sortItems(){if(!sortBtn)return;var k=SO[si];items.sort(function(a,b){var A=a.dataset,B=b.dataset;
+ return k==='DATE'?A.age-B.age:k==='VIEWS'?B.views-A.views:k==='LENGTH'?B.len-A.len:A.title.localeCompare(B.title);});
+ items.forEach(function(it){list.appendChild(it);});}
+function filter(){var s=q.value.trim().toLowerCase(),n=0;items.forEach(function(it){
+ var m=(!s||it.dataset.title.toLowerCase().indexOf(s)>-1)&&(fi===0||it.dataset.fmt===(fi===1?'short':'long'));it.hidden=!m;if(m)n++;});
+ empty.hidden=n>0;if(cnt)cnt.textContent=n+(n===1?' VIDEO':' VIDEOS');if(window.__relayout)window.__relayout();}
+function pick(it){items.forEach(function(x){var on=x===it;x.classList.toggle('is-selected',on);x.setAttribute('aria-selected',on);});
+ tt.textContent=it.dataset.title;slot.innerHTML=it.querySelector('[data-thumb]').innerHTML;setOpen(false);trig.focus();}
+trig.onclick=function(){setOpen(menu.hidden);};
+items.forEach(function(it){it.onclick=function(){pick(it);};});
+if(fmtBtn){fmtBtn.onclick=function(){fi=(fi+1)%3;fmtBtn.textContent=FM[fi];filter();};}
+if(sortBtn){sortBtn.onclick=function(){si=(si+1)%4;sortBtn.textContent=SO[si];sortItems();filter();};}
+q.oninput=filter;
+root.querySelector('[data-clear]').onclick=function(){q.value='';filter();q.focus();};
+root.querySelector('[data-go]').onclick=function(){filter();q.focus();};
+root.onkeydown=function(e){if(e.key==='Escape'&&!menu.hidden){setOpen(false);trig.focus();return;}
+ if(!menu.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){var vis=items.filter(function(x){return !x.hidden;}),i=vis.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(vis[Math.min(vis.length-1,i+1)]||vis[0]).focus();}
+  else if(i>0){e.preventDefault();vis[i-1].focus();}else if(i===0){e.preventDefault();q.focus();}}};
+
+})(document.getElementById("v3"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v4*/(function(root){
+var trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),q=root.querySelector('[data-q]'),
+items=[].slice.call(root.querySelectorAll('[data-item]')),empty=root.querySelector('[data-empty]'),cnt=root.querySelector('[data-count]'),
+tt=root.querySelector('[data-title]'),slot=root.querySelector('[data-thumb-slot]'),chev=root.querySelector('[data-chev] polyline'),
+fmtBtn=root.querySelector('[data-fmt-btn]'),sortBtn=root.querySelector('[data-sort-btn]'),list=root.querySelector('[role=listbox]'),
+FM=['ALL VIDEOS','SHORTS ONLY','LONG FORM ONLY'],SO=['DATE','VIEWS','LENGTH','TITLE'],fi=0,si=0;
+function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o)q.focus();}
+function sortItems(){if(!sortBtn)return;var k=SO[si];items.sort(function(a,b){var A=a.dataset,B=b.dataset;
+ return k==='DATE'?A.age-B.age:k==='VIEWS'?B.views-A.views:k==='LENGTH'?B.len-A.len:A.title.localeCompare(B.title);});
+ items.forEach(function(it){list.appendChild(it);});}
+function filter(){var s=q.value.trim().toLowerCase(),n=0;items.forEach(function(it){
+ var m=(!s||it.dataset.title.toLowerCase().indexOf(s)>-1)&&(fi===0||it.dataset.fmt===(fi===1?'short':'long'));it.hidden=!m;if(m)n++;});
+ empty.hidden=n>0;if(cnt)cnt.textContent=n+(n===1?' VIDEO':' VIDEOS');if(window.__relayout)window.__relayout();}
+function pick(it){items.forEach(function(x){var on=x===it;x.classList.toggle('is-selected',on);x.setAttribute('aria-selected',on);});
+ tt.textContent=it.dataset.title;slot.innerHTML=it.querySelector('[data-thumb]').innerHTML;setOpen(false);trig.focus();}
+trig.onclick=function(){setOpen(menu.hidden);};
+items.forEach(function(it){it.onclick=function(){pick(it);};});
+if(fmtBtn){fmtBtn.onclick=function(){fi=(fi+1)%3;fmtBtn.textContent=FM[fi];filter();};}
+if(sortBtn){sortBtn.onclick=function(){si=(si+1)%4;sortBtn.textContent=SO[si];sortItems();filter();};}
+q.oninput=filter;
+root.querySelector('[data-clear]').onclick=function(){q.value='';filter();q.focus();};
+root.querySelector('[data-go]').onclick=function(){filter();q.focus();};
+root.onkeydown=function(e){if(e.key==='Escape'&&!menu.hidden){setOpen(false);trig.focus();return;}
+ if(!menu.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){var vis=items.filter(function(x){return !x.hidden;}),i=vis.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(vis[Math.min(vis.length-1,i+1)]||vis[0]).focus();}
+  else if(i>0){e.preventDefault();vis[i-1].focus();}else if(i===0){e.preventDefault();q.focus();}}};
+var sizes=["standard", "compact", "compact", "mini", "mini", "micro"];
+window.__relayout=function(){var n=0;items.forEach(function(it){if(!it.hidden){it.dataset.size=sizes[Math.min(n,sizes.length-1)];it.querySelector('[data-rank]').textContent=n+1;n++;}});};
+})(document.getElementById("v4"));/*/VARIANT-JS*/</script>
+<script>/*VARIANT-JS:v5*/(function(root){
+var V=["BATTLE MAPS PART 2", "CAVALRY CHARGE EXPLAINED", "WINTER CAMPAIGN", "SUPPLY LINES 101", "GENERALS RANKED", "THE FINAL RETREAT PT 3"],SC=["<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c0)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c4)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c4)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>", "<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c5)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c9)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c9)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>", "<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c7)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c11)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c11)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>", "<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c9)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c1)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c1)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>", "<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c2)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c6)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c6)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>", "<svg viewBox=\"0 0 160 90\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"160\" height=\"90\" style=\"fill:var(--c11)\"/><circle cx=\"124\" cy=\"24\" r=\"10\" style=\"fill:var(--c3)\"/><path d=\"M0 90L0 66L34 38L62 62L92 34L160 80L160 90Z\" style=\"fill:var(--c3)\"/><circle cx=\"80\" cy=\"45\" r=\"17\" style=\"fill:#fff\"/><path d=\"M75 37L90 45L75 53Z\" style=\"fill:#000\"/></svg>"],sel=0,page=0,PS=4,trig=root.querySelector('[data-trigger]'),menu=root.querySelector('[data-menu]'),q=root.querySelector('[data-q]'),
+strip=root.querySelector('[data-strip]'),read=root.querySelector('[data-read]'),empty=root.querySelector('[data-empty]'),
+tt=root.querySelector('[data-title]'),slot=root.querySelector('[data-thumb-slot]'),chev=root.querySelector('[data-chev] polyline'),prev=root.querySelector('[data-prev]'),next=root.querySelector('[data-next]');
+function list(){var s=q.value.trim().toLowerCase();return V.map(function(v,i){return i;}).filter(function(i){return !s||V[i].toLowerCase().indexOf(s)>-1;});}
+function setRead(i){read.textContent=V[i==null?sel:i];}
+function draw(){var L=list(),pages=Math.max(1,Math.ceil(L.length/PS));page=Math.min(page,pages-1);strip.innerHTML='';
+ L.slice(page*PS,page*PS+PS).forEach(function(i){var b=document.createElement('button');b.type='button';b.className='ft'+(i===sel?' is-selected':'');b.setAttribute('role','option');b.setAttribute('aria-selected',i===sel);b.setAttribute('aria-label',V[i]);
+  b.innerHTML='<span class="sv-thumb">'+SC[i]+'</span>';
+  b.onmouseenter=b.onfocus=function(){setRead(i);b.classList.add('is-peek');};b.onmouseleave=b.onblur=function(){setRead();b.classList.remove('is-peek');};
+  b.onclick=function(){sel=i;tt.textContent=V[i];slot.innerHTML=SC[i];setOpen(false);trig.focus();};strip.appendChild(b);});
+ empty.hidden=L.length>0;prev.disabled=page===0;next.disabled=page>=pages-1;prev.classList.toggle('sv-rail--hollow',prev.disabled);next.classList.toggle('sv-rail--hollow',next.disabled);setRead();}
+function setOpen(o){menu.hidden=!o;trig.setAttribute('aria-expanded',o);chev.setAttribute('points',o?'6 15 12 9 18 15':'6 9 12 15 18 9');if(o){draw();q.focus();}}
+trig.onclick=function(){setOpen(menu.hidden);};q.oninput=function(){page=0;draw();};
+root.querySelector('[data-clear]').onclick=function(){q.value='';page=0;draw();q.focus();};root.querySelector('[data-go]').onclick=function(){page=0;draw();q.focus();};
+prev.onclick=function(){page--;draw();};next.onclick=function(){page++;draw();};
+root.onkeydown=function(e){if(e.key==='Escape'&&!menu.hidden){setOpen(false);trig.focus();}};draw();
+})(document.getElementById("v5"));/*/VARIANT-JS*/</script>
+</body></html>

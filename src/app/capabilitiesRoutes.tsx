@@ -42,6 +42,6 @@ function pageLoader(slug: string) {
 function CapabilityPageLazy({ slug }: { slug: string }) {
   // useMemo keeps one lazy component instance per slug — recreating it every
   // render would remount the page on each state change.
-  const Lazy = React.useMemo(() => lazyRoute(() => pageLoader(slug)), [slug])
+  const Lazy = React.useMemo(() => lazyRoute(pageLoader(slug)), [slug])
   return <Lazy />
 }

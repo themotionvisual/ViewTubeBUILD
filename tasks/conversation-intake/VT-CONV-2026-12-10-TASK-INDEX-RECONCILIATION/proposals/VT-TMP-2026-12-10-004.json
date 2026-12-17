@@ -1,0 +1,25 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-004",
+  "taskId": "vt-2665",
+  "candidateTitle": null,
+  "reason": "PRs #30–31 update Spectrum Tag border/selected-state specimens and the Closeable Badge size ladder. These changes start the badge/tag consolidation but do not complete consumer inventory, migration or system-wide verification.",
+  "proposedChanges": {
+    "lifecycle": "IN_PROGRESS",
+    "taskIndexDisplayStatus": 1,
+    "acceptanceCriteria": [
+      "Canonical badge/tag family contracts are documented and represented in the Confirmed Primitive Library.",
+      "Production consumers are inventoried and migrated without breaking semantic distinctions.",
+      "Focused catalog and rendering tests pass; desktop/mobile visual verification is recorded."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/30",
+    "https://github.com/ViewtubeConor/Viewtube/pull/31",
+    "docs/governance/TASK_AUTHORITY.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 31,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": false
+}

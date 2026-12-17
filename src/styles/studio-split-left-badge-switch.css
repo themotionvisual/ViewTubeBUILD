@@ -1,0 +1,107 @@
+/* Studio badge switch (single design, four variants: split-left, split-left two-line, single, two-line).
+   - Size tokens come from [data-vt-studio-control][data-size] on the root.
+   - The split rail takes ALL size, icon box and stroke from studio-split-icon-section.css
+     (single source of truth). Nothing here sets width, height, margin, place-items or
+     stroke-width on the rail or its icon.
+   - Copy is centered on the whole badge; the rail and the switch never move it.
+   - The compact switch is pinned --vt-badge-switch-inset (4px) from the right inner edge.
+   - Switch: primary handle; secondary track at 50% white when off, 100% secondary when on.
+   - Focus: the unified secondary focus outline from studio-control-shared-focus-contract.css.
+   Positioning avoids transform because the flat-control contract forces transform: none. */
+.vt-studio-badge-switch {
+  --vt-badge-switch-inset: 4px;
+  --vt-badge-switch-width: calc(28px * 1.72);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-studio-control-height);
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke) solid #000;
+  border-radius: var(--vt-studio-control-radius);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.vt-studio-badge-switch__rail {
+  position: relative;
+  z-index: 1;
+  border-right: var(--vt-studio-control-stroke) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  color: #000;
+}
+.vt-studio-badge-switch__text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  /* Equal inline padding keeps the copy centered on the whole badge and clear of the switch. */
+  padding-inline: calc(var(--vt-badge-switch-width) + (var(--vt-badge-switch-inset) * 2));
+}
+.vt-studio-badge-switch__copy {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  font-size: var(--vt-studio-control-font-size, 38px);
+  line-height: 1;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+}
+.vt-studio-badge-switch__line {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.vt-studio-badge-switch.is-two-line .vt-studio-badge-switch__copy {
+  gap: 1px;
+  font-size: 16px;
+  -webkit-text-stroke: 0;
+}
+.vt-studio-badge-switch.is-two-line .vt-studio-badge-switch__line--secondary {
+  font-size: 14px;
+}
+
+/* Switch placement: pinned to the right inner edge, vertically centered without transform. */
+html body .vt-studio-badge-switch > button.vt-studio-44-switch.vt-studio-badge-switch__switch[data-vt-studio-control="true"]:not(#vt-badge-switch-ids) {
+  position: absolute !important;
+  top: 0;
+  bottom: 0;
+  right: var(--vt-badge-switch-inset);
+  left: auto;
+  margin-block: auto;
+  margin-inline: 0;
+  z-index: 2;
+  pointer-events: auto;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white) !important;
+  background-color: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white) !important;
+}
+html body .vt-studio-badge-switch > button.vt-studio-44-switch.vt-studio-badge-switch__switch[data-vt-studio-control="true"]:not(#vt-badge-switch-ids):is(.is-on, .is-checked, [aria-checked="true"]) {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+  background-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+/* The handle is always primary (ID-level specificity beats the recovery/catalog handle rules). */
+html body .vt-studio-badge-switch > button.vt-studio-badge-switch__switch .vt-studio-44-handle:not(#vt-badge-switch-ids) {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+  background-color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+  background-image: none !important;
+}
+
+/* Focus: the component shows the unified secondary outline; the inner switch does not draw its own. */
+.vt-studio-badge-switch:is(:focus-within, :focus-visible, [data-vt-interaction-focus="true"]) {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+html body .vt-studio-badge-switch > button.vt-studio-badge-switch__switch:focus-visible:not(#vt-badge-switch-ids) {
+  outline: none !important;
+}

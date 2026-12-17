@@ -1,6 +1,8 @@
 import React, { act } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
+import { buildBrainEvidenceRecordQuality } from "../../services/brain/BrainEvidenceQuality"
+import type { EvidenceRecord } from "../../services/brain/EvidenceRecord"
 import { MemoryRouter } from "react-router-dom"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlobalDataContext, fallbackContext } from "../../context/GlobalDataContextTypes"
@@ -14,12 +16,11 @@ import AIBrainCommandInterface, {
  BrainFeedbackControls,
  BrainPromptLibrary,
  promptCardSummary,
- readPromptEvidenceRecords,
- getPromptEvidenceIntegrityStatus,
  shouldSendBrainComposerKey,
  shouldFollowBrainConversation,
  UserMessage,
 } from "../AIBrainCommandInterface"
+import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords } from "../../services/brain/PromptEvidenceIntegrity"
 
 const createStorage = () => {
  const store = new Map<string, string>()
@@ -61,7 +62,7 @@ describe("AIBrainCommandInterface", () => {
 
 
  it("distinguishes missing legacy prompt manifests from mismatched evidence records", () => {
-  const record = {
+  const record: EvidenceRecord = {
    id: "analytics:snapshot-1:channel_summary:views",
    owner: "analytics-canon",
    sourceRef: "channel_summary",
@@ -74,7 +75,11 @@ describe("AIBrainCommandInterface", () => {
   }
   expect(getPromptEvidenceIntegrityStatus(undefined)).toBe("unavailable")
   expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [record] })).toBe("unavailable")
-  expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [record], promptEvidenceRecordIds: [record.id] })).toBe("verified")
+  expect(getPromptEvidenceIntegrityStatus({
+   evidenceRecords: [record],
+   promptEvidenceRecordIds: [record.id],
+   evidenceRecordQuality: buildBrainEvidenceRecordQuality([record]),
+  })).toBe("verified")
   expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [record], promptEvidenceRecordIds: ["different-id"] })).toBe("mismatch")
   expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [], promptEvidenceRecordIds: [record.id] })).toBe("mismatch")
  })
@@ -120,7 +125,7 @@ describe("AIBrainCommandInterface", () => {
  })
 
  it("restores only typed prompt evidence whose ordered IDs match the saved turn contract", () => {
-  const record = {
+  const record: EvidenceRecord = {
    id: "analytics:snapshot-1:channel_summary:views",
    owner: "analytics-canon",
    sourceRef: "channel_summary",
@@ -135,6 +140,7 @@ describe("AIBrainCommandInterface", () => {
   expect(readPromptEvidenceRecords({
    evidenceRecords: [record],
    promptEvidenceRecordIds: [record.id],
+   evidenceRecordQuality: buildBrainEvidenceRecordQuality([record]),
   })).toEqual([record])
   expect(readPromptEvidenceRecords({
    evidenceRecords: [record],

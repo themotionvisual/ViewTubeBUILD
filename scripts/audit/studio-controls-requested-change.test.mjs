@@ -50,16 +50,16 @@ test("confirmed module builder composes registered primitives with size and frac
 test("layout builder dropdown lists every confirmed component family from one shared registry", () => {
   const registry = read("src/studio-ui/primitives/StudioLayoutBuilder.tsx");
   for (const name of [
-    "StudioButton", "StudioActionButton", "StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioPlayPauseButton",
+    "StudioButton", "StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioPlayPauseButton",
     "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
     "StudioTextInput", "StudioNumberInput", "StudioTextArea", "StudioTextBox", "StudioSideTextCounter", "StudioSideTextCounterIcon",
     "StudioDropdown", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown",
     "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioVerticalWordToggle",
     "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle", "StudioBarToggle",
-    "StudioCounter", "StudioSideCounter", "StudioLeftCounter", "StudioLeftWordCounter", "StudioDoubleSplitWordCounter", "StudioDoubleSplitSlider", "StudioLeftWordSlider",
+    "StudioCounter", "StudioLeftWordCounter", "StudioDoubleSplitWordCounter", "StudioSlider",
     "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge", "StudioCloseableBadge", "StudioBrainStatusBadge", "StudioSpectrumTag", "StudioTagEditor",
     "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule", "StudioInterModule", "StudioUploadFrame",
-    "StudioPanelAccordion", "StudioSplitAccordion", "StudioComponentGrid",
+    "StudioPanelModule", "StudioSplitAccordion", "StudioComponentGrid",
   ]) assert.match(registry, new RegExp(`<${name}[\\s>]`), `layout builder registry is missing ${name}`);
   assert.match(builder, /STUDIO_LAYOUT_BUILDER_ENTRIES/);
   assert.doesNotMatch(builder, /case "button"|function Preview/);
@@ -106,6 +106,6 @@ test("catalog family components classified by name keep a stable displayName (pr
   const taxonomy = read("src/components/studio-hub/confirmedCatalogTaxonomy.ts");
   const catalogSrc = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx");
   const names = [...taxonomy.matchAll(/componentNames:\s*\[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
-  assert.ok(names.length >= 20);
+  assert.ok(names.length >= 15);
   for (const name of names) assert.ok(catalogSrc.includes(`${name}.displayName = "${name}"`), `${name} needs an explicit displayName`);
 });

@@ -48,25 +48,25 @@ export const resolveBrainRetryInput = <TSnapshot,>(input: {
 
 
 /** Exact model-visible payload captured for a completed or interrupted turn. */
-export interface BrainModelInputSnapshot<TRecord = unknown> {
+export interface BrainModelInputSnapshot<TEvidenceRecord = unknown, TCreatorAnswerEvidenceRecord = TEvidenceRecord> {
  systemInstruction?: string
  history?: unknown[]
  userText?: unknown
- evidenceRecords?: TRecord[]
- creatorAnswerEvidenceRecords?: TRecord[]
+ evidenceRecords?: TEvidenceRecord[]
+ creatorAnswerEvidenceRecords?: TCreatorAnswerEvidenceRecord[]
 }
 
 /**
  * Resolve whether a retry may reuse the exact model-visible input.
  * Fresh-evidence retries and legacy/reconstructed turns must rebuild it.
  */
-export const resolveBrainModelInputSnapshot = <TRecord,>(input: {
+export const resolveBrainModelInputSnapshot = <TEvidenceRecord, TCreatorAnswerEvidenceRecord = TEvidenceRecord>(input: {
  retryTurn: boolean
  generationOnly: boolean
  mode: BrainRetryEvidenceMode
  continuity?: BrainRetryContextContinuity
- saved?: BrainModelInputSnapshot<TRecord> | null
-}): BrainModelInputSnapshot<TRecord> | undefined => {
+ saved?: BrainModelInputSnapshot<TEvidenceRecord, TCreatorAnswerEvidenceRecord> | null
+}): BrainModelInputSnapshot<TEvidenceRecord, TCreatorAnswerEvidenceRecord> | undefined => {
  const saved = input.saved
  if (!input.retryTurn
   || !input.generationOnly

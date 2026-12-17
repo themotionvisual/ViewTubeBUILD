@@ -259,6 +259,21 @@ describe("StudioSquareIconButton interactions", () => {
 
 
 describe("StudioSquareIconButtonGroup exclusive selection", () => {
+  let host: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    ;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    host = document.createElement("div")
+    document.body.appendChild(host)
+    root = createRoot(host)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    host.remove()
+  })
+
   it("lays out supplied buttons in one horizontal group and permits only one selected face", async () => {
     await act(async () => {
       root.render(<StudioSquareIconButtonGroup aria-label="Exclusive actions">

@@ -133,3 +133,12 @@ Merged PRs are recorded as evidence of scoped changes, not whole-program complet
 ## Verification boundary
 
 This reconciliation used repository authorities, current source/tests, plan-family/capability-home registries, recent PR metadata and GitHub Actions run 40966054493. That run passed `ApprovedPublishSnapshot.test.ts` (10/10), `PublishTransaction.test.ts` (16/16), the production build and local smoke. It did not establish server-authoritative persistence, cross-device/restart recovery, authenticated live YouTube behavior, or full end-to-end publishing. The same run failed broad unrelated Vitest/typecheck/source-governance gates; #1168 remains draft and its merge-base is stale. No full-program completion is claimed.
+
+
+## Active source-workspace integration — 2026-12-10
+
+This file remains the cross-system execution projection, not a separate task ledger. Detailed implementation checklists remain in their owning domain workspaces and are indexed in `tasks/documentation-backlog-integration/ACTIVE-WORK-CROSSWALK-2026-12-10.md`.
+
+Integrated source workspaces include AI Platform & Monetization, Brain Quality & Learning, AI Systems Management, System Convergence, Vault, Studio Controls audit/regression/token cleanup, UI System Convergence, Toolbox Workflow Convergence, P1 canonical integration, and the Studio workbook.
+
+**Freshness correction:** the status/evidence snapshot above is dated 2026-10-29 and originally targeted `master/consolidated-feature-integration`. The current default branch is `fix/studio-controls-regression-recovery-2026-10-31` at `ab21f8260a18034fb8bb09db51d7d94df9153f27`. Treat old A/B/C/D/P/S status notes as provisional until reconciled against this exact target. Do not copy every local checklist row into this file or create new VT IDs from the A/B/C/D/P/S aliases.

@@ -44,6 +44,19 @@ describe("Studio value toggle primitives", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(2);
   });
 
+  it("shares cyclic indexing, custom option fallback, and Arrow Toggle focus tokens", () => {
+    const onValueChange = vi.fn();
+    const { container } = mount(
+      <StudioDoubleSplitWordCounter options={["DRAFT", "READY"]} value={3} onValueChange={onValueChange} ariaLabel="Status" />,
+    );
+    const shell = container.querySelector(".vt-studio-word-counter");
+    expect(shell?.textContent).toContain("DRAFT");
+    expect(shell?.getAttribute("data-vt-interaction-focus")).toBeNull();
+    expect((shell as HTMLElement | null)?.style.getPropertyValue("--vt-toggle-focus-text")).not.toBe("");
+    click(container.querySelector('button[aria-label="Previous Status"]'));
+    expect(onValueChange).toHaveBeenLastCalledWith(2);
+  });
+
   it("cycles Arrow Toggle options endlessly in both directions without disabling boundary arrows", () => {
     const onValueChange = vi.fn();
     const { container } = mount(<StudioArrowToggle options={["A", "B", "C"]} value="A" onValueChange={onValueChange} />);

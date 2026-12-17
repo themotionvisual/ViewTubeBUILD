@@ -1,7 +1,14 @@
-import { GEMINI_MODEL_REGISTRY } from "@/services/geminiModelGovernance"
+import {
+  GEMINI_MODEL_REGISTRY,
+  isGeminiModelSelectable,
+  type GeminiModelFamily as GovernanceModelFamily,
+  type GeminiModelTier as GovernanceModelTier,
+} from "@/services/geminiModelGovernance"
 
-export type GeminiModelFamily = "3.0" | "3.1"
-export type GeminiModelTier = "flash" | "pro" | "lite" | "image"
+// These aliases are re-exported rather than re-declared so the UI projection
+// cannot drift from the canonical registry's family/tier vocabulary again.
+export type GeminiModelFamily = GovernanceModelFamily
+export type GeminiModelTier = GovernanceModelTier
 
 export interface GeminiModel {
   id: string
@@ -15,20 +22,26 @@ export interface GeminiModel {
 /**
  * UI compatibility projection of the canonical governance registry.
  * Do not add model IDs here; add reviewed metadata to geminiModelGovernance.ts.
+ *
+ * Only selectable registry entries are projected. Catalogue candidates live in
+ * GEMINI_CANDIDATE_MODELS and must never appear in a model picker, because a
+ * picker entry reads as "available" to the user.
  */
-export const GEMINI_MODELS: GeminiModel[] = Object.values(GEMINI_MODEL_REGISTRY).map((model) => ({
-  id: model.id,
-  name: model.displayName,
-  family: model.family,
-  tier: model.tier,
-  costMultiplier: model.costMultiplier,
-  description: model.capabilities.includes("image")
-    ? "Image generation and multimodal image tasks."
-    : model.capabilities.includes("thinking")
-      ? "Reasoning and complex analysis tasks."
-      : model.lifecycle === "legacy"
-        ? "Legacy compatibility model; availability must be verified for the active key."
-        : "Text and multimodal generation; availability depends on provider access.",
-}))
+export const GEMINI_MODELS: GeminiModel[] = Object.values(GEMINI_MODEL_REGISTRY)
+  .filter((model) => isGeminiModelSelectable(model.id))
+  .map((model) => ({
+    id: model.id,
+    name: model.displayName,
+    family: model.family,
+    tier: model.tier,
+    costMultiplier: model.costMultiplier,
+    description: model.capabilities.includes("image")
+      ? "Image generation and multimodal image tasks."
+      : model.capabilities.includes("thinking")
+        ? "Reasoning and complex analysis tasks."
+        : model.lifecycle === "legacy"
+          ? "Legacy compatibility model; availability must be verified for the active key."
+          : "Text and multimodal generation; availability depends on provider access.",
+  }))
 
 export const DEFAULT_MODEL_ID = "gemini-3.1-flash-lite"

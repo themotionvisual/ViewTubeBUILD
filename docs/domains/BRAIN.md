@@ -29,6 +29,18 @@ It does **not** own:
 
 Those concerns belong to their current authorities.
 
+## Subdomain authority
+
+- [AI Brain Evidence & Context](./brain/EVIDENCE_AND_CONTEXT.md) — detailed default-branch audit, evidence/context architecture, creator/channel knowledge, onboarding, chat and controls, analytics integration, research references, optimization programme and file-level improvement register.
+- [Brain Foundation & Onboarding Consolidation](./brain/FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) — controlling cleanup programme, staged onboarding, ownership, migration and quarantine gates.
+- [Brain Foundation Implementation Plan](./brain/BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md) — reconciled Batches 3–4 implementation and remaining verification gates.
+- [Brain Foundation Cleanup Plan](./brain/BRAIN_FOUNDATION_CLEANUP_PLAN.md) — canonical owners, quarantine rules and safe retirement sequence.
+- [Brain Quick-Wins Checklist](./brain/BRAIN_QUICK_WINS_CHECKLIST.md) — prioritized execution queue for verification, safe cleanup, persistence and governed-learning follow-ups.
+- [Unified Creator Onboarding](./brain/UNIFIED_CREATOR_ONBOARDING_SPEC.md) — canonical 8+12 guided progression and answer/permission boundaries.
+- [Brain System Consolidation Register](./brain/BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md) — verified owner/disposition snapshot.
+
+This subdomain is subordinate to this Brain authority. It does not create a second runtime, evidence store, analytics owner, creator profile store, project system or learning authority.
+
 ## Canonical runtime
 
 Creator-facing AI surfaces converge on one runtime contract:
@@ -393,3 +405,9 @@ When Brain architecture materially changes:
 5. route exact implementation work through Task Authority;
 6. preserve migration/donor sources through Documentation Governance;
 7. verify code/runtime claims under the Verification authority.
+
+
+## Current Brain reconciliation records
+
+- [PR #74 / #134 selective reconciliation](brain/PR_74_134_RECONCILIATION.md) records which contributions were carried forward and which were already superseded.
+- [Batch 5 creator profile persistence contract](brain/BRAIN_BATCH_5_CREATOR_PROFILE_PERSISTENCE_CONTRACT.md) is a design/acceptance contract only; it does not claim runtime persistence is implemented.

@@ -6,7 +6,7 @@
  *
  * Distinct from:
  * - StudioSplitAccordion (horizontal train expand)
- * - StudioPanelAccordion (icon-rail panel switcher)
+ * - StudioPanelModule (icon-rail panel switcher)
  * - StudioCollapsingSplitModule (single collapsing shell)
  *
  * Behavior: every section header stays visible when collapsed; panels open

@@ -121,22 +121,32 @@ describe("Studio control global contract", () => {
   });
 
 
-  it("drives the animated closeable pill from the five-tier size ladder (default mini = 20px)", () => {
+  it("drives the animated closeable pill from the dense five-tier badge ladder (default compact = 20px)", () => {
     const css = read("src/styles/studio-control-system.css");
     const start = css.indexOf(".vt-studio-closeable-badge {");
     const end = css.indexOf(".vt-studio-tag-editor {", start);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
     const badge = css.slice(start, end);
-    expect(badge).toContain("--vt-badge-h: var(--vt-studio-mini-height, 20px)");
+    // The badge does not ride the 60/44/28/20/12 control ladder: it steps
+    // 44 / 28 / 20 / 16 / 12, so the 20px pill is Compact, not a one-off.
+    expect(badge).toContain("--vt-badge-h: var(--vt-badge-compact, 20px)");
+    expect(badge).toContain("--vt-badge-supreme: 44px");
+    expect(badge).toContain("--vt-badge-standard: 28px");
+    expect(badge).toContain("--vt-badge-compact: 20px");
+    expect(badge).toContain("--vt-badge-mini: 16px");
+    expect(badge).toContain("--vt-badge-micro: 12px");
     expect(badge).toContain("height: var(--vt-badge-h)");
     for (const tier of ["supreme", "standard", "compact", "mini", "micro"]) {
-      expect(badge).toContain(`.vt-studio-closeable-badge[data-size="${tier}"] { --vt-badge-h: var(--vt-studio-${tier}-height`);
+      expect(badge).toContain(`.vt-studio-closeable-badge[data-size="${tier}"] { --vt-badge-h: var(--vt-badge-${tier}`);
     }
     expect(badge).toContain("width: max-content");
     expect(badge).toContain("border-radius: 999px");
     expect(badge).toContain("padding: 0 calc(var(--vt-badge-h) * .1) 0 calc(var(--vt-badge-h) * .4)");
-    expect(badge).toContain("font: 1000 calc(var(--vt-badge-h) * .9)/var(--vt-badge-h)");
+    expect(badge).toContain("font-size: var(--vt-badge-font-size)");
+    expect(badge).toContain("font-weight: var(--vt-badge-font-weight)");
+    expect(badge).toContain("line-height: var(--vt-badge-line-height)");
+    expect(badge).toContain("--vt-badge-font-size: var(--vt-studio-mini-font-size, 17.5px)");
     expect(badge).toContain("color-mix(in srgb, var(--vt-badge-primary) 50%, white)");
     const badgeShell = badge.slice(0, badge.indexOf("\n}"))
     expect(badgeShell).not.toMatch(/\n\s*border:\s/);
@@ -149,7 +159,6 @@ describe("Studio control global contract", () => {
     expect(badge).not.toContain("--vt-studio-control-height");
     expect(badge).not.toContain("--vt-studio-control-stroke");
   });
-
 
   it("keeps field typography in the canonical rules without a late important override layer", () => {
     const css = read("src/styles/studio-control-fields.css");

@@ -42,26 +42,9 @@
   -webkit-text-stroke-color: var(--pair-a);
 }
 
-/* The word slider composes the canonical double-split slider, counter rails, divider, and numeric output. */
-.vt-studio-left-word-slider {
-  --vt-studio-number-background: var(--pair-a);
-}
-.vt-studio-left-word-slider .vt-studio-double-split-slider__value {
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-.vt-studio-left-word-slider input[type="range"] {
-  touch-action: pan-y;
-}
-.vt-studio-left-word-slider input[type="range"]:focus-visible {
-  outline: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .vt-studio-left-word-counter,
-  .vt-studio-left-word-counter *,
-  .vt-studio-left-word-slider,
-  .vt-studio-left-word-slider * {
+  .vt-studio-left-word-counter * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

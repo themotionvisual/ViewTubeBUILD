@@ -10,7 +10,7 @@
   --vt-studio-supreme-text-stroke: 1px;
   --vt-studio-supreme-icon-stroke: 1.9;
   --vt-studio-supreme-focus-outline-width: 1.95px;
-  --vt-studio-supreme-secondary-outline-width: 1.95px;
+  --vt-studio-supreme-secondary-outline-width: calc(3px * 0.65);
   --vt-studio-standard-height: 44px;
   --vt-studio-standard-stroke: 3px;
   --vt-studio-standard-radius: 6px;
@@ -21,7 +21,7 @@
   --vt-studio-standard-text-stroke: 1px;
   --vt-studio-standard-icon-stroke: 1.9;
   --vt-studio-standard-focus-outline-width: 1.95px;
-  --vt-studio-standard-secondary-outline-width: 1.95px;
+  --vt-studio-standard-secondary-outline-width: calc(3px * 0.65);
   --vt-studio-compact-height: 28px;
   --vt-studio-compact-stroke: 2px;
   --vt-studio-compact-radius: 4px;
@@ -32,7 +32,7 @@
   --vt-studio-compact-text-stroke: 0.5px;
   --vt-studio-compact-icon-stroke: 2;
   --vt-studio-compact-focus-outline-width: 1.3px;
-  --vt-studio-compact-secondary-outline-width: 1.3px;
+  --vt-studio-compact-secondary-outline-width: calc(2px * 0.65);
   --vt-studio-mini-height: 20px;
   --vt-studio-mini-stroke: 1.5px;
   --vt-studio-mini-radius: 3px;
@@ -43,7 +43,7 @@
   --vt-studio-mini-text-stroke: 0.4px;
   --vt-studio-mini-icon-stroke: 1.6;
   --vt-studio-mini-focus-outline-width: 0.975px;
-  --vt-studio-mini-secondary-outline-width: 0.975px;
+  --vt-studio-mini-secondary-outline-width: calc(1.5px * 0.65);
   --vt-studio-micro-height: 12px;
   --vt-studio-micro-stroke: 1px;
   --vt-studio-micro-radius: 2px;
@@ -54,7 +54,7 @@
   --vt-studio-micro-text-stroke: 0.4px;
   --vt-studio-micro-icon-stroke: 1.5;
   --vt-studio-micro-focus-outline-width: 0.65px;
-  --vt-studio-micro-secondary-outline-width: 0.65px;
+  --vt-studio-micro-secondary-outline-width: calc(1px * 0.65);
   /* Textarea-specific typography is a named family exception, sourced from tokens.ts multiline. */
   --vt-studio-textarea-supreme-font-size: 24.55px;
   --vt-studio-textarea-standard-font-size: 18px;

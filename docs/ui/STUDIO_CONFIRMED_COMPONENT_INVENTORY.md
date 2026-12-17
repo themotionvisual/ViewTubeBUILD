@@ -37,8 +37,10 @@ Counters, sliders, switches, radios, checkboxes, word toggles, and value toggles
 
 ## Buttons & Badges
 
-- Buttons: `StudioButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton`, `StudioActionButton`, `StudioIconButton`, `StudioSplitLeftButton`, `StudioSplitRightButton`, `StudioDoubleSplitButton`, `StudioSquareIconButton`, `StudioSquareIconButtonGroup`, `StudioCircleIconButton`, `StudioPlayPauseButton`
+- Buttons: `StudioButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton`, `StudioIconButton`, `StudioSplitLeftButton`, `StudioSplitRightButton`, `StudioDoubleSplitButton`, `StudioSquareIconButton`, `StudioSquareIconButtonGroup`, `StudioCircleIconButton`, `StudioPlayPauseButton`
 - Badges/status tabs: `StudioSplitLeftBadge`, `StudioSplitRightBadge`, `StudioDoubleSplitBadge`, `StudioBrainStatusBadge`, `StudioBrainStatusIndicator`, `StudioLedBadgeTab`
+
+Split buttons and split badges are distinct semantic primitives but share `StudioSplitShell` as the sole rail, divider, and size-tier geometry source. The Confirmed Library demonstrates left, right, and double layouts for both forms together. Native buttons own their single outside perimeter and use a borderless `faceOnly` shell; badges use `StudioSplitShell` itself as their perimeter owner. Do not fork shell, rail, divider, or size-tier rules.
 
 ## Modules & Frames
 
@@ -54,7 +56,6 @@ Counters, sliders, switches, radios, checkboxes, word toggles, and value toggles
 - Tags and metadata: `StudioSpectrumTag`, `StudioCloseableBadge`, `StudioTagEditor`
 - Component-grid layout: `StudioComponentGrid`, `StudioComponentGridCell`, `StudioComponentGridRow`
 - Publishing: `StudioPublishingCard`
-- Chat composition: `StudioResponseMetaRow`, `StudioChatResponseShell`, `StudioChatComposerDock`
 - Calendar composition primitives: `StudioCalendarEventChip`, `StudioCalendarMediaRail`
 
 A component used inside another composition remains listed in its owning category. For example, a dropdown rendered inside the Publishing Card remains a Dropdown primitive; the card itself remains a Composition.
@@ -68,7 +69,7 @@ A component used inside another composition remains listed in its owning categor
 
 ## Explicit exclusions
 
-- InlineStepper and SplitStepper are removed and are not part of the current component inventory or Confirmed catalog.
+- InlineStepper, SplitStepper, StudioVideoModule, StudioVideoSelector and SubToolboxVideoSelector are removed (STUDIO-41) and are not part of the current component inventory or Confirmed catalog.
 - Do not create a second text-field or dropdown family to represent layout variants.
 - Do not create a duplicate primitive family for compatibility wrappers.
 - Do not place dropdown menu primitives under Compositions.

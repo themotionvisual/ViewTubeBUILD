@@ -96,7 +96,7 @@
   margin: 0;
   font-size: 15px;
   font-weight: 1000;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   line-height: 1.05;
 }
@@ -105,7 +105,7 @@
   margin: 0;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: #333;
 }
@@ -174,7 +174,7 @@
 .vt-studio-data-visual-module__stat-label {
   font-size: 8px;
   font-weight: 1000;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: #aaa;
 }
@@ -182,7 +182,7 @@
 .vt-studio-data-visual-module__stat-value {
   font-size: 12px;
   font-weight: 1000;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: #fff;
 }

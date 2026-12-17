@@ -1,4 +1,5 @@
 import { PAGE_REGISTRY, type PageRegistryEntry } from "../app/pageRegistry"
+import { isNavigable } from "../config/betaMode"
 
 export const RECENT_DESTINATIONS_STORAGE_KEY = "viewtube:recent-destinations:v1"
 export const RECENT_DESTINATIONS_CHANGED_EVENT = "viewtube:recent-destinations-changed"
@@ -28,11 +29,22 @@ const safeStorage = (): Storage | null => {
 
 const canonicalPath = (route: string): string => String(route || "").split(/[?#]/, 1)[0] || "/"
 
-export const quickSwitcherPages = (): PageRegistryEntry[] =>
-  PAGE_REGISTRY.filter((entry) =>
-    entry.lifecycle === "production" &&
-    entry.navigationVisibility !== "hidden" &&
-    !entry.path.includes(":"),
+/**
+ * Task 15: the quick switcher follows the same visibility policy as the menus.
+ * A viewer outside beta never sees a beta destination, and internal prefixes
+ * never appear however they are tagged.
+ */
+export const quickSwitcherPages = (
+  context: { betaActive?: boolean; routeAllowlist?: readonly string[] } = {},
+): PageRegistryEntry[] =>
+  PAGE_REGISTRY.filter(
+    (entry) =>
+      entry.navigationVisibility !== "hidden" &&
+      !entry.path.includes(":") &&
+      isNavigable(entry, {
+        betaActive: context.betaActive === true,
+        routeAllowlist: context.routeAllowlist ?? [],
+      }),
   )
 
 export const resolveQuickSwitcherPage = (route: string): PageRegistryEntry | null => {

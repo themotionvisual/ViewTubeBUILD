@@ -50,7 +50,9 @@ export interface UnifiedAccountSnapshot {
     contentOwnerSelectionRequired: boolean
   }
   onboarding: {
-    status: "not_started" | "in_progress" | "complete"
+    // "skipped" is a real terminal state: the creator finished onboarding by
+    // choosing sample data rather than connecting a channel (task 16).
+    status: "not_started" | "in_progress" | "complete" | "skipped"
     nextStep: string | null
   }
   billing: {

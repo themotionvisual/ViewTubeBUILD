@@ -90,11 +90,11 @@ describe("calendar global Mini-tier alignment", () => {
     expect(css).not.toContain("border-style: dashed");
   });
 
-  it("renders thumbnail artwork and a standalone Panel Accordion in the Confirmed library", () => {
+  it("renders thumbnail artwork and a standalone Panel Module in the Confirmed library", () => {
     const catalog = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8");
     expect(catalog).toContain('data-vt-library-component="StudioCalendarThumbnailEventChip"');
     expect(catalog).toContain('aria-label="Creator video thumbnail artwork"');
-    expect(catalog).toContain('title="Panel Accordion"');
+    expect(catalog).toContain('title="Panel Module"');
     expect(catalog).toContain('title="Calendar Event Chips & Multi-day Bars · Mini Representatives"');
   });
 

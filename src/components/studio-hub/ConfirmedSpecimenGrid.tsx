@@ -126,7 +126,7 @@ export function ConfirmedSpecimenGrid({
                 {SPECIMEN_TIERS.map((tier) => (
                   <section className={`vt-specimen-tier-column vt-specimen-tier-column--${tier}`} key={tier} aria-label={`${tier} specimens`} data-vt-specimen-tier-column={tier}>
                     <h4 className="vt-specimen-tier-heading">{tier.toUpperCase()}</h4>
-                    <div className="vt-specimen-stack">{specimenRows.filter((item) => item.tier === tier && !item.comparisonGroup).map(renderAuthoredRow)}</div>
+                    <div className="vt-specimen-stack">{specimenRows.filter((item) => item.tier === tier).map(renderAuthoredRow)}</div>
                   </section>
                 ))}
               </div>

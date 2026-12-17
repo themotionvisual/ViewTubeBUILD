@@ -90,7 +90,12 @@
 [data-vt-studio-split-rail] > [data-vt-split-icon] > svg,
 .vt-studio-dropdown-split-rail > svg,
 .vt-studio-dropdown-chevron > svg,
-.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group] [data-vt-square-icon-stage] svg {
+.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group] [data-vt-square-icon-stage] svg,
+/* Standalone square icon buttons are 1:1 sections too: they take the same icon
+   box and stroke as a split rail instead of the generic control icon. Circle
+   icon buttons keep their own 80% glyph inset and do not share this box. */
+button[data-vt-studio-square-icon-button="true"] [data-vt-square-icon-stage] svg,
+button[data-vt-studio-square-icon-button="true"] [data-vt-studio-button-icon] svg {
   display: block;
   flex: 0 0 auto;
   width: calc(var(--vt-split-icon-size) * var(--vt-split-icon-scale, 1));
@@ -139,7 +144,7 @@
   padding: 0;
   border: 0;
   border-right: var(--vt-studio-control-stroke) solid #000;
-  border-radius: 0;
+  border-radius: 0 !important;
   box-shadow: none;
 }
 /* The last section has no divider, so its face is one stroke narrower; this
@@ -184,17 +189,107 @@
   line-height: 0;
 }
 
-/* -- 5. STUDIO-40: the group is exactly its sections wide ---------------------
-   Width = n faces + (n + 1) strokes (two outer borders + n - 1 dividers), set
-   explicitly from the section count instead of letting a browser measure
-   max-content, which left an 18px black strip after the last square on iOS.
-   The shell carries no black fill, so slack can never show as a black section. */
-div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] {
+/* -- 5. STUDIO-40: canonical square icon group geometry -------------------
+   The group has one outer perimeter and one square face per child. A divider
+   is included in each later child's width; all dimensions derive from the
+   selected control tier and the actual number of children. */
+.vt-studio-square-icon-button-group {
+  --vt-icon-group-size: var(--vt-studio-control-height, 44px);
+  --vt-icon-group-stroke: var(--vt-studio-control-stroke, 3px);
+  --vt-icon-group-radius: var(--vt-studio-control-radius, 6px);
+  isolation: isolate;
+}
+.vt-studio-square-icon-button-group[data-size="standard"] {
+  --vt-icon-group-size: 44px;
+  --vt-icon-group-stroke: 3px;
+  --vt-icon-group-radius: 6px;
+}
+.vt-studio-square-icon-button-group[data-size="compact"] {
+  --vt-icon-group-size: 28px;
+  --vt-icon-group-stroke: 2px;
+  --vt-icon-group-radius: 4px;
+}
+.vt-studio-square-icon-button-group[data-size="micro"] {
+  --vt-icon-group-size: 12px;
+  --vt-icon-group-stroke: 1px;
+  --vt-icon-group-radius: 2px;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] {
+  --vt-group-stroke: var(--vt-icon-group-stroke, var(--vt-studio-control-stroke, 3px));
+  --vt-group-face: calc(var(--vt-icon-group-size, var(--vt-studio-control-height, 44px)) - 2 * var(--vt-group-stroke));
   width: calc(
-    var(--vt-icon-group-count, 5) * var(--vt-icon-group-inner, calc(var(--vt-icon-group-size, 44px) - 2 * var(--vt-icon-group-stroke, 3px)))
-    + (var(--vt-icon-group-count, 5) + 1) * var(--vt-icon-group-stroke, 3px)
-  ) !important;
+    var(--vt-icon-group-count, 5) * var(--vt-group-face)
+    + (var(--vt-icon-group-count, 5) + 1) * var(--vt-group-stroke)
+  );
   max-width: 100%;
-  background: transparent !important;
-  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  box-sizing: border-box;
+  height: var(--vt-icon-group-size, var(--vt-studio-control-height, 44px));
+  border: var(--vt-group-stroke) solid #000;
+  border-radius: var(--vt-icon-group-radius, var(--vt-studio-control-radius, 6px));
+  background: var(--vt-studio-control-accent, var(--pair-a));
+  overflow: visible !important;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]) {
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 var(--vt-group-face);
+  width: var(--vt-group-face);
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible !important;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):not(:first-child) {
+  flex-basis: calc(var(--vt-group-face) + var(--vt-group-stroke));
+  width: calc(var(--vt-group-face) + var(--vt-group-stroke));
+  border-left: var(--vt-group-stroke) solid #000;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"])::before {
+  content: none;
+  display: none;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):first-child > [data-vt-studio-button-face] {
+  border-top-left-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));
+  border-bottom-left-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):last-child > [data-vt-studio-button-face] {
+  border-top-right-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));
+  border-bottom-right-radius: calc(var(--vt-icon-group-radius, 6px) - var(--vt-group-stroke));
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]) > [data-vt-studio-button-face] {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible !important;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):focus-visible {
+  outline: calc(var(--vt-group-stroke) * var(--vt-studio-focus-outline-width-ratio, 0.65))
+    solid var(--vt-studio-control-secondary, var(--pair-b));
+  z-index: 1;
+}
+html body div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > :is(button, [data-vt-studio-square-icon-button="true"]):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

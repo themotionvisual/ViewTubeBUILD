@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useGeminiKey } from '../context/GeminiKeyContext';
+import { describeGeminiKeyStatus } from '../context/geminiKeyState';
 import {
   Dialog,
   DialogContent,
@@ -19,9 +20,10 @@ export const GeminiKeySettings: React.FC<{
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }> = ({ trigger, open, onOpenChange }) => {
-  const { apiKey, clearApiKey, isValidating, validateAndSaveKey, validationError } = useGeminiKey();
+  const { apiKey, clearApiKey, isValidating, validateAndSaveKey, validationError, keyStatus } = useGeminiKey();
   const [inputValue, setInputValue] = useState('');
   const [success, setSuccess] = useState(false);
+  const statusView = describeGeminiKeyStatus(keyStatus);
 
   const handleSave = async () => {
     if (!inputValue.trim()) return;
@@ -36,6 +38,10 @@ export const GeminiKeySettings: React.FC<{
   const handleClear = () => {
     clearApiKey();
     setSuccess(false);
+  };
+
+  const handleTest = () => {
+    if (apiKey) void validateAndSaveKey(apiKey);
   };
 
   return (
@@ -76,15 +82,23 @@ export const GeminiKeySettings: React.FC<{
                 <div>
                   <h4 className="font-medium text-green-900 dark:text-green-100">API Key saved locally</h4>
                   <p className="text-sm text-green-700/80 dark:text-green-300/80">Your key ends in ••••{apiKey.slice(-4)}. You can use this key while signed in or signed out.</p>
+                  <p data-testid="gemini-key-status" className="mt-2 text-sm font-medium">Status: {statusView.label}</p>
                   {validationError && (
                     <p role="status" className="mt-2 text-sm text-amber-700 dark:text-amber-300">{validationError}</p>
                   )}
                 </div>
               </div>
-              <Button variant="destructive" onClick={handleClear} className="w-full sm:w-auto">
-                <Trash2 className="w-4 h-4 mr-2" />
-                Remove Key
-              </Button>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {statusView.actions.includes('test') && (
+                  <Button variant="outline" onClick={handleTest} disabled={isValidating} className="w-full sm:w-auto">
+                    {isValidating ? 'Checking...' : 'Test key'}
+                  </Button>
+                )}
+                <Button variant="destructive" onClick={handleClear} className="w-full sm:w-auto">
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Remove Key
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-4">

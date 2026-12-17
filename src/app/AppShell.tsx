@@ -18,6 +18,7 @@ import {
 import type { SubscriptionPlanId } from "../services/subscriptionPlans";
 import { contextHelpForRoute } from "../content/guide-v2";
 import { useUnifiedAccount } from "../context/UnifiedAccountContext";
+import { FirstRunOnboardingHost } from "../components/onboarding/FirstRunOnboardingHost";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -102,6 +103,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
        between Analytics, Projects, Studio Hub, Vault, Editor and Publisher.
       */}
       <GlobalBrainSidecar />
+      {/* First-run setup (task 16). Renders nothing unless the signed-in
+          account has never started onboarding. */}
+      <FirstRunOnboardingHost />
      </DashboardProvider>
     </EntitlementProvider>
   );

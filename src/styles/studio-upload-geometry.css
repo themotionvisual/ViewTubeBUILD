@@ -63,7 +63,7 @@
   font-size: var(--vt-studio-compact-font-size, 24px);
   font-weight: 1000;
   line-height: calc(var(--vt-upload-label-height) - 2 * var(--vt-upload-label-stroke));
-  letter-spacing: -.02em;
+  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;

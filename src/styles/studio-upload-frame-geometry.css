@@ -70,7 +70,7 @@
   font-weight: 1000;
   font-synthesis: none;
   line-height: calc(var(--vt-upload-badge-height) - var(--vt-upload-badge-stroke) * 2);
-  letter-spacing: -.02em;
+  letter-spacing: 0;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;

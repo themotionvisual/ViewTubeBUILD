@@ -1,7 +1,6 @@
 import "../styles/toolbox-entry.css"
 import "../styles/studio-control-entry.css"
 import "../styles/studio-led-badge-tab.css"
-import "../styles/studio-chat-composer-dock.css"
 import "../styles/studio-control-corrections-10-31.css"
 
 export { STUDIO_TOKENS } from "./tokens"
@@ -22,9 +21,11 @@ export {
   StudioSplitLeftDropdown,
   StudioBrainStatusIndicator,
   StudioDoubleSplitSlider,
+  StudioDoubleSplitSideTextCounter,
+  StudioDoubleSplitSideCounter,
+  StudioSlider,
   StudioTwoLineButton,
   StudioSplitTwoLineButton,
-  StudioActionButton,
   StudioInput,
   StudioTextInput,
   StudioTextArea,
@@ -35,16 +36,11 @@ export {
   StudioChoice,
   StudioLegendMultiDropdown,
   StudioCounter,
-  StudioSideCounter,
   StudioSideTextCounter,
   StudioSideTextCounterIcon,
-  StudioSplitTextInput,
   StudioSplitLeftTextInput,
   StudioSplitRightTextInput,
-  StudioDoubleSplitTextInput,
-  StudioLeftCounter,
   StudioLeftWordCounter,
-  StudioLeftWordSlider,
   StudioSplitLeftButton,
   StudioSplitIconSection,
   StudioDoubleSplitButton,
@@ -68,6 +64,7 @@ export {
   StudioBrainStatusBadge,
   StudioSpectrumTag,
   StudioCloseableBadge,
+  StudioEditableCloseableBadge,
   StudioTagEditor,
   StudioVerticalWordToggle,
 } from "./primitives/StudioControls"
@@ -76,17 +73,17 @@ export type {
   StudioButtonVariant,
   StudioTwoLineButtonProps,
   StudioSplitTwoLineButtonProps,
-  StudioActionButtonProps,
   StudioLegendMultiDropdownProps,
   StudioLegendMultiDropdownOption,
   StudioCounterProps,
+  StudioDoubleSplitSideTextCounterProps,
+  StudioDoubleSplitSideCounterProps,
   StudioSideTextCounterProps,
   StudioSideTextCounterIconProps,
   StudioSplitTextInputProps,
   StudioSplitTextInputLayout,
-  StudioLeftCounterProps,
   StudioLeftWordCounterProps,
-  StudioLeftWordSliderProps,
+  StudioSliderProps,
   StudioLeftWord,
   StudioLeftWordVariant,
   StudioControlTone,
@@ -124,13 +121,23 @@ export type {
   StudioBrainStatusAppearance,
   StudioBrainStatusBadgeSize,
   StudioSpectrumTagProps,
+  SpectrumTagSize,
   StudioCloseableBadgeProps,
+  StudioEditableCloseableBadgeProps,
   StudioTagEditorProps,
 } from "./primitives/StudioControls"
-export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
-export { StudioPanelAccordion } from "./primitives/StudioPanelAccordion";
-export type { StudioPanelAccordionProps, StudioPanelAccordionItem } from "./primitives/StudioPanelAccordion";
-export type { StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioDoubleSplitWordCounterProps, StudioToggleAppearance } from "./primitives/StudioValueToggles";
+export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
+export { StudioPanelModule } from "./primitives/StudioPanelModule";
+export { StudioBetaButtonDesignModule } from "./primitives/StudioBetaButtonDesignModule";
+export type { StudioBetaButtonDesignModuleProps } from "./primitives/StudioBetaButtonDesignModule";
+export type { StudioPanelModuleProps, StudioPanelModuleItem } from "./primitives/StudioPanelModule";
+export type { StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioDoubleSideTextCounterProps, StudioDoubleSideTextCounterSide, StudioBarToggleProps, StudioDoubleSplitBarToggleProps, StudioDoubleSplitWordCounterProps, StudioToggleAppearance } from "./primitives/StudioValueToggles";
+export { StudioLabeledDoubleSideToggle } from "./primitives/StudioLabeledDoubleSideToggle";
+export type { StudioLabeledDoubleSideToggleProps, StudioLabeledDoubleSideToggleSide } from "./primitives/StudioLabeledDoubleSideToggle";
+export { StudioBarToggleTooltip } from "./primitives/StudioBarToggleTooltip";
+export type { StudioBarToggleTooltipProps } from "./primitives/StudioBarToggleTooltip";
+export { StudioTagEditorBox } from "./primitives/StudioTagEditorBox";
+export type { StudioTagEditorBoxProps } from "./primitives/StudioTagEditorBox";
 export { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "./primitives/StudioComponentGrid"
 export { StudioVideoCatalogDropdown, StudioVideoStandIn } from "./primitives/StudioVideoCatalogDropdown"
 export type { StudioVideoCatalogDropdownProps, StudioVideoOption } from "./primitives/StudioVideoCatalogDropdown"
@@ -155,6 +162,8 @@ export type { StudioComponentGridProps, StudioComponentGridCellProps, StudioGrid
 
 export { StudioDropdown } from "./primitives/StudioDropdown"
 export type { StudioDropdownOption, StudioDropdownProps } from "./primitives/StudioDropdown"
+export { StudioChevronLeftDropdown, StudioChevronRightDropdown, StudioIconChevronDropdown } from "./primitives/StudioChevronDropdowns"
+export type { StudioChevronDropdownOption, StudioChevronDropdownProps, StudioIconChevronDropdownProps } from "./primitives/StudioChevronDropdowns"
 export {
   SubToolboxKpiCard,
   SubToolboxSplitDropdown,
@@ -173,42 +182,27 @@ export {
   SubToolboxSplit,
   SubToolboxStack,
 } from "./layouts"
-export {
-  MetadataEditorRecipe,
-  SearchResultsRecipe,
-  VideoSelectorRecipe,
-  STUDIO_RECIPE_IDS,
-} from "./recipes"
-export type {
-  MetadataEditorRecipeProps,
-  StudioRecipeId,
-  VideoSelectorRecipeProps,
-} from "./recipes"
 
 export { StudioSplitAccordion } from "./primitives/StudioSplitAccordion"
 export type { StudioSplitAccordionItem, StudioSplitAccordionProps, StudioSplitAccordionLayout, StudioSplitAccordionSize } from "./primitives/StudioSplitAccordion"
 
 export { StudioPublishingCard } from "./compositions/StudioPublishingCard"
+export { StudioSplitLeftBadgeSwitch } from "./compositions/StudioSplitLeftBadgeSwitch"
+export type { StudioSplitLeftBadgeSwitchProps } from "./compositions/StudioSplitLeftBadgeSwitch"
 export type { StudioPublishingCardProps, StudioPublishingCardMetadata, StudioPublishingCardOption, StudioPublishingCardSize } from "./compositions/StudioPublishingCard"
 
 export { ConfirmedFamilyModule, ConfirmedPrimitiveModule, ConfirmedDefaultsModule } from "../components/studio-hub/ConfirmedCatalogModules"
 export type { ConfirmedModuleProps } from "../components/studio-hub/ConfirmedCatalogModules"
 
 
-export { StudioInterModule } from "./primitives/StudioInterModule"
-export { StudioResponseMetaRow } from "./primitives/StudioResponseMetaRow"
-export type { StudioResponseMetaRowProps, StudioResponseMetaRowSize } from "./primitives/StudioResponseMetaRow"
+export { StudioInterModule, StudioTwoLineInterModule } from "./primitives/StudioInterModule"
 export type { StudioInterModuleProps, StudioInterModuleSize } from "./primitives/StudioInterModule"
 
 
 export { StudioLedBadgeTab } from "./primitives/StudioLedBadgeTab"
 export type { StudioLedBadgeTabProps, StudioLedBadgeTabMode, StudioLedAnimation, StudioLedAlert, StudioLedTone } from "./primitives/StudioLedBadgeTab"
 
-export { StudioChatComposerDock } from "./primitives/StudioChatComposerDock"
-export type { StudioChatComposerDockProps, StudioChatComposerDockLayout } from "./primitives/StudioChatComposerDock"
 
-export { StudioChatResponseShell } from "./primitives/StudioChatResponseShell"
-export type { StudioChatResponseShellProps, StudioChatResponseShellSize } from "./primitives/StudioChatResponseShell"
 
 export { StudioCalendarEventChip, StudioCalendarMultiDayBar, StudioCalendarThumbnailEventChip, StudioCalendarMediaRail } from "./primitives/StudioCalendarPrimitives"
 export type { StudioCalendarEventKind, StudioCalendarMiniSegment, StudioCalendarEventChipProps, StudioCalendarMultiDayBarProps, StudioCalendarThumbnailEventChipProps, StudioCalendarMediaRailProps } from "./primitives/StudioCalendarPrimitives"
@@ -247,3 +241,10 @@ export type { StudioTagInputEditorProps, StudioTagInputEditorVariant } from "./p
 
 export { StudioDataVisualModule } from "./primitives/StudioDataVisualModule";
 export type { StudioDataVisualModuleProps, StudioDataVisualStat, StudioDataVisualControllerRow } from "./primitives/StudioDataVisualModule";
+
+// Four coordinated segmented-control primitives (single/multi × standard/split-left).
+export { StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect } from "./primitives/StudioSegmentedControls"
+export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmentedMultiSelectProps } from "./primitives/StudioSegmentedControls"
+
+export { StudioSegmentedIconButtonGroup } from "./primitives/StudioSegmentedIconButtonGroup"
+export type { StudioSegmentedIconButtonGroupProps, StudioSegmentedIconOption } from "./primitives/StudioSegmentedIconButtonGroup"

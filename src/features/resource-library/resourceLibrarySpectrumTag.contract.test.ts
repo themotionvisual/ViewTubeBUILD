@@ -32,7 +32,6 @@ describe("Resource Library Spectrum Tag contract", () => {
       "StudioCalendarMultiDayBar",
       "StudioCalendarThumbnailEventChip",
       "StudioCalendarMediaRail",
-      "StudioChatComposerDock",
       "StudioPublishingCard",
       "ResourceLibrarySplitButton",
     ]) {

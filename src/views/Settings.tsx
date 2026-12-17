@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { useBrain } from "../context/useBrain"
+import { useGeminiKey } from "../context/GeminiKeyContext"
 import { useUnifiedAccount } from "../context/UnifiedAccountContext"
 import {
   createBillingPortalSession,
@@ -14,7 +15,7 @@ import {
 import { loadAiBrainContext } from "../services/aiBrainContext"
 import { downloadExportBundle } from "../services/dataExport"
 import { googleService } from "../services/googleService"
-import { getVaultSnapshot, setVaultSnapshot } from "../services/keyVault"
+import { getVaultSnapshot } from "../services/keyVault"
 import {
   clearAnalyticsStateForFreshSync,
   clearCachedDataSoft,
@@ -48,7 +49,8 @@ const Settings: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const account = useUnifiedAccount()
-  const { authState, channelConnection, connectChannel, disconnectChannel } = useBrain()
+  const { validateAndSaveKey } = useGeminiKey()
+  const { authState, channelConnection, channelIdentity, connectChannel, disconnectChannel } = useBrain()
   const isAuth = account.snapshot.authentication.status === "authenticated" || authState.isAuthenticated
 
   const [geminiKey, setGeminiKey] = useState("")
@@ -62,8 +64,8 @@ const Settings: React.FC = () => {
   const [loadingPlan, setLoadingPlan] = useState<SubscriptionPlanId | null>(null)
   const [billingStatus, setBillingStatus] = useState<string | null>(null)
   const [currentEmail, setCurrentEmail] = useState("")
+  const [hasByokPermission, setHasByokPermission] = useState(false)
   const [customReferralCode, setCustomReferralCode] = useState("")
-  const [customTopupAmount, setCustomTopupAmount] = useState("50")
   const [notifyBilling, setNotifyBilling] = useState(() => localStorage.getItem("vt.settings.billing-alerts") !== "off")
   const [confirmation, setConfirmation] = useState<SettingsConfirmationKind | null>(null)
   const [confirmationText, setConfirmationText] = useState("")
@@ -72,13 +74,14 @@ const Settings: React.FC = () => {
   const query = new URLSearchParams(location.search)
   const activePanel = resolveSettingsPanel(query.get("panel"))
   const entitlement = getCurrentEntitlement()
-  const canViewGeminiKey = entitlement.tier === "large" || isOwnerEmail(currentEmail)
+  const canViewGeminiKey = hasByokPermission
   const showInternalOpsLink = isOwnerEmail(currentEmail)
   const profileName = account.snapshot.profile.displayName || authState.channelName || ""
   const profileHandle = account.snapshot.google.channelHandle || authState.channelHandle || ""
   const displayedChannelHandle = handleInput
   const connected = account.snapshot.google.status === "connected" || channelConnection.isConnected
-  const brainContext = loadAiBrainContext()
+  const activeChannelId = account.snapshot.google.channelId || channelIdentity.channelId || null
+  const brainContext = loadAiBrainContext(activeChannelId)
   const readiness = resolveSettingsReadiness(
     account.snapshot,
     connected,
@@ -96,6 +99,27 @@ const Settings: React.FC = () => {
   useEffect(() => {
     setGeminiKey(getVaultSnapshot().gemini || "")
   }, [])
+
+  useEffect(() => {
+    let active = true
+    const configuredBase = import.meta.env.VITE_ACCOUNT_API_BASE as string | undefined
+    const apiBase = (configuredBase || window.location.origin).replace(/\/$/, "")
+    if (!isAuth) {
+      setHasByokPermission(false)
+      return () => { active = false }
+    }
+    fetch(`${apiBase}/api/account/ai-permissions`, {
+      credentials: "include",
+      headers: { Accept: "application/json" },
+    })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((payload) => {
+        if (active) setHasByokPermission(payload?.permissions?.byok === true)
+      })
+      .catch(() => { if (active) setHasByokPermission(false) })
+    return () => { active = false }
+  }, [isAuth, account.snapshot.profile.email])
+
 
   useEffect(() => {
     const snapshotEmail = account.snapshot.profile.email?.toLowerCase()
@@ -159,10 +183,15 @@ const Settings: React.FC = () => {
     disconnectChannel()
   }
 
-  const handleSaveGeminiKey = () => {
-    setVaultSnapshot({ gemini: geminiKey })
-    setSettingsSaveStatus("API key saved.")
-    setTimeout(() => setSettingsSaveStatus(null), 2500)
+  const handleSaveGeminiKey = async () => {
+    setSettingsSaveStatus("Validating Gemini API key...")
+    const valid = await validateAndSaveKey(geminiKey)
+    if (!valid) {
+      setSettingsSaveStatus("Gemini key validation failed. Review the key and try again.")
+      return
+    }
+    setGeminiKey("")
+    setSettingsSaveStatus("Gemini API key validated and saved in this browser's key vault.")
     window.dispatchEvent(new Event("yt_settings_updated"))
   }
 
@@ -258,27 +287,6 @@ const Settings: React.FC = () => {
     }
   }
 
-  const handleCustomTopup = async () => {
-    const amountUsd = Math.max(0, Number(customTopupAmount) || 0)
-    if (amountUsd <= 0) {
-      setBillingStatus("Enter a valid top-up amount.")
-      return
-    }
-    try {
-      setBillingStatus("Creating custom top-up checkout session...")
-      const session = await createCheckoutSession({
-        planId: "creator_plus",
-        successUrl: `${window.location.origin}/account?panel=billing`,
-        cancelUrl: `${window.location.origin}/account?panel=billing`,
-        mode: "topup",
-        topupSku: `custom_${amountUsd.toFixed(2)}`,
-      })
-      window.location.href = session.checkoutUrl
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      setBillingStatus(isTopupStripeConfigError(message) ? "Custom top-up checkout is not configured yet." : `Custom top-up failed: ${message}`)
-    }
-  }
 
   const openConfirmation = (kind: SettingsConfirmationKind) => {
     confirmationTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -332,7 +340,6 @@ const Settings: React.FC = () => {
         currentEmail={currentEmail}
         currentHandleValue={displayedChannelHandle}
         customReferralCode={customReferralCode}
-        customTopupAmount={customTopupAmount}
         dataResetStatus={dataResetStatus}
         entitlement={entitlement}
         exportStatus={exportStatus}
@@ -347,8 +354,6 @@ const Settings: React.FC = () => {
         onChoosePlan={handleChoosePlan}
         onConnectChannel={handleAccountAction}
         onCustomReferralCodeChange={setCustomReferralCode}
-        onCustomTopup={handleCustomTopup}
-        onCustomTopupAmountChange={setCustomTopupAmount}
         onDeleteAccount={() => openConfirmation("delete")}
         onDisconnectChannel={() => void handleDisconnectAccountChannel()}
         onExport={() => void handleExport()}
@@ -378,7 +383,7 @@ const Settings: React.FC = () => {
         showKey={showKey}
       />
 
-      {activePanel === "ai" ? <ChannelContextSettingsSection /> : null}
+      {activePanel === "ai" ? <ChannelContextSettingsSection channelId={activeChannelId} /> : null}
       {activePanel === "widgets" ? <DashboardWidgetsSettingsSection /> : null}
       {activePanel === "help" ? <SettingsHelpSection onNavigate={navigate} /> : null}
       </SettingsWorkspace>

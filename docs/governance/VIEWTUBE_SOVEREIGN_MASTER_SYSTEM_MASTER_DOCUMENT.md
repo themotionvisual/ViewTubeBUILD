@@ -361,3 +361,15 @@ The source plan requires schema review, donor recovery, migration/no-loss tests 
 ### LOG-PROGRAM-0015 — Master resource index correction
 
 Updated the resource index to remove stale claims that the Task Index HTML still lives under `artifacts/task-index/`, correct the Task Index ↔ Authority bind from dual-write to receipt-gated projection, mark Conversation OS active, and distinguish the verified repository default branch from production `main`. The requirements plan is now identified as a reference donor; Task Index VNext Section 9C remains approval-gated by `VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12`. Current Task Index path and 1,577-row / 36-module corpus are linked.
+
+
+### LOG-PROGRAM-0016 — PR #15 completion and coverage follow-up
+
+- **occurred_at:** `2026-12-10` · **repository:** `ViewtubeConor/Viewtube`
+- **parent PR:** [#15](https://github.com/ViewtubeConor/Viewtube/pull/15) · merged commit `bca1b20ae9ea1d123dc6440cb7f0bab960ec2ed8`
+- **follow-up program:** [PR #15 Completion and Coverage Program](../platform/PR15_COMPLETION_AND_COVERAGE_PROGRAM_2026-12-10.md)
+- **follow-up branch:** `codex/pr15-completion-coverage-2026-12-10`
+
+Created a separate follow-up program for the five macro workstreams delivered by PR #15: Gemini modernization (11), authentication transport (7), AI credit governance (10), Stripe lifecycle (13), and Beta Mode (15). The program preserves PR #15 as merged historical work and translates the re-audit findings into concrete implementation tasks, acceptance criteria, integration tests, and release evidence requirements.
+
+The earlier conversational completion percentages are explicitly classified as qualitative estimates, not repository metrics or canonical task statuses. No existing task IDs or lifecycle statuses were changed, and no new IDs were invented. Individual child tasks must be created through Task Authority and linked to their parent macro task. Each reported gap must be revalidated against the target-branch code before implementation to avoid duplicating work already completed by later commits.

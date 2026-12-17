@@ -56,7 +56,6 @@ import {
   SubToolboxToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 import {
-  StudioActionButton,
   StudioButton,
   StudioInput,
   StudioTextInput,
@@ -887,7 +886,7 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                   ))}
                 </SubToolboxGrid>
                 <SubToolboxActions columns={2}>
-                  <StudioActionButton
+                  <StudioButton
                     tone="accent"
                     loading={autoFillLoading}
                     disabled={!project.categories["concept-direction"].payload.brief.trim()}
@@ -920,8 +919,8 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                   >
                     <WandSparkles size={18} />
                     Auto-Fill Director
-                  </StudioActionButton>
-                  <StudioActionButton
+                  </StudioButton>
+                  <StudioButton
                     tone="neutral"
                     onClick={() => {
                       setScopeKey("project")
@@ -931,7 +930,7 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                   >
                     <SlidersHorizontal size={18} />
                     Direct Manually
-                  </StudioActionButton>
+                  </StudioButton>
                 </SubToolboxActions>
                 {autoFillSummary ? (
                   <SubToolboxSurface tone="subtle" role="status">
@@ -1593,9 +1592,9 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                     }}
                   >{conflictCount ? "Resolve Conflicts" : "Preview Plan"}</StudioSplitLeftButton>
                 </SubToolboxActions>
-                <StudioActionButton tone="accent" disabled title="Provider adapters, cost reservation and persistent generation queue are the next execution layer.">
+                <StudioButton tone="accent" disabled title="Provider adapters, cost reservation and persistent generation queue are the next execution layer.">
                   <Sparkles size={19} />Generate — Provider Layer Next
-                </StudioActionButton>
+                </StudioButton>
               </SubToolboxStack>
             </SubToolbox>
           </div>

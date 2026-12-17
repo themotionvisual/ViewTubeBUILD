@@ -1,0 +1,109 @@
+[
+  {
+    "viewport": 1280,
+    "counts": {
+      "representatives": 111,
+      "modules": 276,
+      "controlTargets": 690,
+      "wrapperFallbacks": 0,
+      "duplicateKeys": 303
+    },
+    "statusCounts": {
+      "MATCH": 75,
+      "MISSING_IN_MODULES": 28,
+      "MISSING_IN_REPRESENTATIVES": 199,
+      "MISMATCHED_TARGET": 6,
+      "DIVERGENT": 1,
+      "CONTEXT_MISMATCH": 1,
+      "UNVERIFIED_TARGET": 0
+    },
+    "divergences": [
+      {
+        "key": "StudioCloseableBadge|44px",
+        "changed": [
+          {
+            "prop": "fontSize",
+            "representative": "10px",
+            "module": "18px"
+          },
+          {
+            "prop": "fontWeight",
+            "representative": "800",
+            "module": "1000"
+          }
+        ],
+        "cause": "Confirmed catalog label selector styles the direct span primitive root; see PR #51. Not established as production primitive CSS drift."
+      }
+    ],
+    "contextMismatches": [
+      {
+        "key": "StudioUploadFrame|641.3px",
+        "reason": "same semantic control, different composition presentation context",
+        "representativeClass": "vt-studio-upload-frame vt-studio-publishing-card__upload",
+        "moduleClass": "vt-studio-upload-frame"
+      }
+    ],
+    "mismatchedComponents": [
+      "StudioSplitLeftButton",
+      "StudioSpectrumTag",
+      "StudioSpectrumIcon",
+      "StudioBrainStatusBadge",
+      "StudioCalendarMultiDayBar",
+      "StudioCalendarThumbnailEventChip"
+    ]
+  },
+  {
+    "viewport": 390,
+    "counts": {
+      "representatives": 113,
+      "modules": 280,
+      "controlTargets": 690,
+      "wrapperFallbacks": 0,
+      "duplicateKeys": 297
+    },
+    "statusCounts": {
+      "MATCH": 68,
+      "MISSING_IN_MODULES": 35,
+      "MISSING_IN_REPRESENTATIVES": 210,
+      "MISMATCHED_TARGET": 8,
+      "DIVERGENT": 1,
+      "CONTEXT_MISMATCH": 1,
+      "UNVERIFIED_TARGET": 0
+    },
+    "divergences": [
+      {
+        "key": "StudioCloseableBadge|44px",
+        "changed": [
+          {
+            "prop": "fontSize",
+            "representative": "10px",
+            "module": "18px"
+          },
+          {
+            "prop": "fontWeight",
+            "representative": "800",
+            "module": "1000"
+          }
+        ],
+        "cause": "Confirmed catalog label selector styles the direct span primitive root; see PR #51. Not established as production primitive CSS drift."
+      }
+    ],
+    "contextMismatches": [
+      {
+        "key": "StudioUploadFrame|171px",
+        "reason": "same semantic control, different composition presentation context",
+        "representativeClass": "vt-studio-upload-frame vt-studio-publishing-card__upload",
+        "moduleClass": "vt-studio-upload-frame"
+      }
+    ],
+    "mismatchedComponents": [
+      "StudioSplitLeftButton",
+      "StudioSpectrumTag",
+      "StudioSpectrumIcon",
+      "StudioBrainStatusBadge",
+      "StudioCalendarMultiDayBar",
+      "StudioCalendarThumbnailEventChip",
+      "StudioAlert"
+    ]
+  }
+]

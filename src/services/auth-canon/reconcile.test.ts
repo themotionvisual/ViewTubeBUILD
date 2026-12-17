@@ -137,4 +137,22 @@ describe("reconcileAccountStatus", () => {
   const result = reconcileAccountStatus({ snapshot: s, tokenPresent: true })
   expect(result.avatarUrl).toBe("https://x/channel.png")
  })
+
+ it("a revoked credential outranks a snapshot that still says connected", () => {
+  const s = snap("authenticated", "connected", true)
+  const result = reconcileAccountStatus({ snapshot: s, tokenPresent: false, credentialState: "reconnect_required" })
+  expect(result.status).toBe("needs_reconnect")
+  expect(result.canUseYouTubeApis).toBe(false)
+ })
+
+ it("does not tell an anonymous visitor to reconnect a channel they never had", () => {
+  const result = reconcileAccountStatus({ snapshot: null, tokenPresent: false, credentialState: "reconnect_required" })
+  expect(result.status).toBe("anonymous")
+ })
+
+ it("a healthy credential leaves the reconciled status alone", () => {
+  const s = snap("authenticated", "connected", true)
+  const result = reconcileAccountStatus({ snapshot: s, tokenPresent: false, serverEnabled: true, credentialState: "connected" })
+  expect(result.status).toBe("ready")
+ })
 })

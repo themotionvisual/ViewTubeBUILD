@@ -51,6 +51,8 @@ Recovery-specific operating material lives in recovery/Index.md.
 Task Index: [ViewTube-Task-Index.html](recovery/task-index/ViewTube-Task-Index.html) — shared human/agent/developer task workspace with its manager skill embedded.  
 Task Index provenance: [task-index/PROVENANCE.md](recovery/task-index/PROVENANCE.md).
 
+Registry-generated resource directory: [Resource Directory](generated/RESOURCE_DIRECTORY.md) — category-level primary authorities and supporting documents generated from `docs/registry.json`.
+
 ## Navigation rule
 
 Canonical current knowledge belongs directly under docs/.
@@ -81,6 +83,7 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [Task Index Operating Guide](governance/TASK_INDEX_OPERATING_GUIDE.md) — shared HTML workflow, human/agent collaboration, 8 statuses and embedded AI-efficient manager skill.
 - [Task Index ↔ Task Authority Bind](governance/TASK_INDEX_TASK_AUTHORITY_BIND.md) — UI status ↔ lifecycle mapping.
 - [Update Implementation Plan](governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md) — Phases A–F.
+- [Registry-Generated Resource Directory](generated/RESOURCE_DIRECTORY.md) — category-level primary authorities and supporting documents, projected from `docs/registry.json`.
 - [Initial Implementation Plan](governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md) — requirements baseline.
 - [Studio Controls Domain](domains/STUDIO_CONTROLS.md) — control primitives, tokens, catalog and visual certification.
 - [Beta Branch Collection Domain](domains/BETA_BRANCH_COLLECTION.md) — branch provenance, feature preservation and selective integration.
@@ -111,3 +114,13 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [Publisher/Manager channel-connected controls plan](plans/VIEWTUBE_PUBLISHER_MANAGER_CHANNEL_CONNECTED_CONTROLS_PLAN_2026-10-09.md)
 - [Publisher metadata and Render conversation record](recovery/Conversation-Publisher-Metadata-Render-2026-10-09.md)
 - [Publisher Render API Startup Blocker](recovery/Publisher-Render-API-Startup-Blocker-2026-10-16.md)
+
+## Partnerships & Strategic Resources
+
+- [Partnerships & Strategic Resources Domain](domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md) — external partners, startup programs, grants, funding, provider/cloud credits, creator sponsorships, applications, pitches and agreements.
+- [Betaworks Camp Application Strategy](domains/partnerships-and-strategic-resources/BETAWORKS_CAMP_APPLICATION_STRATEGY.md) — program research, ViewTube positioning, evidence matrix and interview preparation.
+- [Betaworks Partner Pitch](domains/partnerships-and-strategic-resources/BETAWORKS_PARTNER_PITCH.md) — founder-review pitch and outreach draft; not submitted.
+- [Betaworks Application Readiness Plan](domains/partnerships-and-strategic-resources/BETAWORKS_APPLICATION_READINESS_PLAN.md) — gated execution plan; founder facts, product evidence and submission require human review.
+- [Partnership Source Inventory](domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md) and [Opportunity Register](domains/partnerships-and-strategic-resources/OPPORTUNITY_REGISTER.md) — source provenance and opportunity status.
+- [Partner Pipeline & Data Room](domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md) — operational workflow and evidence safeguards.
+- Historical donor material is retained under [partnerships-and-strategic-resources/historical](domains/partnerships-and-strategic-resources/historical/README.md).

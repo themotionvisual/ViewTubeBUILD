@@ -77,8 +77,8 @@ describe("Video Manager canonical Studio Hub contract", () => {
   expect(source).not.toContain('bg-[#00ff99]/20 border-[4px]')
  })
 
- it("uses the canonical rich L0 video selector family", () => {
-  expect(source).toContain("SubToolboxVideoSelector")
+ it("uses the canonical catalog video dropdown", () => {
+  expect(source).toContain("StudioVideoCatalogDropdown")
   expect(source).toContain('level="l0"')
   expect(source).toContain('searchIcon={<Search')
   expect(source).not.toContain('title="Choose Video"')

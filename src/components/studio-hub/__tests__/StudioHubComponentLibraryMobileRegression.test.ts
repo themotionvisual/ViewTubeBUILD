@@ -16,7 +16,7 @@ describe("Studio Hub Component Library mobile regression", () => {
     expect(catalog).toContain('data-vt-library-component="StudioButton"')
     expect(catalog).toContain('data-vt-library-component="StudioDropdown"')
     expect(catalog).toContain('data-vt-library-component="StudioCounter"')
-    expect(catalog).toContain('data-vt-library-component="StudioDoubleSplitSlider"')
+    expect(catalog).toContain('data-vt-library-component="StudioSlider"')
     expect(catalog.indexOf("<ConfirmedPrimitiveGridOverview />")).toBeLessThan(catalog.indexOf("<ConfirmedDirectPrimitiveRows />"))
     expect(grid).toContain('data-vt-studio-component-grid="true"')
     expect(styles).toContain(".vt-confirmed-primitive-grid-overview")
@@ -144,7 +144,7 @@ describe("Studio Hub Component Library mobile regression", () => {
       "Media Timecode", "Media Duration Badge", "Media Caption Toggle", "Media Speed Control",
       "Media Poster Frame", "Media Status", "Media Player", "Media Transport Bar",
       "Media Queue", "Media Inspector", "Media Review Panel",
-      "Labeled Input", "Labeled Textarea", "Video Selector", "Mini SubToolbox",
+      "Labeled Input", "Labeled Textarea", "Mini SubToolbox",
     ]) expect(migration).toContain(`"${family}"`)
 
     expect(media).toContain("SubToolboxMediaPlayer")
@@ -164,14 +164,12 @@ describe("Studio Hub Component Library mobile regression", () => {
     const css = read("src/styles/subtoolbox-system.css")
     const toolboxCss = read("src/styles/toolbox-system.css")
 
-    for (const family of ["Labeled Input", "Labeled Textarea", "Video Selector", "Mini SubToolbox"]) {
+    for (const family of ["Labeled Input", "Labeled Textarea", "Mini SubToolbox"]) {
       expect(migration).toContain(`"${family}"`)
     }
     expect(migration).toContain("StudioTextInput")
     expect(migration).toContain("StudioTextArea")
-    expect(primitives).toContain("SubToolboxVideoSelector")
     expect(toolbox).toContain("MiniSubToolbox")
-    expect(css).toContain(".vt-subtoolbox-video-selector")
     expect(css).toContain(".vt-studio-floating-field")
     expect(toolboxCss).toContain(".vt-mini-subtoolbox")
   })
@@ -298,7 +296,7 @@ describe("Studio Hub Component Library mobile regression", () => {
       "StudioLegendMultiDropdown", "StudioSplitLeftDropdown", "StudioArrowToggle",
       "StudioBarToggle", "StudioWordToggle", "StudioTextInput", "StudioTextArea",
       "StudioTextBox", "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter",
-      "StudioSideCounter", "StudioDoubleSplitSlider", "StudioSplitAccordion",
+      "StudioCounter", "StudioSlider", "StudioSplitAccordion",
     ]
     expect(catalog).toContain('title="Direct Imported Primitive Representatives · Standard"')
     for (const primitive of expectedRows) {

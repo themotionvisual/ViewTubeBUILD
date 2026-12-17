@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import {
   Activity,
+  Code2,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
@@ -871,6 +872,15 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                   <button
                     type="button"
                     className="vt-adaptive-nav__diagnostics-toggle"
+                    onClick={() => { setDrawerOpen(false); navigate("/development") }}
+                    aria-label="Open Development page"
+                  >
+                    <Code2 aria-hidden="true" />
+                    <span className="vt-adaptive-nav__diagnostics-label">Development</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="vt-adaptive-nav__diagnostics-toggle"
                     role="switch"
                     aria-checked={diagnosticsOn}
                     onClick={() => setDiagnosticOverlayEnabled(!diagnosticsOn)}
@@ -902,6 +912,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                 <kbd>⌘K</kbd>
               </button>
             ) : null}
+            <button type="button" className="vt-adaptive-nav__developer-trigger" onClick={() => navigate("/development")} aria-label="Open Development page" title="Development"><Code2 aria-hidden="true" /><span>Development</span></button>
             {layout === "top" ? (
               <button ref={registerControl} type="button" className="vt-adaptive-nav__enter-sidebar" onClick={animateToSidebar} aria-label="Use wide sidebar" title="Wide sidebar">
                 <PanelLeft aria-hidden="true" />

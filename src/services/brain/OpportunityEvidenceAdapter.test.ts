@@ -297,7 +297,7 @@ describe("Opportunity Radar to Tactics Engine handoff contract", () => {
       targetOutcome: "Improve qualified watch time", actionSteps: ["Draft a follow-up"],
       prerequisites: [], expectedImpact: { hypothesis: "May improve watch time", confidence: 0.55, horizon: "28d" },
       risks: ["Relative ranking is not causal evidence"],
-      successMetrics: [{ metricId: "watch_time", targetDirection: "increase", guardrail: false }],
+      successMetrics: [{ metricId: "watch_time", targetDirection: "increase" as const, guardrail: false }],
       approvalState: "pending" as const, operationId: null,
     }
     expect(validateTacticProposal(result.packet, { ...tactic, sourceOpportunityId: "other" }))

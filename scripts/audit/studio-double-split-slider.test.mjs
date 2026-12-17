@@ -7,9 +7,9 @@ const styles = readFileSync("src/styles/studio-control-system.css", "utf8");
 const catalog = readFileSync("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx", "utf8");
 
 test("StudioDoubleSplitSlider is built on the canonical double-split shell", () => {
-  assert.match(controls, /export const StudioDoubleSplitSlider[\s\S]*?layout="double"/);
-  assert.match(controls, /"data-vt-studio-slider": "double-split"/);
-  assert.match(controls, /leftRailContent=\{[\s\S]*?rightRailContent=\{/);
+  assert.match(controls, /export const StudioDoubleSplitSlider[\s\S]*?layout=\{layout\}/);
+  assert.match(controls, /"data-vt-studio-slider": layout === "double" \? "double-split" : layout/);
+  assert.match(controls, /leftRailContent=\{layout !== "right"/);
 });
 
 test("StudioDoubleSplitSlider exposes an accessible range with live value and reset action", () => {
@@ -36,7 +36,7 @@ test("slider styling keeps the L1 track and rectangular v2 handle at all Studio 
 
 test("confirmed primitive catalog includes standard, compact, and micro slider specimens", () => {
   assert.match(catalog, /StudioDoubleSplitSlider/);
-  assert.match(catalog, /StudioDoubleSplitSlider · Supreme \+ Standard \+ Compact \+ Mini \+ Micro/);
+  assert.match(catalog, /StudioSlider · Split Left \/ Split Right \/ Double Split · Five Sizes/);
 });
 
 
@@ -62,16 +62,14 @@ test("arrow, side, double-side, and double-split word controls use counter chara
 
 
 test("slider counter rails render the exact shared side-counter action buttons", () => {
-  const sliderStart = controls.indexOf("export const StudioDoubleSplitSlider:");
-  const sliderEnd = controls.indexOf("StudioDoubleSplitSlider.displayName", sliderStart);
+  const sliderStart = controls.indexOf("export const StudioSlider:");
+  const sliderEnd = controls.indexOf("StudioSlider.displayName", sliderStart);
   const slider = controls.slice(sliderStart, sliderEnd);
   assert.match(slider, /className="vt-studio-side-counter__actions"/);
   assert.match(slider, /<button type="button" className=\{increment\.isHolding \? "is-holding" : undefined\}/);
   assert.match(slider, /<button type="button" className=\{decrement\.isHolding \? "is-holding" : undefined\}/);
   assert.doesNotMatch(slider, /className=\{\x60vt-studio-stepper-button/);
-  const leftWordStart = controls.indexOf("export const StudioLeftWordSlider:");
-  const leftWordEnd = controls.indexOf("StudioLeftWordSlider.displayName", leftWordStart);
-  assert.match(controls.slice(leftWordStart, leftWordEnd), /leftControls="counter"/);
+
 });
 
 test("slider counter button geometry and icon sizing are inherited from the shared side-counter rules", () => {
@@ -80,4 +78,25 @@ test("slider counter button geometry and icon sizing are inherited from the shar
   assert.match(styles, /\.vt-studio-side-counter__actions button svg\s*\{[^}]*width:\s*42px/s);
   assert.doesNotMatch(styles, /\.vt-studio-double-split-slider\.is-counter-controls \.vt-studio-double-split-slider__counter > button\s*\{/);
   assert.doesNotMatch(styles, /\.vt-studio-double-split-slider\.is-counter-controls \.vt-studio-double-split-slider__counter svg\s*\{/);
+});
+
+
+test("StudioSlider supports all three rail positions from one implementation", () => {
+  assert.match(controls, /layout\?: "left" \| "right" \| "double"/);
+  assert.match(controls, /leftRailContent=\{layout !== "right"/);
+  assert.match(controls, /rightRailContent=\{layout === "right"/);
+  assert.match(controls, /export const StudioSlider:/);
+  assert.match(catalog, /StudioSlider layout="left"/);
+  assert.match(catalog, /StudioSlider layout="right"/);
+  assert.match(catalog, /StudioSlider layout="double"/);
+});
+
+
+test("canonical StudioSlider is represented in all three layouts and all five size tiers", () => {
+  assert.match(controls, /export const StudioSlider:/);
+  assert.match(catalog, /<StudioSlider layout="left"/);
+  assert.match(catalog, /<StudioSlider layout="right"/);
+  assert.match(catalog, /<StudioSlider layout={layout}/);
+  assert.match(catalog, /size={size}/);
+  assert.match(catalog, /\["supreme", "standard", "compact", "mini", "micro"\]/);
 });

@@ -1925,9 +1925,7 @@
 }
 .vt-confirmed-size-card strong { font-size: 8px; font-weight: 950; }
 .vt-confirmed-size-card span { font-size: 8px; line-height: 1.15; }
-.vt-confirmed-field-typography-exception,
-.vt-confirmed-action-exception { grid-column: 1 / -1; }
-.vt-confirmed-action-exception { border-style: dashed; }
+.vt-confirmed-field-typography-exception { grid-column: 1 / -1; }
 @media (max-width: 560px) {
   .vt-confirmed-global-grid { grid-template-columns: minmax(0, 1fr); }
   .vt-confirmed-size-grid { grid-template-columns: minmax(0, 1fr); }

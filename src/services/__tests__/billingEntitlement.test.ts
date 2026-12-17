@@ -15,6 +15,7 @@ import {
  setCustomReferralCodeOnce,
  writeStoredEntitlement,
  tierAtLeast,
+ TOPUP_DEFINITIONS,
 } from "../billingEntitlement"
 
 const createLocalStorageMock = () => {
@@ -43,6 +44,15 @@ describe("billing entitlement runtime", () => {
    value: localStorageMock,
   })
   vi.restoreAllMocks()
+ })
+
+ it("exposes only the fixed governed AI credit packs", () => {
+  expect(TOPUP_DEFINITIONS).toEqual([
+   { sku: "pack_10", priceUsd: 10, creditAmount: 1_000 },
+   { sku: "pack_25", priceUsd: 25, creditAmount: 2_750 },
+   { sku: "pack_50", priceUsd: 50, creditAmount: 5_500 },
+   { sku: "pack_100", priceUsd: 100, creditAmount: 12_500 },
+  ])
  })
 
  it("maps tier ordering correctly", () => {

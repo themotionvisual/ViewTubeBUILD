@@ -42,6 +42,7 @@
 !/README.md
 !/CLAUDE.md
 !/.env.billing.example
+!/.env.example
 !/.vercelignore
 !/skills-lock.json
 
@@ -79,6 +80,11 @@ docs/*
 !docs/ui/**
 !docs/studio/
 !docs/studio/**
+!docs/platform/
+!docs/platform/**
+# AI generation boundary and model governance notes.
+!docs/ai/
+!docs/ai/**
 # Herald conversation artifacts — screenshots, documents and versioned families
 # saved per conversation. Without this the deny-by-default `docs/*` above drops
 # them silently: the commit succeeds and captures nothing.

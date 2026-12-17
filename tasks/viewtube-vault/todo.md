@@ -1,3 +1,5 @@
+> **Current controlling plan:** `tasks/viewtube-vault/plan.md` (2026-12-09). Its Phase 0.5 SubToolbox usefulness audit and creator-first Library/Import/Inspector hierarchy supersede the older Lane A–G checklist ordering below. Do not resume old unchecked rows wholesale; reconcile each against current code and Task Index first. Integration crosswalk: `tasks/documentation-backlog-integration/ACTIVE-WORK-CROSSWALK-2026-12-10.md`.
+
 # ViewTube Vault Donor Re-Harvest — Task Ledger
 
 ## 2026-11-11 continuation on 10-31 target

@@ -64,14 +64,28 @@ describe("StudioInterModule", () => {
     expect(css).not.toMatch(/\.vt-studio-inter-module\s*\{[^}]*border-right:\s*[^0]/s)
   })
 
-  it("keeps both intermodule rails square and the module full-width", () => {
+  it("derives both intermodule rails and the header band from the size bracket", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-inter-module.css"), "utf8");
-    const overrides = readFileSync(resolve(process.cwd(), "src/styles/studio-control-distill-overrides.css"), "utf8");
     expect(css).toContain("width: 100%;");
-    expect(overrides).toContain("html body .vt-studio-inter-module__rail");
-    expect(overrides).toContain("height: var(--vt-im-rail-square);");
-    expect(overrides).toContain("width: var(--vt-im-rail-square);");
-    expect(overrides).toContain("grid-column: 1 / -1;");
+    // Single source: the rail is exactly one control height wide, like a split icon section.
+    expect(css).toContain("--vt-im-rail: var(--vt-im-face);");
+    expect(css).toContain("--vt-im-face: var(--vt-studio-control-height, 44px);");
+    expect(css).toContain(
+      "grid-template-columns: var(--vt-im-rail) minmax(0, 1fr) var(--vt-im-rail);",
+    );
+    expect(css).toMatch(
+      /\.vt-studio-inter-module__rail\s*\{[^}]*width: var\(--vt-im-rail\);/s,
+    );
+    expect(css).toMatch(
+      /\.vt-studio-inter-module__rail\s*\{[^}]*height: 100%;/s,
+    );
+    // The header band is locked to the tier height so the label cannot grow it.
+    expect(css).toMatch(
+      /\.vt-studio-inter-module__head\s*\{[^}]*height: var\(--vt-im-face\);/s,
+    );
+    expect(css).toMatch(
+      /\.vt-studio-inter-module__head\s*\{[^}]*max-height: var\(--vt-im-face\);/s,
+    );
   });
 
 })

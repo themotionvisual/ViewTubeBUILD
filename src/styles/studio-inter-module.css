@@ -10,10 +10,16 @@
 }
 
 .vt-studio-inter-module {
+  /* Size-bracket geometry comes from the tier tokens; the rail is one control
+     height wide, exactly like every split icon section. */
   --vt-im-stroke: var(--vt-studio-control-stroke, 3px);
   --vt-im-face: var(--vt-studio-control-height, 44px);
+  --vt-im-rail: var(--vt-im-face);
   --vt-im-font: var(--vt-studio-control-font-size, 38px);
   --vt-im-text-stroke: var(--vt-studio-control-text-stroke, 1px);
+  --vt-im-title-font: calc(var(--vt-im-font) * 0.42);
+  --vt-im-subtitle-font: calc(var(--vt-im-font) * 0.32);
+  --vt-im-copy-pad: 12px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -27,46 +33,9 @@
   color: #000;
 }
 
-.vt-studio-inter-module[data-size="supreme"] {
-  --vt-im-stroke: var(--vt-studio-supreme-stroke, 3px);
-  --vt-im-face: var(--vt-studio-supreme-height, 60px);
-  --vt-im-font: var(--vt-studio-supreme-font-size, 52px);
-  --vt-im-text-stroke: var(--vt-studio-supreme-text-stroke, 1px);
-  --vt-studio-control-icon-size: var(--vt-studio-supreme-icon-size, 52px);
-  --vt-studio-control-icon-stroke: var(--vt-studio-supreme-icon-stroke, 1.9);
-}
-
-.vt-studio-inter-module[data-size="standard"] {
-  --vt-studio-control-icon-size: var(--vt-studio-standard-icon-size, 38px);
-  --vt-studio-control-icon-stroke: var(--vt-studio-standard-icon-stroke, 1.9);
-}
-
-.vt-studio-inter-module[data-size="compact"] {
-  --vt-im-stroke: var(--vt-studio-compact-stroke, 2px);
-  --vt-im-face: var(--vt-studio-compact-height, 28px);
-  --vt-im-font: var(--vt-studio-compact-font-size, 24px);
-  --vt-im-text-stroke: var(--vt-studio-compact-text-stroke, 0.5px);
-  --vt-studio-control-icon-size: var(--vt-studio-compact-icon-size, 24px);
-  --vt-studio-control-icon-stroke: var(--vt-studio-compact-icon-stroke, 2);
-}
-
-.vt-studio-inter-module[data-size="mini"] {
-  --vt-im-stroke: var(--vt-studio-mini-stroke, 1.5px);
-  --vt-im-face: var(--vt-studio-mini-height, 20px);
-  --vt-im-font: var(--vt-studio-mini-font-size, 17.5px);
-  --vt-im-text-stroke: var(--vt-studio-mini-text-stroke, 0.4px);
-  --vt-studio-control-icon-size: var(--vt-studio-mini-icon-size, 17.5px);
-  --vt-studio-control-icon-stroke: var(--vt-studio-mini-icon-stroke, 1.6);
-}
-
-.vt-studio-inter-module[data-size="micro"] {
-  --vt-im-stroke: var(--vt-studio-micro-stroke, 1.5px);
-  --vt-im-face: var(--vt-studio-micro-height, 12px);
-  --vt-im-font: var(--vt-studio-micro-font-size, 10px);
-  --vt-im-text-stroke: var(--vt-studio-micro-text-stroke, 0.4px);
-  --vt-studio-control-icon-size: var(--vt-studio-micro-icon-size, 10px);
-  --vt-studio-control-icon-stroke: var(--vt-studio-micro-icon-stroke, 1.5);
-}
+/* Size tiers need no local overrides: [data-vt-studio-control][data-size] sets
+   --vt-studio-control-height/stroke/font-size/icon-size/icon-stroke for the tier,
+   and every intermodule geometry rule below reads those tokens. */
 
 .vt-studio-inter-module[data-tone="accent"] {
   --vt-studio-control-accent: var(--pair-b, #ff7f6b);
@@ -76,11 +45,15 @@
 .vt-studio-inter-module__head {
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: var(--vt-im-face) minmax(0, 1fr) var(--vt-im-face);
+  grid-template-columns: var(--vt-im-rail) minmax(0, 1fr) var(--vt-im-rail);
   align-items: stretch;
   width: 100%;
   min-width: 0;
+  /* The header is exactly one size-bracket band tall, whatever the label does. */
+  height: var(--vt-im-face);
   min-height: var(--vt-im-face);
+  max-height: var(--vt-im-face);
+  overflow: hidden;
   margin: 0;
   border: 0;
   border-top: var(--vt-im-stroke) solid #000;
@@ -116,12 +89,13 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: var(--vt-im-face);
-  min-width: var(--vt-im-face);
-  max-width: var(--vt-im-face);
+  /* Split icon section contract: one control height wide, full section height. */
+  width: var(--vt-im-rail);
+  min-width: var(--vt-im-rail);
+  max-width: var(--vt-im-rail);
   height: 100%;
-  min-height: 0;
-  aspect-ratio: 1 / 1;
+  min-height: 100%;
+  max-height: none;
   margin: 0;
   padding: 0;
   border: 0;
@@ -130,6 +104,7 @@
   font-size: var(--vt-im-font);
   font-weight: 1000;
   line-height: 1;
+  overflow: hidden;
   -webkit-text-stroke: 0;
 }
 
@@ -143,9 +118,14 @@
 
 .vt-studio-inter-module__rail > svg {
   display: block;
-  /* Match split badge / button rail icon contract for the active size bracket. */
-  width: min(var(--vt-studio-control-icon-size, var(--vt-im-face)), 90%);
-  height: min(var(--vt-studio-control-icon-size, var(--vt-im-face)), 90%);
+  /* Split icon section icon box: the tier icon size and tier icon stroke. */
+  width: var(--vt-studio-control-icon-size, var(--vt-im-face));
+  height: var(--vt-studio-control-icon-size, var(--vt-im-face));
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
   stroke: currentColor;
   stroke-width: var(--vt-studio-control-icon-stroke, 1.9);
 }
@@ -154,7 +134,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 var(--vt-im-copy-pad);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: clip;
@@ -162,66 +142,58 @@
   font-size: var(--vt-im-font);
   font-weight: 1000;
   line-height: 1;
-  letter-spacing: -.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
   -webkit-text-stroke: var(--vt-im-text-stroke) currentColor;
 }
 
-/* Two-line intermodule accordion header (title + description). Head grows; rails stretch full height (not forced square). */
-.vt-studio-inter-module--two-line > .vt-studio-inter-module__head,
-.vt-studio-inter-module[data-lines="two"] > .vt-studio-inter-module__head {
-  min-height: calc(var(--vt-im-face) * 1.35);
-}
-.vt-studio-inter-module--two-line .vt-studio-inter-module__rail,
-.vt-studio-inter-module[data-lines="two"] .vt-studio-inter-module__rail {
-  aspect-ratio: auto;
-  height: 100%;
-  min-height: 100%;
-}
+/* Two-line intermodule header: same size-bracket band height as the single-line
+   head and the tone icon title module, with the copy inset matched to it. */
 .vt-studio-inter-module--two-line .vt-studio-inter-module__title,
 .vt-studio-inter-module[data-lines="two"] .vt-studio-inter-module__title {
   display: block;
   align-self: stretch;
   white-space: normal;
   -webkit-text-stroke: 0;
-  padding: 3px 6px;
+  padding: 0 var(--vt-im-copy-pad);
 }
 .vt-studio-inter-module__two-line {
   display: grid;
   grid-template-rows: auto auto;
   align-content: center;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   width: 100%;
   height: 100%;
 }
+/* Two-line type scale matches the tone icon title module header:
+   title 42% / subtitle 32% of the tier font, title 0.35px stroke, no gap. */
 .vt-studio-inter-module__line-1 {
   display: block;
   min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: calc(var(--vt-im-font) * 0.42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  font-size: var(--vt-im-title-font);
   font-weight: 1000;
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  line-height: 1;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: #000;
+  -webkit-text-stroke: 0.35px #000;
 }
 .vt-studio-inter-module__line-2 {
   display: block;
   min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: calc(var(--vt-im-font) * 0.32);
-  font-weight: 700;
-  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  font-size: var(--vt-im-subtitle-font);
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: 0;
   text-transform: none;
-  color: #000;
-}
-.vt-studio-inter-module[data-size="standard"].vt-studio-inter-module--two-line .vt-studio-inter-module__line-1 {
-  font-size: 14px;
-}
-.vt-studio-inter-module[data-size="standard"].vt-studio-inter-module--two-line .vt-studio-inter-module__line-2 {
-  font-size: 11px;
+  color: #222;
 }
 
 .vt-studio-inter-module__body {

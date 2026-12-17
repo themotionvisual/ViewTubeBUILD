@@ -66,6 +66,13 @@ import {
  fetchUnifiedAccountSnapshot,
  isUnifiedAccountServerEnabled,
 } from "./account/accountCoordinator"
+import { beginAiCreditReservation, type AiCreditReservation } from "./account/aiCreditReservation"
+import {
+ buildGenerationEnvelope,
+ buildGenerationReceipt,
+ readProviderUsage,
+ recordGenerationReceipt,
+} from "./brain/generationBoundary"
 
 // --- Actionable Tactics Logic ---
 
@@ -587,9 +594,28 @@ export const getAiClient = () => {
    }
   }
 
- const response: any = await withCanonicalModel("generateContent", args, (nextArgs) =>
+ // Reserve before the provider call. The reservation is the server's ceiling;
+ // settlement can only move the charge downwards (task 10 follow-up).
+ let reservation: AiCreditReservation | null = null
+ if (unifiedMetering) {
+  reservation = await beginAiCreditReservation({
+   modelId,
+   capability: "text",
+   inputTokens: quote.inputTokensEstimate,
+   outputTokens: quote.outputTokensEstimate,
+  })
+ }
+ let response: any
+ try {
+  response = await withCanonicalModel("generateContent", args, (nextArgs) =>
    (generateContent as any)(...nextArgs),
   )
+ } catch (error) {
+  if (reservation) {
+   try { await reservation.release("generation_failed") } catch { /* release is best effort */ }
+  }
+  throw error
+ }
   const effectiveProviderModel = String(response?.modelVersion || servedModels.get(response) || args?.[0]?.model || modelId)
   const effectiveCanonicalModel = inferCanonicalFromProvider(effectiveProviderModel)
   const usage = response?.usageMetadata || {}
@@ -604,17 +630,37 @@ export const getAiClient = () => {
     outputTokensEstimate: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
    })
    const chargeId = `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+   // Provenance: record which model actually served the call, separately from
+   // the one that was requested (task 12).
+   recordGenerationReceipt(
+    buildGenerationReceipt({
+     envelope: buildGenerationEnvelope({
+      operationId: chargeId,
+      modality: "text",
+      requestedModel: modelId,
+      capability: "text",
+     }),
+     servedModel: effectiveCanonicalModel,
+     apiSurface: "generate_content",
+     usage: readProviderUsage(usage),
+    }),
+   )
    if (unifiedMetering) {
-    await consumeUnifiedAiCredits({
-     credits: finalQuote.creditDebitEstimate,
-     idempotencyKey: chargeId,
-     metadata: {
+    if (reservation) {
+     // Settle the reservation against what the provider actually reported. The
+     // helper clamps to the reserved ceiling and the server rejects anything
+     // above it, so a manipulated client cannot charge itself more or less than
+     // the pre-authorized amount.
+     await reservation.settle({
       modelId: effectiveCanonicalModel,
       inputTokens: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
       outputTokens: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
-      reason: inputTokens > 0 || outputTokens > 0 ? "usage_metadata" : "fallback_estimate",
-     },
-    })
+      metadata: {
+       reason: inputTokens > 0 || outputTokens > 0 ? "usage_metadata" : "fallback_estimate",
+       localCreditEstimate: finalQuote.creditDebitEstimate,
+      },
+     })
+    }
    } else {
     const charge = applyMeterChargeEvent({
     id: chargeId,
@@ -705,12 +751,31 @@ export const getAiClient = () => {
    }
   }
 
-  const responseStream = await withCanonicalModel("generateContentStream", args, (nextArgs) =>
-   (generateContentStream as any)(...nextArgs),
-  )
+  // Streaming reserves before the first byte, exactly like the unary path.
+  let streamReservation: AiCreditReservation | null = null
+  if (unifiedMetering) {
+   streamReservation = await beginAiCreditReservation({
+    modelId,
+    capability: "text",
+    inputTokens: quote.inputTokensEstimate,
+    outputTokens: quote.outputTokensEstimate,
+   })
+  }
+  let responseStream: any
+  try {
+   responseStream = await withCanonicalModel("generateContentStream", args, (nextArgs) =>
+    (generateContentStream as any)(...nextArgs),
+   )
+  } catch (error) {
+   if (streamReservation) {
+    try { await streamReservation.release("stream_open_failed") } catch { /* best effort */ }
+   }
+   throw error
+  }
   return (async function* () {
    let inputTokens = 0
    let outputTokens = 0
+   let streamFailed = false
    let effectiveProviderModel = String(servedModels.get(responseStream as object) || args?.[0]?.model || modelId)
    try {
     for await (const chunk of responseStream as AsyncIterable<any>) {
@@ -722,6 +787,11 @@ export const getAiClient = () => {
      effectiveProviderModel = String(chunk?.modelVersion || effectiveProviderModel)
      yield chunk
     }
+   } catch (error) {
+    // A stream that fails before producing usage has served nothing; its
+    // reservation must be released rather than settled.
+    streamFailed = true
+    throw error
    } finally {
     if (keySource !== "custom") {
      const effectiveCanonicalModel = inferCanonicalFromProvider(effectiveProviderModel)
@@ -732,16 +802,22 @@ export const getAiClient = () => {
      })
      const chargeId = `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
      if (unifiedMetering) {
-      await consumeUnifiedAiCredits({
-       credits: finalQuote.creditDebitEstimate,
-       idempotencyKey: chargeId,
-       metadata: {
-        modelId: effectiveCanonicalModel,
-        inputTokens: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
-        outputTokens: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
-        reason: inputTokens > 0 || outputTokens > 0 ? "usage_metadata" : "fallback_estimate",
-       },
-      })
+      if (streamReservation) {
+       const servedNothing = inputTokens === 0 && outputTokens === 0
+       if (streamFailed && servedNothing) {
+        await streamReservation.release("stream_failed").catch(() => undefined)
+       } else {
+        await streamReservation.settle({
+         modelId: effectiveCanonicalModel,
+         inputTokens: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
+         outputTokens: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
+         metadata: {
+          reason: inputTokens > 0 || outputTokens > 0 ? "usage_metadata" : "fallback_estimate",
+          localCreditEstimate: finalQuote.creditDebitEstimate,
+         },
+        })
+       }
+      }
      } else {
       const charge = applyMeterChargeEvent({
        id: chargeId,

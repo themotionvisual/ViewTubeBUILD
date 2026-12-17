@@ -2,7 +2,7 @@
   var tries = 0;
   function slug(t) { return "g-" + t.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function init() {
-    var heads = Array.prototype.slice.call(document.querySelectorAll("h4.vt-confirmed-representative-heading"));
+    var heads = Array.prototype.slice.call(document.querySelectorAll("[data-vt-confirmed-representatives] > h4.vt-confirmed-representative-heading, .vt-confirmed-direct-primitive-rows > h4.vt-confirmed-representative-heading"));
     if (!heads.length) { if (tries++ < 80) setTimeout(init, 50); return; }
     var jump = document.getElementById("lib-jump");
     var variants = Array.prototype.slice.call(document.querySelectorAll(".vt-confirmed-direct-primitive-rows .vt-confirmed-variant"));

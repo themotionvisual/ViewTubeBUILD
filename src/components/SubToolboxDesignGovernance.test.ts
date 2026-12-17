@@ -188,7 +188,7 @@ describe("subtoolbox design governance", () => {
    expect(contents).toContain("SubToolboxStack")
   }
 
-  expect(manager).toContain("SubToolboxVideoSelector")
+  expect(manager).toContain("StudioVideoCatalogDropdown")
   expect(manager).toContain("StudioLabeledInput")
   expect(manager).toContain("StudioLabeledTextArea")
   expect(manager).toContain("MiniSubToolbox")
@@ -219,7 +219,6 @@ describe("subtoolbox design governance", () => {
   expect(toolbox).toContain("export const MiniSubToolbox")
   expect(toolbox).toContain('data-vt-toolbox-level="mini"')
   expect(systemCss).toContain(".vt-studio-floating-field")
-  expect(primitiveCss).toContain(".vt-subtoolbox-video-selector")
   expect(primitiveCss).toContain("text-overflow:clip")
   expect(primitiveCss).toContain(".vm-thumbnail-canvas")
   expect(manager).toContain('level="l0"')
@@ -673,7 +672,7 @@ describe("subtoolbox design governance", () => {
    const studioControls = source("src/studio-ui/primitives/StudioControls.tsx")
    const studioCss = studioControlStyles()
 
-   for (const component of ["StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioTextInput", "StudioTextArea", "StudioButton", "StudioActionButton", "StudioSplitLeftButton", "StudioLegendMultiDropdown"]) {
+   for (const component of ["StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioTextInput", "StudioTextArea", "StudioButton", "StudioSplitLeftButton", "StudioLegendMultiDropdown"]) {
      expect(catalog).toContain(component)
    }
    expect(catalog).toContain('from "../../studio-ui/primitives/StudioControls"')
@@ -865,7 +864,7 @@ describe("Studio control family grouping and split-slider palette defaults", () 
 
   it("uses secondary split sections and a solid primary center for the double-split slider", () => {
     const css = source("src/styles/studio-control-system.css");
-    const slider = css.slice(css.indexOf("StudioDoubleSplitSlider — double-split rails"), css.indexOf(".vt-studio-double-split-slider input[type=\"range\"]::-webkit-slider-runnable-track"));
+    const slider = css.slice(css.indexOf("StudioSlider — shared left, right, and double layouts"), css.indexOf(".vt-studio-double-split-slider input[type=\"range\"]::-webkit-slider-runnable-track"));
     expect(slider).toContain(".vt-studio-double-split-slider .vt-studio-double-split-slider__rail");
     expect(slider).toContain("background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));");
     expect(slider).toContain("background: var(--vt-studio-control-primary, var(--pair-a, #36e0f6));");
@@ -896,18 +895,18 @@ describe("confirmed primitive library family organization", () => {
     const start = catalog.indexOf('<div className="vt-confirmed-direct-primitive-rows"');
     const end = catalog.indexOf("</Family>", start);
     const representatives = catalog.slice(start, end);
-    for (const variant of ["StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioSplitRightButton", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown", "StudioSplitRightBadge", "StudioDoubleSplitBadge", "StudioSideCounter", "StudioLeftCounter", "StudioLeftWordSlider", "StudioSideToggle", "StudioDoubleSideToggle", "StudioBarToggle", "StudioWordToggle", "StudioVerticalWordToggle", "StudioRadio", "StudioCheckbox", "StudioXCheckbox"]) {
+    for (const variant of ["StudioSplitLeftButton", "StudioDoubleSplitButton", "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioSplitRightButton", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown", "StudioSplitRightBadge", "StudioDoubleSplitBadge", "StudioCounter", "StudioSlider", "StudioSideToggle", "StudioDoubleSideToggle", "StudioBarToggle", "StudioWordToggle", "StudioVerticalWordToggle", "StudioRadio", "StudioCheckbox", "StudioXCheckbox"]) {
       expect(representatives).not.toContain('data-vt-library-component="' + variant + '"');
     }
     expect(catalog).toContain("<ConfirmedStudioSplitButtonFamily />");
     expect(catalog).toContain("<ConfirmedStudioDropdownFamily />");
     expect(catalog).toContain('title="Split Button Family · Left / Right / Double / Two-Line"');
     expect(catalog).toContain('title="Dropdown Family · Standard / Split-Left / Multi-Select"');
-    const counterFamily = catalog.slice(catalog.indexOf("const ConfirmedStudioCounterFamily"), catalog.indexOf("const ConfirmedStudioDoubleSplitSliderFamily", catalog.indexOf("const ConfirmedStudioCounterFamily")) );
-    expect(counterFamily).toContain("<ConfirmedStudioSideCounterFamily />");
+    const counterFamily = catalog.slice(catalog.indexOf("const ConfirmedStudioCounterFamily"), catalog.indexOf("const ConfirmedStudioSliderFamily", catalog.indexOf("const ConfirmedStudioCounterFamily")) );
+    expect(counterFamily).not.toContain("<ConfirmedStudioSideCounterFamily />");
     expect(catalog).not.toMatch(/<ConfirmedStudioDoubleSplitSliderFamily \/>\\s*<ConfirmedStudioSideCounterFamily \/>/);
 
-    for (const representative of ["StudioButton", "StudioDropdown", "StudioArrowToggle", "StudioCounter", "StudioLeftWordCounter", "StudioDoubleSplitSlider", "StudioSplitLeftBadge"]) {
+    for (const representative of ["StudioButton", "StudioDropdown", "StudioArrowToggle", "StudioCounter", "StudioLeftWordCounter", "StudioSlider", "StudioSplitLeftBadge"]) {
       expect(representatives.match(new RegExp('data-vt-library-component="' + representative + '"', "g"))?.length).toBe(1);
     }
   });

@@ -8,12 +8,12 @@
 }
 
 /* Flush buttons, centered icon buttons, and tighter two-line labels. */
-button[data-vt-studio-button="true"], button[data-vt-studio-action-button="true"] {
+button[data-vt-studio-button="true"] {
   padding: 0 !important; border: var(--vt-studio-control-stroke) solid #000; border-radius: var(--vt-studio-control-radius);
   height: var(--vt-studio-control-height); min-height: var(--vt-studio-control-height); font-size: var(--vt-studio-control-font-size);
   font-weight: 1000; -webkit-text-stroke: var(--vt-studio-control-text-stroke) currentColor; overflow: hidden;
 }
-button[data-vt-studio-button="true"] > [data-vt-studio-button-face], button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
+button[data-vt-studio-button="true"] > [data-vt-studio-button-face] {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: clip;
 }
 button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"] [data-vt-studio-button-label] {
@@ -22,7 +22,7 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"] [data-vt
 button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="standard"] { font-size: 16px; }
 button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="compact"] { font-size: 11px; }
 [data-vt-studio-square-icon-button="true"], .vt-studio-square-icon-button { display: grid !important; place-items: center !important; width: var(--vt-studio-control-height); height: var(--vt-studio-control-height); padding: 0 !important; }
-[data-vt-studio-square-icon-button="true"] svg, .vt-studio-square-icon-button svg { display: block; width: var(--vt-studio-control-icon-size); height: var(--vt-studio-control-icon-size); margin: 0; }
+[data-vt-studio-square-icon-button="true"] svg, .vt-studio-square-icon-button svg { display: block; margin: 0; } /* Icon size and stroke come from studio-split-icon-section.css. */
 
 /* Bar toggle's center track owns the flexible middle cell; overflow is visible only for its value tooltip. */
 .vt-studio-split-shell.vt-studio-value-toggle--bar {
@@ -439,20 +439,20 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] [data-vt-studio-sp
 }
 
 /* Panel accordion: full vertical divider; selected = secondary; unselected = primary */
-.vt-studio-panel-accordion__rails {
+.vt-studio-panel-module__rails {
   border-right: var(--vt-studio-control-stroke, 3px) solid #000 !important;
 }
-.vt-studio-panel-accordion__rail {
+.vt-studio-panel-module__rail {
   display: grid !important;
   place-items: center !important;
   background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
   color: #000 !important;
 }
-.vt-studio-panel-accordion__rail[data-active="true"] {
+.vt-studio-panel-module__rail[data-active="true"] {
   background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
 }
-.vt-studio-panel-accordion__icon,
-.vt-studio-panel-accordion__icon svg {
+.vt-studio-panel-module__icon,
+.vt-studio-panel-module__icon svg {
   width: var(--vt-studio-control-icon-size) !important;
   height: var(--vt-studio-control-icon-size) !important;
   display: block !important;

@@ -8,6 +8,7 @@
 
 /* Family behavior and parity, followed by scoped cross-family correction layers. */
 @import "./studio-control-split.css";
+@import "./studio-split-foundation.css";
 @import "./studio-control-fields.css";
 @import "./studio-control-motion.css";
 @import "./studio-field-parity.css";
@@ -21,6 +22,9 @@
 /* New counter-family variants must follow the shared production control cascade. */
 @import "./studio-control-word-counter.css";
 
+/* Chevron dropdown anatomy and menu behavior are part of the Studio control entry. */
+@import "./studio-chevron-dropdowns.css";
+
 /* Last field layer: persistent primary inset must survive every family/correction sheet. */
 @import "./studio-text-input.css";
 
@@ -29,12 +33,43 @@
    MUST remain last so it wins over recovery / distill sheets. */
 @import "./studio-control-corrections-10-31.css";
 
-/* Single sources for split icon sections and the text caret. Imported after
-   every other studio sheet; no other sheet sizes split icons or carets. */
-@import "./studio-split-icon-section.css";
-@import "./studio-text-caret.css";
+/* Beta button design: opt-in shadows and hover/press travel, scoped to
+   .vt-studio-beta-button-design so canonical buttons stay flat. */
+@import "./studio-beta-button-design.css";
 
 /* STUDIO-30: Data Visual module chrome composition (canvas geometry stays in
    data-visual-canvas.css). Loaded after controls so controller cells inherit
    production primitives without this sheet restyling them. */
 @import "./studio-data-visual-module.css";
+
+/* Requested refinements (2026-12-09): menu reveal animation, legend checkbox
+   rows, closed-label centring, video-catalog closed height and tag column,
+   module body stroking, secondary focus outlines, beta shadow doubling,
+   icon-group geometry, two-line spacing, badge/checkbox parity and the new
+   double split counter + bar toggle families. MUST stay last. */
+@import "./studio-control-requested-refinements-2026-12-09.css";
+
+/* Closeable badge text contract (centring, global weight, stroke = text colour). Loaded after the refinements sheet. */
+@import "./studio-closeable-badge-text.css";
+
+/* Canonical shared geometry owners follow the requested refinement layer so
+   no later duplicate sheet can override their sizing or divider treatment. */
+@import "./studio-split-icon-section.css";
+@import "./studio-split-button-geometry.css";
+@import "./studio-text-caret.css";
+
+/* Square icon button glyph alignment: no text-button padding on the icon face. */
+@import "./studio-square-icon-face-alignment.css";
+
+/* Chevron stepper button: ONE design shared by counters, arrow toggles, bar toggles and word counters. */
+@import "./studio-chevron-button.css";
+
+/* Single source for collapsing-module and dropdown chevron design + motion.
+   Loaded last so it owns the chevron glyph size, stroke and drop-then-rise rotation. */
+@import "./studio-chevron-motion.css";
+
+/* Final grid perimeter, focus ownership, dropdown stacking and trigger-state geometry. */
+@import "./studio-component-grid-final-contract.css";
+
+/* Split-left badge switch: primary text area holds label + switch; rail stays secondary. */
+@import "./studio-split-left-badge-switch.css";

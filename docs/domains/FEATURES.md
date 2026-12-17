@@ -1,13 +1,17 @@
 # ViewTube Central Features Domain
 
 **Production Date:** 2026-12-09  
-**Last Edited:** 2026-12-09  
+**Last Edited:** 2026-12-10  
 **Class:** DOMAIN_AUTHORITY  
-**Status:** ACTIVE — 49-feature inventory rebuilt from repository evidence; previous implementation plan superseded pending re-sequencing; feature-by-feature reconciliation pending  
+**Status:** ACTIVE — 49-feature repository-evidenced inventory; Wave 0 static maturity reconciliation completed for all 49; exact-head automated, authenticated runtime and release verification pending  
 **Concern:** product-feature inventory, boundaries, completeness, dependencies, and implementation readiness  
 **Owner:** Features Domain  
 **Registry ID:** DOC-DOMAIN-FEATURES  
 **Related Authorities:** docs/architecture/PRODUCT_ARCHITECTURE.md; docs/governance/DOCUMENTATION.md; docs/governance/TASK_AUTHORITY.md; docs/governance/VERIFICATION.md; docs/domains/BRAIN.md; docs/domains/AI_PLATFORM_AND_MONETIZATION.md; docs/Analytics.md; docs/Projects.md; docs/YouTube.md; docs/domains/VAULT.md; docs/Vault.md
+
+
+
+**Reconciliation record:** `docs/domains/FEATURES_RECONCILIATION.md` maps all 49 entries to inspected repository artifacts and existing Task Index IDs. It is the evidence crosswalk; it does not certify completion or mutate task lifecycle.
 
 ## 1. Purpose
 
@@ -193,7 +197,7 @@ This was a targeted source-family audit, not a full file-by-file certification o
 
 ## 9. Next phase: feature-by-feature reconciliation
 
-The earlier `docs/domains/FEATURES_IMPLEMENTATION_PLAN.md` was written against the superseded speculative feature list and must not be used as the execution roadmap until its IDs, dependencies and waves are reconciled to this evidence-backed inventory. The new list is a source-backed catalog, not a feature-completion certification.
+The active implementation roadmap is `docs/domains/FEATURES_IMPLEMENTATION_PLAN.md`; it is now aligned to the repository-evidenced inventory and the crosswalk in `docs/domains/FEATURES_RECONCILIATION.md`. Neither the catalog nor the crosswalk certifies feature completion.
 
 Each of the 49 entries must now be reconciled using the same feature record:
 

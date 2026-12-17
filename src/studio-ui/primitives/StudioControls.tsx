@@ -4,8 +4,10 @@ import { getAlphabeticalSpectrumColor } from "../../styles/toolboxPalette"
 import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Download, Heart as HeartIcon, Plus, RefreshCw, Settings2, ThumbsUp, Upload } from "lucide-react"
 import { STUDIO_CONTROL_SIZE_CONTRACT, STUDIO_DROPDOWN_TOKENS, STUDIO_FOCUS_INTERACTION_TOKENS, type StudioControlSize, type StudioControlInteractiveSize, type StudioIconSizeVariant } from "../tokens"
 import { useStudioInteractionFocus } from "./useStudioInteractionFocus"
+import { useStudioMenuPresence } from "./useStudioMenuPresence"
 import { StudioTextInput, StudioInput } from "./StudioTextInput"
 import { StudioTextArea } from "./StudioTextArea"
+import { StudioBarToggleTooltip } from "./StudioBarToggleTooltip"
 
 /** Canonical numeric field; shares the same Studio field geometry and tokens as text inputs. */
 export const StudioNumberInput = React.forwardRef<
@@ -29,23 +31,24 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
   vaultSpectrumTag: {
     owner: "VaultAssetModule / StudioSpectrumTag",
     globalRuleException: true,
-    height: "15px default / 20px expanded",
-    borderWidth: "2px default / 8px÷3 expanded",
-    radius: "4px default / 16px÷3 expanded",
-    fontSize: "8px default / 32px÷3 expanded",
-    sizeVariants: { "15px": "donor-exact default geometry", "20px": "all geometry and typography scaled by 4/3" },
+    height: "16px default / 20px expanded",
+    borderWidth: "2px in both brackets",
+    radius: "4px default / 5px expanded",
+    fontSize: "10px default / 16px expanded",
+    sizeVariants: { "16px": "10px type in a 16px pill", "20px": "16px type in a 20px pill, same 2px perimeter" },
     fontWeight: 900,
-    letterSpacing: "0.3px",
+    letterSpacing: "0",
     fill: "alphabetical spectrum color mixed at 35% with white",
-    textAndBorder: "resolved alphabetical spectrum color",
+    text: "resolved alphabetical spectrum color",
+    border: "50% of the tag text colour mixed with 50% of the tag fill",
     colorResolver: "getAlphabeticalSpectrumColor",
     selectedTreatment: "flat selected color treatment; no shadow, glow, or geometry offset",
     rationale: "Asset-module tags are donor-specified dense metadata chips, not ordinary 44px/28px controls.",
   },
   closeableBadge: {
     owner: "StudioCloseableBadge",
-    globalRuleException: true,
-    height: "follows the five-tier size ladder (60 / 44 / 28 / 20 / 12px); default mini = 20px",
+    globalRuleException: false,
+    height: "inherits the global size-bracket height (Supreme 60 / Standard 44 / Compact 28 / Mini 20 / Micro 12px)",
     borderWidth: "0px",
     radius: "999px full pill",
     fontSize: "90% of the tier height",
@@ -55,7 +58,7 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
     fill: "primary color pair",
     closeControl: "circular secondary-pair control at 80% of the tier height with a primary-pair glyph",
     motion: "Close glyph swaps colors, then the badge fades out over 1000ms; reduced-motion disables visual animation",
-    rationale: "Closeable pill: height follows the five-tier size ladder via sizeVariant (default mini, 20px), no border, heavy type scaled to the tier, content width, and explicit close feedback.",
+    rationale: "Content-width pill with no perimeter border; height, typography, and icon sizing inherit the selected global Studio size bracket.",
   },
   tagEditorAction: {
     owner: "StudioTagEditor",
@@ -97,6 +100,21 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
 /** Global defaults apply to every Studio primitive unless a size-specific override is declared. */
 export const STUDIO_COMPONENT_GLOBAL_DEFAULTS = {
   splitSegmentRatio: "icon rails are square (1:1) to the selected size tier; split-left, split-right, and double-split labels share the full component outer-border centerline regardless of rail placement",
+  segmentedControls: {
+    textFace: "primary (--pair-a) fill for every segment in every state",
+    unselectedText: "primary color mixed 50% with white",
+    selectedText: "black",
+    splitLeftRail: "secondary (--pair-b) fill, using the canonical StudioSplitIconSection geometry",
+    unselectedRailIcon: "secondary color mixed 50% with white, matching the unselected primary text tint",
+    selectedRailIcon: "black",
+    selectionModes: "single-select and independent multi-select share one segmented-control family",
+    layouts: "standard and split-left share the same segment anatomy and state styling",
+    focus: "after pointer or keyboard interaction, retain the secondary-pair outline at the size tier secondaryFocusOutlineWidth until focus leaves the option",
+    typography: "font-weight 1000 and size-tier textStroke from STUDIO_CONTROL_SIZE_BASE; do not omit the default stroke",
+    iconOnlyGroup: "five square icon-only faces in content width; unselected primary fill / selected secondary fill; glyphs remain black; single-select",
+    size: "all five tiers come from STUDIO_CONTROL_SIZE_BASE",
+    rationale: "The coordinated segmented family keeps the primary text face and secondary icon rail consistent; selection changes foreground only.",
+  },
   fixedRatioDefaults: {
     toggles: "1:1 square track/face geometry at the selected size tier; thumb is centered on its axis",
     switches: "1:1 square control footprint at the selected size tier; thumb and glyph are centered",
@@ -134,7 +152,7 @@ export const STUDIO_COMPONENT_GLOBAL_DEFAULTS = {
   backgroundFill: "buttons and badges use the global primary/secondary color pair; text inputs and text areas use a 50% white + 50% primary fill by default and an 85% white + 15% primary fill on focus",
   textColor: "editable text fields use primary text and primary glyph stroke at rest, black text and black glyph stroke on focus, with a persistent primary inset; display text boxes always use black text/stroke, primary inset, and secondary outline",
   textTransform: "uppercase",
-  letterSpacing: "-0.02em",
+  letterSpacing: "0",
   lineHeight: 1,
   shadowPolicy: "Global Studio primitive/component rule: no box-shadow, text-shadow, fake-shadow pseudo-layers, or shadow-based geometry compensation. No CSS transitions or press/hover transforms on primitive/component shells. Text-field borders and focus outlines remain explicit non-shadow strokes. Any future exception requires an approved token-backed contract and an accurate Reference Library entry.",
   squareIconButtonDefaults: {
@@ -272,7 +290,12 @@ export const Studioswitch: React.FC<StudioControlButtonProps> = ({ skin = "solid
   <button type={type} role="switch" aria-checked={checked} data-vt-studio-control="true" data-size={sizeVariant} className={studioClasses("vt-studio-44-switch", `is-${shape}`, studioSkinClass(skin), checked && "is-on", className)} {...props}><span className="vt-studio-44-handle" aria-hidden="true" /></button>
 );
 export type StudioChoiceKind = "radio" | "checkbox";
-export interface StudioChoiceProps extends StudioControlButtonProps { kind: StudioChoiceKind; mark?: "check" | "xwide" }
+export interface StudioChoiceProps extends Omit<StudioControlButtonProps, "checked"> {
+  /** Optional controlled state; when omitted, the choice owns its checked state. */
+  checked?: boolean
+  kind: StudioChoiceKind
+  mark?: "check" | "xwide"
+}
 const STUDIO_RADIO_MOTIONS = ["build", "orbit", "spiral"] as const
 type StudioRadioMotion = typeof STUDIO_RADIO_MOTIONS[number]
 const StudioRadioMotion: React.FC<{ motion: "build" | "orbit" | "spiral"; direction: "on" | "off"; run: number; checked: boolean; onEmpty: () => void }> = ({ motion, direction, run, checked, onEmpty }) => {
@@ -578,7 +601,10 @@ export const Studiotoggle: React.FC<StudioWordToggleProps> = ({ value, onValueCh
 
     const from = latestValueRef.current;
     const velvet = Math.floor(stepRef.current / 2) % 2 === 1;
-    const duration = velvet ? 1250 : 1100;
+    // Longer handle travel so the colour transition reads as a slow blend rather
+    // than a late state swap. Velvet keeps its release arc; Late Silk keeps its
+    // measured reach/release split.
+    const duration = velvet ? 1500 : 1350;
     const reachEnd = velvet ? 0.58 : 0.70;
     const releaseStart = velvet ? 0.72 : 0.84;
     const expandedLeft = Math.min(source.left, destination.left);
@@ -658,12 +684,14 @@ export const Studiotoggle: React.FC<StudioWordToggleProps> = ({ value, onValueCh
 
       if (velvet) {
         handleElement.style.background = fromColor;
-        const wipe = smooth((t - 0.80) / 0.20);
+        // Spread the colour wipe across the back half of the handle motion.
+        const wipe = smooth((t - 0.45) / 0.55);
         overlay.style.clipPath = to && !from
           ? `inset(0 0 0 ${(1 - wipe) * 100}%)`
           : `inset(0 ${(1 - wipe) * 100}% 0 0)`;
       } else if (skinClass.contains("is-color-swap")) {
-        handleElement.style.background = blendColors(fromColor, toColor, smooth((t - 0.92) / 0.08));
+        // Slow, continuous colour blend instead of a last-frame swap.
+        handleElement.style.background = blendColors(fromColor, toColor, smooth((t - 0.35) / 0.65));
       } else {
         handleElement.style.background = fromColor;
       }
@@ -848,7 +876,9 @@ export const StudioVerticalWordToggle: React.FC<StudioVerticalWordToggleProps> =
     const expandedBottom = Math.max(source.top + source.height, destination.top + destination.height);
     const expandedHeight = expandedBottom - expandedTop;
     const velvet = Math.floor(stepRef.current / 2) % 2 === 1;
-    const duration = velvet ? 1250 : 1100;
+    // Match the horizontal word toggle: a longer handle animation gives the
+    // colour transition room to resolve slowly instead of snapping at the end.
+    const duration = velvet ? 1500 : 1350;
     const reachEnd = velvet ? 0.58 : 0.70;
     const releaseStart = velvet ? 0.72 : 0.84;
 
@@ -898,12 +928,15 @@ export const StudioVerticalWordToggle: React.FC<StudioVerticalWordToggleProps> =
       handle.style.height = String(height) + "px";
       if (velvet) {
         handle.style.background = fromColor;
-        const wipe = smooth((t - 0.80) / 0.20);
+        // Slow colour wipe across the back half of the vertical handle travel.
+        const wipe = smooth((t - 0.45) / 0.55);
         overlay.style.clipPath = to
           ? "inset(" + String((1 - wipe) * 100) + "% 0 0 0)"
           : "inset(0 0 " + String((1 - wipe) * 100) + "% 0)";
       } else {
-        overlay.style.opacity = String(smooth((t - 0.92) / 0.08));
+        // Fade the destination colour over most of the second half, not in the
+        // final 8% where it read as an instant background swap.
+        overlay.style.opacity = String(smooth((t - 0.35) / 0.65));
       }
       if (t < 1) {
         frameRef.current = requestAnimationFrame(tick);
@@ -1204,33 +1237,6 @@ export const StudioSplitTwoLineButton = React.forwardRef<HTMLButtonElement, Stud
 StudioSplitTwoLineButton.displayName = "StudioSplitTwoLineButton"
 
 
-/**
- * Prominent workflow action button defaults to Supreme and supports Standard and Compact variants.
- */
-export interface StudioActionButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  sizeVariant?: StudioControlInteractiveSize
-  tone?: StudioControlTone
-  loading?: boolean
-}
-
-export const StudioActionButton = React.forwardRef<HTMLButtonElement, StudioActionButtonProps>(
-  ({ sizeVariant = "supreme", tone = "accent", loading = false, disabled, children, type = "button", ...props }, ref) => (
-    <button
-      ref={ref}
-      type={type}
-      {...props}
-      {...withStudioAttrs(sizeVariant, tone)}
-      data-vt-studio-action-button="true"
-      data-tone={tone}
-      aria-busy={loading || undefined}
-      disabled={disabled || loading}
-    >
-      <span data-vt-studio-action-face>{children}</span>
-    </button>
-  ),
-)
-StudioActionButton.displayName = "StudioActionButton"
-
 export type StudioSquareIconButtonVariant = "v1" | "v2" | "v3" | "v4"
 export type StudioSquareIconPreset = "heart" | "bell" | "sun-moon" | "lock-unlock" | "download-check" | "refresh" | "like"
 
@@ -1519,11 +1525,7 @@ export const StudioDoubleSplitButton = React.forwardRef<HTMLButtonElement, Studi
       className={studioClasses("vt-studio-double-split-button", className)}
       data-vt-studio-split="double" data-icon-size-variant={iconSizeVariant}
       data-vt-library-component="StudioDoubleSplitButton" {...props}>
-      <span data-vt-studio-split-face="true" data-vt-studio-split="double" data-size={sizeVariant} className="vt-studio-split-face">
-        <StudioSplitIconSection side="start">{leftIcon}</StudioSplitIconSection>
-        <span data-vt-studio-split-label>{children}</span>
-        <StudioSplitIconSection side="end">{rightIcon}</StudioSplitIconSection>
-      </span>
+      <StudioSplitShell layout="double" sizeVariant={sizeVariant} iconLeft={leftIcon} iconRight={rightIcon} faceOnly>{children}</StudioSplitShell>
     </StudioButton>
   ),
 )
@@ -1541,10 +1543,7 @@ export const StudioSplitRightButton = React.forwardRef<HTMLButtonElement, Studio
       className={studioClasses("vt-studio-split-right-button", className)}
       data-split-right="true" data-vt-studio-split="right" data-icon-size-variant={iconSizeVariant}
       data-vt-library-component="StudioSplitRightButton" {...props}>
-      <span data-vt-studio-split-face="true" data-vt-studio-split="right" data-size={sizeVariant} className="vt-studio-split-face">
-        <span data-vt-studio-split-label>{children}</span>
-        <StudioSplitIconSection side="end">{icon}</StudioSplitIconSection>
-      </span>
+      <StudioSplitShell layout="right" sizeVariant={sizeVariant} iconRight={icon} faceOnly>{children}</StudioSplitShell>
     </StudioButton>
   ),
 )
@@ -1683,7 +1682,9 @@ export const StudioTopSplitModule: React.FC<StudioTopSplitModuleProps> = ({
           <span className="vt-studio-top-split-module__rail" data-rail="end" aria-hidden="true">{endIcon}</span>
         ) : null}
       </div>
-      {children != null ? <div className="vt-studio-top-split-module__body">{children}</div> : null}
+      {children != null ? (
+        <div className="vt-studio-top-split-module__body">{children}</div>
+      ) : null}
     </Comp>
   )
 }
@@ -1739,7 +1740,9 @@ export const StudioCollapsingSplitModule: React.FC<StudioCollapsingSplitModulePr
           <span className="vt-studio-collapsing-split-module__disclosure" aria-hidden="true"><ChevronDown /></span>
         )}
       </summary>
-      {children != null ? <div className="vt-studio-top-split-module__body">{children}</div> : null}
+      {children != null ? (
+        <div className="vt-studio-top-split-module__body">{children}</div>
+      ) : null}
     </details>
   )
 }
@@ -1883,6 +1886,7 @@ export const StudioLegendMultiDropdown: React.FC<StudioLegendMultiDropdownProps>
 }) => {
   const [uncontrolled, setUncontrolled] = React.useState<string[]>(defaultValue)
   const [open, setOpen] = React.useState(false)
+  const menuPresence = useStudioMenuPresence(open && !disabled)
   const selected = value ?? uncontrolled
   const rootRef = React.useRef<HTMLDivElement>(null)
   const listId = React.useId()
@@ -1934,46 +1938,63 @@ export const StudioLegendMultiDropdown: React.FC<StudioLegendMultiDropdownProps>
           onClick={() => setOpen(current => !current)}
         >
           <span className="vt-studio-legend-trigger-text">
-            {selectedLabels.length === 0 ? (
-              placeholder
-            ) : (
-              <span className="vt-studio-legend-trigger-label">{selectedLabels[0]}</span>
-            )}
+            <span className="vt-studio-legend-trigger-label">
+              {selectedLabels.length === 0 ? placeholder : selectedLabels[0]}
+            </span>
           </span>
           {selectedLabels.length > 0 && extra > 0 ? (
             <span className="vt-studio-legend-count-badge" aria-label={`${extra} more selected`}>
               +{extra}
             </span>
           ) : null}
-          <svg className="vt-studio-legend-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          <span className="vt-studio-legend-chevron" data-vt-studio-dropdown-chevron aria-hidden="true">
+            <ChevronDown
+              size={STUDIO_DROPDOWN_TOKENS.chevronSize[sizeVariant]}
+              strokeWidth={STUDIO_DROPDOWN_TOKENS.chevronStroke[sizeVariant]}
+            />
+          </span>
         </button>
       </div>
-      {open && !disabled && (
-        <div className="vt-studio-legend-menu" data-size={sizeVariant} style={{ maxHeight: maxMenuHeight }} id={listId} role="listbox" aria-label={menuAccessibleLabel} aria-multiselectable={selectionMode === "multiple"}>
+      {menuPresence.mounted && !disabled && (
+        <div className="vt-studio-legend-menu" data-size={sizeVariant} data-state={menuPresence.state} aria-hidden={open ? undefined : true} style={{ maxHeight: maxMenuHeight }} id={listId} role="listbox" aria-label={menuAccessibleLabel} aria-multiselectable={selectionMode === "multiple"}>
           <div className="vt-studio-legend-options">
             {options.map(option => {
               const isSelected = selected.includes(option.value)
+              const selectOption = () => {
+                if (option.disabled) return
+                if (selectionMode === "single") {
+                  setSelected([option.value])
+                  setOpen(false)
+                  return
+                }
+                setSelected(isSelected ? selected.filter(item => item !== option.value) : [...selected, option.value])
+              }
               return (
-                <button
+                <div
                   key={option.value}
-                  type="button"
                   role="option"
                   aria-selected={isSelected}
-                  disabled={option.disabled}
+                  aria-disabled={option.disabled || undefined}
+                  tabIndex={option.disabled ? -1 : 0}
                   data-selected={isSelected || undefined}
                   className="vt-studio-legend-option"
-                  onClick={() => {
-                    if (selectionMode === "single") {
-                      setSelected([option.value])
-                      setOpen(false)
-                      return
-                    }
-                    setSelected(isSelected ? selected.filter(item => item !== option.value) : [...selected, option.value])
+                  onClick={selectOption}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return
+                    event.preventDefault()
+                    selectOption()
                   }}
                 >
-                  <span className="vt-studio-legend-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></svg></span>
+                  <StudioXCheckbox
+                    checked={isSelected}
+                    skin="solid"
+                    sizeVariant="compact"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="vt-studio-legend-checkbox"
+                  />
                   <span className="vt-studio-legend-option-text">{option.label}</span>
-                </button>
+                </div>
               )
             })}
           </div>
@@ -1987,6 +2008,9 @@ export const StudioLegendMultiDropdown: React.FC<StudioLegendMultiDropdownProps>
 StudioLegendMultiDropdown.displayName = "StudioLegendMultiDropdown"
 
 
+/** Spectrum tag brackets. `15px` is the retired donor height and renders as `16px`. */
+export type SpectrumTagSize = "16px" | "20px"
+
 export interface StudioSpectrumTagProps {
   label: string
   /** Preserve spectrum identity when the visible label includes an action prefix/suffix. */
@@ -1995,8 +2019,8 @@ export interface StudioSpectrumTagProps {
   className?: string
   onClick?: React.MouseEventHandler<HTMLButtonElement>
   ariaLabel?: string
-  /** 20px is a proportional 4/3 expansion of the donor-exact 15px tag. */
-  size?: "15px" | "20px"
+  /** 16px is the default pill; 20px keeps the same 2px perimeter with larger type. */
+  size?: SpectrumTagSize
 }
 
 /**
@@ -2011,19 +2035,20 @@ export const StudioSpectrumTag: React.FC<StudioSpectrumTagProps> = ({
   className,
   onClick,
   ariaLabel,
-  size = "15px",
+  size = "16px",
 }) => {
   const normalized = label.trim().toUpperCase()
   const identity = (spectrumKey ?? label).trim().toUpperCase()
   const color = getAlphabeticalSpectrumColor(identity)
-  const classes = ["vt-studio-spectrum-tag", size === "20px" && "is-20px", selected && "is-selected", className].filter(Boolean).join(" ")
+  const resolvedSize: SpectrumTagSize = size === "20px" ? "20px" : "16px"
+  const classes = ["vt-studio-spectrum-tag", resolvedSize === "20px" && "is-20px", selected && "is-selected", className].filter(Boolean).join(" ")
   const style = { ["--vt-spectrum-tag-color" as string]: color } as React.CSSProperties
   if (!onClick) {
     return (
       <span
         className={classes}
         data-vt-studio-exception="vault-spectrum-tag"
-        data-size={size}
+        data-size={resolvedSize}
         data-tag={identity}
         style={style}
       >
@@ -2036,7 +2061,7 @@ export const StudioSpectrumTag: React.FC<StudioSpectrumTagProps> = ({
       type="button"
       className={classes}
       data-vt-studio-exception="vault-spectrum-tag"
-      data-size={size}
+      data-size={resolvedSize}
       data-tag={identity}
       aria-label={ariaLabel ?? normalized}
       aria-pressed={selected}
@@ -2091,6 +2116,7 @@ export const StudioDropdown: React.FC<StudioDropdownProps> = ({
   const [open, setOpen] = React.useState(false)
   const [internalValue, setInternalValue] = React.useState(defaultValue ?? "")
   const [activeIndex, setActiveIndex] = React.useState(-1)
+  const menuPresence = useStudioMenuPresence(open && !disabled)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const controlled = value !== undefined
   const currentValue = controlled ? value : internalValue
@@ -2196,8 +2222,8 @@ export const StudioDropdown: React.FC<StudioDropdownProps> = ({
           </>
         )}
       </button>
-      {open && !disabled ? (
-        <div id={id ? `${id}-listbox` : undefined} role="listbox" className="vt-studio-dropdown-menu" data-size={sizeVariant} aria-label={ariaLabel}>
+      {menuPresence.mounted && !disabled ? (
+        <div id={id ? `${id}-listbox` : undefined} role="listbox" className="vt-studio-dropdown-menu" data-size={sizeVariant} aria-label={ariaLabel} data-state={menuPresence.state} aria-hidden={open ? undefined : true}>
           {options.map((option, index) => (
             <button
               key={option.value}
@@ -2273,6 +2299,87 @@ export const getStudioCounterRepeatDelay = (elapsedMs: number, remainingSteps: n
   return Math.round(Math.max(accelerationDelay, boundaryDelay));
 };
 
+/** Slow-fast-slow reset traversal shared by every circular counter reset.
+ *
+ * The reset button walks the numeric values between the current reading and the
+ * original setting instead of replacing the value in one frame. Step timing is
+ * derived from a cosine ease: the first and last values get longer dwell times,
+ * while the middle of the traversal moves fastest. Non-numeric text values keep
+ * the instant fallback because there is no numeric path to traverse.
+ */
+export const useStudioAnimatedReset = ({
+  current, target, step = 1, disabled = false, onStep, onInstant,
+}: {
+  current: number
+  target: number
+  step?: number
+  disabled?: boolean
+  onStep: (next: number) => void
+  onInstant: () => void
+}) => {
+  const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const running = React.useRef(false)
+  const latest = React.useRef({ current, target, step, disabled, onStep, onInstant })
+  latest.current = { current, target, step, disabled, onStep, onInstant }
+
+  const stop = React.useCallback(() => {
+    if (timer.current !== null) clearTimeout(timer.current)
+    timer.current = null
+    running.current = false
+  }, [])
+  React.useEffect(() => stop, [stop])
+
+  return React.useCallback(() => {
+    const state = latest.current
+    if (state.disabled) return
+    stop()
+    const safeStep = Number.isFinite(state.step) && state.step > 0 ? state.step : 1
+    if (!Number.isFinite(state.current) || !Number.isFinite(state.target)) {
+      state.onInstant()
+      return
+    }
+    const distance = Math.abs(state.target - state.current)
+    if (distance === 0) return
+    if (distance <= safeStep) {
+      state.onInstant()
+      return
+    }
+    const totalSteps = Math.max(1, Math.round(distance / safeStep))
+    const duration = Math.min(2200, Math.max(460, 360 + totalSteps * 11))
+    const direction = state.target > state.current ? 1 : -1
+    const start = state.current
+    const timeAt = (index: number) => {
+      const progress = Math.min(1, Math.max(0, index / totalSteps))
+      // Inverse of the cosine ease; slow at both ends, fast through the middle.
+      return (Math.acos(1 - 2 * progress) / Math.PI) * duration
+    }
+    let index = 0
+    running.current = true
+    const schedule = () => {
+      if (!running.current) return
+      if (index >= totalSteps) {
+        state.onInstant()
+        running.current = false
+        return
+      }
+      const nextIndex = index + 1
+      const delay = Math.max(0, timeAt(nextIndex) - timeAt(index))
+      timer.current = setTimeout(() => {
+        if (!running.current) return
+        index = nextIndex
+        if (index >= totalSteps) {
+          state.onInstant()
+          running.current = false
+          return
+        }
+        state.onStep(start + direction * safeStep * index)
+        schedule()
+      }, delay)
+    }
+    schedule()
+  }, [stop])
+}
+
 /** Pointer hold-repeat shared by the canonical counter buttons. */
 const useStudioCounterHold = (
   direction: -1 | 1, current: number, min: number, max: number, step: number,
@@ -2347,30 +2454,26 @@ export interface StudioCounterProps extends Omit<React.HTMLAttributes<HTMLSpanEl
   size?: StudioControlSize;
   disabled?: boolean;
   ariaLabel?: string;
-}
-
-export interface StudioLeftCounterProps extends StudioCounterProps {
-  /** Optional display override used by semantic variants that retain numeric counter mechanics. */
+  /** Shared layout contract: split-left, split-right, or double-split. */
+  layout?: "left" | "right" | "double";
+  /** Optional visible value override for semantic counter variants. */
   displayValue?: React.ReactNode;
 }
 
 export type StudioLeftWordCounterProps = Omit<StudioCounterProps, "min" | "max" | "step">;
-export type StudioLeftWordSliderProps = Omit<StudioDoubleSplitSliderProps, "min" | "max" | "step" | "leftControls">;
 
-export const STUDIO_LEFT_WORD_OPTIONS = ["ONE", "TWO", "THREE", "FOUR"] as const;
-export type StudioLeftWord = typeof STUDIO_LEFT_WORD_OPTIONS[number];
+import { STUDIO_WORD_COUNTER_OPTIONS, normalizeStudioWordCounterIndex } from "./StudioWordCounter";
+export const STUDIO_LEFT_WORD_OPTIONS = STUDIO_WORD_COUNTER_OPTIONS;
+export const normalizeStudioLeftWordIndex = normalizeStudioWordCounterIndex;
+export type StudioLeftWord = typeof STUDIO_WORD_COUNTER_OPTIONS[number];
 export type StudioLeftWordVariant = StudioLeftWord;
 
-export const normalizeStudioLeftWordIndex = (value: number): number => {
-  if (!Number.isFinite(value)) return 1;
-  return ((Math.round(value) - 1 + STUDIO_LEFT_WORD_OPTIONS.length) % STUDIO_LEFT_WORD_OPTIONS.length + STUDIO_LEFT_WORD_OPTIONS.length) % STUDIO_LEFT_WORD_OPTIONS.length + 1;
-};
-
 /** Three-part counter: square action rails and a flexible full-row value pane. */
+/** Canonical numeric counter. Layout changes only the rail composition; value mechanics stay shared. */
 export const StudioCounter: React.FC<StudioCounterProps> = ({
   value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Value",
-  className, ...props
+  size = "standard", disabled = false, ariaLabel = "Value", layout = "double",
+  displayValue, className, ...props
 }) => {
   const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
   const interactionFocus = useStudioInteractionFocus();
@@ -2386,59 +2489,27 @@ export const StudioCounter: React.FC<StudioCounterProps> = ({
   }, [max, min, onValueChange, safeStep]);
   const decrement = useStudioCounterHold(-1, current, min, max, safeStep, adjust, disabled || !validBounds || current <= min, interactionFocus);
   const increment = useStudioCounterHold(1, current, min, max, safeStep, adjust, disabled || !validBounds || current >= max, interactionFocus);
+  const verticalActions = <span className="vt-studio-side-counter__actions" data-size={size}>
+    <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events} onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
+    <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events} onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
+  </span>;
+  const horizontalLeft = <button type="button" className={`vt-studio-stepper-button vt-studio-counter__button${decrement.isHolding ? " is-holding" : ""}`} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events}><ChevronLeft aria-hidden="true" focusable="false" /></button>;
+  const horizontalRight = <button type="button" className={`vt-studio-stepper-button vt-studio-counter__button${increment.isHolding ? " is-holding" : ""}`} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events}><ChevronRight aria-hidden="true" focusable="false" /></button>;
   return (
     <StudioSplitShell
-      layout="double"
+      layout={layout}
       sizeVariant={size}
-      className={studioClasses("vt-studio-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
-      railClassName="vt-studio-counter__rail"
-      leftRailContent={<button type="button" className={`vt-studio-stepper-button vt-studio-counter__button${decrement.isHolding ? " is-holding" : ""}`} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events}><ChevronLeft aria-hidden="true" focusable="false" /></button>}
-      rightRailContent={<button type="button" className={`vt-studio-stepper-button vt-studio-counter__button${increment.isHolding ? " is-holding" : ""}`} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events}><ChevronRight aria-hidden="true" focusable="false" /></button>}
-      shellProps={{ ...props, "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined, role: "group", "aria-label": ariaLabel, "data-vt-studio-control-family": "counter", "data-vt-studio-control-kind": "studio-counter", "data-vt-library-component": "StudioCounter" }}
+      className={studioClasses(layout === "double" ? "vt-studio-counter" : "vt-studio-side-counter", layout === "left" && "vt-studio-left-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
+      railClassName={layout === "double" ? "vt-studio-counter__rail" : layout === "left" ? "vt-studio-left-counter__rail" : "vt-studio-side-counter__rail"}
+      leftRailContent={layout === "right" ? undefined : layout === "double" ? horizontalLeft : verticalActions}
+      rightRailContent={layout === "left" ? undefined : layout === "double" ? horizontalRight : verticalActions}
+      shellProps={{ ...props, "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined, onPointerDownCapture: interactionFocus.start, onPointerUpCapture: interactionFocus.end, onPointerCancelCapture: interactionFocus.end, role: "group", "aria-label": ariaLabel, "data-vt-studio-control-family": "counter", "data-vt-studio-control-kind": "studio-counter", "data-vt-library-component": props["data-vt-library-component"] ?? "StudioCounter", "data-vt-counter-layout": layout }}
     >
-      <span className="vt-studio-counter__value" data-vt-studio-counter-value aria-live="polite">{String(current)}</span>
+      <span className={layout === "double" ? "vt-studio-counter__value" : "vt-studio-side-counter__value"} data-vt-studio-counter-value aria-live="polite">{displayValue ?? String(current)}</span>
     </StudioSplitShell>
   );
 };
 StudioCounter.displayName = "StudioCounter";
-
-/** Side counter: flexible full-row value pane plus a square right rail with two equal button cells. */
-export const StudioSideCounter: React.FC<StudioCounterProps> = ({
-  value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Value",
-  className, ...props
-}) => {
-  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const interactionFocus = useStudioInteractionFocus();
-  const validBounds = min <= max;
-  const current = Number.isFinite(value) ? value : 0;
-  const currentRef = React.useRef(current);
-  currentRef.current = current;
-  const adjust = React.useCallback((direction: -1 | 1) => {
-    const base = currentRef.current;
-    const precision = Math.min(12, Math.max(String(base).split(".")[1]?.length ?? 0, String(safeStep).split(".")[1]?.length ?? 0));
-    const next = Number((base + direction * safeStep).toFixed(precision));
-    onValueChange(Math.min(max, Math.max(min, next)));
-  }, [max, min, onValueChange, safeStep]);
-  const decrement = useStudioCounterHold(-1, current, min, max, safeStep, adjust, disabled || !validBounds || current <= min);
-  const increment = useStudioCounterHold(1, current, min, max, safeStep, adjust, disabled || !validBounds || current >= max);
-  return (
-    <StudioSplitShell
-      layout="right"
-      sizeVariant={size}
-      className={studioClasses("vt-studio-side-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
-      railClassName="vt-studio-side-counter__rail"
-      rightRailContent={<span className="vt-studio-side-counter__actions" data-size={size}>
-        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events} onClick={(event) => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
-        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events} onClick={(event) => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
-      </span>}
-      shellProps={{ ...props, "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined, onPointerDownCapture: interactionFocus.start, onPointerUpCapture: interactionFocus.end, onPointerCancelCapture: interactionFocus.end, role: "group", "aria-label": ariaLabel, "data-vt-studio-control-family": "counter", "data-vt-studio-control-kind": "studio-side-counter", "data-vt-library-component": "StudioSideCounter" }}
-    >
-      <span className="vt-studio-side-counter__value" data-vt-studio-counter-value aria-live="polite">{String(current)}</span>
-    </StudioSplitShell>
-  );
-};
-StudioSideCounter.displayName = "StudioSideCounter";
 
 /** Editable text field with the canonical side-counter's stacked right action rail. */
 export interface StudioSideTextCounterProps extends Omit<
@@ -2456,11 +2527,13 @@ export interface StudioSideTextCounterProps extends Omit<
   className?: string;
   inputClassName?: string;
   inputStyle?: React.CSSProperties;
+  /** Which edge carries the up/down rail. Default right; left is used by StudioDoubleSideTextCounter. */
+  railSide?: "left" | "right";
 }
 
 export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSideTextCounterProps>(({
   value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Value",
+  size = "standard", disabled = false, ariaLabel = "Value", railSide = "right",
   className, inputClassName, inputStyle, ...inputProps
 }, ref) => {
   const interactionFocus = useStudioInteractionFocus();
@@ -2489,17 +2562,19 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
     1, current, min, max, safeStep, adjust,
     disabled || !validBounds || !isAdjustable || current >= max,
   );
+  const rail = <span className="vt-studio-side-counter__actions" data-size={size}>
+        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current >= max} {...increment.events} onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
+        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current <= min} {...decrement.events} onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
+      </span>;
   return (
     <StudioSplitShell
-      layout="right"
+      layout={railSide}
       fieldSlot
       sizeVariant={size}
       className={studioClasses("vt-studio-side-counter", "vt-studio-side-text-counter", interactionFocus.active && "is-interaction-focus", `is-${size}`, className)}
-      railClassName="vt-studio-side-counter__rail"
-      rightRailContent={<span className="vt-studio-side-counter__actions" data-size={size}>
-        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current >= max} {...increment.events} onClick={event => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
-        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || !isAdjustable || current <= min} {...decrement.events} onClick={event => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
-      </span>}
+      railClassName={railSide === "left" ? "vt-studio-left-counter__rail" : "vt-studio-side-counter__rail"}
+      leftRailContent={railSide === "left" ? rail : undefined}
+      rightRailContent={railSide === "right" ? rail : undefined}
       shellProps={{
         "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined,
         onPointerDownCapture: interactionFocus.start,
@@ -2510,6 +2585,7 @@ export const StudioSideTextCounter = React.forwardRef<HTMLInputElement, StudioSi
         "data-vt-studio-control-family": "counter",
         "data-vt-studio-control-kind": "studio-side-text-counter",
         "data-vt-library-component": "StudioSideTextCounter",
+        "data-rail-side": railSide,
       }}
     >
       <StudioTextInput
@@ -2586,6 +2662,281 @@ export const StudioSideTextCounterIcon = React.forwardRef<HTMLInputElement, Stud
   );
 });
 StudioSideTextCounterIcon.displayName = "StudioSideTextCounterIcon";
+
+/** Shared reset rail for the double-split counter family: one circular button that
+ *  returns the value to the input's original setting. */
+export const StudioCounterResetRailButton: React.FC<{
+  size: StudioControlSize
+  disabled?: boolean
+  label: string
+  "aria-label"?: string
+  onClick: () => void
+}> = ({ size, disabled, label, onClick, ...props }) => {
+  const [spinKey, setSpinKey] = React.useState(0)
+  return (
+    <button
+      type="button"
+      className="vt-studio-side-counter__reset"
+      data-vt-studio-counter-reset="true"
+      data-size={size}
+      data-spin={spinKey > 0 ? "true" : undefined}
+      aria-label={props["aria-label"] ?? label}
+      title={label}
+      disabled={disabled}
+      onClick={() => { setSpinKey(key => key + 1); onClick() }}
+    >
+      <span className="vt-studio-side-counter__reset-icon" key={spinKey} aria-hidden="true">
+        <RefreshCw focusable="false" />
+      </span>
+    </button>
+  )
+}
+
+/** Up/down action stack shared by the double-split side counters and bar toggle. */
+export const StudioSideCounterActionStack: React.FC<{
+  size: StudioControlSize
+  upDisabled: boolean
+  downDisabled: boolean
+  upEvents: React.ButtonHTMLAttributes<HTMLButtonElement>
+  downEvents: React.ButtonHTMLAttributes<HTMLButtonElement>
+  upHolding?: boolean
+  downHolding?: boolean
+  upLabel: string
+  downLabel: string
+  onPulse?: () => void
+}> = ({ size, upDisabled, downDisabled, upEvents, downEvents, upHolding, downHolding, upLabel, downLabel, onPulse }) => (
+  <span className="vt-studio-side-counter__actions" data-size={size}>
+    <button type="button" className={upHolding ? "is-holding" : undefined} data-press-holding={upHolding ? "true" : undefined}
+      aria-label={upLabel} disabled={upDisabled} {...upEvents}
+      onClick={event => { upEvents.onClick?.(event); onPulse?.() }}>
+      <ChevronUp aria-hidden="true" focusable="false" />
+    </button>
+    <button type="button" className={downHolding ? "is-holding" : undefined} data-press-holding={downHolding ? "true" : undefined}
+      aria-label={downLabel} disabled={downDisabled} {...downEvents}
+      onClick={event => { downEvents.onClick?.(event); onPulse?.() }}>
+      <ChevronDown aria-hidden="true" focusable="false" />
+    </button>
+  </span>
+)
+
+/**
+ * Double split side text counter: the canonical editable side-text-counter face with the
+ * up/down action stack in one split rail and a circular reset button in the other.
+ * `actionSide` swaps the rails: "left" puts the arrows before the field, "right" after it.
+ * Reset always returns the value to its original input setting (the first rendered value
+ * unless `resetValue` is supplied).
+ */
+export interface StudioDoubleSplitSideTextCounterProps extends StudioSideTextCounterProps {
+  actionSide?: "left" | "right"
+  /** Original input setting restored by the circular reset button. Defaults to the mount value. */
+  resetValue?: string | number
+  resetLabel?: string
+}
+
+export const StudioDoubleSplitSideTextCounter = React.forwardRef<HTMLInputElement, StudioDoubleSplitSideTextCounterProps>(({
+  value, onValueChange, min = 0, max = 100, step = 1,
+  size = "standard", disabled = false, ariaLabel = "Value",
+  className, inputClassName, inputStyle, actionSide = "right",
+  resetValue, resetLabel = `Reset ${ariaLabel} to its original setting`, ...inputProps
+}, ref) => {
+  const interactionFocus = useStudioInteractionFocus()
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1
+  const textValue = value == null ? "" : String(value)
+  const parsedValue = textValue.trim() === "" ? 0 : Number(textValue)
+  const isAdjustable = textValue.trim() === "" || Number.isFinite(parsedValue)
+  const current = Number.isFinite(parsedValue) ? parsedValue : 0
+  const validBounds = Number.isFinite(min) && Number.isFinite(max) && min <= max
+  const initialRef = React.useRef(textValue)
+  const resetTo = resetValue === undefined ? initialRef.current : String(resetValue)
+  const currentRef = React.useRef(current)
+  currentRef.current = current
+  const adjust = React.useCallback((direction: -1 | 1) => {
+    const base = currentRef.current
+    const precision = Math.min(12, Math.max(
+      String(base).split(".")[1]?.length ?? 0,
+      String(safeStep).split(".")[1]?.length ?? 0,
+    ))
+    const next = Number((base + direction * safeStep).toFixed(precision))
+    onValueChange(String(Math.min(max, Math.max(min, next))))
+  }, [max, min, onValueChange, safeStep])
+  const decrement = useStudioCounterHold(-1, current, min, max, safeStep, adjust, disabled || !validBounds || !isAdjustable || current <= min)
+  const increment = useStudioCounterHold(1, current, min, max, safeStep, adjust, disabled || !validBounds || !isAdjustable || current >= max)
+  const isAtReset = textValue === resetTo
+  const animatedReset = useStudioAnimatedReset({
+    current: Number(textValue),
+    target: Number(resetTo),
+    step: safeStep,
+    disabled: disabled || isAtReset,
+    onStep: next => onValueChange(String(next)),
+    onInstant: () => onValueChange(resetTo),
+  })
+  const arrows = (
+    <StudioSideCounterActionStack
+      size={size}
+      upDisabled={disabled || !validBounds || !isAdjustable || current >= max}
+      downDisabled={disabled || !validBounds || !isAdjustable || current <= min}
+      upLabel={`Increase ${ariaLabel}`}
+      downLabel={`Decrease ${ariaLabel}`}
+      upEvents={increment.events}
+      downEvents={decrement.events}
+      upHolding={increment.isHolding}
+      downHolding={decrement.isHolding}
+      onPulse={interactionFocus.pulse}
+    />
+  )
+  const reset = (
+    <StudioCounterResetRailButton
+      size={size}
+      label={resetLabel}
+      disabled={disabled || isAtReset}
+      onClick={() => { animatedReset(); interactionFocus.pulse() }}
+    />
+  )
+  return (
+    <StudioSplitShell
+      layout="double"
+      fieldSlot
+      sizeVariant={size}
+      className={studioClasses(
+        "vt-studio-side-counter",
+        "vt-studio-side-text-counter",
+        "vt-studio-double-side-counter",
+        interactionFocus.active && "is-interaction-focus",
+        `is-${size}`,
+        className,
+      )}
+      railClassName="vt-studio-side-counter__rail"
+      leftRailContent={actionSide === "left" ? arrows : reset}
+      rightRailContent={actionSide === "right" ? arrows : reset}
+      shellProps={{
+        "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined,
+        onPointerDownCapture: interactionFocus.start,
+        onPointerUpCapture: interactionFocus.end,
+        onPointerCancelCapture: interactionFocus.end,
+        role: "group",
+        "aria-label": ariaLabel,
+        "data-vt-studio-control-family": "counter",
+        "data-vt-studio-control-kind": "studio-double-split-side-text-counter",
+        "data-vt-counter-layout": "double",
+        "data-action-side": actionSide,
+        "data-vt-library-component": "StudioDoubleSplitSideTextCounter",
+      }}
+    >
+      <StudioTextInput
+        {...inputProps}
+        ref={ref}
+        type="text"
+        value={textValue}
+        onChange={event => onValueChange(event.currentTarget.value)}
+        aria-label={inputProps["aria-label"] ?? ariaLabel}
+        disabled={disabled}
+        inputMode={inputProps.inputMode ?? "text"}
+        sizeVariant={size}
+        className={["vt-studio-side-text-counter__input", inputClassName].filter(Boolean).join(" ")}
+        style={inputStyle}
+      />
+    </StudioSplitShell>
+  )
+})
+StudioDoubleSplitSideTextCounter.displayName = "StudioDoubleSplitSideTextCounter"
+
+/**
+ * Numeric member of the same double-split counter family: the editable field becomes the
+ * canonical read-only number face, and the rails keep the up/down stack plus the circular reset.
+ */
+export interface StudioDoubleSplitSideCounterProps extends Omit<StudioCounterProps, "layout" | "displayValue"> {
+  actionSide?: "left" | "right"
+  resetValue?: number
+  resetLabel?: string
+}
+
+export const StudioDoubleSplitSideCounter: React.FC<StudioDoubleSplitSideCounterProps> = ({
+  value, onValueChange, min = 0, max = 100, step = 1,
+  size = "standard", disabled = false, ariaLabel = "Value",
+  actionSide = "right", resetValue, resetLabel = `Reset ${ariaLabel} to its original setting`,
+  className, ...props
+}) => {
+  const interactionFocus = useStudioInteractionFocus()
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1
+  const validBounds = min <= max
+  const current = Number.isFinite(value) ? value : 0
+  const initialRef = React.useRef(current)
+  const resetTo = resetValue === undefined ? initialRef.current : resetValue
+  const currentRef = React.useRef(current)
+  currentRef.current = current
+  const animatedReset = useStudioAnimatedReset({
+    current,
+    target: resetTo,
+    step: safeStep,
+    disabled: disabled || current === resetTo,
+    onStep: onValueChange,
+    onInstant: () => onValueChange(resetTo),
+  })
+  const adjust = React.useCallback((direction: -1 | 1) => {
+    const base = currentRef.current
+    const precision = Math.min(12, Math.max(String(base).split(".")[1]?.length ?? 0, String(safeStep).split(".")[1]?.length ?? 0))
+    const next = Number((base + direction * safeStep).toFixed(precision))
+    onValueChange(Math.min(max, Math.max(min, next)))
+  }, [max, min, onValueChange, safeStep])
+  const decrement = useStudioCounterHold(-1, current, min, max, safeStep, adjust, disabled || !validBounds || current <= min)
+  const increment = useStudioCounterHold(1, current, min, max, safeStep, adjust, disabled || !validBounds || current >= max)
+  const arrows = (
+    <StudioSideCounterActionStack
+      size={size}
+      upDisabled={disabled || !validBounds || current >= max}
+      downDisabled={disabled || !validBounds || current <= min}
+      upLabel={`Increase ${ariaLabel}`}
+      downLabel={`Decrease ${ariaLabel}`}
+      upEvents={increment.events}
+      downEvents={decrement.events}
+      upHolding={increment.isHolding}
+      downHolding={decrement.isHolding}
+      onPulse={interactionFocus.pulse}
+    />
+  )
+  const reset = (
+    <StudioCounterResetRailButton
+      size={size}
+      label={resetLabel}
+      disabled={disabled || current === resetTo}
+      onClick={() => { animatedReset(); interactionFocus.pulse() }}
+    />
+  )
+  return (
+    <StudioSplitShell
+      layout="double"
+      sizeVariant={size}
+      className={studioClasses(
+        "vt-studio-side-counter",
+        "vt-studio-double-side-counter",
+        interactionFocus.active && "is-interaction-focus",
+        `is-${size}`,
+        className,
+      )}
+      railClassName="vt-studio-side-counter__rail"
+      leftRailContent={actionSide === "left" ? arrows : reset}
+      rightRailContent={actionSide === "right" ? arrows : reset}
+      shellProps={{
+        ...props,
+        "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined,
+        onPointerDownCapture: interactionFocus.start,
+        onPointerUpCapture: interactionFocus.end,
+        onPointerCancelCapture: interactionFocus.end,
+        role: "group",
+        "aria-label": ariaLabel,
+        "data-vt-studio-control-family": "counter",
+        "data-vt-studio-control-kind": "studio-double-split-side-counter",
+        "data-vt-counter-layout": "double",
+        "data-action-side": actionSide,
+        "data-size": size,
+        "data-vt-library-component": props["data-vt-library-component"] ?? "StudioDoubleSplitSideCounter",
+      }}
+    >
+      <span className="vt-studio-side-counter__value vt-studio-double-side-counter__value" data-vt-studio-counter-value aria-live="polite">{String(current)}</span>
+    </StudioSplitShell>
+  )
+}
+StudioDoubleSplitSideCounter.displayName = "StudioDoubleSplitSideCounter"
 
 
 
@@ -2750,54 +3101,18 @@ export const StudioDoubleSplitTextInput = React.forwardRef<HTMLInputElement, Omi
 StudioDoubleSplitTextInput.displayName = "StudioDoubleSplitTextInput"
 
 
-export const StudioLeftCounter: React.FC<StudioLeftCounterProps> = ({
-  value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Value",
-  displayValue, className, ...props
-}) => {
-  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
-  const interactionFocus = useStudioInteractionFocus();
-  const validBounds = min <= max;
-  const current = Number.isFinite(value) ? value : 0;
-  const currentRef = React.useRef(current);
-  currentRef.current = current;
-  const adjust = React.useCallback((direction: -1 | 1) => {
-    const base = currentRef.current;
-    const precision = Math.min(12, Math.max(String(base).split(".")[1]?.length ?? 0, String(safeStep).split(".")[1]?.length ?? 0));
-    const next = Number((base + direction * safeStep).toFixed(precision));
-    onValueChange(Math.min(max, Math.max(min, next)));
-  }, [max, min, onValueChange, safeStep]);
-  const decrement = useStudioCounterHold(-1, current, min, max, safeStep, adjust, disabled || !validBounds || current <= min);
-  const increment = useStudioCounterHold(1, current, min, max, safeStep, adjust, disabled || !validBounds || current >= max);
-  return (
-    <StudioSplitShell
-      layout="left"
-      sizeVariant={size}
-      className={studioClasses("vt-studio-side-counter", interactionFocus.active && "is-interaction-focus", "vt-studio-left-counter", `is-${size}`, className)}
-      railClassName="vt-studio-left-counter__rail"
-      leftRailContent={<span className="vt-studio-side-counter__actions" data-size={size}>
-        <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events} onClick={(event) => { increment.events.onClick(event); interactionFocus.pulse(); }}><ChevronUp aria-hidden="true" focusable="false" /></button>
-        <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events} onClick={(event) => { decrement.events.onClick(event); interactionFocus.pulse(); }}><ChevronDown aria-hidden="true" focusable="false" /></button>
-      </span>}
-      shellProps={{ ...props, "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined, onPointerDownCapture: interactionFocus.start, onPointerUpCapture: interactionFocus.end, onPointerCancelCapture: interactionFocus.end, role: "group", "aria-label": ariaLabel, "data-vt-studio-control-family": "counter", "data-vt-studio-control-kind": "studio-left-counter", "data-vt-library-component": props["data-vt-library-component"] ?? "StudioLeftCounter" }}
-    >
-      <span className="vt-studio-side-counter__value" data-vt-studio-counter-value aria-live="polite">{displayValue ?? String(current)}</span>
-    </StudioSplitShell>
-  );
-};
-StudioLeftCounter.displayName = "StudioLeftCounter";
-
-/** Four-state word cycle built on the canonical StudioLeftCounter interaction mechanics. */
+/** Four-state word cycle built on the canonical StudioCounter left layout. */
 export const StudioLeftWordCounter: React.FC<StudioLeftWordCounterProps> = ({
   value, onValueChange, size = "standard", className, disabled = false, ariaLabel = "Word",
   ...props
 }) => {
-  const wordIndex = normalizeStudioLeftWordIndex(value);
+  const wordIndex = normalizeStudioWordCounterIndex(value);
   const handleValueChange = React.useCallback((nextValue: number) => {
-    onValueChange(normalizeStudioLeftWordIndex(nextValue));
+    onValueChange(normalizeStudioWordCounterIndex(nextValue));
   }, [onValueChange]);
   return (
-    <StudioLeftCounter
+    <StudioCounter
+      layout="left"
       {...props}
       value={wordIndex}
       onValueChange={handleValueChange}
@@ -2830,7 +3145,7 @@ export const StudioCloseableBadge: React.FC<StudioCloseableBadgeProps> = ({
   onClose,
   className,
   entering = true,
-  sizeVariant = "mini",
+  sizeVariant = "compact",
 }) => {
   const [swapping, setSwapping] = React.useState(false);
   const [fading, setFading] = React.useState(false);
@@ -2861,6 +3176,7 @@ export const StudioCloseableBadge: React.FC<StudioCloseableBadgeProps> = ({
     <span
       className={["vt-studio-closeable-badge", className].filter(Boolean).join(" ")}
       data-size={sizeVariant}
+      data-vt-studio-control="true"
       data-vt-studio-badge="true"
       data-vt-studio-width="content"
       data-entering={isEntering ? "true" : undefined}
@@ -2884,6 +3200,115 @@ export const StudioCloseableBadge: React.FC<StudioCloseableBadgeProps> = ({
   );
 };
 StudioCloseableBadge.displayName = "StudioCloseableBadge";
+
+/** Editable closeable badge: pencil enters edit mode; check confirms; trailing X removes. */
+export interface StudioEditableCloseableBadgeProps extends Omit<StudioCloseableBadgeProps, "onClose"> {
+  onClose?: () => void;
+  onEdit?: (nextLabel: string) => void;
+}
+export const StudioEditableCloseableBadge: React.FC<StudioEditableCloseableBadgeProps> = ({
+  label, onClose, onEdit, className, entering = true, sizeVariant = "compact",
+}) => {
+  const [currentLabel, setCurrentLabel] = React.useState(label.trim().toUpperCase());
+  const [draft, setDraft] = React.useState(currentLabel);
+  const [editing, setEditing] = React.useState(false);
+  const [swapping, setSwapping] = React.useState(false);
+  const [fading, setFading] = React.useState(false);
+  const [isEntering, setIsEntering] = React.useState(entering);
+  const [removed, setRemoved] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const busy = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!isEntering) return;
+    const timer = window.setTimeout(() => setIsEntering(false), 460);
+    return () => window.clearTimeout(timer);
+  }, [isEntering]);
+
+  React.useEffect(() => {
+    if (editing) inputRef.current?.focus();
+  }, [editing]);
+
+  const confirmEdit = () => {
+    const next = draft.trim().toUpperCase();
+    if (!next) {
+      inputRef.current?.focus();
+      return;
+    }
+    setCurrentLabel(next);
+    setDraft(next);
+    setEditing(false);
+    onEdit?.(next);
+  };
+  const close = () => {
+    if (busy.current) return;
+    busy.current = true;
+    setSwapping(true);
+    window.setTimeout(() => {
+      setSwapping(false);
+      setFading(true);
+      window.setTimeout(() => { setRemoved(true); onClose?.(); }, 1000);
+    }, 540);
+  };
+
+  if (removed) return null;
+  return (
+    <span
+      className={["vt-studio-closeable-badge", "vt-studio-editable-closeable-badge", className].filter(Boolean).join(" ")}
+      data-size={sizeVariant}
+      data-vt-studio-control="true"
+      data-vt-studio-badge="true"
+      data-vt-studio-editable-badge="true"
+      data-vt-studio-width="content"
+      data-entering={isEntering ? "true" : undefined}
+      data-fading={fading ? "true" : undefined}
+      data-editing={editing ? "true" : "false"}
+    >
+      <button
+        type="button"
+        className="vt-studio-closeable-badge__action vt-studio-closeable-badge__edit"
+        aria-label={editing ? `Confirm ${currentLabel || "tag"}` : `Edit ${currentLabel || "tag"}`}
+        title={editing ? "Save edit" : "Edit badge"}
+        data-vt-badge-action="edit"
+        onClick={editing ? confirmEdit : () => { setDraft(currentLabel); setEditing(true); }}
+      >
+        {editing ? (
+          <svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="3,8.5 6.5,12 13,4.5" /></svg>
+        ) : (
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11.8 11.7 3.1a1.6 1.6 0 0 1 2.2 2.2L5.2 14H3z" /><path d="m9.9 4.9 2.2 2.2" /></svg>
+        )}
+      </button>
+      {editing ? (
+        <input
+          ref={inputRef}
+          className="vt-studio-closeable-badge__input"
+          aria-label={`Edit ${currentLabel || "tag"} text`}
+          value={draft}
+          maxLength={64}
+          onChange={event => setDraft(event.currentTarget.value)}
+          onKeyDown={event => { if (event.key === "Enter") confirmEdit(); if (event.key === "Escape") { setDraft(currentLabel); setEditing(false); } }}
+        />
+      ) : (
+        <span className="vt-studio-closeable-badge__label">{currentLabel}</span>
+      )}
+      <button
+        type="button"
+        className="vt-studio-closeable-badge__close"
+        aria-label={`Remove ${currentLabel || "tag"}`}
+        title="Remove tag"
+        data-vt-badge-action="remove"
+        data-swapping={swapping ? "true" : undefined}
+        onClick={close}
+      >
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" />
+          <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" />
+        </svg>
+      </button>
+    </span>
+  );
+};
+StudioEditableCloseableBadge.displayName = "StudioEditableCloseableBadge";
 
 export interface StudioTagEditorProps {
   value?: readonly string[];
@@ -3228,17 +3653,25 @@ export interface StudioDoubleSplitSliderProps extends Omit<React.HTMLAttributes<
   size?: StudioControlSize;
   disabled?: boolean;
   ariaLabel?: string;
+  /** Position of the shared slider action rail. Double keeps the trailing value readout. */
+  layout?: "left" | "right" | "double";
   /** Use the Studio side-counter up/down controls instead of the reset action. */
   leftControls?: "reset" | "counter";
+  /** What the trailing rail carries on a double layout. */
+  rightControls?: "readout" | "counter";
+  /** Value the circular reset action animates back to. Defaults to min. */
+  resetValue?: number;
 }
 
 /**
  * Range slider using the canonical double-split shell: secondary-color rails,
  * L1-style filled track and readout, with the rectangular v2 range handle.
  */
-export const StudioDoubleSplitSlider: React.FC<StudioDoubleSplitSliderProps> = ({
+export type StudioSliderProps = StudioDoubleSplitSliderProps;
+export const StudioSlider: React.FC<StudioSliderProps> = ({
   value, onValueChange, min = 0, max = 100, step = 1,
-  size = "standard", disabled = false, ariaLabel = "Slider value", leftControls = "counter",
+  size = "standard", disabled = false, ariaLabel = "Slider value", layout = "double", leftControls = "counter",
+  rightControls = "readout", resetValue,
   className, ...props
 }) => {
   const interactionFocus = useStudioInteractionFocus();
@@ -3247,6 +3680,15 @@ export const StudioDoubleSplitSlider: React.FC<StudioDoubleSplitSliderProps> = (
   const current = Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
   const currentRef = React.useRef(current);
   currentRef.current = current;
+  const resetTo = Number.isFinite(resetValue) ? Math.min(max, Math.max(min, resetValue as number)) : min;
+  const resetSlider = useStudioAnimatedReset({
+    current,
+    target: resetTo,
+    step: safeStep,
+    disabled: disabled || !validBounds || current === resetTo,
+    onStep: onValueChange,
+    onInstant: () => onValueChange(resetTo),
+  });
   const adjustCounter = React.useCallback((direction: -1 | 1) => {
     const base = currentRef.current;
     const precision = Math.min(12, Math.max(
@@ -3264,33 +3706,37 @@ export const StudioDoubleSplitSlider: React.FC<StudioDoubleSplitSliderProps> = (
     const nextValue = Number(raw);
     if (Number.isFinite(nextValue) && validBounds) onValueChange(Math.min(max, Math.max(min, nextValue)));
   };
+  const counterActions = (
+    <span className="vt-studio-side-counter__actions" data-size={size} aria-label={`Adjust ${ariaLabel}`}>
+      <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} title={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events}><ChevronUp aria-hidden="true" focusable="false" /></button>
+      <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} title={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events}><ChevronDown aria-hidden="true" focusable="false" /></button>
+    </span>
+  );
+  const resetButton = (
+    <StudioCounterResetRailButton
+      size={size}
+      label={`Reset ${ariaLabel}`}
+      aria-label={`Reset ${ariaLabel}`}
+      disabled={disabled || !validBounds || current === resetTo}
+      onClick={() => { resetSlider(); interactionFocus.pulse(); }}
+    />
+  );
+  const showRightActions = layout === "right" || (layout === "double" && rightControls === "counter");
   return (
     <StudioSplitShell
-      layout="double"
+      layout={layout}
       sizeVariant={size}
       fieldSlot
-      className={studioClasses("vt-studio-double-split-slider", interactionFocus.active && "is-interaction-focus", `is-${size}`, leftControls === "counter" && "is-counter-controls", className)}
+      className={studioClasses("vt-studio-double-split-slider", `is-${layout}-layout`, interactionFocus.active && "is-interaction-focus", `is-${size}`, leftControls === "counter" && "is-counter-controls", rightControls === "counter" && "is-counter-controls", className)}
       railClassName="vt-studio-double-split-slider__rail"
-      leftRailContent={leftControls === "counter" ? (
-        <span className="vt-studio-side-counter__actions" data-size={size} aria-label={`Adjust ${ariaLabel}`}>
-          <button type="button" className={increment.isHolding ? "is-holding" : undefined} data-press-holding={increment.isHolding ? "true" : undefined} aria-label={`Increase ${ariaLabel}`} title={`Increase ${ariaLabel}`} disabled={disabled || !validBounds || current >= max} {...increment.events}><ChevronUp aria-hidden="true" focusable="false" /></button>
-          <button type="button" className={decrement.isHolding ? "is-holding" : undefined} data-press-holding={decrement.isHolding ? "true" : undefined} aria-label={`Decrease ${ariaLabel}`} title={`Decrease ${ariaLabel}`} disabled={disabled || !validBounds || current <= min} {...decrement.events}><ChevronDown aria-hidden="true" focusable="false" /></button>
-        </span>
-      ) : (
-        <button
-          type="button"
-          className="vt-studio-double-split-slider__reset"
-          aria-label={`Reset ${ariaLabel}`}
-          title={`Reset ${ariaLabel}`}
-          disabled={disabled || !validBounds || current === min}
-          onClick={() => { interactionFocus.pulse(); onValueChange(min); }}
-        >↺</button>
-      )}
-      rightRailContent={<output className="vt-studio-double-split-slider__value" aria-live="off">{current}</output>}
+      leftRailContent={layout !== "right" ? (leftControls === "counter" ? counterActions : resetButton) : undefined}
+      rightRailContent={layout === "right" ? counterActions : layout === "double" ? (showRightActions ? counterActions : <output className="vt-studio-double-split-slider__value" aria-live="off">{current}</output>) : undefined}
       shellProps={{ ...props, "data-vt-interaction-focus": interactionFocus.active ? "true" : undefined,
-        "data-vt-studio-slider": "double-split",
+        "data-vt-studio-slider": layout === "double" ? "double-split" : layout,
+        "data-vt-studio-slider-layout": layout,
         "data-vt-studio-slider-left-controls": leftControls,
-        "data-vt-library-component": "StudioDoubleSplitSlider",
+        "data-vt-studio-slider-right-controls": layout === "double" ? rightControls : layout === "right" ? "counter" : undefined,
+        "data-vt-library-component": props["data-vt-library-component"] ?? "StudioSlider",
         "data-size": size,
         "aria-disabled": disabled || !validBounds ? "true" : undefined,
       }}
@@ -3307,39 +3753,17 @@ export const StudioDoubleSplitSlider: React.FC<StudioDoubleSplitSliderProps> = (
         style={rangeStyle}
         onPointerDown={interactionFocus.start} onPointerUp={interactionFocus.end} onPointerCancel={interactionFocus.end} onChange={(event) => { interactionFocus.pulse(); changeValue(event.currentTarget.value); }}
       />
+      <StudioBarToggleTooltip className="vt-studio-slider-tooltip" value={Math.max(0, Math.min(100, current))} suffix="" style={{ "--vt-studio-slider-progress": `${progress}%` } as React.CSSProperties} />
     </StudioSplitShell>
   );
 };
+StudioSlider.displayName = "StudioSlider";
+/** Compatibility alias; all layouts are implemented by StudioSlider. */
+export const StudioDoubleSplitSlider = StudioSlider;
 StudioDoubleSplitSlider.displayName = "StudioDoubleSplitSlider";
 
 /** Four-position left counter + slider with a live numeric value in the right rail. */
-export const StudioLeftWordSlider: React.FC<StudioLeftWordSliderProps> = ({
-  value, onValueChange, size = "standard", className, disabled = false, ariaLabel = "Word slider",
-  ...props
-}) => {
-  const wordIndex = normalizeStudioLeftWordIndex(value);
-  const handleValueChange = React.useCallback((nextValue: number) => {
-    onValueChange(normalizeStudioLeftWordIndex(nextValue));
-  }, [onValueChange]);
-  return (
-    <StudioDoubleSplitSlider
-      {...props}
-      value={wordIndex}
-      onValueChange={handleValueChange}
-      min={1}
-      max={STUDIO_LEFT_WORD_OPTIONS.length}
-      step={1}
-      size={size}
-      disabled={disabled}
-      ariaLabel={ariaLabel}
-      leftControls="counter"
-      className={studioClasses("vt-studio-left-word-slider", className)}
-      data-vt-studio-slider="left-word"
-      data-vt-library-component="StudioLeftWordSlider"
-    />
-  );
-};
-StudioLeftWordSlider.displayName = "StudioLeftWordSlider";
+
 
 
 
@@ -3442,8 +3866,6 @@ export const StudioBrainStatusIndicator: React.FC<{
 };
 StudioBrainStatusIndicator.displayName = "StudioBrainStatusIndicator";
 
-
-
-
-export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioBarToggle, STUDIO_VALUE_TOGGLE_VARIANTS } from "./StudioValueToggles";
-export type { StudioToggleAppearance, StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioBarToggleProps } from "./StudioValueToggles";
+// Confirmed value-toggle family: implementations live in their focused module.
+export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, STUDIO_VALUE_TOGGLE_VARIANTS } from "./StudioValueToggles";
+export type { StudioToggleAppearance, StudioArrowToggleProps, StudioSideToggleProps, StudioDoubleSideToggleProps, StudioDoubleSideTextCounterProps, StudioDoubleSideTextCounterSide, StudioBarToggleProps } from "./StudioValueToggles";

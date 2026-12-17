@@ -688,7 +688,7 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
  questionTrace.recordPromptVersion("outputSchema", BRAIN_OUTPUT_SCHEMA_VERSION)
  let renderedEvidenceRecords = [] as typeof promptEvidenceRecords
  let renderedCreatorAnswerEvidenceRecords = [] as typeof creatorAnswerEvidenceRecords
- const originalModelInputSnapshot = pending.metadata?.originalModelInputSnapshot as BrainModelInputSnapshot<EvidenceRecord> | undefined
+ const originalModelInputSnapshot = pending.metadata?.originalModelInputSnapshot as BrainModelInputSnapshot<EvidenceRecord, (typeof creatorAnswerEvidenceRecords)[number]> | undefined
  const restoredModelInputSnapshot = resolveBrainModelInputSnapshot({
   retryTurn: Boolean(input.retryTurnId),
   generationOnly: Boolean(input.retryGenerationOnly),
@@ -755,17 +755,26 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   // Only retain evidence whose full canonical prompt representation survived
   // section selection and the context budget. An ID substring is not proof that
   // the record itself was supplied to the model.
-  renderedEvidenceRecords = restoreOriginalModelInput && Array.isArray(restoredModelInputSnapshot?.evidenceRecords)
-   ? originalModelInputSnapshot.evidenceRecords
+  const restoredEvidenceRecords = Array.isArray(restoredModelInputSnapshot?.evidenceRecords)
+   ? restoredModelInputSnapshot.evidenceRecords
+   : undefined
+  const restoredCreatorAnswerEvidenceRecords = Array.isArray(restoredModelInputSnapshot?.creatorAnswerEvidenceRecords)
+   ? restoredModelInputSnapshot.creatorAnswerEvidenceRecords
+   : undefined
+  const restoredHistory = Array.isArray(restoredModelInputSnapshot?.history)
+   ? restoredModelInputSnapshot.history
+   : undefined
+  renderedEvidenceRecords = restoreOriginalModelInput && restoredEvidenceRecords !== undefined
+   ? restoredEvidenceRecords
    : getEvidenceRecordsActuallyRendered(context.systemInstruction, promptEvidenceRecords)
-  renderedCreatorAnswerEvidenceRecords = restoreOriginalModelInput && Array.isArray(restoredModelInputSnapshot?.creatorAnswerEvidenceRecords)
-   ? originalModelInputSnapshot.creatorAnswerEvidenceRecords
+  renderedCreatorAnswerEvidenceRecords = restoreOriginalModelInput && restoredCreatorAnswerEvidenceRecords !== undefined
+   ? restoredCreatorAnswerEvidenceRecords
    : getEvidenceRecordsActuallyRendered(context.systemInstruction, creatorAnswerEvidenceRecords)
   modelSystemInstruction = restoreOriginalModelInput
    ? restoredModelInputSnapshot?.systemInstruction
    : context.systemInstruction
-  modelHistory = restoreOriginalModelInput && Array.isArray(restoredModelInputSnapshot?.history)
-   ? originalModelInputSnapshot.history
+  modelHistory = restoreOriginalModelInput && restoredHistory !== undefined
+   ? restoredHistory
    : (input.history || []).slice(-8)
   questionTrace.recordEvidence({
    returned: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords].map((record) => record.id),

@@ -1,0 +1,27 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-001",
+  "taskId": "vt-2674",
+  "candidateTitle": null,
+  "reason": "PR #34 merged a versioned JSON export for Workspace Notes scratchpads and checklist items. The task is now actively being implemented, but export CI/browser download verification and any retirement/migration decision remain open. The HTML initialStatus value is a baseline default, not canonical lifecycle.",
+  "proposedChanges": {
+    "lifecycle": "IN_PROGRESS",
+    "taskIndexDisplayStatus": 1,
+    "acceptanceCriteria": [
+      "Versioned JSON export includes all supported scratchpad and checklist fields.",
+      "Empty and populated exports pass focused and full relevant tests.",
+      "Browser download is verified on desktop and mobile.",
+      "Existing notes/checklists remain intact; no retirement or migration occurs without a separately verified preservation path."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/34",
+    "tasks/viewtube-vault/todo.md",
+    "tasks/viewtube-vault/plan.md",
+    "docs/governance/TASK_AUTHORITY.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 34,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": false
+}

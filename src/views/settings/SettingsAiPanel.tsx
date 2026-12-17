@@ -92,7 +92,7 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
         collapsible
         isOpenInitial={false}
         persistenceId="settings-ai-api-key"
-        helpText="Gemini BYOK uses your own provider quota and billing. The existing secure vault remains the storage authority."
+        helpText="Gemini BYOK uses your own provider quota and billing. The key is stored in this browser's local storage; do not use this for a shared or untrusted device."
       >
         <form
           onSubmit={(event) => {
@@ -133,8 +133,8 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
             {settingsSaveStatus ? (
               <SubToolboxAlert
                 level="l1"
-                tone="success"
-                title="API key"
+                tone={settingsSaveStatus.toLowerCase().includes("failed") ? "warning" : settingsSaveStatus.toLowerCase().includes("validating") ? "info" : "success"}
+                title="Gemini API key"
                 detail={settingsSaveStatus}
               />
             ) : null}

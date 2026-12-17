@@ -126,3 +126,15 @@ Source:
 - [ ] Task VNext writer state explicitly resolved/documented.
 - [ ] Final audit refreshed to the merge SHA.
 - [ ] Historical task identities and aliases remain traceable after active-projection cleanup.
+
+
+## Active work-list integration — 2026-12-10
+
+- [x] Inventory the active task/checklist sources on the current default branch and classify canonical authorities, program projections, domain workspaces, local workbooks, and historical donor lists.
+- [x] Create `ACTIVE-WORK-CROSSWALK-2026-12-10.md` with the source inventory, local-ID crosswalk, existing VT identities, unresolved aliases, stale-list dispositions and no-loss rules.
+- [x] Reconcile the Task Index detail projection with the current AI Platform/Gemini workstream: 26 existing task descriptions expanded; 1,584 rendered IDs / 36 modules retained (1,577 base ROADMAP + seven unique code-audit additions); global duplicate suppression verified; no lifecycle fields changed.
+- [ ] Refresh every source workspace's local checklist against the exact current head and record per-item disposition; this is not complete merely because the source inventory exists.
+- [ ] Resolve the receipt-backed Task Authority writer/storage path before applying lifecycle or permanent identity changes.
+
+Crosswalk: `tasks/documentation-backlog-integration/ACTIVE-WORK-CROSSWALK-2026-12-10.md`.
+Target at this pass: `fix/studio-controls-regression-recovery-2026-10-31` @ `ab21f8260a18034fb8bb09db51d7d94df9153f27`.

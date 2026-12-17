@@ -568,20 +568,104 @@ export const activateUnifiedFreePlan = async (planId: "basic" | "beta"): Promise
   return snapshot
 }
 
-export const consumeUnifiedAiCredits = async (input: {
+export interface AiCreditQuote {
+  quoteId: string
+  modelId: string
+  capability: string
+  inputTokens: number
+  outputTokens: number
   credits: number
-  idempotencyKey: string
-  metadata?: Record<string, unknown>
-}): Promise<UnifiedAccountSnapshot> => {
-  const response = await fetch(accountUrl("/api/account/ai-credits/consume"), {
+  rateCardVersion: string
+  expiresAt: string
+  signature: string
+}
+
+export interface AiCreditUsageInput {
+  modelId: string
+  inputTokens: number
+  outputTokens: number
+  capability?: string
+}
+
+/**
+ * Task 10 — the browser asks, the server prices.
+ *
+ * There is deliberately no `credits` argument here. A caller that wants to know
+ * what a call will cost asks for a quote; a caller that wants to charge asks the
+ * server to settle the quote it already issued.
+ */
+export const quoteUnifiedAiCredits = async (usage: AiCreditUsageInput): Promise<AiCreditQuote> => {
+  const response = await fetch(accountUrl("/api/account/ai-credits/quote"), {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify(usage),
+  })
+  const payload = await readJson<{ quote: AiCreditQuote }>(response)
+  if (!payload?.quote?.signature) throw new Error("AI credit quote response was malformed.")
+  return payload.quote
+}
+
+const postCreditAction = async (path: string, body: Record<string, unknown>): Promise<UnifiedAccountSnapshot> => {
+  const response = await fetch(accountUrl(path), {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
   })
   const payload = await readJson<{ snapshot: UnifiedAccountSnapshot }>(response)
   if (!isValidAccountSnapshot(payload?.snapshot)) throw new Error("Account snapshot response was malformed.")
   cacheAccountSnapshot(payload.snapshot)
   window.dispatchEvent(new CustomEvent("vt_account_snapshot_changed", { detail: payload.snapshot }))
   return payload.snapshot
+}
+
+/**
+ * Reserves credits for a quoted call and returns both the refreshed snapshot and
+ * the server's reservation id. Settlement and release are addressed by that id,
+ * so the caller must keep it.
+ */
+export const reserveUnifiedAiCredits = async (input: {
+  quote: AiCreditQuote
+  idempotencyKey: string
+  metadata?: Record<string, unknown>
+}): Promise<UnifiedAccountSnapshot & { reservationId?: string }> => {
+  const response = await fetch(accountUrl("/api/account/ai-credits/reserve"), {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(input),
+  })
+  const payload = await readJson<{ snapshot: UnifiedAccountSnapshot; reservationId?: string }>(response)
+  if (!isValidAccountSnapshot(payload?.snapshot)) throw new Error("Account snapshot response was malformed.")
+  cacheAccountSnapshot(payload.snapshot)
+  window.dispatchEvent(new CustomEvent("vt_account_snapshot_changed", { detail: payload.snapshot }))
+  return { ...payload.snapshot, reservationId: payload.reservationId }
+}
+
+export const settleUnifiedAiCreditReservation = async (input: {
+  reservationId: string
+  quote: AiCreditQuote
+  idempotencyKey: string
+  metadata?: Record<string, unknown>
+}): Promise<UnifiedAccountSnapshot> => postCreditAction("/api/account/ai-credits/settle", input)
+
+export const releaseUnifiedAiCreditReservation = async (input: {
+  reservationId: string
+  idempotencyKey: string
+}): Promise<UnifiedAccountSnapshot> => postCreditAction("/api/account/ai-credits/release", input)
+
+/**
+ * Charges a completed call against a server-issued quote.
+ */
+export const consumeUnifiedAiCredits = async (input: AiCreditUsageInput & {
+  idempotencyKey: string
+  metadata?: Record<string, unknown>
+}): Promise<UnifiedAccountSnapshot> => {
+  const quote = await quoteUnifiedAiCredits(input)
+  return postCreditAction("/api/account/ai-credits/consume", {
+    quote,
+    idempotencyKey: input.idempotencyKey,
+    metadata: input.metadata,
+  })
 }

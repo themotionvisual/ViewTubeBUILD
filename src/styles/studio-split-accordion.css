@@ -129,7 +129,7 @@
   width: max-content; min-width: max-content; max-width: none;
   height: 100%; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: clip;
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
-  font-size: var(--vt-sa-font); font-weight: 1000; line-height: 1; letter-spacing: -.02em;
+  font-size: var(--vt-sa-font); font-weight: 1000; line-height: 1; letter-spacing: 0;
   text-align: center; text-transform: uppercase; -webkit-text-stroke: var(--vt-sa-text-stroke) currentColor;
 }
 

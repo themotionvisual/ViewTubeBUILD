@@ -4,7 +4,7 @@ const TW = "/opt/npm-tools/node_modules/tailwindcss"
 const { compile } = await import(TW + "/dist/lib.mjs")
 const meta = JSON.parse(fs.readFileSync("meta.json", "utf8"))
 const files = Object.keys(meta.inputs).filter(f => /\.(tsx?|jsx?)$/.test(f) && !f.includes("node_modules") && !f.includes("lucide-stub"))
-const abs = f => path.isAbsolute(f) ? f : path.resolve("/home/claude/viewtube-dev/viewtube", f)
+const abs = f => path.isAbsolute(f) ? f : path.resolve(process.cwd(), f)
 const cands = new Set()
 for (const f of files) {
   let s = ""; try { s = fs.readFileSync(abs(f), "utf8") } catch { continue }
