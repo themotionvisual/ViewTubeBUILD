@@ -2,6 +2,7 @@ import "../styles/toolbox-entry.css"
 import "../styles/studio-control-entry.css"
 import "../styles/studio-led-badge-tab.css"
 import "../styles/studio-control-corrections-10-31.css"
+import "./interactions/studioChevronPop"
 
 export { STUDIO_TOKENS } from "./tokens"
 export type { StudioControlSize, StudioHierarchyLevel } from "./tokens"
