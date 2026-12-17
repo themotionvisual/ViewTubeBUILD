@@ -1,5 +1,6 @@
 import React from "react"
 import { StudioCheckbox, StudioRadio, StudioXCheckbox } from "../../studio-ui/primitives/StudioControls"
+import { StudioCheckboxCard } from "../../studio-ui/primitives/StudioCheckboxCard"
 import "./studio-confirmed-switch-variants.css"
 
 const SKINS = [
@@ -52,6 +53,13 @@ export const ConfirmedChoiceVariantRows: React.FC = () => {
           </div>
         </section>
       ))}
+      <section className="vt-confirmed-switch-variants__shape" aria-label="Checkbox card variants">
+        <h4 className="vt-confirmed-representative-heading">CHECKBOX CARD</h4>
+        <div style={{ display: "grid", gap: 8, width: "100%" }}>
+          <StudioCheckboxCard label="Check traffic sources" />
+          <StudioCheckboxCard label="Compare CTR by source, not only channel-wide" defaultChecked />
+        </div>
+      </section>
     </div>
   )
 }

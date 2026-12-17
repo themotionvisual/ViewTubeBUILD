@@ -1,0 +1,51 @@
+/* StudioCheckboxCard: standard 44px box, compact 28px X checkbox inside, task-row label type.
+   Fill derives from the primary pair colour: 10% off, 25% checked. No shadows or transitions (Studio primitive rule). */
+
+.vt-studio-checkbox-card {
+  --vt-check-card-primary: var(--vt-studio-control-primary, var(--pair-a, var(--vt-resource-pair-primary, var(--vt-spectrum-8, #4f8cff))));
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 3px solid #000;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--vt-check-card-primary) 10%, #fff);
+  box-shadow: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vt-studio-checkbox-card[data-checked="true"] {
+  background: color-mix(in srgb, var(--vt-check-card-primary) 25%, #fff);
+}
+
+.vt-studio-checkbox-card[data-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vt-studio-checkbox-card__label {
+  min-width: 0;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: 16.8px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #000;
+  line-height: 1.05;
+}
+
+.vt-studio-checkbox-card__label a {
+  color: inherit;
+}
+
+.vt-studio-checkbox-card__label code {
+  font: inherit;
+  background: transparent;
+  padding: 0;
+}
