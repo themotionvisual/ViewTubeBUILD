@@ -2,6 +2,7 @@ import "../styles/toolbox-entry.css"
 import "../styles/studio-control-entry.css"
 import "../styles/studio-led-badge-tab.css"
 import "../styles/studio-control-corrections-10-31.css"
+import "./interactions/studioChevronPop"
 
 export { STUDIO_TOKENS } from "./tokens"
 export type { StudioControlSize, StudioHierarchyLevel } from "./tokens"
@@ -138,6 +139,8 @@ export { StudioBarToggleTooltip } from "./primitives/StudioBarToggleTooltip";
 export type { StudioBarToggleTooltipProps } from "./primitives/StudioBarToggleTooltip";
 export { StudioTagEditorBox } from "./primitives/StudioTagEditorBox";
 export type { StudioTagEditorBoxProps } from "./primitives/StudioTagEditorBox";
+export { StudioSplitLeftSpectrumTag } from "./primitives/StudioSplitLeftSpectrumTag";
+export type { StudioSplitLeftSpectrumTagProps, StudioSplitLeftSpectrumTagSize } from "./primitives/StudioSplitLeftSpectrumTag";
 export { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "./primitives/StudioComponentGrid"
 export { StudioVideoCatalogDropdown, StudioVideoStandIn } from "./primitives/StudioVideoCatalogDropdown"
 export type { StudioVideoCatalogDropdownProps, StudioVideoOption } from "./primitives/StudioVideoCatalogDropdown"

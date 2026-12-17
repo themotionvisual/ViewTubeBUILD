@@ -1,0 +1,104 @@
+/* Upload frame, 2026-12-16 notebook item 1. Extends the production StudioUploadFrame (StudioControls.tsx);
+   it does not replace its ring layers, inset or geometry sheets. Requires the markup added in the same change:
+   .vt-studio-upload-frame__label > .__label-icon.is-left + .__label-text + .__label-icon.is-right, and one
+   img.vt-studio-upload-frame__thumb per selected file inside .vt-studio-upload-frame__icon.
+
+   1. Rail icons: upload (left) and thumbnail (right) sit in the existing secondary end rails of the badge.
+   2. Filename badge: one line at compact type; when the name does not fit, data-two-line="true" (set by the
+      component) switches the text to half size over up to two lines and the badge grows.
+   3. After upload the circle is 110% of the frame height (frame is 16:9, so 110% of 9/16 of the width =
+      68.75cqw), stays centred, and is clipped slightly at the top and bottom by the frame.
+   4. Several files: each thumbnail shows for 3s (timer in the component), then cross-fades for 0.5s. */
+
+.vt-studio-upload-frame {
+  --vt-upload-rail-icon: 16px;
+  --vt-upload-thumb-fade: 500ms;
+  --vt-upload-disc-image-width: 68.75cqw;
+}
+
+/* Badge: flex so the rail icons, the text and the wrapped second line stay centred. */
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: var(--vt-upload-label-height);
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1;
+}
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label-text {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  text-align: center;
+  line-height: calc(var(--vt-upload-label-height) - 2 * var(--vt-upload-label-stroke));
+}
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label[data-two-line="true"] .vt-studio-upload-frame__label-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.05;
+  padding-block: 2px;
+  font-size: calc(var(--vt-studio-compact-font-size, 24px) * .5);
+}
+
+/* Rail icons: centred in the end rails (rail width minus its divider stroke). */
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label-icon {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: var(--vt-upload-rail-icon);
+  height: var(--vt-upload-rail-icon);
+  transform: translateY(-50%);
+  color: #000;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  fill: none;
+  pointer-events: none;
+}
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label-icon.is-left {
+  left: calc((var(--vt-upload-label-rail) - var(--vt-upload-label-stroke) - var(--vt-upload-rail-icon)) / 2);
+}
+html body .vt-studio-upload-frame .vt-studio-upload-frame__label-icon.is-right {
+  right: calc((var(--vt-upload-label-rail) - var(--vt-upload-label-stroke) - var(--vt-upload-rail-icon)) / 2);
+}
+
+/* Circle after upload: 110% of the frame height, centred. The publishing card keeps its own fill rule. */
+html body .vt-studio-upload-frame.has-img:not(.vt-studio-publishing-card__upload) .vt-studio-upload-frame__icon {
+  position: relative;
+  width: var(--vt-upload-disc-image-width);
+  max-width: none;
+}
+@media (max-width: 460px) {
+  html body .vt-studio-upload-frame.has-img:not(.vt-studio-publishing-card__upload) .vt-studio-upload-frame__icon {
+    width: var(--vt-upload-disc-image-width);
+  }
+}
+
+/* Stacked thumbnails: only the active one is visible; switching fades over 0.5s. */
+html body .vt-studio-upload-frame .vt-studio-upload-frame__icon img.vt-studio-upload-frame__thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--vt-upload-thumb-fade) ease;
+}
+html body .vt-studio-upload-frame .vt-studio-upload-frame__icon img.vt-studio-upload-frame__thumb.is-active {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .vt-studio-upload-frame .vt-studio-upload-frame__icon img.vt-studio-upload-frame__thumb {
+    transition: none;
+  }
+}

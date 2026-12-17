@@ -132,6 +132,15 @@ describe("canonical Studio upload frame", () => {
     expect(html).toContain('class="vt-studio-upload-frame__center"');
     expect(html).toContain('class="vt-studio-upload-frame__icon"');
     expect(html).toContain('class="vt-studio-upload-frame__label"');
+    expect(html).toContain('class="vt-studio-upload-frame__label-icon is-left"');
+    expect(html).toContain('class="vt-studio-upload-frame__label-icon is-right"');
+    expect(html).toContain('class="vt-studio-upload-frame__label-text"');
+    const uploadSource = readFileSync(resolve(process.cwd(), "src/studio-ui/primitives/StudioControls.tsx"), "utf8");
+    expect(uploadSource).toContain("useUploadThumbnailCycle(previews.length)");
+    expect(uploadSource).toContain("URL.revokeObjectURL(url)");
+    expect(uploadSource).toContain('previews.some(p => p.url) && "has-img"');
+    expect(uploadSource).toContain("selectFiles(Array.from(event.currentTarget.files ?? []))");
+
     expect((html.match(/vt-studio-upload-frame__layer/g) || []).length).toBeGreaterThanOrEqual(10);
     expect(html).not.toContain('vt-studio-upload-frame__badge-rail');
     expect(html).not.toContain('data-vt-studio-split="double"');
