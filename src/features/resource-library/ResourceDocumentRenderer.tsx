@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { SubToolbox } from "../../components/Toolbox"
 import { StudioSpectrumTag } from "../../studio-ui"
+import { StudioCheckboxCard } from "../../studio-ui/primitives/StudioCheckboxCard"
 import type {
   ParsedResourceSection,
   ResourceLibraryEntry,
@@ -209,20 +210,21 @@ const ResourceTable: React.FC<Extract<MarkdownBlock, { kind: "table" }>> = ({
   </div>
 )
 
+const plainChecklistText = (text: string): string =>
+  text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "")
+
 const ResourceChecklist: React.FC<Extract<MarkdownBlock, { kind: "checklist" }>> = ({
   items,
 }) => (
   <div className="vt-resource-checklist" role="list">
     {items.map((item, index) => (
-      <div className="vt-resource-checklist-row" role="listitem" key={`check-${index}`}>
-        <span
-          className={`vt-resource-checkmark ${item.checked ? "is-checked" : ""}`}
-          aria-hidden="true"
-        >
-          {item.checked ? "✓" : ""}
-        </span>
-        <span><InlineMarkdown>{item.text}</InlineMarkdown></span>
-      </div>
+      <StudioCheckboxCard
+        key={`check-${index}`}
+        role="listitem"
+        defaultChecked={item.checked}
+        ariaLabel={plainChecklistText(item.text)}
+        label={<InlineMarkdown>{item.text}</InlineMarkdown>}
+      />
     ))}
   </div>
 )
