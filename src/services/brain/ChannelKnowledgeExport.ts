@@ -2,13 +2,6 @@ import type { KnowledgeReviewEntry } from "./ChannelKnowledgeReview"
 
 export const KNOWLEDGE_EXPORT_VERSION = "vt-channel-knowledge-export-v1"
 
-export interface KnowledgeEntryPermissions {
- /** When false the entry is kept but must not be sent to the model. */
- aiUse: boolean
- /** When false the entry is left out of exports. */
- exportable: boolean
-}
-
 export interface KnowledgeExportEntry {
  id: string
  statement: string
@@ -17,7 +10,6 @@ export interface KnowledgeExportEntry {
  confidence: string
  evidenceRefs: string[]
  confirmationState: string | null
- aiUse: boolean
 }
 
 export interface KnowledgeExport {
@@ -30,23 +22,19 @@ export interface KnowledgeExport {
 const EXPORTABLE_SECTIONS = new Set(["creator_stated", "inferred"])
 
 /**
- * Builds a portable snapshot of confirmed and inferred knowledge. Hypotheses,
- * candidates and inactive entries are never exported as knowledge.
+ * Builds a portable snapshot of creator-stated and inferred knowledge.
+ * Hypotheses, candidates and inactive entries are never exported as knowledge.
+ * What the Brain may use is governed channel-wide by BrainUserControls, not per entry.
  */
 export const buildKnowledgeExport = (
  entries: KnowledgeReviewEntry[],
- input: {
-  channelId: string
-  exportedAt: string
-  permissions?: Record<string, Partial<KnowledgeEntryPermissions>>
- },
+ input: { channelId: string; exportedAt: string },
 ): KnowledgeExport => ({
  version: KNOWLEDGE_EXPORT_VERSION,
  channelId: input.channelId,
  exportedAt: input.exportedAt,
  entries: entries
   .filter((entry) => EXPORTABLE_SECTIONS.has(entry.section) && entry.record.channelId === input.channelId)
-  .filter((entry) => input.permissions?.[entry.record.id]?.exportable !== false)
   .map((entry) => ({
    id: entry.record.id,
    statement: entry.record.statement,
@@ -55,7 +43,6 @@ export const buildKnowledgeExport = (
    confidence: String(entry.record.confidence),
    evidenceRefs: [...entry.record.evidenceRefs],
    confirmationState: entry.record.confirmationState,
-   aiUse: input.permissions?.[entry.record.id]?.aiUse !== false,
   })),
 })
 
@@ -103,7 +90,6 @@ export const parseKnowledgeImport = (raw: unknown, expectedChannelId: string): K
    confidence: item.confidence,
    evidenceRefs: item.evidenceRefs as string[],
    confirmationState: typeof item.confirmationState === "string" ? item.confirmationState : null,
-   aiUse: item.aiUse !== false,
   })
  })
  return { proposals, rejected, error: null }

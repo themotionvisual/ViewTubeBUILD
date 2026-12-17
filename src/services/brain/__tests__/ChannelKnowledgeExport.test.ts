@@ -38,21 +38,16 @@ describe("buildKnowledgeExport", () => {
    base,
    { ...base, id: "hyp", source: "channel_knowledge_model", lifecycleState: "hypothesis", confirmationState: null },
    { ...base, id: "cand", source: "learning_candidate", lifecycleState: "candidate", confirmationState: null },
+   { ...base, id: "old", lifecycleState: "superseded" },
   ])
   const result = buildKnowledgeExport(entries, { channelId: "channel-1", exportedAt: "2026-12-16T00:00:00.000Z" })
   expect(result.version).toBe(KNOWLEDGE_EXPORT_VERSION)
   expect(result.entries.map((entry) => entry.id)).toEqual(["claim-1"])
  })
 
- it("honors per-entry permissions", () => {
-  const entries = entriesFor([base, { ...base, id: "private" }, { ...base, id: "no-ai" }])
-  const result = buildKnowledgeExport(entries, {
-   channelId: "channel-1",
-   exportedAt: "2026-12-16T00:00:00.000Z",
-   permissions: { private: { exportable: false }, "no-ai": { aiUse: false } },
-  })
-  expect(result.entries.map((entry) => entry.id).sort()).toEqual(["claim-1", "no-ai"])
-  expect(result.entries.find((entry) => entry.id === "no-ai")?.aiUse).toBe(false)
+ it("does not export entries from another channel", () => {
+  const entries = entriesFor([base])
+  expect(buildKnowledgeExport(entries, { channelId: "channel-2", exportedAt: "x" }).entries).toEqual([])
  })
 })
 
