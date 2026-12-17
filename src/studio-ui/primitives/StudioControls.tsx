@@ -3630,11 +3630,11 @@ export const StudioUploadFrame: React.FC<StudioUploadFrameProps> = ({
             />
           ) : null)}
         </span>
-      </span>
-      <span ref={labelRef} className="vt-studio-upload-frame__label" aria-live="polite">
+        <span ref={labelRef} className="vt-studio-upload-frame__label" aria-live="polite">
         <Upload className="vt-studio-upload-frame__label-icon is-left" aria-hidden="true" />
         <span ref={labelTextRef} className="vt-studio-upload-frame__label-text">{badgeText}</span>
         <ImageGlyph className="vt-studio-upload-frame__label-icon is-right" aria-hidden="true" />
+        </span>
       </span>
     </label>
   );
