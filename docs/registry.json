@@ -1,10 +1,32 @@
 {
   "schemaVersion": 1,
   "productionDate": "2026-09-26",
-  "lastEdited": "2026-12-11",
+  "lastEdited": "2026-12-17",
   "migrationState": "phase-d-brain-prompt-authority-consolidation",
   "authorityRule": "One primary authority per bounded concern. Current executable evidence verifies implementation; registry metadata determines documentation role.",
   "entries": [
+    {
+      "id": "DOC-PLAN-TOP-THREE-CREATOR-CAPABILITIES",
+      "path": "docs/plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md",
+      "class": "PLAN",
+      "status": "PROPOSED",
+      "concern": "unified-creator-lifecycle-durable-project-package-persistence-universal-cross-tool-workflows",
+      "owner": "Integrated Application Program + Projects / ContentBuild + Asset Engine + Account Persistence + Brain / Creator Operations",
+      "productionDate": "2026-12-17",
+      "lastEdited": "2026-12-17",
+      "lastAuditedMainSha": "7a5c1846a1ebcfc2e2e38b336f1fd5b4438e66d3",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "docs/architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md",
+        "docs/brain/UNIVERSAL_TOOL_HANDOFFS_AND_SUGGESTED_CHAINS.md",
+        "docs/specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
     {
       "id": "DOC-PLAN-BETA-LAUNCH",
       "path": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
