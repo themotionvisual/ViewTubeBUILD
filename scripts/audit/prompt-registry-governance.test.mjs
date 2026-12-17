@@ -78,7 +78,7 @@ test("prompt registry audit detects missing source files and missing exported sy
   const { validatePromptRegistry } = await import("./prompt-registry-governance.mjs");
   const fixture = {
     sources: ["src/prompts.ts"],
-    legacyPromptConstants: [{ id: "MISSING_PROMPT", source: "src/prompts.ts", kind: "prompt", aliasOf: null }],
+    legacyPromptConstants: [{ id: "MISSING_PROMPT", source: "src/services/prompts.ts", kind: "prompt", aliasOf: null }],
     legacyGeminiExports: [],
     oracleTemplates: [],
     brainTaskProfiles: [],
