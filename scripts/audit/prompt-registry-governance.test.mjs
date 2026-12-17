@@ -12,7 +12,7 @@ test("prompt registry declares the governed v3 inventory contract", () => {
   assert.equal(registry.version, "viewtube-prompt-registry-v3");
   assert.equal(registry.authority, "docs/specifications/PROMPTS.md");
   assert.equal(registry.governance?.registryRole, "inventory_and_reachability_projection_not_runtime_truth_or_work_ledger");
-  assert.equal(registry.governance?.phase, "3_prompt_governance");
+  assert.equal(registry.governance?.phase, "4_registry_reconciliation_and_ci_enforcement");
 });
 
 test("prompt registry requires provenance and reachability fields", () => {
@@ -57,7 +57,7 @@ test("prompt registry keeps legacy migration gated on caller reachability and qu
 
   assert.equal(
     registry.governance?.status,
-    "governance_contract_defined_migration_and_reachability_population_incomplete",
+    "phase4_source_symbol_and_strategy_coverage_enforced_with_explicit_unclassified_records",
   );
 });
 
