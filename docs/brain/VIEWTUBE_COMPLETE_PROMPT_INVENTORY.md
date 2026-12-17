@@ -840,3 +840,46 @@ AssetGenerator currently demonstrates context adaptation, style injection, outpu
 | Reconcile all machine registry entries and add CI enforcement | Phase 4 |
 
 **Phase 3 disposition:** The canonical prompt grid and exact-text appendix now cover the principal confirmed paths, with explicit IDs, UI/tool locations, taxonomy, model routing, token estimates and loop classification. It is not yet a byte-for-byte dump of every legacy constant or every dynamic server prompt. Remaining gaps are itemized rather than marked complete without evidence.
+
+
+---
+
+# Phase 4 — machine registry reconciliation and CI enforcement
+
+**Status:** Implemented on this branch. The machine-readable registry now accounts for every statically exported symbol in the two legacy modules and all seven Asset Engine strategy source files. CI runs a dedicated deterministic audit when governed prompt sources or registry files change.
+
+## Registry reconciliation
+
+- \`legacyPromptConstants\`: retained all 49 existing source constants, aliases and version markers. Alias targets are validated and aliases are not treated as unique prompt bodies.
+- \`legacyGeminiExports\`: expanded from 49 to 73 records to account for every exported symbol in \`src/services/gemini.ts\`. The 24 newly added entries are explicitly classified as generation/media candidates or provider/runtime helpers; adding them to the registry does not claim all 24 are independent prompt bodies or production-reachable.
+- \`governedAssetStrategies\`: expanded from 2 to 9 versioned strategy records across all 7 source modules. The records now include source path and exported source symbol. The extra records cover pinned comment, educational timestamp questions, concept direction, scene plan, thumbnail analysis, tag suggestions and video publisher SEO. Caller verification remains explicitly pending where the audit did not establish production reachability.
+- \`sources\`: expanded from 6 to 20 relevant prompt-bearing source paths.
+
+## Automated audit
+
+New executable audit:
+- \`scripts/audit/prompt-registry-governance.mjs\`
+
+The audit verifies:
+1. Every declared source file exists.
+2. Every legacy prompt ID resolves to an exported symbol in its declared source file.
+3. Every alias points to a registered canonical prompt ID; non-alias entries cannot declare alias targets.
+4. Registry IDs are unique across legacy constants, Gemini exports and strategy records.
+5. Every exported symbol in \`src/services/gemini.ts\` has a registry classification, and every registry Gemini symbol exists in source.
+6. Every one of the seven Asset Engine strategy modules has at least one registry record.
+7. Every strategy record resolves to an exported source symbol and a promptVersion declared in that source module.
+
+The audit deliberately validates inventory coverage, not production reachability. It does not migrate prompts, alter generation behavior, claim all Gemini exports are prompts, or mark unverified strategy callers as live.
+
+## Tests and CI
+
+- Extended \`scripts/audit/prompt-registry-governance.test.mjs\` with failing-case coverage for missing source files, missing exports, duplicate IDs, broken aliases and missing strategy coverage, plus a full checked-in registry assertion.
+- Added \`npm run audit:prompt-registry-governance\`.
+- Updated \`npm run test:prompt-registry-governance\` to run the Node test suite and the executable source audit.
+- Added \`.github/workflows/prompt-registry-governance.yml\`, which runs the dedicated test/audit on pull requests and pushes to \`main\` when relevant prompt registry, source, strategy, test, package or workflow files change.
+
+## Phase 4 verification boundary
+
+The checks are source-level static checks. They do not resolve arbitrary dynamic imports, dependency injection, re-exports, server request-time prompt payloads or prove user-facing runtime reachability. Those remain governed by the explicit reachability statuses in the registry and Phase 1–3 audit. No prompt text or production generation behavior was modified.
+
+**Phase 4 disposition:** Registry/source-symbol/strategy-file coverage and targeted CI enforcement are implemented. This closes the machine-inventory enforcement milestone; it does not certify all registered functions as production prompts or complete the outstanding runtime caller audit.
