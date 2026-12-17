@@ -1573,6 +1573,44 @@ export const fetchDailyAnalytics = async (
  return baseResult
 }
 
+/**
+ * Fetches channel-level analytics rolled up by month (dimensions=month).
+ * A single report request (1 quota unit) yields long-range trend rows that the
+ * day-level report would need hundreds of rows (and many requests) to express.
+ */
+export const fetchMonthlyAnalytics = async (
+  startDate: string,
+  endDate: string,
+  channelId?: string,
+) => {
+  const token = await refreshTokenIfExpired()
+  if (!token)
+    throw new YouTubeApiError(
+      "Your YouTube session has expired or is invalid. Please reconnect your channel in Settings.",
+      401,
+      "authError",
+    )
+  const idParam = channelId ? `channel==${channelId}` : "channel==MINE"
+  const metrics = joinUniqueAnalyticsMetrics([
+    "views",
+    "estimatedMinutesWatched",
+    "averageViewDuration",
+    "subscribersGained",
+    "subscribersLost",
+    "estimatedRevenue",
+    "likes",
+    "comments",
+    "shares",
+  ])
+  const url = `${ANALYTICS_URL}/reports?ids=${idParam}&startDate=${startDate}&endDate=${endDate}&metrics=${metrics}&dimensions=month`
+  const response = await proxyFetch(url, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!response.ok)
+    await handleYouTubeApiError(response, "Failed to fetch monthly analytics")
+  return response.json()
+}
+
 export interface DailyMetricRow {
   date: string;
   views: number;

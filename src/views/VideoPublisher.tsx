@@ -26,6 +26,7 @@ import {
   applyPublishSchedulePrivacy,
   applyPublishThumbnail,
   beginYouTubePublishing,
+  publishAndTrackVideo,
   skipOptionalPublishStep,
   uploadPublishTransactionVideo,
   verifyPublishTransactionRemoteState,
@@ -484,6 +485,23 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean),
       privacyStatus,
       publishAt: publishAt ? new Date(publishAt).toISOString() : null,
+    })
+  })
+
+  const oneClickPublish = () => runPublishAction(async () => {
+    const transaction = requireTransaction()
+    if (!videoFile && !transaction.youtubeVideoId) throw new Error("Choose the final video file before uploading.")
+    if (publishAt && new Date(publishAt).getTime() <= Date.now()) throw new Error("Choose a future publication date and time.")
+    await publishAndTrackVideo({
+      transactionId: transaction.id,
+      file: videoFile!,
+      metadata: { title: publishTitle || publishState.videoPackage?.identity.workingTitle || "ViewTube video", description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), privacyStatus: "private" },
+      onProgress: setUploadProgress,
+      metadataDetails: { title: publishTitle, description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), privacyStatus: "private" },
+      thumbnailFile,
+      captions: captionFile ? { file: captionFile } : null,
+      playlistIds: playlistIds.split(/[\n,]/).map(value => value.trim()).filter(Boolean),
+      schedule: { privacyStatus, publishAt: publishAt ? new Date(publishAt).toISOString() : null, title: publishTitle, description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), categoryId: publishCategory || undefined },
     })
   })
 
@@ -1028,6 +1046,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
                 <SubToolboxButton disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={()=>void applyRouting()}>{playlistIds.trim() ? "PLAYLISTS" : "SKIP ROUTING"}</SubToolboxButton>
                 <SubToolboxButton disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={()=>void applySchedule()}>PRIVACY / SCHEDULE</SubToolboxButton>
                 <SubToolboxButton tone="success" disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={() => void verifyAndCompletePublishing()}>{publishBusy ? "WORKING…" : "VERIFY + COMPLETE"}</SubToolboxButton>
+                <SubToolboxButton tone="success" disabled={publishBusy || (!videoFile && !publishState.transaction?.youtubeVideoId)} onClick={() => void oneClickPublish()}>PUBLISH &amp; TRACK</SubToolboxButton>
                 <SubToolboxButton tone="neutral" onClick={() => setPublishRefresh(value => value + 1)}>REFRESH</SubToolboxButton>
               </SubToolboxActions>
             </SubToolboxStack>

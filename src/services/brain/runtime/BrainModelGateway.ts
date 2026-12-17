@@ -1,4 +1,4 @@
-import type { StructuredBrainModelOutput } from "../../gemini"
+import type { StructuredBrainModelOutput } from "../../ai/contracts"
 
 export interface BrainStructuredGenerationInput {
  history: any[]

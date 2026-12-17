@@ -5,6 +5,7 @@ import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabi
 import {
  beginPublishTransaction,
  completePublishStep,
+ completePublishTransaction,
  markPublishStepRunning,
  markPublishStepAmbiguous,
  failPublishTransaction,
@@ -167,6 +168,41 @@ export const applyPublishSchedulePrivacy=(
   }),
  })
 
+
+/**
+ * One-click publish-and-track: runs every publish step in canonical order,
+ * each of which is individually idempotent, then verifies remote state and
+ * completes the transaction. Optional steps are explicitly skipped when the
+ * caller supplies nothing for them, so the ledger never shows a dangling
+ * pending step after a one-click run.
+ */
+export const publishAndTrackVideo=async(input:{
+ transactionId:string
+ file:Blob
+ metadata:UploadMetadata
+ onProgress?:(progress:number)=>void
+ metadataDetails?:Record<string,unknown>
+ thumbnailFile?:File|null
+ captions?:{file:Blob;language?:string;name?:string}|null
+ playlistIds?:string[]
+ schedule?:{privacyStatus:"public"|"private"|"unlisted";publishAt?:string|null;title:string;description?:string;tags?:string[];categoryId?:string}|null
+}):Promise<ContentBuildPublishTransaction>=>{
+ await uploadPublishTransactionVideo({
+  transactionId:input.transactionId,
+  file:input.file,
+  metadata:input.metadata,
+  onProgress:input.onProgress,
+ })
+ if(input.metadataDetails)await applyPublishMetadata(input.transactionId,input.metadataDetails)
+ if(input.thumbnailFile)await applyPublishThumbnail(input.transactionId,input.thumbnailFile)
+ if(input.captions)await applyPublishCaptions(input.transactionId,input.captions.file,{language:input.captions.language,name:input.captions.name})
+ else await skipOptionalPublishStep(input.transactionId,"apply-captions","No captions selected.")
+ if(input.playlistIds?.length)await applyPublishRouting(input.transactionId,input.playlistIds)
+ else await skipOptionalPublishStep(input.transactionId,"apply-routing","No playlists selected.")
+ if(input.schedule)await applyPublishSchedulePrivacy(input.transactionId,input.schedule)
+ await verifyPublishTransactionRemoteState(input.transactionId)
+ return completePublishTransaction(input.transactionId)
+}
 
 export const skipOptionalPublishStep=(
  transactionId:string,

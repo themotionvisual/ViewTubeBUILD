@@ -60,6 +60,7 @@ import {
  getCurrentEntitlement,
 } from "./billingEntitlement"
 import { canonicalizeGeminiModelId, GEMINI_MODEL_REGISTRY, getGeminiModel, resolveGeminiModel, executeGeminiWithFallback, resolveGeminiGenerationProfile, pickGeminiGenerationOverrides, type GeminiCapability, type GeminiModelResolution } from "./geminiModelGovernance"
+import { extractJsonDocument } from "./ai/structuredOutput"
 import { consultBrainSync, annotateSystemPrompt } from "./brain/Utils";
 import {
  consumeUnifiedAiCredits,
@@ -911,133 +912,7 @@ const selfCorrectJson = async (
 export const cleanJsonString = (
  text: string,
  isIntermediate: boolean = false,
-): string => {
- if (!text) return ""
- let cleaned = text.trim()
-
- // Strip markdown fences if present
- cleaned = cleaned
-  .replace(/^```json\s*/, "")
-  .replace(/^```\s*/, "")
-  .replace(/\s*```$/, "")
-  .trim()
-
- // Try parsing the cleaned string first. If it's valid, return it.
- try {
-  JSON.parse(cleaned)
-  return cleaned
- } catch (e) {
-  // If it fails, we'll try to repair it below
- }
-
- if (isIntermediate) {
-  return cleaned
- }
-
- // Attempt to repair truncated JSON
- let repaired = cleaned
-
- // 1. Handle unterminated strings
- // Count unescaped double quotes
- let quoteCount = 0
- for (let i = 0; i < repaired.length; i++) {
-  if (repaired[i] === '"' && (i === 0 || repaired[i - 1] !== "\\")) {
-   quoteCount++
-  }
- }
- if (quoteCount % 2 !== 0) {
-  repaired += '"'
- }
-
- // 2. Close open braces and brackets
- const stack: ("{" | "[")[] = []
- let inString = false
-
- for (let i = 0; i < repaired.length; i++) {
-  const char = repaired[i]
-  const prevChar = i > 0 ? repaired[i - 1] : ""
-
-  if (char === '"' && prevChar !== "\\") {
-   inString = !inString
-   continue
-  }
-
-  if (inString) continue
-
-  if (char === "{") {
-   stack.push("{")
-  } else if (char === "[") {
-   stack.push("[")
-  } else if (char === "}") {
-   if (stack.length > 0 && stack[stack.length - 1] === "{") {
-    stack.pop()
-   }
-  } else if (char === "]") {
-   if (stack.length > 0 && stack[stack.length - 1] === "[") {
-    stack.pop()
-   }
-  }
- }
-
- // Clean up trailing commas or colons before closing
- repaired = repaired.trim()
- while (repaired.endsWith(",") || repaired.endsWith(":")) {
-  repaired = repaired.slice(0, -1).trim()
- }
-
- // Close in reverse order
- while (stack.length > 0) {
-  const last = stack.pop()
-  if (last === "{") repaired += "}"
-  else if (last === "[") repaired += "]"
- }
-
- // Try parsing the repaired string
- try {
-  JSON.parse(repaired)
-  return repaired
- } catch (e) {
-  // If repair failed, fall back to the original extraction logic
- }
-
- const firstBrace = cleaned.indexOf("{")
- const firstBracket = cleaned.indexOf("[")
-
- let isObject = false
- let isArray = false
-
- if (firstBrace !== -1 && (firstBracket === -1 || firstBrace < firstBracket)) {
-  isObject = true
- } else if (firstBracket !== -1) {
-  isArray = true
- }
-
- if (isObject) {
-  let lastBrace = cleaned.lastIndexOf("}")
-  while (lastBrace !== -1 && lastBrace > firstBrace) {
-   const candidate = cleaned.substring(firstBrace, lastBrace + 1)
-   try {
-    JSON.parse(candidate)
-    return candidate
-   } catch (e) {
-    lastBrace = cleaned.lastIndexOf("}", lastBrace - 1)
-   }
-  }
- } else if (isArray) {
-  let lastBracket = cleaned.lastIndexOf("]")
-  while (lastBracket !== -1 && lastBracket > firstBracket) {
-   const candidate = cleaned.substring(firstBracket, lastBracket + 1)
-   try {
-    JSON.parse(candidate)
-    return candidate
-   } catch (e) {
-    lastBracket = cleaned.lastIndexOf("]", lastBracket - 1)
-   }
-  }
- }
-
- return cleaned
-}
+): string => extractJsonDocument(text, isIntermediate)
 
 // --- Idea Spark (Title Generation) ---
 export const generateIdeaSpark = async (topic: string, brain?: any): Promise<string[]> => {
@@ -1888,40 +1763,8 @@ export const generateChatResponse = async (
  return response.text || ""
 }
 
-export interface StructuredBrainModelOutput {
- headline: string
- keyInsight: string
- body: string
- mode:
-  | "strategy_brief"
-  | "analytics_diagnosis"
-  | "seo_keyword_plan"
-  | "video_idea_sprint"
-  | "journal_reflection"
-  | "goal_coach"
-  | "publishing_checklist"
-  | "revenue_levers"
-  | "creator_asset_draft"
-  | "audience_insight"
- modules: Array<{
-  title: string
-  body: string
-  tone: "green" | "yellow" | "pink" | "blue" | "orange" | "white"
-  kind: string
-  /** Optional structured payload the model fills from the evidence pack. */
-  data?: {
-   metrics?: Array<{ label: string; value?: number | null; displayValue?: string; change?: number | null }>
-   points?: Array<{ label: string; value: number | null }>
-   rows?: Array<Record<string, string | number | null>>
-   items?: Array<{ title: string; detail?: string; score?: number | null; status?: string }>
-  }
- }>
- actions: string[]
- /** Claim-level citations must quote response text and reference only supplied canonical evidence IDs. */
- claimEvidence?: Array<{ claim: string; evidenceIds: string[] }>
- question?: string
- modelIdentity?: { provider: "google-genai"; requestedModel: string; servedModel: string | null }
-}
+import type { StructuredBrainModelOutput } from "./ai/contracts"
+export type { StructuredBrainModelOutput }
 
 export const generateStructuredBrainResponse = async (input: {
  history: any[]

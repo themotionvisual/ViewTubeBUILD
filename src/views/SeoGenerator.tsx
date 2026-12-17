@@ -23,6 +23,7 @@ import { useBrain } from "../context/useBrain"
 import { SubToolbox, ToolboxScaffold } from "../components/Toolbox"
 import { sheetsService } from "../services/sheetsService"
 import { nexusSyncService } from "../services/nexusSyncService"
+import { readChannelTitleScore, type CreatorTitleScore } from "../services/creatorCtrScoring"
 import { PostActionReflection } from "../components/PostActionReflection"
 import { SubToolboxActions, SubToolboxGrid, SubToolboxStack } from "../components/subtoolbox/SubToolboxLayouts"
 import {
@@ -129,6 +130,7 @@ const SeoGenerator: React.FC<{
  const [resourceLinks, setResourceLinks] = useState("")
  const [script, setScript] = useState("")
  const [result, setResult] = useState<SeoResult | null>(null)
+ const [titleScore, setTitleScore] = useState<CreatorTitleScore | null>(null)
  const [missingFields, setMissingFields] = useState({ concept: false, niche: false })
  const [formatMode, setFormatMode] = useState<"longform" | "shorts">("longform")
  const [scopeMode, setScopeMode] = useState<"single" | "bulk">("single")
@@ -165,6 +167,10 @@ const SeoGenerator: React.FC<{
    })
    const data = generated.output
    setResult(data)
+   setTitleScore(null)
+   void readChannelTitleScore(data.titleSets[0].title)
+    .then((score) => setTitleScore(score))
+    .catch(() => setTitleScore(null))
    setSeoState({
     winningTitle: data.titleSets[0].title,
     winningKeywords: data.tags
@@ -434,6 +440,25 @@ const SeoGenerator: React.FC<{
        icon={<BarChart3 size={18} />}
       />
      </SubToolboxGrid>
+
+     {titleScore ? (
+      <SubToolboxOutputCard
+       title={`Channel-History Title Score: ${titleScore.score}/100 (${titleScore.grade.replace("-", " ").toUpperCase()})`}
+       icon={<BarChart3 size={18} />}
+      >
+       <div className="space-y-2 text-sm font-semibold text-black/80">
+        <div>{titleScore.summary}</div>
+        {titleScore.insights.filter((insight) => insight.verdict !== "not-enough-data").map((insight) => (
+         <div key={insight.key} className="flex items-start justify-between gap-3 rounded border border-black/10 px-3 py-2">
+          <span>{insight.feature}</span>
+          <span className="whitespace-nowrap font-black">
+           {insight.verdict === "neutral" ? "no measurable effect" : `${insight.verdict === "helps" ? "+" : ""}${insight.deltaPercent}% views/day on your channel`}
+          </span>
+         </div>
+        ))}
+       </div>
+      </SubToolboxOutputCard>
+     ) : null}
 
      <SubToolboxGrid minItemWidth="wide">
       <CopyBox

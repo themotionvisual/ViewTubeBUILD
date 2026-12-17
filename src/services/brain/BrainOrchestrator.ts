@@ -27,11 +27,9 @@ import {
  sanitizeCreatorFacingBrainCopy,
 } from "../aiBrainConversationStore"
 import { captureAIBrainLearningEvent } from "../aiBrainSelfImprovement"
-import {
- getActiveModel,
- groundCurrentNicheResearch,
- type StructuredBrainModelOutput,
-} from "../gemini"
+import { getActiveTextModel } from "../ai/modelIdentity"
+import { defaultGroundedResearcher, type GroundedResearcher } from "../ai/providerAdapters"
+import type { StructuredBrainModelOutput } from "../ai/contracts"
 import { defaultBrainModelGateway, type BrainModelGateway } from "./runtime/BrainModelGateway"
 import { buildBrainContextPack } from "./BrainContextBroker"
 import { brainKnowledgeStatusFromConfirmation } from "./BrainContextPresentation"
@@ -364,7 +362,7 @@ export interface RunBrainTurnInput {
  allowModel?: boolean
  modelGenerator?: BrainModelGateway["generateStructuredResponse"]
  nicheResolver?: typeof resolveNicheKnowledge
- currentResearcher?: typeof groundCurrentNicheResearch
+ currentResearcher?: GroundedResearcher
  projectId?: string | null
  project?: Project | null
  projects?: Project[]
@@ -414,7 +412,7 @@ export const buildEvidenceProvenanceChips = (evidence: EvidenceIntelligenceEnvel
 export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrchestratorResult> => {
  const taskProfile = resolveBrainTaskProfile(input.userText)
  // Non-model turns (including allowModel=false fallbacks) must not read browser-only provider settings.
- let requestedModel = input.modelGenerator || input.allowModel === false ? null : getActiveModel("text")
+ let requestedModel = input.modelGenerator || input.allowModel === false ? null : getActiveTextModel()
  let servedModel: string | null = null
  let modelProvider: string | null = null
  let modelIdentityStatus: "served_known" | "requested_known_served_not_exposed" | "generator_identity_unavailable" | "model_disabled" = input.allowModel === false ? "model_disabled" : requestedModel ? "requested_known_served_not_exposed" : "generator_identity_unavailable"
@@ -717,7 +715,7 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
    })))
   }
   if (!input.retryGenerationOnly && input.allowModel && nicheKnowledge?.canonicalNiche && shouldUseCurrentGrounding(input.userText)) {
-   const grounded = readCachedCurrentNicheResearch(nicheKnowledge) || await (input.currentResearcher || groundCurrentNicheResearch)({
+   const grounded = readCachedCurrentNicheResearch(nicheKnowledge) || await (input.currentResearcher || defaultGroundedResearcher)({
      canonicalNiche: nicheKnowledge.canonicalNiche,
      publicQuestion: input.userText,
     })
