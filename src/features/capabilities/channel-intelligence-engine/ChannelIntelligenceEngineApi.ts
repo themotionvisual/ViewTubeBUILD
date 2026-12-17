@@ -13,6 +13,12 @@ import {
   loadChannelIntelligence,
   type ChannelIntelligenceSourceData,
 } from "../shared/capabilityAdapter"
+import { registerChannelIntelligenceAnalyticsAdapter } from "./channelIntelligenceAdapter"
+
+// The in-repo canonical analytics source is registered when this data layer
+// loads, so the page never falls through to the "source not wired" scaffold.
+// A configured HTTP capability endpoint still takes precedence in fetch below.
+registerChannelIntelligenceAnalyticsAdapter()
 
 export interface ChannelIntelligenceEngineRequest {
   channelId?: string | null
