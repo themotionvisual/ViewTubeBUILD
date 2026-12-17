@@ -2335,6 +2335,42 @@
         "docs/governance/DOCUMENTATION.md",
         "docs/registry.json"
       ]
+    },
+    {
+      "id": "DOC-REF-SOVEREIGN-MODULE-TASKS",
+      "path": "docs/recovery/task-index/sovereign-module-tasks.json",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "sovereign-master-system-35-task-export-vt-2940-through-vt-2974",
+      "owner": "Task Authority",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-08",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/recovery/task-index/PROVENANCE.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-TASK-INDEX-OPERATOR-PROCESSES",
+      "path": "docs/governance/TASK_INDEX_OPERATOR_PROCESSES.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "task-index-operator-runbook",
+      "owner": "Task Authority + Documentation Governance",
+      "productionDate": "2026-12-14",
+      "lastEdited": "2026-12-14",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/recovery/task-index/ViewTube-Task-Index.html"
+      ]
     }
   ],
   "legacyGlobalSources": [

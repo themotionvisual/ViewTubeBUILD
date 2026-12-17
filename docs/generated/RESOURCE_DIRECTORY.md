@@ -13,8 +13,8 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 133  
-**Concerns:** 115  
+**Registered documents:** 135  
+**Concerns:** 117  
 **Primary authorities:** 32
 
 ## Categories
@@ -110,6 +110,7 @@
 - [shared human agent task index workspace](#shared-human-agent-task-index-workspace) — 1 document(s) · no active authority
 - [sovereign agent session and task index operation instructions](#sovereign-agent-session-and-task-index-operation-instructions) — 1 document(s) · no active authority
 - [sovereign master program journal and operating front door](#sovereign-master-program-journal-and-operating-front-door) — 1 document(s) · authority: DOC-PROGRAM-SOVEREIGN-SYSTEM-MASTER
+- [sovereign master system 35 task export vt 2940 through vt 2974](#sovereign-master-system-35-task-export-vt-2940-through-vt-2974) — 1 document(s) · no active authority
 - [sovereign master system phase roadmap and acceptance](#sovereign-master-system-phase-roadmap-and-acceptance) — 1 document(s) · no active authority
 - [sovereign resource navigation](#sovereign-resource-navigation) — 1 document(s) · no active authority
 - [sovereign system dependency map](#sovereign-system-dependency-map) — 1 document(s) · no active authority
@@ -125,6 +126,7 @@
 - [task authority](#task-authority) — 1 document(s) · authority: DOC-GOV-TASK-AUTHORITY
 - [task index canonical artifact and source lineage](#task-index-canonical-artifact-and-source-lineage) — 1 document(s) · no active authority
 - [task index display state to task authority mapping](#task-index-display-state-to-task-authority-mapping) — 1 document(s) · no active authority
+- [task index operator runbook](#task-index-operator-runbook) — 1 document(s) · no active authority
 - [task index workspace operation and authority boundary](#task-index-workspace-operation-and-authority-boundary) — 1 document(s) · no active authority
 - [toolbox promotion workflow chains](#toolbox-promotion-workflow-chains) — 1 document(s) · no active authority
 - [toolbox ui](#toolbox-ui) — 1 document(s) · authority: DOC-DOMAIN-TOOLBOX
@@ -864,6 +866,15 @@
 **Primary authority:** [DOC-PROGRAM-SOVEREIGN-SYSTEM-MASTER](../governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md) — PROGRAM · ACTIVE · Owner: ViewTube Sovereign System Program
 
 
+## sovereign master system 35 task export vt 2940 through vt 2974
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-REF-SOVEREIGN-MODULE-TASKS](../recovery/task-index/sovereign-module-tasks.json) — REFERENCE · ACTIVE · Owner: Task Authority
+
+
 ## sovereign master system phase roadmap and acceptance
 
 **Primary authority:** No ACTIVE primary authority is registered for this concern.
@@ -989,6 +1000,15 @@
 **Supporting documents and provenance:**
 
 - [DOC-GOV-TASK-INDEX-AUTHORITY-BIND](../governance/TASK_INDEX_TASK_AUTHORITY_BIND.md) — SPECIFICATION · ACTIVE · Owner: Task Authority
+
+
+## task index operator runbook
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-TASK-INDEX-OPERATOR-PROCESSES](../governance/TASK_INDEX_OPERATOR_PROCESSES.md) — SPECIFICATION · ACTIVE · Owner: Task Authority + Documentation Governance
 
 
 ## task index workspace operation and authority boundary
