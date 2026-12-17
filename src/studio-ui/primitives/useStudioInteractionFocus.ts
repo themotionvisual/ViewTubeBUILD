@@ -1,5 +1,8 @@
 import React from "react";
 import { STUDIO_FOCUS_INTERACTION_TOKENS } from "../tokens";
+/* Registers the shared chevron click pop. Every Studio control imports this file, whereas src/studio-ui/index.ts
+   is skipped by consumers that import primitives directly (the catalog and most views). */
+import "../interactions/studioChevronPop";
 
 /**
  * Shared in-use dwell ("focus mode"): active immediately, then remains active until the shared
