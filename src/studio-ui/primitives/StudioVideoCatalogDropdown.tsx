@@ -309,7 +309,7 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
           <div id={listId} className="vt-studio-video-catalog-menu__list" role="listbox" aria-label={label} aria-busy={loading || undefined}>
             {loading ? (
               <div className="vt-studio-video-catalog-menu__status" role="status">LOADING VIDEOS…</div>
-            ) : visible.length ? visible.map(option => (
+            ) : visible.length ? visible.map((option, rowIndex) => (
               <button
                 key={option.id}
                 type="button"
@@ -319,7 +319,10 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
                 data-selected={option.id === currentValue || undefined}
                 onClick={() => choose(option.id)}
               >
-                <span className="vt-studio-video-catalog-option__thumb"><Thumb video={option} tone={options.indexOf(option)} /></span>
+                <span className="vt-studio-video-catalog-option__thumb">
+                  <Thumb video={option} tone={options.indexOf(option)} />
+                  <span className="vt-studio-video-catalog-option__index" aria-hidden="true">{rowIndex + 1}</span>
+                </span>
                 <span className="vt-studio-video-catalog-option__title">{option.title}</span>
                 <span className="vt-studio-video-catalog-option__tags">
                   <StudioSpectrumTag label={`${formatViewCount(option.viewCount)} VIEWS`} spectrumKey={`views-${option.id}`} size="16px" />
