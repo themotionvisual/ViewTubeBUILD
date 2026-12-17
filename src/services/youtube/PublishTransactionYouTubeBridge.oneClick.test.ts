@@ -89,7 +89,7 @@ describe("publishAndTrackVideo (one-click publish)", () => {
     await publishAndTrackVideo({
       transactionId: "tx-1",
       file: new Blob(["video"]),
-      metadata: { title: "T", privacyStatus: "private" },
+      metadata: { title: "T", description: "", privacyStatus: "private" },
     })
     expect(uploadUnifiedCaptions).not.toHaveBeenCalled()
     expect(addUnifiedPlaylistItem).not.toHaveBeenCalled()

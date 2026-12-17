@@ -34,6 +34,7 @@ describe("outcome pipeline scheduler", () => {
   it("skips when there is no channel id", async () => {
     const outcome = await maybeRunPostPublicationOutcomePipeline({ channelId: null })
     expect(outcome.status).toBe("skipped")
+    if (outcome.status !== "skipped") throw new Error("Expected scheduler to skip without a channel id")
     expect(outcome.reason).toBe("no-channel-id")
     expect(run).not.toHaveBeenCalled()
   })
@@ -47,6 +48,7 @@ describe("outcome pipeline scheduler", () => {
 
     const second = await maybeRunPostPublicationOutcomePipeline({ channelId: "channel-1", now: new Date("2026-12-17T01:00:00.000Z") })
     expect(second.status).toBe("skipped")
+    if (second.status !== "skipped") throw new Error("Expected scheduler cooldown to skip the second run")
     expect(second.reason).toBe("cooldown-active")
     expect(run).toHaveBeenCalledTimes(1)
 

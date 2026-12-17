@@ -1,4 +1,5 @@
 import type { BrainResponseCitation } from "@/types"
+import type { Schema } from "@google/genai"
 import type { GeminiCapability } from "../geminiModelGovernance"
 
 /**
@@ -33,7 +34,7 @@ export const defaultGroundedResearcher: GroundedResearcher = async (input) => {
 export interface StructuredAssetGenerationInput {
   userText: string
   systemInstruction: string
-  responseSchema: Record<string, unknown>
+  responseSchema: Schema
   capability?: GeminiCapability
   mediaAttachments?: string[]
   tools?: Array<Record<string, unknown>>
