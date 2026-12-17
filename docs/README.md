@@ -38,6 +38,7 @@ This directory contains ViewTube architecture, implementation plans, migration r
 | Concern | Current authority |
 | --- | --- |
 | Project / ContentBuild workflow | [Projects / ContentBuild Workflow Master Resource](./architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md) |
+| Top three creator capabilities plan | [Implementation Plan](./plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md) |
 | Asset Engine | [Asset Engine Master Resource](./architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md) |
 | Toolbox / Subtoolbox / Studio UI system | [Toolbox UI Master Resource](./architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md) |
 | Dashboard → Toolbox promotion + workflow chains | [Toolbox Promotion + Workflow Chain Specification](./specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md) |
