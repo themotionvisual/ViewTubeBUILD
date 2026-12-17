@@ -132,3 +132,5 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [Partnership Source Inventory](domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md) and [Opportunity Register](domains/partnerships-and-strategic-resources/OPPORTUNITY_REGISTER.md) — source provenance and opportunity status.
 - [Partner Pipeline & Data Room](domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md) — operational workflow and evidence safeguards.
 - Historical donor material is retained under [partnerships-and-strategic-resources/historical](domains/partnerships-and-strategic-resources/historical/README.md).
+- [Historical reconciliation](domains/partnerships-and-strategic-resources/HISTORICAL_RECONCILIATION.md) — prior-source reconciliation and disposition.
+- [Implementation plan](domains/partnerships-and-strategic-resources/IMPLEMENTATION_PLAN.md) — bounded delivery plan for the domain.
