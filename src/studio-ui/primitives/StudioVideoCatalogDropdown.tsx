@@ -1,9 +1,10 @@
 import React from "react"
-import { ChevronDown, Search, X } from "lucide-react"
+import { Calendar, ChevronDown, Clock, Eye, Search, X } from "lucide-react"
 import { VT_SPECTRUM_PALETTE_06 } from "../../styles/toolboxPalette"
 import { STUDIO_DROPDOWN_TOKENS, type StudioControlInteractiveSize } from "../tokens"
-import { StudioDoubleSplitTextInput, StudioSplitShell, StudioSpectrumTag } from "./StudioControls"
+import { StudioDoubleSplitTextInput, StudioSplitShell } from "./StudioControls"
 import { StudioLabeledDoubleSideToggle } from "./StudioLabeledDoubleSideToggle"
+import { StudioSplitLeftSpectrumTag } from "./StudioSplitLeftSpectrumTag"
 import { useStudioMenuPresence } from "./useStudioMenuPresence"
 import "../../styles/studio-video-catalog-dropdown.css"
 
@@ -156,14 +157,16 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
     if (Number.isNaN(parsed.getTime())) return raw
     return `${parsed.getMonth() + 1}/${parsed.getDate()}/${String(parsed.getFullYear()).slice(2)}`
   }
+  /** Short length: 1 min 30 secs is "1:30" (not "00:01:30"); hours appear only when present ("1:05:09"). */
   const formatClock = (raw?: string) => {
-    if (!raw) return "--:--:--"
+    if (!raw) return "-:--"
     const parts = raw.split(":").map(part => part.trim())
     if (!parts.length || parts.some(part => part === "" || Number.isNaN(Number(part)))) return raw
-    const pad = (value: string) => value.padStart(2, "0")
-    if (parts.length >= 3) return `${pad(parts[0])}:${pad(parts[1])}:${pad(parts[2])}`
-    if (parts.length === 2) return `00:${pad(parts[0])}:${pad(parts[1])}`
-    return `00:00:${pad(parts[0])}`
+    const pad = (value: number) => String(value).padStart(2, "0")
+    const numbers = parts.map(Number)
+    const [hours, minutes, seconds] = numbers.length >= 3 ? numbers : numbers.length === 2 ? [0, numbers[0], numbers[1]] : [0, 0, numbers[0]]
+    if (hours > 0) return `${hours}:${pad(minutes)}:${pad(seconds)}`
+    return `${minutes}:${pad(seconds)}`
   }
   const visible = matchesFormat.slice().sort((a, b) => {
     if (activeSort === "VIEWS") return parseViews(b.viewCount) - parseViews(a.viewCount)
@@ -309,7 +312,7 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
           <div id={listId} className="vt-studio-video-catalog-menu__list" role="listbox" aria-label={label} aria-busy={loading || undefined}>
             {loading ? (
               <div className="vt-studio-video-catalog-menu__status" role="status">LOADING VIDEOS…</div>
-            ) : visible.length ? visible.map(option => (
+            ) : visible.length ? visible.map((option, rowIndex) => (
               <button
                 key={option.id}
                 type="button"
@@ -319,12 +322,15 @@ export const StudioVideoCatalogDropdown: React.FC<StudioVideoCatalogDropdownProp
                 data-selected={option.id === currentValue || undefined}
                 onClick={() => choose(option.id)}
               >
-                <span className="vt-studio-video-catalog-option__thumb"><Thumb video={option} tone={options.indexOf(option)} /></span>
+                <span className="vt-studio-video-catalog-option__thumb">
+                  <Thumb video={option} tone={options.indexOf(option)} />
+                  <span className="vt-studio-video-catalog-option__index" aria-hidden="true">{rowIndex + 1}</span>
+                </span>
                 <span className="vt-studio-video-catalog-option__title">{option.title}</span>
                 <span className="vt-studio-video-catalog-option__tags">
-                  <StudioSpectrumTag label={`${formatViewCount(option.viewCount)} VIEWS`} spectrumKey={`views-${option.id}`} size="16px" />
-                  <StudioSpectrumTag label={formatClock(option.duration)} spectrumKey={`length-${option.id}`} size="16px" />
-                  <StudioSpectrumTag label={formatDate(option.publishedAt)} spectrumKey={`date-${option.id}`} size="16px" />
+                  <StudioSplitLeftSpectrumTag icon={<Eye />} label={formatViewCount(option.viewCount)} spectrumKey={`views-${option.id}`} ariaLabel={`${formatViewCount(option.viewCount)} views`} size="16px" />
+                  <StudioSplitLeftSpectrumTag icon={<Clock />} label={formatClock(option.duration)} spectrumKey={`length-${option.id}`} ariaLabel={`Length ${formatClock(option.duration)}`} size="16px" />
+                  <StudioSplitLeftSpectrumTag icon={<Calendar />} label={formatDate(option.publishedAt)} spectrumKey={`date-${option.id}`} ariaLabel={`Published ${formatDate(option.publishedAt)}`} size="16px" />
                 </span>
               </button>
             )) : (

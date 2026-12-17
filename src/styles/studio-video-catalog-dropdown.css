@@ -35,10 +35,14 @@ html body .vt-studio-dropdown.is-split-left.vt-studio-video-catalog-dropdown but
   display: flex !important; align-items: center; justify-content: flex-start !important; text-align: left !important; padding-inline: 8px !important; overflow: hidden; width: auto !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box;
 }
 .vt-studio-video-catalog-trigger-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Two-line trigger title uses the same type as the SORT BY: label of the labeled double side toggle
+   (studio-labeled-double-side-toggle.css): 0.42 of the control type size, weight 1000, line-height 1,
+   0 tracking, 0.35px text stroke. */
 .vt-studio-video-catalog-trigger-title[data-two-line="true"] {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
-  white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15; text-transform: uppercase;
-  font-size: calc(var(--vt-studio-control-font-size, 38px) * .5);
+  white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: 1; text-transform: uppercase;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .42);
+  font-weight: 1000; letter-spacing: 0; -webkit-text-stroke: .35px #000;
 }
 
 .vt-studio-video-catalog-menu {
@@ -107,10 +111,21 @@ html body .vt-studio-video-catalog-menu .vt-studio-video-catalog-option + .vt-st
 }
 .vt-studio-video-catalog-option__thumb {
   grid-column: 1; grid-row: 1 / -1;
+  position: relative;
   display: grid; place-items: center; overflow: hidden; box-sizing: border-box;
   width: 100%; height: 100%;
   background: var(--vt-studio-control-secondary, var(--pair-b));
   border: 0; border-radius: 0;
+}
+/* Row number badge (2026-12-16 notebook): 16px square, black fill, white number, flush top-left of the thumbnail. */
+.vt-studio-video-catalog-option__index {
+  position: absolute; top: 0; left: 0; z-index: 1;
+  display: grid; place-items: center; box-sizing: border-box;
+  width: 16px; height: 16px; min-width: 16px; padding: 0;
+  border: 0; border-radius: 0; background: #000; color: #fff;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: 10px; font-weight: 1000; line-height: 1; letter-spacing: 0;
+  pointer-events: none;
 }
 .vt-studio-video-catalog-option__thumb svg,
 .vt-studio-video-catalog-thumb svg { width: 100%; height: 100%; }
@@ -125,9 +140,13 @@ html body .vt-studio-video-catalog-thumb img,
 html body .vt-studio-video-catalog-option__thumb img,
 html body .vt-studio-video-catalog-thumb svg,
 html body .vt-studio-video-catalog-option__thumb svg { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+/* Video title type = the SORT BY: label of the labeled double side toggle (studio-labeled-double-side-toggle.css):
+   0.42 of the control type size, weight 1000, line-height 1, 0 tracking, 0.35px text stroke, uppercase. */
 .vt-studio-video-catalog-option__title {
   grid-column: 2; grid-row: 1;
-  align-self: end; min-width: 0; padding: 4px 8px 0; overflow: hidden; line-height: 1.15; text-transform: uppercase;
+  align-self: end; min-width: 0; padding: 4px 8px 0; overflow: hidden; text-transform: uppercase;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .42);
+  font-weight: 1000; line-height: 1; letter-spacing: 0; -webkit-text-stroke: .35px #000;
   display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
   white-space: normal !important; overflow-wrap: anywhere;
 }

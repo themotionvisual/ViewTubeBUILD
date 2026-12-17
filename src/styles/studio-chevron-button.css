@@ -8,6 +8,9 @@
      - StudioDoubleSplitWordCounter rails
    Design: transparent face on the secondary rail, black chevron drawn in a box
    82% of the control height with a 2.5 stroke, press pop and hold pulse.
+   Stacked up/down chevrons (side counter / side toggle) are the same glyph at
+   half-cell size and carry the SAME rendered line weight (stroke is scaled by
+   the size ratio), so they read as a smaller version of the left/right chevron.
    Rail fill, dividers and focus outline stay owned by StudioSplitShell and the
    value-toggle sheet; this file owns only the button and its glyph.
    Keyframes (vt-studio-counter-pop, vt-studio-counter-hold-pulse) are defined in
@@ -37,10 +40,13 @@ html body :is(
 }
 
 /* A side-counter rail is divided into two equal-height action cells.
-   Size each up/down glyph against its own half-height cell. Keep the shared
-   stroke and grid centring so only the glyph scale differs from full-height rails. */
+   Size each up/down glyph against its own half-height cell (.41 of the control
+   height, half of the .82 full-height glyph) and scale the stroke by the same
+   inverse ratio (2.5 * .82 / .41) so the rendered line weight equals the
+   left/right bar-toggle chevron. */
 html body .vt-studio-side-counter__actions > button {
   --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .41);
+  --vt-studio-stepper-icon-stroke: calc(2.5 * .82 / .41);
 }
 
 html body :is(
