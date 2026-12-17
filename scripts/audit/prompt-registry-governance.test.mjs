@@ -72,3 +72,49 @@ test("Brain task profile inventory has stable IDs and source/status references",
     assert.ok(profile.status, `task profile ${profile.id} requires an explicit inventory status`);
   }
 });
+
+
+test("prompt registry audit detects missing source files and missing exported symbols", async () => {
+  const { validatePromptRegistry } = await import("./prompt-registry-governance.mjs");
+  const fixture = {
+    sources: ["src/prompts.ts"],
+    legacyPromptConstants: [{ id: "MISSING_PROMPT", source: "src/prompts.ts", kind: "prompt", aliasOf: null }],
+    legacyGeminiExports: [],
+    oracleTemplates: [],
+    brainTaskProfiles: [],
+    governedAssetStrategies: [],
+    governance: {},
+  };
+  const issues = validatePromptRegistry(fixture, process.cwd());
+  assert.ok(issues.some((issue) => issue.includes("MISSING_PROMPT") && issue.includes("export")));
+  assert.ok(issues.some((issue) => issue.includes("src/prompts.ts") && issue.includes("does not exist")));
+});
+
+test("prompt registry audit rejects duplicate IDs, broken aliases and incomplete strategy coverage", async () => {
+  const { validatePromptRegistry } = await import("./prompt-registry-governance.mjs");
+  const fixture = {
+    sources: [],
+    legacyPromptConstants: [
+      { id: "ONE", source: "src/services/prompts.ts", kind: "prompt", aliasOf: null },
+      { id: "ONE", source: "src/services/prompts.ts", kind: "alias", aliasOf: "NO_SUCH_PROMPT" },
+    ],
+    legacyGeminiExports: [],
+    oracleTemplates: [],
+    brainTaskProfiles: [],
+    governedAssetStrategies: [],
+    governance: {},
+  };
+  const issues = validatePromptRegistry(fixture, process.cwd());
+  assert.ok(issues.some((issue) => issue.includes("duplicate registry id")));
+  assert.ok(issues.some((issue) => issue.includes("alias target")));
+  assert.ok(issues.some((issue) => issue.includes("strategy coverage")));
+});
+
+test("the checked-in prompt registry passes source, symbol, alias and strategy coverage audit", async () => {
+  const { auditPromptRegistry } = await import("./prompt-registry-governance.mjs");
+  const result = auditPromptRegistry(process.cwd());
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.summary.legacyPromptConstantCount, 49);
+  assert.equal(result.summary.geminiExportCount, 73);
+  assert.equal(result.summary.assetStrategyFileCount, 7);
+});
