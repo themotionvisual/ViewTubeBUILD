@@ -3,6 +3,7 @@
 **Class:** REFERENCE (projection; not a new authority)
 **Status:** DRAFT - ratings and completion percentages are estimates from a static document read; not runtime-verified
 **Created:** 2026-12-16
+**Updated:** 2026-12-17 (EV-06 producer status; PR #177 and #180; Wave 0 status and CI results)
 **Extends:** docs/brain/EVIDENCE_SOURCES_REGISTRY.md; tasks/ai-brain-evidence-completion/plan.md
 **Rule:** Producers project; they never store. Missing is never zero. Scope mismatch fails closed. Model output is never evidence.
 
@@ -19,18 +20,18 @@
 | ID | Source | Class | Page | Code | V | B | % | R | Natural source | Owner | Scope | Privacy | Cadence | Plan and notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | EV-01 | VT-SYNC analytics (34 datasets) | Live producer | Intelligence Hub > Evidence preflight | src/services/analytics-canon/*; brain/EvidenceRecord.ts; EvidenceIntelligenceResolver.ts | 10 | 9 | 85 | 8 | VT Sync Local snapshot | analytics-canon | Channel | Low | Per sync | Add observedAt from source timestamps; test partial/stale/failed; port to main |
-| EV-02 | Creator answers (30 questions) | Live producer | Settings / onboarding | brain/CreatorAnswerEvidence.ts; context/channelContextQuestions.ts | 8 | 9 | 85 | 6 | Creator input | creator-confirmed | Channel | Medium | On edit | Fill graph evidenceIds; migrate and retire legacy adapter |
+| EV-02 | Creator answers (30 questions) | Live producer | Settings / onboarding | brain/CreatorAnswerEvidence.ts; context/channelContextQuestions.ts | 8 | 9 | 85 | 6 | Creator input | creator-confirmed | Channel | Medium | On edit | Fill graph evidenceIds; migrate and retire legacy adapter; wrapped by creatorConfirmedEvidenceProducer in PR #180 |
 | EV-03 | Audience comments | Declared, no producer | TBD | AudienceEvidenceCollector.ts; BrainCommunicationIngestion.ts | 8 | 3 | 25 | 7 | YouTube comments | comments | Video/channel | High | Daily | Privacy gate first; project packets; redaction |
 | EV-04 | Transcripts | Declared, no producer | TBD | not traced | 7 | 1 | 10 | 8 | Captions | transcript | Video | Medium | On upload | Trace storage owner; time-ranged records |
 | EV-05 | Vault asset metadata | Declared, no producer | Vault | BrainVaultAdapter.ts; asset-engine/ | 6 | 3 | 30 | 8 | Uploaded assets | vault | Project/asset | Medium | On change | Project facts with provenance |
-| EV-06 | Project and ContentBuild | Likely live (verify PR #173) | Projects | BrainProjectContext.ts; resolveActiveBrainProject.ts | 8 | 5 | 50 | 8 | Project records | project | Project | Low | On change | Verify producer; update row; scope tests |
+| EV-06 | Project and ContentBuild plan fields | Producer written, not wired (PR #173) | Projects | src/services/brain/ProjectEvidence.ts (buildProjectEvidenceRecords); __tests__/ProjectEvidence.test.ts; BrainProjectContext.ts | 8 | 2 | 40 | 8 | Project records | project | Project | Low | On change | Covers title, topic, format, planned publish date, target audience as USER_PROVIDED (plan state, not measured). Fails closed on channel mismatch. Not yet called from the turn (step 1.2b): wire where creator-answer records merge into the pack. PR #173 states tests were written but not run. Does not cover stage, decisions or requirements. |
 | EV-07 | Publish snapshot | Declared, no producer | Publishing | PublishTransaction; BrainPublicationOutcomeBridge.ts | 7 | 3 | 25 | 9 | Publish transaction | publishing | Video | Low | On publish | Record exact published metadata |
 | EV-08 | Outcome ledger | Declared, no producer | Algorithm/Outcomes | BrainOutcomeLedger.ts; AlgorithmEvaluationEngine.ts | 9 | 4 | 35 | 7 | Measured results | outcomes | Video/project | Low | Per checkpoint | Checkpoint+window records; lift 500 cap |
 | EV-09 | Experiments | Declared, no producer | TBD | AlgorithmWorkflowOutcomeBridge.ts | 7 | 2 | 15 | 6 | Creator A/B tests | experiment | Video | Low | Per test | HYPOTHESIS until measured; limitations |
 | EV-10 | Public research | Declared, no producer | Resource Library | NicheKnowledge.ts | 5 | 3 | 25 | 5 | Public web | research | Global | Low | Weekly | Source URL and retrieval date |
 | EV-11 | Direct YouTube reads | Declared, no producer | TBD | not traced | 6 | 2 | 10 | 9 | YouTube APIs | youtube-read | Channel/video | Low | On demand | Fold into analytics-canon or keep separate |
 | EV-20 | Readiness and record quality | Derived | Evidence preflight | BrainEvidenceQuality.ts | 8 | 9 | 85 | 8 | Computed | brain | Channel | Low | Per turn | Mixed-owner grading tests |
-| EV-21 | Specialist intelligences | Derived | Intelligence Hub | StatisticsIntelligence.ts; AudienceIntelligence.ts; ChannelIntelligence.ts; OpportunityIntelligence.ts; Algorithm*.ts | 9 | 7 | 65 | 7 | Analysis of EV-01 | brain | Channel | Low | Per request | Keep evidenceIds; review PR #177 |
+| EV-21 | Specialist intelligences | Derived | Intelligence Hub | StatisticsIntelligence.ts; AudienceIntelligence.ts; ChannelIntelligence.ts; OpportunityIntelligence.ts; Algorithm*.ts | 9 | 7 | 65 | 7 | Analysis of EV-01 | brain | Channel | Low | Per request | Keep evidenceIds. PR #177 (channel intelligence canonical adapter) is open and not yet reviewed against this registry. |
 | EV-22 | DerivedSignal producers | Derived | Intelligence Hub | AnomalySignalBridge.ts; OpportunityEvidenceAdapter.ts | 8 | 6 | 60 | 7 | Computed | brain | Channel | Low | Per sync | Enforce evidenceIds retention |
 | EV-23 | Channel Knowledge | Derived | Planned page | ChannelProfileAdapter.ts; BrainMemoryClaims.ts | 8 | 5 | 45 | 6 | Reviewed claims | brain | Channel | Medium | On review | Editable page; review != promotion |
 | EV-24 | Style profile | Context | Style settings | StyleProfile.ts; styleMetrics.ts | 5 | 4 | 45 | 5 | Exemplars | creator-confirmed | Channel | Medium | On edit | Provenance, drift; leave localStorage |
@@ -38,8 +39,8 @@
 | EV-26 | Learning candidates | Derived | Algorithm learning | AlgorithmLearning*.ts; BrainLearningPersistence.ts | 7 | 5 | 55 | 6 | Outcomes | brain | Channel | Low | Per outcome | Close loop in Phase 4 |
 | EV-27 | Evidence lineage | Diagnostic | Proposed UI-06 | asset-engine/EvidenceLineageDiagnostics.ts | 6 | 4 | 40 | 8 | Event ledgers | brain | Project | Low | On read | Extend beyond two ledgers |
 | EV-28 | Runtime provenance | Diagnostic | Trace viewer (planned) | BrainRuntimeSnapshot.ts; BrainTrace.ts | 6 | 5 | 45 | 6 | Runtime | brain | Turn | Low | Per turn | Replace interim local sink |
-| EV-29 | Per-turn evidence metadata | Live infrastructure | Brain chat drawer | aiBrainConversationStore.ts | 8 | 9 | 85 | 9 | Chat turns | brain | Turn | Medium | Per turn | Add equivalence test |
-| EV-30 | Prompt evidence integrity | Live infrastructure | Backend | PromptEvidenceIntegrity.ts | 9 | 9 | 85 | 9 | Computed | brain | Turn | Low | Per turn | Confirm clipping drives grading |
+| EV-29 | Per-turn evidence metadata | Live infrastructure | Brain chat drawer | aiBrainConversationStore.ts | 8 | 9 | 85 | 9 | Chat turns | brain | Turn | Medium | Per turn | Equivalence test drafted in PR #180 |
+| EV-30 | Prompt evidence integrity | Live infrastructure | Backend | PromptEvidenceIntegrity.ts | 9 | 9 | 85 | 9 | Computed | brain | Turn | Low | Per turn | Confirm clipping drives grading; test drafted in PR #180 |
 | EV-31 | Answer-evidence linking | Live infrastructure | Brain answers | evidence-connected-brain/evidenceLink.ts; numericClaims.ts | 8 | 7 | 60 | 5 | Computed | brain | Turn | Low | Per turn | Unit, scale, timeframe awareness |
 | EV-32 | Channel context graph | Live infrastructure | Brain Controls map | context/ChannelContextGraphBuilder.ts | 6 | 6 | 65 | 7 | Creator context | creator-confirmed | Channel | Low | On change | Fill evidenceIds from EV-02 |
 
@@ -89,7 +90,7 @@ EV-01, EV-08, EV-02, EV-06, EV-03, PL-03, PL-01, EV-07, EV-04, EV-09. PL-01 and 
 
 ### Wave 2 - First new producers (EV-06, EV-08, EV-07)
 
-- EV-06: verify the PR #173 producer; update the registry row.
+- EV-06: the producer exists (PR #173) but is not wired into the turn. Wire it (step 1.2b), run its tests, and extend it to stage, decisions and requirements. Update the registry row when wired.
 - EV-08: checkpoint and window records; move off the 500-record localStorage cap using existing project storage.
 - EV-07: record exact published metadata and YouTube identity.
 - Reject cross-owner numeric comparisons unless metric context matches.
@@ -117,13 +118,26 @@ Scope leakage (fail-closed tests); localStorage limits (no new large stores); pr
 
 At least three declared owners produce records beyond EV-01 and EV-02; prompt, grade and record equivalence is test-proven; creators can inspect a turn's evidence and pin records to a project.
 
-## 6. Wave 0 status (2026-12-16)
+## 6. Wave 0 status (2026-12-17)
 
 | Item | Status |
 |---|---|
 | 0.1 Promotion path to main | Open - needs owner decision |
-| 0.2 Equivalence test | Open - code change; not yet written or run |
-| 0.3 EvidenceProducer contract | Open - code change; not yet written |
+| 0.2 Equivalence test | Drafted in draft PR #180 (EvidenceRecord.prompt-equivalence.test.ts, 4 cases); not yet passing in CI |
+| 0.3 EvidenceProducer contract | Drafted in draft PR #180 (EvidenceProducer.ts, EvidenceProducer.test.ts, 8 cases); not yet passing in CI |
 | 0.4 Privacy gate | Open - needs owner decision; comments and transcripts remain blocked |
 | 0.5 Regenerate capability-evidence-map.json | Open - needs the generator run locally |
 | Registry and plan documented | Done - this file |
+
+### CI on draft PR #180 (first run, 2026-12-17)
+
+Passed (6 of 10): local-smoke, brain-quality-loop, gemini-governance, production-build, calendar-contracts, conversation-handoff-contract.
+
+Failed (4 of 10): static-quality, focused-contracts, source-governance, full-suite.
+
+The failure causes have not been read yet, so it is unknown whether they come from the new files or already exist on the default branch. Compare against a CI run on the default branch before changing the code.
+
+### Related open PRs
+
+- PR #177: channel intelligence canonical adapter (open, no review recorded).
+- PR #180: EvidenceProducer contract and equivalence tests (draft).
