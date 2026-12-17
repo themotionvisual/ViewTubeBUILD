@@ -799,13 +799,6 @@ const CreatorVaultOS: React.FC = () => {
    : null,
   [selectedAsset, brain.projects],
  )
- const selectedReadiness = useMemo(
-  () => selectedProject ? getVaultProjectReadiness({
-   project: selectedProject,
-   assets: allAssets.filter((asset) => asset.projectId === selectedProject.id),
-  }) : null,
-  [selectedProject, allAssets, refreshTick],
- )
  const selectedToolTargets = useMemo(
   () => selectedAsset ? getVaultAssetToolTargets(selectedAsset.kind) : [],
   [selectedAsset],
@@ -4325,34 +4318,6 @@ const CreatorVaultOS: React.FC = () => {
            />
           </div>
          </div>
-         {selectedReadiness ? (
-          <div>
-           <div className="mb-2 text-xs font-black uppercase opacity-60">Project Readiness</div>
-           <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-2 gap-2">
-             <StudioTextBox size="standard" role="status" aria-live="polite">{selectedReadiness.packageReady ? "PACKAGE READY" : `${selectedReadiness.missingPackaging.length} PACKAGING DEPENDENCIES MISSING`}</StudioTextBox>
-             <StudioTextBox size="standard" role="status" aria-live="polite">{selectedReadiness.publishReady ? "PUBLISH READY" : "FINAL RENDER NOT READY"}</StudioTextBox>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-             {selectedReadiness.slots.map((slot) => (
-              <div key={slot.id} className="text-xs font-bold">
-               <div className="font-black uppercase">{slot.label}</div>
-               <div className="opacity-60">{slot.state.toUpperCase()}</div>
-              </div>
-             ))}
-            </div>
-            <div className="text-xs font-bold">
-             <div className="font-black uppercase">Known Package Size</div>
-             <div className="opacity-60">
-              {formatVaultBytes(selectedReadiness.storage.knownBytes)}
-              {selectedReadiness.storage.unknownSizeCount
-               ? ` · ${selectedReadiness.storage.unknownSizeCount} asset(s) with unknown size`
-               : ""}
-             </div>
-            </div>
-           </div>
-          </div>
-         ) : null}
          <div>
           <div className="mb-2 text-xs font-black uppercase opacity-60">Usage</div>
           {selectedUsage.length ? (
