@@ -94,6 +94,14 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [Beta PR #1 source disposition](domains/beta-branch-collection/PR1_BETA_SOURCE_DISPOSITION.md) — bounded Beta/release/account/billing path triage; no runtime import authorization.
 - [PR #4 sectioned default-branch reconciliation](handoffs/PR4_SECTIONED_DEFAULT_RECONCILIATION_2026-12-09.md) — file-family dispositions, registry comparison, and stale-source exclusions.
 
+## Domain authorities
+
+- [Studio Controls](domains/STUDIO_CONTROLS.md) — canonical ownership for control primitives, tokens, control CSS, catalog and visual certification.
+- [Beta Branch Collection](domains/BETA_BRANCH_COLLECTION.md) — branch provenance and selective feature preservation; not a second release or task authority.
+- [Beta feature-preservation matrix](domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md) — initial 121-commit source inventory, changed-path records and owning-domain routing; patch review remains open.
+- [Studio branch-preservation matrix](domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md) — initial 12-candidate inventory, feature families, design conflicts and selective-review order.
+- [Studio donor resource index](domains/studio-controls/DONOR_RESOURCE_INDEX.md) — preserved Master–Studio audit, plan and handoff sources, all explicitly historical/non-authoritative.
+
 ## Documentation operations
 
 | Subject | Canonical document |
@@ -124,3 +132,5 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [Partnership Source Inventory](domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md) and [Opportunity Register](domains/partnerships-and-strategic-resources/OPPORTUNITY_REGISTER.md) — source provenance and opportunity status.
 - [Partner Pipeline & Data Room](domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md) — operational workflow and evidence safeguards.
 - Historical donor material is retained under [partnerships-and-strategic-resources/historical](domains/partnerships-and-strategic-resources/historical/README.md).
+- [Historical reconciliation](domains/partnerships-and-strategic-resources/HISTORICAL_RECONCILIATION.md) — prior-source reconciliation and disposition.
+- [Implementation plan](domains/partnerships-and-strategic-resources/IMPLEMENTATION_PLAN.md) — bounded delivery plan for the domain.
