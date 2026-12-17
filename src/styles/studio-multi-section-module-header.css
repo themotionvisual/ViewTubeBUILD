@@ -1,0 +1,8 @@
+/* Multi-section module header text offset (2026-12-17 notebook item 3). The heavy all-caps label sat too high in
+   its header: measured on a phone render of the standard tier, cap top was ~3.7px from the header top and the
+   baseline ~10.7px from the bottom. Padding the label's top by ~0.2em moves the centred text down by ~0.1em
+   (~3.7px at the 38px standard type), so it is optically centred in the header at every tier. The rail icon is
+   untouched. */
+html body .vt-studio-multi-section-module .vt-studio-msm__label {
+  padding-top: calc(var(--vt-msm-font, 38px) * .2);
+}
