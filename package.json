@@ -55,7 +55,7 @@
     "vt-e1-render:dev": "node src/server/vt-e1-render-server.mjs",
     "audit:documents": "node scripts/audit/document-system.mjs",
     "audit:studio-work": "node scripts/audit/studio-work-system.mjs",
-    "test:document-system": "node --test scripts/audit/document-system.test.mjs scripts/governance/resource-directory.test.mjs scripts/audit/task-index-backup-contract.test.mjs && node scripts/governance/build-resource-directory.mjs --check",
+    "test:document-system": "node --test scripts/audit/document-system.test.mjs scripts/governance/resource-directory.test.mjs scripts/audit/task-index-backup-contract.test.mjs scripts/audit/governance-registry-coverage.test.mjs && node scripts/governance/build-resource-directory.mjs --check",
     "test:convergence-governance": "node --test scripts/governance/convergence.test.mjs scripts/governance/ideas-consolidation.test.mjs scripts/governance/build-capability-coverage.test.mjs",
     "audit:convergence": "node scripts/governance/audit-convergence.mjs",
     "generate:ideas-master": "node scripts/governance/build-ideas-master.mjs",

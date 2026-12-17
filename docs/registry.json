@@ -2208,6 +2208,133 @@
         "docs/governance/DOCUMENTATION.md",
         "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md"
       ]
+    },
+    {
+      "id": "DOC-GOV-CONVERSATION-OS-REBUILD-MASTER",
+      "path": "docs/governance/CONVERSATION_OS_REBUILD_MASTER.md",
+      "class": "DONOR",
+      "status": "NEEDS_REVIEW",
+      "concern": "conversation-os-reconstruction-donor",
+      "owner": "Conversation & Improvement OS",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/CROWN.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-DEPENDENCY-MAP",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_DEPENDENCY_MAP.md",
+      "class": "REFERENCE",
+      "status": "NEEDS_REVIEW",
+      "concern": "sovereign-system-dependency-map",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-RESOURCE-INDEX",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "sovereign-resource-navigation",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-11",
+      "lastEdited": "2026-12-11",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "docs/registry.json"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-RESOURCE-PLAN",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_PLAN.md",
+      "class": "DONOR",
+      "status": "NEEDS_REVIEW",
+      "concern": "historical-resource-rebuild-donor",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-PR-BRANCH-PROVENANCE-AUDIT",
+      "path": "docs/governance/PULL_REQUEST_BRANCH_PROVENANCE_AND_MERGE_HISTORY_2026-12-10.md",
+      "class": "AUDIT",
+      "status": "REFERENCE",
+      "concern": "pr-branch-provenance-audit",
+      "owner": "Repository Governance",
+      "productionDate": "2026-12-10",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VERIFICATION.md",
+        "docs/governance/CONVERGENCE.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CAPABILITY",
+      "path": "docs/governance/capability.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "capability-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/WORK_OBJECTS.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CONSOLIDATION-MANIFEST",
+      "path": "docs/governance/consolidation-manifest.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "consolidation-manifest-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/registry.json"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-DOCUMENT-METADATA",
+      "path": "docs/governance/document-metadata.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "document-metadata-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/registry.json"
+      ]
     }
   ],
   "legacyGlobalSources": [

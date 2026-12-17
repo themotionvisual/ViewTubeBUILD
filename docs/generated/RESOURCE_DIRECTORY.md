@@ -13,8 +13,8 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 125  
-**Concerns:** 107  
+**Registered documents:** 133  
+**Concerns:** 115  
 **Primary authorities:** 32
 
 ## Categories
@@ -40,21 +40,26 @@
 - [brain gemini context grounding diagnosis and fix](#brain-gemini-context-grounding-diagnosis-and-fix) — 1 document(s) · no active authority
 - [brain runtime](#brain-runtime) — 1 document(s) · authority: DOC-DOMAIN-BRAIN
 - [brain toolbox chat ux and studio controls integration](#brain-toolbox-chat-ux-and-studio-controls-integration) — 1 document(s) · no active authority
+- [capability schema contract](#capability-schema-contract) — 1 document(s) · no active authority
+- [consolidation manifest schema contract](#consolidation-manifest-schema-contract) — 1 document(s) · no active authority
 - [convergence governance](#convergence-governance) — 1 document(s) · authority: DOC-GOV-CONVERGENCE
 - [conversation handoff record schema contract](#conversation-handoff-record-schema-contract) — 1 document(s) · no active authority
 - [conversation handoff work reconciliation](#conversation-handoff-work-reconciliation) — 1 document(s) · no active authority
 - [conversation improvement operating system](#conversation-improvement-operating-system) — 1 document(s) · authority: DOC-GOV-CONVERSATION-OS
+- [conversation os reconstruction donor](#conversation-os-reconstruction-donor) — 1 document(s) · no active authority
 - [conversation work log and agent session schema contract](#conversation-work-log-and-agent-session-schema-contract) — 1 document(s) · no active authority
 - [creator asset import organization storage discovery management and production handoff](#creator-asset-import-organization-storage-discovery-management-and-production-handoff) — 1 document(s) · authority: DOC-DOMAIN-VAULT
 - [crosswalk P1 workstreams to existing VT task identities](#crosswalk-p1-workstreams-to-existing-vt-task-identities) — 1 document(s) · no active authority
 - [deep research construction master source](#deep-research-construction-master-source) — 1 document(s) · no active authority
 - [dependency aware completion and verification of 49 repository evidenced feature systems](#dependency-aware-completion-and-verification-of-49-repository-evidenced-feature-systems) — 1 document(s) · no active authority
+- [document metadata schema contract](#document-metadata-schema-contract) — 1 document(s) · no active authority
 - [documentation governance](#documentation-governance) — 1 document(s) · authority: DOC-GOV-DOCUMENTATION
 - [documentation resource directory](#documentation-resource-directory) — 1 document(s) · no active authority
 - [editor](#editor) — 1 document(s) · authority: DOC-DOMAIN-EDITOR
 - [existing typed identity and provenance crosswalk for six canonical systems](#existing-typed-identity-and-provenance-crosswalk-for-six-canonical-systems) — 1 document(s) · no active authority
 - [gemini model provider sdk api and generation modernization](#gemini-model-provider-sdk-api-and-generation-modernization) — 1 document(s) · no active authority
 - [historical partner pitch strategy and proposal source reconciliation](#historical-partner-pitch-strategy-and-proposal-source-reconciliation) — 1 document(s) · no active authority
+- [historical resource rebuild donor](#historical-resource-rebuild-donor) — 1 document(s) · no active authority
 - [historical studio calendar integration](#historical-studio-calendar-integration) — 1 document(s) · no active authority
 - [historical studio controls authoring guidance](#historical-studio-controls-authoring-guidance) — 1 document(s) · no active authority
 - [immutable historical partner pitch strategy and proposal snapshots](#immutable-historical-partner-pitch-strategy-and-proposal-snapshots) — 1 document(s) · no active authority
@@ -89,6 +94,7 @@
 - [partnerships strategic resources](#partnerships-strategic-resources) — 1 document(s) · authority: DOC-DOMAIN-PARTNERSHIPS-STRATEGIC-RESOURCES
 - [partnerships strategic resources consolidation and implementation](#partnerships-strategic-resources-consolidation-and-implementation) — 1 document(s) · no active authority
 - [partnerships strategic resources source provenance](#partnerships-strategic-resources-source-provenance) — 1 document(s) · no active authority
+- [pr branch provenance audit](#pr-branch-provenance-audit) — 1 document(s) · no active authority
 - [pr1 beta release account billing path disposition](#pr1-beta-release-account-billing-path-disposition) — 1 document(s) · no active authority
 - [pr1 studio controls toolbox source path disposition](#pr1-studio-controls-toolbox-source-path-disposition) — 1 document(s) · no active authority
 - [pr4 sectioned reconciliation to default branch](#pr4-sectioned-reconciliation-to-default-branch) — 1 document(s) · no active authority
@@ -105,6 +111,8 @@
 - [sovereign agent session and task index operation instructions](#sovereign-agent-session-and-task-index-operation-instructions) — 1 document(s) · no active authority
 - [sovereign master program journal and operating front door](#sovereign-master-program-journal-and-operating-front-door) — 1 document(s) · authority: DOC-PROGRAM-SOVEREIGN-SYSTEM-MASTER
 - [sovereign master system phase roadmap and acceptance](#sovereign-master-system-phase-roadmap-and-acceptance) — 1 document(s) · no active authority
+- [sovereign resource navigation](#sovereign-resource-navigation) — 1 document(s) · no active authority
+- [sovereign system dependency map](#sovereign-system-dependency-map) — 1 document(s) · no active authority
 - [sovereign system initial requirements baseline](#sovereign-system-initial-requirements-baseline) — 1 document(s) · no active authority
 - [studio calendar projection primitives](#studio-calendar-projection-primitives) — 1 document(s) · no active authority
 - [studio controls agent work protocol](#studio-controls-agent-work-protocol) — 1 document(s) · no active authority
@@ -284,6 +292,24 @@
 - [DOC-PLAN-BRAIN-TOOLBOX-CHAT-REDESIGN](../brain/AI_BRAIN_TOOLBOX_CHAT_REDESIGN_AND_IMPLEMENTATION_PLAN_2026-10-19.md) — ACTIVE_PLAN · ACTIVE · Owner: Brain UI + Studio Controls
 
 
+## capability schema contract
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-SCHEMA-CAPABILITY](../governance/capability.schema.json) — SPECIFICATION · ACTIVE · Owner: Documentation Governance
+
+
+## consolidation manifest schema contract
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-SCHEMA-CONSOLIDATION-MANIFEST](../governance/consolidation-manifest.schema.json) — SPECIFICATION · ACTIVE · Owner: Documentation Governance
+
+
 ## convergence governance
 
 **Primary authority:** [DOC-GOV-CONVERGENCE](../governance/CONVERGENCE.md) — CONSTITUTION · ACTIVE · Owner: Documentation Governance + Product Architecture + Task Authority
@@ -310,6 +336,15 @@
 ## conversation improvement operating system
 
 **Primary authority:** [DOC-GOV-CONVERSATION-OS](../governance/CONVERSATION_OS.md) — CONSTITUTION · ACTIVE · Owner: Conversation & Improvement OS
+
+
+## conversation os reconstruction donor
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-CONVERSATION-OS-REBUILD-MASTER](../governance/CONVERSATION_OS_REBUILD_MASTER.md) — DONOR · NEEDS_REVIEW · Owner: Conversation & Improvement OS
 
 
 ## conversation work log and agent session schema contract
@@ -351,6 +386,15 @@
 **Supporting documents and provenance:**
 
 - [DOC-PLAN-FEATURES-IMPLEMENTATION](../domains/FEATURES_IMPLEMENTATION_PLAN.md) — ACTIVE_PLAN · ACTIVE · Owner: Features Domain
+
+
+## document metadata schema contract
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-SCHEMA-DOCUMENT-METADATA](../governance/document-metadata.schema.json) — SPECIFICATION · ACTIVE · Owner: Documentation Governance
 
 
 ## documentation governance
@@ -397,6 +441,15 @@
 **Supporting documents and provenance:**
 
 - [DOC-REF-PARTNERSHIPS-HISTORICAL-RECONCILIATION](../domains/partnerships-and-strategic-resources/HISTORICAL_RECONCILIATION.md) — REFERENCE · ACTIVE · Owner: Partnerships & Strategic Resources
+
+
+## historical resource rebuild donor
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-MASTER-SYSTEM-RESOURCE-PLAN](../governance/MASTER_SYSTEM_REBUILD_RESOURCE_PLAN.md) — DONOR · NEEDS_REVIEW · Owner: ViewTube Sovereign System Program
 
 
 ## historical studio calendar integration
@@ -683,6 +736,15 @@
 - [DOC-REF-PARTNERSHIPS-STRATEGIC-RESOURCES-SOURCE-MAP](../domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md) — REFERENCE · IN_PROGRESS · Owner: Partnerships & Strategic Resources
 
 
+## pr branch provenance audit
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-PR-BRANCH-PROVENANCE-AUDIT](../governance/PULL_REQUEST_BRANCH_PROVENANCE_AND_MERGE_HISTORY_2026-12-10.md) — AUDIT · REFERENCE · Owner: Repository Governance
+
+
 ## pr1 beta release account billing path disposition
 
 **Primary authority:** No ACTIVE primary authority is registered for this concern.
@@ -809,6 +871,24 @@
 **Supporting documents and provenance:**
 
 - [DOC-PROGRAM-SOVEREIGN-SYSTEM-UPDATE-PLAN](../governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md) — ACTIVE_PLAN · ACTIVE · Owner: ViewTube Sovereign System Program
+
+
+## sovereign resource navigation
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-MASTER-SYSTEM-RESOURCE-INDEX](../governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md) — SPECIFICATION · ACTIVE · Owner: ViewTube Sovereign System Program
+
+
+## sovereign system dependency map
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-GOV-MASTER-SYSTEM-DEPENDENCY-MAP](../governance/MASTER_SYSTEM_REBUILD_DEPENDENCY_MAP.md) — REFERENCE · NEEDS_REVIEW · Owner: ViewTube Sovereign System Program
 
 
 ## sovereign system initial requirements baseline
