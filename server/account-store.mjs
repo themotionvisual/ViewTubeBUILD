@@ -834,6 +834,8 @@ export const settleAiCreditReservation = async (userId, input = {}) => {
         return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: Math.max(0, Number(expiredBalance.rows[0]?.available || 0)), unlimited: Boolean(row.unlimited) };
       }
       const reserved = Number(row.reserved_credits);
+      // The initial hold is not an absolute usage cap. Additional usage is
+      // charged only when the account has enough unreserved balance to cover it.
       const adjustment = reserved - actualCredits;
       if (!row.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {
         await client.query("ROLLBACK");
@@ -877,6 +879,8 @@ export const settleAiCreditReservation = async (userId, input = {}) => {
       reservation.updatedAt = nowIso();
       return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: ledgerAvailableCredits(db.aiLedger, userId), unlimited: Boolean(reservation.unlimited) };
     }
+    // The initial hold is not an absolute usage cap. Additional usage is
+    // charged only when the account has enough unreserved balance to cover it.
     const adjustment = Number(reservation.reservedCredits) - actualCredits;
     if (!reservation.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {
       return { settled: false, duplicate: false, reason: "insufficient_balance", availableCredits: available, unlimited: false };

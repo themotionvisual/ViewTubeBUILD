@@ -1,10 +1,6 @@
-// Task 10 follow-up — the reservation is a ceiling, not a formality.
-//
-// The quote path is unit-tested in ai-credit-pricing.test.mjs and the HTTP shape
-// in ai-credit-routes.test.mjs. This file exercises the store directly to prove
-// the ledger behaviour: a reservation debits on creation, settlement can only
-// refund the unused part, settlement above the reservation is refused, and a
-// release returns the whole hold.
+// Task 10 follow-up — a reservation is an initial hold, not permission to
+// overspend. Settlement may exceed the estimate only when the remaining balance
+// covers the difference; insufficient balance leaves the reservation open.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -67,23 +63,24 @@ test("settlement below the ceiling refunds the difference", async () => {
   assert.equal(await available(), before + 180);
 });
 
-test("settlement above the reserved ceiling is refused", async () => {
-  const reserved = await reserveAiCredits(USER, { credits: 50, idempotencyKey: "resv-ceiling-1" });
-  await assert.rejects(
-    () => settleAiCreditReservation(USER, {
-      reservationId: reserved.reservationId,
-      actualCredits: 500,
-      idempotencyKey: "settle-over",
-    }),
-    /reserved ceiling/,
-  );
-  // The hold is still intact, so the caller can retry with a truthful figure.
-  const afterRefusal = await settleAiCreditReservation(USER, {
+test("settlement above the estimate charges the additional amount when the balance covers it", async () => {
+  const reserved = await reserveAiCredits(USER, { credits: 50, idempotencyKey: "resv-overage-funded" });
+  const beforeSettlement = await available();
+  const settled = await settleAiCreditReservation(USER, {
     reservationId: reserved.reservationId,
-    actualCredits: 40,
-    idempotencyKey: "settle-clamped",
+    actualCredits: 500,
+    idempotencyKey: "settle-overage-funded",
   });
-  assert.equal(afterRefusal.settled, true);
+  assert.equal(settled.settled, true);
+  assert.equal(await available(), beforeSettlement - 450);
+
+  const duplicate = await settleAiCreditReservation(USER, {
+    reservationId: reserved.reservationId,
+    actualCredits: 500,
+    idempotencyKey: "settle-overage-funded",
+  });
+  assert.equal(duplicate.duplicate, true);
+  assert.equal(await available(), beforeSettlement - 450, "repeated settlement must not charge the overage twice");
 });
 
 test("release returns the whole hold exactly once", async () => {
