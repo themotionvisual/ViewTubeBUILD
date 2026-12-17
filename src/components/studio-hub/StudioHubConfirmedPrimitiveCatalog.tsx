@@ -2195,15 +2195,19 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       nonDefaultSettings={[
         "Canvas component uses a 16:9 frame at every breakpoint.",
         "Conic border, breathing layers, and image preview derive their colors from the active primary/secondary pair.",
-        "Native file picker, drag/drop, disabled state, image preview, and reduced-motion behavior are supported.",
+        "Native file picker and drag/drop support image/video files; image previews use the oversized centered disc and multiple images cycle every 3 seconds with a 0.5-second cross-fade.",
+        "The bottom filename badge has upload and image end-rail icons; long filenames switch to a two-line half-scale treatment without truncation to an ellipsis.",
+        "Object URLs are revoked when the selection changes or the component unmounts; disabled and reduced-motion behavior remain supported.",
       ]}
-      provenance={<Provenance primitive="StudioUploadFrame" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Full-row canvas · pair A/B gradients · 16:9 ratio" imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}
+      provenance={<Provenance primitive="StudioUploadFrame" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css + studio-upload-frame-thumbnails.css" tokens="Full-row canvas · pair A/B gradients · 16:9 ratio · 110%-height image disc · 3s thumbnail interval / 0.5s fade" imports={["src/studio-ui/primitives/StudioControls.tsx", "src/styles/studio-upload-frame-thumbnails.css"]} />}
     >
       <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioUploadFrame">
         <span>Standard · default upload frame</span>
         <StudioUploadFrame aria-label="Standard upload frame example" />
         <span>Compact · image upload</span>
         <StudioUploadFrame sizeVariant="compact" accept="image/*" aria-label="Compact image upload example" />
+        <span>Multiple images · cycling thumbnail preview</span>
+        <StudioUploadFrame multiple accept="image/*" aria-label="Multiple image upload example" />
       </div>
     </Family>
     <Family
