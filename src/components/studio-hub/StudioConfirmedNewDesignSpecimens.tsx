@@ -1,9 +1,10 @@
 import React from "react"
-import { Plus } from "lucide-react"
+import { Calendar, Clock, Eye, Plus } from "lucide-react"
 import { StudioCloseableBadge, StudioSquareIconButton, StudioTextInput } from "../../studio-ui/primitives/StudioControls"
 import { StudioLabeledDoubleSideToggle } from "../../studio-ui/primitives/StudioLabeledDoubleSideToggle"
 import { StudioBarToggleTooltip } from "../../studio-ui/primitives/StudioBarToggleTooltip"
 import { StudioTagEditorBox } from "../../studio-ui/primitives/StudioTagEditorBox"
+import { StudioSplitLeftSpectrumTag } from "../../studio-ui/primitives/StudioSplitLeftSpectrumTag"
 
 const FORMAT_OPTIONS = ["ALL VIDEOS", "SHORTS ONLY", "LONG FORM ONLY"] as const
 const SORT_OPTIONS = ["DATE", "VIEWS", "LENGTH", "TITLE"] as const
@@ -56,6 +57,19 @@ export const ConfirmedNewDesignSpecimens: React.FC = () => {
           <StudioTextInput sizeVariant="standard" value={draft} placeholder="ADD A TAG" aria-label="New tag" onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); add() } }} />
           <StudioSquareIconButton sizeVariant="standard" label="Add tag" icon={<Plus aria-hidden="true" />} disabled={!draft.trim()} onClick={add} />
         </StudioTagEditorBox>
+      </div>
+      <div data-vt-library-specimen="StudioSplitLeftSpectrumTag" data-vt-specimen-size="16px + 20px">
+        <small>SPLIT-LEFT SPECTRUM TAG · 16PX + 20PX · VIEWS (EYE) / LENGTH (CLOCK) / DATE (CALENDAR)</small>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <StudioSplitLeftSpectrumTag size="16px" icon={<Eye />} label="1.2K" spectrumKey="views-specimen" ariaLabel="1.2K views" />
+          <StudioSplitLeftSpectrumTag size="16px" icon={<Clock />} label="1:30" spectrumKey="length-specimen" ariaLabel="Length 1:30" />
+          <StudioSplitLeftSpectrumTag size="16px" icon={<Calendar />} label="12/4/26" spectrumKey="date-specimen" ariaLabel="Published 12/4/26" />
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 8 }}>
+          <StudioSplitLeftSpectrumTag size="20px" icon={<Eye />} label="1.2K" spectrumKey="views-specimen" ariaLabel="1.2K views" />
+          <StudioSplitLeftSpectrumTag size="20px" icon={<Clock />} label="1:30" spectrumKey="length-specimen" ariaLabel="Length 1:30" />
+          <StudioSplitLeftSpectrumTag size="20px" icon={<Calendar />} label="12/4/26" spectrumKey="date-specimen" ariaLabel="Published 12/4/26" />
+        </div>
       </div>
     </div>
   )

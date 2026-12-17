@@ -31,6 +31,13 @@ Acceptance criteria: each of the 7 items matches the transcription above; CPL sp
 Verification to run: npm run studio:tokens; npm run test:studio-controls; typecheck; build; npm run audit:studio-work -- check; before/after screenshots opened and analyzed at desktop and phone width.
 Known blockers: Authoring session has GitHub remote access only: no checkout, browser, test runner or screenshot capture. Therefore verification status will be at most 'source inspected' and the ledger status must be needs-verification. tasks.json could not be safely rewritten from a truncated read; ledger row STUDIO-56 must be added with a full-file edit or locally. Ambiguity: notebook says closeable badges 'no global/ladder/compare only' (read as: unify the Compare-only closeable badge design, excluding Global and Ladder); confirm.
 
+## Progress (2026-12-16, remote edits only, nothing run or screenshotted)
+
+- Item 4 (chevrons): studio-chevron-button.css (stacked up/down stroke = 2.5*.82/.41), studio-chevron-motion.css (dropdown/collapsing/legend chevrons 82% box + 2.5 stroke + vt-studio-chevron-pop), studio-side-counter-chevron-centering.test.mjs updated. Commit 2755929.
+- Items 6, 7 (video catalog rows): row number badge + SORT BY: title typography in StudioVideoCatalogDropdown.tsx and studio-video-catalog-dropdown.css. Commit 9ea3578.
+- Item 5 (split-left tags): NEW StudioSplitLeftSpectrumTag.tsx + studio-split-left-spectrum-tag.css + scripts/audit/studio-split-left-spectrum-tag.test.mjs; video catalog rows use Eye / Clock / Calendar tags with value-only text and m:ss length. Commit de8c1eb. Registered in the public barrel (src/studio-ui/index.ts) and given a tagged specimen (data-vt-library-specimen) in StudioConfirmedNewDesignSpecimens.tsx, which the Direct Primitive Representatives section mounts.
+- Gap recorded: the new tag is not yet in CONFIRMED_CATALOG_REQUIRED_EXPORTS (confirmedCatalogTaxonomy.ts) and has no Global Defaults / exception-index entry; the catalog test hard-codes nested-specimen names, so adding it needs a coordinated edit of the taxonomy and confirmedCatalogCoverage.test.ts. Items 1, 2, 3 not started.
+
 ## Post-work (fill when done; set Status: CLOSED)
 
 Canonical owner:
