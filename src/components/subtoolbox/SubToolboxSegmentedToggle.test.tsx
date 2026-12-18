@@ -54,10 +54,12 @@ describe("shared segmented-toggle adapter", () => {
 
   it("keeps the legacy segmented menu styling out of the adapter while retaining responsive Studio rows", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/SubToolboxPrimitives.tsx"), "utf8")
+    const legacyCss = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
     expect(source).toContain("StudioSegmentedButton")
     expect(source).toContain("StudioSplitLeftSegmentedButton")
-    expect(source).not.toContain('className(\"vt-subtoolbox-segmented\"')
+    expect(source).not.toContain("vt-subtoolbox-segmented")
+    expect(legacyCss).not.toContain(".vt-subtoolbox-segmented")
     expect(css).toContain("flex-wrap: wrap")
     expect(css).toContain("row-gap: 0")
     expect(css).toContain("white-space: nowrap")
