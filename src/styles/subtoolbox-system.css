@@ -2784,9 +2784,6 @@
 .vt-subtoolbox-range{
   min-width:calc(var(--vt-component-height)*5.7);
 }
-.vt-subtoolbox-segmented{
-  min-width:calc(var(--vt-component-height)*4.2);
-}
 .vt-subtoolbox-button-group{
   min-width:calc(var(--vt-component-height)*4.1);
 }
