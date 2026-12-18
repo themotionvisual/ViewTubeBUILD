@@ -142,7 +142,7 @@ function SegmentedControl({
             type="button"
             role="button"
             aria-pressed={selected}
-            aria-label={typeof option.label === "string" ? option.label : undefined}
+            aria-label={option.labelText ?? (typeof option.label === "string" ? option.label : undefined)}
             disabled={optionDisabled}
             onClick={() => select(option.value)}
             className="vt-studio-segmented-control__option"
