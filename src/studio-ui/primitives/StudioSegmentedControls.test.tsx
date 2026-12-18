@@ -94,6 +94,19 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('width:calc(5 * var(--vt-segment-height) + 2 * var(--vt-segment-stroke))')
   })
 
+
+  it("rounds all four outside corners of the segmented icon group while keeping interior faces square", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
+    expect(css).toContain(".vt-studio-segmented-icon-group__option:first-child")
+    expect(css).toContain("border-top-left-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-left-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain(".vt-studio-segmented-icon-group__option:last-child")
+    expect(css).toContain("border-top-right-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-right-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain(".vt-studio-segmented-icon-group__option {")
+    expect(css).toContain("border-radius: 0")
+  })
+
   it("maps every size bracket onto canonical Studio control tokens, including split-rail geometry", () => {
     const expected = {
       supreme: ["60px", "3px", "6px", "52px"],
