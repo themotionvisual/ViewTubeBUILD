@@ -542,6 +542,18 @@ const ConfirmedSegmentedControlFamilies: React.FC = () => {
       <Family title="StudioSplitLeftSegmentedMultiSelect · Five Sizes" primitive="StudioSplitLeftSegmentedMultiSelect" provenance={provenance("StudioSplitLeftSegmentedMultiSelect")}>
         {rows("StudioSplitLeftSegmentedMultiSelect", (size) => <StudioSplitLeftSegmentedMultiSelect sizeVariant={size} ariaLabel={`${size} split-left segmented multi-select specimen`} defaultValues={["video", "image"]} autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
       </Family>
+      <Family title="StudioSegmentedIconButtonGroup · Standard" primitive="StudioSegmentedIconButtonGroup" provenance={provenance("StudioSegmentedIconButtonGroup")}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup" data-vt-library-version="standard">
+          <span>STUDIO SEGMENTED ICON BUTTON GROUP · STANDARD</span>
+          <StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[
+            { value: "video", label: "Video", icon: <Home aria-hidden="true" /> },
+            { value: "image", label: "Image", icon: <Info aria-hidden="true" /> },
+            { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> },
+            { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> },
+            { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> },
+          ]} />
+        </div>
+      </Family>
     </>
   )
 }
