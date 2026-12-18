@@ -74,13 +74,14 @@
   flex: 0 0 auto;
   width: max-content;
   max-width: 100%;
-  min-width: max-content;
+  min-width: 0;
   min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
   height: auto;
   padding: 0 .35em;
   margin: 0;
   overflow: visible;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   text-overflow: clip;
 }
 .vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option {
