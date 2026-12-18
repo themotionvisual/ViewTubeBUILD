@@ -119,10 +119,34 @@
 
 .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav {
   grid-area: 1 / 1;
-  grid-template-columns: var(--vt-nav-brand-width) minmax(0, 1fr) auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   height: var(--vt-nav-top-height);
   background: var(--vt-nav-paper);
 }
+
+/* Compact stacked wordmark: preserve nav width for the actual destinations. */
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand {
+  width: 92px;
+  min-width: 92px;
+  padding: 2px 4px;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span {
+  display: block;
+  margin: 0 !important;
+  font-size: 23px;
+  line-height: .86;
+  transform: none;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span:first-child { margin-right: 0; }
+
 
 .vt-adaptive-shell[data-layout="wide"] > .vt-adaptive-nav,
 .vt-adaptive-shell[data-layout="thin"] > .vt-adaptive-nav {
@@ -951,8 +975,21 @@
   border-bottom: var(--vt-nav-stroke) solid #000;
 }
 .vt-adaptive-nav--mobile .vt-adaptive-nav__mobile-control { width: 50px; height: 50px; }
-.vt-adaptive-nav--mobile .vt-adaptive-nav__logo { justify-self: center; }
-.vt-adaptive-nav--mobile .vt-adaptive-nav__logo span { font-size: clamp(26px, 9vw, 35px); }
+.vt-adaptive-nav--mobile .vt-adaptive-nav__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: center;
+  justify-content: center;
+  gap: 0;
+}
+.vt-adaptive-nav--mobile .vt-adaptive-nav__logo span {
+  display: block;
+  margin: 0 !important;
+  font-size: 18px;
+  line-height: .88;
+  transform: none;
+}
 .vt-adaptive-nav--mobile .vt-adaptive-nav__account-trigger { grid-template-columns: 38px; width: 50px; height: 50px; padding: 4px; }
 .vt-adaptive-nav--mobile .vt-adaptive-nav__avatar { width: 38px; height: 38px; box-shadow: none; }
 .vt-adaptive-nav--mobile .vt-adaptive-nav__account-copy,
@@ -1073,13 +1110,13 @@
 }
 
 @media (max-width: 1080px) and (min-width: 761px) {
-  .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav { grid-template-columns: 176px minmax(0, 1fr) auto; }
+  .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav { grid-template-columns: 92px minmax(0, 1fr) auto; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand {
-    width: 176px;
-    min-width: 176px;
+    width: 92px;
+    min-width: 92px;
+    padding-inline: 4px;
   }
-  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand { padding-inline: 8px; }
-  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span { font-size: 29px; }
+  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span { font-size: 23px; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-trigger { grid-template-columns: 38px; width: 52px; padding: 4px; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-copy,
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-chevron { display: none; }
