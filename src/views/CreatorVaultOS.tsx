@@ -2285,7 +2285,7 @@ const CreatorVaultOS: React.FC = () => {
        <div className="vault-media-type-filter-row">
         <SubToolboxSegmentedToggle
          className="vault-media-type-filter"
-         level="l1"
+         level="l0"
          ariaLabel="Vault media type"
          value={filterKind}
          onValueChange={(value) => setFilterKind(value as "all" | VaultAssetKind)}
