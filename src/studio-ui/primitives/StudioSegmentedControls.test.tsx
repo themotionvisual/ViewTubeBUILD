@@ -51,6 +51,34 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('data-selected="true"')
     expect(html).toContain('data-vt-studio-segmented-mode="multiple"')
   })
+
+  it("automatically orders every full label longest-first while preserving stable ties", () => {
+    const adaptiveOptions = [
+      { value: "all", label: "ALL" },
+      { value: "video", label: "LONG VIDEO" },
+      { value: "image", label: "EXTRA IMAGE" },
+      { value: "audio", label: "AUDIO" },
+      { value: "docs", label: "DOCS" },
+    ]
+    const html = renderToStaticMarkup(
+      <StudioSplitLeftSegmentedButton options={adaptiveOptions} value="video" ariaLabel="Adaptive media categories" />,
+    )
+    const order = [...html.matchAll(/data-vt-studio-segmented-option="([^"]+)"/g)].map(match => match[1])
+    expect(order).toEqual(["image", "video", "audio", "docs", "all"])
+    expect(html).toContain('data-vt-studio-segmented-auto-arrange="longest-first"')
+    for (const option of adaptiveOptions) expect(html).toContain(option.label)
+    expect(html).toContain("EXTRA IMAGE")
+    expect(html).toContain("LONG VIDEO")
+  })
+
+  it("allows an intentional supplied order when auto arrangement is disabled", () => {
+    const html = renderToStaticMarkup(
+      <StudioSegmentedButton options={options} defaultValue="all" ariaLabel="Fixed order" autoArrange={false} />,
+    )
+    const order = [...html.matchAll(/data-vt-studio-segmented-option="([^"]+)"/g)].map(match => match[1])
+    expect(order).toEqual(["all", "video", "image"])
+    expect(html).toContain('data-vt-studio-segmented-auto-arrange="provided"')
+  })
   it("renders the icon-only five-option segmented group as a compact single-select control", () => {
     const html = renderToStaticMarkup(<StudioSegmentedIconButtonGroup ariaLabel="Icon navigation" options={[
       { value: "one", label: "One", icon: <span>1</span> },
@@ -66,6 +94,18 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('width:calc(5 * var(--vt-segment-height) + 2 * var(--vt-segment-stroke))')
   })
 
+})
+
+describe("adaptive segmented control layout", () => {
+  it("wraps full-width labels into automatic rows with zero vertical gap and no clipping", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
+    expect(css).toContain("flex-wrap: wrap")
+    expect(css).toContain("row-gap: 0")
+    expect(css).toContain("margin-block: 0")
+    expect(css).toContain("white-space: nowrap")
+    expect(css).toContain("overflow: visible")
+    expect(css).not.toContain("text-overflow: ellipsis")
+  })
 })
 
 describe("segmented control perimeter geometry", () => {
