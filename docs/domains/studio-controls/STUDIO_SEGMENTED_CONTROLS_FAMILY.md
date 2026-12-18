@@ -1,6 +1,7 @@
 # Studio Segmented Controls Family
 
 **Date:** 2026-12-15  
+**Updated:** 2026-12-18  
 **Domain:** Studio Controls  
 **Kind:** Primitive family / implementation record  
 **Status:** Four text-bearing variants now use adaptive longest-label-first ordering and intrinsic-width wrapping; icon-only five-option variant remains fixed-width. Automated and browser certification pending
@@ -17,7 +18,7 @@ Four production primitives share one implementation and styling contract:
 | `StudioSplitLeftSegmentedMultiSelect` | Independent multi-select | Split-left icon rail |
 | `StudioSegmentedIconButtonGroup` | Single-select, exactly five options | Compact icon-only square faces, content width |
 
-Each option accepts a value, visible label, optional icon and disabled state. Both controlled and default/uncontrolled selection props are supported. All four controls expose accessible group labels and pressed state on each option.
+Each option accepts a value, visible label, optional `labelText` (for custom React labels), icon and disabled state. Both controlled and default/uncontrolled selection props are supported. All four controls expose accessible group labels and pressed state on each option.
 
 ## Adaptive text-bearing arrangement
 
