@@ -382,43 +382,7 @@
   background: rgba(25, 32, 51, 0.025);
 }
 
-.vt-resource-checklist {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.vt-resource-checklist-row {
-  min-width: 0;
-  min-height: 45px;
-  padding: 8px 10px;
-  border: 2px solid var(--vt-resource-ink);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--vt-resource-pair-primary, var(--vt-spectrum-8)) 11%, white);
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  font-size: 11px;
-  line-height: 1.32;
-  font-weight: 780;
-}
-
-.vt-resource-checkmark {
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border: 3px solid var(--vt-resource-ink);
-  border-radius: 5px;
-  background: #fff;
-  font-size: 14px;
-  font-weight: 1000;
-}
-
-.vt-resource-checkmark.is-checked {
-  background: var(--vt-resource-lime);
-}
+/* Markdown checklist blocks now use StudioResourceChecklist module styling. */
 
 .vt-resource-flow {
   display: flex;
