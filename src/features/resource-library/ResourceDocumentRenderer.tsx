@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 import { SubToolbox } from "../../components/Toolbox"
 import { StudioSpectrumTag } from "../../studio-ui"
-import { StudioCheckboxCard } from "../../studio-ui/primitives/StudioCheckboxCard"
+import { StudioResourceChecklist } from "../../studio-ui/primitives/StudioResourceChecklist"
 import type {
   ParsedResourceSection,
   ResourceLibraryEntry,
@@ -216,17 +216,15 @@ const plainChecklistText = (text: string): string =>
 const ResourceChecklist: React.FC<Extract<MarkdownBlock, { kind: "checklist" }>> = ({
   items,
 }) => (
-  <div className="vt-resource-checklist" role="list">
-    {items.map((item, index) => (
-      <StudioCheckboxCard
-        key={`check-${index}`}
-        role="listitem"
-        defaultChecked={item.checked}
-        ariaLabel={plainChecklistText(item.text)}
-        label={<InlineMarkdown>{item.text}</InlineMarkdown>}
-      />
-    ))}
-  </div>
+  <StudioResourceChecklist
+    title="CHECKLIST"
+    items={items.map((item, index) => ({
+      id: `resource-check-${index}`,
+      checked: item.checked,
+      ariaLabel: plainChecklistText(item.text),
+      label: <InlineMarkdown>{item.text}</InlineMarkdown>,
+    }))}
+  />
 )
 
 const flowLabels = (code: string): string[] => {
