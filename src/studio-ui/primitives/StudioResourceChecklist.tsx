@@ -72,7 +72,8 @@ export function StudioResourceChecklist({
   const isChecked = (item: StudioResourceChecklistItem) =>
     controlled ? Boolean(item.checked) : Boolean(localChecked[item.id])
 
-  const headerLines = splitResourceChecklistHeader(title)\n  const completed = items.filter(isChecked).length
+  const headerLines = splitResourceChecklistHeader(title)
+  const completed = items.filter(isChecked).length
   const percent = items.length === 0 ? 0 : Math.round((completed / items.length) * 100)
 
   const toggle = (item: StudioResourceChecklistItem) => {
