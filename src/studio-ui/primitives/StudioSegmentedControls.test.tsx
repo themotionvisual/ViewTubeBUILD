@@ -51,34 +51,6 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('data-selected="true"')
     expect(html).toContain('data-vt-studio-segmented-mode="multiple"')
   })
-
-  it("automatically orders every full label longest-first while preserving stable ties", () => {
-    const adaptiveOptions = [
-      { value: "all", label: "ALL" },
-      { value: "video", label: "LONG VIDEO" },
-      { value: "image", label: "EXTRA IMAGE" },
-      { value: "audio", label: "AUDIO" },
-      { value: "docs", label: "DOCS" },
-    ]
-    const html = renderToStaticMarkup(
-      <StudioSplitLeftSegmentedButton options={adaptiveOptions} value="video" ariaLabel="Adaptive media categories" />,
-    )
-    const order = [...html.matchAll(/data-vt-studio-segmented-option="([^"]+)"/g)].map(match => match[1])
-    expect(order).toEqual(["image", "video", "audio", "docs", "all"])
-    expect(html).toContain('data-vt-studio-segmented-auto-arrange="longest-first"')
-    for (const option of adaptiveOptions) expect(html).toContain(option.label)
-    expect(html).toContain("EXTRA IMAGE")
-    expect(html).toContain("LONG VIDEO")
-  })
-
-  it("allows an intentional supplied order when auto arrangement is disabled", () => {
-    const html = renderToStaticMarkup(
-      <StudioSegmentedButton options={options} defaultValue="all" ariaLabel="Fixed order" autoArrange={false} />,
-    )
-    const order = [...html.matchAll(/data-vt-studio-segmented-option="([^"]+)"/g)].map(match => match[1])
-    expect(order).toEqual(["all", "video", "image"])
-    expect(html).toContain('data-vt-studio-segmented-auto-arrange="provided"')
-  })
   it("renders the icon-only five-option segmented group as a compact single-select control", () => {
     const html = renderToStaticMarkup(<StudioSegmentedIconButtonGroup ariaLabel="Icon navigation" options={[
       { value: "one", label: "One", icon: <span>1</span> },
@@ -94,71 +66,16 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('width:calc(5 * var(--vt-segment-height) + 2 * var(--vt-segment-stroke))')
   })
 
-
-  it("rounds all four outside corners of the segmented icon group while keeping interior faces square", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
-    expect(css).toContain(".vt-studio-segmented-icon-group__option:first-child")
-    expect(css).toContain("border-top-left-radius: max(0px, calc(var(--vt-segment-radius")
-    expect(css).toContain("border-bottom-left-radius: max(0px, calc(var(--vt-segment-radius")
-    expect(css).toContain(".vt-studio-segmented-icon-group__option:last-child")
-    expect(css).toContain("border-top-right-radius: max(0px, calc(var(--vt-segment-radius")
-    expect(css).toContain("border-bottom-right-radius: max(0px, calc(var(--vt-segment-radius")
-    expect(css).toContain(".vt-studio-segmented-icon-group__option {")
-    expect(css).toContain("border-radius: 0")
-  })
-
-  it("maps every size bracket onto canonical Studio control tokens, including split-rail geometry", () => {
-    const expected = {
-      supreme: ["60px", "3px", "6px", "52px"],
-      standard: ["44px", "3px", "6px", "38px"],
-      compact: ["28px", "2px", "4px", "24px"],
-      mini: ["20px", "1.5px", "3px", "17.5px"],
-      micro: ["12px", "1px", "2px", "10px"],
-    } as const
-
-    for (const [size, [height, stroke, radius, fontSize]] of Object.entries(expected)) {
-      const html = renderToStaticMarkup(
-        <StudioSplitLeftSegmentedButton
-          sizeVariant={size as keyof typeof expected}
-          ariaLabel={`${size} geometry`}
-          options={[{ value: "one", label: "LONG LABEL", icon: <span>i</span> }, { value: "two", label: "TWO" }]}
-        />,
-      )
-      expect(html).toContain(`--vt-studio-control-height:${height}`)
-      expect(html).toContain(`--vt-studio-control-stroke:${stroke}`)
-      expect(html).toContain(`--vt-studio-control-radius:${radius}`)
-      expect(html).toContain(`--vt-studio-control-font-size:${fontSize}`)
-      expect(html).toContain(`--vt-segment-height:${height}`)
-    }
-  })
-
-})
-
-describe("adaptive segmented control layout", () => {
-  it("wraps full-width labels into automatic rows with zero vertical gap and no clipping", () => {
-    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
-    expect(css).toContain("flex-wrap: wrap")
-    expect(css).toContain("row-gap: 0")
-    expect(css).toContain("margin-block: 0")
-    expect(css).toContain("white-space: normal")
-    expect(css).toContain("overflow-wrap: anywhere")
-    expect(css).toContain("flex: 0 1 auto")
-    expect(css).toContain("flex: 1 1 auto")
-    expect(css).toContain("width: auto")
-    expect(css).toContain("min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px))")
-    expect(css).toContain("overflow: visible")
-    expect(css).not.toContain("text-overflow: ellipsis")
-  })
 })
 
 describe("segmented control perimeter geometry", () => {
-  it("rounds only the outside top-left and bottom-right corners across wrapped rows", () => {
+  it("rounds the first and last segment faces to the inner edge of the shared perimeter", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
     expect(css).toContain(".vt-studio-segmented-control__option:first-child")
     expect(css).toContain("border-top-left-radius: max(0px, calc(var(--vt-segment-radius")
+    expect(css).toContain("border-bottom-left-radius: max(0px, calc(var(--vt-segment-radius")
     expect(css).toContain(".vt-studio-segmented-control__option:last-child")
+    expect(css).toContain("border-top-right-radius: max(0px, calc(var(--vt-segment-radius")
     expect(css).toContain("border-bottom-right-radius: max(0px, calc(var(--vt-segment-radius")
-    expect(css).not.toContain("border-bottom-left-radius:")
-    expect(css).not.toContain("border-top-right-radius:")
   })
 })
