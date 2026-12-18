@@ -22,6 +22,11 @@ test("active Studio stylesheet imports resolve and retired duplicate system shee
     "entry must import only the canonical system stylesheet");
   assert.equal(imports.filter((path) => path === "./studio-control-system.css").length, 1,
     "canonical system stylesheet should be imported exactly once");
+  const barrel = read("src/studio-ui/index.ts");
+  assert.match(barrel, /import ["']\.\.\/styles\/studio-control-entry\.css["']/,
+    "the public barrel must load the canonical Studio stylesheet entry");
+  assert.doesNotMatch(barrel, /studio-control-corrections-10-31\.css/,
+    "the correction layer is already owned by the entry stylesheet and must not be imported a second time");
 });
 
 test("stylesheet order preserves token-first and family-final ownership", () => {
