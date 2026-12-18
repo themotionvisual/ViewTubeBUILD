@@ -28,7 +28,7 @@ export type StudioResourceChecklistProps = {
  */
 function splitResourceChecklistHeader(title: React.ReactNode): { first: React.ReactNode; second?: React.ReactNode } {
   if (typeof title !== "string" || title.trim().length <= 18) return { first: title }
-  const words = title.trim().split(/\\s+/)
+  const words = title.trim().split(/\s+/)
   if (words.length < 2) return { first: title }
   let bestIndex = 1
   let bestDifference = Number.POSITIVE_INFINITY
@@ -86,7 +86,14 @@ export function StudioResourceChecklist({
 
   return (
     <StudioTopSplitModule
-      title={title}
+      title={headerLines.second ? (
+        <span className="vt-studio-resource-checklist__header-two-line" data-vt-studio-resource-header="two-line">
+          <span data-vt-studio-header-line="first">{headerLines.first}</span>
+          <span data-vt-studio-header-line="second">{headerLines.second}</span>
+        </span>
+      ) : (
+        <span data-vt-studio-resource-header="single-line">{headerLines.first}</span>
+      )}
       split="left"
       startIcon={<ListChecks aria-hidden="true" />}
       sizeVariant="standard"
