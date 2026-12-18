@@ -228,6 +228,8 @@ export { StudioDailyOracleModule } from "./primitives/StudioDailyOracleModule"
 export type { StudioDailyOracleModuleProps } from "./primitives/StudioDailyOracleModule"
 
 export { StudioInteractiveChecklist } from "./primitives/StudioInteractiveChecklist"
+export { StudioResourceChecklist } from "./primitives/StudioResourceChecklist"
+export type { StudioResourceChecklistProps, StudioResourceChecklistItem } from "./primitives/StudioResourceChecklist"
 export type {
   StudioInteractiveChecklistProps,
   StudioChecklistItem,
