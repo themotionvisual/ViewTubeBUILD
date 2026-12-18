@@ -29,14 +29,15 @@ describe("confirmed composite primitive catalog", () => {
     expect(containment).toMatch(/@media\s*\(max-width:\s*720px\)/)
   })
 
-  it("shows the adaptive longest-label-first segmented-control version in all four confirmed variants", () => {
+  it("shows the adaptive segmented family and its size versions in the Confirmed Primitive Library", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
     expect(source).toContain("ADAPTIVE ROWS")
-    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(4)
+    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(7)
     for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) {
       expect(html).toContain(label)
     }
+    for (const size of ["standard", "compact", "mini", "micro"]) expect(source).toContain(`sizeVariant="${size}"`)
     for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
       expect(html).toContain(`data-vt-library-component="${primitive}"`)
     }
