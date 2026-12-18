@@ -33,16 +33,15 @@ describe("confirmed composite primitive catalog", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
     expect(source).toContain("ADAPTIVE ROWS")
-    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(8)
+    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(20)
     for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) {
       expect(html).toContain(label)
     }
-    for (const size of ["standard", "compact", "mini", "micro"]) expect(source).toContain(`sizeVariant="${size}"`)
-    for (const version of ["supreme", "standard", "compact", "mini", "micro"]) {
-      expect(html).toContain(`data-vt-library-component="StudioSegmentedButton" data-vt-library-version="${version}"`)
-    }
-    for (const primitive of ["StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
-      expect(html).toContain(`data-vt-library-component="${primitive}"`)
+    for (const size of ["supreme", "standard", "compact", "mini", "micro"]) expect(source).toContain(`sizeVariant="${size}"`)
+    for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
+      for (const version of ["supreme", "standard", "compact", "mini", "micro"]) {
+        expect(html).toContain(`data-vt-library-component="${primitive}" data-vt-library-version="${version}"`)
+      }
     }
   })
 
