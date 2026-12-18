@@ -125,6 +125,14 @@ function SegmentedControl({
       data-disabled={disabled ? "true" : undefined}
       style={{
         ...style,
+        /* Mirror the selected tier onto canonical Studio tokens so nested split rails
+           and shared primitives inherit the same geometry as the segmented face. */
+        "--vt-studio-control-height": `${tier.height}px`,
+        "--vt-studio-control-stroke": `${tier.stroke}px`,
+        "--vt-studio-control-radius": `${tier.radius}px`,
+        "--vt-studio-control-font-size": `${tier.fontSize}px`,
+        "--vt-studio-control-text-stroke": `${tier.textStroke}px`,
+        "--vt-studio-control-line-height": "1",
         "--vt-segment-height": `${tier.height}px`,
         "--vt-segment-stroke": `${tier.stroke}px`,
         "--vt-segment-radius": `${tier.radius}px`,
