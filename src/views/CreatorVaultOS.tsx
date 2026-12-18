@@ -2290,11 +2290,11 @@ const CreatorVaultOS: React.FC = () => {
          value={filterKind}
          onValueChange={(value) => setFilterKind(value as "all" | VaultAssetKind)}
          options={[
-          { value: "all", label: "ALL" },
-          { value: "video", label: "VIDEO" },
-          { value: "image", label: "IMAGE" },
-          { value: "audio", label: "AUDIO" },
-          { value: "document", label: "DOCS" },
+          { value: "all", label: "ALL", icon: <Filter aria-hidden="true" /> },
+          { value: "video", label: "VIDEO", icon: <Video aria-hidden="true" /> },
+          { value: "image", label: "IMAGE", icon: <FileImage aria-hidden="true" /> },
+          { value: "audio", label: "AUDIO", icon: <FileAudio aria-hidden="true" /> },
+          { value: "document", label: "DOCS", icon: <FileText aria-hidden="true" /> },
          ]}
         />
        </div>
