@@ -9,6 +9,7 @@ import { ConfirmedChoiceVariantRows, CONFIRMED_CHOICE_COLOURING_SETTINGS } from 
 import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
 import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
 import { StudioDailyOracleModule, StudioInteractiveChecklist, StudioSpectrumSurface, StudioSplitIconSection, StudioToneIconTitleModule } from "../../studio-ui"
+import { StudioResourceChecklist } from "../../studio-ui/primitives/StudioResourceChecklist"
 import { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "../../studio-ui/primitives/StudioComponentGrid"
 import {
   STUDIO_COMPONENT_GLOBAL_DEFAULTS,
@@ -500,6 +501,98 @@ const ConfirmedPrimitiveGridOverview: React.FC = () => {
   )
 }
 
+
+const CONFIRMED_SEGMENTED_SIZES = ["supreme", "standard", "compact", "mini", "micro"] as const
+const CONFIRMED_SEGMENTED_OPTIONS = [
+  { value: "all", label: "ALL", icon: <Home aria-hidden="true" /> },
+  { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> },
+  { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> },
+  { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> },
+  { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> },
+]
+
+/** Each segmented primitive owns an independent CPL family module. */
+const ConfirmedSegmentedControlFamilies: React.FC = () => {
+  const rows = (primitive: string, render: (size: typeof CONFIRMED_SEGMENTED_SIZES[number]) => React.ReactNode) => (
+    <>{CONFIRMED_SEGMENTED_SIZES.map((size) => (
+      <div key={size} className="vt-confirmed-variant is-full-row" data-vt-library-component={primitive} data-vt-library-version={size}>
+        <span>{primitive} · {size.toUpperCase()} · ADAPTIVE ROWS · FULL LABELS</span>
+        {render(size)}
+      </div>
+    ))}</>
+  )
+  const provenance = (primitive: string) => <Provenance
+    primitive={primitive}
+    tsx="src/studio-ui/primitives/StudioSegmentedControls.tsx"
+    css="src/styles/studio-segmented-controls.css + src/styles/studio-control-split.css"
+    tokens="Five canonical Studio size brackets; split-left rail inherits the same global geometry and typography tokens."
+    imports={["src/studio-ui/primitives/StudioSegmentedControls.tsx", "src/styles/studio-segmented-controls.css"]}
+  />
+  return (
+    <>
+      <Family title="StudioSegmentedButton · Five Sizes" primitive="StudioSegmentedButton" provenance={provenance("StudioSegmentedButton")}>
+        {rows("StudioSegmentedButton", (size) => <StudioSegmentedButton sizeVariant={size} ariaLabel={`${size} segmented single-select specimen`} defaultValue="video" autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
+      </Family>
+      <Family title="StudioSegmentedMultiSelect · Five Sizes" primitive="StudioSegmentedMultiSelect" provenance={provenance("StudioSegmentedMultiSelect")}>
+        {rows("StudioSegmentedMultiSelect", (size) => <StudioSegmentedMultiSelect sizeVariant={size} ariaLabel={`${size} segmented multi-select specimen`} defaultValues={["video", "image"]} autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
+      </Family>
+      <Family title="StudioSplitLeftSegmentedButton · Five Sizes" primitive="StudioSplitLeftSegmentedButton" provenance={provenance("StudioSplitLeftSegmentedButton")}>
+        {rows("StudioSplitLeftSegmentedButton", (size) => <StudioSplitLeftSegmentedButton sizeVariant={size} ariaLabel={`${size} split-left segmented single-select specimen`} defaultValue="video" autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
+      </Family>
+      <Family title="StudioSplitLeftSegmentedMultiSelect · Five Sizes" primitive="StudioSplitLeftSegmentedMultiSelect" provenance={provenance("StudioSplitLeftSegmentedMultiSelect")}>
+        {rows("StudioSplitLeftSegmentedMultiSelect", (size) => <StudioSplitLeftSegmentedMultiSelect sizeVariant={size} ariaLabel={`${size} split-left segmented multi-select specimen`} defaultValues={["video", "image"]} autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
+      </Family>
+      <Family title="StudioSegmentedIconButtonGroup · Standard" primitive="StudioSegmentedIconButtonGroup" provenance={provenance("StudioSegmentedIconButtonGroup")}>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup" data-vt-library-version="standard">
+          <span>STUDIO SEGMENTED ICON BUTTON GROUP · STANDARD</span>
+          <StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[
+            { value: "video", label: "Video", icon: <Home aria-hidden="true" /> },
+            { value: "image", label: "Image", icon: <Info aria-hidden="true" /> },
+            { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> },
+            { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> },
+            { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> },
+          ]} />
+        </div>
+      </Family>
+    </>
+  )
+}
+
+const ConfirmedActionChecklistFamily: React.FC = () => (
+  <Family
+    title="Direct Primitives · Action & Checklist · Standard"
+    primitive="StudioActionChecklistModule"
+    provenance={<Provenance
+      primitive="StudioButton · StudioInteractiveChecklist · StudioResourceChecklist"
+      tsx="src/studio-ui/primitives/StudioControls.tsx + StudioInteractiveChecklist.tsx + StudioResourceChecklist.tsx"
+      css="src/styles/studio-control-system.css + src/styles/studio-resource-checklist.css"
+      tokens="Standard action and checklist module; resource checklist task typography 14.8px with 1.0 line-height."
+      imports={["src/studio-ui/primitives/StudioControls.tsx", "src/studio-ui/primitives/StudioInteractiveChecklist.tsx", "src/studio-ui/primitives/StudioResourceChecklist.tsx"]}
+    />}
+  >
+    <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioButton" data-vt-library-version="standard">
+      <span>Studio Action Button · STANDARD</span>
+      <StudioButton sizeVariant="standard" aria-label="Action checklist module button">SAVE CHECKLIST</StudioButton>
+    </div>
+    <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInteractiveChecklist" data-vt-library-version="standard">
+      <span>Interactive Checklist · TASK AUTHORING · STANDARD</span>
+      <StudioInteractiveChecklist title="LAUNCH CHECKLIST" size="standard" items={[
+        { id: "thumb", label: "Thumbnail approved", description: "Final art exported", badge: "HIGH", badgeTone: "high", checked: true },
+        { id: "title", label: "Title locked", badge: "TODAY", badgeTone: "today" },
+        { id: "schedule", label: "Schedule premiere", badgeTone: "neutral" },
+      ]} />
+    </div>
+    <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResourceChecklist" data-vt-library-version="standard">
+      <span>Resource Checklist · READ + CHECK · STANDARD</span>
+      <StudioResourceChecklist title="PRE-PUBLICATION CHECKLIST" items={[
+        { id: "export", label: "The correct final version was exported.", checked: true },
+        { id: "visibility", label: "Visibility and schedule are correct." },
+        { id: "playback", label: "The video opens and plays." },
+      ]} />
+    </div>
+  </Family>
+)
+
 const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [splitLeftPressed, setSplitLeftPressed] = React.useState(false)
   const [splitRightPressed, setSplitRightPressed] = React.useState(false)
@@ -598,28 +691,6 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPlayPauseButton"><span>Play / Pause Button · STANDARD · SELECTED / PLAYING</span><StudioPlayPauseButton defaultPlaying={true} sizeVariant="standard" aria-label="Play pause selected standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResourceSplitButton"><span>Resource Split Button · STANDARD</span><StudioResourceSplitButton icon={<Search aria-hidden="true" />} category="GUIDE" title="CREATOR STRATEGY" time="8 MIN" level="BEGINNER" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="ResourceLibrarySplitButton"><span>Resource Library Split Button · STANDARD COMPOSITION</span><StudioSplitLeftButton type="button" sizeVariant="standard" icon={<Home aria-hidden="true" />} aria-label="Open resource guide"><span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",minWidth:0}}><strong>YOUTUBE STRATEGY GUIDE</strong><small>ANALYTICS · DATA QUALITY · 8 MIN READ</small></span></StudioSplitLeftButton></div>
-        <h4 className="vt-confirmed-representative-heading">SEGMENTED CONTROLS · SINGLE + MULTI SELECT</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton" data-vt-library-version="supreme"><span>Segmented Button · SINGLE SELECT · SUPREME · ADAPTIVE ROWS · FULL LABELS · LONGEST-FIRST AUTO-ARRANGEMENT</span><StudioSegmentedButton sizeVariant="supreme" ariaLabel="Supreme segmented single-select specimen" defaultValue="video" autoArrange options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton" data-vt-library-version="standard"><span>Segmented Button · SINGLE SELECT · STANDARD · ADAPTIVE ROWS · FULL LABELS · LONGEST-FIRST AUTO-ARRANGEMENT</span><StudioSegmentedButton sizeVariant="standard" ariaLabel="Standard segmented single-select specimen" defaultValue="video" autoArrange options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton" data-vt-library-version="compact"><span>Segmented Button · SINGLE SELECT · COMPACT · FULL LABELS · LONGEST-FIRST AUTO-ARRANGEMENT</span><StudioSegmentedButton sizeVariant="compact" autoArrange ariaLabel="compact adaptive segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton" data-vt-library-version="mini"><span>Segmented Button · SINGLE SELECT · MINI · FULL LABELS · LONGEST-FIRST AUTO-ARRANGEMENT</span><StudioSegmentedButton sizeVariant="mini" autoArrange ariaLabel="mini adaptive segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton" data-vt-library-version="micro"><span>Segmented Button · SINGLE SELECT · MICRO · FULL LABELS · LONGEST-FIRST AUTO-ARRANGEMENT</span><StudioSegmentedButton sizeVariant="micro" autoArrange ariaLabel="micro adaptive segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect" data-vt-library-version="supreme"><span>Segmented Multi-Select · SUPREME · ADAPTIVE ROWS</span><StudioSegmentedMultiSelect sizeVariant="supreme" autoArrange ariaLabel="supreme segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect" data-vt-library-version="standard"><span>Segmented Multi-Select · STANDARD · ADAPTIVE ROWS</span><StudioSegmentedMultiSelect sizeVariant="standard" autoArrange ariaLabel="standard segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect" data-vt-library-version="compact"><span>Segmented Multi-Select · COMPACT · ADAPTIVE ROWS</span><StudioSegmentedMultiSelect sizeVariant="compact" autoArrange ariaLabel="compact segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect" data-vt-library-version="mini"><span>Segmented Multi-Select · MINI · ADAPTIVE ROWS</span><StudioSegmentedMultiSelect sizeVariant="mini" autoArrange ariaLabel="mini segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect" data-vt-library-version="micro"><span>Segmented Multi-Select · MICRO · ADAPTIVE ROWS</span><StudioSegmentedMultiSelect sizeVariant="micro" autoArrange ariaLabel="micro segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton" data-vt-library-version="supreme"><span>Split-Left Segmented Button · SINGLE SELECT · SUPREME · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedButton sizeVariant="supreme" autoArrange ariaLabel="supreme split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton" data-vt-library-version="standard"><span>Split-Left Segmented Button · SINGLE SELECT · STANDARD · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedButton sizeVariant="standard" autoArrange ariaLabel="standard split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton" data-vt-library-version="compact"><span>Split-Left Segmented Button · SINGLE SELECT · COMPACT · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedButton sizeVariant="compact" autoArrange ariaLabel="compact split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton" data-vt-library-version="mini"><span>Split-Left Segmented Button · SINGLE SELECT · MINI · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedButton sizeVariant="mini" autoArrange ariaLabel="mini split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton" data-vt-library-version="micro"><span>Split-Left Segmented Button · SINGLE SELECT · MICRO · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedButton sizeVariant="micro" autoArrange ariaLabel="micro split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect" data-vt-library-version="supreme"><span>Split-Left Segmented Multi-Select · SUPREME · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="supreme" autoArrange ariaLabel="supreme split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect" data-vt-library-version="standard"><span>Split-Left Segmented Multi-Select · STANDARD · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="standard" autoArrange ariaLabel="standard split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect" data-vt-library-version="compact"><span>Split-Left Segmented Multi-Select · COMPACT · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="compact" autoArrange ariaLabel="compact split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect" data-vt-library-version="mini"><span>Split-Left Segmented Multi-Select · MINI · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="mini" autoArrange ariaLabel="mini split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-                <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect" data-vt-library-version="micro"><span>Split-Left Segmented Multi-Select · MICRO · ADAPTIVE ROWS</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="micro" autoArrange ariaLabel="micro split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> }]} /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup"><span>Segmented Icon Button Group · FIVE SQUARE ICON FACES · STANDARD</span><StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[{ value: "video", label: "Video", icon: <Home aria-hidden="true" /> }, { value: "image", label: "Image", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> }, { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> }]} /></div>
         <h4 className="vt-confirmed-representative-heading">ICON BUTTONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButton"><span>Square Icon Button · STANDARD</span><StudioSquareIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" aria-label="Square icon button standard specimen" sizeVariant="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
@@ -722,7 +793,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioToneIconTitleModule"><span>Tone Icon Title Module · SPLIT-LEFT</span><StudioToneIconTitleModule tone="analytics" icon={<Check aria-hidden="true" />} title="Upload verified" subtitle="Tone-based split-left icon + title module." size="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSpectrumSurface"><span>Spectrum Surface · STANDARD</span><StudioSpectrumSurface title="SPECTRUM SURFACE" size="standard"><p style={{ margin: 0 }}>Full-bleed gradient panel with a spectrum divider.</p></StudioSpectrumSurface></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioDailyOracleModule"><span>Daily Oracle Module · STANDARD</span><StudioDailyOracleModule title="Daily Oracle" body="Your recent uploads are building a stronger returning-viewer pattern." actionIcon={<Sparkles aria-hidden="true" />} actionAriaLabel="Open Daily Oracle insight" size="standard" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInteractiveChecklist"><span>Interactive Checklist · STANDARD</span><StudioInteractiveChecklist title="LAUNCH CHECKLIST" size="standard" items={[{ id: "thumb", label: "Thumbnail approved", description: "Final art exported", badge: "HIGH", badgeTone: "high", checked: true }, { id: "title", label: "Title locked", badge: "TODAY", badgeTone: "today" }, { id: "schedule", label: "Schedule premiere", badgeTone: "neutral" }]} /></div>
+        
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioUploadFrame"><span>Upload Frame · STANDARD REPRESENTATIVE</span><StudioUploadFrame prompt="UPLOAD IMAGE OR VIDEO" aria-label="Upload frame standard specimen" /></div>
         <h4 className="vt-confirmed-representative-heading">ACCORDIONS & LAYOUT</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitAccordion"><span>Split Accordion · STANDARD</span><StudioSplitAccordion sizeVariant="standard" accessibleLabel="Confirmed split accordion" items={[{accessibleLabel:"OVERVIEW",icon:<Home aria-hidden="true" />,content:<p>Overview section content.</p>},{accessibleLabel:"SETTINGS",icon:<Settings2 aria-hidden="true" />,content:<p>Settings section content.</p>},{accessibleLabel:"STATUS",icon:<Info aria-hidden="true" />,content:<p>Status section content.</p>}]} /></div>
@@ -1711,6 +1782,8 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     <div className="vt-confirmed-catalog vt-confirmed-catalog--representatives" data-vt-representatives="true">
       <ConfirmedPrimitiveGridOverview />
       <ConfirmedDirectPrimitiveRows />
+      <ConfirmedSegmentedControlFamilies />
+      <ConfirmedActionChecklistFamily />
     </div>
     <ConfirmedCatalogFamilyGroups>
     <details className="vt-confirmed-family vt-confirmed-defaults-combined" data-vt-confirmed-family="defaults">
