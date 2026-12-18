@@ -23,7 +23,7 @@ export const GuideDatasetExplorer: React.FC = () => {
    <div className="min-w-0 rounded-2xl border-[4px] border-black bg-white p-4 shadow-[6px_6px_0_0_#000]">
     <div className="flex items-center justify-between gap-3">
      <div>
-      <p className="text-[10px] font-black uppercase tracking-[.18em] text-black/45">Canonical VT-SYNC registry</p>
+      <p className="text-[10px] font-black uppercase tracking-[.18em] text-black/45">Dataset catalog</p>
       <h3 className="text-xl font-black uppercase">Dataset explorer</h3>
      </div>
      <span className="rounded-lg border-[3px] border-black bg-[#40C6E9] px-3 py-2 font-black">{GUIDE_DATASETS.length}</span>
@@ -71,9 +71,9 @@ const DatasetDetail: React.FC<{ dataset: GuideDatasetDefinition | null }> = ({ d
    <p className="mt-3 text-base font-bold leading-relaxed">{dataset.description}</p>
 
    <div className="mt-6 grid min-w-0 gap-3 sm:grid-cols-2">
-    <DetailCell label="Table registry ID" value={dataset.id} />
-    <DetailCell label="Canonical dataset ID" value={dataset.canonicalDatasetId} />
-    <DetailCell label="Sync unit" value={dataset.syncUnitId || "Shared / registry-owned"} />
+    <DetailCell label="Table ID" value={dataset.id} />
+    <DetailCell label="Dataset ID" value={dataset.canonicalDatasetId} />
+    <DetailCell label="Sync unit" value={dataset.syncUnitId || "Shared"} />
     <DetailCell label="Export" value={dataset.exportName} />
     <DetailCell label="Columns" value={String(dataset.columnCount)} />
     <DetailCell label="Metric columns" value={String(dataset.metricColumnCount)} />
@@ -90,7 +90,7 @@ const DatasetDetail: React.FC<{ dataset: GuideDatasetDefinition | null }> = ({ d
 
    <div className="mt-3 rounded-xl border-[3px] border-black bg-white p-4">
     <p className="text-xs font-black uppercase tracking-wide">Why this stays accurate</p>
-    <p className="mt-2 text-sm font-bold text-black/65">This entry is generated directly from the visible VT-SYNC table definition. Table ownership, export identity, category membership, and column counts therefore come from the same contract the Analytics interface uses.</p>
+    <p className="mt-2 text-sm font-bold text-black/65">This entry comes from the same dataset definition Analytics uses, so ownership, export identity, category membership and column counts match.</p>
    </div>
   </article>
  )
