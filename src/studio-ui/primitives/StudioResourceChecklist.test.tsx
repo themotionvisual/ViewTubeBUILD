@@ -49,4 +49,10 @@ describe("StudioResourceChecklist", () => {
     expect(css).toContain("text-wrap: balance")
     expect(css).not.toContain("text-overflow: ellipsis")
   })
+  it("uses the tightened checklist task typography", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-resource-checklist.css"), "utf8")
+    expect(css).toContain("font-size: 14.8px")
+    expect(css).toContain("line-height: 1.0")
+  })
+
 })
