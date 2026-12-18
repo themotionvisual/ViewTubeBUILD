@@ -1,13 +1,18 @@
-/* Segmented controls: one shared visual contract for single/multi and split-left layouts. */
+/* Segmented controls: intrinsic-width options, automatic rows, and complete labels. */
 .vt-studio-segmented-control {
   box-sizing: border-box;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
+  align-content: flex-start;
   width: 100%;
   min-width: 0;
-  height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
+  min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
+  height: auto;
+  row-gap: 0;
+  column-gap: 0;
   gap: 0;
-  overflow: hidden;
+  overflow: visible;
   border: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
   border-radius: var(--vt-segment-radius, var(--vt-studio-control-radius, 6px));
 }
@@ -16,14 +21,19 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  flex: 1 1 0;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
-  height: 100%;
+  min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
+  height: auto;
   margin: 0;
+  margin-block: 0;
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 0;
   border-right: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
+  border-bottom: var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) solid #000;
   border-radius: 0;
   background: var(--vt-studio-control-accent, var(--pair-a));
   color: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a)) 50%, white);
@@ -35,20 +45,14 @@
   cursor: pointer;
 }
 .vt-studio-segmented-control__option:last-child { border-right: 0; }
-/* The first and last colored faces follow the shared outer perimeter radius.
-   Keep internal seams square while preventing background corners from peeking
-   through the rounded parent border. */
 .vt-studio-segmented-control__option:first-child {
   border-top-left-radius: max(0px, calc(var(--vt-segment-radius, var(--vt-studio-control-radius, 6px)) - (var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5)));
-  border-bottom-left-radius: max(0px, calc(var(--vt-segment-radius, var(--vt-studio-control-radius, 6px)) - (var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5)));
 }
 .vt-studio-segmented-control__option:last-child {
-  border-top-right-radius: max(0px, calc(var(--vt-segment-radius, var(--vt-studio-control-radius, 6px)) - (var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5)));
   border-bottom-right-radius: max(0px, calc(var(--vt-segment-radius, var(--vt-studio-control-radius, 6px)) - (var(--vt-segment-stroke, var(--vt-studio-control-stroke, 3px)) * 1.5)));
 }
 .vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option:first-child .vt-studio-segmented-control__rail {
   border-top-left-radius: inherit;
-  border-bottom-left-radius: inherit;
 }
 .vt-studio-segmented-control__option[data-selected="true"] { color: #000; }
 .vt-studio-segmented-control__option:focus,
@@ -64,14 +68,20 @@
 }
 .vt-studio-segmented-control__label {
   box-sizing: border-box;
-  display: grid;
-  place-items: center;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 100%;
-  padding: 0 .18em;
-  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: max-content;
+  min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
+  height: auto;
+  padding: 0 .35em;
+  margin: 0;
+  overflow: visible;
   white-space: nowrap;
+  text-overflow: clip;
 }
 .vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option {
   display: flex;
