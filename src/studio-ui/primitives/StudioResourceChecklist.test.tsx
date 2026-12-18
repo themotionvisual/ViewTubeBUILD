@@ -40,15 +40,40 @@ describe("StudioResourceChecklist", () => {
     expect(html).toContain('aria-valuenow="50"')
   })
 
-  it("allows long header text and checklist labels to wrap without clipping", () => {
+  it("uses the canonical two-line text format for long headers without growing the Standard module", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-resource-checklist.css"), "utf8")
-    expect(css).toContain("height: auto")
-    expect(css).toContain("max-height: none")
-    expect(css).toContain("white-space: normal")
-    expect(css).toContain("overflow-wrap: anywhere")
-    expect(css).toContain("text-wrap: balance")
-    expect(css).not.toContain("text-overflow: ellipsis")
+    expect(css).toContain("height: var(--vt-top-split-size, 44px)")
+    expect(css).toContain("max-height: var(--vt-top-split-size, 44px)")
+    expect(css).toContain("white-space: nowrap")
+    expect(css).toContain(".vt-studio-resource-checklist__header-two-line")
+    expect(css).not.toContain("max-height: none")
+    expect(css).not.toContain("text-wrap: balance")
+    expect(css).not.toContain("height: auto")
   })
+
+  it("keeps the resource header at the standard 44px bracket with a square 1:1 icon rail", () => {
+    const html = renderToStaticMarkup(
+      <StudioResourceChecklist title="PRE-PUBLICATION CHECKLIST" items={[{ id: "one", label: "Ready" }]} />,
+    )
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-resource-checklist.css"), "utf8")
+    expect(html).toContain('data-vt-studio-resource-header="two-line"')
+    expect(html).toContain('data-vt-studio-header-line="first"')
+    expect(html).toContain('data-vt-studio-header-line="second"')
+    expect(css).toContain("height: var(--vt-top-split-size, 44px)")
+    expect(css).toContain("max-height: var(--vt-top-split-size, 44px)")
+    expect(css).toContain("aspect-ratio: 1 / 1")
+    expect(css).not.toContain("max-height: none")
+    expect(css).not.toContain("height: auto")
+  })
+
+  it("keeps short resource checklist titles on the standard single-line header", () => {
+    const html = renderToStaticMarkup(
+      <StudioResourceChecklist title="CHECKLIST" items={[]} />,
+    )
+    expect(html).toContain('data-vt-studio-resource-header="single-line"')
+    expect(html).not.toContain('data-vt-studio-header-line="second"')
+  })
+
   it("uses the tightened checklist task typography", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-resource-checklist.css"), "utf8")
     expect(css).toContain("font-size: 14.8px")

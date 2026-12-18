@@ -3,27 +3,78 @@
   padding: 0 !important;
 }
 
-/* The normal top-split header is one fixed band. This variant grows only when
-   its title wraps, keeping the icon rail aligned with the full header height. */
+/* Resource checklist headers never override the global Standard bracket.
+   The outer head stays 44px; the icon rail remains a 44×44 square. */
 .vt-studio-resource-checklist-module > .vt-studio-top-split-module__head {
-  height: auto;
+  box-sizing: border-box;
+  height: var(--vt-top-split-size, 44px);
   min-height: var(--vt-top-split-size, 44px);
-  max-height: none;
+  max-height: var(--vt-top-split-size, 44px);
   align-items: stretch;
+  grid-template-columns: var(--vt-top-split-size, 44px) minmax(0, 1fr);
+}
+
+.vt-studio-resource-checklist-module > .vt-studio-top-split-module__head > .vt-studio-top-split-module__rail {
+  width: var(--vt-top-split-size, 44px);
+  min-width: var(--vt-top-split-size, 44px);
+  max-width: var(--vt-top-split-size, 44px);
+  height: var(--vt-top-split-size, 44px);
+  min-height: var(--vt-top-split-size, 44px);
+  aspect-ratio: 1 / 1;
 }
 
 .vt-studio-resource-checklist-module .vt-studio-top-split-module__title {
   display: flex;
   align-items: center;
   box-sizing: border-box;
-  height: auto;
+  width: 100%;
+  height: var(--vt-top-split-size, 44px);
   min-height: var(--vt-top-split-size, 44px);
-  padding-block: 4px;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  line-height: 1.05;
+  max-height: var(--vt-top-split-size, 44px);
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  line-height: 1;
+}
+
+.vt-studio-resource-checklist__header-two-line {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.vt-studio-resource-checklist__header-two-line > [data-vt-studio-header-line="first"] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.42);
+  font-weight: 1000;
+  line-height: 1;
+  -webkit-text-stroke: 0.35px #000;
+}
+
+.vt-studio-resource-checklist__header-two-line > [data-vt-studio-header-line="second"] {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.32);
+  font-weight: 600;
+  line-height: 1;
+  -webkit-text-stroke: 0;
 }
 
 .vt-studio-resource-checklist {
