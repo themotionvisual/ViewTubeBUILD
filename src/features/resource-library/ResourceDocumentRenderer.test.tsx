@@ -2,6 +2,7 @@ import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { ResourceDocumentRenderer } from "./ResourceDocumentRenderer"
+import { RESOURCE_LIBRARY_ENTRIES } from "./resourceLibraryRegistry"
 import type { ResourceLibraryEntry } from "./resourceLibraryRegistry"
 
 describe("ResourceDocumentRenderer checklist blocks", () => {
