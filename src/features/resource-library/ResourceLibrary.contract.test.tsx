@@ -56,7 +56,7 @@ describe("Resource Library production reader", () => {
     expect(html).toContain("The Creator Mental Model")
     expect(html).toContain("Diagnose a Video in ViewTube")
     expect(html).toContain("vt-resource-table")
-    expect(html).toContain("vt-resource-checklist")
+    expect(html).toContain('data-vt-studio-resource-checklist="true"')
     expect(html).toContain("vt-resource-flow")
   })
 
@@ -75,7 +75,7 @@ describe("Resource Library production reader", () => {
     expect(html).toContain("Metrics, Dimensions, Filters and Time Windows")
     expect(html).toContain("Answer Creator Questions by Combining Data")
     expect(html).toContain("vt-resource-table")
-    expect(html).toContain("vt-resource-checklist")
+    expect(html).toContain('data-vt-studio-resource-checklist="true"')
     expect(html).toContain("vt-resource-flow")
   })
   it("renders the creator-first Shorts vs long-form guide", () => {
@@ -94,7 +94,7 @@ describe("Resource Library production reader", () => {
     expect(html).toContain("What Counts as a View in 2026")
     expect(html).toContain("Diagnose Shorts vs Long-Form in ViewTube")
     expect(html).toContain("vt-resource-table")
-    expect(html).toContain("vt-resource-checklist")
+    expect(html).toContain('data-vt-studio-resource-checklist="true"')
     expect(html).toContain("vt-resource-flow")
   })
 
