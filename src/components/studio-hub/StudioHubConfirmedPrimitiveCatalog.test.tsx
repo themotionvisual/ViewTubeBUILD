@@ -29,20 +29,32 @@ describe("confirmed composite primitive catalog", () => {
     expect(containment).toMatch(/@media\s*\(max-width:\s*720px\)/)
   })
 
-  it("shows the adaptive segmented family and its size versions in the Confirmed Primitive Library", () => {
+  it("gives every adaptive segmented primitive its own five-tier CPL module", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
     expect(source).toContain("ADAPTIVE ROWS")
     expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(20)
-    for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) {
-      expect(html).toContain(label)
-    }
-    for (const size of ["supreme", "standard", "compact", "mini", "micro"]) expect(source).toContain(`sizeVariant="${size}"`)
+    for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) expect(html).toContain(label)
     for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
+      expect(html).toContain(`data-vt-primitive-title="${primitive} · `)
       for (const version of ["supreme", "standard", "compact", "mini", "micro"]) {
         expect(html).toContain(`data-vt-library-component="${primitive}" data-vt-library-version="${version}"`)
       }
     }
+    const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
+    const directEnd = source.indexOf("const ConfirmedStudioCounterFamily", directStart)
+    const directRows = source.slice(directStart, directEnd)
+    expect(directRows).not.toContain("StudioSegmentedButton")
+    expect(directRows).not.toContain("StudioSegmentedMultiSelect")
+  })
+
+  it("places both interactive and read-only checklists in the dedicated Action & Checklist module", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
+    expect(html).toContain('data-vt-primitive-title="Action & Checklist · Standard"')
+    expect(html).toContain('data-vt-library-component="StudioInteractiveChecklist"')
+    expect(html).toContain('data-vt-library-component="StudioResourceChecklist"')
+    expect(source).not.toContain('data-vt-library-component="StudioInteractiveChecklist"><span>Interactive Checklist')
   })
 
   it("retains solid/rainbow status badges, flush navigation tabs, and LED motion specimens", () => {
