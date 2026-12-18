@@ -264,6 +264,33 @@ These attach to a control by ID and open a short panel. Body copy is capped at f
 | Panel missing entry | Help is not available for this item yet. Open the guide to browse related topics. |
 | Panel deep-link error | That help topic no longer exists. Showing the guide instead. |
 
+### 5.4 Consolidated Toolbox, SubToolbox and widget help copy
+
+All `?` panel copy is consolidated in `docs/plans/HELP_COPY_LIBRARY_2026-12-18.md`. That document is the review source for this section; do not approve help copy from more than one place.
+
+| Level | Surfaces | Copy status |
+| --- | --- | --- |
+| Toolbox, user-facing | 27 | Final entries written: help title, summary, next action |
+| SubToolbox, user-facing with existing copy | 24 | Consolidated as-is, rewrite pass pending |
+| SubToolbox, user-facing without copy | 118 | Inventoried by source file; copy not written |
+| Dashboard widgets | 69 | Final entries written: what it shows, how to read it |
+
+The copy follows three level-specific shapes:
+
+- Toolbox: one outcome sentence, then one next action. Example for SEO Generator: "Create a metadata package with titles, descriptions, tags and packaging prompts." Next action: "Check the title promise against the script."
+- SubToolbox: one scope sentence, then one next action. Example for Analytics Source: "Choose where analytics and master tables read their data." Next action: "Confirm the source before comparing reports."
+- Widget: what the card shows, then how to read it. Example for Retention Dip: "Audience retention with drop-off points." Read it by following the shape rather than one dip, then checking that moment in the video.
+
+Rules that apply at every level:
+
+1. Do not repeat the surface title in the first clause.
+2. Name the data or the task, not the feature's importance.
+3. End with an action or a reading instruction, never a summary of the summary.
+4. Do not invent a capability. If the control is an older or secondary path, say so and point to the current one.
+5. Keep help copy free of the forbidden beginner terms, including internal names for data layers and registries.
+
+Two collisions were found and corrected in the library: SEO Generator and Video Publisher shared identical help text, and several older Performance Hub panels implied they were the current data path.
+
 ## 6. Empty, loading and error copy
 
 | State | Copy |

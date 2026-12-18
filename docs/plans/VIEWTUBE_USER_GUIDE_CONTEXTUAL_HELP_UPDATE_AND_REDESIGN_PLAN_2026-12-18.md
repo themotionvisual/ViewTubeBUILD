@@ -58,6 +58,8 @@ These findings justify the work and are the baseline the plan must move.
 
 ### 3.1 The contextual `?` help system is unfinished
 
+Copy inventory: 190 distinct Toolbox and SubToolbox sections exist in `src`; only 45 carry help text, and 14 of the platforms' toolbox-level surfaces are internal engineering labs. The consolidated review source is `docs/plans/HELP_COPY_LIBRARY_2026-12-18.md`.
+
 - `src/app/AppShell.tsx` imports `CircleHelp` and `contextHelpForRoute` but never renders either. The shell-level help affordance was planned and partially wired, then abandoned.
 - `contextHelpForRoute` is imported by `AppShell.tsx` but never called, so the route-level help lookup is effectively dead code.
 - `CONTEXT_HELP` covers 6 entries, while `GUIDE_FEATURES` documents 28 features. Coverage is roughly 21%.
@@ -155,7 +157,9 @@ Sequencing: W0 → W1 → (W2 ∥ W3) → W4 → W5 → W6. W2 and W3 may run in
 | W2.2 | Apply shell copy: title, subtitle, search placeholder/empty state, stat labels, nav labels, section eyebrows/titles, quick-start cards, article panel labels | `src/views/UserGuide.tsx`, guide components | Page renders deck strings verbatim; duplicate section numbering gone |
 | W2.3 | Apply page intro copy for all 12 pages | `guidePageRegistry.ts` | Every page summary matches deck; no internal jargon in beginner fields |
 | W2.4 | Rewrite the two gold-standard articles in the deck (Start Here, Analytics) into the registry, then use them as the template for the remaining pages | `articleRegistry.ts` | Both match deck; template documented |
-| W2.5 | Review and finalize all contextual help strings in the copy deck, then apply them once the W3.1 schema lands | `docs/plans/USER_GUIDE_COPY_DECK_2026-12-18.md`, `helpRegistry.ts` (after W3.1) | Every entry ≤ 140 characters for summary, has a next action, links to a real guide anchor |
+| W2.5 | Review and finalize the consolidated `?` help library: all 27 user-facing Toolbox panels, all 69 widget panels and the 24 SubToolbox panels that already carry copy | `docs/plans/HELP_COPY_LIBRARY_2026-12-18.md` | Every entry ≤ 140 characters for summary, has a next action, links to a real guide anchor |
+| W2.5a | Write help copy for the 118 user-facing SubToolbox sections that render a header with no help text, working one source surface at a time | `docs/plans/HELP_COPY_LIBRARY_2026-12-18.md` section 4.3, then `helpRegistry.ts` (after W3.1) | Every listed section has a scope sentence and a next action; section 4.3 backlog reaches zero |
+| W2.5b | Apply the approved help library to the `helpTitle`, `helpText` and `helpGuide` props, then migrate those props to the typed help registry | Toolbox and SubToolbox call sites, `helpRegistry.ts` (after W3.1) | Rendered copy matches the library; no duplicate copy in props and registry |
 | W2.6 | Add copy lint test: forbidden terms (`VT-SYNC` outside technical blocks, `simply`, `just`, `obviously`, exclamation marks), max lengths, required fields | `src/content/guide-v2/guideCopy.test.ts` | Test passes; violations enumerated in failure output |
 
 ### W3 — Contextual help system
