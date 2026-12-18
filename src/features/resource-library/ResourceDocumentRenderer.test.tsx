@@ -18,6 +18,9 @@ describe("ResourceDocumentRenderer checklist blocks", () => {
       difficulty: "Beginner",
       updatedAt: "2026-12-18",
       tags: ["publishing"],
+      secondaryCategories: [],
+      sourcePath: "src/features/resource-library/resources/publishing-preflight-test.md",
+      accentPaletteIndex: 0,
       markdown: `---
 title: Publishing Preflight
 ---
