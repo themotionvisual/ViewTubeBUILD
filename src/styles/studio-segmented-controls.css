@@ -21,7 +21,7 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   width: max-content;
   max-width: 100%;
   min-width: 0;
@@ -71,8 +71,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
-  width: max-content;
+  flex: 1 1 auto;
+  width: auto;
   max-width: 100%;
   min-width: 0;
   min-height: var(--vt-segment-height, var(--vt-studio-control-height, 44px));
