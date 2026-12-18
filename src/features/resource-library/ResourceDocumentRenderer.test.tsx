@@ -42,4 +42,15 @@ title: Publishing Preflight
     expect(html).not.toContain("vt-studio-checkbox-card")
     expect(html).not.toContain("ADD A TASK")
   })
+  it("migrates the real Publishing Preflight resource's checklist groups into SubToolbox modules", () => {
+    const resource = RESOURCE_LIBRARY_ENTRIES.find((entry) => entry.id === "publishing-best-practices-preflight")
+    expect(resource).toBeDefined()
+    const html = renderToStaticMarkup(<ResourceDocumentRenderer resource={resource!} />)
+    expect((html.match(/data-vt-studio-resource-checklist="true"/g) ?? []).length).toBe(3)
+    expect(html).toContain("The correct final version was exported.")
+    expect(html).toContain("Visibility:")
+    expect(html).toContain("The video opens and plays.")
+    expect(html).not.toContain("vt-studio-checkbox-card")
+  })
+
 })
