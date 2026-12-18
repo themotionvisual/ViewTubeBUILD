@@ -29,6 +29,23 @@ describe("confirmed composite primitive catalog", () => {
     expect(containment).toMatch(/@media\s*\(max-width:\s*720px\)/)
   })
 
+  it("shows the adaptive segmented family and its size versions in the Confirmed Primitive Library", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
+    expect(source).toContain("ADAPTIVE ROWS")
+    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(8)
+    for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) {
+      expect(html).toContain(label)
+    }
+    for (const size of ["standard", "compact", "mini", "micro"]) expect(source).toContain(`sizeVariant="${size}"`)
+    for (const version of ["supreme", "standard", "compact", "mini", "micro"]) {
+      expect(html).toContain(`data-vt-library-component="StudioSegmentedButton" data-vt-library-version="${version}"`)
+    }
+    for (const primitive of ["StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
+      expect(html).toContain(`data-vt-library-component="${primitive}"`)
+    }
+  })
+
   it("retains solid/rainbow status badges, flush navigation tabs, and LED motion specimens", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     expect(source).toContain("LED BADGE · SOLID + RAINBOW")
@@ -81,8 +98,10 @@ describe("confirmed composite primitive catalog", () => {
     expect(source).toContain('data-vt-library-component="StudioCollapsingTwoLineModule"')
     expect(source).toContain('title="InterModule · Standard"')
     expect(source).toContain('title="Split Accordion · Train Motion"')
-    const directPrimitiveNames = [...representative.matchAll(/data-vt-library-component="([^"]+)"/g)].map((match) => match[1])
-    expect(new Set(directPrimitiveNames).size).toBe(directPrimitiveNames.length)
+    const directPrimitiveEntries = [...representative.matchAll(/data-vt-library-component="([^"]+)"(?: data-vt-library-version="([^"]+)")?/g)]
+    const directPrimitiveKeys = directPrimitiveEntries.map((match) => `${match[1]}:${match[2] ?? "standard"}`)
+    const directPrimitiveNames = directPrimitiveEntries.map((match) => match[1])
+    expect(new Set(directPrimitiveKeys).size).toBe(directPrimitiveKeys.length)
     for (const primitive of [
       "StudioBrainStatusIndicator", "StudioInterModule", "StudioTwoLineInterModule",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",

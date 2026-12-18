@@ -204,12 +204,19 @@ describe("CreatorVaultOS mobile card density", () => {
   expect(css).toContain('grid-template-areas: "library clear" "search search"')
  })
 
- it("wraps all five media-type filters without clipping and keeps each target at least 44px high", () => {
+ it("wraps all five adaptive media-type filters without clipping, vertical gaps, or undersized targets", () => {
   expect(source).toContain('className="vault-media-type-filter"')
+  expect(source).toContain('level="l0"')
   const css = fs.readFileSync(path.resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
-  expect(css).toContain('.vault-media-type-filter')
-  expect(css).toContain('overflow: visible !important')
-  expect(css).toContain('min-height: 44px')
+  const start = css.indexOf(".vault-media-type-filter {")
+  const end = css.indexOf("\n}", start) + 2
+  const filterCss = css.slice(start, end)
+  expect(filterCss).toContain("flex-wrap: wrap")
+  expect(filterCss).toContain("row-gap: 0")
+  expect(filterCss).toContain("margin-block: 0")
+  expect(filterCss).toContain("overflow: visible !important")
+  expect(filterCss).toContain("min-height: 44px")
+  expect(css).not.toContain(".vault-media-type-filter > button")
  })
 
  it("moves the minimized Brain launcher clear of Vault content on short landscape screens", () => {

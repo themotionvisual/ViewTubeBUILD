@@ -1,9 +1,10 @@
 # Studio Segmented Controls Family
 
 **Date:** 2026-12-15  
+**Updated:** 2026-12-18  
 **Domain:** Studio Controls  
 **Kind:** Primitive family / implementation record  
-**Status:** Four text-bearing variants plus the icon-only five-option variant implemented in source; test, build and browser certification pending
+**Status:** Four text-bearing variants now use adaptive longest-label-first ordering and intrinsic-width wrapping; icon-only five-option variant remains fixed-width. Automated and browser certification pending
 
 ## Family
 
@@ -17,7 +18,18 @@ Four production primitives share one implementation and styling contract:
 | `StudioSplitLeftSegmentedMultiSelect` | Independent multi-select | Split-left icon rail |
 | `StudioSegmentedIconButtonGroup` | Single-select, exactly five options | Compact icon-only square faces, content width |
 
-Each option accepts a value, visible label, optional icon and disabled state. Both controlled and default/uncontrolled selection props are supported. All four controls expose accessible group labels and pressed state on each option.
+Each option accepts a value, visible label, optional `labelText` (for custom React labels), icon and disabled state. Both controlled and default/uncontrolled selection props are supported. All four controls expose accessible group labels and pressed state on each option.
+
+## Adaptive text-bearing arrangement
+
+All four text-bearing variants use the same adaptive arrangement by default:
+
+- Options are stably sorted by visible label length, longest first. Equal-length labels retain their supplied order.
+- Each option keeps its complete label; text is not truncated, clipped, or replaced with an ellipsis.
+- Options use intrinsic text width and wrap onto additional rows when the available container width is exhausted. The longest labels are therefore prioritized on the first row, with shorter labels following.
+- Rows have zero vertical gap and controls have zero vertical margins. Each option retains its own value, disabled state, and single/multi-selection semantics after sorting.
+- `autoArrange={false}` is an explicit opt-out for cases where supplied order carries semantic meaning. Custom React labels can provide `labelText` for deterministic sorting.
+- The SubToolbox segmented-toggle adapter delegates every multi-option menu to this family. Two-option text toggles continue to use `StudioWordToggle`.
 
 ## Shared visual contract
 
@@ -54,8 +66,9 @@ This family is a catalog-coverage addition and a coordinated primitive implement
 - Run the focused segmented-control test and the full `npm run test:studio-controls` suite.
 - Run TypeScript and production build checks.
 - Verify controlled and uncontrolled interaction, keyboard operation, focus-visible, disabled options and single/multi selection in browser.
-- Capture and analyze desktop and mobile screenshots for all five variants and the five size tiers.
+- Capture and analyze desktop and mobile screenshots for all five variants and the five size tiers, including the two-longest / three-shortest row arrangement and very narrow single-option rows.
 - Confirm split rail dimensions and glyph rendering against the canonical split-section owner.
+- Verify no multi-option `SubToolboxSegmentedToggle` call site still renders the legacy `.vt-subtoolbox-segmented` menu.
 - Regenerate or refresh any standalone library output from the production-backed catalog if that artifact is part of the active publishing workflow.
 
 A source commit is implementation evidence only. The family remains pending runtime and visual certification until these checks are recorded.

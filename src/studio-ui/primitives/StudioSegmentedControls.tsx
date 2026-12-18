@@ -6,15 +6,18 @@ import "../../styles/studio-segmented-controls.css"
 export interface StudioSegmentedOption {
   value: string
   label: React.ReactNode
+  /** Visible text used for ordering when label is a custom React element. */
+  labelText?: string
   icon?: React.ReactNode
   disabled?: boolean
 }
 
-interface SharedProps {
+interface SharedProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
   options: StudioSegmentedOption[]
   ariaLabel: string
   sizeVariant?: StudioControlSize
-  className?: string
+  /** Sorts options longest-label-first so natural wrapping prioritizes long labels. Defaults to true. */
+  autoArrange?: boolean
   disabled?: boolean
 }
 
@@ -35,11 +38,30 @@ type Mode = "single" | "multiple"
 
 const classes = (...parts: Array<string | undefined | false>) => parts.filter(Boolean).join(" ")
 
+const getVisibleLabelText = (node: React.ReactNode): string => {
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(getVisibleLabelText).join(" ")
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) return getVisibleLabelText(node.props.children)
+  return ""
+}
+
+export const arrangeStudioSegmentedOptions = (
+  options: StudioSegmentedOption[],
+  autoArrange = true,
+): StudioSegmentedOption[] => autoArrange
+  ? options
+      .map((option, index) => ({ option, index, text: option.labelText ?? getVisibleLabelText(option.label) }))
+      .sort((a, b) => b.text.length - a.text.length || a.index - b.index)
+      .map(({ option }) => option)
+  : options
+
 function SegmentedControl({
   options,
   ariaLabel,
   sizeVariant = "standard",
   className,
+  style,
+  autoArrange = true,
   disabled = false,
   layout,
   mode,
@@ -49,6 +71,7 @@ function SegmentedControl({
   defaultValues,
   onValueChange,
   onValuesChange,
+  ...rootProps
 }: SharedProps & {
   layout: Layout
   mode: Mode
@@ -66,6 +89,10 @@ function SegmentedControl({
     ? (isControlled ? (value ? [value] : []) : (internalValue ? [internalValue] : []))
     : (isControlled ? (values ?? []) : internalValues)
   const tier = STUDIO_CONTROL_SIZE_BASE[sizeVariant]
+  const arrangedOptions = React.useMemo(
+    () => arrangeStudioSegmentedOptions(options, autoArrange),
+    [options, autoArrange],
+  )
 
   const select = (optionValue: string) => {
     if (disabled || options.find(option => option.value === optionValue)?.disabled) return
@@ -83,6 +110,7 @@ function SegmentedControl({
 
   return (
     <div
+      {...rootProps}
       role="group"
       aria-label={ariaLabel}
       className={classes("vt-studio-segmented-control", className)}
@@ -92,9 +120,11 @@ function SegmentedControl({
         : mode === "single" ? "StudioSegmentedButton" : "StudioSegmentedMultiSelect"}
       data-vt-studio-segmented-layout={layout}
       data-vt-studio-segmented-mode={mode === "single" ? "single" : "multiple"}
+      data-vt-studio-segmented-auto-arrange={autoArrange ? "longest-first" : "provided"}
       data-size={sizeVariant}
       data-disabled={disabled ? "true" : undefined}
       style={{
+        ...style,
         "--vt-segment-height": `${tier.height}px`,
         "--vt-segment-stroke": `${tier.stroke}px`,
         "--vt-segment-radius": `${tier.radius}px`,
@@ -103,7 +133,7 @@ function SegmentedControl({
         "--vt-segment-focus-outline": `${tier.secondaryFocusOutlineWidth}px`,
       } as React.CSSProperties}
     >
-      {options.map(option => {
+      {arrangedOptions.map(option => {
         const selected = selectedValues.includes(option.value)
         const optionDisabled = disabled || Boolean(option.disabled)
         return (
@@ -112,7 +142,7 @@ function SegmentedControl({
             type="button"
             role="button"
             aria-pressed={selected}
-            aria-label={typeof option.label === "string" ? option.label : undefined}
+            aria-label={option.labelText ?? (typeof option.label === "string" ? option.label : undefined)}
             disabled={optionDisabled}
             onClick={() => select(option.value)}
             className="vt-studio-segmented-control__option"

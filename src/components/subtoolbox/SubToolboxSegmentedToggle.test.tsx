@@ -25,30 +25,44 @@ describe("shared segmented-toggle adapter", () => {
     expect(html).not.toContain("vt-subtoolbox-segmented")
   })
 
-  it("retains the segmented primitive for multi-option choices that the binary Studio toggle cannot represent", () => {
+  it("uses the adaptive Studio segmented primitive for every multi-option menu", () => {
     const html = renderToStaticMarkup(
       <SubToolboxSegmentedToggle
         ariaLabel="Vault media type"
         options={[
-          { value: "all", label: "ALL" },
-          { value: "video", label: "VIDEO" },
-          { value: "image", label: "IMAGE" },
+          { value: "all", label: "ALL", icon: <span>◎</span> },
+          { value: "video", label: "LONG VIDEO CATEGORY", icon: <span>▶</span> },
+          { value: "image", label: "EXTRA IMAGE CATEGORY", icon: <span>▧</span> },
+          { value: "audio", label: "AUDIO", icon: <span>♫</span> },
+          { value: "docs", label: "DOCS", icon: <span>▤</span> },
         ]}
         value="video"
         onValueChange={() => undefined}
       />,
     )
-    expect(html).toContain("vt-subtoolbox-segmented")
     expect(html).toContain('aria-label="Vault media type"')
+    expect(html).toContain('data-vt-studio-segmented-layout="split-left"')
+    expect(html).toContain('data-vt-studio-segmented-auto-arrange="longest-first"')
     expect(html).toContain('aria-pressed="true"')
-    expect(html).not.toContain("vt-studio-44-word-toggle")
+    expect(html).not.toContain("vt-subtoolbox-segmented")
+    const order = [...html.matchAll(/data-vt-studio-segmented-option="([^"]+)"/g)].map(match => match[1])
+    expect(order).toEqual(["image", "video", "audio", "docs", "all"])
+    for (const label of ["ALL", "LONG VIDEO CATEGORY", "EXTRA IMAGE CATEGORY", "AUDIO", "DOCS"]) {
+      expect(html).toContain(label)
+    }
   })
 
-  it("keeps legacy segmented CSS available only for multi-option and non-text cases", () => {
+  it("keeps the legacy segmented menu styling out of the adapter while retaining responsive Studio rows", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/SubToolboxPrimitives.tsx"), "utf8")
-    const css = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
-    expect(source).toContain('import { StudioWordToggle } from "../../studio-ui/primitives/StudioControls"')
-    expect(source).toContain("options.length === 2")
-    expect(css).toContain(".vt-subtoolbox-segmented")
+    const legacyCss = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls.css"), "utf8")
+    expect(source).toContain("StudioSegmentedButton")
+    expect(source).toContain("StudioSplitLeftSegmentedButton")
+    expect(source).not.toContain("vt-subtoolbox-segmented")
+    expect(legacyCss).not.toContain(".vt-subtoolbox-segmented")
+    expect(css).toContain("flex-wrap: wrap")
+    expect(css).toContain("row-gap: 0")
+    expect(css).toContain("white-space: nowrap")
+    expect(css).toContain("overflow: visible")
   })
 })

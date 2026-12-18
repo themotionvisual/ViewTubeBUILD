@@ -1,6 +1,7 @@
 import React from "react"
 import { toolboxHeaderToggleWord } from "./toolboxHeaderToggleWord"
 import { StudioWordToggle, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
+import { StudioSegmentedButton, StudioSplitLeftSegmentedButton } from "../../studio-ui/primitives/StudioSegmentedControls"
 import { createPortal } from "react-dom"
 import { CircleQuestionMark, Upload } from "lucide-react"
 import "../../styles/toolbox-entry.css"
@@ -586,6 +587,9 @@ export const SubToolboxStepper: React.FC<SubToolboxStepperProps> = ({
 export interface SubToolboxSegmentedOption {
   value: string
   label: React.ReactNode
+  labelText?: string
+  icon?: React.ReactNode
+  disabled?: boolean
 }
 export interface SubToolboxSegmentedToggleProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
   level?: ToolboxControlLevel
@@ -593,6 +597,7 @@ export interface SubToolboxSegmentedToggleProps extends Omit<React.HTMLAttribute
   value: string
   onValueChange?: (value: string) => void
   ariaLabel?: string
+  autoArrange?: boolean
 }
 export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps> = ({
   level = "l0",
@@ -600,14 +605,14 @@ export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps>
   value,
   onValueChange,
   ariaLabel = "Choose an option",
+  autoArrange = true,
   className,
   style,
   ...props
 }) => {
   const mergedStyle = withComponentLevelStyle(level, style)
-  // Binary word choices are the shared Studio Word Toggle use case. Keep the
-  // legacy segmented layout for 3+ options and non-text labels, which the
-  // canonical word-toggle API intentionally does not represent.
+  // Binary word choices retain the canonical Word Toggle. Every multi-option
+  // menu now delegates to the adaptive Studio segmented family.
   const wordOptions = options.length === 2 && options.every(option => typeof option.label === "string")
     ? options as Array<SubToolboxSegmentedOption & { label: string }>
     : null
@@ -628,15 +633,23 @@ export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps>
     )
   }
 
-  return (
-    <div className={classes("vt-subtoolbox-segmented", className)} data-vt-control-level={level} style={mergedStyle} role="group" aria-label={ariaLabel} {...props}>
-      {options.map((option) => (
-        <button type="button" key={option.value} className={value === option.value ? "is-active" : ""} aria-pressed={value === option.value} onClick={() => onValueChange?.(option.value)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
+  const sizeVariant = level === "l0" ? "standard" : level === "l1" ? "compact" : level === "l2" ? "mini" : "micro"
+  const segmentedProps = {
+    options,
+    value,
+    onValueChange,
+    ariaLabel,
+    sizeVariant,
+    autoArrange,
+    className,
+    style: mergedStyle,
+    "data-vt-control-level": level,
+    ...props,
+  }
+
+  return options.some(option => option.icon)
+    ? <StudioSplitLeftSegmentedButton {...segmentedProps} />
+    : <StudioSegmentedButton {...segmentedProps} />
 }
 
 
