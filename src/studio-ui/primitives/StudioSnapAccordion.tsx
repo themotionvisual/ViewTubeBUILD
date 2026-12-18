@@ -68,6 +68,12 @@ export interface StudioSnapAccordionProps extends Omit<React.HTMLAttributes<HTML
   currentIndex?: number;
   /** Open the hovered section with a mouse. Defaults to true; touch and pen are unaffected. */
   openOnHover?: boolean;
+  /**
+   * What a tap does on touch and pen. "navigate" activates immediately, like a mouse click. "reveal" opens the
+   * section first and leaves navigation to a second tap on the now-open section, which stops a finger scroll or a
+   * near-miss from landing on the wrong page.
+   */
+  touchActivation?: "navigate" | "reveal";
   hoverIntentMs?: number;
   /** Multiplier for the follower lag chain. 0 moves every icon together. Defaults to 1. */
   separation?: 0 | 0.6 | 1 | 1.7;
@@ -151,6 +157,7 @@ export function StudioSnapAccordion({
   onOpenIndexChange,
   currentIndex,
   openOnHover = true,
+  touchActivation = "navigate",
   hoverIntentMs = 70,
   separation = 1,
   motionDurationMs = 90,
@@ -187,6 +194,8 @@ export function StudioSnapAccordion({
   const pointerPositionRef = React.useRef(0);
   const movedRef = React.useRef(false);
   const downIndexRef = React.useRef<number | null>(null);
+  const downPointerTypeRef = React.useRef<string>("mouse");
+  const downWasOpenRef = React.useRef(false);
   const rafRef = React.useRef<number | null>(null);
   const lastFrameRef = React.useRef(0);
   const wheelTimerRef = React.useRef<number | null>(null);
@@ -460,6 +469,8 @@ export function StudioSnapAccordion({
     const target = event.target as HTMLElement | null;
     const section = target?.closest<HTMLElement>("[data-index]");
     downIndexRef.current = section ? Number(section.dataset.index) : null;
+    downWasOpenRef.current = section?.getAttribute("data-open") === "true";
+    downPointerTypeRef.current = event.pointerType || "mouse";
     event.currentTarget.setPointerCapture?.(event.pointerId);
     kick();
   };
@@ -483,6 +494,7 @@ export function StudioSnapAccordion({
     if (!draggingRef.current) return;
     draggingRef.current = false;
     const downIndex = downIndexRef.current;
+    const coarse = downPointerTypeRef.current === "touch" || downPointerTypeRef.current === "pen";
     downIndexRef.current = null;
     if (movedRef.current) {
       settle(dragStartPositionRef.current);
@@ -490,7 +502,10 @@ export function StudioSnapAccordion({
     }
     settle();
     kick();
-    if (downIndex !== null && Number.isFinite(downIndex)) activate(downIndex);
+    if (downIndex !== null && Number.isFinite(downIndex)) {
+      if (coarse && touchActivation === "reveal" && !downWasOpenRef.current) reveal(downIndex);
+      else activate(downIndex);
+    }
   };
 
   const onWheel = (event: React.WheelEvent<HTMLDivElement>) => {

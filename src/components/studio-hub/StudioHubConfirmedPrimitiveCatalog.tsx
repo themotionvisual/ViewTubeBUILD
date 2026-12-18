@@ -2,6 +2,7 @@ import React from "react"
 import { StudioPublishingCard } from "../../studio-ui/compositions/StudioPublishingCard"
 import { StudioSplitLeftTextInput, StudioSplitRightTextInput, StudioResourceSplitButton, StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect, StudioSegmentedIconButtonGroup } from "../../studio-ui"
 import { Check, Home, Info, Search, Settings2, Sparkles } from "lucide-react"
+import { StudioSnapAccordionCatalogSpecimens } from "./StudioSnapAccordionCatalogSpecimens"
 import { StudioSplitAccordionCatalogSpecimens } from "./StudioSplitAccordionCatalogSpecimens"
 import { ConfirmedSwitchVariantRows } from "./ConfirmedSwitchVariantRows"
 import { ConfirmedChoiceVariantRows, CONFIRMED_CHOICE_COLOURING_SETTINGS } from "./ConfirmedChoiceVariantRows"
@@ -2273,6 +2274,26 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
         style={{ width: "100%", minWidth: 0, maxWidth: "none", display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }}
       >
         <StudioSplitAccordionCatalogSpecimens />
+      </div>
+    </Family>
+    <Family
+      title="Snap Accordion · Snap Motion"
+      primitive="StudioSnapAccordion"
+      nonDefaultSettings={[
+        "ViewTube primary navigation colouring: icon surface uses the page nav colour, the open label fill uses the next page’s colour.",
+        "Compact representatives set fullBleed so the bar runs square to the edges, as shipped in the mobile top bar.",
+        "Touch uses the reveal-then-navigate model: the first tap opens a section, a second tap on the open section navigates.",
+        "Motion is the primitive’s own follower chain; hover opens a section under a mouse without navigating.",
+      ]}
+      provenance={<Provenance primitive="StudioSnapAccordion" tsx="src/studio-ui/primitives/StudioSnapAccordion.tsx" css="src/styles/studio-snap-accordion.css" tokens="44px / 28px · icon-surface colour blocks · revealed label fill · snap follower chain" imports={["src/studio-ui/primitives/StudioSnapAccordion.tsx", "src/styles/studio-snap-accordion.css", "src/studio-ui/motion/snapAccordionEngine.ts", "src/components/studio-hub/StudioSnapAccordionCatalogSpecimens.tsx"]} />}
+    >
+      <div
+        className="w-full min-w-0 max-w-none vt-confirmed-split-accordion-host"
+        data-vt-confirmed-primitive="StudioSnapAccordion"
+        data-vt-library-component="StudioSnapAccordion"
+        style={{ width: "100%", minWidth: 0, maxWidth: "none", display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }}
+      >
+        <StudioSnapAccordionCatalogSpecimens />
       </div>
     </Family>
     <Family

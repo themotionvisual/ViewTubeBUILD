@@ -24,6 +24,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom"
 import { useUnifiedAccount } from "../../context/UnifiedAccountContext"
 import { useBrain } from "../../context/useBrain"
 import { useWorkspaceUxPreferences } from "../../hooks/useWorkspaceUxPreferences"
+import { setWorkspaceUxToggle } from "../../services/workspaceUxPreferences"
 // Direct import — the feature barrel would drag in the entire VT-SYNC engine
 // (tableRegistry, localSyncEngine, adapters) on every first paint even though
 // the shell only needs the lightweight snapshot reader.
@@ -894,6 +895,20 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                       <kbd>⌘K</kbd>
                     </button>
                   ) : null}
+                  {/* Testing switch between the shipped mobile header and the snap-accordion top bar, so both can be
+                      compared on a real device without leaving the drawer. */}
+                  <button
+                    type="button"
+                    className="vt-adaptive-nav__diagnostics-toggle"
+                    role="switch"
+                    aria-checked={workspaceUx.mobileCompactTopBar}
+                    data-vt-app-part="mobile-snap-top-bar-toggle"
+                    onClick={() => setWorkspaceUxToggle("mobileCompactTopBar", !workspaceUx.mobileCompactTopBar)}
+                  >
+                    <PanelTop aria-hidden="true" />
+                    <span className="vt-adaptive-nav__diagnostics-label">Experimental top bar</span>
+                    <span className="vt-adaptive-nav__diagnostics-state" aria-hidden="true">{workspaceUx.mobileCompactTopBar ? "On" : "Off"}</span>
+                  </button>
                   <button
                     type="button"
                     className="vt-adaptive-nav__diagnostics-toggle"

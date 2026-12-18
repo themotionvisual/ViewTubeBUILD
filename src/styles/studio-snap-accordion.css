@@ -126,14 +126,13 @@
   font-style: normal;
 }
 
+/* The icon keeps its own library geometry: filled Phosphor glyphs must stay filled, and stroke icons keep their
+   own stroke, so neither fill nor stroke is forced here. Only the box is governed by the tier. */
 .vt-snap-accordion__icon svg {
+  display: block;
   width: var(--vt-snap-icon);
   height: var(--vt-snap-icon);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  color: currentColor;
 }
 
 /* Option A: closed glyphs wash toward white, the open glyph is black, and the live route stays black while closed. */

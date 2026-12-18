@@ -101,6 +101,7 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   // 12 Accordions & Layout
   { title: "Component Grid · Grid / Cell / Row", family: "accordions-layout" },
   { title: "Split Accordion · Train Motion", family: "accordions-layout" },
+  { title: "Snap Accordion · Snap Motion", family: "accordions-layout" },
   { title: "Panel Module", family: "accordions-layout" },
   { title: "Beta Button Design Module", family: "accordions-layout" },
   // 13 Calendar
@@ -134,7 +135,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioDoubleSplitButton", "StudioSplitRightButton", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
   "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioTagEditorBox", "StudioUploadFrame",
   "StudioDropdown", "StudioSplitLeftDropdown", "StudioLegendMultiDropdown", "StudioChevronLeftDropdown", "StudioChevronRightDropdown", "StudioIconChevronDropdown",
-  "StudioPanelModule", "StudioBetaButtonDesignModule", "StudioSplitAccordion", "StudioComponentGrid", "StudioComponentGridCell", "StudioComponentGridRow", "StudioLayoutBuilder",
+  "StudioPanelModule", "StudioBetaButtonDesignModule", "StudioSplitAccordion", "StudioSnapAccordion", "StudioComponentGrid", "StudioComponentGridCell", "StudioComponentGridRow", "StudioLayoutBuilder",
   "StudioInterModule", "StudioTwoLineInterModule", "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
   "StudioMultiSectionModule", "StudioDailyOracleModule", "StudioInteractiveChecklist",
   "StudioSplitIconSection", "StudioSpectrumSurface", "StudioToneIconTitleModule",
@@ -161,8 +162,6 @@ export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS: Readonly<Record<string, str
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS: "exception registry, documented in Global Defaults",
   STUDIO_SPECTRUM_COLORS: "palette data used by StudioSpectrumIcon",
   STUDIO_METRIC_ICON_SET: "palette data used by StudioMetricIcon",
-  StudioSnapAccordion:
-    "navigation primitive, catalogued once the mobile bar rollout settles; consumed by MobileSnapNavigation",
   STUDIO_DASHBOARD_MIGRATION_PRIMITIVES: "migration map, not a control",
   STUDIO_LAYOUT_BUILDER_ENTRIES: "registry data used by StudioLayoutBuilder",
   getStudioPaletteColor: "palette helper",
@@ -205,7 +204,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "dropdowns", title: /Dropdown/, componentNames: ["ConfirmedStudioDropdownFamily"] },
   { family: "buttons", title: /Button ·|Resource Button|Two-Line Button|Split-left Button|Split Button Family|Play\/Pause|StudioSplitLeftButton|StudioDoubleSplitButton|StudioSplitRightButton|StudioTwoLineButton|StudioSplitTwoLineButton/, componentNames: ["ConfirmedStudioButtonFamily", "ConfirmedStudioSplitButtonFamily"] },
   { family: "modules-frames", title: /Top Split Module|Collapsing|InterModule|Upload Frame|StudioUploadFrame|Two-Line InterModule|Collapsing Two-Line|Icon Title|StudioToneIconTitleModule|Daily Oracle|Interactive Checklist|Spectrum Surface|Multi Section Module|StudioMultiSectionModule/ },
-  { family: "accordions-layout", title: /Split Accordion|Panel Module|StudioPanelModule|Component Grid|Beta Button Design|StudioBetaButtonDesignModule/ },
+  { family: "accordions-layout", title: /Split Accordion|Snap Accordion|Panel Module|StudioPanelModule|Component Grid|Beta Button Design|StudioBetaButtonDesignModule/ },
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },

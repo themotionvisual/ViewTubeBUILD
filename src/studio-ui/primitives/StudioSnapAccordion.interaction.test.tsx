@@ -104,6 +104,54 @@ describe("StudioSnapAccordion interactions", () => {
     expect(onOpenIndexChange).toHaveBeenCalled();
   });
 
+  it("reveals on the first touch and navigates on the second", async () => {
+    const onActivate = vi.fn();
+    const onOpenIndexChange = vi.fn();
+    await act(async () => {
+      root.render(
+        <StudioSnapAccordion
+          items={[items[0], { ...items[1], onActivate }, items[2]]}
+          accessibleLabel="Primary"
+          touchActivation="reveal"
+          onOpenIndexChange={onOpenIndexChange}
+        />,
+      );
+    });
+
+    await act(async () => {
+      sections()[1].dispatchEvent(pointer("pointerdown", { clientX: 30, pointerType: "touch" }));
+      sections()[1].dispatchEvent(pointer("pointerup", { clientX: 30, pointerType: "touch" }));
+    });
+    expect(onActivate).not.toHaveBeenCalled();
+    expect(onOpenIndexChange).toHaveBeenCalledWith(1);
+    expect(sections()[1].getAttribute("data-open")).not.toBe("false");
+
+    await act(async () => {
+      sections()[1].dispatchEvent(pointer("pointerdown", { clientX: 30, pointerType: "touch" }));
+      sections()[1].dispatchEvent(pointer("pointerup", { clientX: 30, pointerType: "touch" }));
+    });
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
+  it("still navigates on a mouse click even when touch reveal is on", async () => {
+    const onActivate = vi.fn();
+    await act(async () => {
+      root.render(
+        <StudioSnapAccordion
+          items={[{ ...items[0], onActivate }, items[1], items[2]]}
+          accessibleLabel="Primary"
+          touchActivation="reveal"
+        />,
+      );
+    });
+
+    await act(async () => {
+      sections()[0].dispatchEvent(pointer("pointerdown", { clientX: 30 }));
+      sections()[0].dispatchEvent(pointer("pointerup", { clientX: 30 }));
+    });
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
   it("does not navigate when a drag ends on a section", async () => {
     const onActivate = vi.fn();
     await act(async () => {
