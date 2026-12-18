@@ -66,6 +66,15 @@ describe("StudioResourceChecklist", () => {
     expect(css).not.toContain("height: auto")
   })
 
+  it("splits a long unbroken header token into two valid text lines", () => {
+    const html = renderToStaticMarkup(
+      <StudioResourceChecklist title="PREPUBLICATIONCHECKLIST" items={[]} />,
+    )
+    expect(html).toContain('data-vt-studio-resource-header="two-line"')
+    expect(html).toContain("PREPUBLICAT")
+    expect(html).toContain("IONCHECKLIST")
+  })
+
   it("keeps short resource checklist titles on the standard single-line header", () => {
     const html = renderToStaticMarkup(
       <StudioResourceChecklist title="CHECKLIST" items={[]} />,
