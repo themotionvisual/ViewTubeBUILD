@@ -587,6 +587,7 @@ export const SubToolboxStepper: React.FC<SubToolboxStepperProps> = ({
 export interface SubToolboxSegmentedOption {
   value: string
   label: React.ReactNode
+  labelText?: string
   icon?: React.ReactNode
   disabled?: boolean
 }
@@ -596,6 +597,7 @@ export interface SubToolboxSegmentedToggleProps extends Omit<React.HTMLAttribute
   value: string
   onValueChange?: (value: string) => void
   ariaLabel?: string
+  autoArrange?: boolean
 }
 export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps> = ({
   level = "l0",
@@ -603,6 +605,7 @@ export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps>
   value,
   onValueChange,
   ariaLabel = "Choose an option",
+  autoArrange = true,
   className,
   style,
   ...props
@@ -637,6 +640,7 @@ export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps>
     onValueChange,
     ariaLabel,
     sizeVariant,
+    autoArrange,
     className,
     style: mergedStyle,
     "data-vt-control-level": level,
