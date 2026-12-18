@@ -71,8 +71,8 @@ describe("StudioResourceChecklist", () => {
       <StudioResourceChecklist title="PREPUBLICATIONCHECKLIST" items={[]} />,
     )
     expect(html).toContain('data-vt-studio-resource-header="two-line"')
-    expect(html).toContain("PREPUBLICAT")
-    expect(html).toContain("IONCHECKLIST")
+    expect(html).toContain("PREPUBLICATI")
+    expect(html).toContain("ONCHECKLIST")
   })
 
   it("keeps short resource checklist titles on the standard single-line header", () => {
