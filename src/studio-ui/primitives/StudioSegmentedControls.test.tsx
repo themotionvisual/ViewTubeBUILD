@@ -94,6 +94,31 @@ describe("Studio segmented controls", () => {
     expect(html).toContain('width:calc(5 * var(--vt-segment-height) + 2 * var(--vt-segment-stroke))')
   })
 
+  it("maps every size bracket onto canonical Studio control tokens, including split-rail geometry", () => {
+    const expected = {
+      supreme: ["60px", "3px", "6px", "52px"],
+      standard: ["44px", "3px", "6px", "38px"],
+      compact: ["28px", "2px", "4px", "24px"],
+      mini: ["20px", "1.5px", "3px", "17.5px"],
+      micro: ["12px", "1px", "2px", "10px"],
+    } as const
+
+    for (const [size, [height, stroke, radius, fontSize]] of Object.entries(expected)) {
+      const html = renderToStaticMarkup(
+        <StudioSplitLeftSegmentedButton
+          sizeVariant={size as keyof typeof expected}
+          ariaLabel={`${size} geometry`}
+          options={[{ value: "one", label: "LONG LABEL", icon: <span>i</span> }, { value: "two", label: "TWO" }]}
+        />,
+      )
+      expect(html).toContain(`--vt-studio-control-height:${height}`)
+      expect(html).toContain(`--vt-studio-control-stroke:${stroke}`)
+      expect(html).toContain(`--vt-studio-control-radius:${radius}`)
+      expect(html).toContain(`--vt-studio-control-font-size:${fontSize}`)
+      expect(html).toContain(`--vt-segment-height:${height}`)
+    }
+  })
+
 })
 
 describe("adaptive segmented control layout", () => {
