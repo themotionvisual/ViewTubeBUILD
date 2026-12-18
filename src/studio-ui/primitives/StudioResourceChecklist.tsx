@@ -29,7 +29,10 @@ export type StudioResourceChecklistProps = {
 function splitResourceChecklistHeader(title: React.ReactNode): { first: React.ReactNode; second?: React.ReactNode } {
   if (typeof title !== "string" || title.trim().length <= 18) return { first: title }
   const words = title.trim().split(/\s+/)
-  if (words.length < 2) {\n    const midpoint = Math.ceil(title.trim().length / 2)\n    return { first: title.trim().slice(0, midpoint), second: title.trim().slice(midpoint) }\n  }
+  if (words.length < 2) {
+    const midpoint = Math.ceil(title.trim().length / 2)
+    return { first: title.trim().slice(0, midpoint), second: title.trim().slice(midpoint) }
+  }
   let bestIndex = 1
   let bestDifference = Number.POSITIVE_INFINITY
   for (let index = 1; index < words.length; index += 1) {
