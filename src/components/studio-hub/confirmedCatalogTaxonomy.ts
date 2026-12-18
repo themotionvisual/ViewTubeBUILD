@@ -161,6 +161,8 @@ export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS: Readonly<Record<string, str
   STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS: "exception registry, documented in Global Defaults",
   STUDIO_SPECTRUM_COLORS: "palette data used by StudioSpectrumIcon",
   STUDIO_METRIC_ICON_SET: "palette data used by StudioMetricIcon",
+  StudioSnapAccordion:
+    "navigation primitive, catalogued once the mobile bar rollout settles; consumed by MobileSnapNavigation",
   STUDIO_DASHBOARD_MIGRATION_PRIMITIVES: "migration map, not a control",
   STUDIO_LAYOUT_BUILDER_ENTRIES: "registry data used by StudioLayoutBuilder",
   getStudioPaletteColor: "palette helper",

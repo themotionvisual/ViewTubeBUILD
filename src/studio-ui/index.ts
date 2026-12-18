@@ -188,6 +188,16 @@ export {
 
 export { StudioSplitAccordion } from "./primitives/StudioSplitAccordion"
 export type { StudioSplitAccordionItem, StudioSplitAccordionProps, StudioSplitAccordionLayout, StudioSplitAccordionSize } from "./primitives/StudioSplitAccordion"
+export { StudioSnapAccordion } from "./primitives/StudioSnapAccordion"
+export type {
+  StudioSnapAccordionProps,
+  StudioSnapAccordionItem,
+  StudioSnapAccordionSize,
+  StudioSnapAccordionVariant,
+  StudioSnapAccordionMotion,
+  StudioSnapAccordionArrows,
+  StudioSnapAccordionBorder,
+} from "./primitives/StudioSnapAccordion"
 
 export { StudioPublishingCard } from "./compositions/StudioPublishingCard"
 export { StudioSplitLeftBadgeSwitch } from "./compositions/StudioSplitLeftBadgeSwitch"

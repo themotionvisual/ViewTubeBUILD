@@ -1,0 +1,158 @@
+/* Compact mobile top navigation: snap-accordion page rail with pinned logo, menu, and profile cells.
+ *
+ * The bar is 32px tall, which is a 28px compact control plus its two 2px strokes. Children supply their own
+ * block borders and dividers so the accordion's rail reads as one continuous surface with the pinned cells.
+ */
+
+.vt-mobile-snap {
+  --vt-mobile-snap-height: 32px;
+  --vt-mobile-snap-stroke: 2px;
+  --vt-mobile-snap-radius: 4px;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--vt-mobile-snap-height);
+  background: #fff;
+  color: #000;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.vt-mobile-snap__bar {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: var(--vt-mobile-snap-height);
+}
+
+.vt-mobile-snap__logo {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 58px;
+  height: 100%;
+  border: var(--vt-mobile-snap-stroke) solid #000;
+  border-right: 0;
+  border-radius: var(--vt-mobile-snap-radius) 0 0 var(--vt-mobile-snap-radius);
+  background: #fff;
+  overflow: hidden;
+}
+
+.vt-mobile-snap__logo button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  cursor: pointer;
+  padding: 0 4px;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.vt-mobile-snap__logo button span:last-child {
+  color: #000;
+  background: #c0f240;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.vt-mobile-snap__pages {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+.vt-mobile-snap__pages .vt-snap-accordion {
+  height: var(--vt-mobile-snap-height);
+  /* A 24px label face is the donor's compact type, but inside a 32px bar beside a logo and two action cells it
+     would leave room for barely two closed icons at 390px. The bar sets a smaller face; the primitive keeps 24px. */
+  --vt-snap-font: 15px;
+  --vt-snap-icon: 15px;
+}
+
+.vt-mobile-snap__action {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 100%;
+  border-block: var(--vt-mobile-snap-stroke) solid #000;
+  border-right: var(--vt-mobile-snap-stroke) solid #000;
+  cursor: pointer;
+  color: #000;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vt-mobile-snap__action--menu {
+  border-right: var(--vt-mobile-snap-stroke) solid #000;
+}
+
+.vt-mobile-snap__action--profile {
+  border-radius: 0 var(--vt-mobile-snap-radius) var(--vt-mobile-snap-radius) 0;
+}
+
+.vt-mobile-snap__action:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: -3px;
+}
+
+.vt-mobile-snap__action img {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.vt-mobile-snap__action span {
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Account view: the bar's content slides sideways to a second rail rather than opening a panel. */
+.vt-mobile-snap__account {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.vt-mobile-snap[data-view="account"] .vt-mobile-snap__account {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.vt-mobile-snap__account .vt-snap-accordion {
+  height: var(--vt-mobile-snap-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-mobile-snap__account {
+    transition: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .vt-mobile-snap__logo {
+    width: 46px;
+  }
+
+  .vt-mobile-snap__action {
+    width: 27px;
+  }
+}
