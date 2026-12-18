@@ -1,6 +1,5 @@
 import React from "react"
 import { ListChecks } from "lucide-react"
-import type { StudioControlSize } from "../tokens"
 import { StudioTopSplitModule, StudioXCheckbox } from "./StudioControls"
 import "../../styles/studio-control-entry.css"
 import "../../styles/studio-resource-checklist.css"
@@ -18,8 +17,6 @@ export type StudioResourceChecklistProps = {
   onItemChange?: (id: string, checked: boolean) => void
   controlled?: boolean
   title?: React.ReactNode
-  /** Retained as a size-contract type; resource checklists use the standard module geometry. */
-  size?: Extract<StudioControlSize, "standard" | "compact">
   className?: string
   style?: React.CSSProperties
 }
