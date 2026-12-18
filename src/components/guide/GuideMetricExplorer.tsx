@@ -21,7 +21,7 @@ export const GuideMetricExplorer: React.FC = () => {
    <div className="min-w-0 rounded-2xl border-[4px] border-black bg-white p-4 shadow-[6px_6px_0_0_#000]">
     <div className="flex items-center justify-between gap-3">
      <div>
-      <p className="text-[10px] font-black uppercase tracking-[.18em] text-black/45">Reference registry</p>
+      <p className="text-[10px] font-black uppercase tracking-[.18em] text-black/45">Reference library</p>
       <h3 className="text-xl font-black uppercase">Metric explorer</h3>
      </div>
      <span className="rounded-lg border-[3px] border-black bg-[#FFB86B] px-3 py-2 font-black">{GUIDE_METRICS.length}</span>

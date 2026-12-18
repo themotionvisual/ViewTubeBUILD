@@ -28,38 +28,38 @@ export const GuideWidgetExplorer: React.FC = () => {
 
  return (
   <div className="grid min-w-0 gap-4 lg:grid-cols-[.82fr_1.18fr]">
-   <div className="min-w-0 rounded-2xl border-[4px] border-black bg-white p-4 shadow-[6px_6px_0_0_#000]">
+   <div className="min-w-0 rounded-lg border-[2px] border-black bg-white p-3">
     <div className="flex items-center justify-between gap-3">
      <div>
-      <p className="text-[10px] font-black uppercase tracking-[.18em] text-black/45">Dashboard registry</p>
-      <h3 className="text-xl font-black uppercase">Widget encyclopedia</h3>
+      <p className="text-[9px] font-black uppercase tracking-[.14em] text-black/45">Dashboard library</p>
+      <h3 className="text-base font-black uppercase leading-tight">Widget encyclopedia</h3>
      </div>
-     <span className="rounded-lg border-[3px] border-black bg-[#FF8AAF] px-3 py-2 font-black">{GUIDE_WIDGETS.length}</span>
+     <span className="shrink-0 whitespace-nowrap rounded-md border-[2px] border-black bg-[#FF8AAF] px-2 py-1 text-sm font-black">{GUIDE_WIDGETS.length}</span>
     </div>
 
-    <label className="mt-3 flex min-w-0 items-center gap-2 rounded-xl border-[3px] border-black px-3">
+    <label className="mt-2 flex min-w-0 items-center gap-2 rounded-md border-[2px] border-black px-2">
      <Search size={17} strokeWidth={3} />
-     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a widget..." className="w-0 min-w-0 flex-1 bg-transparent py-3 text-sm font-black outline-none" />
+     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a widget..." className="w-0 min-w-0 flex-1 bg-transparent py-2 text-xs font-black outline-none" />
     </label>
 
-    <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+    <div className="mt-2 flex flex-wrap gap-1.5">
      {CATEGORY_OPTIONS.map((option) => (
       <button
        key={option}
        type="button"
        onClick={() => setCategory(option)}
-       className={`shrink-0 rounded-lg border-2 border-black px-2 py-1 text-[10px] font-black uppercase ${category === option ? "bg-[#CCFF00]" : "bg-white"}`}
+       className={`shrink-0 rounded border-2 border-black px-1.5 py-0.5 text-[9px] font-black uppercase ${category === option ? "bg-[#CCFF00]" : "bg-white"}`}
       >
        {option}
       </button>
      ))}
     </div>
 
-    <div className="mt-3 max-h-[620px] overflow-auto rounded-xl border-[3px] border-black">
+    <div className="mt-2 max-h-[360px] overflow-auto rounded-md border-[2px] border-black">
      {filtered.map((widget) => (
-      <button key={widget.id} onClick={() => setSelectedId(widget.id)} className={`block w-full border-b-2 border-black p-3 text-left last:border-b-0 ${selected?.id === widget.id ? "bg-[#FF8AAF]" : "bg-white hover:bg-[#F3F4F6]"}`}>
-       <strong className="block text-sm font-black uppercase">{widget.title}</strong>
-       <span className="mt-1 block text-[10px] font-black uppercase text-black/45">{widget.category} · {widget.releaseTier} · {widget.defaultSize}/{widget.defaultHeight}</span>
+      <button key={widget.id} onClick={() => setSelectedId(widget.id)} className={`block w-full border-b-2 border-black p-2 text-left last:border-b-0 ${selected?.id === widget.id ? "bg-[#FF8AAF]" : "bg-white hover:bg-[#F3F4F6]"}`}>
+       <strong className="block text-xs font-black uppercase leading-tight">{widget.title}</strong>
+       <span className="mt-0.5 block text-[9px] font-black uppercase text-black/45">{widget.category} · {widget.releaseTier} · {widget.defaultSize}/{widget.defaultHeight}</span>
       </button>
      ))}
     </div>

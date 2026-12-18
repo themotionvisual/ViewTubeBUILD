@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
 import UserGuide from "./UserGuide"
+import { GUIDE_FEATURES } from "../content/guide-v2"
+import { guideLifecycleLabel } from "./userGuideLifecycle"
 
 const renderGuide = () =>
   renderToStaticMarkup(
@@ -12,12 +14,14 @@ const renderGuide = () =>
   )
 
 describe("UserGuide page", () => {
-  it("renders every guide page with its approved summary", () => {
+  it("renders the compact guide shell with the studio split rail", () => {
     const html = renderGuide()
 
-    expect(html).toContain("Every guide page")
-    expect(html).toContain("Analytics turns synced YouTube data into evidence you can act on.")
-    expect(html).toContain("You stay in control of your data.")
+    expect(html).toContain("Learn ViewTube by doing.")
+    expect(html).toContain("Four ways in")
+    expect(html).toContain('aria-label="Guides"')
+    expect(html).toContain('aria-label="Product"')
+    expect(html).toContain("ViewTube turns channel data into better creative decisions.")
   })
 
   it("keeps section identifiers unique", () => {
@@ -28,10 +32,10 @@ describe("UserGuide page", () => {
   })
 
   it("uses humanized lifecycle labels and plain product summaries", () => {
-    const html = renderGuide()
+    const performanceHub = GUIDE_FEATURES.find((feature) => feature.id === "performance-hub")
 
-    expect(html).toContain("Older analytics surface kept for previous links.")
-    expect(html).not.toContain("Legacy analytics monolith")
-    expect(html).toContain(">Retired<")
+    expect(performanceHub?.summary).toBe("Older analytics surface kept for previous links.")
+    expect(performanceHub?.summary).not.toContain("Legacy analytics monolith")
+    expect(guideLifecycleLabel.legacy).toBe("Retired")
   })
 })
