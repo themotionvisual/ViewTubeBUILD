@@ -61,11 +61,11 @@
 .vt-studio-checklist__label {
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
   font-weight: 1000;
-  font-size: 16.8px;
+  font-size: 14.8px;
   letter-spacing: 0;
   text-transform: uppercase;
   color: #000;
-  line-height: 1.05;
+  line-height: 0.95;
 }
 
 .vt-studio-checklist__desc {
