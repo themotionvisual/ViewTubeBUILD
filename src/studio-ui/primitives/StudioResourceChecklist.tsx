@@ -26,6 +26,24 @@ export type StudioResourceChecklistProps = {
  * version is read-and-check only: no add-task field, subtitle field, or editor
  * state. The header grows naturally when its title needs a second line.
  */
+function splitResourceChecklistHeader(title: React.ReactNode): { first: React.ReactNode; second?: React.ReactNode } {
+  if (typeof title !== "string" || title.trim().length <= 18) return { first: title }
+  const words = title.trim().split(/\\s+/)
+  if (words.length < 2) return { first: title }
+  let bestIndex = 1
+  let bestDifference = Number.POSITIVE_INFINITY
+  for (let index = 1; index < words.length; index += 1) {
+    const firstLength = words.slice(0, index).join(" ").length
+    const secondLength = words.slice(index).join(" ").length
+    const difference = Math.abs(firstLength - secondLength)
+    if (difference < bestDifference) {
+      bestDifference = difference
+      bestIndex = index
+    }
+  }
+  return { first: words.slice(0, bestIndex).join(" "), second: words.slice(bestIndex).join(" ") }
+}
+
 export function StudioResourceChecklist({
   items,
   onItemChange,
@@ -54,7 +72,7 @@ export function StudioResourceChecklist({
   const isChecked = (item: StudioResourceChecklistItem) =>
     controlled ? Boolean(item.checked) : Boolean(localChecked[item.id])
 
-  const completed = items.filter(isChecked).length
+  const headerLines = splitResourceChecklistHeader(title)\n  const completed = items.filter(isChecked).length
   const percent = items.length === 0 ? 0 : Math.round((completed / items.length) * 100)
 
   const toggle = (item: StudioResourceChecklistItem) => {
