@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react"
 import { NavIcon } from "./navIcons"
+import { MobileSnapNavigation, type MobileSnapNavigationView } from "./MobileSnapNavigation"
 import {
   isDiagnosticOverlayEnabled,
   setDiagnosticOverlayEnabled,
@@ -285,6 +286,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     () => false,
   )
   const [accountOpen, setAccountOpen] = useState(false)
+  const [mobileBarView, setMobileBarView] = useState<MobileSnapNavigationView>("primary")
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
   const [geminiSettingsOpen, setGeminiSettingsOpen] = useState(false)
   const [announcement, setAnnouncement] = useState("")
@@ -513,7 +515,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
       const previous = lastMobileScrollTopRef.current
       const delta = current - previous
 
-      if (drawerOpen || accountOpen || current < 16) {
+      if (drawerOpen || accountOpen || mobileBarView === "account" || current < 16) {
         setMobileNavHidden(false)
       } else if (delta > 8 && current > 32) {
         setMobileNavHidden(true)
@@ -531,12 +533,13 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     drawerOpen,
     hideMobileEditorChrome,
     mobile,
+    mobileBarView,
     workspaceUx.mobileNavigationAutoHide,
   ])
 
   useEffect(() => {
-    if (drawerOpen || accountOpen) setMobileNavHidden(false)
-  }, [accountOpen, drawerOpen])
+    if (drawerOpen || accountOpen || mobileBarView === "account") setMobileNavHidden(false)
+  }, [accountOpen, drawerOpen, mobileBarView])
 
   useEffect(() => {
     if (!mobile || !workspaceUx.edgeSwipeNavigation || hideMobileEditorChrome) return
@@ -827,6 +830,27 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     >
       {mobile && !hideMobileEditorChrome ? (
         <>
+          {workspaceUx.mobileCompactTopBar ? (
+            <MobileSnapNavigation
+              pathname={location.pathname}
+              onNavigate={go}
+              onOpenMenu={() => setDrawerOpen((value) => !value)}
+              menuOpen={drawerOpen}
+              logo={(
+                <button type="button" onClick={() => navigate("/")} aria-label="Go to Dashboard">
+                  <span>View</span>
+                  <span>Tube</span>
+                </button>
+              )}
+              profile={channelAvatar ? (
+                <img src={channelAvatar} alt="" width={18} height={18} referrerPolicy="no-referrer" />
+              ) : undefined}
+              onOpenGeminiSettings={() => setGeminiSettingsOpen(true)}
+              onSignOut={accountAuthenticated ? onSignOut : undefined}
+              onPrefetch={prefetchRoute}
+              onViewChange={setMobileBarView}
+            />
+          ) : (
           <header className="vt-adaptive-nav vt-adaptive-nav--mobile">
             <button
               type="button"
@@ -842,6 +866,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
             {accountTrigger}
             {accountMenu}
           </header>
+          )}
           {drawerOpen ? (
             <div className="vt-adaptive-nav__drawer-backdrop" role="presentation" onMouseDown={() => setDrawerOpen(false)}>
               <div
