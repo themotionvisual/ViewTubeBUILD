@@ -41,6 +41,7 @@ describe("confirmed composite primitive catalog", () => {
         expect(html).toContain(`data-vt-library-component="${primitive}" data-vt-library-version="${version}"`)
       }
     }
+    expect(html).toContain('data-vt-primitive-title="StudioSegmentedIconButtonGroup · Standard"')
     const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
     const directEnd = source.indexOf("const ConfirmedStudioCounterFamily", directStart)
     const directRows = source.slice(directStart, directEnd)
