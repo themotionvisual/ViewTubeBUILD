@@ -67,6 +67,14 @@ const lifecycleClass: Record<GuideLifecycle, string> = {
   legacy: "bg-[#E5E7EB]",
 }
 
+const lifecycleLabel: Record<GuideLifecycle, string> = {
+  live: "Live",
+  beta: "Beta",
+  experimental: "Preview",
+  planned: "Planned",
+  legacy: "Retired",
+}
+
 const featureIconByDomain: Record<GuideDomain, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   start: LayoutDashboard,
   analytics: BarChart3,
@@ -323,7 +331,7 @@ const UserGuide: React.FC = () => {
                     <span className="truncate">{feature.title}</span>
                   </span>
                   <span className={`m-1.5 flex shrink-0 items-center rounded-full border-2 border-black px-2 text-[8px] font-black uppercase ${lifecycleClass[feature.lifecycle]}`}>
-                    {feature.lifecycle}
+                    {lifecycleLabel[feature.lifecycle]}
                   </span>
                 </div>
                 <div className="flex min-h-[54px] items-center gap-3 px-3 py-2.5">
