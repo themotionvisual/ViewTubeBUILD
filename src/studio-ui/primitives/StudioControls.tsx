@@ -110,6 +110,7 @@ export const STUDIO_COMPONENT_GLOBAL_DEFAULTS = {
     selectedRailIcon: "black",
     selectionModes: "single-select and independent multi-select share one segmented-control family",
     layouts: "standard and split-left share the same segment anatomy and state styling",
+    arrangement: "stably sort by full visible label length, longest first; intrinsic-width options wrap automatically; zero vertical row gap and zero vertical margins; never truncate or clip labels",
     focus: "after pointer or keyboard interaction, retain the secondary-pair outline at the size tier secondaryFocusOutlineWidth until focus leaves the option",
     typography: "font-weight 1000 and size-tier textStroke from STUDIO_CONTROL_SIZE_BASE; do not omit the default stroke",
     iconOnlyGroup: "five square icon-only faces in content width; unselected primary fill / selected secondary fill; glyphs remain black; single-select",
