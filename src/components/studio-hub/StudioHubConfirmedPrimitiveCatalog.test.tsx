@@ -42,6 +42,10 @@ describe("confirmed composite primitive catalog", () => {
       }
     }
     expect(html).toContain('data-vt-primitive-title="StudioSegmentedIconButtonGroup · Standard"')
+    for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
+      const module = html.match(new RegExp(`<details class="([^"]*)"[^>]*data-vt-primitive-title="${primitive} · `))
+      expect(module?.[1] ?? "").not.toContain("vt-confirmed-button-family")
+    }
     const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
     const directEnd = source.indexOf("const ConfirmedStudioCounterFamily", directStart)
     const directRows = source.slice(directStart, directEnd)
