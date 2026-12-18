@@ -128,6 +128,14 @@ export type {
   StudioTagEditorProps,
 } from "./primitives/StudioControls"
 export { StudioArrowToggle, StudioSideToggle, StudioDoubleSideToggle, StudioDoubleSideTextCounter, StudioBarToggle, StudioDoubleSplitBarToggle, StudioDoubleSplitWordCounter } from "./primitives/StudioValueToggles";
+export {
+  StudioSegmentedButton,
+  StudioSegmentedMultiSelect,
+  StudioSplitLeftSegmentedButton,
+  StudioSplitLeftSegmentedMultiSelect,
+  arrangeStudioSegmentedOptions,
+} from "./primitives/StudioSegmentedControls";
+export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmentedMultiSelectProps } from "./primitives/StudioSegmentedControls";
 export { StudioPanelModule } from "./primitives/StudioPanelModule";
 export { StudioBetaButtonDesignModule } from "./primitives/StudioBetaButtonDesignModule";
 export type { StudioBetaButtonDesignModuleProps } from "./primitives/StudioBetaButtonDesignModule";
