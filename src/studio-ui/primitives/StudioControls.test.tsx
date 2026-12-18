@@ -320,15 +320,16 @@ describe("Studio dropdown chevron and split-left contract", () => {
 
 
 describe("Studio Component Grid perimeter and focus ownership", () => {
-  it("keeps a visible outer perimeter and places secondary focus on the grid rather than its child controls", () => {
+  it("keeps a square outer perimeter and suppresses focus outlines on the grid and its descendants", () => {
     const css = readStudioControlCss();
-    const gridContract = css.slice(css.lastIndexOf("/* -- Studio Component Grid perimeter"));
-    expect(gridContract).toContain("border: var(--scg-stroke) solid #000 !important;");
-    expect(gridContract).toContain("overflow: visible !important;");
-    expect(css).toContain(".vt-studio-component-grid:focus-within");
-    expect(css).toContain("outline: var(--vt-studio-control-secondary-outline-width");
-    expect(css).toContain(".vt-studio-component-grid [data-vt-studio-control=\"true\"]:is(:focus, :focus-visible, :focus-within)");
-    expect(css).toContain("outline: none !important;");
+    const finalContract = css.slice(css.indexOf("/* Final component-grid ownership layer"));
+    expect(css).toContain("border: var(--scg-stroke) solid #000 !important;");
+    expect(css).toContain("border-radius: 0 !important;");
+    expect(css).toContain("overflow: visible !important;");
+    expect(finalContract).toContain(".vt-studio-component-grid:is(:focus, :focus-visible, :focus-within)");
+    expect(finalContract).toContain("outline: 0 !important;");
+    expect(finalContract).not.toContain("outline: var(--vt-studio-control-secondary-outline-width");
+    expect(css).not.toContain(".vt-studio-component-grid:focus-within {");
   });
 
   it("raises the active grid and dropdown menu above adjacent component content", () => {

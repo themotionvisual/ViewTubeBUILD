@@ -18,7 +18,7 @@
   justify-items: stretch;
   background-color: #000;
   border: var(--scg-stroke) solid #000;
-  border-radius: var(--scg-radius);
+  border-radius: 0;
   overflow: hidden;
   isolation: isolate;
 }
@@ -128,12 +128,12 @@
 
 
 /* -- Studio Component Grid perimeter, focus and overlay contract ----------- */
-/* The grid owns one continuous outer stroke and the only secondary focus ring.
-   Child controls stay square and do not draw competing individual outlines. */
+/* The grid owns one continuous outer stroke. Focus rings are suppressed by
+   the final ownership layer; child controls stay square. */
 .vt-studio-component-grid {
   position: relative;
   border: var(--scg-stroke) solid #000 !important;
-  border-radius: var(--scg-radius) !important;
+  border-radius: 0 !important;
   overflow: visible !important;
   isolation: isolate;
 }
@@ -167,10 +167,6 @@
 }
 
 /* Focus belongs to the grid perimeter, not each interior tool. */
-.vt-studio-component-grid:focus-within {
-  outline: var(--vt-studio-control-secondary-outline-width, var(--vt-studio-standard-secondary-outline-width, 1.95px)) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
-  outline-offset: 0;
-}
 .vt-studio-component-grid :is(*):focus,
 .vt-studio-component-grid :is(*):focus-visible,
 .vt-studio-component-grid :is(*):focus-within {
