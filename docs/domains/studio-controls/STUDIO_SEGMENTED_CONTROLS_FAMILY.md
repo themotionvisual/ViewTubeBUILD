@@ -26,6 +26,7 @@ All four text-bearing variants use the same adaptive arrangement by default:
 
 - Options are stably sorted by visible label length, longest first. Equal-length labels retain their supplied order.
 - Each option keeps its complete label; text is not truncated, clipped, or replaced with an ellipsis.
+- If a single label is wider than the entire available row, its text may wrap within that option rather than overflow or disappear.
 - Options use intrinsic text width and wrap onto additional rows when the available container width is exhausted. The longest labels are therefore prioritized on the first row, with shorter labels following.
 - Rows have zero vertical gap and controls have zero vertical margins. Each option retains its own value, disabled state, and single/multi-selection semantics after sorting.
 - `autoArrange={false}` is an explicit opt-out for cases where supplied order carries semantic meaning. Custom React labels can provide `labelText` for deterministic sorting.
