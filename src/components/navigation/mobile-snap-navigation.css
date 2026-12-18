@@ -1,13 +1,13 @@
 /* Compact mobile top navigation: snap-accordion page rail with pinned logo, menu, and profile cells.
  *
- * The bar is 32px tall, which is a 28px compact control plus its two 2px strokes. Children supply their own
- * block borders and dividers so the accordion's rail reads as one continuous surface with the pinned cells.
+ * The bar is exactly one compact control tall, 28px including its 2px strokes. It bleeds to the screen edges
+ * with square corners, so it reads as the top of the page rather than a floating control, and the page rail keeps
+ * the global compact geometry: 24px filled glyphs and 24px label type, the same as the split accordion.
  */
 
 .vt-mobile-snap {
-  --vt-mobile-snap-height: 32px;
+  --vt-mobile-snap-height: 28px;
   --vt-mobile-snap-stroke: 2px;
-  --vt-mobile-snap-radius: 4px;
   position: relative;
   box-sizing: border-box;
   width: 100%;
@@ -22,7 +22,7 @@
   display: flex;
   align-items: stretch;
   width: 100%;
-  height: var(--vt-mobile-snap-height);
+  height: 100%;
 }
 
 .vt-mobile-snap__logo {
@@ -30,11 +30,11 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 58px;
+  width: auto;
   height: 100%;
-  border: var(--vt-mobile-snap-stroke) solid #000;
-  border-right: 0;
-  border-radius: var(--vt-mobile-snap-radius) 0 0 var(--vt-mobile-snap-radius);
+  padding: 0 8px 0 6px;
+  border-block: var(--vt-mobile-snap-stroke) solid #000;
+  border-right: var(--vt-mobile-snap-stroke) solid #000;
   background: #fff;
   overflow: hidden;
 }
@@ -44,22 +44,20 @@
   box-sizing: border-box;
   display: flex;
   align-items: baseline;
-  gap: 1px;
   cursor: pointer;
-  padding: 0 4px;
+  white-space: nowrap;
   font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
   font-weight: 1000;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
   letter-spacing: -0.03em;
   text-transform: uppercase;
 }
 
+/* Brand mark colours, matching the shell logo: ink, then the cyan second word. */
 .vt-mobile-snap__logo button span:last-child {
-  color: #000;
-  background: #c0f240;
-  padding: 0 2px;
-  border-radius: 2px;
+  color: #36e0f6;
+  margin-left: 1px;
 }
 
 .vt-mobile-snap__pages {
@@ -69,11 +67,7 @@
 }
 
 .vt-mobile-snap__pages .vt-snap-accordion {
-  height: var(--vt-mobile-snap-height);
-  /* A 24px label face is the donor's compact type, but inside a 32px bar beside a logo and two action cells it
-     would leave room for barely two closed icons at 390px. The bar sets a smaller face; the primitive keeps 24px. */
-  --vt-snap-font: 15px;
-  --vt-snap-icon: 15px;
+  height: 100%;
 }
 
 .vt-mobile-snap__action {
@@ -93,10 +87,6 @@
 
 .vt-mobile-snap__action--menu {
   border-right: var(--vt-mobile-snap-stroke) solid #000;
-}
-
-.vt-mobile-snap__action--profile {
-  border-radius: 0 var(--vt-mobile-snap-radius) var(--vt-mobile-snap-radius) 0;
 }
 
 .vt-mobile-snap__action:focus-visible {
@@ -149,7 +139,11 @@
 
 @media (max-width: 359px) {
   .vt-mobile-snap__logo {
-    width: 46px;
+    padding: 0 6px 0 4px;
+  }
+
+  .vt-mobile-snap__logo button {
+    font-size: 9px;
   }
 
   .vt-mobile-snap__action {

@@ -66,7 +66,7 @@ const pageItems = (onNavigate: (path: string) => void): StudioSnapAccordionItem[
     label: pageLabelFor(item),
     color: getNavPaletteColor(item.paletteIndex),
     pairColor: getNavPaletteColor(item.paletteIndex + 1),
-    icon: <NavIcon id={item.iconId} size={16} weight="fill" />,
+    icon: <NavIcon id={item.iconId} size={24} weight="fill" />,
     onActivate: () => onNavigate(item.path),
   }));
 
@@ -213,6 +213,7 @@ export function MobileSnapNavigation({
             motion="glide"
             arrows="none"
             fullBleed
+            touchActivation="reveal"
             currentIndex={currentIndex >= 0 ? currentIndex : undefined}
             openIndex={openIndex}
             openOnHover
@@ -228,7 +229,7 @@ export function MobileSnapNavigation({
           aria-controls="vt-mobile-navigation-drawer"
           style={{ background: GREEN }}
         >
-          <Menu aria-hidden="true" size={16} strokeWidth={3} />
+          <Menu aria-hidden="true" size={18} strokeWidth={3} />
         </button>
         <button
           type="button"
@@ -238,7 +239,7 @@ export function MobileSnapNavigation({
           aria-expanded={view === "account"}
           style={{ background: PURPLE }}
         >
-          {profile ?? <UserRound aria-hidden="true" size={16} />}
+          {profile ?? <UserRound aria-hidden="true" size={18} />}
         </button>
       </div>
       <div className="vt-mobile-snap__account" aria-hidden={view === "account" ? undefined : "true"}>
