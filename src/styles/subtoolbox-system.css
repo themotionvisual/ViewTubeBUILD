@@ -4459,15 +4459,11 @@
   height: auto !important;
   min-height: 44px;
   flex-wrap: wrap;
-  gap: 4px;
+  row-gap: 0;
+  column-gap: 0;
+  gap: 0;
+  margin-block: 0;
   overflow: visible !important;
-}
-.vault-media-type-filter > button {
-  flex: 1 1 auto;
-  min-width: 44px;
-  min-height: 44px;
-  height: auto !important;
-  white-space: nowrap;
 }
 
 /* Keep the whole surface flush with its background during press; dropdown/menu
