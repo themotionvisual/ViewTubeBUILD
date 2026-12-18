@@ -209,7 +209,7 @@ describe("CreatorVaultOS mobile card density", () => {
   expect(source).toContain('level="l0"')
   const css = fs.readFileSync(path.resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
   const start = css.indexOf(".vault-media-type-filter {")
-  const end = css.indexOf("\\n}", start) + 2
+  const end = css.indexOf("\n}", start) + 2
   const filterCss = css.slice(start, end)
   expect(filterCss).toContain("flex-wrap: wrap")
   expect(filterCss).toContain("row-gap: 0")
