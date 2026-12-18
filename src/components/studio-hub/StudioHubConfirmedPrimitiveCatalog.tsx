@@ -391,7 +391,7 @@ const conciseFamilyHeaders: Record<string, string> = {
 };
 const Family: React.FC<{ title: string; children: React.ReactNode; provenance: React.ReactNode; nonDefaultSettings?: string[]; defaultOpen?: boolean; primitive?: string }> = ({ title, children, provenance, nonDefaultSettings = [], defaultOpen = false, primitive }) => (
   <details
-    className={`vt-confirmed-family vt-confirmed-primitive-module ${/Button|Split-left/.test(title) && !/Icon Button Rail Text Inputs/.test(title) ? "vt-confirmed-button-family" : ""}`}
+    className={`vt-confirmed-family vt-confirmed-primitive-module ${/Button|Split-left/.test(title) && !/Segmented|Icon Button Rail Text Inputs/.test(title) ? "vt-confirmed-button-family" : ""}`}
     data-vt-confirmed-primitive={primitive || "true"}
     data-vt-library-component={primitive || undefined}
     data-vt-primitive-title={title}
