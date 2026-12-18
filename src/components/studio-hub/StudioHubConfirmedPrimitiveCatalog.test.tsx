@@ -29,39 +29,6 @@ describe("confirmed composite primitive catalog", () => {
     expect(containment).toMatch(/@media\s*\(max-width:\s*720px\)/)
   })
 
-  it("gives every adaptive segmented primitive its own five-tier CPL module", () => {
-    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
-    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
-    expect(source).toContain("ADAPTIVE ROWS")
-    expect((html.match(/data-vt-studio-segmented-auto-arrange="longest-first"/g) ?? [])).toHaveLength(20)
-    for (const label of ["EXTRA IMAGE", "LONG VIDEO", "AUDIO", "DOCS", "ALL"]) expect(html).toContain(label)
-    for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
-      expect(html).toContain(`data-vt-primitive-title="${primitive} · `)
-      for (const version of ["supreme", "standard", "compact", "mini", "micro"]) {
-        expect(html).toContain(`data-vt-library-component="${primitive}" data-vt-library-version="${version}"`)
-      }
-    }
-    expect(html).toContain('data-vt-primitive-title="StudioSegmentedIconButtonGroup · Standard"')
-    for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect"]) {
-      const module = html.match(new RegExp(`<details class="([^"]*)"[^>]*data-vt-primitive-title="${primitive} · `))
-      expect(module?.[1] ?? "").not.toContain("vt-confirmed-button-family")
-    }
-    const directStart = source.indexOf("const ConfirmedDirectPrimitiveRows")
-    const directEnd = source.indexOf("const ConfirmedStudioCounterFamily", directStart)
-    const directRows = source.slice(directStart, directEnd)
-    expect(directRows).not.toContain("StudioSegmentedButton")
-    expect(directRows).not.toContain("StudioSegmentedMultiSelect")
-  })
-
-  it("places both interactive and read-only checklists in the dedicated Action & Checklist module", () => {
-    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
-    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
-    expect(html).toContain('data-vt-primitive-title="Direct Primitives · Action & Checklist · Standard"')
-    expect(html).toContain('data-vt-library-component="StudioInteractiveChecklist"')
-    expect(html).toContain('data-vt-library-component="StudioResourceChecklist"')
-    expect(source).not.toContain('data-vt-library-component="StudioInteractiveChecklist"><span>Interactive Checklist')
-  })
-
   it("retains solid/rainbow status badges, flush navigation tabs, and LED motion specimens", () => {
     const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
     expect(source).toContain("LED BADGE · SOLID + RAINBOW")
@@ -114,10 +81,8 @@ describe("confirmed composite primitive catalog", () => {
     expect(source).toContain('data-vt-library-component="StudioCollapsingTwoLineModule"')
     expect(source).toContain('title="InterModule · Standard"')
     expect(source).toContain('title="Split Accordion · Train Motion"')
-    const directPrimitiveEntries = [...representative.matchAll(/data-vt-library-component="([^"]+)"(?: data-vt-library-version="([^"]+)")?/g)]
-    const directPrimitiveKeys = directPrimitiveEntries.map((match) => `${match[1]}:${match[2] ?? "standard"}`)
-    const directPrimitiveNames = directPrimitiveEntries.map((match) => match[1])
-    expect(new Set(directPrimitiveKeys).size).toBe(directPrimitiveKeys.length)
+    const directPrimitiveNames = [...representative.matchAll(/data-vt-library-component="([^"]+)"/g)].map((match) => match[1])
+    expect(new Set(directPrimitiveNames).size).toBe(directPrimitiveNames.length)
     for (const primitive of [
       "StudioBrainStatusIndicator", "StudioInterModule", "StudioTwoLineInterModule",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule",
@@ -1432,4 +1397,15 @@ describe("Studio CPL visual parity corrections", () => {
     expect(css).toContain("outline: 0 !important")
     expect(css).toContain("box-shadow: none !important")
   })
+  it("keeps segmented controls in their original Direct Imported Primitive Representatives placement", () => {
+    const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
+    expect(html).toContain("SEGMENTED CONTROLS · SINGLE + MULTI SELECT")
+    for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect", "StudioSegmentedIconButtonGroup"]) {
+      expect((html.match(new RegExp(`data-vt-library-component="${primitive}"`, "g")) ?? []).length).toBe(1)
+    }
+    expect(html).not.toContain("ADAPTIVE ROWS")
+    expect(html).not.toContain("StudioSegmentedButton · Five Sizes")
+    expect(html).toContain('data-vt-library-component="StudioResourceChecklist"')
+  })
+
 })

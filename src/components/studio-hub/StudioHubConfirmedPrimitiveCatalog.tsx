@@ -391,7 +391,7 @@ const conciseFamilyHeaders: Record<string, string> = {
 };
 const Family: React.FC<{ title: string; children: React.ReactNode; provenance: React.ReactNode; nonDefaultSettings?: string[]; defaultOpen?: boolean; primitive?: string }> = ({ title, children, provenance, nonDefaultSettings = [], defaultOpen = false, primitive }) => (
   <details
-    className={`vt-confirmed-family vt-confirmed-primitive-module ${/Button|Split-left/.test(title) && !/Segmented|Icon Button Rail Text Inputs/.test(title) ? "vt-confirmed-button-family" : ""}`}
+    className={`vt-confirmed-family vt-confirmed-primitive-module ${/Button|Split-left/.test(title) && !/Icon Button Rail Text Inputs/.test(title) ? "vt-confirmed-button-family" : ""}`}
     data-vt-confirmed-primitive={primitive || "true"}
     data-vt-library-component={primitive || undefined}
     data-vt-primitive-title={title}
@@ -501,62 +501,6 @@ const ConfirmedPrimitiveGridOverview: React.FC = () => {
   )
 }
 
-
-const CONFIRMED_SEGMENTED_SIZES = ["supreme", "standard", "compact", "mini", "micro"] as const
-const CONFIRMED_SEGMENTED_OPTIONS = [
-  { value: "all", label: "ALL", icon: <Home aria-hidden="true" /> },
-  { value: "video", label: "LONG VIDEO", icon: <Sparkles aria-hidden="true" /> },
-  { value: "image", label: "EXTRA IMAGE", icon: <Info aria-hidden="true" /> },
-  { value: "audio", label: "AUDIO", icon: <Search aria-hidden="true" /> },
-  { value: "docs", label: "DOCS", icon: <Settings2 aria-hidden="true" /> },
-]
-
-/** Each segmented primitive owns an independent CPL family module. */
-const ConfirmedSegmentedControlFamilies: React.FC = () => {
-  const rows = (primitive: string, render: (size: typeof CONFIRMED_SEGMENTED_SIZES[number]) => React.ReactNode) => (
-    <>{CONFIRMED_SEGMENTED_SIZES.map((size) => (
-      <div key={size} className="vt-confirmed-variant is-full-row" data-vt-library-component={primitive} data-vt-library-version={size}>
-        <span>{primitive} · {size.toUpperCase()} · ADAPTIVE ROWS · FULL LABELS</span>
-        {render(size)}
-      </div>
-    ))}</>
-  )
-  const provenance = (primitive: string) => <Provenance
-    primitive={primitive}
-    tsx="src/studio-ui/primitives/StudioSegmentedControls.tsx"
-    css="src/styles/studio-segmented-controls.css + src/styles/studio-control-split.css"
-    tokens="Five canonical Studio size brackets; split-left rail inherits the same global geometry and typography tokens."
-    imports={["src/studio-ui/primitives/StudioSegmentedControls.tsx", "src/styles/studio-segmented-controls.css"]}
-  />
-  return (
-    <>
-      <Family title="StudioSegmentedButton · Five Sizes" primitive="StudioSegmentedButton" provenance={provenance("StudioSegmentedButton")}>
-        {rows("StudioSegmentedButton", (size) => <StudioSegmentedButton sizeVariant={size} ariaLabel={`${size} segmented single-select specimen`} defaultValue="video" autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
-      </Family>
-      <Family title="StudioSegmentedMultiSelect · Five Sizes" primitive="StudioSegmentedMultiSelect" provenance={provenance("StudioSegmentedMultiSelect")}>
-        {rows("StudioSegmentedMultiSelect", (size) => <StudioSegmentedMultiSelect sizeVariant={size} ariaLabel={`${size} segmented multi-select specimen`} defaultValues={["video", "image"]} autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
-      </Family>
-      <Family title="StudioSplitLeftSegmentedButton · Five Sizes" primitive="StudioSplitLeftSegmentedButton" provenance={provenance("StudioSplitLeftSegmentedButton")}>
-        {rows("StudioSplitLeftSegmentedButton", (size) => <StudioSplitLeftSegmentedButton sizeVariant={size} ariaLabel={`${size} split-left segmented single-select specimen`} defaultValue="video" autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
-      </Family>
-      <Family title="StudioSplitLeftSegmentedMultiSelect · Five Sizes" primitive="StudioSplitLeftSegmentedMultiSelect" provenance={provenance("StudioSplitLeftSegmentedMultiSelect")}>
-        {rows("StudioSplitLeftSegmentedMultiSelect", (size) => <StudioSplitLeftSegmentedMultiSelect sizeVariant={size} ariaLabel={`${size} split-left segmented multi-select specimen`} defaultValues={["video", "image"]} autoArrange options={CONFIRMED_SEGMENTED_OPTIONS} />)}
-      </Family>
-      <Family title="StudioSegmentedIconButtonGroup · Standard" primitive="StudioSegmentedIconButtonGroup" provenance={provenance("StudioSegmentedIconButtonGroup")}>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup" data-vt-library-version="standard">
-          <span>STUDIO SEGMENTED ICON BUTTON GROUP · STANDARD</span>
-          <StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[
-            { value: "video", label: "Video", icon: <Home aria-hidden="true" /> },
-            { value: "image", label: "Image", icon: <Info aria-hidden="true" /> },
-            { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> },
-            { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> },
-            { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> },
-          ]} />
-        </div>
-      </Family>
-    </>
-  )
-}
 
 const ConfirmedActionChecklistFamily: React.FC = () => (
   <Family
@@ -691,6 +635,12 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPlayPauseButton"><span>Play / Pause Button · STANDARD · SELECTED / PLAYING</span><StudioPlayPauseButton defaultPlaying={true} sizeVariant="standard" aria-label="Play pause selected standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioResourceSplitButton"><span>Resource Split Button · STANDARD</span><StudioResourceSplitButton icon={<Search aria-hidden="true" />} category="GUIDE" title="CREATOR STRATEGY" time="8 MIN" level="BEGINNER" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="ResourceLibrarySplitButton"><span>Resource Library Split Button · STANDARD COMPOSITION</span><StudioSplitLeftButton type="button" sizeVariant="standard" icon={<Home aria-hidden="true" />} aria-label="Open resource guide"><span style={{display:"flex",flexDirection:"column",alignItems:"flex-start",minWidth:0}}><strong>YOUTUBE STRATEGY GUIDE</strong><small>ANALYTICS · DATA QUALITY · 8 MIN READ</small></span></StudioSplitLeftButton></div>
+        <h4 className="vt-confirmed-representative-heading">SEGMENTED CONTROLS · SINGLE + MULTI SELECT</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedButton"><span>Segmented Button · SINGLE SELECT · STANDARD</span><StudioSegmentedButton sizeVariant="standard" ariaLabel="Standard segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedMultiSelect"><span>Segmented Multi-Select · STANDARD</span><StudioSegmentedMultiSelect sizeVariant="standard" ariaLabel="Standard segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedButton"><span>Split-Left Segmented Button · SINGLE SELECT · STANDARD</span><StudioSplitLeftSegmentedButton sizeVariant="standard" ariaLabel="Standard split-left segmented single-select specimen" defaultValue="video" options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftSegmentedMultiSelect"><span>Split-Left Segmented Multi-Select · STANDARD</span><StudioSplitLeftSegmentedMultiSelect sizeVariant="standard" ariaLabel="Standard split-left segmented multi-select specimen" defaultValues={["video", "image"]} options={[{ value: "all", label: "ALL", icon: <Home aria-hidden="true" /> }, { value: "video", label: "VIDEO", icon: <Sparkles aria-hidden="true" /> }, { value: "image", label: "IMAGE", icon: <Info aria-hidden="true" /> }]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSegmentedIconButtonGroup"><span>Segmented Icon Button Group · FIVE SQUARE ICON FACES · STANDARD</span><StudioSegmentedIconButtonGroup sizeVariant="standard" ariaLabel="Five-option icon-only segmented group" defaultValue="video" options={[{ value: "video", label: "Video", icon: <Home aria-hidden="true" /> }, { value: "image", label: "Image", icon: <Info aria-hidden="true" /> }, { value: "audio", label: "Audio", icon: <Search aria-hidden="true" /> }, { value: "docs", label: "Documents", icon: <Settings2 aria-hidden="true" /> }, { value: "all", label: "All media", icon: <Sparkles aria-hidden="true" /> }]} /></div>
         <h4 className="vt-confirmed-representative-heading">ICON BUTTONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButton"><span>Square Icon Button · STANDARD</span><StudioSquareIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" aria-label="Square icon button standard specimen" sizeVariant="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
@@ -1782,7 +1732,6 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
     <div className="vt-confirmed-catalog vt-confirmed-catalog--representatives" data-vt-representatives="true">
       <ConfirmedPrimitiveGridOverview />
       <ConfirmedDirectPrimitiveRows />
-      <ConfirmedSegmentedControlFamilies />
       <ConfirmedActionChecklistFamily />
     </div>
     <ConfirmedCatalogFamilyGroups>
