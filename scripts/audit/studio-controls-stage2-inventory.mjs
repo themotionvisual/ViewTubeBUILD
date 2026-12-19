@@ -197,12 +197,12 @@ export function buildStage2Inventory(report) {
 }
 
 export function renderStage2Markdown(inventory) {
-  const summary = Object.entries(inventory.summary).map(([key, value]) => `- ${key}: ${value}`).join("\\n");
+  const summary = Object.entries(inventory.summary).map(([key, value]) => `- ${key}: ${value}`).join("\n");
   const rows = inventory.designs.map((row) =>
     `| ${row.name} | ${row.group} / ${row.module} | ${row.kind} | ${row.sourceFile ?? "UNRESOLVED"} | ${row.cssDependencies.length} | ${row.productionConsumers.length} | ${row.testConsumers.length} | ${row.catalog.status} |`
-  ).join("\\n");
-  const groupRows = inventory.groups.map((group) => `### ${group.name} ( ${group.designs.length} )\\n\\n${group.designs.map((name) => `- ${name}`).join("\\n")}`).join("\\n\\n");
-  const findings = inventory.findings.map((row) => `- ${row.type}: ${row.name ?? row.importer ?? "unknown"} ${row.specifier ?? ""}`).join("\\n") || "- None";
+  ).join("\n");
+  const groupRows = inventory.groups.map((group) => `### ${group.name} ( ${group.designs.length} )\n\n${group.designs.map((name) => `- ${name}`).join("\n")}`).join("\n\n");
+  const findings = inventory.findings.map((row) => `- ${row.type}: ${row.name ?? row.importer ?? "unknown"} ${row.specifier ?? ""}`).join("\n") || "- None";
   return `# Stage 2 — Studio Controls Production Inventory & Dependency Map
 
 **Generated:** source-derived by \`scripts/audit/studio-controls-stage2-inventory.mjs\`
@@ -228,11 +228,11 @@ These exported declarations are recorded separately from visual designs (types, 
 
 | Symbol | Declaration kind | Type-only | Source |
 |---|---|---:|---|
-${inventory.supportDeclarations.map((row) => `| ${row.name} | ${row.kind} | ${row.typeOnly ? "yes" : "no"} | ${row.file} |`).join("\\n")}
+${inventory.supportDeclarations.map((row) => `| ${row.name} | ${row.kind} | ${row.typeOnly ? "yes" : "no"} | ${row.file} |`).join("\n")}
 
 ## Catalog-reachable specimen modules
 
-${inventory.catalogModules.map((file) => `- ${file}`).join("\\n")}
+${inventory.catalogModules.map((file) => `- ${file}`).join("\n")}
 
 ## Findings requiring review
 
@@ -246,7 +246,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const inventory = buildStage2Inventory(registry);
   const output = path.join(root, "reports/studio-controls-stage2");
   fs.mkdirSync(output, { recursive: true });
-  fs.writeFileSync(path.join(output, "studio-controls-inventory.json"), JSON.stringify(inventory, null, 2) + "\\n");
+  fs.writeFileSync(path.join(output, "studio-controls-inventory.json"), JSON.stringify(inventory, null, 2) + "\n");
   fs.writeFileSync(path.join(output, "studio-controls-inventory.md"), renderStage2Markdown(inventory));
   console.log(JSON.stringify(inventory.summary, null, 2));
   if (inventory.designs.some((row) => !row.sourceFile) || inventory.summary.unresolvedLocalImports > 0) process.exitCode = 1;
