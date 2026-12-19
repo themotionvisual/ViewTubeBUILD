@@ -278,3 +278,6 @@ export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmented
 
 export { StudioSegmentedIconButtonGroup } from "./primitives/StudioSegmentedIconButtonGroup"
 export type { StudioSegmentedIconButtonGroupProps, StudioSegmentedIconOption } from "./primitives/StudioSegmentedIconButtonGroup"
+
+export { StudioThreePositionSwitch } from "./primitives/StudioThreePositionSwitch"
+export type { StudioThreePositionSwitchProps, StudioThreePosition, StudioThreePositionSwitchSkin } from "./primitives/StudioThreePositionSwitch"
