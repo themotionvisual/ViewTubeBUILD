@@ -48,12 +48,13 @@ export const resolveBrainRetryInput = <TSnapshot,>(input: {
 
 
 /** Exact model-visible payload captured for a completed or interrupted turn. */
-export interface BrainModelInputSnapshot<TEvidenceRecord = unknown, TCreatorAnswerEvidenceRecord = TEvidenceRecord> {
+export interface BrainModelInputSnapshot<TEvidenceRecord = unknown, TCreatorAnswerEvidenceRecord = TEvidenceRecord, TProducerEvidenceRecord = TEvidenceRecord> {
  systemInstruction?: string
  history?: unknown[]
  userText?: unknown
  evidenceRecords?: TEvidenceRecord[]
  creatorAnswerEvidenceRecords?: TCreatorAnswerEvidenceRecord[]
+ producerEvidenceRecords?: TProducerEvidenceRecord[]
 }
 
 /**
