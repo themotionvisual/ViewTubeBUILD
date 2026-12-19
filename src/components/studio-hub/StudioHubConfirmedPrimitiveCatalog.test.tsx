@@ -216,6 +216,7 @@ describe("confirmed composite primitive catalog", () => {
     expect(source).not.toMatch(/StudioChatComposerDock|StudioChatResponseShell|StudioResponseMetaRow|StudioActionButton|MetadataEditorRecipe|SearchResultsRecipe/);
     expect(source).toContain("useConfirmedAdditionalPrimitiveSections")
     expect(source).not.toContain('title="Compatibility Field Exports · Standard"')
+    expect(source).not.toMatch(/StudioInput|Studioarea/)
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
     expect(source).toContain('title="Component Grid · Grid / Cell / Row"')
   })
