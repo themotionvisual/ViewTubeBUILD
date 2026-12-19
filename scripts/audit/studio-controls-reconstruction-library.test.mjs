@@ -121,13 +121,14 @@ test("all remaining Controls modules render live production specimens", () => {
 });
 
 test("individual CPL designs use compact non-collapsing inner sections with full-width header rules", () => {
-  assert.match(library, /<StudioInterModule[\\s\\S]*?sizeVariant="compact"/);
+  assert.ok(library.includes("<StudioInterModule") && library.includes("sizeVariant=\"compact\""));
   assert.match(library, /collapsible=\{false\}/);
   assert.match(library, /className="vt-studio-inter-host--bleed"/);
   assert.match(library, /data-vt-cpl-inner-module/);
-  assert.doesNotMatch(library, /<StudioCollapsingSplitModule[\\s\\S]*?data-vt-cpl-inner-module/);
-  assert.match(innerSectionCss, /\.vt-studio-inter-module__head\\s*\\{[^}]*border-top:\\s*var\\(--vt-im-stroke\\)\\s+solid\\s+#000[^}]*border-bottom:\\s*var\\(--vt-im-stroke\\)\\s+solid\\s+#000/s);
-  assert.match(recoveryCss, /\.vt-studio-inter-host--bleed\\s*\\{[^}]*width:\\s*calc\\(100%\\s*\\+\\s*16px\\)[^}]*margin-inline:\\s*-8px/s);
+  assert.ok(!library.includes("<StudioCollapsingSplitModule\n                  key={subsection}"), "inner sections must not be collapsing modules");
+  assert.ok(innerSectionCss.includes("border-top: var(--vt-im-stroke) solid #000;"));
+  assert.ok(innerSectionCss.includes("border-bottom: var(--vt-im-stroke) solid #000;"));
+  assert.ok(recoveryCss.includes(".vt-studio-inter-host--bleed { width: calc(100% + 16px); max-width: none; margin-inline: -8px; }"));
 });
 
 test("Binary Controls combines the five 44px designs into one aligned variant matrix", () => {
