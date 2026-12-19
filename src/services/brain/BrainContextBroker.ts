@@ -16,7 +16,7 @@ import type { CreatorContextEnvelope } from "./CreatorContextResolver"
 import { buildAlgorithmIntelligenceContext, type AlgorithmIntelligencePortfolio } from "./AlgorithmIntelligenceOrchestrator"
 import { resolveBrainContextSections } from "./BrainContextResolution"
 import type { BrainEvidenceClaim, BrainEvidenceHealth } from "./BrainEvidenceContract"
-import { formatEvidenceRecordForPrompt, type EvidenceRecord } from "./EvidenceRecord"
+import { formatEvidenceRecordForPrompt, getEvidenceRecordsActuallyRendered, type EvidenceRecord } from "./EvidenceRecord"
 import { fingerprintBrainEvidenceRecords, isBrainEvidenceRecordQualityInSync, type BrainEvidenceRecordQualityReport } from "./BrainEvidenceQuality"
 import { PRODUCER_EVIDENCE_HEADING, resolveProducerEvidenceSection, type BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
 
