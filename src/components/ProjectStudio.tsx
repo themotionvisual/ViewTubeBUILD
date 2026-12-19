@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { useBrain } from '../context/useBrain';
 import { CustomIcon } from './CustomIcon';
 import { SubToolbox, ToolboxScaffold } from './Toolbox';
-import { ToolboxBodyModeSwitch } from "./subtoolbox/ToolboxBodyModeSwitch";
+import { ToolboxBodyModeSwitch } from "./subtoolbox/ToolboxBodyModeSwitch"
 import {
     Calendar,
     Plus,
