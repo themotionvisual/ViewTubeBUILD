@@ -3,13 +3,16 @@ import { render, screen, fireEvent } from "@testing-library/react"
 import { StudioScriptAssemblyModule } from "./StudioScriptAssemblyModule"
 
 describe("StudioScriptAssemblyModule", () => {
-  it("renders the four bands and calculates allocated time from chapters", () => {
-    render(<StudioScriptAssemblyModule chapters={[{ id: "hook", label: "HOOK", durationSec: 30 }, { id: "body", label: "BODY", durationSec: 90 }]} />)
+  it("renders the four bands in their intended order and calculates allocated time", () => {
+    const { container } = render(<StudioScriptAssemblyModule chapters={[{ id: "hook", label: "HOOK", durationSec: 30 }, { id: "body", label: "BODY", durationSec: 90 }]} />)
     expect(screen.getByText("YOUR SCRIPT PIECES · 0")).toBeTruthy()
     expect(screen.getByText("ALLOCATED · 2:00")).toBeTruthy()
     expect(screen.getByText(/TARGET · 2:00/)).toBeTruthy()
     expect((screen.getByRole("button", { name: "ASSEMBLE SCRIPT" }) as HTMLButtonElement).disabled).toBe(true)
+    const bands = Array.from(container.querySelectorAll("[data-band]")).map(node => node.getAttribute("data-band"))
+    expect(bands).toEqual(["inventory", "section", "timeline", "cta"])
   })
+
   it("supports controlled section state and chapter/assemble actions", () => {
     const onSectionOpenChange = vi.fn(), onChapterClick = vi.fn(), onAssemble = vi.fn()
     render(<StudioScriptAssemblyModule defaultSectionOpen={false} onSectionOpenChange={onSectionOpenChange}
