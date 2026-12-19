@@ -1,5 +1,6 @@
 import React from "react"
 import { StudioPublishingCard } from "../../studio-ui/compositions/StudioPublishingCard"
+import { StudioThreePositionSwitch } from "../../studio-ui"
 import { StudioSplitLeftTextInput, StudioSplitRightTextInput, StudioResourceSplitButton, StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect, StudioSegmentedIconButtonGroup } from "../../studio-ui"
 import { Check, Home, Info, Search, Settings2, Sparkles } from "lucide-react"
 import { StudioSnapAccordionCatalogSpecimens } from "./StudioSnapAccordionCatalogSpecimens"
@@ -571,6 +572,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [doubleSideTextRightValue, setDoubleSideTextRightValue] = React.useState("64")
   const [compatToggleValue, setCompatToggleValue] = React.useState(false)
   const [compatSwitchValue, setCompatSwitchValue] = React.useState(false)
+  const [threePositionValue, setThreePositionValue] = React.useState<0 | 1 | 2>(1)
   const [compatRadioValue, setCompatRadioValue] = React.useState(false)
   const [compatCheckValue, setCompatCheckValue] = React.useState(false)
   const [compatXValue, setCompatXValue] = React.useState(false)
@@ -685,6 +687,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioBrainStatusBadge"><span>Brain Status Badge · STANDARD</span><StudioBrainStatusBadge label="READY" tone="green" appearance="tinted" /></div>
         <h4 className="vt-confirmed-representative-heading">SWITCHES / TOGGLES / RADIO / CHECKBOX</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSwitch"><span>Switch · STANDARD</span><StudioSwitch shape="round" skin="solid" checked={false} aria-label="Switch standard specimen" /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioThreePositionSwitch"><span>Three-position rounded switch · STANDARD</span><StudioThreePositionSwitch value={threePositionValue} onValueChange={setThreePositionValue} aria-label="Three-position switch specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studioswitch"><span>Studioswitch · STANDARD ALIAS</span><Studioswitch shape="round" skin="solid" checked={compatSwitchValue} onClick={() => setCompatSwitchValue(value => !value)} aria-label="Studioswitch compatibility specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioRadio"><span>Radio · STANDARD</span><StudioRadio skin="solid" checked={compatRadioValue} onClick={() => setCompatRadioValue(value => !value)} sizeVariant="standard" aria-label="Radio standard specimen" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCheckbox"><span>Checkbox · STANDARD</span><StudioCheckbox skin="solid" checked={compatCheckValue} onClick={() => setCompatCheckValue(value => !value)} sizeVariant="standard" aria-label="Checkbox standard specimen" /></div>
