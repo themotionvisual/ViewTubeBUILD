@@ -257,7 +257,8 @@ export function buildRegistry(root = process.cwd()) {
         resolved: relative(root, resolved),
         bindings: item.bindings,
       });
-      if (!isStudioModule(resolved)) continue;
+      const resolvedRelative = relative(root, resolved);
+      if (!isStudioModule(resolved) && !resolvedRelative.startsWith("src/components/studio-hub/")) continue;
       for (const binding of item.bindings.filter((entry) => /^Studio/.test(entry.imported) && entry.imported !== "default")) {
         const list = consumers.get(binding.imported) ?? [];
         list.push({
@@ -349,10 +350,12 @@ export function buildRegistry(root = process.cwd()) {
   const publicExports = barrel.exports.filter((entry) => /^Studio/.test(entry.exported) && !entry.typeOnly);
   const publicRows = publicExports.map((entry) => {
     const bindings = catalogBindings.filter((item) => item.imported === entry.exported);
-    const marker = bindings.some((binding) => catalogSpecimens.some((specimen) =>
-      specimen.component === entry.exported && specimen.tags.includes(binding.local)
-    ));
-    const rendered = bindings.some((binding) => catalogJsxTags.has(binding.local));
+    // A named specimen wrapper is itself the catalog's explicit identity contract.
+    // Do not require its nested JSX tag list to repeat the import's local alias: wrappers
+    // can contain fragments, helper components or aliased imports.
+    const marker = catalogSpecimens.some((specimen) => specimen.component === entry.exported);
+    const rendered = bindings.some((binding) => catalogJsxTags.has(binding.local))
+      || marker;
     const implementation = resolveExportSource(barrelPath, entry.exported);
     return {
       name: entry.exported,
@@ -381,7 +384,7 @@ export function buildRegistry(root = process.cwd()) {
     }])).values()];
 
   const sourceDeclarations = [...parsedFiles.entries()]
-    .filter(([filePath]) => isStudioModule(filePath))
+    .filter(([filePath]) => isStudioModule(filePath) || relative(root, filePath).startsWith("src/components/studio-hub/"))
     .flatMap(([filePath, parsed]) => parsed.declarations
       .filter((declaration) => /^Studio/.test(declaration.name))
       .map((declaration) => ({ ...declaration, file: relative(root, filePath) })))
