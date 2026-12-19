@@ -17,16 +17,17 @@ test("seven Vault compositions and provisional progress primitive exist and are 
   assert.ok(barrel.includes('export { StudioProgressBar } from "./primitives/StudioProgressBar"'))
 })
 
-test("CPL renders every new composition and all four asset layouts", () => {
-  const taxonomy = read("src/components/studio-hub/confirmedCatalogTaxonomy.ts")
-  const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+test("the active Development CPL renders every Vault composition and all four asset layouts", () => {
+  const reconstruction = read("src/views/development/StudioControlsReconstructionLibrary.tsx")
+  const specimens = read("src/views/development/StudioControlsCplSpecimens.tsx")
+  const vaultSpecimens = read("src/views/development/StudioCplVaultCompositionsSpecimen.tsx")
   for (const name of compositions) {
-    assert.ok(taxonomy.includes(name), name + " is in the catalog taxonomy")
-    assert.ok(catalog.includes('data-vt-library-component="' + name + '"'), name + " has a specimen")
+    assert.ok(reconstruction.includes(name), name + " is registered in the active CPL")
+    assert.ok(specimens.includes(name) || vaultSpecimens.includes(name), name + " has a live specimen")
   }
-  for (const layout of ["media", "square", "tall", "half"]) assert.ok(catalog.includes('layout="' + layout + '"'), layout + " asset layout is represented")
-  assert.ok(catalog.includes('data-vt-library-component="StudioProgressBar" data-vt-library-status="provisional"'))
-  assert.ok(taxonomy.includes("Vault Compositions"))
+  for (const layout of ["media", "square", "tall", "half"]) assert.ok(vaultSpecimens.includes('"' + layout + '"'), layout + " asset layout is represented")
+  assert.ok(reconstruction.includes("Progress & Health"))
+  assert.ok(reconstruction.includes("Vault Compositions"))
 })
 
 test("three width exceptions and the scoped 1.72:1 switch rail exception are registered", () => {
@@ -70,4 +71,20 @@ test("split switch row embeds the canonical rectangular StudioSwitch without a n
   assert.doesNotMatch(component, /vt-studio-split-switch-row__thumb/)
   assert.match(css, /\.vt-studio-split-switch-row \[data-vt-studio-split-rail\][\s\S]*?padding: 0 !important/)
   assert.match(css, /\.vt-studio-split-switch-row \.vt-studio-split-switch-row__primitive[\s\S]*?width: 100%[\s\S]*?height: 100%/)
+})
+
+
+test("the active Development CPL registers Script Assembly and the complete Vault composition set", () => {
+  const reconstruction = read("src/views/development/StudioControlsReconstructionLibrary.tsx")
+  const specimens = read("src/views/development/StudioControlsCplSpecimens.tsx")
+  const scriptSpecimen = read("src/components/studio-hub/StudioScriptAssemblyModuleCatalogSpecimen.tsx")
+  for (const subsection of ["Progress & Health", "Script Assembly & Timeline", "Vault Compositions"]) {
+    assert.ok(reconstruction.includes(subsection), subsection + " subsection is mounted in the active CPL")
+  }
+  for (const name of ["StudioScriptAssemblyModule", "StudioProgressBar", "StudioMeterRow", "StudioSplitSwitchRow", "StudioSettingsPanel", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker"]) {
+    assert.ok(reconstruction.includes(name), name + " is registered in the active CPL")
+  }
+  for (const name of ["StudioSettingsPanel", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker", "StudioScriptAssemblyModule"]) {
+    assert.ok(specimens.includes(name) || scriptSpecimen.includes(name), name + " has a production-backed live specimen")
+  }
 })
