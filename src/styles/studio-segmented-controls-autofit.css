@@ -4,6 +4,8 @@
   position: relative;
   flex-direction: column;
   height: auto;
+  container-type: inline-size;
+  container-name: vt-segmented;
   --vt-segment-inner-radius: max(0px, calc(var(--vt-segment-radius, 6px) - (var(--vt-segment-stroke, 3px) * 1.5)));
 }
 .vt-studio-segmented-control__row {
@@ -48,4 +50,32 @@
 .vt-studio-segmented-control__measure .vt-studio-segmented-control__option {
   flex: 0 0 auto;
   border-right: var(--vt-segment-stroke, 3px) solid #000;
+}
+
+/* Narrow-column density: on narrow containers (phones) the large tiers scale their type, row height,
+   split-left icon tile and label padding together by one factor (--vt-seg-k), so the tile stays
+   proportional to the row and more options fit per row. The floor is 75% of the tier size; the
+   heavy uppercase look, strokes and borders are unchanged. Compact and smaller tiers are untouched.
+   The measure strip scales identically, so the row packer sees the real widths. */
+@container vt-segmented (max-width: 440px) {
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) :is(.vt-studio-segmented-control__row, .vt-studio-segmented-control__measure) {
+    --vt-seg-k: .85;
+    height: calc(var(--vt-segment-height, 44px) * var(--vt-seg-k));
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__option {
+    font-size: calc(var(--vt-segment-font-size, 38px) * var(--vt-seg-k));
+    --vt-studio-control-height: calc(var(--vt-segment-height, 44px) * var(--vt-seg-k));
+    --vt-split-icon-scale: var(--vt-seg-k);
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__label {
+    padding: 0 .3em;
+  }
+}
+@container vt-segmented (max-width: 380px) {
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) :is(.vt-studio-segmented-control__row, .vt-studio-segmented-control__measure) {
+    --vt-seg-k: .75;
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__label {
+    padding: 0 .22em;
+  }
 }
