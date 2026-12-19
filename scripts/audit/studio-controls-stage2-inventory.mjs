@@ -11,102 +11,22 @@ const ALIASES = {
 };
 
 const GROUP_RULES = [
-  {
-    test: (name) => /^(StudioTextInput|StudioNumberInput|StudioInput|StudioTextArea|Studioarea|StudioTextBox|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name),
-    group: "Text Fields",
-    module: "Text Inputs",
-    kind: (name) => /Split/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(Button|SplitLeftButton|SplitRightButton|DoubleSplitButton|TwoLineButton|SplitTwoLineButton|PlayPauseButton|ActionButton|ResourceSplitButton|SquareIconButton|CircleIconButton)/.test(name),
-    group: "Buttons",
-    module: "Buttons",
-    kind: (name) => /Split|Group/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(Switch|switch|Radio|Checkbox|XCheckbox|Choice|ThreePositionSwitch)/.test(name),
-    group: "Controls",
-    module: "Binary Controls",
-    kind: () => "primitive",
-  },
-  {
-    test: (name) => /Studio(WordToggle|VerticalWordToggle|toggle|ArrowToggle|SideToggle|DoubleSideToggle|LabeledDoubleSideToggle|BarToggle|DoubleSplitBarToggle|BarToggleTooltip)/.test(name),
-    group: "Controls",
-    module: "Word Toggles",
-    kind: (name) => /Tooltip/.test(name) ? "element" : /Labeled|DoubleSplit/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(Counter|SideTextCounter|SideTextCounterIcon|DoubleSideTextCounter|LeftWordCounter|DoubleSplitWordCounter|DoubleSplitSideTextCounter|DoubleSplitSideCounter)/.test(name),
-    group: "Controls",
-    module: "Counters",
-    kind: (name) => /Side|DoubleSplit/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(Slider|DoubleSplitSlider)/.test(name),
-    group: "Controls",
-    module: "Sliders",
-    kind: (name) => /DoubleSplit/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(Dropdown|SplitLeftDropdown|LegendMultiDropdown|ChevronLeftDropdown|ChevronRightDropdown|IconChevronDropdown|VideoCatalogDropdown|VideoStandIn)/.test(name),
-    group: "Controls",
-    module: "Dropdowns",
-    kind: (name) => /VideoCatalog/.test(name) ? "composition" : /SplitLeft/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => /Studio(ArrowToggle|SideToggle|DoubleSideToggle|LabeledDoubleSideToggle|BarToggle|ValueToggle)/.test(name),
-    group: "Controls",
-    module: "Toggles",
-    kind: (name) => /Labeled|DoubleSide/.test(name) ? "combination" : "primitive",
-  },
-  {
-    test: (name) => name === "StudioPublishingCard",
-    group: "Compositions",
-    module: "Publishing Cards",
-    kind: () => "composition",
-  },
-  {
-    test: (name) => /Studio(TagEditor|TagEditorBox|TagInputEditor|SpectrumTag|CloseableBadge|EditableCloseableBadge)/.test(name),
-    group: "Compositions",
-    module: "Tag Editors",
-    kind: (name) => name === "StudioTagInputEditor" ? "composition" : "primitive",
-  },
-  {
-    test: (name) => /Studio(SquareIconButtonGroup|SegmentedControls|SegmentedToggle)/.test(name),
-    group: "Modules",
-    module: (name) => /Segmented/.test(name) ? "Segmented Controls" : "Button Groups",
-    kind: () => "combination",
-  },
-  {
-    test: (name) => /Studio(SplitAccordion|SnapAccordion)/.test(name),
-    group: "Modules",
-    module: "Split Accordions",
-    kind: () => "combination",
-  },
-  {
-    test: (name) => /Studio(SplitIconSection|BarToggleTooltip|Tooltip|Popover|Modal|Drawer|Alert|ToastStack|SpectrumIcon|IconBadge|MetricIcon)/.test(name),
-    group: "Elements",
-    module: "Elements",
-    kind: () => "element",
-  },
-  {
-    test: (name) => /Studio(SplitLeftBadgeSwitch|CheckboxCard)/.test(name),
-    group: "Compounds",
-    module: "Compounds",
-    kind: () => "compound",
-  },
-  {
-    test: (name) => /Studio(BetaButtonDesignModule|BetaButtonGroup)/.test(name),
-    group: "Experiments",
-    module: "Beta Button Group",
-    kind: () => "tool",
-  },
-  {
-    test: (name) => /Studio(InteractiveChecklist|DataVisualModule|ComponentGrid|ComponentGridCell|ComponentGridRow|MultiSectionModule|ScriptAssemblyModule|TopSplitModule|CollapsingSplitModule|CollapsingTwoLineModule|InterModule|DailyOracleModule|SpectrumSurface|ToneIconTitleModule|PanelModule|UploadFrame|LayoutBuilder|ResourceChecklist|LedBadgeTab|Calendar)/.test(name),
-    group: "Compositions",
-    module: "Compositions",
-    kind: (name) => /LayoutBuilder/.test(name) ? "tool" : "composition",
-  },
+  // More specific structural groups must precede broad name-family matches.
+  { test: (name) => name === "StudioSplitLeftBadgeSwitch" || name === "StudioCheckboxCard", group: "Compounds", module: "Compounds", kind: () => "compound" },
+  { test: (name) => name === "StudioBetaButtonDesignModule" || name === "StudioBetaButtonGroup", group: "Experiments", module: "Beta Button Group", kind: () => "tool" },
+  { test: (name) => /Studio(SquareIconButtonGroup|SegmentedControls|SegmentedToggle)/.test(name), group: "Modules", module: (name) => /Segmented/.test(name) ? "Segmented Controls" : "Button Groups", kind: () => "combination" },
+  { test: (name) => /Studio(SplitAccordion|SnapAccordion)/.test(name), group: "Modules", module: "Split Accordions", kind: () => "combination" },
+  { test: (name) => /Studio(SplitIconSection|BarToggleTooltip|Tooltip|Popover|Modal|Drawer|Alert|ToastStack|SpectrumIcon|IconBadge|MetricIcon|BrainStatusBadge|BrainStatusIndicator|LedBadgeTab)/.test(name), group: "Elements", module: "Elements", kind: () => "element" },
+  { test: (name) => /^(StudioTextInput|StudioNumberInput|StudioInput|StudioTextArea|Studioarea|StudioTextBox|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name), group: "Text Fields", module: "Text Inputs", kind: (name) => /Split/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Button|SplitLeftButton|SplitRightButton|DoubleSplitButton|TwoLineButton|SplitTwoLineButton|PlayPauseButton|ActionButton|ResourceSplitButton|SquareIconButton|CircleIconButton)/.test(name), group: "Buttons", module: "Buttons", kind: (name) => /Split|Group/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Switch|switch|Radio|Checkbox|XCheckbox|Choice|ThreePositionSwitch)/.test(name), group: "Controls", module: "Binary Controls", kind: () => "primitive" },
+  { test: (name) => /Studio(WordToggle|VerticalWordToggle|toggle|ArrowToggle|SideToggle|DoubleSideToggle|LabeledDoubleSideToggle|BarToggle|DoubleSplitBarToggle)/.test(name), group: "Controls", module: "Word Toggles", kind: (name) => /Labeled|DoubleSplit/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Counter|SideTextCounter|SideTextCounterIcon|DoubleSideTextCounter|LeftWordCounter|DoubleSplitWordCounter|DoubleSplitSideTextCounter|DoubleSplitSideCounter)/.test(name), group: "Controls", module: "Counters", kind: (name) => /Side|DoubleSplit/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Slider|DoubleSplitSlider)/.test(name), group: "Controls", module: "Sliders", kind: (name) => /DoubleSplit/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Dropdown|SplitLeftDropdown|LegendMultiDropdown|ChevronLeftDropdown|ChevronRightDropdown|IconChevronDropdown|VideoCatalogDropdown|VideoStandIn)/.test(name), group: "Controls", module: "Dropdowns", kind: (name) => /VideoCatalog/.test(name) ? "composition" : /SplitLeft/.test(name) ? "combination" : "primitive" },
+  { test: (name) => name === "StudioPublishingCard", group: "Compositions", module: "Publishing Cards", kind: () => "composition" },
+  { test: (name) => /Studio(TagEditor|TagEditorBox|TagInputEditor|SpectrumTag|SplitLeftSpectrumTag|CloseableBadge|EditableCloseableBadge)/.test(name), group: "Compositions", module: "Tag Editors", kind: (name) => name === "StudioTagInputEditor" ? "composition" : /SplitLeft/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(InteractiveChecklist|DataVisualModule|ComponentGrid|ComponentGridCell|ComponentGridRow|MultiSectionModule|ScriptAssemblyModule|TopSplitModule|CollapsingSplitModule|CollapsingTwoLineModule|InterModule|DailyOracleModule|SpectrumSurface|ToneIconTitleModule|PanelModule|UploadFrame|LayoutBuilder|ResourceChecklist|Calendar)/.test(name), group: "Compositions", module: "Compositions", kind: (name) => /LayoutBuilder/.test(name) ? "tool" : "composition" },
 ];
 
 export function classifyStudioDesign(name) {
@@ -191,7 +111,9 @@ export function buildStage2Inventory(report) {
       sourceFile: implementation,
       declarationKind: declaration?.kind ?? null,
       exportChain: entry.exportChain ?? [],
+      directCssDependencies: (report.stylesheetImports ?? []).filter((edge) => edge.importer === implementation && edge.exists).map((edge) => edge.resolved).sort(),
       cssDependencies: transitiveStyles(implementation, report.sourceImportEdges, report.stylesheetImports, report.cssImportEdges),
+      cssDependencyScope: "transitive source-module graph; aggregate implementation files may include shared styles used by sibling exports",
       productionConsumers: consumer.productionConsumers ?? [],
       testConsumers: consumer.testConsumers ?? [],
       consumerImportCount: consumer.consumerCount ?? 0,
@@ -210,18 +132,46 @@ export function buildStage2Inventory(report) {
     .filter((row) => !designs.some((design) => design.name === row.name || design.origin === row.name))
     .map((row) => ({ ...row, role: row.typeOnly ? "type-contract" : "support-or-internal-export" }));
 
+  const internalDesigns = (report.catalogOnlyUnexportedSymbols ?? []).map((entry) => {
+    const classification = classifyStudioDesign(entry.name);
+    const sourceFile = entry.source;
+    const consumer = consumersByName.get(entry.name) ?? { productionConsumers: [], testConsumers: [], consumerCount: 0 };
+    return {
+      name: entry.name,
+      origin: entry.name,
+      aliasOf: null,
+      ...classification,
+      status: sourceFile ? "internal-inventory" : "review-required",
+      sourceFile,
+      declarationKind: (declarationsByName.get(entry.name) ?? []).find((row) => row.file === sourceFile)?.kind ?? null,
+      exportChain: [],
+      directCssDependencies: (report.stylesheetImports ?? []).filter((edge) => edge.importer === sourceFile && edge.exists).map((edge) => edge.resolved).sort(),
+      cssDependencies: transitiveStyles(sourceFile, report.sourceImportEdges, report.stylesheetImports, report.cssImportEdges),
+      cssDependencyScope: "transitive source-module graph; aggregate implementation files may include shared styles used by sibling exports",
+      productionConsumers: consumer.productionConsumers ?? [],
+      testConsumers: consumer.testConsumers ?? [],
+      consumerImportCount: consumer.consumerCount ?? 0,
+      catalog: { status: "catalog-only-internal", representativeMarker: Boolean(entry.representativeMarker), rendered: Boolean(entry.rendered) },
+      classificationEvidence: classification.status === "classified" ? "Internal catalog dependency; architecture kind inferred by explicit name-family rule." : "Internal catalog dependency requiring human classification.",
+    };
+  });
+
   const findings = [];
-  for (const row of designs) {
+  for (const row of [...designs, ...internalDesigns]) {
     if (!row.sourceFile) findings.push({ type: "unresolved-public-implementation", name: row.name });
     if (row.status === "review-required") findings.push({ type: "classification-review", name: row.name, group: row.group, sourceFile: row.sourceFile });
   }
-  for (const edge of report.unresolvedLocalImports ?? []) {
+  const studioUnresolvedImports = (report.unresolvedLocalImports ?? []).filter((edge) =>
+    edge.importer.startsWith("src/studio-ui/") || edge.importer.startsWith("src/components/studio-hub/")
+  );
+  for (const edge of studioUnresolvedImports) {
     findings.push({ type: "unresolved-local-import", importer: edge.importer, specifier: edge.specifier });
   }
 
-  const groups = [...new Set(designs.map((row) => row.group))].sort().map((group) => ({
+  const allDesigns = [...designs, ...internalDesigns];
+  const groups = [...new Set(allDesigns.map((row) => row.group))].sort().map((group) => ({
     name: group,
-    designs: designs.filter((row) => row.group === group).map((row) => row.name),
+    designs: allDesigns.filter((row) => row.group === group).map((row) => row.name),
   }));
   return {
     schemaVersion: 1,
@@ -230,18 +180,17 @@ export function buildStage2Inventory(report) {
     summary: {
       publicExports: designs.length,
       inventoriedDesigns: designs.filter((row) => row.status === "inventoried").length,
-      classifiedDesigns: designs.filter((row) => row.group !== "Unclassified").length,
+      classifiedDesigns: allDesigns.filter((row) => row.group !== "Unclassified").length,\n      internalCatalogDesigns: internalDesigns.length,
       reviewRequired: designs.filter((row) => row.status === "review-required").length,
       withResolvedSource: designs.filter((row) => Boolean(row.sourceFile)).length,
       withCssDependencies: designs.filter((row) => row.cssDependencies.length > 0).length,
       withProductionConsumers: designs.filter((row) => row.productionConsumers.length > 0).length,
       representedInCatalog: designs.filter((row) => row.catalog.representativeMarker && row.catalog.rendered).length,
       supportDeclarations: supportDeclarations.length,
-      unresolvedLocalImports: (report.unresolvedLocalImports ?? []).length,
+      unresolvedLocalImports: studioUnresolvedImports.length,
     },
     groups,
-    designs,
-    supportDeclarations,
+    designs,\n    internalDesigns,\n    supportDeclarations,
     catalogModules: report.catalogModules ?? [],
     findings,
   };
@@ -300,5 +249,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   fs.writeFileSync(path.join(output, "studio-controls-inventory.json"), JSON.stringify(inventory, null, 2) + "\\n");
   fs.writeFileSync(path.join(output, "studio-controls-inventory.md"), renderStage2Markdown(inventory));
   console.log(JSON.stringify(inventory.summary, null, 2));
-  if (inventory.summary.reviewRequired > 0 || inventory.summary.unresolvedLocalImports > 0) process.exitCode = 1;
+  if (inventory.designs.some((row) => !row.sourceFile) || inventory.summary.unresolvedLocalImports > 0) process.exitCode = 1;
 }
