@@ -18,7 +18,7 @@ const DECISION_NOTES = {
   StudioLayoutBuilder: "Design-authoring tool; do not classify or render as a product primitive.",
   StudioSplitLeftBadgeSwitch: "User decision: compound; the switch is contained within the badge host perimeter.",
   StudioBadgeSwitch: "User decision: compound; this is the implementation owner of the Split-Left Badge Switch public name.",
-  StudioActionButton: "User decision: StudioButton is canonical; migrate consumers before removing this duplicate design.",
+  StudioActionButton: "Retired: StudioButton is canonical; no standalone implementation or public export remains.",
   StudioCounterSideToggleDesign: "User decision: replace this bespoke design with the parameterized StudioSplitShell combination; do not delete until consumers are mapped.",
   StudioThreePositionSwitch: "Disposition unresolved: inventory it separately, but do not silently add it to the five-design Binary Controls target.",
 
