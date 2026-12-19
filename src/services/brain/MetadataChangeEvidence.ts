@@ -71,7 +71,7 @@ export const buildMetadataChangeEvidenceRecords = (
   const snapshotId = clean(entry.approvedSnapshotId) || null
   const occurredAt = isoFrom(entry.occurredAt)
   const entryEvidenceIds = Array.isArray(entry.evidenceIds)
-   ? entry.evidenceIds.map((value) => clean(value)).filter(Boolean)
+   ? entry.evidenceIds.map((value: unknown) => clean(value)).filter(Boolean)
    : []
   records.push({
    id,

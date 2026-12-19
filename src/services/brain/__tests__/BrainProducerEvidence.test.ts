@@ -67,7 +67,7 @@ describe("BrainContextBroker producer evidence", () => {
   const prompt = result.systemInstruction
   expect(prompt).toContain("PRODUCER EVIDENCE (RECORDED STATE; NOT AUDIENCE PERFORMANCE)")
   expect(prompt).toContain("publishing:channel-1:metadata:mv-1")
-  expect(prompt).toContain("not audience performance")
+  expect(prompt).toContain("not measured audience performance")
   expect(prompt).not.toContain("SECRET")
  })
 
