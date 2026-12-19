@@ -50,7 +50,21 @@
   border-top-left-radius: inherit;
   border-bottom-left-radius: inherit;
 }
-.vt-studio-segmented-control__option[data-selected="true"] { color: #000; }
+/* Non-split-left segmented controls keep legible black labels in every state.
+   Selection is expressed with the secondary palette face, not text-color inversion. */
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option,
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option:hover,
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option:active,
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option:focus,
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option:focus-visible {
+  color: #000;
+  -webkit-text-stroke-color: #000;
+}
+.vt-studio-segmented-control:not([data-vt-studio-segmented-layout="split-left"]) .vt-studio-segmented-control__option[data-selected="true"] {
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+  color: #000;
+  -webkit-text-stroke-color: #000;
+}
 .vt-studio-segmented-control__option:focus,
 .vt-studio-segmented-control__option:focus-visible {
   position: relative;
