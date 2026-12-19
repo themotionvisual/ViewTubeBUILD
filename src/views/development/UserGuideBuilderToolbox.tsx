@@ -1,7 +1,7 @@
 import React from "react"
 import { BookOpen, FileText } from "lucide-react"
 import { ToolboxScaffold } from "../../components/Toolbox"
-import { StudioCollapsingSplitModule, StudioInterModule } from "../../studio-ui"
+import { StudioCollapsingSplitModule } from "../../studio-ui"
 import {
   GUIDE_PAGE_MODULES,
   GUIDE_STATUS_LABEL,
@@ -14,9 +14,7 @@ import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "../develop
 const labelClass = "text-[10px] font-black uppercase tracking-widest text-black/50"
 const bodyClass = "text-[13px] font-bold leading-relaxed text-black"
 const NOT_WRITTEN = "Not written yet."
-const INTERNAL_SECTIONS = ["system", "unclassified"]
-
-type PageKind = "alias" | "retired" | "internal" | null
+const NAVIGATION_VISIBILITY = ["top-nav", "drawer", "both"]
 
 interface GuidePageRow {
   key: string
@@ -28,37 +26,26 @@ interface GuidePageRow {
 
 const ALL_ENTRIES: readonly GuideEntry[] = GUIDE_PAGE_MODULES.flatMap((page) => page.entries)
 
-const classify = (registry?: DevelopmentPathEntry): PageKind => {
-  if (!registry) return null
-  if (/\((alias|redirect|tab redirect)\)/i.test(registry.title)) return "alias"
-  if (registry.lifecycle === "legacy") return "retired"
-  if (registry.lifecycle === "lab" || INTERNAL_SECTIONS.includes(registry.section)) return "internal"
-  return null
-}
-
-const KIND_NOTE: Record<Exclude<PageKind, null>, string> = {
-  alias: "This address opens another page. The guide for that page covers it.",
-  retired: "This is a retired page kept for old links. No guide is planned.",
-  internal: "This is an internal page. No creator-facing guide is planned.",
-}
-
 const buildRows = (): GuidePageRow[] => {
-  const pages = getDevelopmentPathEntries().filter((entry) => entry.kind === "page")
+  const pages = getDevelopmentPathEntries().filter(
+    (entry) => entry.kind === "page" && NAVIGATION_VISIBILITY.includes(entry.visibility),
+  )
   const seen = new Set<string>()
-  const withContent: GuidePageRow[] = GUIDE_PAGE_MODULES.map((module) => {
-    seen.add(module.route)
+  const rows: GuidePageRow[] = []
+  for (const module of GUIDE_PAGE_MODULES) {
     const registry = pages.find((page) => page.path === module.route)
-    return { key: module.id, title: registry?.title ?? module.title, route: module.route, module, registry }
-  })
-  const rest: GuidePageRow[] = []
+    seen.add(module.route)
+    rows.push({ key: module.id, title: registry?.title ?? module.title, route: module.route, module, registry })
+  }
   for (const page of pages) {
     if (seen.has(page.path)) continue
     seen.add(page.path)
-    rest.push({ key: page.path, title: page.title, route: page.path, registry: page })
+    rows.push({ key: page.path, title: page.title, route: page.path, registry: page })
   }
-  const drafted = rest.filter((row) => PAGE_OVERVIEWS[row.route])
-  const others = rest.filter((row) => !PAGE_OVERVIEWS[row.route])
-  return [...withContent, ...drafted, ...others]
+  const written = rows.filter((row) => row.module)
+  const drafted = rows.filter((row) => !row.module && PAGE_OVERVIEWS[row.route])
+  const others = rows.filter((row) => !row.module && !PAGE_OVERVIEWS[row.route])
+  return [...written, ...drafted, ...others]
 }
 
 const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -115,15 +102,12 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
   const linkedIds = PAGE_TOOL_LINKS[row.route] ?? []
   const entries = row.module?.entries ?? ALL_ENTRIES.filter((entry) => linkedIds.includes(entry.id))
   const overview = row.module?.overview ?? PAGE_OVERVIEWS[row.route]
-  const kind = overview ? null : classify(row.registry)
   const verified = entries.filter((entry) => entry.status === "verified").length
   const status = entries.length
     ? `${verified} of ${entries.length} tools verified`
     : overview
       ? "Overview drafted, not checked against the page"
-      : kind
-        ? "No guide planned"
-        : "Not started"
+      : "Not started"
   return (
     <StudioCollapsingSplitModule
       title={row.title}
@@ -134,29 +118,24 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
     >
       <div className="space-y-4 p-2 sm:p-3">
         <p className={labelClass}>{row.route} \u00b7 {status}</p>
-        {kind ? (
-          <p className={bodyClass}>{row.registry?.description ? `${row.registry.description} ` : ""}{KIND_NOTE[kind]}</p>
-        ) : (
-          <>
-            <Block title="What this page is">
-              <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
-            </Block>
-            <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
-            <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
-          </>
-        )}
+        <Block title="What this page is">
+          <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
+        </Block>
+        <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
+        <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
         {entries.map((entry) => (
-          <StudioInterModule
+          <StudioCollapsingSplitModule
             key={entry.id}
             title={entry.title}
+            split="double"
             startIcon={<FileText aria-hidden="true" />}
             sizeVariant="compact"
             defaultOpen={false}
           >
             <EntryBody entry={entry} />
-          </StudioInterModule>
+          </StudioCollapsingSplitModule>
         ))}
-        {!entries.length && !kind ? <p className={labelClass}>No tool entries yet.</p> : null}
+        {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
     </StudioCollapsingSplitModule>
   )
@@ -167,13 +146,13 @@ export const UserGuideBuilderToolbox: React.FC = () => {
   return (
     <ToolboxScaffold
       title="User Guide Builder"
-      subtitle="Author the guide for each page and tool. Each page is a module, and each tool inside it is an intersection."
+      subtitle="Author the guide for each page in the navigation. Each page is a module, and each tool inside it is a section."
       icon={<BookOpen size={36} strokeWidth={3} />}
       paletteIndex={10}
       collapsible={true}
       isOpenInitial={false}
       persistenceId="development-user-guide-builder"
-      helpText="Every site page has a module. Open a module to read its page overview and the tool entries inside it. Alias, retired and internal pages are labeled instead of described."
+      helpText="One module per page in the navigation. Open a module to read its page overview and the tool sections inside it."
     >
       <div className="space-y-3 bg-white p-3 sm:p-4">
         {rows.map((row) => <PageRow key={row.key} row={row} />)}
