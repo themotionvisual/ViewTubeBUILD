@@ -1,15 +1,5 @@
 # ViewTube 10-Day Engineering Audit
 
-**Production Date:** 2026-12-18  
-**Last Edited:** 2026-12-18  
-**Class:** AUDIT  
-**Status:** NEEDS_REVIEW  
-**Concern:** ten-day-engineering-audit  
-**Owner:** Documentation Governance  
-**Registry ID:** DOC-AUDIT-TEN-DAY-ENGINEERING  
-**Last Audited Main SHA:** null  
-**Supersedes:** none  
-**Related Authorities:** docs/domains/BRAIN.md; docs/domains/STUDIO_CONTROLS.md; docs/architecture/PRODUCT_ARCHITECTURE.md; docs/governance/VERIFICATION.md  
 **Audit date:** 2026-12-18  
 **Repository:** [viewtubeconor/viewtube](https://github.com/viewtubeconor/viewtube)  
 **Window:** 2026-12-09 through 2026-12-18  
