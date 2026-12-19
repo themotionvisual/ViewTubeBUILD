@@ -1,0 +1,49 @@
+/* Auto-fit segmented controls: every option shows its full label (and icon rail); rows are packed to full width.
+   Loaded after studio-segmented-controls.css so these rules override the fixed-height, equal-width, clipped layout. */
+.vt-studio-segmented-control {
+  position: relative;
+  flex-direction: column;
+  height: auto;
+  --vt-segment-inner-radius: max(0px, calc(var(--vt-segment-radius, 6px) - (var(--vt-segment-stroke, 3px) * 1.5)));
+}
+.vt-studio-segmented-control__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-segment-height, 44px);
+}
+.vt-studio-segmented-control__row + .vt-studio-segmented-control__row {
+  border-top: var(--vt-segment-stroke, 3px) solid #000;
+}
+.vt-studio-segmented-control .vt-studio-segmented-control__option {
+  flex: 1 1 auto;
+  min-width: max-content;
+  overflow: visible;
+  border-radius: 0;
+}
+.vt-studio-segmented-control__row[data-vt-studio-segmented-row="0"] > .vt-studio-segmented-control__option:first-child { border-top-left-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-row="0"] > .vt-studio-segmented-control__option:last-child { border-top-right-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-last="true"] > .vt-studio-segmented-control__option:first-child { border-bottom-left-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-last="true"] > .vt-studio-segmented-control__option:last-child { border-bottom-right-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control .vt-studio-segmented-control__label {
+  flex: 0 0 auto;
+  min-width: max-content;
+  padding: 0 .4em;
+  overflow: visible;
+}
+.vt-studio-segmented-control .vt-studio-segmented-control__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  height: var(--vt-segment-height, 44px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.vt-studio-segmented-control__measure .vt-studio-segmented-control__option {
+  flex: 0 0 auto;
+  border-right: var(--vt-segment-stroke, 3px) solid #000;
+}
