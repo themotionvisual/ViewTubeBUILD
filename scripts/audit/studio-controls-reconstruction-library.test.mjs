@@ -117,10 +117,12 @@ test("all remaining Controls modules render live production specimens", () => {
   }
 });
 
-test("requested CPL inner sections use compact collapsing Studio modules", () => {
-  assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="compact"/);
+test("individual CPL designs use compact non-collapsing inner sections with full-width header rules", () => {
+  assert.match(library, /<StudioInterModule[\\s\\S]*?sizeVariant="compact"/);
+  assert.match(library, /collapsible=\{false\}/);
+  assert.match(library, /className="vt-studio-inter-host--bleed"/);
   assert.match(library, /data-vt-cpl-inner-module/);
-  assert.doesNotMatch(library, /<h3 className="border-b border-black pb-2 text-\[10px\] font-black uppercase">\{subsection\}<\/h3>/);
+  assert.doesNotMatch(library, /<StudioCollapsingSplitModule[\\s\\S]*?data-vt-cpl-inner-module/);
 });
 
 test("Binary Controls combines the five 44px designs into one aligned variant matrix", () => {
