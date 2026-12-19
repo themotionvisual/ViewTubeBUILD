@@ -384,7 +384,7 @@ export const StudioCplCounterSideToggleDesignSpecimen: React.FC = () => (
 
 export const StudioCplMeterRowSpecimen: React.FC = () => (
   <div data-vt-library-specimen="StudioMeterRow" data-vt-library-component="StudioMeterRow">
-    <StudioMeterRow label="RENDER COMPLETION" value={68} detail="68%" sizeVariant="standard" />
+    <StudioMeterRow label="ASSET HEALTH" value={68} detail="68% HEALTH" sizeVariant="standard" />
   </div>
 )
 
