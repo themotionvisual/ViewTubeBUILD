@@ -92,7 +92,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [x] Add backward-compatible workspace-state migration from selectedTag to selectedTags[] and persist selectedGroupId/folder scope, selectedTags and tagMatch.
 - [x] Stabilize tag hotkey order using pinned tags first, then alphabetical; do not derive hotkeys from a shifting alphabetical array alone.
 
-**Acceptance:** service tests prove group union (including assets beyond the former first 100), Ungrouped, ANY/ALL tags, case normalization, migration, stale-group handling, type detection and one-write batch behavior. Existing asset IDs and collection memberships remain intact.
+**Acceptance:** service tests prove singular Group placement, unlimited folder hierarchy, cycle prevention, move semantics, descendant filtering (including assets beyond the former first 100), Ungrouped, independent ANY/ALL tags, multiple canonical Project links, case normalization, migration, stale-Group handling, type detection and one-write batch behavior. Existing asset IDs and legacy collection data remain recoverable.
 
 ### Checkpoint 1 — Foundation
 
@@ -747,7 +747,7 @@ This is a convergence and completion program, not authorization to add a new Vau
 These are source observations from the stated baseline, not claims of complete runtime verification:
 
 1. /vault is implemented in src/views/CreatorVaultOS.tsx. Change it in bounded vertical slices; do not rewrite the large page wholesale.
-2. The Library already has Search, Filters, Groups and Tags controls, multi-group state, multi-tag state and ANY/ALL matching. A legacy activeCollectionId compatibility path remains; reconcile and retire it only after saved-workspace migration and caller checks.
+2. The Library currently has Search, Filters, Groups and Tags controls, legacy multi-collection state, multi-tag state and ANY/ALL tag matching. Treat multi-collection state as a legacy implementation detail, not the target model. A legacy activeCollectionId compatibility path remains; reconcile it only after a lossless migration to singular Group folder scope and saved-workspace caller checks.
 3. The selection-dependent Group Builder currently combines Project attachment/creation, manual collection creation/membership, Brand Kit actions, collection rename and deletion. This is a responsibility collision: Projects and Groups must become separate creator concepts and separate action groups, while preserving existing service and identity owners.
 4. Import already has multi-file staging, detected type, project/group defaults, default tags, skip-review control and a staging tray. Verify exact duplicate resolution, per-row editing, staging-time default snapshots, selected-row application, partial failure/retry and truthful statuses on the current head.
 5. Manual Groups are stored by src/services/vaultManualCollections.ts; Vault assets in src/services/vaultAdapter.ts also use browser localStorage. Neither proves server durability or cross-device storage.
@@ -1022,4 +1022,5 @@ Historical docs/plans/Vault☆Plans, donor maps and recovery handoffs remain pro
 
 | Update ID | Timestamp (America/New_York) | Action | Summary | Verification |
 |---|---|---|---|---|
+| DOC-20261219-002 | 2026-12-19 11:42 EST | CLARIFY / SUPERSEDE | Established Groups as an unlimited-depth folder tree with exactly one Group location per asset; Tags as unlimited independent metadata; Projects as many-to-many links to canonical Projects; independent combined filtering and per-Group palette pairs. Explicitly supersedes legacy multi-Group union semantics. | Updated on plan branch; exact-head read-back and contradiction scan performed. Runtime migration and behavior tests remain pending. |
 | DOC-20261219-001 | 2026-12-19 10:22:14 EST | EDIT / EXTEND | Added a dependency-ordered Vault-wide implementation program reconciled against existing Vault, Studio tag, Projects/ContentBuild and source evidence. No runtime implementation status was changed. | GitHub source reads on baseline b35280ce0188c4486179188301dd6f11800c46cc; plan content committed as 880ea4747fe4a8d800ddbd6069fae8e977f52af0 and final plan metadata as 9d9b697d171fc89ba7ea46cfc79451b7674e1d7b. PR and document-system checks pending. |
