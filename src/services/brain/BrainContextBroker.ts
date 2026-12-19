@@ -16,7 +16,7 @@ import type { CreatorContextEnvelope } from "./CreatorContextResolver"
 import { buildAlgorithmIntelligenceContext, type AlgorithmIntelligencePortfolio } from "./AlgorithmIntelligenceOrchestrator"
 import { resolveBrainContextSections } from "./BrainContextResolution"
 import type { BrainEvidenceClaim, BrainEvidenceHealth } from "./BrainEvidenceContract"
-import { formatEvidenceRecordForPrompt, type EvidenceRecord } from "./EvidenceRecord"
+import { formatEvidenceRecordForPrompt, getEvidenceRecordsActuallyRendered, type EvidenceRecord } from "./EvidenceRecord"
 import { fingerprintBrainEvidenceRecords, isBrainEvidenceRecordQualityInSync, type BrainEvidenceRecordQualityReport } from "./BrainEvidenceQuality"
 import { PRODUCER_EVIDENCE_HEADING, resolveProducerEvidenceSection, type BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
 
@@ -76,7 +76,7 @@ export const buildBrainContextPack = (input: {
  creatorContext?: CreatorContextEnvelope | null
  channelContext?: ChannelContextProfile | null
  maximumCharacters?: number
-}): { systemInstruction: string; budget: BrainContextBudget } => {
+}): { systemInstruction: string; budget: BrainContextBudget; producerEvidenceRecords: EvidenceRecord[] } => {
  const requestedChannelId = input.channelId || null
  const creatorContextMatchesChannel = Boolean(
   input.creatorContext
@@ -365,6 +365,7 @@ export const buildBrainContextPack = (input: {
 
  return {
   systemInstruction,
+  producerEvidenceRecords: getEvidenceRecordsActuallyRendered(systemInstruction, producerEvidenceSection.records),
   budget: {
    maximumCharacters: resolvedContext.maximumCharacters,
    modelContextWindowTokens: resolvedContext.modelContextWindowTokens,

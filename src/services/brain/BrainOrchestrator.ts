@@ -52,6 +52,7 @@ import { readBrainEngineControls } from "./BrainEngineControls"
 import { resolveCreatorContext } from "./CreatorContextResolver"
 import { loadAiBrainContext } from "../aiBrainContext"
 import { buildCreatorAnswerEvidenceRecords, isCreatorAnswerProfileEligible } from "./CreatorAnswerEvidence"
+import type { BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
 import { readBrainSurfaceSelection } from "./BrainSurfaceSelection"
 import { resolveBrainRetryInput, resolveBrainModelInputSnapshot, type BrainGenerationInputSnapshot, type BrainModelInputSnapshot, type BrainRetryContextContinuity } from "./BrainRetryContinuity"
 import {
@@ -573,6 +574,12 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   selection: surfaceSelection,
   artifactRefs: [...(input.artifactRefs || []), ...(surfaceSelection?.evidenceIds || [])],
  }).catch(() => null)
+ // Resolve producer inputs once. Both context builds share this exact immutable
+ // snapshot so niche research cannot cause evidence to drift within one turn.
+ const producerEvidenceInputs: BrainProducerEvidenceInputs | null = creatorContext?.project
+  ? Object.freeze({ project: creatorContext.project })
+  : null
+ const producerProjectId = creatorContext?.project?.projectId || null
  const creatorContextMetadata = () => ({
   creatorContextVersion: creatorContext?.version || null,
   creatorProfileLoadedAt: creatorContext?.provenance.profileLoadedAt || null,
@@ -668,6 +675,8 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   audienceIntelligence,
   algorithmIntelligence,
   creatorContext,
+  producerEvidence: producerEvidenceInputs,
+  producerProjectId,
   channelContext: savedChannelContext,
   creatorAnswerEvidenceRecords,
  })
@@ -686,7 +695,8 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
  questionTrace.recordPromptVersion("outputSchema", BRAIN_OUTPUT_SCHEMA_VERSION)
  let renderedEvidenceRecords = [] as typeof promptEvidenceRecords
  let renderedCreatorAnswerEvidenceRecords = [] as typeof creatorAnswerEvidenceRecords
- const originalModelInputSnapshot = pending.metadata?.originalModelInputSnapshot as BrainModelInputSnapshot<EvidenceRecord, (typeof creatorAnswerEvidenceRecords)[number]> | undefined
+ let renderedProducerEvidenceRecords = [] as EvidenceRecord[]
+ const originalModelInputSnapshot = pending.metadata?.originalModelInputSnapshot as BrainModelInputSnapshot<EvidenceRecord, (typeof creatorAnswerEvidenceRecords)[number], EvidenceRecord> | undefined
  const restoredModelInputSnapshot = resolveBrainModelInputSnapshot({
   retryTurn: Boolean(input.retryTurnId),
   generationOnly: Boolean(input.retryGenerationOnly),
@@ -747,6 +757,8 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
    audienceIntelligence,
    algorithmIntelligence,
    creatorContext,
+   producerEvidence: producerEvidenceInputs,
+   producerProjectId,
    channelContext: savedChannelContext,
    creatorAnswerEvidenceRecords,
   })
@@ -759,6 +771,9 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   const restoredCreatorAnswerEvidenceRecords = Array.isArray(restoredModelInputSnapshot?.creatorAnswerEvidenceRecords)
    ? restoredModelInputSnapshot.creatorAnswerEvidenceRecords
    : undefined
+  const restoredProducerEvidenceRecords = Array.isArray(restoredModelInputSnapshot?.producerEvidenceRecords)
+   ? restoredModelInputSnapshot.producerEvidenceRecords
+   : undefined
   const restoredHistory = Array.isArray(restoredModelInputSnapshot?.history)
    ? restoredModelInputSnapshot.history
    : undefined
@@ -768,6 +783,9 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   renderedCreatorAnswerEvidenceRecords = restoreOriginalModelInput && restoredCreatorAnswerEvidenceRecords !== undefined
    ? restoredCreatorAnswerEvidenceRecords
    : getEvidenceRecordsActuallyRendered(context.systemInstruction, creatorAnswerEvidenceRecords)
+  renderedProducerEvidenceRecords = restoreOriginalModelInput && restoredProducerEvidenceRecords !== undefined
+   ? restoredProducerEvidenceRecords
+   : context.producerEvidenceRecords
   modelSystemInstruction = restoreOriginalModelInput
    ? restoredModelInputSnapshot?.systemInstruction
    : context.systemInstruction
@@ -775,13 +793,13 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
    ? restoredHistory
    : (input.history || []).slice(-8)
   questionTrace.recordEvidence({
-   returned: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords].map((record) => record.id),
+   returned: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords, ...renderedProducerEvidenceRecords].map((record) => record.id),
    missing: [],
-   records: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords],
+   records: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords, ...renderedProducerEvidenceRecords],
   })
   questionTrace.recordContext({
    tokensEstimated: context.budget.estimatedInputTokens,
-   sectionsIncluded: ["system_instruction", ...(renderedEvidenceRecords.length ? ["analytics_evidence_records"] : []), ...(renderedCreatorAnswerEvidenceRecords.length ? ["creator_answer_evidence_records"] : [])],
+   sectionsIncluded: ["system_instruction", ...(renderedEvidenceRecords.length ? ["analytics_evidence_records"] : []), ...(renderedCreatorAnswerEvidenceRecords.length ? ["creator_answer_evidence_records"] : []), ...(renderedProducerEvidenceRecords.length ? ["producer_evidence_records"] : [])],
    sectionsDropped: [...context.budget.omittedSections],
   })
 
@@ -796,6 +814,7 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
       userText: input.userText,
       evidenceRecords: renderedEvidenceRecords,
       creatorAnswerEvidenceRecords: renderedCreatorAnswerEvidenceRecords,
+      producerEvidenceRecords: renderedProducerEvidenceRecords,
      },
      retryEvidenceMode: input.retryTurnId ? input.retryEvidenceMode || "saved" : undefined,
      retryContextContinuity,
