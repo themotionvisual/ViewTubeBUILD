@@ -115,4 +115,21 @@ describe("CreatorVaultOS selection toolbar and Inspector layout", () => {
   expect(source).toContain('data-vault-task-progress')
  })
 
+ it("separates Project assignment from manual Group management", () => {
+  const start = source.indexOf('aria-label="Vault group builder"')
+  const end = source.indexOf('aria-label="Send to ViewTube"', start)
+  const builder = source.slice(start, end)
+  const projectStart = builder.indexOf('data-vault-project-assignment')
+  const groupsStart = builder.indexOf('data-vault-group-management')
+  expect(projectStart).toBeGreaterThanOrEqual(0)
+  expect(groupsStart).toBeGreaterThan(projectStart)
+  const projectSection = builder.slice(projectStart, groupsStart)
+  const groupSection = builder.slice(groupsStart)
+  expect(projectSection).toContain("Attach Selection to Project")
+  expect(projectSection).toContain("Create Project From Selection")
+  expect(groupSection).toContain("Create Group From Selection")
+  expect(groupSection).toContain("Add Selection to Group")
+  expect(groupSection).not.toContain("Create Project From Selection")
+ })
+
 })

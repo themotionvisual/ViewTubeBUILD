@@ -2592,32 +2592,39 @@ const CreatorVaultOS: React.FC = () => {
 
       {selectedAssetIds.length && assetOperationsMode === "groups" ? (
        <section aria-label="Vault group builder" className="rounded-lg border-[3px] border-current p-3">
-        <div className="mb-2 text-xs font-black uppercase">Group Builder</div>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-         {brain.projects.length ? (
-          <SubToolboxSelect value={existingProjectId} onChange={(event) => setExistingProjectId(event.target.value)} aria-label="Existing project for selected Vault assets">
-           <option value="">Attach to existing project…</option>
-           {brain.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+        <section data-vault-project-assignment className="-mx-3 border-y-[2px] border-current px-3 py-2">
+         <div className="mb-2 text-xs font-black uppercase">Projects</div>
+         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {brain.projects.length ? (
+           <SubToolboxSelect value={existingProjectId} onChange={(event) => setExistingProjectId(event.target.value)} aria-label="Existing project for selected Vault assets">
+            <option value="">Attach to existing project…</option>
+            {brain.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+           </SubToolboxSelect>
+          ) : null}
+          <SubToolboxInnerActionButton label="Attach Selection to Project" iconName="link" tone="blue" onClick={attachSelectionToExistingProject} disabled={!existingProjectId} />
+          <StandardInput ref={selectionProjectInputRef} value={selectionProjectName} onChange={(event) => setSelectionProjectName(event.target.value)} placeholder="New project from selection" aria-label="New project from selected assets" />
+          <SubToolboxInnerActionButton label="Create Project From Selection" iconName="checklist" tone="purple" onClick={createProjectFromSelection} disabled={!selectionProjectName.trim()} />
+         </div>
+        </section>
+        <section data-vault-group-management className="-mx-3 border-b-[2px] border-current px-3 py-2">
+         <div className="mb-2 text-xs font-black uppercase">Groups</div>
+         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <StandardInput value={manualCollectionName} onChange={(event) => setManualCollectionName(event.target.value)} placeholder="New group name" aria-label="New Vault group name" />
+          <SubToolboxInnerActionButton label="Create Group From Selection" iconName="collection" tone="green" onClick={createManualCollection} disabled={!manualCollectionName.trim()} />
+          <SubToolboxInnerActionButton label="Create Brand Kit From Selection" iconName="sparkles" tone="yellow" onClick={createBrandKitFromSelection} />
+          <SubToolboxInnerActionButton label="Add Selection to Brand Kit" iconName="sparkles" tone="yellow" onClick={addSelectionToBrandKit} disabled={!brandKit || !selectedAssetIds.length} />
+          <SubToolboxSelect value={targetCollectionId} onChange={(event) => setTargetCollectionId(event.target.value)} aria-label="Target Vault group">
+           <option value="">Target group…</option>
+           {manualCollections.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
           </SubToolboxSelect>
-         ) : null}
-         <SubToolboxInnerActionButton label="Attach Selection to Project" iconName="link" tone="blue" onClick={attachSelectionToExistingProject} disabled={!existingProjectId} />
-         <StandardInput ref={selectionProjectInputRef} value={selectionProjectName} onChange={(event) => setSelectionProjectName(event.target.value)} placeholder="New project from selection" aria-label="New project from selected assets" />
-         <SubToolboxInnerActionButton label="Create Project From Selection" iconName="checklist" tone="purple" onClick={createProjectFromSelection} disabled={!selectionProjectName.trim()} />
-         <StandardInput value={manualCollectionName} onChange={(event) => setManualCollectionName(event.target.value)} placeholder="New collection name" aria-label="New Vault collection name" />
-         <SubToolboxInnerActionButton label="Create Collection From Selection" iconName="collection" tone="green" onClick={createManualCollection} disabled={!manualCollectionName.trim()} />
-         <SubToolboxInnerActionButton label="Create Brand Kit From Selection" iconName="sparkles" tone="yellow" onClick={createBrandKitFromSelection} />
-         <SubToolboxInnerActionButton label="Add Selection to Brand Kit" iconName="sparkles" tone="yellow" onClick={addSelectionToBrandKit} disabled={!brandKit || !selectedAssetIds.length} />
-         <SubToolboxSelect value={targetCollectionId} onChange={(event) => setTargetCollectionId(event.target.value)} aria-label="Target Vault collection">
-          <option value="">Target collection…</option>
-          {manualCollections.map((collection) => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
-         </SubToolboxSelect>
-         <SubToolboxInnerActionButton label="Add Selection to Collection" iconName="collection" tone="cyan" onClick={addSelectionToCollection} disabled={!targetCollectionId} />
-         <SubToolboxInnerActionButton label="Set Target Collection as Brand Kit" iconName="sparkles" tone="yellow" onClick={() => targetCollectionId && makeBrandKit(targetCollectionId)} disabled={!targetCollectionId} />
-         <SubToolboxInnerActionButton label="Remove Selected Asset From Active Collection" iconName="x" tone="pink" onClick={removeSelectedAssetFromActiveCollection} disabled={!activeCollectionId || !selectedAsset} />
-         <StandardInput value={collectionRename} onChange={(event) => setCollectionRename(event.target.value)} placeholder="Rename active collection" aria-label="Rename active Vault collection" />
-         <SubToolboxInnerActionButton label="Rename Active Collection" iconName="edit" tone="orange" onClick={renameActiveCollection} disabled={!activeCollectionId || !collectionRename.trim()} />
-         <SubToolboxInnerActionButton label="Delete Active Collection" iconName="x" tone="pink" onClick={() => activeCollectionId && removeManualCollection(activeCollectionId)} disabled={!activeCollectionId} />
-        </div>
+          <SubToolboxInnerActionButton label="Add Selection to Group" iconName="collection" tone="cyan" onClick={addSelectionToCollection} disabled={!targetCollectionId} />
+          <SubToolboxInnerActionButton label="Set Target Group as Brand Kit" iconName="sparkles" tone="yellow" onClick={() => targetCollectionId && makeBrandKit(targetCollectionId)} disabled={!targetCollectionId} />
+          <SubToolboxInnerActionButton label="Remove Selected Asset From Active Group" iconName="x" tone="pink" onClick={removeSelectedAssetFromActiveCollection} disabled={!activeCollectionId || !selectedAsset} />
+          <StandardInput value={collectionRename} onChange={(event) => setCollectionRename(event.target.value)} placeholder="Rename active group" aria-label="Rename active Vault group" />
+          <SubToolboxInnerActionButton label="Rename Active Group" iconName="edit" tone="orange" onClick={renameActiveCollection} disabled={!activeCollectionId || !collectionRename.trim()} />
+          <SubToolboxInnerActionButton label="Delete Active Group" iconName="x" tone="pink" onClick={() => activeCollectionId && removeManualCollection(activeCollectionId)} disabled={!activeCollectionId} />
+         </div>
+        </section>
        </section>
       ) : null}
 
