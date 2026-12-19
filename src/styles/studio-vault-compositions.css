@@ -13,7 +13,7 @@
 .vt-studio-progress-bar__label, .vt-studio-progress-bar__value { flex: 0 0 auto; white-space: nowrap; font-size: .82em; font-weight: 900; }
 .vt-studio-progress-bar__lead { flex: 0 0 auto; }
 .vt-studio-progress-bar__track { flex: 1 1 auto; min-width: 24px; height: 10px; overflow: hidden; border: 2px solid #000; background: #fff; }
-.vt-studio-progress-bar__fill { display: block; height: 100%; background: var(--pair-a, #36e0f6); transition: width 180ms ease; }
+.vt-studio-progress-bar__fill { display: block; height: 100%; background: var(--pair-a, #36e0f6); background-image: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), #000 calc(10% - 2px) 10%); transition: width 180ms ease; }
 .vt-studio-progress-bar[data-tone="secondary"] .vt-studio-progress-bar__fill { background: var(--pair-b, #ff7f6b); }
 .vt-studio-meter-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .vt-studio-meter-row > .vt-studio-progress-bar { flex: 1 1 auto; }
