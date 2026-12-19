@@ -10,22 +10,45 @@ const ALIASES = {
   StudioWordToggle: "Studiotoggle",
 };
 
+const DECISION_NOTES = {
+  StudioInput: "Known compatibility alias for StudioTextInput; retain in the inventory, but do not treat as a second field implementation.",
+  Studioarea: "Known compatibility alias for StudioTextArea; retain in the inventory, but do not treat as a second field implementation.",
+  StudioPlayPauseButton: "User decision: this is a StudioSplitLeftButton variant, not a separate component design.",
+  StudioTwoLineButton: "User decision: fold behavior into automatic text-fit behavior of the canonical button.",
+  StudioSplitTwoLineButton: "User decision: fold behavior into automatic text-fit behavior of the canonical split-button family.",
+  StudioChoice: "Shared choice-face foundation; not a separate standalone gallery design.",
+  StudioSwitch: "Reconcile legacy naming/export alias against the locked canonical StudioSwitch shape=round|rect contract.",
+  StudioWordToggle: "Reconcile legacy naming/export alias against the canonical word-toggle family.",
+  StudioLayoutBuilder: "Design-authoring tool; do not classify or render as a product primitive.",
+  StudioSplitLeftBadgeSwitch: "User decision: compound; the switch is contained within the badge host perimeter.",
+  StudioBadgeSwitch: "User decision: compound; this is the implementation owner of the Split-Left Badge Switch public name.",
+  StudioActionButton: "User decision: StudioButton is canonical; migrate consumers before removing this duplicate design.",
+  StudioCounterSideToggleDesign: "User decision: replace this bespoke design with the parameterized StudioSplitShell combination; do not delete until consumers are mapped.",
+  StudioThreePositionSwitch: "Disposition unresolved: inventory it separately, but do not silently add it to the five-design Binary Controls target.",
+
+};
+
 const GROUP_RULES = [
   // More specific structural groups must precede broad name-family matches.
-  { test: (name) => name === "StudioSplitLeftBadgeSwitch" || name === "StudioCheckboxCard", group: "Compounds", module: "Compounds", kind: () => "compound" },
+  { test: (name) => name === "StudioSplitLeftBadgeSwitch" || name === "StudioBadgeSwitch" || name === "StudioCheckboxCard", group: "Compounds", module: "Compounds", kind: () => "compound" },
   { test: (name) => name === "StudioBetaButtonDesignModule" || name === "StudioBetaButtonGroup", group: "Experiments", module: "Beta Button Group", kind: () => "tool" },
   { test: (name) => /Studio(SquareIconButtonGroup|SegmentedControls|SegmentedToggle)/.test(name), group: "Modules", module: (name) => /Segmented/.test(name) ? "Segmented Controls" : "Button Groups", kind: () => "combination" },
   { test: (name) => /Studio(SplitAccordion|SnapAccordion)/.test(name), group: "Modules", module: "Split Accordions", kind: () => "combination" },
   { test: (name) => /Studio(SplitIconSection|BarToggleTooltip|Tooltip|Popover|Modal|Drawer|Alert|ToastStack|SpectrumIcon|IconBadge|MetricIcon|BrainStatusBadge|BrainStatusIndicator|LedBadgeTab)/.test(name), group: "Elements", module: "Elements", kind: () => "element" },
   { test: (name) => name === "StudioChoice", group: "Elements", module: "Elements", kind: () => "element" },
-  { test: (name) => /^(StudioTextInput|StudioNumberInput|StudioInput|StudioTextArea|Studioarea|StudioTextBox|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name), group: "Text Fields", module: "Text Inputs", kind: (name) => /Split/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /^(StudioTextArea|Studioarea)/.test(name), group: "Text Fields", module: "Text Areas", kind: () => "primitive" },
+  { test: (name) => /^StudioTextBox/.test(name), group: "Text Fields", module: "Text Boxes", kind: () => "primitive" },
+  { test: (name) => /^(StudioTextInput|StudioNumberInput|StudioInput|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name), group: "Text Fields", module: "Text Inputs", kind: (name) => /Split/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(Button|SplitLeftButton|SplitRightButton|DoubleSplitButton|TwoLineButton|SplitTwoLineButton|PlayPauseButton|ActionButton|ResourceSplitButton|SquareIconButton|CircleIconButton)/.test(name), group: "Buttons", module: "Buttons", kind: (name) => /Split|Group/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(Switch|switch|Radio|Checkbox|XCheckbox|Choice|ThreePositionSwitch)/.test(name), group: "Controls", module: "Binary Controls", kind: () => "primitive" },
   { test: (name) => name === "StudioLabeledDoubleSideToggle", group: "Controls", module: "Toggles", kind: () => "combination" },
+  { test: (name) => name === "StudioSplitSwitchRow", group: "Controls", module: "Toggles", kind: () => "combination" },
   { test: (name) => /Studio(WordToggle|VerticalWordToggle|toggle|ArrowToggle|SideToggle|DoubleSideToggle|LabeledDoubleSideToggle|BarToggle|DoubleSplitBarToggle)/.test(name), group: "Controls", module: "Word Toggles", kind: (name) => /Labeled|DoubleSplit/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(Counter|SideTextCounter|SideTextCounterIcon|DoubleSideTextCounter|LeftWordCounter|DoubleSplitWordCounter|DoubleSplitSideTextCounter|DoubleSplitSideCounter)/.test(name), group: "Controls", module: "Counters", kind: (name) => /Side|DoubleSplit/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(Slider|DoubleSplitSlider)/.test(name), group: "Controls", module: "Sliders", kind: (name) => /DoubleSplit/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(Dropdown|SplitLeftDropdown|LegendMultiDropdown|ChevronLeftDropdown|ChevronRightDropdown|IconChevronDropdown|VideoCatalogDropdown|VideoStandIn)/.test(name), group: "Controls", module: "Dropdowns", kind: (name) => /VideoCatalog/.test(name) ? "composition" : /SplitLeft/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(ConfirmedModuleLayoutBuilder|SubToolboxMaker)/.test(name), group: "Modules", module: "Design Tools", kind: () => "tool" },
+  { test: (name) => name === "StudioCounterSideToggleDesign", group: "Compositions", module: "Counter + Side Toggle", kind: () => "combination" },
   { test: (name) => name === "StudioPublishingCard", group: "Compositions", module: "Publishing Cards", kind: () => "composition" },
   { test: (name) => /Studio(TagEditor|TagEditorBox|TagInputEditor|SpectrumTag|SplitLeftSpectrumTag|CloseableBadge|EditableCloseableBadge)/.test(name), group: "Compositions", module: "Tag Editors", kind: (name) => name === "StudioTagInputEditor" ? "composition" : /SplitLeft/.test(name) ? "combination" : "primitive" },
   { test: (name) => /Studio(InteractiveChecklist|DataVisualModule|ComponentGrid|ComponentGridCell|ComponentGridRow|MultiSectionModule|ScriptAssemblyModule|TopSplitModule|CollapsingSplitModule|CollapsingTwoLineModule|InterModule|DailyOracleModule|SpectrumSurface|ToneIconTitleModule|PanelModule|UploadFrame|LayoutBuilder|ResourceChecklist|Calendar)/.test(name), group: "Compositions", module: "Compositions", kind: (name) => /LayoutBuilder/.test(name) ? "tool" : "composition" },
@@ -40,6 +63,52 @@ export function classifyStudioDesign(name) {
     kind: rule.kind(name),
     status: "classified",
   };
+}
+
+function sourceDependencyClosure(sourceFile, sourceImportEdges) {
+  if (!sourceFile) return { direct: [], transitive: [] };
+  const byImporter = new Map();
+  for (const edge of sourceImportEdges ?? []) {
+    const rows = byImporter.get(edge.importer) ?? [];
+    rows.push(edge);
+    byImporter.set(edge.importer, rows);
+  }
+  const directEdges = byImporter.get(sourceFile) ?? [];
+  const visited = new Set([sourceFile]);
+  const queue = [sourceFile];
+  const transitive = [];
+  while (queue.length) {
+    const current = queue.shift();
+    for (const edge of byImporter.get(current) ?? []) {
+      if (!edge.resolved) continue;
+      transitive.push({
+        importer: edge.importer,
+        module: edge.resolved,
+        specifier: edge.specifier,
+        importedSymbols: (edge.bindings ?? []).map((binding) => ({
+          imported: binding.imported,
+          local: binding.local,
+          typeOnly: binding.typeOnly,
+        })),
+      });
+      if (!visited.has(edge.resolved)) {
+        visited.add(edge.resolved);
+        queue.push(edge.resolved);
+      }
+    }
+  }
+  const direct = directEdges.filter((edge) => edge.resolved).map((edge) => ({
+    module: edge.resolved,
+    specifier: edge.specifier,
+    importedSymbols: (edge.bindings ?? []).map((binding) => ({
+      imported: binding.imported,
+      local: binding.local,
+      typeOnly: binding.typeOnly,
+    })),
+  }));
+  const unique = new Map();
+  for (const edge of transitive) unique.set(edge.importer + "::" + edge.module + "::" + edge.specifier, edge);
+  return { direct, transitive: [...unique.values()] };
 }
 
 function transitiveStyles(sourceFile, sourceImportEdges, stylesheetImports, cssImportEdges) {
@@ -104,15 +173,20 @@ export function buildStage2Inventory(report) {
       .find((row) => row.file === implementation) ?? null;
     const consumer = consumersByName.get(entry.name) ?? { productionConsumers: [], testConsumers: [], consumerCount: 0 };
     const status = classification.status === "classified" && implementation ? "inventoried" : "review-required";
+    const sourceDependencies = sourceDependencyClosure(implementation, report.sourceImportEdges);
     return {
       name: entry.name,
       origin: entry.origin,
       aliasOf: ALIASES[entry.name] ?? null,
+      migrationDecision: DECISION_NOTES[entry.name] ?? null,
       ...classification,
       status,
       sourceFile: implementation,
       declarationKind: declaration?.kind ?? null,
       exportChain: entry.exportChain ?? [],
+      directSourceDependencies: sourceDependencies.direct,
+      sourceDependencies: sourceDependencies.transitive,
+      sourceDependencyScope: "transitive source-module graph; aggregate implementation files may include sibling-family imports",
       directCssDependencies: (report.stylesheetImports ?? []).filter((edge) => edge.importer === implementation && edge.exists).map((edge) => edge.resolved).sort(),
       cssDependencies: transitiveStyles(implementation, report.sourceImportEdges, report.stylesheetImports, report.cssImportEdges),
       cssDependencyScope: "transitive source-module graph; aggregate implementation files may include shared styles used by sibling exports",
@@ -130,33 +204,54 @@ export function buildStage2Inventory(report) {
     };
   });
 
-  const supportDeclarations = (report.sourceDeclarations ?? [])
-    .filter((row) => !designs.some((design) => design.name === row.name || design.origin === row.name))
-    .map((row) => ({ ...row, role: row.typeOnly ? "type-contract" : "support-or-internal-export" }));
-
-  const internalDesigns = (report.catalogOnlyUnexportedSymbols ?? []).map((entry) => {
+  const publicNames = new Set(designs.map((row) => row.name));
+  const internalCandidates = new Map();
+  for (const entry of report.catalogOnlyUnexportedSymbols ?? []) {
+    internalCandidates.set(entry.name + "::" + entry.source, {
+      name: entry.name, source: entry.source, catalogStatus: "catalog-only-internal",
+      representativeMarker: Boolean(entry.representativeMarker), rendered: Boolean(entry.rendered),
+    });
+  }
+  for (const declaration of report.sourceDeclarations ?? []) {
+    if (declaration.typeOnly || publicNames.has(declaration.name)) continue;
+    internalCandidates.set(declaration.name + "::" + declaration.file, {
+      name: declaration.name, source: declaration.file, declarationKind: declaration.kind,
+      catalogStatus: "source-export-not-public", representativeMarker: false, rendered: false,
+    });
+  }
+  const internalDesigns = [...internalCandidates.values()].map((entry) => {
     const classification = classifyStudioDesign(entry.name);
     const sourceFile = entry.source;
+    const declaration = (declarationsByName.get(entry.name) ?? []).find((row) => row.file === sourceFile) ?? null;
     const consumer = consumersByName.get(entry.name) ?? { productionConsumers: [], testConsumers: [], consumerCount: 0 };
+    const sourceDependencies = sourceDependencyClosure(sourceFile, report.sourceImportEdges);
     return {
       name: entry.name,
       origin: entry.name,
-      aliasOf: null,
+      aliasOf: ALIASES[entry.name] ?? null,
+      migrationDecision: DECISION_NOTES[entry.name] ?? null,
       ...classification,
-      status: sourceFile ? "internal-inventory" : "review-required",
+      status: classification.status === "classified" ? "internal-inventory" : "review-required",
       sourceFile,
-      declarationKind: (declarationsByName.get(entry.name) ?? []).find((row) => row.file === sourceFile)?.kind ?? null,
+      declarationKind: entry.declarationKind ?? declaration?.kind ?? null,
       exportChain: [],
+      directSourceDependencies: sourceDependencies.direct,
+      sourceDependencies: sourceDependencies.transitive,
+      sourceDependencyScope: "transitive source-module graph; aggregate implementation files may include sibling-family imports",
       directCssDependencies: (report.stylesheetImports ?? []).filter((edge) => edge.importer === sourceFile && edge.exists).map((edge) => edge.resolved).sort(),
       cssDependencies: transitiveStyles(sourceFile, report.sourceImportEdges, report.stylesheetImports, report.cssImportEdges),
       cssDependencyScope: "transitive source-module graph; aggregate implementation files may include shared styles used by sibling exports",
       productionConsumers: consumer.productionConsumers ?? [],
       testConsumers: consumer.testConsumers ?? [],
       consumerImportCount: consumer.consumerCount ?? 0,
-      catalog: { status: "catalog-only-internal", representativeMarker: Boolean(entry.representativeMarker), rendered: Boolean(entry.rendered) },
-      classificationEvidence: classification.status === "classified" ? "Internal catalog dependency; architecture kind inferred by explicit name-family rule." : "Internal catalog dependency requiring human classification.",
+      catalog: { status: entry.catalogStatus, representativeMarker: entry.representativeMarker, rendered: entry.rendered },
+      classificationEvidence: classification.status === "classified" ? "Internal source/catalog dependency; architecture kind inferred by explicit name-family rule." : "Internal source/catalog dependency requiring human classification.",
     };
   });
+
+  const supportDeclarations = (report.sourceDeclarations ?? [])
+    .filter((row) => row.typeOnly || ![...designs, ...internalDesigns].some((design) => design.name === row.name && design.sourceFile === row.file))
+    .map((row) => ({ ...row, role: row.typeOnly ? "type-contract" : "support-or-internal-export" }));
 
   const findings = [];
   for (const row of [...designs, ...internalDesigns]) {
@@ -171,7 +266,9 @@ export function buildStage2Inventory(report) {
   }
 
   const allDesigns = [...designs, ...internalDesigns];
-  const groups = [...new Set(allDesigns.map((row) => row.group))].sort().map((group) => ({
+  const groupOrder = ["Text Fields", "Buttons", "Controls", "Compositions", "Modules", "Elements", "Compounds", "Experiments", "Unclassified"];
+  const groups = [...new Set(allDesigns.map((row) => row.group))]
+    .sort((a, b) => groupOrder.indexOf(a) - groupOrder.indexOf(b)).map((group) => ({
     name: group,
     designs: allDesigns.filter((row) => row.group === group).map((row) => row.name),
   }));
@@ -193,6 +290,7 @@ export function buildStage2Inventory(report) {
       unresolvedLocalImports: studioUnresolvedImports.length,
       scannedSourceFiles: report.summary?.scannedSourceFiles ?? null,
       sourceImportEdges: (report.sourceImportEdges ?? []).length,
+      sourceDependencyModules: new Set(allDesigns.flatMap((row) => row.sourceDependencies.map((edge) => edge.module))).size,
       stylesheetImportEdges: report.summary?.stylesheetImportEdges ?? (report.stylesheetImports ?? []).length,
       unresolvedStylesheetImports: report.summary?.unresolvedStylesheetImports ?? (report.stylesheetImports ?? []).filter((edge) => !edge.exists).length,
       cssFiles: report.summary?.cssFiles ?? (report.cssRows ?? []).length,
@@ -212,8 +310,11 @@ export function buildStage2Inventory(report) {
 export function renderStage2Markdown(inventory) {
   const summary = Object.entries(inventory.summary).map(([key, value]) => `- ${key}: ${value}`).join("\n");
   const rows = inventory.designs.map((row) =>
-    `| ${row.name} | ${row.group} / ${row.module} | ${row.kind} | ${row.sourceFile ?? "UNRESOLVED"} | ${row.cssDependencies.length} | ${row.productionConsumers.length} | ${row.testConsumers.length} | ${row.catalog.status} |`
+    `| ${row.name} | ${row.group} / ${row.module} | ${row.kind} | ${row.sourceFile ?? "UNRESOLVED"} | ${row.sourceDependencies.length} | ${row.cssDependencies.length} | ${row.productionConsumers.length} | ${row.testConsumers.length} | ${row.catalog.status} | ${row.migrationDecision ?? "—"} |`
   ).join("\n");
+  const internalRows = inventory.internalDesigns.map((row) =>
+    `| ${row.name} | ${row.group} / ${row.module} | ${row.kind} | ${row.sourceFile ?? "UNRESOLVED"} | ${row.sourceDependencies.length} | ${row.cssDependencies.length} | ${row.catalog.status} |`
+  ).join("\n") || "| — | — | — | — | — | — | None |";
   const groupRows = inventory.groups.map((group) => `### ${group.name} ( ${group.designs.length} )\n\n${group.designs.map((name) => `- ${name}`).join("\n")}`).join("\n\n");
   const findings = inventory.findings.map((row) => `- ${row.type}: ${row.name ?? row.importer ?? "unknown"} ${row.specifier ?? ""}`).join("\n") || "- None";
   return `# Stage 2 — Studio Controls Production Inventory & Dependency Map
@@ -231,9 +332,17 @@ ${groupRows}
 
 ## Public design inventory
 
-| Public export | CPL group / module | Architectural kind | Implementation source | CSS dependencies | Production consumers | Test consumers | CPL status |
-|---|---|---|---|---:|---:|---:|---|
+| Public export | CPL group / module | Architectural kind | Implementation source | Source deps | CSS deps | Production consumers | Test consumers | CPL status | Migration decision |
+|---|---|---|---|---:|---:|---:|---:|---|---|
 ${rows}
+
+## Internal Studio designs and catalog-only dependencies
+
+These source-defined Studio exports are not public-barrel exports. They remain inventoried because they may be internal production designs or migration dependencies.
+
+| Internal design | CPL group / module | Architectural kind | Source | Source deps | CSS deps | Catalog disposition |
+|---|---|---|---|---:|---:|---|
+${internalRows}
 
 ## Support declarations
 
