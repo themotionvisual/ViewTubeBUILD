@@ -38,10 +38,7 @@ test("each CPL family module is a standard collapsing split module", () => {
   assert.match(library, /data-vt-cpl-group=\{group\.id\}/);
 });
 
-test("reconstruction library keeps migration and certification states distinct", () => {
-  for (const status of ["Not inventoried", "Inventoried", "Implementation underway", "Visual verification passed", "Certified", "Quarantined"]) {
-    assert.ok(library.includes(status), `missing migration status: ${status}`);
-  }
-  assert.match(library, /production implementation/i);
-  assert.match(library, /proposed corrected design/i);
+test("reconstruction library interior contains no unrelated workbench content", () => {
+  assert.doesNotMatch(library, /Working contract|Existing system|Target system|Architecture and migration workstreams|Binary Controls · locked target|Shared migration status vocabulary/);
+  assert.match(library, /Production family modules/);
 });
