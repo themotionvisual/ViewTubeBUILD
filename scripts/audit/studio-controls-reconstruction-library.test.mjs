@@ -9,7 +9,7 @@ const library = readFileSync(libraryPath, "utf8");
 test("Development page mounts the fourth Studio Controls reconstruction library", () => {
   assert.match(page, /StudioControlsReconstructionLibrary/);
   assert.match(page, /<StudioControlsReconstructionLibrary\s*\/>/);
-  assert.match(page, /4 component library modules/);
+  assert.match(page, /4 development library modules/);
 });
 
 test("reconstruction library exposes all six design kinds and the canonical binary-controls contract", () => {
