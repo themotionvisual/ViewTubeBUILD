@@ -69,3 +69,18 @@ test("global Studio text-bearing modules wrap overflow into a centered maximum o
   assert.match(sharedTextPolicy, /text-overflow:\\s*clip/)
   assert.doesNotMatch(sharedTextPolicy, /white-space:\\s*nowrap/)
 })
+
+
+test("button face recovery styles preserve the global automatic wrap behavior", () => {
+  const recovery = read("src/styles/studio-control-recovery-overrides.css")
+  const buttonFace = blockFor(recovery, 'button[data-vt-studio-button="true"] > [data-vt-studio-button-face]')
+  assert.match(buttonFace, /white-space:\\s*normal/)
+  assert.match(buttonFace, /overflow-wrap:\\s*anywhere/)
+  assert.doesNotMatch(buttonFace, /white-space:\\s*nowrap/)
+})
+
+test("global Studio defaults document two-line wrapping without changing editable field behavior", () => {
+  const controls = read("src/studio-ui/primitives/StudioControls.tsx")
+  assert.match(controls, /wrap automatically to a maximum of two lines/)
+  assert.match(controls, /Editable input values and multiline textareas retain their native editing and scrolling behavior/)
+})
