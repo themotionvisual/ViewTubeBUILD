@@ -131,7 +131,19 @@ test("real repository registry includes source declarations and CSS ownership ed
   assert.ok(report.sourceDeclarations.some(item => item.name === "StudioBarToggleTooltip"));
   assert.ok(report.sourceDeclarations.some(item => item.name === "StudioTagEditorBox"));
   assert.ok(report.catalogModules.includes("src/views/development/StudioControlsReconstructionLibrary.tsx"));
+  assert.ok(report.catalogRoots.includes("src/views/development/StudioControlsReconstructionLibrary.tsx"));
   assert.ok(report.catalogModules.includes("src/views/development/StudioControlsCplSpecimens.tsx"));
+  const developmentSource = fs.readFileSync(path.join(process.cwd(), "src/views/development/StudioControlsCplSpecimens.tsx"), "utf8");
+  const parsedDevelopment = analyzeSource(developmentSource, "src/views/development/StudioControlsCplSpecimens.tsx");
+  const directBarTooltip = parsedDevelopment.librarySpecimens.find((item) => item.component === "StudioBarToggleTooltip");
+  assert.ok(directBarTooltip, JSON.stringify(parsedDevelopment.librarySpecimens));
+  assert.ok(directBarTooltip.tags.includes("StudioBarToggleTooltip"), JSON.stringify(directBarTooltip));
+  const developmentSpecimens = report.catalogSpecimens.filter((item) => item.file === "src/views/development/StudioControlsCplSpecimens.tsx");
+  assert.ok(developmentSpecimens.length > 0, JSON.stringify({ catalogModules: report.catalogModules, developmentSpecimens }));
+  const barTooltipSpecimens = report.catalogSpecimens.filter((item) => item.component === "StudioBarToggleTooltip");
+  assert.ok(barTooltipSpecimens.length > 0, "StudioBarToggleTooltip specimen marker should be present in the catalog graph");
+  assert.ok(barTooltipSpecimens.some((item) => item.tags.includes("StudioBarToggleTooltip")), JSON.stringify(barTooltipSpecimens));
+  assert.ok(report.catalogBindings.some((item) => item.imported === "StudioBarToggleTooltip" && item.local === "StudioBarToggleTooltip"), "the nested specimen import binding should be present");
   const barTooltip = report.publicExports.find((item) => item.name === "StudioBarToggleTooltip");
   assert.equal(barTooltip?.status, "public-represented");
   assert.ok(report.stylesheetImports.some(item =>
