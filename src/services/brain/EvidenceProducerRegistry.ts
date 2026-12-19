@@ -1,6 +1,7 @@
 import type { AiBrainContext } from "../aiBrainContext"
 import type { CanonicalIntelligenceEvidenceBundle } from "../analytics-canon"
 import type { AlgorithmProjectContext } from "./AlgorithmIntelligenceOrchestrator"
+import type { BrainOutcomeRecord } from "./BrainOutcomeLedger"
 import {
  creatorConfirmedEvidenceProducer,
  runEvidenceProducer,
@@ -13,6 +14,7 @@ import {
  type EvidenceOwner,
  type EvidenceRecord,
 } from "./EvidenceRecord"
+import { outcomesEvidenceProducer } from "./OutcomeEvidence"
 import { buildProjectEvidenceRecords } from "./ProjectEvidence"
 
 export type EvidenceOwnerCoverageStatus = "live" | "adapter-ready" | "deferred"
@@ -34,7 +36,7 @@ export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverag
  "analytics-canon": { status: "live", registryId: "EV-01", producerFile: "src/services/brain/EvidenceRecord.ts", testFile: "src/services/brain/__tests__/EvidenceIntelligenceResolver.test.ts", reason: "VT-SYNC canonical analytics projected by projectCanonicalEvidenceRecords." },
  "creator-confirmed": { status: "live", registryId: "EV-02", producerFile: "src/services/brain/CreatorAnswerEvidence.ts", testFile: "src/services/brain/__tests__/CreatorAnswerEvidence.test.ts", reason: "Channel-context answers projected as USER_PROVIDED records." },
  "project": { status: "adapter-ready", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Producer and adapter exist; not yet wired into BrainContextBroker." },
- "outcomes": { status: "deferred", registryId: "EV-08", reason: "Needs BrainOutcomeLedger checkpoint and window mapping; ledger is browser-local with a 500 record cap." },
+ "outcomes": { status: "adapter-ready", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Producer and adapter exist for recorded workflow outcomes; measured performance outcomes and server durability are not covered, and it is not yet wired into BrainContextBroker." },
  "publishing": { status: "deferred", registryId: "EV-07", reason: "Needs ApprovedPublishSnapshot and PublishTransaction receipts to be server-durable first." },
  "vault": { status: "deferred", registryId: "EV-05", reason: "Project BrainVaultAdapter facts once the Vault Brain control is confirmed." },
  "experiment": { status: "deferred", registryId: "EV-09", reason: "Needs hypothesis, exposure and result records from the packaging experiment owners." },
@@ -70,6 +72,7 @@ export interface EvidenceProducerInputs {
  creatorContext?: AiBrainContext | null
  analyticsBundle?: CanonicalIntelligenceEvidenceBundle | null
  project?: AlgorithmProjectContext | null
+ outcomes?: readonly BrainOutcomeRecord[] | null
 }
 
 /**
@@ -100,6 +103,7 @@ export const collectProducerEvidence = (
  inputs.analyticsBundle ? runEvidenceProducer(analyticsCanonEvidenceProducer, inputs.analyticsBundle, scope) : [],
  inputs.creatorContext ? runEvidenceProducer(creatorConfirmedEvidenceProducer, inputs.creatorContext, scope) : [],
  inputs.project ? runEvidenceProducer(projectEvidenceProducer, inputs.project, scope) : [],
+ inputs.outcomes ? runEvidenceProducer(outcomesEvidenceProducer, inputs.outcomes, scope) : [],
 ])
 
 export interface EvidenceCoverageSummary {

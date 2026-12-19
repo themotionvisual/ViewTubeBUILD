@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { AlgorithmProjectContext } from "../AlgorithmIntelligenceOrchestrator"
+import type { BrainOutcomeRecord } from "../BrainOutcomeLedger"
 import type { EvidenceRecord } from "../EvidenceRecord"
 import {
  EVIDENCE_OWNER_COVERAGE,
@@ -29,6 +30,18 @@ const project = {
  topic: "Topic",
 } as unknown as AlgorithmProjectContext
 
+const outcomeRecord = {
+ id: "o1",
+ channelId: "channel-1",
+ sourceToolId: "studio",
+ targetToolId: null,
+ outcome: "completed",
+ summary: "s",
+ evidence: [],
+ confidence: "medium",
+ createdAt: Date.UTC(2026, 11, 1),
+} as unknown as BrainOutcomeRecord
+
 describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("covers every declared owner exactly once with unique registry ids", () => {
   const owners = Object.keys(EVIDENCE_OWNER_COVERAGE)
@@ -40,7 +53,7 @@ describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("splits owners into producible and deferred without overlap", () => {
   const producible = getProducibleEvidenceOwners()
   const deferred = getDeferredEvidenceOwners()
-  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project"])
+  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes"])
   expect(producible.filter((owner) => deferred.includes(owner))).toEqual([])
   expect(producible.length + deferred.length).toBe(11)
  })
@@ -77,6 +90,15 @@ describe("collectProducerEvidence", () => {
  it("collects project evidence and ignores absent producers", () => {
   const records = collectProducerEvidence({ project }, { channelId: "channel-1", projectId: "project-1" })
   expect(records.map((item) => item.owner)).toEqual(["project", "project"])
+ })
+
+ it("collects outcome evidence and orders it after project evidence", () => {
+  const records = collectProducerEvidence({ outcomes: [outcomeRecord], project }, { channelId: "channel-1", projectId: "project-1" })
+  expect(records.map((item) => item.owner)).toEqual(["project", "project", "outcomes"])
+ })
+
+ it("drops outcome evidence for another channel", () => {
+  expect(collectProducerEvidence({ outcomes: [outcomeRecord] }, { channelId: "channel-2" })).toEqual([])
  })
 })
 
