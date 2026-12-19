@@ -99,9 +99,9 @@ test("builds a derived public-export and consumer graph from the existing catalo
     write("src/studio-ui/index.ts", 'export { StudioButton } from "./primitives/StudioButton";');
     write("src/studio-ui/primitives/StudioButton.tsx", "export const StudioButton = () => null;");
     write("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx",
-      'import { StudioButton } from "../../studio-ui"; export const Catalog = () => <><div data-vt-library-component="StudioButton"><StudioButton /></div><div data-vt-library-component="StudioGhost"><StudioButton /></div></>;');
+      'import { StudioButton } from "../../studio-ui"; export const StudioHubTestModule = () => null; export const Catalog = () => <><div data-vt-library-component="StudioButton"><StudioButton /></div><div data-vt-library-component="StudioGhost"><StudioButton /></div></>;');
     write("src/views/Consumer.tsx",
-      'import { StudioButton as Button } from "../studio-ui"; export const Consumer = () => <Button />;');
+      'import { StudioButton as Button } from "../studio-ui"; import { StudioHubTestModule } from "../components/studio-hub/StudioHubConfirmedPrimitiveCatalog"; export const Consumer = () => <><Button /><StudioHubTestModule /></>;');
 
     const report = buildRegistry(root);
     assert.equal(report.summary.publicStudioValueExports, 1);
@@ -112,6 +112,9 @@ test("builds a derived public-export and consumer graph from the existing catalo
     assert.ok(button);
     assert.ok(button.productionConsumers.includes("src/views/Consumer.tsx"));
     assert.ok(button.productionConsumers.includes("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"));
+    assert.ok(report.sourceDeclarations.some((item) => item.name === "StudioHubTestModule" && item.file === "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"));
+    const hubModule = report.consumers.find((row) => row.name === "StudioHubTestModule");
+    assert.ok(hubModule?.productionConsumers.includes("src/views/Consumer.tsx"));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

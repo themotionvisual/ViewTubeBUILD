@@ -39,14 +39,24 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:studio-primitive-registry
+      - run: npm run test:studio-controls-stage2
       - run: npm run audit:studio-work
       - name: Generate Studio source, consumer, and CSS ownership report
         run: npm run audit:studio-primitive-registry
+      - name: Generate Stage 2 Studio Controls inventory and dependency map
+        run: npm run audit:studio-controls-stage2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: studio-primitive-registry-${{ github.sha }}
           path: reports/studio-primitive-registry/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-controls-stage2-inventory-${{ github.sha }}
+          path: reports/studio-controls-stage2/
           if-no-files-found: ignore
           retention-days: 14
       - run: npm run test:studio-component-grid-css
