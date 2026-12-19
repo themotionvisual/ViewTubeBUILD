@@ -13,8 +13,8 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 135  
-**Concerns:** 117  
+**Registered documents:** 137  
+**Concerns:** 119  
 **Primary authorities:** 32
 
 ## Categories
@@ -128,8 +128,10 @@
 - [task index display state to task authority mapping](#task-index-display-state-to-task-authority-mapping) — 1 document(s) · no active authority
 - [task index operator runbook](#task-index-operator-runbook) — 1 document(s) · no active authority
 - [task index workspace operation and authority boundary](#task-index-workspace-operation-and-authority-boundary) — 1 document(s) · no active authority
+- [ten day engineering audit](#ten-day-engineering-audit) — 1 document(s) · no active authority
 - [toolbox promotion workflow chains](#toolbox-promotion-workflow-chains) — 1 document(s) · no active authority
 - [toolbox ui](#toolbox-ui) — 1 document(s) · authority: DOC-DOMAIN-TOOLBOX
+- [unified creator lifecycle durable project package persistence universal cross tool workflows](#unified-creator-lifecycle-durable-project-package-persistence-universal-cross-tool-workflows) — 1 document(s) · no active authority
 - [vault domain navigation overview](#vault-domain-navigation-overview) — 1 document(s) · no active authority
 - [vault library import tags groups and creator asset workflow simplification](#vault-library-import-tags-groups-and-creator-asset-workflow-simplification) — 1 document(s) · no active authority
 - [verification completion](#verification-completion) — 1 document(s) · authority: DOC-GOV-VERIFICATION
@@ -1020,6 +1022,15 @@
 - [DOC-GOV-TASK-INDEX-OPERATING-GUIDE](../governance/TASK_INDEX_OPERATING_GUIDE.md) — SPECIFICATION · ACTIVE · Owner: Task Authority + Documentation Governance
 
 
+## ten day engineering audit
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-AUDIT-TEN-DAY-ENGINEERING](../audits/VIEWTUBE_10_DAY_ENGINEERING_AUDIT_2026-12-18.md) — AUDIT · NEEDS_REVIEW · Owner: Documentation Governance
+
+
 ## toolbox promotion workflow chains
 
 **Primary authority:** No ACTIVE primary authority is registered for this concern.
@@ -1032,6 +1043,15 @@
 ## toolbox ui
 
 **Primary authority:** [DOC-DOMAIN-TOOLBOX](../architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md) — DOMAIN_AUTHORITY · ACTIVE · Owner: Toolbox UI
+
+
+## unified creator lifecycle durable project package persistence universal cross tool workflows
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-PLAN-TOP-THREE-CREATOR-CAPABILITIES](../plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md) — PLAN · PROPOSED · Owner: Integrated Application Program + Projects / ContentBuild + Asset Engine + Account Persistence + Brain / Creator Operations
 
 
 ## vault domain navigation overview

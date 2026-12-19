@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "productionDate": "2026-09-26",
-  "lastEdited": "2026-12-17",
+  "lastEdited": "2026-12-18",
   "migrationState": "phase-d-brain-prompt-authority-consolidation",
   "authorityRule": "One primary authority per bounded concern. Current executable evidence verifies implementation; registry metadata determines documentation role.",
   "entries": [
@@ -2392,6 +2392,24 @@
         "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
         "docs/governance/VERIFICATION.md",
         "docs/recovery/task-index/ViewTube-Task-Index.html"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-TEN-DAY-ENGINEERING",
+      "path": "docs/audits/VIEWTUBE_10_DAY_ENGINEERING_AUDIT_2026-12-18.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "ten-day-engineering-audit",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-12-18",
+      "lastEdited": "2026-12-18",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/governance/VERIFICATION.md"
       ]
     }
   ],
