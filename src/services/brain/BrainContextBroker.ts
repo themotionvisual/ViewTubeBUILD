@@ -18,6 +18,7 @@ import { resolveBrainContextSections } from "./BrainContextResolution"
 import type { BrainEvidenceClaim, BrainEvidenceHealth } from "./BrainEvidenceContract"
 import { formatEvidenceRecordForPrompt, type EvidenceRecord } from "./EvidenceRecord"
 import { fingerprintBrainEvidenceRecords, isBrainEvidenceRecordQualityInSync, type BrainEvidenceRecordQualityReport } from "./BrainEvidenceQuality"
+import { PRODUCER_EVIDENCE_HEADING, resolveProducerEvidenceSection, type BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
 
 const clip = (value: string, maximum: number): string => value.slice(0, Math.max(0, maximum))
 
@@ -62,6 +63,10 @@ export const buildBrainContextPack = (input: {
  evidenceQuality?: BrainEvidenceQualityReport | null
  evidenceRecords?: EvidenceRecord[] | null
  creatorAnswerEvidenceRecords?: EvidenceRecord[] | null
+ /** Inputs for the evidence producers that have no section of their own (project, outcomes, publishing, vault). Rendered only behind the matching Brain control. */
+ producerEvidence?: BrainProducerEvidenceInputs | null
+ /** Project scope for producers that require it (project, vault). */
+ producerProjectId?: string | null
  evidenceRecordQuality?: BrainEvidenceRecordQualityReport | null
  evidenceClaims?: BrainEvidenceClaim[] | null
  sharedEvidenceHealth?: BrainEvidenceHealth | null
@@ -302,6 +307,14 @@ export const buildBrainContextPack = (input: {
  const creatorAnswerEvidence = controls.personalization && channelContextMatchesChannel && scopedCreatorAnswerEvidenceRecords.length
   ? selectCreatorAnswerEvidenceForPrompt(scopedCreatorAnswerEvidenceRecords, input.userText, 3200)
   : ""
+ const producerEvidenceSection = resolveProducerEvidenceSection({
+  controls,
+  channelId: requestedChannelId,
+  projectId: input.producerProjectId,
+  inputs: input.producerEvidence,
+ })
+ omittedSections.push(...producerEvidenceSection.omittedSections)
+ const producerEvidence = producerEvidenceSection.text
  const knowledge = clip(buildRelevantNicheKnowledgeContext(input.nicheKnowledge || null, input.userText, 2200), 2200)
  const research = clip(input.currentResearch || "", 1800)
  const taskInstruction = buildBrainTaskInstruction(resolveBrainTaskProfile(input.userText))
@@ -333,6 +346,7 @@ export const buildBrainContextPack = (input: {
   memory ? "\nCONFIRMED CREATOR CONTEXT\n" + memory : "",
   channelContext ? "\nCREATOR-PROVIDED CHANNEL CONTEXT\n" + channelContext : "",
   creatorAnswerEvidence ? "\nCREATOR ANSWER EVIDENCE (USER_PROVIDED; NOT INDEPENDENTLY VERIFIED)\n" + creatorAnswerEvidence : "",
+  producerEvidence ? "\n" + PRODUCER_EVIDENCE_HEADING + "\n" + producerEvidence : "",
   clippedConversation ? "\nRECENT CONVERSATION\n" + clippedConversation : "",
   knowledge ? "\nPUBLIC NICHE KNOWLEDGE\n" + knowledge : "",
   research ? "\nCURRENT PUBLIC RESEARCH\n" + research : "",
@@ -358,7 +372,7 @@ export const buildBrainContextPack = (input: {
    estimatedInputTokens: resolvedContext.estimatedInputTokens,
    contextBudgetSource: resolvedContext.budgetSource,
    systemCharacters: system.length,
-   evidenceCharacters: evidence.length + channelProfile.length + evidenceGaps.length + evidenceQuality.length + evidenceRecordQuality.length + sharedEvidenceContract.length + statistics.length + analyticsFindings.length + audience.length + algorithm.length,
+   evidenceCharacters: evidence.length + channelProfile.length + evidenceGaps.length + evidenceQuality.length + evidenceRecordQuality.length + sharedEvidenceContract.length + statistics.length + analyticsFindings.length + audience.length + algorithm.length + producerEvidence.length,
    memoryCharacters: memory.length + channelKnowledge.length + projectContext.length + creatorStyle.length + channelContext.length,
    knowledgeCharacters: knowledge.length + research.length,
    conversationCharacters: clippedConversation.length,
