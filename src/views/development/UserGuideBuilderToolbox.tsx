@@ -1,7 +1,7 @@
 import React from "react"
 import { BookOpen, FileText } from "lucide-react"
 import { ToolboxScaffold } from "../../components/Toolbox"
-import { StudioCollapsingSplitModule, StudioInterModule, getStudioToolboxPaletteColors } from "../../studio-ui"
+import { StudioCollapsingSplitModule, getStudioToolboxPaletteColors } from "../../studio-ui"
 import {
   GUIDE_PAGE_MODULES,
   GUIDE_STATUS_LABEL,
@@ -131,16 +131,17 @@ const PageRow: React.FC<{ row: GuidePageRow; index: number }> = ({ row, index })
         <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
         <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
         {entries.map((entry, entryIndex) => (
-          <StudioInterModule
+          <StudioCollapsingSplitModule
             key={entry.id}
             title={entry.title}
+            split="double"
             startIcon={<FileText aria-hidden="true" />}
-            sizeVariant="standard"
+            sizeVariant="compact"
             defaultOpen={false}
             style={pairStyle(index + 1 + entryIndex)}
           >
             <EntryBody entry={entry} />
-          </StudioInterModule>
+          </StudioCollapsingSplitModule>
         ))}
         {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
@@ -161,7 +162,7 @@ export const UserGuideBuilderToolbox: React.FC = () => {
       persistenceId="development-user-guide-builder"
       helpText="One module per page in the navigation. Open a module to read its page overview and the tool intersections inside it. Colors follow the 12-color spectrum, one pair per module."
     >
-      <div className="space-y-3 bg-white p-3 sm:p-4">
+      <div className="flex flex-col bg-white p-3 sm:p-4" style={{ gap: 4 }}>
         {rows.map((row, index) => <PageRow key={row.key} row={row} index={index} />)}
       </div>
     </ToolboxScaffold>
