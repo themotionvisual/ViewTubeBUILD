@@ -93,6 +93,8 @@
     "test:ai-billing-guards": "node --test server/ai-spend-guard.test.mjs server/ai-credit-pricing.test.mjs server/ai-credit-routes.test.mjs server/ai-provider-usage.test.mjs server/ai-generation-gateway.test.mjs server/ai-byok-provider.test.mjs server/ai-byok-permission.test.mjs server/ai-byok-generation.test.mjs server/ai-byok-grants.test.mjs server/ai-byok-admin-route.test.mjs server/account-credit-reservations.test.mjs server/account-credit-reservation-expiry.test.mjs server/stripe-webhook.test.mjs server/billing-webhook-integration.test.mjs",
     "test:conversation-handoff-contract": "node --test scripts/audit/conversation-handoff-contract.test.mjs",
     "audit:studio-primitive-registry": "node scripts/audit/studio-primitive-registry.mjs",
+    "audit:studio-controls-stage2": "node scripts/audit/studio-controls-stage2-inventory.mjs",
+    "test:studio-controls-stage2": "node --test scripts/audit/studio-controls-stage2-inventory.test.mjs",
     "test:studio-primitive-registry": "node --test scripts/audit/studio-primitive-registry.test.mjs",
     "audit:gemini-sdk": "node scripts/audit/gemini-sdk-compat.mjs",
     "test:gemini-sdk": "node --test scripts/audit/gemini-sdk-compat.test.mjs",
