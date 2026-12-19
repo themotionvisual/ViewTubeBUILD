@@ -89,11 +89,11 @@ The fourth library now records production source entries across the requested gr
 
 | CPL group / module | Production design(s) | Implementation owner |
 |---|---|---|
-| Text Fields / Text Inputs | `StudioTextInput`, `StudioInput` alias, `StudioNumberInput` | `StudioTextInput.tsx`, `StudioControls.tsx` |
-| Text Fields / Text Areas | `StudioTextArea`, `Studioarea` alias | `StudioTextArea.tsx` |
+| Text Fields / Text Inputs | `StudioTextInput`, `StudioNumberInput` | `StudioTextInput.tsx`, `StudioControls.tsx` |
+| Text Fields / Text Areas | `StudioTextArea` | `StudioTextArea.tsx` |
 | Text Fields / Text Boxes | `StudioTextBox` | `StudioControls.tsx` |
 | Buttons | `StudioButton`, split-left/right/double-split buttons, resource split button | `StudioControls.tsx`, `StudioResourceSplitButton.tsx` |
-| Buttons · migration candidates | `StudioActionButton`, `StudioPlayPauseButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton` | Aggregate StudioControls implementation; consumer migration required before removal |
+| Buttons · migration candidates | `StudioPlayPauseButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton` | Aggregate StudioControls implementation; consumer migration required before removal |
 | Controls / Binary Controls | Round and rectangular `StudioSwitch`, `StudioRadio`, `StudioCheckbox`, `StudioXCheckbox` | `StudioControls.tsx` |
 | Controls / Word Toggles | Word, arrow, side, double-side and bar toggles | `StudioControls.tsx`, `StudioValueToggles.tsx` |
 | Controls / Counters | `StudioCounter`, `StudioSideTextCounter` | `StudioControls.tsx` |
@@ -165,7 +165,7 @@ The existing dependency/consumer audit identifies primitive-to-primitive and app
 
 ### Important alias and classification decisions to preserve
 
-- `StudioInput` → `StudioTextInput` and `Studioarea` → `StudioTextArea` are retained in the inventory as aliases until the planned duplicate-removal migration is performed.
+- `StudioInput` and `Studioarea` were retired in the canonical-field migration: production consumers now use `StudioTextInput` / `StudioTextArea`; neither alias remains a public export or CPL specimen.
 - `StudioSwitch` / `Studioswitch` and `StudioWordToggle` / `Studiotoggle` are kept distinct from similarly named word-toggle and binary-control families until the exact export/consumer graph confirms their contracts.
 - `StudioSplitLeftBadgeSwitch` is a public compatibility name resolving to `StudioBadgeSwitch`; classify the design as a compound based on its host perimeter, not the old file namespace.
 - `StudioCheckboxCard` is a compound, not an additional canonical binary checkbox design.
