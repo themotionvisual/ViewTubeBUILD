@@ -1,6 +1,7 @@
 import React from "react"
 import { toolboxHeaderToggleWord } from "./toolboxHeaderToggleWord"
 import { StudioWordToggle, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
+import { StudioSegmentedButton } from "../../studio-ui/primitives/StudioSegmentedControls"
 import { createPortal } from "react-dom"
 import { CircleQuestionMark, Upload } from "lucide-react"
 import "../../styles/toolbox-entry.css"
@@ -79,7 +80,40 @@ SubToolboxTextArea.displayName = "SubToolboxTextArea"
 export interface SubToolboxSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   controlSize?: "micro" | "standard"
 }
-export const SubToolboxSelect = React.forwardRef<HTMLSelectElement, SubToolboxSelectProps>(({ className, controlSize = "standard", ...props }, ref) => <select ref={ref} className={classes("vt-subtoolbox-input", "vt-subtoolbox-select", `is-${controlSize}`, className)} {...props} />)
+const SEGMENTED_SELECT_MAX = 6
+
+export const SubToolboxSelect = React.forwardRef<HTMLSelectElement, SubToolboxSelectProps>(
+  ({ className, controlSize = "standard", ...props }, ref) => {
+    const optionNodes = React.Children.toArray(props.children)
+    const allOptions = optionNodes.every(
+      (n) => React.isValidElement(n) && n.type === "option" && typeof (n.props as any).children === "string",
+    )
+    const canSegment =
+      allOptions && !ref && !props.multiple && props.value !== undefined && typeof props.onChange === "function" &&
+      optionNodes.length >= 2 && optionNodes.length <= SEGMENTED_SELECT_MAX
+
+    if (canSegment) {
+      const options = (optionNodes as React.ReactElement<any>[]).map((n) => ({
+        value: String(n.props.value ?? n.props.children),
+        label: n.props.children as string,
+        disabled: n.props.disabled,
+      }))
+      return (
+        <StudioSegmentedButton
+          ariaLabel={props["aria-label"] ?? props.name ?? "Choose an option"}
+          options={options}
+          value={String(props.value)}
+          disabled={props.disabled}
+          className={className}
+          onValueChange={(next) =>
+            props.onChange?.({ target: { value: next, name: props.name }, currentTarget: { value: next, name: props.name } } as unknown as React.ChangeEvent<HTMLSelectElement>)
+          }
+        />
+      )
+    }
+    return <select ref={ref} className={classes("vt-subtoolbox-input", "vt-subtoolbox-select", `is-${controlSize}`, className)} {...props} />
+  },
+)
 SubToolboxSelect.displayName = "SubToolboxSelect"
 
 export interface SubToolboxButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { size?: SubToolboxControlSize; tone?: PrimitiveTone; selected?: boolean; icon?: React.ReactNode; level?: ToolboxControlLevel }
