@@ -30,7 +30,6 @@ import { validateTacticProposal, type OpportunityTacticsPacket, type TacticPropo
 import { SubToolboxButton } from "../components/subtoolbox/SubToolboxPrimitives"
 import {
  StudioButton,
- StudioInput,
  StudioTextInput,
  StudioTextArea,
 } from "../studio-ui"
@@ -259,7 +258,7 @@ const ActionableTactics: React.FC<{
        <div className="space-y-3 p-1">
         <div className="space-y-1">
          <label className={toolboxSystem.label}>Niche</label>
-         <StudioInput
+         <StudioTextInput
           value={input.niche}
           onChange={(e) => setInput({ ...input, niche: e.target.value })}
           placeholder="e.g. Tech Reviews"
