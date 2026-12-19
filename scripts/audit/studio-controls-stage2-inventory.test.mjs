@@ -3,6 +3,15 @@ import assert from "node:assert/strict";
 import { buildStage2Inventory, classifyStudioDesign } from "./studio-controls-stage2-inventory.mjs";
 
 test("classifies production exports into the requested CPL groups and architectural kinds", () => {
+  assert.deepEqual(classifyStudioDesign("StudioTextArea"), {
+    group: "Text Fields", module: "Text Areas", kind: "primitive", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioTextBox"), {
+    group: "Text Fields", module: "Text Boxes", kind: "primitive", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioTagEditorBox"), {
+    group: "Compositions", module: "Tag Editors", kind: "composition", status: "classified",
+  });
   assert.deepEqual(classifyStudioDesign("StudioTextInput"), {
     group: "Text Fields", module: "Text Inputs", kind: "primitive", status: "classified",
   });
@@ -18,6 +27,15 @@ test("classifies production exports into the requested CPL groups and architectu
   assert.deepEqual(classifyStudioDesign("StudioLabeledDoubleSideToggle"), {
     group: "Controls", module: "Toggles", kind: "combination", status: "classified",
   });
+  assert.deepEqual(classifyStudioDesign("StudioCounterSideToggleDesign"), {
+    group: "Compositions", module: "Counter + Side Toggle", kind: "combination", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioConfirmedModuleLayoutBuilder"), {
+    group: "Modules", module: "Design Tools", kind: "tool", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioSplitSwitchRow"), {
+    group: "Controls", module: "Toggles", kind: "combination", status: "classified",
+  });
   assert.deepEqual(classifyStudioDesign("StudioChoice"), {
     group: "Elements", module: "Elements", kind: "element", status: "classified",
   });
@@ -26,6 +44,9 @@ test("classifies production exports into the requested CPL groups and architectu
   });
   assert.deepEqual(classifyStudioDesign("StudioSplitIconSection"), {
     group: "Elements", module: "Elements", kind: "element", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioBadgeSwitch"), {
+    group: "Compounds", module: "Compounds", kind: "compound", status: "classified",
   });
   assert.deepEqual(classifyStudioDesign("StudioSplitLeftBadgeSwitch"), {
     group: "Compounds", module: "Compounds", kind: "compound", status: "classified",
@@ -74,6 +95,8 @@ test("builds a complete export inventory with implementation, CSS, consumer and 
   const split = inventory.designs.find((item) => item.name === "StudioSplitLeftButton");
   assert.equal(split.kind, "combination");
   assert.deepEqual(split.productionConsumers, ["src/components/Consumer.tsx"]);
+  assert.ok(split.directSourceDependencies.some((edge) => edge.module === "src/studio-ui/primitives/StudioTextInput.tsx"));
+  assert.ok(split.sourceDependencies.some((edge) => edge.module === "src/studio-ui/primitives/StudioTextInput.tsx"));
   assert.ok(inventory.summary.publicExports === 2);
   assert.ok(inventory.summary.classifiedDesigns === 2);
 });
