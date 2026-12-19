@@ -14,6 +14,7 @@ import {
  type EvidenceOwner,
  type EvidenceRecord,
 } from "./EvidenceRecord"
+import { metadataChangeEvidenceProducer, type MetadataChangeEvidenceInput } from "./MetadataChangeEvidence"
 import { outcomesEvidenceProducer } from "./OutcomeEvidence"
 import { buildProjectEvidenceRecords } from "./ProjectEvidence"
 import { publishingEvidenceProducer, type PublishingEvidenceInput } from "./PublishingEvidence"
@@ -39,9 +40,9 @@ export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverag
  "creator-confirmed": { status: "live", registryId: "EV-02", producerFile: "src/services/brain/CreatorAnswerEvidence.ts", testFile: "src/services/brain/__tests__/CreatorAnswerEvidence.test.ts", reason: "Channel-context answers projected as USER_PROVIDED records." },
  "project": { status: "adapter-ready", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Producer and adapter exist; not yet wired into BrainContextBroker." },
  "outcomes": { status: "adapter-ready", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Producer and adapter exist for recorded workflow outcomes; measured performance outcomes and server durability are not covered, and it is not yet wired into BrainContextBroker." },
- "publishing": { status: "adapter-ready", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Producer and adapter exist for local publish transactions; server-authoritative receipts and remote reconciliation are not covered, and it is not yet wired into BrainContextBroker." },
+ "publishing": { status: "adapter-ready", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Producers exist for local publish transactions and for ContentBuild metadata-change history (MetadataChangeEvidence.ts); server-authoritative receipts and remote reconciliation are not covered, and neither is wired into BrainContextBroker." },
  "vault": { status: "adapter-ready", registryId: "EV-05", producerFile: "src/services/brain/VaultEvidence.ts", testFile: "src/services/brain/__tests__/VaultEvidence.test.ts", reason: "Producer and adapter exist for Vault asset metadata behind the Vault Brain control; assets carry no channel id, so scope comes from the project, and it is not yet wired into BrainContextBroker." },
- "experiment": { status: "deferred", registryId: "EV-09", reason: "Needs hypothesis, exposure and result records from the packaging experiment owners." },
+ "experiment": { status: "deferred", registryId: "EV-09", reason: "No experiment record store exists: experiment.started and experiment.completed are declared ContentBuild event types but nothing emits them, experimentId is only an identity link, and the A/B thumbnail widget uses simulated scores. Metadata before/after comparisons are a derived signal over analytics-canon, not experiment evidence." },
  "comments": { status: "deferred", registryId: "EV-03", reason: "Privacy controls, redaction and the capture-to-delete path must be verified first." },
  "transcript": { status: "deferred", registryId: "EV-04", reason: "Transcript storage owner not yet traced; same privacy gate as comments." },
  "research": { status: "deferred", registryId: "EV-10", reason: "External citation and source ownership must be preserved; design first." },
@@ -76,6 +77,7 @@ export interface EvidenceProducerInputs {
  project?: AlgorithmProjectContext | null
  outcomes?: readonly BrainOutcomeRecord[] | null
  publishing?: readonly PublishingEvidenceInput[] | null
+ metadataChanges?: readonly MetadataChangeEvidenceInput[] | null
  vault?: VaultEvidenceInput | null
 }
 
@@ -109,6 +111,7 @@ export const collectProducerEvidence = (
  inputs.project ? runEvidenceProducer(projectEvidenceProducer, inputs.project, scope) : [],
  inputs.outcomes ? runEvidenceProducer(outcomesEvidenceProducer, inputs.outcomes, scope) : [],
  inputs.publishing ? runEvidenceProducer(publishingEvidenceProducer, inputs.publishing, scope) : [],
+ inputs.metadataChanges ? runEvidenceProducer(metadataChangeEvidenceProducer, inputs.metadataChanges, scope) : [],
  inputs.vault ? runEvidenceProducer(vaultEvidenceProducer, inputs.vault, scope) : [],
 ])
 
