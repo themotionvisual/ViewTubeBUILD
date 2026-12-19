@@ -8,7 +8,7 @@ import {
  SubToolboxStatePanel,
  SubToolboxSurface,
 } from "./subtoolbox/SubToolboxPrimitives"
-import { StudioSplitLeftButton, StudioButton, StudioInput, StudioTextInput, StudioTextArea } from "../studio-ui"
+import { StudioSplitLeftButton, StudioButton, StudioTextInput, StudioTextArea } from "../studio-ui"
 import { useCommunityPostController, useCreatorEngagementContext, type CommunityPostType } from "../features/creator-engagement"
 
 const POST_WORKSPACE_PALETTE_INDEX = 4
@@ -59,7 +59,7 @@ export const CommunityPostGenerator: React.FC = () => {
 
    {post.postType.includes("poll") && <SubToolbox title="Poll Options" icon={<CheckSquare />} collapsible isOpenInitial>
     <SubToolboxGrid minItemWidth="wide">{post.pollOptions.map((option, index) => <SubToolboxSection key={index} label={<SubToolboxFieldLabel htmlFor={`community-poll-${index}`}>Option {index + 1}</SubToolboxFieldLabel>}>
-     <StudioInput id={`community-poll-${index}`} name={`communityPollOption${index + 1}`} value={option} onChange={(event) => post.setPollOption(index, event.target.value)} placeholder={`Option ${index + 1}…`} />
+     <StudioTextInput id={`community-poll-${index}`} name={`communityPollOption${index + 1}`} value={option} onChange={(event) => post.setPollOption(index, event.target.value)} placeholder={`Option ${index + 1}…`} />
      {post.postType === "image-poll" && <><input ref={(node) => { pollInputs.current[index] = node }} className="hidden" type="file" accept="image/*" onChange={(event) => post.applyImageFile(event.target.files?.[0], index)} /><StudioButton sizeVariant="compact" onClick={() => pollInputs.current[index]?.click()}><Upload size={14} aria-hidden="true" />{post.imagePollUrls[index] ? "Replace Image" : "Add Image"}</StudioButton></>}
     </SubToolboxSection>)}</SubToolboxGrid>
    </SubToolbox>}
