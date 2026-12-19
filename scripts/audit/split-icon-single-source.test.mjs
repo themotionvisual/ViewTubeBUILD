@@ -90,7 +90,7 @@ test("split icon sections and icon-group sections take geometry only from studio
         const banned = kind === "box" ? BOX : kind === "icon" ? ICON : GROUP
         const hits = declared.filter((p) => banned.includes(p))
         const registeredSwitchRail = sel.includes(".vt-studio-split-switch-row") &&
-          /\\[data-vt-studio-split-rail\\]/.test(sel) &&
+          sel.includes("[data-vt-studio-split-rail]") &&
           hits.length > 0 && hits.every(property => ["width", "flex", "flex-basis"].includes(property))
         if (hits.length && !registeredSwitchRail) offenders.push(`${file}: ${sel.slice(0, 120)} -> ${hits.join(", ")}`)
       }

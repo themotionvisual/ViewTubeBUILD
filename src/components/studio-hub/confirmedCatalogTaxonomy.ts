@@ -167,6 +167,9 @@ export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS: Readonly<Record<string, str
   STUDIO_CONTROL_EXCEPTIONS: "content-width exception registry, documented in Global Defaults",
   STUDIO_CONTROL_GEOMETRY_EXCEPTIONS: "scoped geometry exception registry, documented in Global Defaults",
   STUDIO_WIDTH_POLICY: "global width policy, documented in Global Defaults",
+  STUDIO_CONTROL_EXCEPTIONS: "content-width exception registry, documented in Global Defaults",
+  STUDIO_CONTROL_GEOMETRY_EXCEPTIONS: "scoped geometry exception registry, documented in Global Defaults",
+  STUDIO_WIDTH_POLICY: "global width policy, documented in Global Defaults",
   STUDIO_PALETTE: "token contract, documented in Global Defaults",
   STUDIO_COMPONENT_GLOBAL_DEFAULTS: "token contract, documented in Global Defaults",
   STUDIO_COMPONENT_SIZE_DEFAULTS: "token contract, documented in Global Defaults",
@@ -219,7 +222,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },
-  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \\+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper/ },
+  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper|Vault Compositions|Studio Split Switch Row|Studio Settings Panel|Studio Meter Row|Studio Asset Module|Studio Storyboard Reel|Studio Adjustment Sliders|Studio SubToolbox Maker/ },
 ]
 
 export const classifyConfirmedCatalogTitle = (title: string, componentName = ""): ConfirmedCatalogFamilyId => {
