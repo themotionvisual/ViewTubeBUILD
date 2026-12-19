@@ -1,5 +1,5 @@
 import React from "react"
-import { Calendar, Check, Clock, Eye, Plus, Settings2, Sparkles } from "lucide-react"
+import { BookOpen, Calendar, Check, Clock, Eye, Plus, Settings2, Sparkles } from "lucide-react"
 import {
   StudioButton,
   StudioCounter,
@@ -9,12 +9,14 @@ import {
   StudioCheckbox,
   StudioCloseableBadge,
   StudioDoubleSplitButton,
+  StudioDoubleSplitSlider,
   StudioNumberInput,
   StudioRadio,
   StudioSplitLeftButton,
   StudioSplitRightButton,
   StudioSquareIconButton,
   StudioSwitch,
+  StudioWordToggle,
   StudioTextBox,
   StudioTextInput,
   StudioXCheckbox,
@@ -27,10 +29,11 @@ import { StudioSplitLeftSpectrumTag } from "../../studio-ui/primitives/StudioSpl
 import { StudioTextArea } from "../../studio-ui/primitives/StudioTextArea"
 import { StudioCheckboxCard } from "../../studio-ui/primitives/StudioCheckboxCard"
 import { StudioSplitLeftBadgeSwitch } from "../../studio-ui"
+import { StudioResourceSplitButton } from "../../studio-ui/primitives/StudioResourceSplitButton"
 import { StudioPublishingCard } from "../../studio-ui/compositions/StudioPublishingCard"
 import { StudioTagInputEditor } from "../../studio-ui/primitives/StudioTagInputEditor"
 import { StudioBetaButtonDesignModule } from "../../studio-ui/primitives/StudioBetaButtonDesignModule"
-import { StudioSegmentedButton } from "../../studio-ui/primitives/StudioSegmentedControls"
+import { StudioSegmentedButton, StudioSegmentedMultiSelect, StudioSplitLeftSegmentedButton, StudioSplitLeftSegmentedMultiSelect } from "../../studio-ui/primitives/StudioSegmentedControls"
 import { STUDIO_LAYOUT_BUILDER_ENTRIES } from "../../studio-ui/primitives/StudioLayoutBuilder"
 import { StudioSplitSwitchRow } from "../../studio-ui/compositions/StudioSplitSwitchRow"
 import { StudioMeterRow } from "../../studio-ui/compositions/StudioMeterRow"
@@ -84,6 +87,9 @@ export const StudioCplButtonsSpecimen: React.FC = () => (
     </div>
     <div data-vt-library-specimen="StudioSquareIconButton" data-vt-library-component="StudioSquareIconButton">
       <StudioSquareIconButton sizeVariant="standard" label="Settings" icon={<Settings2 aria-hidden="true" />} />
+    </div>
+    <div data-vt-library-specimen="StudioResourceSplitButton" data-vt-library-component="StudioResourceSplitButton">
+      <StudioResourceSplitButton icon={<BookOpen aria-hidden="true" />} category="MILITARY HISTORY" title="THE GRAND ARMÉE" time="8–10 MIN" level="ADVANCED" />
     </div>
   </div>
 )
@@ -231,19 +237,34 @@ export const StudioCplTagInputEditorSpecimen: React.FC = () => (
 
 export const StudioCplSegmentedControlsSpecimen: React.FC = () => {
   const [value, setValue] = React.useState("all")
+  const [values, setValues] = React.useState<string[]>(["all"])
+  const [splitValue, setSplitValue] = React.useState("all")
+  const [splitValues, setSplitValues] = React.useState<string[]>(["all"])
+  const options = [
+    { value: "all", label: "ALL" },
+    { value: "shorts", label: "SHORTS" },
+    { value: "long", label: "LONG FORM" },
+  ]
   return (
-    <div data-vt-library-specimen="StudioSegmentedButton" data-vt-library-component="StudioSegmentedButton">
-      <StudioSegmentedButton
-        sizeVariant="standard"
-        ariaLabel="Segmented control specimen"
-        value={value}
-        onValueChange={setValue}
-        options={[
-          { value: "all", label: "ALL" },
-          { value: "shorts", label: "SHORTS" },
-          { value: "long", label: "LONG FORM" },
-        ]}
-      />
+    <div className="space-y-3" data-vt-library-specimen="StudioSegmentedButton">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div data-vt-library-component="StudioSegmentedButton">
+          <p className="mb-1 text-[8px] font-black uppercase">Segmented Button</p>
+          <StudioSegmentedButton sizeVariant="standard" ariaLabel="Segmented button specimen" value={value} onValueChange={setValue} options={options} />
+        </div>
+        <div data-vt-library-component="StudioSegmentedMultiSelect">
+          <p className="mb-1 text-[8px] font-black uppercase">Segmented Multi-Select</p>
+          <StudioSegmentedMultiSelect sizeVariant="standard" ariaLabel="Segmented multi-select specimen" values={values} onValuesChange={setValues} options={options} />
+        </div>
+        <div data-vt-library-component="StudioSplitLeftSegmentedButton">
+          <p className="mb-1 text-[8px] font-black uppercase">Split-Left Segmented Button</p>
+          <StudioSplitLeftSegmentedButton sizeVariant="standard" ariaLabel="Split-left segmented button specimen" value={splitValue} onValueChange={setSplitValue} options={options} />
+        </div>
+        <div data-vt-library-component="StudioSplitLeftSegmentedMultiSelect">
+          <p className="mb-1 text-[8px] font-black uppercase">Split-Left Segmented Multi-Select</p>
+          <StudioSplitLeftSegmentedMultiSelect sizeVariant="standard" ariaLabel="Split-left segmented multi-select specimen" values={splitValues} onValuesChange={setSplitValues} options={options} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -261,21 +282,34 @@ export const StudioCplBetaButtonSpecimen: React.FC = () => (
 )
 
 export const StudioCplWordTogglesSpecimen: React.FC = () => {
+  const [wordToggle, setWordToggle] = React.useState(false)
   const [arrow, setArrow] = React.useState("ASC")
   const [side, setSide] = React.useState("LEFT")
   const [left, setLeft] = React.useState("IN")
   const [right, setRight] = React.useState("OUT")
   const [bar, setBar] = React.useState(2)
   return (
-    <div className="space-y-3" data-vt-library-specimen="StudioValueToggles" data-vt-library-component="StudioArrowToggle">
+    <div className="space-y-3" data-vt-library-specimen="StudioValueToggles">
+      <div data-vt-library-component="StudioWordToggle" className="border border-black p-2">
+        <p className="mb-1 text-[8px] font-black uppercase">Word Toggle</p>
+        <StudioWordToggle value={wordToggle} onValueChange={setWordToggle} words={["OFF", "ON"]} size="44" skin="solid" />
+      </div>
       <div className="grid gap-2 md:grid-cols-2">
-        <StudioArrowToggle options={["ASC", "DESC"]} value={arrow} onValueChange={setArrow} ariaLabel="Sort direction" />
-        <StudioSideToggle options={["LEFT", "RIGHT"]} value={side} onValueChange={setSide} ariaLabel="Side selection" />
-        <StudioDoubleSideToggle
-          left={{ options: ["IN", "OUT"], value: left, onValueChange: setLeft, ariaLabel: "Input direction" }}
-          right={{ options: ["ON", "OFF"], value: right, onValueChange: setRight, ariaLabel: "Output direction" }}
-        />
-        <StudioBarToggle value={bar} onValueChange={setBar} ariaLabel="Bar level" barCount={5} />
+        <div data-vt-library-component="StudioArrowToggle">
+          <StudioArrowToggle options={["ASC", "DESC"]} value={arrow} onValueChange={setArrow} ariaLabel="Sort direction" />
+        </div>
+        <div data-vt-library-component="StudioSideToggle">
+          <StudioSideToggle options={["LEFT", "RIGHT"]} value={side} onValueChange={setSide} ariaLabel="Side selection" />
+        </div>
+        <div data-vt-library-component="StudioDoubleSideToggle">
+          <StudioDoubleSideToggle
+            left={{ options: ["IN", "OUT"], value: left, onValueChange: setLeft, ariaLabel: "Input direction" }}
+            right={{ options: ["ON", "OFF"], value: right, onValueChange: setRight, ariaLabel: "Output direction" }}
+          />
+        </div>
+        <div data-vt-library-component="StudioBarToggle">
+          <StudioBarToggle value={bar} onValueChange={setBar} ariaLabel="Bar level" barCount={5} />
+        </div>
       </div>
     </div>
   )
@@ -300,7 +334,7 @@ export const StudioCplSlidersSpecimen: React.FC = () => {
     <div className="space-y-3" data-vt-library-specimen="StudioSlider" data-vt-library-component="StudioSlider">
       <StudioSlider value={value} onValueChange={setValue} min={0} max={100} resetValue={50} ariaLabel="Preview slider" />
       <div data-vt-library-component="StudioDoubleSplitSlider">
-        <StudioSlider value={value} onValueChange={setValue} min={0} max={100} layout="double" ariaLabel="Double split slider" />
+        <StudioDoubleSplitSlider value={value} onValueChange={setValue} min={0} max={100} layout="double" ariaLabel="Double split slider" />
       </div>
     </div>
   )

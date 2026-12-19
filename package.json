@@ -94,7 +94,7 @@
     "test:conversation-handoff-contract": "node --test scripts/audit/conversation-handoff-contract.test.mjs",
     "audit:studio-primitive-registry": "node scripts/audit/studio-primitive-registry.mjs",
     "audit:studio-controls-stage2": "node scripts/audit/studio-controls-stage2-inventory.mjs",
-    "test:studio-controls-stage2": "node --test scripts/audit/studio-controls-stage2-inventory.test.mjs",
+    "test:studio-controls-stage2": "node --test scripts/audit/studio-controls-stage2-inventory.test.mjs scripts/audit/studio-controls-reconstruction-library.test.mjs",
     "test:studio-primitive-registry": "node --test scripts/audit/studio-primitive-registry.test.mjs",
     "audit:gemini-sdk": "node scripts/audit/gemini-sdk-compat.mjs",
     "test:gemini-sdk": "node --test scripts/audit/gemini-sdk-compat.test.mjs",
