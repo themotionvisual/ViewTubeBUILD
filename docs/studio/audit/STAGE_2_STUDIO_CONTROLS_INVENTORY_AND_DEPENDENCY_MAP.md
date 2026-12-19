@@ -95,7 +95,7 @@ The fourth library now records production source entries across the requested gr
 | Buttons | `StudioButton`, split-left/right/double-split buttons, resource split button | `StudioControls.tsx`, `StudioResourceSplitButton.tsx` |
 | Buttons · migration candidates | `StudioPlayPauseButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton` | Aggregate StudioControls implementation; consumer migration required before removal |
 | Controls / Binary Controls | Round and rectangular `StudioSwitch`, `StudioRadio`, `StudioCheckbox`, `StudioXCheckbox` | `StudioControls.tsx` |
-| Controls / Word Toggles | Word, arrow, side, double-side and bar toggles | `StudioControls.tsx`, `StudioValueToggles.tsx` |
+| Controls / Word Toggles | `StudioWordToggle` (public alias of `Studiotoggle`), arrow, side, double-side and bar toggles | `StudioControls.tsx`, `StudioValueToggles.tsx` |
 | Controls / Counters | `StudioCounter`, `StudioSideTextCounter` | `StudioControls.tsx` |
 | Controls / Sliders | `StudioSlider`, `StudioDoubleSplitSlider`, `StudioProgressBar`, `StudioMeterRow` | `StudioControls.tsx`, `StudioProgressBar.tsx`, `StudioMeterRow.tsx` |
 | Controls / Dropdowns | `StudioDropdown`, `StudioVideoCatalogDropdown` | `StudioControls.tsx`, `StudioVideoCatalogDropdown.tsx` |
@@ -131,7 +131,7 @@ The registry now follows both catalog roots:
 - `src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx`
 - `src/views/development/StudioControlsReconstructionLibrary.tsx`
 
-It follows nested specimen modules in both `src/components/studio-hub/` and `src/views/development/`. A design is counted as represented only when a static library-component marker and a rendered production component are both found. Metadata-only records remain visible in the inventory without being falsely certified as visual specimens.
+It follows nested specimen modules in both `src/components/studio-hub/` and `src/views/development/`. A design is counted as represented only when the matching production JSX component is rendered inside its own static library-component marker; a marker elsewhere in the catalog cannot certify an unrelated instance. The registry JSON also exposes exact specimen wrapper/tag evidence and import bindings. Metadata-only records remain visible in the inventory without being falsely certified as visual specimens.
 
 ## Confirmed architecture and dependency observations
 
@@ -166,7 +166,7 @@ The existing dependency/consumer audit identifies primitive-to-primitive and app
 ### Important alias and classification decisions to preserve
 
 - `StudioInput` and `Studioarea` were retired in the canonical-field migration: production consumers now use `StudioTextInput` / `StudioTextArea`; neither alias remains a public export or CPL specimen.
-- `StudioSwitch` / `Studioswitch` and `StudioWordToggle` / `Studiotoggle` are kept distinct from similarly named word-toggle and binary-control families until the exact export/consumer graph confirms their contracts.
+- `StudioWordToggle` is confirmed as a public alias of the source export `Studiotoggle`; retain both export names and consumer edges in the report, but show one canonical Word Toggle specimen. `StudioSwitch` / `Studioswitch` remain separate until their exact export/consumer graph confirms the contract.
 - `StudioSplitLeftBadgeSwitch` is a public compatibility name resolving to `StudioBadgeSwitch`; classify the design as a compound based on its host perimeter, not the old file namespace.
 - `StudioCheckboxCard` is a compound, not an additional canonical binary checkbox design.
 - Split shells are combinations unless a contained primitive is fully hosted inside a separate outer perimeter, in which case the design is a compound.
