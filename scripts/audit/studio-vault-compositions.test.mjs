@@ -59,3 +59,15 @@ test("split switch, progress bar and meter row use tier-height split-shell geome
   assert.match(css, /\.vt-studio-progress-bar__lead[\s\S]*?flex: 0 0 var\(--vt-studio-control-height/)
   assert.match(css, /\.vt-studio-meter-row__led[\s\S]*?flex: 0 0 var\(--vt-studio-control-height/)
 })
+
+
+test("split switch row embeds the canonical rectangular StudioSwitch without a nested button or custom switch drawing", () => {
+  const component = read("src/studio-ui/compositions/StudioSplitSwitchRow.tsx")
+  const css = read("src/styles/studio-vault-compositions.css")
+  assert.match(component, /import \{ StudioSplitShell, StudioSwitch \} from "\.\.\/primitives\/StudioControls"/)
+  assert.match(component, /<StudioSwitch[\s\S]*?shape="rect"[\s\S]*?skin="solid"/)
+  assert.match(component, /className="vt-studio-split-switch-row__primitive"/)
+  assert.doesNotMatch(component, /vt-studio-split-switch-row__thumb/)
+  assert.match(css, /\.vt-studio-split-switch-row \[data-vt-studio-split-rail\][\s\S]*?padding: 0 !important/)
+  assert.match(css, /\.vt-studio-split-switch-row \.vt-studio-split-switch-row__primitive[\s\S]*?width: 100%[\s\S]*?height: 100%/)
+})
