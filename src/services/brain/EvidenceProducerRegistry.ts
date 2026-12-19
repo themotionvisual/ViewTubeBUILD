@@ -16,6 +16,7 @@ import {
 } from "./EvidenceRecord"
 import { outcomesEvidenceProducer } from "./OutcomeEvidence"
 import { buildProjectEvidenceRecords } from "./ProjectEvidence"
+import { publishingEvidenceProducer, type PublishingEvidenceInput } from "./PublishingEvidence"
 
 export type EvidenceOwnerCoverageStatus = "live" | "adapter-ready" | "deferred"
 
@@ -37,7 +38,7 @@ export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverag
  "creator-confirmed": { status: "live", registryId: "EV-02", producerFile: "src/services/brain/CreatorAnswerEvidence.ts", testFile: "src/services/brain/__tests__/CreatorAnswerEvidence.test.ts", reason: "Channel-context answers projected as USER_PROVIDED records." },
  "project": { status: "adapter-ready", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Producer and adapter exist; not yet wired into BrainContextBroker." },
  "outcomes": { status: "adapter-ready", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Producer and adapter exist for recorded workflow outcomes; measured performance outcomes and server durability are not covered, and it is not yet wired into BrainContextBroker." },
- "publishing": { status: "deferred", registryId: "EV-07", reason: "Needs ApprovedPublishSnapshot and PublishTransaction receipts to be server-durable first." },
+ "publishing": { status: "adapter-ready", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Producer and adapter exist for local publish transactions; server-authoritative receipts and remote reconciliation are not covered, and it is not yet wired into BrainContextBroker." },
  "vault": { status: "deferred", registryId: "EV-05", reason: "Project BrainVaultAdapter facts once the Vault Brain control is confirmed." },
  "experiment": { status: "deferred", registryId: "EV-09", reason: "Needs hypothesis, exposure and result records from the packaging experiment owners." },
  "comments": { status: "deferred", registryId: "EV-03", reason: "Privacy controls, redaction and the capture-to-delete path must be verified first." },
@@ -73,6 +74,7 @@ export interface EvidenceProducerInputs {
  analyticsBundle?: CanonicalIntelligenceEvidenceBundle | null
  project?: AlgorithmProjectContext | null
  outcomes?: readonly BrainOutcomeRecord[] | null
+ publishing?: readonly PublishingEvidenceInput[] | null
 }
 
 /**
@@ -104,6 +106,7 @@ export const collectProducerEvidence = (
  inputs.creatorContext ? runEvidenceProducer(creatorConfirmedEvidenceProducer, inputs.creatorContext, scope) : [],
  inputs.project ? runEvidenceProducer(projectEvidenceProducer, inputs.project, scope) : [],
  inputs.outcomes ? runEvidenceProducer(outcomesEvidenceProducer, inputs.outcomes, scope) : [],
+ inputs.publishing ? runEvidenceProducer(publishingEvidenceProducer, inputs.publishing, scope) : [],
 ])
 
 export interface EvidenceCoverageSummary {

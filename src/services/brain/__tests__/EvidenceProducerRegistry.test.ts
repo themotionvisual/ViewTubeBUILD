@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import type { ContentBuildPublishTransaction } from "../../asset-engine/PublishTransaction"
 import type { AlgorithmProjectContext } from "../AlgorithmIntelligenceOrchestrator"
 import type { BrainOutcomeRecord } from "../BrainOutcomeLedger"
 import type { EvidenceRecord } from "../EvidenceRecord"
@@ -42,6 +43,17 @@ const outcomeRecord = {
  createdAt: Date.UTC(2026, 11, 1),
 } as unknown as BrainOutcomeRecord
 
+const publishTransaction = {
+ id: "t1",
+ contentBuildId: "build-1",
+ approvedSnapshotId: "s1",
+ approvedSnapshotHash: "h1",
+ status: "running",
+ steps: { "creator-approval": { status: "completed", completedAt: "2026-12-01T10:00:00.000Z" } },
+ assetLock: { scheduledAt: null },
+ updatedAt: "2026-12-01T10:00:00.000Z",
+} as unknown as ContentBuildPublishTransaction
+
 describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("covers every declared owner exactly once with unique registry ids", () => {
   const owners = Object.keys(EVIDENCE_OWNER_COVERAGE)
@@ -53,7 +65,7 @@ describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("splits owners into producible and deferred without overlap", () => {
   const producible = getProducibleEvidenceOwners()
   const deferred = getDeferredEvidenceOwners()
-  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes"])
+  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes", "publishing"])
   expect(producible.filter((owner) => deferred.includes(owner))).toEqual([])
   expect(producible.length + deferred.length).toBe(11)
  })
@@ -99,6 +111,13 @@ describe("collectProducerEvidence", () => {
 
  it("drops outcome evidence for another channel", () => {
   expect(collectProducerEvidence({ outcomes: [outcomeRecord] }, { channelId: "channel-2" })).toEqual([])
+ })
+
+ it("collects publishing evidence after outcomes and drops it for another channel", () => {
+  const publishing = [{ transaction: publishTransaction, channelId: "channel-1", projectId: "project-1" }]
+  const records = collectProducerEvidence({ outcomes: [outcomeRecord], publishing }, { channelId: "channel-1" })
+  expect(records.map((item) => item.owner)).toEqual(["outcomes", "publishing", "publishing"])
+  expect(collectProducerEvidence({ publishing }, { channelId: "channel-2" })).toEqual([])
  })
 })
 
