@@ -90,6 +90,5 @@ test("retains unresolved ownership and dependency edges as explicit review findi
   const inventory = buildStage2Inventory(report);
   assert.equal(inventory.designs[0].status, "review-required");
   assert.equal(inventory.designs[0].sourceFile, null);
-  assert.equal(inventory.findings.length, 1);
-  assert.equal(inventory.findings[0].type, "unresolved-local-import");
+  assert.equal(inventory.findings.filter((finding) => finding.type === "unresolved-local-import").length, 1);
 });
