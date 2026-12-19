@@ -60,7 +60,7 @@ test("CPL seeds every listed production specimen once with a real source and sty
 
 test("each CPL family module renders specimens inside its matching module section", () => {
   assert.match(library, /design\.groupId === group\.id && design\.module === subsection/);
-  assert.match(library, /group\.subsections\.length === 0/);
+  assert.match(library, /group\.subsections\.length > 0/);
   assert.match(library, /data-vt-cpl-module-section=/);
 });
 test("every visible CPL seed points to an existing production source and CSS file", () => {
