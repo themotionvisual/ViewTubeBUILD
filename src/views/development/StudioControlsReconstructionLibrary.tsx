@@ -75,7 +75,7 @@ const WORKSTREAMS: Workstream[] = [
   {
     id: "binary-controls",
     title: "Binary Controls",
-    description: "One canonical module containing five designs and twenty specimens: round switch, rectangular switch, checkmark checkbox, X checkbox and radio button. Each design uses Solid, Color Swap, Black and White variants.",
+    description: "One canonical module containing five designs and 20 specimens: round switch, rectangular switch, checkmark checkbox, X checkbox and radio button. Each design uses Solid, Color Swap, Black and White variants.",
     status: "Architecture locked · implementation audit pending",
     icon: <CheckSquare aria-hidden="true" />,
   },
