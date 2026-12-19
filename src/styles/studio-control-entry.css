@@ -82,5 +82,5 @@
 @import "./studio-chevron-pop.css";
 @import "./studio-multi-section-module-header.css";
 
-/* Vault-focused compositions and their explicitly registered geometry exceptions. */
-@import "./studio-vault-compositions.css";
+/* Four-band Script Architect assembly module. */
+@import "./studio-script-assembly-module.css";
