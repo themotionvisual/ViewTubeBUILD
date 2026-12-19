@@ -1,9 +1,8 @@
 import React, { useState } from "react"
-import { FolderKanban } from "lucide-react"
+import { FolderKanban, RadioTower } from "lucide-react"
 import { useBrain } from "../../context/useBrain"
 import { VT_SPECTRUM_PALETTE_06 } from "../../styles/toolboxPalette"
-import { SubToolboxActions } from "../subtoolbox/SubToolboxLayouts"
-import { ToolboxHeaderToggle } from "../subtoolbox/SubToolboxPrimitives"
+import { ToolboxBodyModeSwitch } from "../subtoolbox/ToolboxBodyModeSwitch"
 import ProjectsToolboxModule from "./ProjectsToolboxModule"
 import ProjectBuilder from "./ProjectBuilder"
 import ProjectCreationDialog from "./ProjectCreationDialog"
@@ -19,21 +18,6 @@ const ProjectBuilderModule: React.FC = () => {
   const legacyColorIndex = activeProject?.color ? VT_SPECTRUM_PALETTE_06.findIndex((color) => color.toLowerCase() === activeProject.color?.toLowerCase()) : -1
   const paletteIndex = Number.isFinite(storedIndex) ? storedIndex : legacyColorIndex >= 0 ? legacyColorIndex : 0
 
-  const headerActions = (
-    <SubToolboxActions className="flex-wrap">
-      <ToolboxHeaderToggle
-        level="toolbox"
-        value={builderScope}
-        onValueChange={(value) => setBuilderScope(value as "channel" | "project")}
-        aria-label="Choose Project Builder scope"
-        options={[
-          { value: "project", label: "Project" },
-          { value: "channel", label: "Channel" },
-        ]}
-      />
-    </SubToolboxActions>
-  )
-
   return (
     <>
       <ProjectsToolboxModule
@@ -41,9 +25,16 @@ const ProjectBuilderModule: React.FC = () => {
         subtitle="Channel planning and one continuous content build from idea through publishing"
         icon={<FolderKanban />}
         paletteIndex={paletteIndex}
-        headerActions={headerActions}
-        headerActionsPlacement="header"
       >
+        <ToolboxBodyModeSwitch
+          value={builderScope}
+          onValueChange={(value) => setBuilderScope(value as "channel" | "project")}
+          ariaLabel="Choose Project Builder scope"
+          options={[
+            { value: "project", label: "Project", icon: <FolderKanban aria-hidden="true" /> },
+            { value: "channel", label: "Channel", icon: <RadioTower aria-hidden="true" /> },
+          ]}
+        />
         <ProjectBuilder onCreateProject={() => setShowCreate(true)} />
       </ProjectsToolboxModule>
 

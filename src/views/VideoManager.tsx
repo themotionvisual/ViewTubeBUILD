@@ -38,13 +38,15 @@ import {
  Edit,
  Search,
  RefreshCw,
+ ListVideo,
+ WandSparkles,
 } from "lucide-react"
 import {
  SubToolboxGridActionButton,
  ToolboxScaffold,
 } from "../components/Toolbox"
 import { SubToolboxActions } from "../components/subtoolbox/SubToolboxLayouts"
-import { ToolboxHeaderToggle } from "../components/subtoolbox/SubToolboxPrimitives"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import { StudioSplitLeftButton, StudioVideoCatalogDropdown } from "../studio-ui"
 import { SubToolboxShellAction } from "../components/subtoolbox/SubToolboxSplitPrimitives"
 import {
@@ -643,19 +645,20 @@ const VideoManager: React.FC<VideoManagerProps> = ({
    onToggle={() => setIsOpen(!isOpen)}
    embedded={embedded}
    helpText={subtitleHelpRail}
-   headerActionsPlacement="header"
-   headerActions={
-    <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">
-     <ToolboxHeaderToggle
-      value={viewMode === "intelligence" ? "generate" : "manage"}
-      aria-label="Manager mode"
-      options={[
-       { value: "manage", label: "Manage" },
-       { value: "generate", label: "Generate" },
-      ]}
-      onValueChange={(value) => setViewMode(value === "generate" ? "intelligence" : "workspace")}
-     />
-     {showHeaderLoadAssetsButton ? (
+   shellClassName="animate-fade-in"
+   contentClassName={embedded ? "p-0" : "p-8"}>
+   <div className="flex flex-col h-full">
+    <ToolboxBodyModeSwitch
+     value={viewMode === "intelligence" ? "generate" : "manage"}
+     ariaLabel="Manager mode"
+     options={[
+      { value: "manage", label: "Manage", icon: <ListVideo aria-hidden="true" /> },
+      { value: "generate", label: "Generate", icon: <WandSparkles aria-hidden="true" /> },
+     ]}
+     onValueChange={(value) => setViewMode(value === "generate" ? "intelligence" : "workspace")}
+    />
+    {showHeaderLoadAssetsButton ? (
+     <div className="flex justify-end px-2 sm:px-3">
       <StudioSplitLeftButton
        sizeVariant="standard"
        tone="neutral"
@@ -666,12 +669,8 @@ const VideoManager: React.FC<VideoManagerProps> = ({
       >
        {loading ? "REFRESHING..." : "LOAD SPACE ASSETS"}
       </StudioSplitLeftButton>
-     ) : null}
-    </div>
-   }
-   shellClassName="animate-fade-in"
-   contentClassName={embedded ? "p-0" : "p-8"}>
-   <div className="flex flex-col h-full">
+     </div>
+    ) : null}
     <ViewTubeHandoffReceiver targetToolId="video-manager" onPacket={handleLongformOptimizerHandoff} />
     <ViewTubeHandoffReceiver targetToolId="video-manager" onPacket={handleMetadataMasterHandoff} />
     {error && <SubToolboxAlert level="l1" tone="danger" className="mb-6" icon={<AlertCircle size={20} />} title="Video Manager Issue" detail={error} />}

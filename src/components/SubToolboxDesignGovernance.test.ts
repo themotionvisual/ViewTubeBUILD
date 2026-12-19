@@ -422,7 +422,9 @@ describe("subtoolbox design governance", () => {
   expect(systemCss).toContain("min-width:44px!important")
   expect(perfCss).not.toContain('[data-vt-toolbox-level="main"] > header')
 
-  expect(publisher).toContain("ToolboxHeaderToggle")
+  expect(publisher).toContain("<ToolboxBodyModeSwitch")
+  expect(publisher).not.toContain("ToolboxHeaderToggle")
+  expect(publisher).not.toContain("headerActions={")
   expect(publisher).not.toContain('w-[210px]')
   expect(publisher).not.toContain('shellClassName="h-full"')
   expect(publisher).not.toContain('contentClassName="h-full"')
@@ -433,6 +435,23 @@ describe("subtoolbox design governance", () => {
   expect(systemCss).toContain("--vt-upload-target-min-height")
  })
 
+
+ it("moves the legacy Reference Studio mode selector from its header into the body", () => {
+  const referenceStudio = source("src/views/ReferenceStudio.tsx")
+  const headerStart = referenceStudio.indexOf('<header className="bg-[#FFE357]')
+  const headerEnd = referenceStudio.indexOf("</header>", headerStart)
+  const bodyStart = referenceStudio.indexOf('<main className="p-8 bg-white min-h-[600px] relative">')
+  const bodySwitch = referenceStudio.indexOf("<ToolboxBodyModeSwitch")
+
+  expect(referenceStudio).toContain('import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"')
+  expect(referenceStudio).toContain('{ value: "generate", label: "Studio", icon: <Image aria-hidden="true" /> }')
+  expect(referenceStudio).toContain('{ value: "analyze", label: "Analyzer", icon: <ScanSearch aria-hidden="true" /> }')
+  expect(headerStart).toBeGreaterThanOrEqual(0)
+  expect(headerEnd).toBeGreaterThan(headerStart)
+  expect(referenceStudio.slice(headerStart, headerEnd)).not.toContain("setActiveTab")
+  expect(bodySwitch).toBeGreaterThan(bodyStart)
+  expect(referenceStudio).toContain('onValueChange={(value) => setActiveTab(value as "generate" | "analyze")}')
+ })
 
  it("prevents page-local header width locks and mobile subtoolbox stretching", () => {
   const headerActionConsumers = [
