@@ -1,9 +1,20 @@
 import React from "react"
 import { describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { StudioThreePositionSwitch } from "./StudioThreePositionSwitch"
 
 describe("StudioThreePositionSwitch", () => {
+  it("keeps compact intrinsic width and saturated primary track with secondary handle", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/studio-three-position-switch.css"), "utf8")
+    expect(css).toContain("width: calc(var(--vt-three-switch-height) * 2.25)")
+    expect(css).toContain("flex: 0 0 auto")
+    expect(css).toContain("background: var(--vt-studio-control-primary, var(--vt-studio-control-accent, var(--pair-a)))")
+    expect(css).toContain("background: var(--vt-studio-control-secondary, var(--pair-b))")
+    expect(css).not.toContain("width: 100%")
+  })
+
   it("renders a long rounded track with three discrete handle positions", () => {
     const html = renderToStaticMarkup(<StudioThreePositionSwitch defaultValue={1} aria-label="Playback mode" />)
     expect(html).toContain('role="slider"')
