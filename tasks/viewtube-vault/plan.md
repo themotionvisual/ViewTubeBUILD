@@ -1,7 +1,8 @@
 # ViewTube Creator Vault — Revised Implementation Plan
 
 **Production Date:** 2026-12-09  
-**Last Edited:** 2026-12-09  
+**Last Edited:** 2026-12-19
+**Last Reconciled Target HEAD:** b35280ce0188c4486179188301dd6f11800c46cc  
 **Class:** ACTIVE_PLAN  
 **Status:** ACTIVE — current controlling plan for Vault simplification and library/import consolidation  
 **Domain authority:** `docs/domains/VAULT.md`  
@@ -24,8 +25,8 @@ A creator can import files, have their types detected automatically, assign tags
 ### Decisions for this execution
 
 1. **One library toolbar owns discovery.** Search, sort, Groups, Tags and filter access live together. Duplicate tag/group filter affordances are removed after the replacement controls are verified.
-2. **Groups reuse manual collections.** Keep existing IDs, membership and Brand Kit role. Groups use union semantics; Ungrouped is available; clear means SHOW ALL. Projects and Smart Collections remain distinct.
-3. **Tags are multi-select and case-insensitive.** Tags default to ANY matching; ALL is explicit. Migrate legacy single-tag state without losing saved workspaces.
+2. **Groups are the Vault folder hierarchy.** Preserve existing IDs during migration, but converge the user-facing model on one singular Group placement per asset. Groups support unlimited nesting (Group → Subgroup → deeper descendants), parent/child navigation, rename/move/delete and a customizable palette color pair inherited/displayed on assets in that Group. A Group is not a Project or a tag. Ungrouped is the explicit state for assets with no Group.
+3. **Tags are unlimited, independent metadata.** An asset may carry any number of tags. Tag identity is case-insensitive with a canonical display label. Tag filtering exposes explicit ANY (Tag 1 OR Tag 2) and ALL (Tag 1 AND Tag 2) modes. Tag membership does not affect Group placement or Project links.
 4. **Import is one flow.** Remove file-type selection and infer type from MIME → extension → magic bytes. Use one staged review experience with Apply to all and Apply to N selected for tags/groups.
 5. **No hidden import defaults.** The imported tag is visible/removable. Per-row edits remain independent; defaults apply when staging a new row.
 6. **No silent truncation.** Group filtering occurs before pagination/limits; the UI shows truthful totals and does not imply a truncated result set is complete.
@@ -88,10 +89,10 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [x] Compute group/tag counts from live assets and remove stale memberships when an asset is deleted.
 - [x] Add batch collection membership writes and a batch asset-import write path so multi-file imports do not rewrite the full store once per file.
 - [x] Add MIME → extension → magic-byte type detection and focused tests for generic/empty MIME and common file types.
-- [x] Add backward-compatible workspace-state migration from selectedTag to selectedTags[] and persist selectedGroupIds, selectedTags and tagMatch.
+- [x] Add backward-compatible workspace-state migration from selectedTag to selectedTags[] and persist selectedGroupId/folder scope, selectedTags and tagMatch.
 - [x] Stabilize tag hotkey order using pinned tags first, then alphabetical; do not derive hotkeys from a shifting alphabetical array alone.
 
-**Acceptance:** service tests prove group union (including assets beyond the former first 100), Ungrouped, ANY/ALL tags, case normalization, migration, stale-group handling, type detection and one-write batch behavior. Existing asset IDs and collection memberships remain intact.
+**Acceptance:** service tests prove singular Group placement, unlimited folder hierarchy, cycle prevention, move semantics, descendant filtering (including assets beyond the former first 100), Ungrouped, independent ANY/ALL tags, multiple canonical Project links, case normalization, migration, stale-Group handling, type detection and one-write batch behavior. Existing asset IDs and legacy collection data remain recoverable.
 
 ### Checkpoint 1 — Foundation
 
@@ -104,7 +105,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 
 - [x] Place Search (with clear action), Sort, Groups, Tags and Filter access in one compact Library toolbar.
 - [x] Sort by Title, Date (createdAt), Type, Size, Last edited (updatedAt) and Tag(s); missing sizes sort as zero.
-- [x] Add Groups multi-select legend with live counts, Ungrouped, ALL GROUPS placeholder and SHOW ALL clear behavior.
+- [x] Add Folder-tree Group navigator with live counts, Ungrouped, selected-folder/descendant scope and SHOW ALL clear behavior.
 - [x] Add Tags multi-select legend with live counts, Untagged, ALL TAGS placeholder, and ANY/ALL switch.
 - [x] Add removable active-filter chips and one Clear all action.
 - [x] Show Showing N of M when group/tag filters are active and progressively load additional results; filter-specific empty-state wording remains to verify.
@@ -113,7 +114,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [ ] Reuse the existing StudioLegendMultiDropdown. Add searchable behavior to the shared primitive only if tag/group scale and measured usability justify the cross-system change; do not create a Vault-only dropdown.
 - [ ] Ensure mobile menus use the established sheet/panel pattern and do not overflow at narrow widths.
 
-**Acceptance:** selecting groups A and B shows their union without truncation; SHOW ALL restores the full library; tag ANY/ALL changes matching as expected; filters survive reload; removed groups are migrated away; Brand/brand resolve to one option; desktop and phone layouts remain usable.
+**Acceptance:** selecting a Group filters to its assets (with optional descendant inclusion) without truncation; SHOW ALL restores the full library; tag ANY/ALL changes matching as expected; filters survive reload; removed groups are migrated away; Brand/brand resolve to one option; desktop and phone layouts remain usable.
 
 ### Phase 3 — Simplified Import & Tags
 
@@ -124,7 +125,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [x] Add row selection and Apply to N selected controls for tags and groups.
 - [ ] Keep per-row tag/group editing and make the imported default tag visible and removable.
 - [ ] Apply import defaults at staging time; changing defaults later must not rewrite existing staged rows.
-- [x] Add group multi-select and canonical Project-ID assignment during import; free-text project names are not accepted.
+- [x] Add singular Group destination assignment and canonical multi-Project-ID links during import; free-text project names are not accepted. Multiple Project connections never imply multiple Group placements.
 - [ ] Replace the two-mode choice with Skip review when no duplicates, preserving safe duplicate-preflight behavior.
 - [x] Add actionable preflight failures, retry, per-file task progress, and batch import summary; failed rows remain staged and cannot be ingested until retried or rejected.
 - [ ] Preserve exact-duplicate resolution to the existing canonical asset.
@@ -136,7 +137,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 
 - [ ] A creator can import one file and a mixed batch.
 - [ ] A creator can apply one or several tags to one or many staged assets.
-- [ ] A creator can assign one or several groups to one or many staged assets.
+- [ ] A creator can assign exactly one Group destination to each staged asset, while independently linking it to one or more canonical Projects.
 - [ ] A creator can find those assets using search, sort, group and tag filters.
 - [ ] A creator can clear all filters and recover the complete library.
 - [ ] Duplicate, failure and retry behavior is visible and tested.
@@ -725,3 +726,301 @@ Confirmed source findings:
 - **Tests added:** portable versioned archive shape and valid empty archive behavior.
 - **Verification status:** implementation and test source are committed. A successful CI run and browser download verification have not yet been observed; do not treat this slice as certified.
 - **Next:** verify the export contract in CI, test the downloaded JSON in a browser, then audit scratchpad/checklist callers and canonical Project/Task ownership before deciding whether the standalone panel can be retired.
+
+---
+
+## 2026-12-19 — Comprehensive Vault experience and system-integration implementation
+
+**Status:** IMPLEMENTATION PLAN — source reconciliation started; runtime work not yet certified  
+**Target:** fix/studio-controls-regression-recovery-2026-10-31 (repository default branch)  
+**Baseline inspected:** b35280ce0188c4486179188301dd6f11800c46cc  
+**Purpose:** Extend the existing Vault plan into one dependency-ordered implementation program covering Library, Groups, Tags, Import, Inspector, contextual workbenches, SubToolbox composition, Projects/ContentBuild, Asset Engine, Brain, handoffs, storage and responsive quality.
+
+### A. Product outcome
+
+Make the Vault the creator's dependable asset home: a creator can import mixed assets, organize them without confusion, find them quickly, understand their state and provenance, perform supported operations, and move them into the correct production workflow without losing identity or context.
+
+This is a convergence and completion program, not authorization to add a new Vault application or sixty disconnected features. The December 9 Domain Authority, controlling implementation plan, SubToolbox Utility Audit, technical master, Projects/ContentBuild authority and existing task identities remain controlling. This section orders their remaining work and makes cross-system acceptance explicit.
+
+### B. Exact-head source findings
+
+These are source observations from the stated baseline, not claims of complete runtime verification:
+
+1. /vault is implemented in src/views/CreatorVaultOS.tsx. Change it in bounded vertical slices; do not rewrite the large page wholesale.
+2. The Library currently has Search, Filters, Groups and Tags controls, legacy multi-collection state, multi-tag state and ANY/ALL tag matching. Treat multi-collection state as a legacy implementation detail, not the target model. A legacy activeCollectionId compatibility path remains; reconcile it only after a lossless migration to singular Group folder scope and saved-workspace caller checks.
+3. The selection-dependent Group Builder currently combines Project attachment/creation, manual collection creation/membership, Brand Kit actions, collection rename and deletion. This is a responsibility collision: Projects and Groups must become separate creator concepts and separate action groups, while preserving existing service and identity owners.
+4. Import already has multi-file staging, detected type, project/group defaults, default tags, skip-review control and a staging tray. Verify exact duplicate resolution, per-row editing, staging-time default snapshots, selected-row application, partial failure/retry and truthful statuses on the current head.
+5. Manual Groups are stored by src/services/vaultManualCollections.ts; Vault assets in src/services/vaultAdapter.ts also use browser localStorage. Neither proves server durability or cross-device storage.
+6. Workspace preferences and visibility are owned by src/services/vaultWorkspaceState.ts. Preserve legacy IDs and migrations until callers and saved-state dependencies are audited.
+7. The canonical Studio tag family already exists: StudioSpectrumTag and StudioTagEditor in src/studio-ui/primitives/StudioControls.tsx, plus StudioTagInputEditor.tsx. Vault must reuse and complete this shared family, not invent a Vault-only tag palette or editor.
+8. Projects authority defines Project Builder, Project Board (Board/Calendar) and Storyboard Studio as the page-level workflow. Project identity and ContentBuild lifecycle belong to Projects/ContentBuild; Vault links assets to those identities and does not reproduce planning tools.
+9. Existing capability maps and older workbench plans contain useful mappings, but their branch/head claims are historical. Refresh every source path, handler, policy, receipt, test and runtime status against this exact target.
+10. The Image Workbench restoration is now on the default branch after PR #247. Selected-asset behavior and operation outcomes still require focused tests and browser certification.
+
+### C. Target Vault information architecture
+
+| Surface | Placement | Responsibility |
+|---|---|---|
+| Library | Primary page surface; immediately visible | Search, sort, view, filters, Groups, Tags, browse, select and bulk actions |
+| Import | Open on demand | One staged intake flow for single/multiple files |
+| Inspector / Quick Look | Contextual desktop side panel; mobile sheet | Preview, metadata, tags, groups, rights, lifecycle, history, versions, lineage and available actions |
+| Edit / Process | Contextual and asset-type-aware | Image, video, audio or text operations only when supported |
+| Activity | Compact status entry and on-demand drawer | Active/failed jobs, progress, results and supported retry/cancel |
+| Send to ViewTube | One contextual handoff surface | Explicit destinations and selected-asset manifests |
+
+Workspace Layout remains a compact preferences popover/sheet. Compare appears only when comparison is meaningful. Exact duplicate resolution belongs in Import and selected-asset context. Asset Health becomes actionable Library filters. Preserve/export Workspace Notes until a verified migration/retirement decision exists.
+
+Do not render empty or incompatible contextual modules. No selected image means no Image Workbench body; no selected video means no Video Workbench body; no active/failed work means Activity stays compact.
+
+### D. Groups, Projects and Tags
+
+**Groups**
+- Keep existing manual Collections as the source for user-facing Groups. Preserve IDs, membership and the Brand Kit role.
+- Every asset has exactly one Group placement (or Ungrouped). Groups form an unlimited-depth folder tree. Moving an asset changes its singular location; it never creates additional Group membership. Group filters select a folder and, where explicitly enabled, its descendants. Group color pair is customizable and is reflected consistently on its assets.
+- The Group manager performs Group work only: create, rename, assign/remove selected assets, view members, and delete with a clear membership consequence.
+- Use one folder-location editor in Library selection actions and Import staging. Each staged/imported asset resolves to at most one Group location. Do not create a second Group database or a separate full-page application.
+- Drag-to-group is deferred until keyboard/touch alternatives and accessible drop targets are verified.
+
+**Projects**
+- Projects are not Groups. Project IDs must never substitute for Group IDs.
+- Remove Project creation/attachment controls from the Group Builder presentation and give them a distinct Add to Project / Send to Project action group.
+- Use canonical Project IDs and the existing Project/ContentBuild bridge; never use free-text project names as relationships.
+- Creating a Project from selected assets must use the canonical Project creation/identity transaction and attach existing Vault asset IDs, not duplicate asset records.
+- Project Builder owns the production brief, tasks/goals, scheduling, lifecycle and package readiness. Vault owns asset discovery, inspection and selection.
+- The Project asset picker is a linked view of canonical Vault assets and preserves selection, project context and deep-link return behavior.
+
+**Tags**
+- Keep one tag identity and management path across Import, Library, Inspector, selection actions and downstream metadata tools.
+- Use the canonical Studio Spectrum Tag / Tag Editor / TagInputEditor family. Preserve alphabetical spectrum identity, intrinsic tag width, aligned square add/remove actions and shared size geometry.
+- Normalize tag identity case-insensitively and trim whitespace; retain one canonical display label.
+- Support multi-tag assignment, batch assignment, per-row staged assignment, suggestions and explicit ANY/ALL filtering.
+- Tag rename/merge/delete must be safe service operations with affected-asset preview, duplicate normalization, protected-asset policy, result receipt and recovery plan. Never implement as a UI-only string replacement.
+- Suggested tags remain proposals; AI must not silently apply, rename or remove creator tags.
+
+
+
+### 2026-12-19 — Canonical Vault relationship and folder semantics
+
+This section supersedes any earlier statement in this plan that assets can belong to multiple Groups or that Group filtering is a multi-select union. The canonical relationship model is:
+
+| Dimension | Cardinality per asset | Meaning | Ownership |
+|---|---:|---|---|
+| Group location | Exactly 1 (or Ungrouped) | Physical organizational home in the Vault folder tree | Vault Groups |
+| Tags | 0..N, unlimited | Descriptive/classification metadata | Vault tag service |
+| Project links | 0..N, unlimited | Explicit links to real, existing ViewTube Projects | Projects / canonical project-asset relationship |
+| Group palette | One customizable color pair per Group | Visual identity displayed on Group and its assets | Group metadata / shared palette tokens |
+
+**Folder hierarchy**
+- Groups are the Vault equivalent of folders, not labels or collections that an asset can join repeatedly.
+- Support unlimited depth: Group → Subgroup → Sub-subgroup → deeper descendants, with stable Group IDs and parent IDs.
+- Every asset has one and only one Group location. Moving it changes that location; it does not create a second membership.
+- Ungrouped is a valid location state, not a synthetic Group.
+- Folder filters can target the selected Group alone or include its descendants. The UI must make the scope explicit.
+- Moving, renaming, reparenting or deleting a Group must define child-folder and contained-asset behavior, preview affected assets, prevent cycles, and preserve IDs/data through migrations.
+- Each Group has a customizable palette color pair using the existing palette system. The Group row/folder and assets in that Group display the pair consistently, with accessible contrast and no arbitrary per-asset override that obscures folder identity.
+
+**Project connections**
+- Project links are relationships to canonical, existing ViewTube Project IDs—not folders, tags, copied project records or free-text labels.
+- An asset may link to any number of Projects. Adding/removing a Project link never changes the asset's Group location.
+- Project creation remains in the Projects domain. Vault may expose an explicit create-and-link handoff, but must not turn a Project into a Group or duplicate its identity.
+
+**Tags and filtering**
+- An asset may have any number of tags; there is no product-level tag-count limit.
+- Group, Project and Tag are independent filter dimensions. Users can combine dimensions (for example, a folder AND a Project AND a tag expression).
+- Tag expression mode is explicit: ANY means Tag 1 OR Tag 2; ALL means Tag 1 AND Tag 2. This applies to the selected tag set and is not conflated with Group or Project matching.
+- Project filtering supports one or more selected canonical Project IDs with clear ANY/ALL semantics when multiple Projects are selected.
+- Group filtering uses folder scope, not union membership. Descendant inclusion is a separate, visible option.
+- Clear All restores the complete library. Counts and result totals reflect all active dimensions, and filtering occurs before pagination/limits.
+
+**Migration and compatibility**
+- Existing multi-collection assets require deterministic migration to one Group location. Do not silently pick a Group: produce a reviewed conflict report, preserve the original memberships as recoverable migration evidence, and require a deterministic user/system-approved resolution rule before cutover.
+- Preserve legacy collection IDs and Brand Kit behavior where compatible; split non-folder semantics into their correct owner rather than retaining multiple Group membership.
+- Saved workspaces that selected multiple collections migrate to a folder-scope representation only when unambiguous; otherwise preserve the old state and surface a migration prompt rather than silently changing results.
+- Tests must prove singular placement, unlimited hierarchy operations, cycle prevention, move semantics, descendant filtering, independent unlimited tags, multi-Project links, AND/OR tag filtering, combined dimension filtering, palette propagation and lossless migration/recovery.
+
+### E. Import Station
+
+The intended flow is Choose/Drop → Detect → Preflight → Stage → Organize → Review → Import → Result/Retry.
+
+Required behavior:
+1. Single and multi-file intake through the existing canonical upload frame and intake service.
+2. Automatic kind detection: reliable MIME → extension → byte signature when MIME is generic/absent. Detected kind is read-only.
+3. A staging row per file with preview, filename, kind, size, tags, Groups, optional canonical Project ID, duplicate result and actionable error.
+4. Default tags and Groups are snapshotted when each row is staged. Later default changes affect new rows only.
+5. Apply to all and Apply to N selected operate on exactly the intended rows; per-row edits remain independent.
+6. The imported tag is visible and removable. No hidden defaults.
+7. One review decision: Skip review when no duplicates, constrained by canonical duplicate preflight. Do not restore DIRECT/STAGED modes.
+8. Exact duplicates reuse the existing canonical asset ID.
+9. Failed rows remain staged with a reason and retry/reject path. Batch summary reports imported, reused/duplicate, skipped and failed counts.
+10. Folder/paste intake is exposed only where browser permissions and implementation support it.
+11. Batch import and Group writes use existing batch services; partial failure is never reported as full success.
+12. Import source, original filename, time, detected type and duplicate decision remain traceable.
+
+### F. Inspector, cards and contextual workbenches
+
+- Use the existing VaultAssetModule as the canonical media-first card: title, type/state, usable preview or neutral fallback, compact tags/Groups and selection. Deep metadata stays in Inspector.
+- Inspector owns selected-asset identity, preview, editable metadata, rights/usage, lifecycle/protection, Project/ContentBuild association, versions, duplicate context, operation history and lineage.
+- Quick Look is the fast preview state inside the selected-asset experience, not a duplicate viewer.
+- Image Workbench appears only for images. Keep common thumbnail operations prominent: crop/aspect preset, resize, output format/quality, apply/preview and save derivative. Rotation/flip, focal point and palette extraction are secondary/advanced where justified.
+- Video Workbench appears only for videos. Keep trim, frame extraction and conversion only when the real processor is available. Proxy and advanced FFmpeg options stay behind Advanced.
+- Text Editor appears only for selected text/document assets or an explicit New Text Asset action. It does not become a second Script Architect.
+- Audio/document preview must show a real supported player/reader or an honest unsupported state.
+- Edits default to derivative/version creation. Protected/GOLDEN safeguards are enforced at the service boundary.
+- Every operation follows Validate → Preview/Confirm → Execute → Result → Receipt/Lineage → Optional Handoff, with explicit retry/cancel/idempotency and partial-result semantics.
+
+### G. SubToolbox placement and visual language
+
+Use the existing Toolbox/SubToolbox shell and canonical Studio Controls system. No parallel Vault control/CSS library.
+
+- Keep one dominant Library surface; do not stack permanent configuration panels above it.
+- Import, Inspector, Edit and Activity are contextual. Desktop uses side panels/drawers; mobile uses sheets/full-width contextual surfaces.
+- Workspace preferences stay in a compact popover/sheet.
+- Use compact inner sections for related controls inside a standard containing module. Do not nest collapsing modules inside those sections.
+- Inner section header/divider rules extend flush to the containing module's left/right boundaries.
+- Reuse canonical SubToolboxActions, SubToolboxGrid, SubToolboxStack and SubToolboxSection recipes where appropriate; use Studio Controls for input, tag, badge, button and dropdown geometry.
+- Follow established 4/8/12/16/24px spacing tiers and compact/L2 variants for secondary controls. Do not globally shrink controls.
+- Maintain at least 44×44px effective touch targets and 16px effective mobile text-entry size.
+- Pair related short fields/actions responsively. Keep text areas, media previews, tables and comparisons at useful sizes.
+- Hide empty/ineligible sections while retaining meaningful loading, error, permission, unsupported and success states.
+- Preserve established palette, typography, focus, border and icon conventions.
+
+### H. Cross-system integration contracts
+
+| Connection | Required Vault behavior | Canonical owner |
+|---|---|---|
+| Projects | Link selected assets through canonical create/attach transaction | Projects / ProjectContentIdentityService |
+| ContentBuild | Preserve contentBuildId, asset membership, lifecycle and events | ContentBuild repository/contracts |
+| Asset Engine | Consume canonical IDs, versions, variants, selected/final slots and lineage | Asset Engine |
+| Editor / media tools | Send asset identity/context; receive traceable result/derivative | Editor and specialist processors |
+| Brain | Read permitted context; suggestions require explicit acceptance | BrainRuntime / AI Platform |
+| ActionPacket | Send typed selected-asset manifest and receive destination/receipt | Existing handoff contracts |
+| Publisher | Expose only valid assets/slots for the relevant package workflow | Publishing / package owner |
+| Analytics | Show evidence only when attribution joins to exact asset/package/video identity | Analytics / VT-SYNC |
+| Resource Library | Keep reusable reference knowledge distinct from creator-owned assets | Resource Library |
+
+The identity chain to certify is Project → ContentBuild → Asset Engine membership/variant → Vault asset ID → selected/approved slot → Editor/package handoff → Publishing Package → YouTube binding → Analytics evidence. Vault presents this chain but does not own every record in it.
+
+### I. Storage, security and operation reliability
+
+- Document which storage is browser-local, server-backed or deployment-persistent. Never call localStorage cloud storage.
+- Establish the approved durable binary/media storage path and authenticated account/workspace authorization before promising cross-device persistence.
+- Keep asset identity, Group membership, operation receipts and ContentBuild identity under existing canonical owners.
+- Extend existing operation/Task Center contracts for idempotency, retry, cancellation, partial batch outcomes and output lineage; do not add another ledger.
+- Enforce lifecycle/protected/GOLDEN policy in services and server routes, not only disabled buttons.
+- Add file validation, resource/time limits, safe object-URL cleanup, truthful quota warnings and recovery for interrupted imports.
+- New server routes enforce authenticated workspace scope and do not trust client-supplied ownership or Project identity.
+
+### J. Dependency-ordered implementation waves
+
+**Wave 0 — Exact-head reconciliation and capability map**
+- Re-read current source, tests, scripts, active branches/PRs and Task Index.
+- Reconcile the December 9 plan, SubToolbox Utility Audit, action-capability map, Vault technical master, Group/Tag plans, Projects/ContentBuild authority, Toolbox/UI authority and older Vault☆Plans.
+- Classify every capability/control VERIFIED, PARTIAL, MISSING, BLOCKED or UNKNOWN.
+- Map UI entry → handler → service → policy → persistence → output/receipt → recovery → tests → canonical owner.
+- Refresh stale paths and processor availability. Reuse existing task identities vt-1681–vt-1691, vt-2671–vt-2676, vt-2804, vt-2807, vt-2808 and vt-2810 only where acceptance matches. New tasks require Task Authority reconciliation.
+
+**Exit:** no implementation begins on guessed paths or stale branch assumptions.
+
+**Wave 1 — Groups, Tags and Library organization**
+- Separate Group Builder from Project attachment.
+- Finish one Group manager and one membership editor.
+- Reconcile legacy activeCollectionId with selectedGroupIds and workspace migrations.
+- Finish canonical tag editor integration and one tag-management owner.
+- Implement safe tag rename/merge only after service-level affected-asset preview and migration contract.
+- Certify group union, Ungrouped, ANY/ALL, counts, pinned hotkey order, persistence and no-truncation behavior.
+
+**Exit:** creators organize 1, 5 or 100+ assets without confusing Groups with Projects or losing memberships.
+
+**Wave 2 — Import completion**
+- Finish staged-row editing, immutable staging-time defaults, Apply to all/selected, duplicate reuse and per-row recovery.
+- Remove duplicate modes only after replacement verification.
+- Confirm batch writes and task/operation receipts.
+- Certify mixed import, duplicate review, partial failures and retries.
+
+**Exit:** mixed batches produce predictable canonical asset IDs and truthful result summaries.
+
+**Wave 3 — Library, Inspector and contextual placement**
+- Finish media-first cards, preview fallbacks, filter-aware empty states and truthful totals.
+- Make Inspector/Quick Look the single selected-asset information surface.
+- Move duplicate history/compare/health/relationship controls to their designated owners.
+- Convert empty specialist modules to contextual surfaces.
+- Finish desktop, mobile portrait and landscape layouts.
+
+**Exit:** creators land directly in the Library; selecting an asset reveals only relevant details/actions.
+
+**Wave 4 — Workbench and operation reliability**
+- Map every image/video/audio/text capability to a real handler and processor.
+- Repair missing/empty workbench rendering and selected-asset changes.
+- Complete derivative preview/save, source preservation, lineage and receipts.
+- Add retry/cancel/idempotency and partial-batch handling where supported.
+- Keep unsupported processors blocked with an honest reason.
+
+**Exit:** every enabled operation produces a real inspectable result or actionable failure.
+
+**Wave 5 — Projects, ContentBuild and Asset Engine**
+- Complete linked Vault asset selection inside Project Builder/Asset Engine.
+- Separate Project actions from Group management.
+- Verify create/attach/open/return with canonical identities.
+- Expose relevant asset slots, variants, selected/final states and lineage without duplicating Asset Engine.
+- Preserve project context through Editor and Publishing handoffs.
+
+**Exit:** asset identity and production context survive Vault → Project/ContentBuild → specialist tool → Vault return → package workflow.
+
+**Wave 6 — System integration and durable storage**
+- Verify Brain retrieval/proposal acceptance and ActionPacket receiver receipts.
+- Verify Publisher/package slots and Analytics attribution only where contracts exist.
+- Certify durable storage and account/workspace authorization through canonical infrastructure.
+- Reconcile local browser storage migration, export/recovery and quota handling before storage cutover.
+
+**Exit:** handoffs are authorized, traceable and recoverable; storage claims match deployment.
+
+**Wave 7 — Visual, accessibility and release certification**
+- Use shared Studio Controls and Toolbox/SubToolbox primitives only.
+- Complete compact-inner-section and row-density audits.
+- Test keyboard, focus, screen-reader names, touch targets, reduced motion, safe areas and mobile keyboard behavior.
+- Run focused Vault/cross-system tests, typecheck, lint, production build and browser workflows on exact head.
+- Capture desktop, mobile portrait and mobile landscape evidence.
+- Re-read merged default-branch head and repeat critical tests.
+
+**Exit:** the Vault is a coherent production workflow, not merely a successful build or a set of source-level controls.
+
+### K. Required creator walkthroughs
+
+1. Import mixed image, video, audio and document files.
+2. Apply tags and Groups to all staged files, then a subset, then edit one row independently.
+3. Resolve an exact duplicate without creating a second identity.
+4. Find assets by search, Group, tag ANY/ALL and metadata; clear filters and confirm the full result set returns.
+5. Add/remove Group membership, then separately attach an asset to a Project.
+6. Edit an image using crop/resize/thumbnail preset; save a derivative and verify the source is unchanged.
+7. Exercise video operations only when backed by a verified processor.
+8. Edit a text/document asset without creating an unrelated scratchpad.
+9. Inspect versions, lineage, rights and operation receipts.
+10. Send an asset to a compatible ViewTube destination and verify receiver identity/receipt.
+11. Open the associated Project and verify ContentBuild/Asset Engine identity and asset slots.
+12. Repeat core flows on mobile portrait and landscape.
+
+### L. Non-goals and deferrals
+
+Do not implement a full nonlinear editor inside Vault, a second project board/calendar, another asset/version/operation store, a parallel Studio Controls family, speculative AI search/vision/transcription without a verified provider, universal similarity scanning without real fingerprints, arbitrary FFmpeg options for ordinary creators, or a new SubToolbox for every capability.
+
+Historical docs/plans/Vault☆Plans, donor maps and recovery handoffs remain provenance. They supply requirements but do not supersede the December 9 Domain Authority, current controlling plan, technical master or exact-head source truth.
+
+### M. Definition of done
+
+- Library, Import, Groups, Tags, Inspector, contextual Edit and Activity each have one owner and placement.
+- Group and Project relationships are visibly and technically distinct.
+- Asset IDs, collection IDs, Brand Kit role, tag state, workspace preferences, notes, versions, operation history and lineage survive migrations.
+- Import/batch operations report truthful per-item outcomes.
+- Every enabled workbench action has a real handler, policy, result and test.
+- Cross-system handoffs preserve canonical Project, ContentBuild and asset identities.
+- Storage and authorization behavior is accurately represented and verified.
+- UI uses canonical Toolbox/SubToolbox and Studio Controls with compact responsive composition.
+- No duplicate stores, registries, processors, task ledgers or primitive systems are introduced.
+- Exact-head tests, typecheck, lint, build and desktop/mobile runtime checks are recorded; merge and post-merge verification are complete.
+
+### N. Change log
+
+| Update ID | Timestamp (America/New_York) | Action | Summary | Verification |
+|---|---|---|---|---|
+| DOC-20261219-002 | 2026-12-19 11:42 EST | CLARIFY / SUPERSEDE | Established Groups as an unlimited-depth folder tree with exactly one Group location per asset; Tags as unlimited independent metadata; Projects as many-to-many links to canonical Projects; independent combined filtering and per-Group palette pairs. Explicitly supersedes legacy multi-Group union semantics. | Updated on plan branch; exact-head read-back and contradiction scan performed. Runtime migration and behavior tests remain pending. |
+| DOC-20261219-001 | 2026-12-19 10:22:14 EST | EDIT / EXTEND | Added a dependency-ordered Vault-wide implementation program reconciled against existing Vault, Studio tag, Projects/ContentBuild and source evidence. No runtime implementation status was changed. | GitHub source reads on baseline b35280ce0188c4486179188301dd6f11800c46cc; plan content committed as 880ea4747fe4a8d800ddbd6069fae8e977f52af0 and final plan metadata as 9d9b697d171fc89ba7ea46cfc79451b7674e1d7b. PR and document-system checks pending. |
