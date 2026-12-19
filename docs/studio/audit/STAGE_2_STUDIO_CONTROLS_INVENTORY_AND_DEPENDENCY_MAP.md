@@ -55,6 +55,7 @@ The audit uses the existing TypeScript/PostCSS registry rather than introducing 
   - Records locally exported Studio declarations.
   - Records stylesheet imports and CSS `@import` edges.
   - Records public export consumers, test consumers and catalog reachability.
+  - Records direct and transitive source-module dependency edges, including imported bindings and type-only edges.
   - Parses CSS rules, declarations, `!important`, custom properties and syntactic selector/property overlaps.
   - Now also exposes every resolved local source import as `sourceImportEdges`, so dependency closure can be traversed.
 - `scripts/audit/studio-controls-stage2-inventory.mjs`
@@ -63,6 +64,8 @@ The audit uses the existing TypeScript/PostCSS registry rather than introducing 
   - Includes catalog-only internal Studio imports separately from public exports.
   - Computes source-module and stylesheet dependency closure.
   - Preserves aliases, catalog specimen status, production consumers, test consumers and review findings.
+  - Includes source-defined internal Studio exports even when they are not public-barrel exports or catalog imports, so private controls and migration candidates are not silently omitted.
+  - Carries forward explicit user decisions for known aliases, duplicate buttons, play/pause variants, two-line variants, shared choice foundations and badge-switch compounds.
   - Writes machine-readable JSON and a readable Markdown report to `reports/studio-controls-stage2/`.
 
 Commands:
@@ -78,7 +81,7 @@ The audit command writes:
 - `reports/studio-controls-stage2/studio-controls-inventory.json`
 - `reports/studio-controls-stage2/studio-controls-inventory.md`
 
-The JSON is the detailed machine-readable evidence. The Markdown is its human-readable projection. Both are generated artifacts, not hand-maintained competing registries.
+The JSON is the detailed machine-readable evidence. The Markdown is its human-readable projection. Both are generated artifacts, not hand-maintained competing registries. The graph includes source-module dependency closure and distinguishes it from stylesheet dependency closure; aggregate modules are explicitly flagged as broad ownership boundaries.
 
 ## First source-backed CPL population
 
