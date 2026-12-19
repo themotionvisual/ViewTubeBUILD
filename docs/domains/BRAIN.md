@@ -32,6 +32,7 @@ Those concerns belong to their current authorities.
 ## Subdomain authority
 
 - [AI Brain Evidence & Context](./brain/EVIDENCE_AND_CONTEXT.md) — detailed default-branch audit, evidence/context architecture, creator/channel knowledge, onboarding, chat and controls, analytics integration, research references, optimization programme and file-level improvement register.
+- [Brain Evidence Pipeline Review & Completion Plan](../brain/BRAIN_EVIDENCE_PIPELINE_REVIEW_AND_COMPLETION_PLAN_2026-12-19.md) — dated review of PR #211/#219, producer-to-orchestrator wiring, turn receipts, evidence integrity, CI findings and recommended implementation sequence; review guidance, not a completion receipt.
 - [Brain Foundation & Onboarding Consolidation](./brain/FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) — controlling cleanup programme, staged onboarding, ownership, migration and quarantine gates.
 - [Brain Foundation Implementation Plan](./brain/BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md) — reconciled Batches 3–4 implementation and remaining verification gates.
 - [Brain Foundation Cleanup Plan](./brain/BRAIN_FOUNDATION_CLEANUP_PLAN.md) — canonical owners, quarantine rules and safe retirement sequence.

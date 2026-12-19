@@ -1255,3 +1255,8 @@ Every inventory row and work item must use an explicit status:
 The next engineering artifact should be a source-backed implementation matrix attached to the existing Brain task/governance system, with one row per capability and integration edge. Each row should name its canonical owner, source files, callers, evidence contracts, persistence owner, tests, current status, missing acceptance criteria and linked work item/PR. Do not create a parallel task ledger inside this document.
 
 **Current-state caution:** the repository's configured default branch at the time of this update is `fix/studio-controls-regression-recovery-2026-10-31`. The December 13–14 audit and implementation notes above remain historical snapshots. Re-run the source, caller, test and deployment checks before upgrading any status to verified.
+
+
+## Related implementation review — 2026-12-19
+
+The [Brain Evidence Pipeline Review & Completion Plan](../../brain/BRAIN_EVIDENCE_PIPELINE_REVIEW_AND_COMPLETION_PLAN_2026-12-19.md) records a dated source-backed review of the producer adapters, orchestrator/broker integration, complete turn evidence receipts, retry continuity, registry reconciliation, integrity gaps and CI findings. It is subordinate review guidance, not a replacement for this subdomain specification or the existing Task Authority plan. Revalidate its dated branch and CI observations before treating them as current.

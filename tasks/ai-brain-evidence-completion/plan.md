@@ -4,6 +4,7 @@
 **Created:** 2026-12-16
 **Scope:** Phase 0 (reconcile and baseline) and Phase 1 (evidence foundation), plus the 21 selected ideas scheduled into later phases
 **Companion:** docs/brain/EVIDENCE_SOURCES_REGISTRY.md
+**Related review:** docs/brain/BRAIN_EVIDENCE_PIPELINE_REVIEW_AND_COMPLETION_PLAN_2026-12-19.md — source-backed review and agent implementation brief for completing the producer-to-orchestrator path and exact turn evidence receipt. This is guidance, not a parallel task ledger.
 
 ## Existing Work Checked (required by CONVERGENCE.md)
 
