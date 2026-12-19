@@ -4,6 +4,7 @@ import { ToolboxScaffold } from "../components/Toolbox"
 import { ToolboxUIReferenceLibrary } from "../components/ToolboxUIReferenceLibrary"
 import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "./developmentPathCatalog"
 import UserGuideBuilderToolbox from "./development/UserGuideBuilderToolbox"
+import { StudioControlsReconstructionLibrary } from "./development/StudioControlsReconstructionLibrary"
 
 const PATH_GROUPS = [
   { id: "studio", label: "Studio & production", sections: ["studio", "editor", "vault", "resources"] },
@@ -29,9 +30,9 @@ const DevelopmentPage: React.FC = () => {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-2 pb-16 sm:px-4">
       <header className="border-[3px] border-black bg-[#CCFF00] p-5 shadow-[6px_6px_0_0_#000] sm:p-7">
         <div className="flex items-center gap-3"><Code2 size={34} strokeWidth={3} aria-hidden="true" /><div><h1 className="text-4xl font-[1000] uppercase leading-none tracking-[-0.06em] sm:text-6xl">Development</h1><p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em]">Internal workbench · component libraries · route directory</p></div></div>
-        <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-black uppercase"><span className="border-2 border-black bg-white px-3 py-2">{pageEntries.length} registered page paths</span><span className="border-2 border-black bg-white px-3 py-2">{apiEntries.length} API / proxy paths</span><span className="border-2 border-black bg-white px-3 py-2">3 component library tracks</span></div>
+        <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-black uppercase"><span className="border-2 border-black bg-white px-3 py-2">{pageEntries.length} registered page paths</span><span className="border-2 border-black bg-white px-3 py-2">{apiEntries.length} API / proxy paths</span><span className="border-2 border-black bg-white px-3 py-2">4 development library modules</span></div>
       </header>
-      <section aria-labelledby="development-component-libraries"><div className="mb-3 flex items-center gap-2"><Layers3 size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-component-libraries" className="text-xl font-[1000] uppercase tracking-tight">Component libraries</h2></div><ToolboxUIReferenceLibrary collapsible={true} isOpenInitial={true} paletteIndex={8} /></section>
+      <section aria-labelledby="development-component-libraries"><div className="mb-3 flex items-center gap-2"><Layers3 size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-component-libraries" className="text-xl font-[1000] uppercase tracking-tight">Component libraries</h2></div><div className="space-y-5"><ToolboxUIReferenceLibrary collapsible={true} isOpenInitial={true} paletteIndex={8} /><StudioControlsReconstructionLibrary /></div></section>
       <section aria-labelledby="development-user-guide-builder">
         <div className="mb-3 flex items-center gap-2"><BookOpen size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-user-guide-builder" className="text-xl font-[1000] uppercase tracking-tight">User guide</h2></div>
         <UserGuideBuilderToolbox />
