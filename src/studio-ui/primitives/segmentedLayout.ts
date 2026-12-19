@@ -3,10 +3,51 @@
  * Widths are measured natural option widths (label + icon rail + padding + divider).
  * The shared trailing divider is subtracted once per row.
  *
- * Among minimum-row solutions, prefer the arrangement with the most evenly filled
- * rows. Each row is returned in original option order for predictable navigation.
+ * Reading order wins whenever it is free: if consecutive rows in source order
+ * (for example ALL, VIDEO, IMAGE, AUDIO, DOCS) use as few rows as the best possible
+ * packing, that order-preserving layout is returned. Only when order-preserving rows
+ * would need an extra row does the packer reorder options into the optimal packing.
  */
 export function packSegmentRows(widths: number[], available: number, stroke = 0): number[][] {
+  if (widths.length === 0) return []
+  const optimal = packBins(widths, available, stroke)
+  const ordered = packInOrder(widths, available, stroke)
+  if (ordered.length <= optimal.length) return ordered
+  return optimal.sort((a, b) => a[0] - b[0])
+}
+
+/**
+ * Splits options into consecutive rows in source order using the fewest rows,
+ * then the least unused width (sum of squared slack) among those layouts.
+ */
+function packInOrder(widths: number[], available: number, stroke: number): number[][] {
+  const count = widths.length
+  const capacity = Math.max(0, available + stroke)
+  const prefix = [0]
+  for (const width of widths) prefix.push(prefix[prefix.length - 1] + width)
+
+  const best: Array<{ rows: number; cost: number; from: number }> = [{ rows: 0, cost: 0, from: 0 }]
+  for (let end = 1; end <= count; end += 1) {
+    let choice = { rows: Number.POSITIVE_INFINITY, cost: Number.POSITIVE_INFINITY, from: end - 1 }
+    for (let start = end - 1; start >= 0; start -= 1) {
+      const load = prefix[end] - prefix[start]
+      if (end - start > 1 && load > capacity + 0.5) break
+      const slack = Math.max(0, capacity - load)
+      const rows = best[start].rows + 1
+      const cost = best[start].cost + slack * slack
+      if (rows < choice.rows || (rows === choice.rows && cost < choice.cost)) choice = { rows, cost, from: start }
+    }
+    best[end] = choice
+  }
+
+  const result: number[][] = []
+  for (let end = count; end > 0; end = best[end].from) {
+    result.unshift(Array.from({ length: end - best[end].from }, (_, offset) => best[end].from + offset))
+  }
+  return result
+}
+
+function packBins(widths: number[], available: number, stroke = 0): number[][] {
   if (widths.length === 0) return []
   const capacity = Math.max(0, available + stroke)
   const count = widths.length
