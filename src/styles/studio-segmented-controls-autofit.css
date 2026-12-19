@@ -62,20 +62,6 @@
   border-right: var(--vt-segment-stroke, 3px) solid #000;
 }
 
-/* Split-left selected text. The shared black-label rule in studio-segmented-controls.css excludes split-left
-   controls, so a selected split-left option kept the muted primary label tone while only its icon rail turned
-   black. The selected option's label, and its text stroke (which follows currentColor), are black in every
-   interaction state. */
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"],
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:hover,
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:active,
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:focus,
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:focus-visible,
-.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"] .vt-studio-segmented-control__label {
-  color: #000;
-  -webkit-text-stroke-color: #000;
-}
-
 /* Narrow-column density: on narrow containers (phones) the large tiers scale their type, row height,
    split-left icon tile and label padding together by one factor (--vt-seg-k), so the tile stays
    proportional to the row and more options fit per row. The floor is 75% of the tier size; the

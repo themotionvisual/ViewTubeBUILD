@@ -1,6 +1,5 @@
 import React from "react"
 import "../../styles/studio-inter-module.css"
-import { useStudioTwoLineOverflow } from "./useStudioTwoLineOverflow"
 
 export type StudioInterModuleSize = "supreme" | "standard" | "compact" | "mini" | "micro"
 
@@ -31,10 +30,6 @@ export const StudioInterModule: React.FC<StudioInterModuleProps> = ({
   const open = !collapsible ? true : controlled ? Boolean(openProp) : uncontrolled
   const hasBody = children !== null && children !== undefined && children !== false
   const isTwoLine = description != null && description !== false && description !== ""
-  const titleRef = React.useRef<HTMLSpanElement | null>(null)
-  const headRef = React.useRef<HTMLDivElement | null>(null)
-  const measurableTitle = !isTwoLine && (typeof title === "string" || typeof title === "number") ? title : null
-  useStudioTwoLineOverflow(measurableTitle !== null, titleRef, headRef, measurableTitle)
 
   const toggle = () => {
     if (!collapsible || !hasBody) return
@@ -67,7 +62,6 @@ export const StudioInterModule: React.FC<StudioInterModuleProps> = ({
       className={["vt-studio-inter-module", isTwoLine ? "vt-studio-inter-module--two-line" : "", className].filter(Boolean).join(" ")}
     >
       <div
-        ref={headRef}
         className="vt-studio-inter-module__head"
         style={headStyle}
         role={collapsible && hasBody ? "button" : undefined}
@@ -77,7 +71,7 @@ export const StudioInterModule: React.FC<StudioInterModuleProps> = ({
         onKeyDown={collapsible && hasBody ? handleKeyDown : undefined}
       >
         <span className="vt-studio-inter-module__rail" data-rail="start" aria-hidden="true">{startIcon}</span>
-        <span ref={titleRef} className="vt-studio-inter-module__title">
+        <span className="vt-studio-inter-module__title">
           {isTwoLine ? (
             <span className="vt-studio-inter-module__two-line">
               <span className="vt-studio-inter-module__line-1">{title}</span>

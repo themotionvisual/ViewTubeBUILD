@@ -44,3 +44,18 @@ test("three width exceptions and the scoped 1.72:1 switch rail exception are reg
 test("composition stylesheet is imported by the canonical Studio control entry", () => {
   assert.ok(read("src/styles/studio-control-entry.css").includes('@import "./studio-vault-compositions.css"'))
 })
+
+
+test("split switch, progress bar and meter row use tier-height split-shell geometry", () => {
+  const css = read("src/styles/studio-vault-compositions.css")
+  for (const selector of [".vt-studio-split-switch-row", ".vt-studio-progress-bar", ".vt-studio-meter-row"]) {
+    assert.ok(css.includes(selector + " {"), selector + " has an explicit outer control shell")
+  }
+  assert.match(css, /\.vt-studio-split-switch-row[\s\S]*?height: var\(--vt-studio-control-height/)
+  assert.match(css, /\.vt-studio-split-switch-row__switch[\s\S]*?height: 100%/)
+  assert.match(css, /\.vt-studio-split-switch-row__thumb[\s\S]*?flex: 0 0 46%/)
+  assert.match(css, /\.vt-studio-progress-bar[\s\S]*?border: var\(--vt-studio-control-stroke/)
+  assert.match(css, /\.vt-studio-meter-row[\s\S]*?border: var\(--vt-studio-control-stroke/)
+  assert.match(css, /\.vt-studio-progress-bar__lead[\s\S]*?flex: 0 0 var\(--vt-studio-control-height/)
+  assert.match(css, /\.vt-studio-meter-row__led[\s\S]*?flex: 0 0 var\(--vt-studio-control-height/)
+})

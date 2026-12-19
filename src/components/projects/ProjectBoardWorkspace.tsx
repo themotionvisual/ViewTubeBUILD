@@ -1,28 +1,31 @@
 import React from "react"
-import { CalendarDays, Columns3 } from "lucide-react"
 import EmbeddedProjectKanbanWorkspace from "./EmbeddedProjectKanbanWorkspace"
 import EmbeddedPublishingSchedule from "./EmbeddedPublishingSchedule"
 import { SubToolboxStack } from "../subtoolbox/SubToolboxLayouts"
-import { ToolboxBodyModeSwitch } from "../subtoolbox/ToolboxBodyModeSwitch"
+import { ToolboxHeaderToggle } from "../subtoolbox/SubToolboxPrimitives"
 import { useProjectsWorkspace } from "./ProjectsWorkspaceContext"
 
-const ProjectBoardWorkspace: React.FC = () => {
- const { boardView, setBoardView, openProject } = useProjectsWorkspace()
+export const ProjectBoardViewToggle: React.FC = () => {
+ const { boardView, setBoardView } = useProjectsWorkspace()
  return (
-  <>
-   <ToolboxBodyModeSwitch
-    ariaLabel="Choose Project Board view"
-    value={boardView}
-    onValueChange={value => setBoardView(value as "board" | "calendar")}
-    options={[
-     { value: "board", label: "Board", icon: <Columns3 aria-hidden="true" /> },
-     { value: "calendar", label: "Calendar", icon: <CalendarDays aria-hidden="true" /> },
-    ]}
-   />
-   <SubToolboxStack density="comfortable" className="w-full min-w-0">
-    {boardView === "board" ? <EmbeddedProjectKanbanWorkspace/> : <EmbeddedPublishingSchedule onOpenProject={openProject}/>}
-   </SubToolboxStack>
-  </>
+  <ToolboxHeaderToggle
+   value={boardView}
+   onValueChange={value => setBoardView(value as "board" | "calendar")}
+   aria-label="Choose Project Board view"
+   options={[
+    { value: "board", label: "Board", ariaLabel: "Show Project Board" },
+    { value: "calendar", label: "Calendar", ariaLabel: "Show publishing calendar" },
+   ]}
+  />
+ )
+}
+
+const ProjectBoardWorkspace: React.FC = () => {
+ const { boardView, openProject } = useProjectsWorkspace()
+ return (
+  <SubToolboxStack density="comfortable" className="w-full min-w-0">
+   {boardView === "board" ? <EmbeddedProjectKanbanWorkspace/> : <EmbeddedPublishingSchedule onOpenProject={openProject}/>}
+  </SubToolboxStack>
  )
 }
 
