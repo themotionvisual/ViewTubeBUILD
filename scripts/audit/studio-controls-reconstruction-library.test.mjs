@@ -23,6 +23,27 @@ test("reconstruction library exposes all six design kinds and the canonical bina
   assert.match(library, /X checkbox/i);
 });
 
+test("CPL starts with the requested group modules and nested design families", () => {
+  const expected = [
+    ["Text Fields", ["Text Inputs", "Text Areas", "Text Boxes"]],
+    ["Buttons", []],
+    ["Controls", ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Dropdowns", "Toggles"]],
+    ["Compositions", ["Publishing Cards", "Tag Editors"]],
+    ["Modules", ["Button Groups", "Segmented Controls", "Split Accordions"]],
+    ["Elements", []],
+    ["Compounds", []],
+    ["Experiments", ["Beta Button Group"]],
+  ];
+  for (const [group, children] of expected) {
+    assert.ok(library.includes(`title: "${group}"`) || library.includes(`label: "${group}"`), `missing CPL group: ${group}`);
+    for (const child of children) {
+      assert.ok(library.includes(`"${child}"`), `missing ${child} under ${group}`);
+    }
+  }
+  assert.match(library, /data-vt-cpl-group/);
+  assert.match(library, /data-vt-cpl-module/);
+});
+
 test("reconstruction library keeps migration and certification states distinct", () => {
   for (const status of ["Not inventoried", "Inventoried", "Implementation underway", "Visual verification passed", "Certified", "Quarantined"]) {
     assert.ok(library.includes(status), `missing migration status: ${status}`);
