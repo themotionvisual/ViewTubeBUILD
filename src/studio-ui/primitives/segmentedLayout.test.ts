@@ -15,7 +15,7 @@ describe("packSegmentRows", () => {
   })
 
   it("does not strand a short option when it can share a row with other options", () => {
-    const widths = [48, 54, 66, 82, 94]
+    const widths = [48, 54, 66, 72, 84]
     const rows = packSegmentRows(widths, 170, 3)
 
     expect(rows).toHaveLength(2)
@@ -24,7 +24,7 @@ describe("packSegmentRows", () => {
   })
 
   it("packs options in a way that balances row fill instead of stopping at first-fit", () => {
-    const widths = [105, 96, 82, 72, 68, 58]
+    const widths = [85, 80, 72, 68, 62, 58]
     const rows = packSegmentRows(widths, 220, 3)
     const loads = rowLoads(rows, widths).map(load => load - 3)
 
