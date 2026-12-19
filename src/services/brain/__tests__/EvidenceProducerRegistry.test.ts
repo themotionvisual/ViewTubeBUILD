@@ -136,13 +136,14 @@ describe("collectProducerEvidence", () => {
 })
 
 describe("mergeEvidenceRecords", () => {
- it("keeps the first record for a duplicate id and orders by owner coverage order", () => {
+ it("flags a duplicate id with different content as conflicting and orders by owner", () => {
   const merged = mergeEvidenceRecords([
    [record({ id: "a", owner: "project" })],
    [record({ id: "b", owner: "analytics-canon" }), record({ id: "a", owner: "project", value: "later" })],
   ])
   expect(merged.map((item) => item.id)).toEqual(["b", "a"])
-  expect(merged.find((item) => item.id === "a")?.value).toBeUndefined()
+  expect(merged.find((item) => item.id === "a")?.epistemicState).toBe("CONFLICTING")
+  expect(merged.find((item) => item.id === "a")?.value).toBeNull()
  })
 })
 
@@ -175,6 +176,27 @@ describe("checkRequiredEvidenceOwners", () => {
    [record({ id: "1", owner: "analytics-canon", epistemicState: "STALE", freshness: "stale" })],
    ["analytics-canon"],
   )
-  expect(check).toEqual({ satisfied: true, missing: [], degraded: ["analytics-canon"] })
+  expect(check).toEqual({ satisfied: true, missing: [], degraded: ["analytics-canon"], conflicting: [] })
+ })
+})
+
+describe("conflicting and duplicate evidence", () => {
+ it("deduplicates identical duplicate ids without flagging a conflict", () => {
+  const merged = mergeEvidenceRecords([
+   [record({ id: "a", owner: "project" })],
+   [record({ id: "a", owner: "project" })],
+  ])
+  expect(merged).toHaveLength(1)
+  expect(merged[0].epistemicState).not.toBe("CONFLICTING")
+ })
+
+ it("never lets a conflicting owner satisfy a requirement", () => {
+  const check = checkRequiredEvidenceOwners(
+   [record({ id: "1", owner: "analytics-canon", epistemicState: "CONFLICTING" })],
+   ["analytics-canon"],
+  )
+  expect(check.satisfied).toBe(false)
+  expect(check.conflicting).toEqual(["analytics-canon"])
+  expect(check.missing).toEqual([])
  })
 })

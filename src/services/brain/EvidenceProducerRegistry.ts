@@ -85,17 +85,51 @@ export interface EvidenceProducerInputs {
  * Merge batches deterministically: first record wins on a duplicate id, then records are
  * ordered by owner coverage order. The sort is stable, so each producer keeps its own order.
  */
+const canonicalEvidenceRecord = (record: EvidenceRecord): string => {
+ const sortValue = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(sortValue)
+  if (value && typeof value === "object") {
+   const source = value as Record<string, unknown>
+   return Object.keys(source).sort().reduce<Record<string, unknown>>((acc, key) => {
+    acc[key] = sortValue(source[key])
+    return acc
+   }, {})
+  }
+  return value
+ }
+ return JSON.stringify(sortValue(record))
+}
+
+/**
+ * Merge batches deterministically and order records by owner coverage order.
+ * Identical duplicate ids deduplicate. A duplicate id with different content is not
+ * silently resolved: the surviving record becomes CONFLICTING so it cannot satisfy a
+ * required owner or read as usable evidence.
+ */
 export const mergeEvidenceRecords = (batches: readonly (readonly EvidenceRecord[])[]): EvidenceRecord[] => {
- const seen = new Set<string>()
- const merged: EvidenceRecord[] = []
+ const merged = new Map<string, EvidenceRecord>()
  for (const batch of batches) {
   for (const record of batch) {
-   if (seen.has(record.id)) continue
-   seen.add(record.id)
-   merged.push(record)
+   const existing = merged.get(record.id)
+   if (!existing) {
+    merged.set(record.id, record)
+    continue
+   }
+   if (existing.epistemicState === "CONFLICTING") continue
+   if (canonicalEvidenceRecord(existing) === canonicalEvidenceRecord(record)) continue
+   merged.set(record.id, {
+    ...existing,
+    value: null,
+    confidence: null,
+    epistemicState: "CONFLICTING",
+    limitations: [
+     ...(existing.limitations ?? []),
+     "duplicate evidence id with differing content; conflict is not resolved automatically",
+    ],
+   })
   }
  }
- return merged.sort((left, right) => OWNER_ORDER.indexOf(left.owner) - OWNER_ORDER.indexOf(right.owner))
+ return [...merged.values()].sort((left, right) => OWNER_ORDER.indexOf(left.owner) - OWNER_ORDER.indexOf(right.owner))
 }
 
 /**
@@ -135,7 +169,7 @@ export const summarizeEvidenceCoverage = (records: readonly EvidenceRecord[]): E
   byOwner,
   byState,
   owners: OWNER_ORDER.filter((owner) => (byOwner[owner] ?? 0) > 0),
-  unusableCount: (byState.MISSING ?? 0) + (byState.STALE ?? 0),
+  unusableCount: (byState.MISSING ?? 0) + (byState.STALE ?? 0) + (byState.CONFLICTING ?? 0),
  }
 }
 
@@ -143,12 +177,14 @@ export interface RequiredOwnerCheck {
  satisfied: boolean
  missing: EvidenceOwner[]
  degraded: EvidenceOwner[]
+ conflicting: EvidenceOwner[]
 }
 
 /**
- * An owner is missing when it has no records or only MISSING records. It is degraded when
- * every usable record it has is STALE. Callers should state the gap instead of answering
- * from absent evidence.
+ * An owner is missing when it has no records or only MISSING records, and conflicting when
+ * any of its records is CONFLICTING. A conflicting owner never satisfies a requirement.
+ * It is degraded when every usable record it has is STALE. Callers should state the gap
+ * instead of answering from absent or contradictory evidence.
  */
 export const checkRequiredEvidenceOwners = (
  records: readonly EvidenceRecord[],
@@ -156,10 +192,16 @@ export const checkRequiredEvidenceOwners = (
 ): RequiredOwnerCheck => {
  const missing: EvidenceOwner[] = []
  const degraded: EvidenceOwner[] = []
+ const conflicting: EvidenceOwner[] = []
  for (const owner of required) {
-  const usable = records.filter((record) => record.owner === owner && record.epistemicState !== "MISSING")
+  const scoped = records.filter((record) => record.owner === owner)
+  if (scoped.some((record) => record.epistemicState === "CONFLICTING")) {
+   conflicting.push(owner)
+   continue
+  }
+  const usable = scoped.filter((record) => record.epistemicState !== "MISSING")
   if (usable.length === 0) missing.push(owner)
   else if (usable.every((record) => record.epistemicState === "STALE")) degraded.push(owner)
  }
- return { satisfied: missing.length === 0, missing, degraded }
+ return { satisfied: missing.length === 0 && conflicting.length === 0, missing, degraded, conflicting }
 }
