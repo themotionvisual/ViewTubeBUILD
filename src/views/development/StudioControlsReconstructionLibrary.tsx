@@ -1,5 +1,7 @@
 import React from "react"
 import { Layers3 } from "lucide-react"
+import { StudioCplVaultCompositionsSpecimen } from "./StudioCplVaultCompositionsSpecimen"
+import { StudioScriptAssemblyModuleCatalogSpecimen } from "../../components/studio-hub/StudioScriptAssemblyModuleCatalogSpecimen"
 import { ToolboxScaffold } from "../../components/Toolbox"
 import { StudioCollapsingSplitModule, StudioInterModule } from "../../studio-ui"
 import {
@@ -36,9 +38,9 @@ type CplGroup = {
 const CPL_GROUPS: CplGroup[] = [
   { id: "text-fields", title: "Text Fields", subsections: ["Text Inputs", "Text Areas", "Text Boxes"] },
   { id: "buttons", title: "Buttons", subsections: [] },
-  { id: "controls", title: "Controls", subsections: ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Dropdowns", "Toggles"] },
-  { id: "compositions", title: "Compositions", subsections: ["Publishing Cards", "Tag Editors"] },
-  { id: "modules", title: "Modules", subsections: ["Button Groups", "Segmented Controls", "Split Accordions"] },
+  { id: "controls", title: "Controls", subsections: ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Progress & Health", "Dropdowns", "Toggles"] },
+  { id: "compositions", title: "Compositions", subsections: ["Publishing Cards", "Tag Editors", "Vault Compositions"] },
+  { id: "modules", title: "Modules", subsections: ["Button Groups", "Segmented Controls", "Split Accordions", "Script Assembly & Timeline"] },
   { id: "elements", title: "Elements", subsections: [] },
   { id: "compounds", title: "Compounds", subsections: [] },
   { id: "experiments", title: "Experiments", subsections: ["Beta Button Group"] },
@@ -95,11 +97,16 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "controls", module: "Counters", name: "StudioSideTextCounter", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "controls", module: "Sliders", name: "StudioSlider", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "controls", module: "Sliders", name: "StudioDoubleSplitSlider", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
-  { groupId: "controls", module: "Sliders", name: "StudioProgressBar", kind: "primitive", exportStatus: "internal", source: "src/studio-ui/primitives/StudioProgressBar.tsx", css: ["src/styles/studio-control-entry.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
-  { groupId: "controls", module: "Sliders", name: "StudioMeterRow", kind: "composition", exportStatus: "internal", source: "src/studio-ui/compositions/StudioMeterRow.tsx", css: ["src/styles/studio-control-entry.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Meter row and progress track are inventoried together; the requested border and size-bracket geometry still require a later visual correction and certification." },
+  { groupId: "controls", module: "Progress & Health", name: "StudioProgressBar", kind: "primitive", exportStatus: "internal", source: "src/studio-ui/primitives/StudioProgressBar.tsx", css: ["src/styles/studio-control-entry.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "controls", module: "Progress & Health", name: "StudioMeterRow", kind: "composition", exportStatus: "internal", source: "src/studio-ui/compositions/StudioMeterRow.tsx", css: ["src/styles/studio-control-entry.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Meter row and progress track are inventoried together; the requested border and size-bracket geometry still require a later visual correction and certification." },
   { groupId: "controls", module: "Dropdowns", name: "StudioDropdown", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "controls", module: "Dropdowns", name: "StudioVideoCatalogDropdown", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioVideoCatalogDropdown.tsx", css: ["src/styles/studio-video-catalog-dropdown.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
 
+  { groupId: "compositions", module: "Vault Compositions", name: "StudioSettingsPanel", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioSettingsPanel.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-vault-compositions.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "compositions", module: "Vault Compositions", name: "StudioAssetModule", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioAssetModule.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-vault-compositions.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Four production layout variants are rendered: media, square, tall and half." },
+  { groupId: "compositions", module: "Vault Compositions", name: "StudioStoryboardReel", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioStoryboardReel.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-vault-compositions.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "compositions", module: "Vault Compositions", name: "StudioAdjustmentSliders", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioAdjustmentSliders.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-vault-compositions.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "compositions", module: "Vault Compositions", name: "StudioSubToolboxMaker", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioSubToolboxMaker.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-vault-compositions.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "compositions", module: "Publishing Cards", name: "StudioPublishingCard", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioPublishingCard.tsx", css: ["src/styles/studio-publishing-card.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "compositions", module: "Tag Editors", name: "StudioTagInputEditor", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioTagInputEditor.tsx", css: ["src/styles/studio-extended-primitives.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
@@ -109,6 +116,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "modules", module: "Segmented Controls", name: "StudioSegmentedMultiSelect", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioSegmentedControls.tsx", css: ["src/styles/studio-segmented-controls.css", "src/styles/studio-segmented-controls-autofit.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "modules", module: "Segmented Controls", name: "StudioSplitLeftSegmentedButton", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioSegmentedControls.tsx", css: ["src/styles/studio-segmented-controls.css", "src/styles/studio-segmented-controls-autofit.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "modules", module: "Segmented Controls", name: "StudioSplitLeftSegmentedMultiSelect", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioSegmentedControls.tsx", css: ["src/styles/studio-segmented-controls.css", "src/styles/studio-segmented-controls-autofit.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "modules", module: "Script Assembly & Timeline", name: "StudioScriptAssemblyModule", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioScriptAssemblyModule.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-script-assembly-module.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "modules", module: "Split Accordions", name: "StudioSplitAccordion", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioSplitAccordion.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-accordion.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
 
   { groupId: "elements", module: "Elements", name: "StudioSplitIconSection", kind: "element", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
@@ -286,14 +294,17 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
                     {group.id === "controls" && subsection === "Binary Controls" ? <StudioCplBinaryControlsSpecimen /> : null}
                     {group.id === "controls" && subsection === "Word Toggles" ? <StudioCplWordTogglesSpecimen /> : null}
                     {group.id === "controls" && subsection === "Counters" ? <StudioCplCountersSpecimen /> : null}
-                    {group.id === "controls" && subsection === "Sliders" ? <><StudioCplSlidersSpecimen /><StudioCplMeterRowSpecimen /><StudioCplProgressBarSpecimen /></> : null}
+                    {group.id === "controls" && subsection === "Sliders" ? <StudioCplSlidersSpecimen /> : null}
+                    {group.id === "controls" && subsection === "Progress & Health" ? <><StudioCplMeterRowSpecimen /><StudioCplProgressBarSpecimen /></> : null}
                     {group.id === "controls" && subsection === "Dropdowns" ? <StudioCplDropdownsSpecimen /> : null}
                     {group.id === "controls" && subsection === "Toggles" ? <><StudioCplLabeledToggleSpecimen /><StudioCplSplitSwitchRowSpecimen /><StudioCplCounterSideToggleDesignSpecimen /></> : null}
                     {group.id === "compositions" && subsection === "Publishing Cards" ? <StudioCplPublishingCardSpecimen /> : null}
                     {group.id === "compositions" && subsection === "Tag Editors" ? <><StudioCplTagEditorBoxSpecimen /><StudioCplTagInputEditorSpecimen /></> : null}
+                    {group.id === "compositions" && subsection === "Vault Compositions" ? <StudioCplVaultCompositionsSpecimen /> : null}
                     {group.id === "modules" && subsection === "Button Groups" ? <StudioCplLayoutEntrySpecimen entryId="square-icon-button-group" /> : null}
                     {group.id === "modules" && subsection === "Segmented Controls" ? <StudioCplSegmentedControlsSpecimen /> : null}
                     {group.id === "modules" && subsection === "Split Accordions" ? <StudioCplLayoutEntrySpecimen entryId="split-accordion" /> : null}
+                    {group.id === "modules" && subsection === "Script Assembly & Timeline" ? <StudioScriptAssemblyModuleCatalogSpecimen /> : null}
                     {group.id === "elements" && subsection === "Elements" ? <><StudioCplBarToggleTooltipSpecimen /><StudioCplSpectrumTagSpecimen /></> : null}
                     {group.id === "compounds" && subsection === "Compounds" ? <><StudioCplBadgeSwitchSpecimen /><StudioCplCheckboxCardSpecimen /></> : null}
                     {group.id === "experiments" && subsection === "Beta Button Group" ? <StudioCplBetaButtonSpecimen /> : null}
