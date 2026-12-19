@@ -180,7 +180,8 @@ export function buildStage2Inventory(report) {
     summary: {
       publicExports: designs.length,
       inventoriedDesigns: designs.filter((row) => row.status === "inventoried").length,
-      classifiedDesigns: allDesigns.filter((row) => row.group !== "Unclassified").length,\n      internalCatalogDesigns: internalDesigns.length,
+      classifiedDesigns: allDesigns.filter((row) => row.group !== "Unclassified").length,
+      internalCatalogDesigns: internalDesigns.length,
       reviewRequired: allDesigns.filter((row) => row.status === "review-required").length,
       withResolvedSource: designs.filter((row) => Boolean(row.sourceFile)).length,
       withCssDependencies: designs.filter((row) => row.cssDependencies.length > 0).length,
@@ -198,7 +199,8 @@ export function buildStage2Inventory(report) {
       duplicateSelectorPropertyPairs: report.summary?.duplicateSelectorPropertyPairs ?? (report.duplicateSelectorPropertyPairs ?? []).length,
     },
     groups,
-    designs,\n    internalDesigns,\n    supportDeclarations,
+    designs,
+    internalDesigns,\n    supportDeclarations,
     catalogModules: report.catalogModules ?? [],
     findings,
   };
