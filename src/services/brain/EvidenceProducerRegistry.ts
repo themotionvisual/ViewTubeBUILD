@@ -17,6 +17,7 @@ import {
 import { outcomesEvidenceProducer } from "./OutcomeEvidence"
 import { buildProjectEvidenceRecords } from "./ProjectEvidence"
 import { publishingEvidenceProducer, type PublishingEvidenceInput } from "./PublishingEvidence"
+import { vaultEvidenceProducer, type VaultEvidenceInput } from "./VaultEvidence"
 
 export type EvidenceOwnerCoverageStatus = "live" | "adapter-ready" | "deferred"
 
@@ -39,7 +40,7 @@ export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverag
  "project": { status: "adapter-ready", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Producer and adapter exist; not yet wired into BrainContextBroker." },
  "outcomes": { status: "adapter-ready", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Producer and adapter exist for recorded workflow outcomes; measured performance outcomes and server durability are not covered, and it is not yet wired into BrainContextBroker." },
  "publishing": { status: "adapter-ready", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Producer and adapter exist for local publish transactions; server-authoritative receipts and remote reconciliation are not covered, and it is not yet wired into BrainContextBroker." },
- "vault": { status: "deferred", registryId: "EV-05", reason: "Project BrainVaultAdapter facts once the Vault Brain control is confirmed." },
+ "vault": { status: "adapter-ready", registryId: "EV-05", producerFile: "src/services/brain/VaultEvidence.ts", testFile: "src/services/brain/__tests__/VaultEvidence.test.ts", reason: "Producer and adapter exist for Vault asset metadata behind the Vault Brain control; assets carry no channel id, so scope comes from the project, and it is not yet wired into BrainContextBroker." },
  "experiment": { status: "deferred", registryId: "EV-09", reason: "Needs hypothesis, exposure and result records from the packaging experiment owners." },
  "comments": { status: "deferred", registryId: "EV-03", reason: "Privacy controls, redaction and the capture-to-delete path must be verified first." },
  "transcript": { status: "deferred", registryId: "EV-04", reason: "Transcript storage owner not yet traced; same privacy gate as comments." },
@@ -75,6 +76,7 @@ export interface EvidenceProducerInputs {
  project?: AlgorithmProjectContext | null
  outcomes?: readonly BrainOutcomeRecord[] | null
  publishing?: readonly PublishingEvidenceInput[] | null
+ vault?: VaultEvidenceInput | null
 }
 
 /**
@@ -107,6 +109,7 @@ export const collectProducerEvidence = (
  inputs.project ? runEvidenceProducer(projectEvidenceProducer, inputs.project, scope) : [],
  inputs.outcomes ? runEvidenceProducer(outcomesEvidenceProducer, inputs.outcomes, scope) : [],
  inputs.publishing ? runEvidenceProducer(publishingEvidenceProducer, inputs.publishing, scope) : [],
+ inputs.vault ? runEvidenceProducer(vaultEvidenceProducer, inputs.vault, scope) : [],
 ])
 
 export interface EvidenceCoverageSummary {

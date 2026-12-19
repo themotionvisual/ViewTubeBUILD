@@ -14,6 +14,7 @@ import {
  summarizeEvidenceCoverage,
 } from "../EvidenceProducerRegistry"
 import { runEvidenceProducer } from "../EvidenceProducer"
+import type { VaultEvidenceInput } from "../VaultEvidence"
 
 const record = (over: Partial<EvidenceRecord> & Pick<EvidenceRecord, "id" | "owner">): EvidenceRecord => ({
  sourceRef: "test-source",
@@ -54,6 +55,11 @@ const publishTransaction = {
  updatedAt: "2026-12-01T10:00:00.000Z",
 } as unknown as ContentBuildPublishTransaction
 
+const vaultInput = (vaultAccessAllowed = true) => ({
+ assets: [{ id: "a1", name: "Thumb", kind: "image", source: "upload", projectId: "project-1", projectName: null, toolId: null, generationId: null, tags: [], updatedAt: Date.UTC(2026, 11, 1) }],
+ vaultAccessAllowed,
+} as unknown as VaultEvidenceInput)
+
 describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("covers every declared owner exactly once with unique registry ids", () => {
   const owners = Object.keys(EVIDENCE_OWNER_COVERAGE)
@@ -65,7 +71,7 @@ describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("splits owners into producible and deferred without overlap", () => {
   const producible = getProducibleEvidenceOwners()
   const deferred = getDeferredEvidenceOwners()
-  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes", "publishing"])
+  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes", "publishing", "vault"])
   expect(producible.filter((owner) => deferred.includes(owner))).toEqual([])
   expect(producible.length + deferred.length).toBe(11)
  })
@@ -118,6 +124,14 @@ describe("collectProducerEvidence", () => {
   const records = collectProducerEvidence({ outcomes: [outcomeRecord], publishing }, { channelId: "channel-1" })
   expect(records.map((item) => item.owner)).toEqual(["outcomes", "publishing", "publishing"])
   expect(collectProducerEvidence({ publishing }, { channelId: "channel-2" })).toEqual([])
+ })
+
+ it("collects vault evidence last, only with project scope and Vault access", () => {
+  const scope = { channelId: "channel-1", projectId: "project-1" }
+  const records = collectProducerEvidence({ project, vault: vaultInput() }, scope)
+  expect(records.map((item) => item.owner)).toEqual(["project", "project", "vault"])
+  expect(collectProducerEvidence({ vault: vaultInput() }, { channelId: "channel-1" })).toEqual([])
+  expect(collectProducerEvidence({ vault: vaultInput(false) }, scope)).toEqual([])
  })
 })
 
