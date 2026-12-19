@@ -10,46 +10,14 @@ type CplGroup = {
 }
 
 const CPL_GROUPS: CplGroup[] = [
-  {
-    id: "text-fields",
-    title: "Text Fields",
-    subsections: ["Text Inputs", "Text Areas", "Text Boxes"],
-  },
-  {
-    id: "buttons",
-    title: "Buttons",
-    subsections: [],
-  },
-  {
-    id: "controls",
-    title: "Controls",
-    subsections: ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Dropdowns", "Toggles"],
-  },
-  {
-    id: "compositions",
-    title: "Compositions",
-    subsections: ["Publishing Cards", "Tag Editors"],
-  },
-  {
-    id: "modules",
-    title: "Modules",
-    subsections: ["Button Groups", "Segmented Controls", "Split Accordions"],
-  },
-  {
-    id: "elements",
-    title: "Elements",
-    subsections: [],
-  },
-  {
-    id: "compounds",
-    title: "Compounds",
-    subsections: [],
-  },
-  {
-    id: "experiments",
-    title: "Experiments",
-    subsections: ["Beta Button Group"],
-  },
+  { id: "text-fields", title: "Text Fields", subsections: ["Text Inputs", "Text Areas", "Text Boxes"] },
+  { id: "buttons", title: "Buttons", subsections: [] },
+  { id: "controls", title: "Controls", subsections: ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Dropdowns", "Toggles"] },
+  { id: "compositions", title: "Compositions", subsections: ["Publishing Cards", "Tag Editors"] },
+  { id: "modules", title: "Modules", subsections: ["Button Groups", "Segmented Controls", "Split Accordions"] },
+  { id: "elements", title: "Elements", subsections: [] },
+  { id: "compounds", title: "Compounds", subsections: [] },
+  { id: "experiments", title: "Experiments", subsections: ["Beta Button Group"] },
 ]
 
 /**
