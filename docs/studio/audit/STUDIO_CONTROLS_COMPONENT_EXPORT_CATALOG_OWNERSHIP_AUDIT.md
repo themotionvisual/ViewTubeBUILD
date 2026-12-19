@@ -20,7 +20,7 @@ This is a confirmed source dependency cycle. It is not, by itself, proof of a ru
 ### COMP-001 — Circular dependency between aggregate controls and value toggles
 **Severity:** High  
 **Evidence:**
-- `src/studio-ui/primitives/StudioControls.tsx` imports `StudioTextInput` and `StudioInput` from `./StudioTextInput` and `StudioTextArea` from `./StudioTextArea`.
+- After PR #243, `src/studio-ui/primitives/StudioControls.tsx` imports and re-exports only the canonical `StudioTextInput` and `StudioTextArea`; the duplicate `StudioInput` and `Studioarea` aliases have been retired.
 - At its end, `StudioControls.tsx` re-exports `StudioArrowToggle`, `StudioSideToggle`, `StudioDoubleSideToggle`, `StudioBarToggle` and `STUDIO_VALUE_TOGGLE_VARIANTS` from `./StudioValueToggles`.
 - `StudioValueToggles.tsx` imports `StudioSplitShell` from `./StudioControls`.
 **Classification:** Confirmed circular dependency; runtime failure not established.  
@@ -39,7 +39,7 @@ This is a confirmed source dependency cycle. It is not, by itself, proof of a ru
 
 ### COMP-003 — Aggregate primitive module is also a compatibility facade
 **Severity:** Medium  
-**Evidence:** `StudioControls.tsx` imports and re-exports the dedicated `StudioTextInput`/`StudioInput` and `StudioTextArea` implementations. It also defines many other controls and re-exports the value-toggle family. The public `src/studio-ui/index.ts` then exports many of these names from the aggregate module.
+**Evidence:** `StudioControls.tsx` now imports and re-exports only the canonical `StudioTextInput` and `StudioTextArea` implementations; the duplicate field aliases were removed in PR #243. It also defines many other controls and re-exports the value-toggle family. The public `src/studio-ui/index.ts` then exports many of these names from the aggregate module.
 **Classification:** Confirmed mixed responsibility, not necessarily duplicate implementation.  
 **Risk:** A 167KB aggregate file is both a large implementation surface and a compatibility export hub. New primitives may be added there by habit even when they have dedicated files.  
 **Recommendation:** Treat `StudioControls.tsx` as a legacy compatibility facade during migration, not the default location for new components. Move independent implementations only in isolated, tested changes. Preserve stable public names through the barrel while direct implementation ownership becomes explicit.
@@ -97,7 +97,7 @@ Keep old markers temporarily as compatibility aliases while the registry migrate
 
 ### COMP-010 — The aggregate module exports aliases with unclear canonical status
 **Severity:** Medium  
-**Evidence:** `StudioControls.tsx` defines aliases such as `Studioarea = StudioTextArea`, `StudioSwitch = Studioswitch`, and `StudioWordToggle = Studiotoggle`. These coexist with the underlying symbols and the public barrel exports multiple names.
+**Evidence:** `StudioControls.tsx` no longer defines `Studioarea`; PR #243 also removed `StudioInput`. Remaining compatibility aliases such as `StudioSwitch = Studioswitch` and `StudioWordToggle = Studiotoggle` remain separately classified and are not part of this field deduplication.
 **Classification:** Confirmed aliases; whether each is required for compatibility must be determined from consumers.  
 **Risk:** Similar-looking public controls can be mistaken for separate implementations, while aliases may have distinct historical semantics or casing relied upon by callers.  
 **Recommendation:** Create an alias ledger with canonical target, public status, production/test consumers, catalog role and deprecation decision. Do not delete aliases based on names alone.
