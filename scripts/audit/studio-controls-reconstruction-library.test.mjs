@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const page = readFileSync("src/views/DevelopmentPage.tsx", "utf8");
 const libraryPath = "src/views/development/StudioControlsReconstructionLibrary.tsx";
@@ -63,6 +63,18 @@ test("each CPL family module renders specimens inside its matching module sectio
   assert.match(library, /group\.subsections\.length === 0/);
   assert.match(library, /data-vt-cpl-module-section=/);
 });
+test("every visible CPL seed points to an existing production source and CSS file", () => {
+  const records = [...library.matchAll(/\{ groupId: "([^"]+)", module: "([^"]+)", name: "([^"]+)", kind: "([^"]+)", source: "([^"]+)", css: \[([^\]]*)\]/g)];
+  assert.ok(records.length >= 35, "expected the initial source-backed CPL specimen set");
+  for (const record of records) {
+    const [, group, module, name, kind, source, cssList] = record;
+    assert.ok(existsSync(source), `${name} (${group} / ${module} / ${kind}) source is missing: ${source}`);
+    const cssFiles = [...cssList.matchAll(/"(src\/styles\/[^"]+\.css)"/g)].map((match) => match[1]);
+    assert.ok(cssFiles.length > 0, `${name} has no recorded stylesheet dependency`);
+    for (const css of cssFiles) assert.ok(existsSync(css), `${name} stylesheet is missing: ${css}`);
+  }
+});
+
 test("each CPL family module is a standard collapsing split module", () => {
   assert.match(library, /CPL_GROUPS\.map\(\(group\) =>/);
   assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="standard"/);
