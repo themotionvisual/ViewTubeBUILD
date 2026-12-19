@@ -6,6 +6,8 @@ const page = readFileSync("src/views/DevelopmentPage.tsx", "utf8");
 const libraryPath = "src/views/development/StudioControlsReconstructionLibrary.tsx";
 const library = readFileSync(libraryPath, "utf8");
 const specimens = readFileSync("src/views/development/StudioControlsCplSpecimens.tsx", "utf8");
+const innerSectionCss = readFileSync("src/styles/studio-inter-module.css", "utf8");
+const recoveryCss = readFileSync("src/styles/studio-control-recovery-overrides.css", "utf8");
 
 test("Development page mounts the fourth Studio Controls reconstruction library", () => {
   assert.match(page, /StudioControlsReconstructionLibrary/);
@@ -26,7 +28,8 @@ test("reconstruction toolbox interior contains only the requested CPL group modu
   ]) {
     assert.ok(library.includes(`"${subsection}"`), `missing requested inner section: ${subsection}`);
   }
-  assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="compact"/);
+  assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="standard"/);
+  assert.match(library, /<StudioInterModule[\s\S]*?sizeVariant="compact"/);
   assert.match(library, /sizeVariant="standard"/);
   assert.match(library, /data-vt-cpl-production-primitives/);
   assert.match(library, /data-vt-cpl-subsection/);
@@ -123,6 +126,8 @@ test("individual CPL designs use compact non-collapsing inner sections with full
   assert.match(library, /className="vt-studio-inter-host--bleed"/);
   assert.match(library, /data-vt-cpl-inner-module/);
   assert.doesNotMatch(library, /<StudioCollapsingSplitModule[\\s\\S]*?data-vt-cpl-inner-module/);
+  assert.match(innerSectionCss, /\.vt-studio-inter-module__head\\s*\\{[^}]*border-top:\\s*var\\(--vt-im-stroke\\)\\s+solid\\s+#000[^}]*border-bottom:\\s*var\\(--vt-im-stroke\\)\\s+solid\\s+#000/s);
+  assert.match(recoveryCss, /\.vt-studio-inter-host--bleed\\s*\\{[^}]*width:\\s*calc\\(100%\\s*\\+\\s*16px\\)[^}]*margin-inline:\\s*-8px/s);
 });
 
 test("Binary Controls combines the five 44px designs into one aligned variant matrix", () => {
@@ -213,7 +218,8 @@ test("the only repeated CPL implementation name is the two-shape StudioSwitch sp
 
 test("each CPL family module is a standard collapsing split module", () => {
   assert.match(library, /CPL_GROUPS\.map\(\(group\) =>/);
-  assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="compact"/);
+  assert.match(library, /<StudioCollapsingSplitModule[\s\S]*?sizeVariant="standard"/);
+  assert.match(library, /<StudioInterModule[\s\S]*?sizeVariant="compact"/);
   assert.match(library, /data-vt-cpl-group=\{group\.id\}/);
 });
 
