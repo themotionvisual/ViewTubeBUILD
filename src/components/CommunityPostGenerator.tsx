@@ -70,7 +70,7 @@ export const CommunityPostGenerator: React.FC = () => {
     <SubToolboxStack>
     <input ref={imageInput} className="hidden" type="file" accept="image/*" onChange={(event) => post.applyImageFile(event.target.files?.[0])} />
     <SubToolboxFieldLabel htmlFor="community-image-url">Image URL</SubToolboxFieldLabel>
-    <StudioInput id="community-image-url" name="communityImageUrl" type="url" value={post.imageUrl} onChange={(event) => post.setImageUrl(event.target.value)} placeholder="https://example.com/image.jpg…" />
+    <StudioTextInput id="community-image-url" name="communityImageUrl" type="url" value={post.imageUrl} onChange={(event) => post.setImageUrl(event.target.value)} placeholder="https://example.com/image.jpg…" />
     <StudioButton onClick={() => imageInput.current?.click()}><Upload size={17} aria-hidden="true" />Browse Files</StudioButton>
     {post.imageUrl && <img src={post.imageUrl} alt="Community post preview" width={640} height={360} className="mt-4 w-full aspect-video object-cover border-[3px] border-black rounded-[8px]" />}
     </SubToolboxStack>
