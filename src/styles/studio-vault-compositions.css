@@ -46,3 +46,203 @@
 .vt-studio-subtoolbox-maker__item { width: 100%; min-height: 44px; padding: 4px; border: 2px solid #000; border-radius: 0; background: #fff; color: #000; font-size: 10px; font-weight: 1000; }
 .vt-studio-subtoolbox-maker__item[data-selected="true"] { background: var(--pair-a, #36e0f6); }
 @media (prefers-reduced-motion: reduce) { .vt-studio-split-switch-row__switch, .vt-studio-progress-bar__fill { transition: none; } }
+
+
+/* Canonical Vault control chrome refinement (2026-12-19).
+   Every readout is a size-tier control shell: tier height, black perimeter,
+   square split rails and one-pixel-owner dividers come from Studio tokens. */
+.vt-studio-split-switch-row {
+  box-sizing: border-box;
+  min-height: var(--vt-studio-control-height, 44px);
+  height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+}
+.vt-studio-split-switch-row .vt-studio-split-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.vt-studio-split-switch-row [data-vt-studio-split-rail] {
+  width: calc(var(--vt-studio-control-height, 44px) * 1.72);
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.72);
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  box-sizing: border-box;
+}
+.vt-studio-split-switch-row__switch {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(var(--vt-studio-control-stroke, 3px) * .7);
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white);
+  transition: none;
+}
+.vt-studio-split-switch-row__switch[data-checked="true"] {
+  justify-content: flex-end;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-split-switch-row__thumb {
+  width: 46%;
+  height: 100%;
+  flex: 0 0 46%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: calc(var(--vt-studio-control-stroke, 3px) * .66) solid #000;
+  border-radius: calc(var(--vt-studio-control-radius, 6px) * .5);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+}
+.vt-studio-split-switch-row__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding-inline: .3em;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* Progress and meter are complete split-shell controls, not loose inline widgets. */
+.vt-studio-progress-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+}
+.vt-studio-progress-bar__label,
+.vt-studio-progress-bar__value {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  height: 100%;
+  padding-inline: .45em;
+  border-radius: 0;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .55);
+  font-weight: 1000;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.vt-studio-progress-bar__label {
+  flex: 0 1 auto;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-progress-bar__lead {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--vt-studio-control-height, 44px);
+  width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+.vt-studio-progress-bar__track {
+  position: relative;
+  align-self: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, white 50%, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%);
+}
+.vt-studio-progress-bar__fill {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  transition: none;
+}
+.vt-studio-progress-bar__value {
+  flex: 0 0 auto;
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.25);
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-meter-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-meter-row > .vt-studio-progress-bar {
+  flex: 1 1 0;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.vt-studio-meter-row__led {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--vt-studio-control-height, 44px);
+  width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  border: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-meter-row__detail {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 100%;
+  padding-inline: .45em;
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .5);
+  font-weight: 1000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-split-switch-row__switch,
+  .vt-studio-progress-bar__fill { transition: none; }
+}
