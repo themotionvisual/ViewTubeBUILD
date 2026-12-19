@@ -96,6 +96,27 @@ export const STUDIO_CONTROL_GLOBAL_RULE_EXCEPTIONS = {
     compactFontSize: 14,
     rationale: "Multiline reading/writing surface uses a dedicated type scale while retaining canonical field geometry.",
   },
+  splitSwitchRail: {
+    owner: "StudioSplitSwitchRow",
+    globalRuleException: true,
+    widthRatio: "1.72 × selected tier height",
+    heightRatio: "1 × selected tier height",
+    allowedGeometry: "width / flex-basis only on .vt-studio-split-switch-row [data-vt-studio-split-rail]",
+    rationale: "The rectangular switch occupies a wider start/end rail; every other split icon rail remains square.",
+  },
+  progressCells: {
+    owner: "StudioProgressBar",
+    globalRuleException: true,
+    width: "content",
+    cells: "label and value",
+    rationale: "The progress track flexes; the leading label and trailing value remain content-sized.",
+  },
+  moduleTitleCount: {
+    owner: "StudioAssetModule",
+    globalRuleException: true,
+    width: "content",
+    rationale: "The title count badge remains content-width instead of stretching with the module title.",
+  },
 } as const
 
 

@@ -1,0 +1,46 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import path from "node:path"
+
+const root = path.resolve(import.meta.dirname, "../..")
+const read = file => fs.readFileSync(path.join(root, file), "utf8")
+const compositions = ["StudioSplitSwitchRow", "StudioSettingsPanel", "StudioMeterRow", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker"]
+
+test("seven Vault compositions and provisional progress primitive exist and are publicly exported", () => {
+  const barrel = read("src/studio-ui/index.ts")
+  for (const name of compositions) {
+    assert.ok(fs.existsSync(path.join(root, "src/studio-ui/compositions", name + ".tsx")), name + " source exists")
+    assert.ok(barrel.includes('export { ' + name + ' } from "./compositions/' + name + '"'), name + " is exported")
+  }
+  assert.ok(fs.existsSync(path.join(root, "src/studio-ui/primitives/StudioProgressBar.tsx")))
+  assert.ok(barrel.includes('export { StudioProgressBar } from "./primitives/StudioProgressBar"'))
+})
+
+test("CPL renders every new composition and all four asset layouts", () => {
+  const taxonomy = read("src/components/studio-hub/confirmedCatalogTaxonomy.ts")
+  const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+  for (const name of compositions) {
+    assert.ok(taxonomy.includes(name), name + " is in the catalog taxonomy")
+    assert.ok(catalog.includes('data-vt-library-component="' + name + '"'), name + " has a specimen")
+  }
+  for (const layout of ["media", "square", "tall", "half"]) assert.ok(catalog.includes('layout="' + layout + '"'), layout + " asset layout is represented")
+  assert.ok(catalog.includes('data-vt-library-component="StudioProgressBar" data-vt-library-status="provisional"'))
+  assert.ok(taxonomy.includes("Vault Compositions"))
+})
+
+test("three width exceptions and the scoped 1.72:1 switch rail exception are registered", () => {
+  const tokens = read("src/studio-ui/tokens.ts")
+  const css = read("src/styles/studio-vault-compositions.css")
+  const audit = read("scripts/audit/split-icon-single-source.test.mjs")
+  const controls = read("src/studio-ui/primitives/StudioControls.tsx")
+  for (const name of ["progressLabel", "progressValue", "moduleTitleCount"]) assert.ok(tokens.includes(name + ":"))
+  assert.ok(tokens.includes("splitSwitchRail:") && tokens.includes("widthRatio: 1.72"))
+  for (const name of ["splitSwitchRail", "progressCells", "moduleTitleCount"]) assert.ok(controls.includes(name + ":"), name + " appears in the global defaults exception registry")
+  assert.ok(css.includes(".vt-studio-split-switch-row [data-vt-studio-split-rail]"))
+  assert.ok(audit.includes("registeredSwitchRail") && audit.includes('["width", "flex", "flex-basis"]'))
+})
+
+test("composition stylesheet is imported by the canonical Studio control entry", () => {
+  assert.ok(read("src/styles/studio-control-entry.css").includes('@import "./studio-vault-compositions.css"'))
+})

@@ -115,12 +115,19 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Split-left Badge Switch Composition", family: "compositions" },
   { title: "Shared Chevron Stepper Composition · Counter / Arrow / Bar", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
+  { title: "Studio Split Switch Row · Rectangular Start / End Rail", family: "compositions" },
+  { title: "Studio Settings Panel · Collapsing Split + Switch + Counter + Segments", family: "compositions" },
+  { title: "Studio Meter Row · LED Lead + Progress Track", family: "compositions" },
+  { title: "Studio Asset Module · Media / Square / Tall / Half Layouts", family: "compositions" },
+  { title: "Studio Storyboard Reel · 4×3 Grid Composition", family: "compositions" },
+  { title: "Studio Adjustment Sliders · Double-Split Slider Composition", family: "compositions" },
+  { title: "Studio SubToolbox Maker · 4×3 Tool Grid Composition", family: "compositions" },
   // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
 
 export const CONFIRMED_CATALOG_COMPOSITION_EXPORTS: readonly string[] = [
-  "StudioSplitLeftBadgeSwitch",
+  "StudioSplitLeftBadgeSwitch", "StudioSplitSwitchRow", "StudioSettingsPanel", "StudioMeterRow", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker",
 ] as const
 
 export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
@@ -145,6 +152,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioVideoCatalogDropdown", "StudioTagInputEditor",
   "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn", "StudioResourceSplitButton",
   "StudioCalendarEventChip", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip", "StudioCalendarMediaRail",
+  "StudioProgressBar", "StudioSplitSwitchRow", "StudioSettingsPanel", "StudioMeterRow", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker",
 ] as const
 
 /**
@@ -156,6 +164,9 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
 export const CONFIRMED_CATALOG_NON_SPECIMEN_EXPORTS: Readonly<Record<string, string>> = {
   // Token + palette vocabulary (documented by the Global Defaults module, not a control)
   STUDIO_TOKENS: "token contract, documented in Global Defaults",
+  STUDIO_CONTROL_EXCEPTIONS: "content-width exception registry, documented in Global Defaults",
+  STUDIO_CONTROL_GEOMETRY_EXCEPTIONS: "scoped geometry exception registry, documented in Global Defaults",
+  STUDIO_WIDTH_POLICY: "global width policy, documented in Global Defaults",
   STUDIO_PALETTE: "token contract, documented in Global Defaults",
   STUDIO_COMPONENT_GLOBAL_DEFAULTS: "token contract, documented in Global Defaults",
   STUDIO_COMPONENT_SIZE_DEFAULTS: "token contract, documented in Global Defaults",
@@ -208,7 +219,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },
-  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \\+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper/ },
+  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper|Vault Compositions|Studio Split Switch Row|Studio Settings Panel|Studio Meter Row|Studio Asset Module|Studio Storyboard Reel|Studio Adjustment Sliders|Studio SubToolbox Maker/ },
 ]
 
 export const classifyConfirmedCatalogTitle = (title: string, componentName = ""): ConfirmedCatalogFamilyId => {
