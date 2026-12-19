@@ -18,7 +18,7 @@
   border-top: var(--vt-segment-stroke, 3px) solid #000;
 }
 .vt-studio-segmented-control .vt-studio-segmented-control__option {
-  flex: 0 0 auto;
+  flex: 1 1 max-content;
   min-width: max-content;
   overflow: visible;
   border-radius: 0;
