@@ -57,7 +57,6 @@ import {
 } from "../components/subtoolbox/SubToolboxPrimitives"
 import {
   StudioButton,
-  StudioInput,
   StudioTextInput,
   StudioSplitLeftButton,
   StudioTextArea,
@@ -265,7 +264,7 @@ const TextField: React.FC<{
         style={{ minHeight: 100, textTransform: "none", fontWeight: 700 }}
       />
     ) : (
-      <StudioInput
+      <StudioTextInput
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         placeholder={placeholder}
