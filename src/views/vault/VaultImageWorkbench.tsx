@@ -3,7 +3,6 @@ import { Image as ImageIcon, RotateCcw } from "lucide-react"
 import { StudioSideTextCounter, StudioSquareIconButton, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
 import { SubToolboxInnerActionButton } from "../../components/Toolbox"
 import {
-  SubToolboxInput,
   SubToolboxSelect,
   SubToolboxStatePanel,
 } from "../../components/subtoolbox/SubToolboxPrimitives"
