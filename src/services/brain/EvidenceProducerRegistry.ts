@@ -1,0 +1,152 @@
+import type { AiBrainContext } from "../aiBrainContext"
+import type { CanonicalIntelligenceEvidenceBundle } from "../analytics-canon"
+import type { AlgorithmProjectContext } from "./AlgorithmIntelligenceOrchestrator"
+import {
+ creatorConfirmedEvidenceProducer,
+ runEvidenceProducer,
+ type EvidenceProducer,
+ type EvidenceProducerScope,
+} from "./EvidenceProducer"
+import {
+ projectCanonicalEvidenceRecords,
+ type EvidenceEpistemicState,
+ type EvidenceOwner,
+ type EvidenceRecord,
+} from "./EvidenceRecord"
+import { buildProjectEvidenceRecords } from "./ProjectEvidence"
+
+export type EvidenceOwnerCoverageStatus = "live" | "adapter-ready" | "deferred"
+
+export interface EvidenceOwnerCoverage {
+ status: EvidenceOwnerCoverageStatus
+ registryId: string
+ producerFile?: string
+ testFile?: string
+ reason: string
+}
+
+/**
+ * One entry per declared EvidenceOwner. The Record type makes the compiler reject a new
+ * owner that has no coverage decision. scripts/audit/evidence-registry-governance.mjs
+ * parses this table, so keep one owner per line. Order is the deterministic merge order.
+ */
+export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverage> = {
+ "analytics-canon": { status: "live", registryId: "EV-01", producerFile: "src/services/brain/EvidenceRecord.ts", testFile: "src/services/brain/__tests__/EvidenceIntelligenceResolver.test.ts", reason: "VT-SYNC canonical analytics projected by projectCanonicalEvidenceRecords." },
+ "creator-confirmed": { status: "live", registryId: "EV-02", producerFile: "src/services/brain/CreatorAnswerEvidence.ts", testFile: "src/services/brain/__tests__/CreatorAnswerEvidence.test.ts", reason: "Channel-context answers projected as USER_PROVIDED records." },
+ "project": { status: "adapter-ready", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Producer and adapter exist; not yet wired into BrainContextBroker." },
+ "outcomes": { status: "deferred", registryId: "EV-08", reason: "Needs BrainOutcomeLedger checkpoint and window mapping; ledger is browser-local with a 500 record cap." },
+ "publishing": { status: "deferred", registryId: "EV-07", reason: "Needs ApprovedPublishSnapshot and PublishTransaction receipts to be server-durable first." },
+ "vault": { status: "deferred", registryId: "EV-05", reason: "Project BrainVaultAdapter facts once the Vault Brain control is confirmed." },
+ "experiment": { status: "deferred", registryId: "EV-09", reason: "Needs hypothesis, exposure and result records from the packaging experiment owners." },
+ "comments": { status: "deferred", registryId: "EV-03", reason: "Privacy controls, redaction and the capture-to-delete path must be verified first." },
+ "transcript": { status: "deferred", registryId: "EV-04", reason: "Transcript storage owner not yet traced; same privacy gate as comments." },
+ "research": { status: "deferred", registryId: "EV-10", reason: "External citation and source ownership must be preserved; design first." },
+ "youtube-read": { status: "deferred", registryId: "EV-11", reason: "Decide whether direct YouTube reads fold into analytics-canon before building a producer." },
+}
+
+const OWNER_ORDER = Object.keys(EVIDENCE_OWNER_COVERAGE) as EvidenceOwner[]
+
+export const getProducibleEvidenceOwners = (): EvidenceOwner[] =>
+ OWNER_ORDER.filter((owner) => EVIDENCE_OWNER_COVERAGE[owner].status !== "deferred")
+
+export const getDeferredEvidenceOwners = (): EvidenceOwner[] =>
+ OWNER_ORDER.filter((owner) => EVIDENCE_OWNER_COVERAGE[owner].status === "deferred")
+
+/** Adapter over the canonical analytics projection. Records for another channel are dropped. */
+export const analyticsCanonEvidenceProducer: EvidenceProducer<CanonicalIntelligenceEvidenceBundle | null | undefined> = {
+ owner: "analytics-canon",
+ requiredScope: ["channelId"],
+ project: (bundle) => (bundle ? projectCanonicalEvidenceRecords(bundle) : []),
+}
+
+/** Adapter over the Project / ContentBuild plan projection. Requires channel and project scope. */
+export const projectEvidenceProducer: EvidenceProducer<AlgorithmProjectContext | null | undefined> = {
+ owner: "project",
+ requiredScope: ["channelId", "projectId"],
+ project: (project, scope) => buildProjectEvidenceRecords(project, scope.channelId),
+}
+
+export interface EvidenceProducerInputs {
+ creatorContext?: AiBrainContext | null
+ analyticsBundle?: CanonicalIntelligenceEvidenceBundle | null
+ project?: AlgorithmProjectContext | null
+}
+
+/**
+ * Merge batches deterministically: first record wins on a duplicate id, then records are
+ * ordered by owner coverage order. The sort is stable, so each producer keeps its own order.
+ */
+export const mergeEvidenceRecords = (batches: readonly (readonly EvidenceRecord[])[]): EvidenceRecord[] => {
+ const seen = new Set<string>()
+ const merged: EvidenceRecord[] = []
+ for (const batch of batches) {
+  for (const record of batch) {
+   if (seen.has(record.id)) continue
+   seen.add(record.id)
+   merged.push(record)
+  }
+ }
+ return merged.sort((left, right) => OWNER_ORDER.indexOf(left.owner) - OWNER_ORDER.indexOf(right.owner))
+}
+
+/**
+ * Run every available producer, failing closed on scope. Missing inputs yield no records;
+ * they are never replaced with zeros or defaults.
+ */
+export const collectProducerEvidence = (
+ inputs: EvidenceProducerInputs,
+ scope: EvidenceProducerScope,
+): EvidenceRecord[] => mergeEvidenceRecords([
+ inputs.analyticsBundle ? runEvidenceProducer(analyticsCanonEvidenceProducer, inputs.analyticsBundle, scope) : [],
+ inputs.creatorContext ? runEvidenceProducer(creatorConfirmedEvidenceProducer, inputs.creatorContext, scope) : [],
+ inputs.project ? runEvidenceProducer(projectEvidenceProducer, inputs.project, scope) : [],
+])
+
+export interface EvidenceCoverageSummary {
+ total: number
+ byOwner: Partial<Record<EvidenceOwner, number>>
+ byState: Partial<Record<EvidenceEpistemicState, number>>
+ owners: EvidenceOwner[]
+ unusableCount: number
+}
+
+export const summarizeEvidenceCoverage = (records: readonly EvidenceRecord[]): EvidenceCoverageSummary => {
+ const byOwner: Partial<Record<EvidenceOwner, number>> = {}
+ const byState: Partial<Record<EvidenceEpistemicState, number>> = {}
+ for (const record of records) {
+  byOwner[record.owner] = (byOwner[record.owner] ?? 0) + 1
+  byState[record.epistemicState] = (byState[record.epistemicState] ?? 0) + 1
+ }
+ return {
+  total: records.length,
+  byOwner,
+  byState,
+  owners: OWNER_ORDER.filter((owner) => (byOwner[owner] ?? 0) > 0),
+  unusableCount: (byState.MISSING ?? 0) + (byState.STALE ?? 0),
+ }
+}
+
+export interface RequiredOwnerCheck {
+ satisfied: boolean
+ missing: EvidenceOwner[]
+ degraded: EvidenceOwner[]
+}
+
+/**
+ * An owner is missing when it has no records or only MISSING records. It is degraded when
+ * every usable record it has is STALE. Callers should state the gap instead of answering
+ * from absent evidence.
+ */
+export const checkRequiredEvidenceOwners = (
+ records: readonly EvidenceRecord[],
+ required: readonly EvidenceOwner[],
+): RequiredOwnerCheck => {
+ const missing: EvidenceOwner[] = []
+ const degraded: EvidenceOwner[] = []
+ for (const owner of required) {
+  const usable = records.filter((record) => record.owner === owner && record.epistemicState !== "MISSING")
+  if (usable.length === 0) missing.push(owner)
+  else if (usable.every((record) => record.epistemicState === "STALE")) degraded.push(owner)
+ }
+ return { satisfied: missing.length === 0, missing, degraded }
+}
