@@ -52,6 +52,10 @@ test("CPL seeds every listed production specimen once with a real source and sty
   assert.match(library, /groupId: "elements", module: "Elements", name: "StudioBarToggleTooltip"/);
   assert.equal((library.match(/name: "StudioBarToggleTooltip"/g) ?? []).length, 1);
   assert.match(library, /name: "StudioSplitSwitchRow", kind: "combination"/);
+  assert.match(library, /Export name:/);
+  assert.match(library, /Implementation owner:/);
+  assert.match(library, /CSS dependencies:/);
+  assert.match(library, /production consumers, test consumers, export chains and unresolved edges/);
 });
 
 test("each CPL family module renders specimens inside its matching module section", () => {
