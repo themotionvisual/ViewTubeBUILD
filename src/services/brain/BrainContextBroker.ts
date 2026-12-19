@@ -76,7 +76,7 @@ export const buildBrainContextPack = (input: {
  creatorContext?: CreatorContextEnvelope | null
  channelContext?: ChannelContextProfile | null
  maximumCharacters?: number
-}): { systemInstruction: string; budget: BrainContextBudget } => {
+}): { systemInstruction: string; budget: BrainContextBudget; producerEvidenceRecords: EvidenceRecord[] } => {
  const requestedChannelId = input.channelId || null
  const creatorContextMatchesChannel = Boolean(
   input.creatorContext
@@ -365,6 +365,7 @@ export const buildBrainContextPack = (input: {
 
  return {
   systemInstruction,
+  producerEvidenceRecords: getEvidenceRecordsActuallyRendered(systemInstruction, producerEvidenceSection.records),
   budget: {
    maximumCharacters: resolvedContext.maximumCharacters,
    modelContextWindowTokens: resolvedContext.modelContextWindowTokens,
