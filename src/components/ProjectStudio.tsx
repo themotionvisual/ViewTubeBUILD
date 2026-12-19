@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { useBrain } from '../context/useBrain';
 import { CustomIcon } from './CustomIcon';
 import { SubToolbox, ToolboxScaffold } from './Toolbox';
-import { ToolboxHeaderToggle } from './subtoolbox/SubToolboxPrimitives';
+import { ToolboxBodyModeSwitch } from "./subtoolbox/ToolboxBodyModeSwitch";
 import {
     Calendar,
     Plus,
@@ -19,7 +19,9 @@ import {
     X,
     Image as ImageIcon,
     Layout,
-    LayoutGrid
+    LayoutGrid,
+    FolderKanban,
+    RadioTower
 } from 'lucide-react';
 import { generateStoryboard } from '../services/gemini';
 import { generateProjectStrategyWithBrain } from '../services/brain/projectStrategyGeneration';
@@ -285,30 +287,6 @@ export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = fal
         </button>
     );
 
-    const projectPlanningActions = (
-        <>
-                    {brain.projects.length === 0 ? (
-                        <button
-                            onClick={() => setShowNewProjectModal(true)}
-                            className="px-6 py-3 bg-black text-[#ccff00] font-[1000] uppercase tracking-tighter rounded-xl transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:scale-105"
-                        >
-                            START NEW PROJECT
-                        </button>
-                    ) : (
-                        <ToolboxHeaderToggle
-                            level="toolbox"
-                            value={viewContext}
-                            onValueChange={value => setViewContext(value as 'channel' | 'projects')}
-                            aria-label="Choose channel or project planning"
-                            options={[
-                                { value: 'channel', label: 'CHANNEL' },
-                                { value: 'projects', label: 'PROJECTS' },
-                            ]}
-                        />
-                    )}
-        </>
-    );
-
     return (
         <ToolboxScaffold
             title="PROJECT PLANNING"
@@ -320,12 +298,29 @@ export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = fal
             collapsible
             isOpen={isMainToolOpen}
             onToggle={() => setIsMainToolOpen((open) => !open)}
-            headerActions={projectPlanningActions}
             contentClassName="p-0"
             chrome={embedded ? "none" : "full"}
             shellClassName={embedded ? "" : "w-full max-w-[1400px] mx-auto mb-40"}
         >
                 <div className="flex flex-col">
+                    {brain.projects.length === 0 ? (
+                        <button
+                            onClick={() => setShowNewProjectModal(true)}
+                            className="px-6 py-3 bg-black text-[#ccff00] font-[1000] uppercase tracking-tighter rounded-xl transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:scale-105"
+                        >
+                            START NEW PROJECT
+                        </button>
+                    ) : (
+                        <ToolboxBodyModeSwitch
+                            value={viewContext}
+                            onValueChange={value => setViewContext(value as 'channel' | 'projects')}
+                            ariaLabel="Choose channel or project planning"
+                            options={[
+                                { value: "channel", label: "CHANNEL", icon: <RadioTower aria-hidden="true" /> },
+                                { value: "projects", label: "PROJECTS", icon: <FolderKanban aria-hidden="true" /> },
+                            ]}
+                        />
+                    )}
                     {/* 2. Content Calendar & Daily Planner */}
                     <section className="border-b-[5px] border-black bg-white flex flex-col xl:flex-row">
                         {/* Left: Calendar Grid */}
