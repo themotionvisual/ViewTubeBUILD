@@ -193,6 +193,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "controls", module: "Word Toggles", name: "StudioDoubleSideToggle", kind: "combination", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
   { groupId: "controls", module: "Word Toggles", name: "StudioBarToggle", kind: "primitive", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
   { groupId: "controls", module: "Word Toggles", name: "StudioBarToggleTooltip", kind: "element", source: "src/studio-ui/primitives/StudioBarToggleTooltip.tsx", css: ["src/styles/studio-bar-toggle-tooltip.css"] },
+  { groupId: "controls", module: "Toggles", name: "StudioLabeledDoubleSideToggle", kind: "combination", source: "src/studio-ui/primitives/StudioLabeledDoubleSideToggle.tsx", css: ["src/styles/studio-labeled-double-side-toggle.css"] },
   { groupId: "controls", module: "Counters", name: "StudioCounter", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
   { groupId: "controls", module: "Counters", name: "StudioSideTextCounter", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-side-rail-unify.css"] },
   { groupId: "controls", module: "Sliders", name: "StudioSlider", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
@@ -211,6 +212,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "modules", module: "Split Accordions", name: "StudioSplitAccordion", kind: "combination", source: "src/studio-ui/primitives/StudioSplitAccordion.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-accordion.css"] },
 
   { groupId: "elements", module: "Elements", name: "StudioSplitIconSection", kind: "element", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-icon-section.css"] },
+  { groupId: "elements", module: "Elements", name: "StudioChoice", kind: "element", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"], note: "Shared choice-face foundation; not an additional standalone gallery design." },
   { groupId: "elements", module: "Elements", name: "StudioBarToggleTooltip", kind: "element", source: "src/studio-ui/primitives/StudioBarToggleTooltip.tsx", css: ["src/styles/studio-bar-toggle-tooltip.css"] },
 
   { groupId: "compounds", module: "Compounds", name: "StudioSplitLeftBadgeSwitch", kind: "compound", source: "src/studio-ui/compositions/StudioBadgeSwitch.tsx", css: ["src/styles/studio-control-entry.css"], note: "Public compatibility name resolves to StudioBadgeSwitch; current source location is transitional." },
