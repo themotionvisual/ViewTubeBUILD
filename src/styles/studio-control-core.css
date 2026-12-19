@@ -52,8 +52,9 @@
   justify-self: stretch;
 }
 
-/* Global single-panel text policy: center on the outer control box and clip,
-   never ellipsize. Size tiers may alter dimensions, not alignment/overflow. */
+/* Global single-panel text policy: center on the outer control box and allow
+   long labels to wrap naturally to a maximum of two lines. Keep clipping at the
+   control boundary; never ellipsize or let text overlap adjacent controls. */
 [data-vt-studio-control="true"] :is(
   [data-vt-studio-button-face], [data-vt-studio-action-face],
   [data-vt-studio-button-label], [data-vt-studio-split-label],
@@ -75,6 +76,8 @@
   padding-block: 0;
   line-height: var(--vt-studio-control-line-height, 1);
   overflow: hidden;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-block-size: 2lh;
   text-overflow: clip;
 }
