@@ -42,7 +42,7 @@ export const StudioThreePositionSwitch = React.forwardRef<HTMLButtonElement, Stu
         className={["vt-studio-three-position-switch", `is-${skin}`, className].filter(Boolean).join(" ")}
         onClick={event => {
           onClick?.(event)
-          if (!event.defaultPrevented) step(current === 2 ? -1 : 1)
+          if (!event.defaultPrevented) update(((current + 1) % 3) as StudioThreePosition)
         }}
         onKeyDown={event => {
           onKeyDown?.(event)
