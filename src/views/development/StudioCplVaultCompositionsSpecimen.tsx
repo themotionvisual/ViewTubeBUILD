@@ -4,7 +4,6 @@ import { StudioAssetModule } from "../../studio-ui/compositions/StudioAssetModul
 import { StudioStoryboardReel } from "../../studio-ui/compositions/StudioStoryboardReel"
 import { StudioAdjustmentSliders } from "../../studio-ui/compositions/StudioAdjustmentSliders"
 import { StudioSubToolboxMaker } from "../../studio-ui/compositions/StudioSubToolboxMaker"
-import { StudioScriptAssemblyModuleCatalogSpecimen } from "../../components/studio-hub/StudioScriptAssemblyModuleCatalogSpecimen"
 
 export const StudioCplVaultCompositionsSpecimen: React.FC = () => (
   <div className="grid min-w-0 gap-3" data-vt-cpl-live-family="vault-compositions">
@@ -33,7 +32,6 @@ export const StudioCplVaultCompositionsSpecimen: React.FC = () => (
     <div data-vt-library-specimen="StudioSubToolboxMaker" data-vt-library-component="StudioSubToolboxMaker">
       <StudioSubToolboxMaker />
     </div>
-    <StudioScriptAssemblyModuleCatalogSpecimen />
   </div>
 )
 
