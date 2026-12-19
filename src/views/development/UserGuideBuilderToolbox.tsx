@@ -8,6 +8,7 @@ import {
   type GuideEntry,
   type GuidePageModule,
 } from "../../content/user-guide-builder"
+import { PAGE_OVERVIEWS, PAGE_TOOL_LINKS } from "../../content/user-guide-builder/pageOverviews"
 import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "../developmentPathCatalog"
 
 const labelClass = "text-[10px] font-black uppercase tracking-widest text-black/50"
@@ -15,12 +16,30 @@ const bodyClass = "text-[13px] font-bold leading-relaxed text-black"
 const NOT_WRITTEN = "Not written yet."
 const INTERNAL_SECTIONS = ["system", "unclassified"]
 
+type PageKind = "alias" | "retired" | "internal" | null
+
 interface GuidePageRow {
   key: string
   title: string
   route: string
   module?: GuidePageModule
   registry?: DevelopmentPathEntry
+}
+
+const ALL_ENTRIES: readonly GuideEntry[] = GUIDE_PAGE_MODULES.flatMap((page) => page.entries)
+
+const classify = (registry?: DevelopmentPathEntry): PageKind => {
+  if (!registry) return null
+  if (/\((alias|redirect|tab redirect)\)/i.test(registry.title)) return "alias"
+  if (registry.lifecycle === "legacy") return "retired"
+  if (registry.lifecycle === "lab" || INTERNAL_SECTIONS.includes(registry.section)) return "internal"
+  return null
+}
+
+const KIND_NOTE: Record<Exclude<PageKind, null>, string> = {
+  alias: "This address opens another page. The guide for that page covers it.",
+  retired: "This is a retired page kept for old links. No guide is planned.",
+  internal: "This is an internal page. No creator-facing guide is planned.",
 }
 
 const buildRows = (): GuidePageRow[] => {
@@ -37,7 +56,9 @@ const buildRows = (): GuidePageRow[] => {
     seen.add(page.path)
     rest.push({ key: page.path, title: page.title, route: page.path, registry: page })
   }
-  return [...withContent, ...rest]
+  const drafted = rest.filter((row) => PAGE_OVERVIEWS[row.route])
+  const others = rest.filter((row) => !PAGE_OVERVIEWS[row.route])
+  return [...withContent, ...drafted, ...others]
 }
 
 const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -91,11 +112,18 @@ const EntryBody: React.FC<{ entry: GuideEntry }> = ({ entry }) => (
 )
 
 const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
-  const entries = row.module?.entries ?? []
+  const linkedIds = PAGE_TOOL_LINKS[row.route] ?? []
+  const entries = row.module?.entries ?? ALL_ENTRIES.filter((entry) => linkedIds.includes(entry.id))
+  const overview = row.module?.overview ?? PAGE_OVERVIEWS[row.route]
+  const kind = overview ? null : classify(row.registry)
   const verified = entries.filter((entry) => entry.status === "verified").length
-  const status = row.module ? `${verified} of ${entries.length} tools verified` : "Not started"
-  const internal = Boolean(row.registry && INTERNAL_SECTIONS.includes(row.registry.section))
-  const overview = row.module?.overview
+  const status = entries.length
+    ? `${verified} of ${entries.length} tools verified`
+    : overview
+      ? "Overview drafted, not checked against the page"
+      : kind
+        ? "No guide planned"
+        : "Not started"
   return (
     <StudioCollapsingSplitModule
       title={row.title}
@@ -106,12 +134,17 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
     >
       <div className="space-y-4 p-2 sm:p-3">
         <p className={labelClass}>{row.route} \u00b7 {status}</p>
-        <Block title="What this page is">
-          <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
-        </Block>
-        <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
-        <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
-        {internal ? <p className={bodyClass}>Internal page. No creator-facing guide is planned.</p> : null}
+        {kind ? (
+          <p className={bodyClass}>{row.registry?.description ? `${row.registry.description} ` : ""}{KIND_NOTE[kind]}</p>
+        ) : (
+          <>
+            <Block title="What this page is">
+              <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
+            </Block>
+            <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
+            <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
+          </>
+        )}
         {entries.map((entry) => (
           <StudioInterModule
             key={entry.id}
@@ -123,7 +156,7 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
             <EntryBody entry={entry} />
           </StudioInterModule>
         ))}
-        {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
+        {!entries.length && !kind ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
     </StudioCollapsingSplitModule>
   )
@@ -140,7 +173,7 @@ export const UserGuideBuilderToolbox: React.FC = () => {
       collapsible={true}
       isOpenInitial={false}
       persistenceId="development-user-guide-builder"
-      helpText="Every site page has a module. Open a module to read its page overview and the tool entries inside it. Pages without a written guide say Not started."
+      helpText="Every site page has a module. Open a module to read its page overview and the tool entries inside it. Alias, retired and internal pages are labeled instead of described."
     >
       <div className="space-y-3 bg-white p-3 sm:p-4">
         {rows.map((row) => <PageRow key={row.key} row={row} />)}
