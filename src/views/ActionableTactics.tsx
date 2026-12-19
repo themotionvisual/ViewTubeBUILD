@@ -266,7 +266,7 @@ const ActionableTactics: React.FC<{
         </div>
         <div className="space-y-1">
          <label className={toolboxSystem.label}>Topic</label>
-         <StudioInput
+         <StudioTextInput
           value={input.topic}
           onChange={(e) => setInput({ ...input, topic: e.target.value })}
           placeholder="Video subject?"
@@ -274,7 +274,7 @@ const ActionableTactics: React.FC<{
         </div>
         <div className="space-y-1">
          <label className={toolboxSystem.label}>Audience</label>
-         <StudioInput
+         <StudioTextInput
           value={input.audience}
           onChange={(e) => setInput({ ...input, audience: e.target.value })}
           placeholder="Who are they?"
@@ -282,7 +282,7 @@ const ActionableTactics: React.FC<{
         </div>
         <div className="space-y-1">
          <label className={toolboxSystem.label}>Video Length</label>
-         <StudioInput
+         <StudioTextInput
           value={input.videoLength}
           onChange={(e) => setInput({ ...input, videoLength: e.target.value })}
          />
