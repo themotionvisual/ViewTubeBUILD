@@ -15,8 +15,6 @@ import {
   STUDIO_COMPONENT_GLOBAL_DEFAULTS,
   STUDIO_COMPONENT_SIZE_DEFAULTS,
   StudioButton,
-  StudioInput,
-  Studioarea,
   Studiotoggle,
   Studioswitch,
   StudioTwoLineButton,
@@ -596,7 +594,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         "The double-split face uses two square rails and one divider; module and accordion geometry is documented in the dedicated families.",
       ]}
       provenance={<Provenance
-        primitive="StudioSegmentedButton · StudioSegmentedMultiSelect · StudioSplitLeftSegmentedButton · StudioSplitLeftSegmentedMultiSelect · StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioLeftWordCounter · StudioDoubleSplitSlider · StudioPanelModule · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow · StudioSplitLeftBadgeSwitch"
+        primitive="StudioSegmentedButton · StudioSegmentedMultiSelect · StudioSplitLeftSegmentedButton · StudioSplitLeftSegmentedMultiSelect · StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioTextArea · StudioTextBox · Studioswitch · Studiotoggle · StudioRadio · StudioCheckbox · StudioXCheckbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioLeftWordCounter · StudioDoubleSplitSlider · StudioPanelModule · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow · StudioSplitLeftBadgeSwitch"
         tsx="src/studio-ui/primitives/StudioSegmentedControls.tsx + src/studio-ui/compositions/StudioSplitLeftBadgeSwitch.tsx + src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelModule.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
         css="src/styles/studio-segmented-controls.css + src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
         tokens="44px standard geometry; component-specific native input/textarea exceptions retained; word counter and slider share the five-tier Studio size contract"
@@ -612,11 +610,9 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
           <StudioSplitLeftBadgeSwitch label="SYNC STATUS" defaultChecked />
         </div>
         <h4 className="vt-confirmed-representative-heading">TEXT FIELDS</h4>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInput"><span>StudioInput · STANDARD ALIAS</span><StudioInput sizeVariant="standard" aria-label="StudioInput compatibility specimen" placeholder="STUDIO INPUT" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioNumberInput"><span>Number Input · STANDARD</span><StudioNumberInput aria-label="Number input specimen" defaultValue={42} sizeVariant="standard" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextInput"><span>Text Input · EDGE-FLUSH + BLOCK CARET</span><StudioTextInput sizeVariant="standard" aria-label="Text input standard specimen" placeholder="TYPE HERE" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextArea"><span>Text Area · EDGE-FLUSH + BLOCK CARET</span><StudioTextArea sizeVariant="standard" rows={3} aria-label="Text area standard specimen" placeholder="TYPE HERE" /></div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studioarea"><span>Studioarea · EDGE-FLUSH + BLOCK CARET</span><Studioarea sizeVariant="standard" rows={2} aria-label="Studioarea compatibility specimen" placeholder="STUDIOAREA" /></div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTextBox"><span>Text Box · STANDARD</span><StudioTextBox size="standard" aria-label="Text box standard specimen">Read-only text rendered by the production StudioTextBox primitive.</StudioTextBox></div>
         <h4 className="vt-confirmed-representative-heading">SPLIT & ICON-RAIL TEXT FIELDS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitLeftTextInput"><span>Split Left Text Input · STANDARD</span><StudioSplitLeftTextInput sizeVariant="standard" ariaLabel="Split left text input standard representative" leftIcon={<Search aria-hidden="true" />} placeholder="TYPE HERE" /></div>
@@ -1431,18 +1427,7 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
       <Family title="StudioRadio · All Five Sizes" nonDefaultSettings={["The single canonical radio shown at all five size tiers; checkbox and X checkbox are square by default.", "All five size tiers are shown using the canonical radio choice face."]} provenance={<Provenance primitive="StudioRadio" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-distill-overrides.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary outline derived from size + stroke width (stroke × 0.65), not from focus state." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
         {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioRadio" key={size}><span>{size.toUpperCase()} · RADIO</span><StudioRadio skin="solid" checked={choiceChecks[index]} onClick={() => setChoiceChecks(current => current.map((value, itemIndex) => itemIndex === index ? !value : value))} sizeVariant={size} aria-label={size + " radio specimen"} /></div>)}
       </Family>
-            <Family title="Compatibility Field Exports · Standard" nonDefaultSettings={[
-        "Legacy field aliases are retained for compatibility; new work should use StudioTextInput and StudioTextArea.",
-      ]} provenance={<Provenance primitive="StudioInput · Studioarea" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Compatibility aliases inherit the canonical text-field token contract." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioInput">
-          <span>STUDIO INPUT · COMPATIBILITY EXPORT</span>
-          <StudioInput sizeVariant="standard" aria-label="Compatibility StudioInput specimen" placeholder="CREATOR TITLE" />
-        </div>
-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="Studioarea">
-          <span>STUDIOAREA · COMPATIBILITY EXPORT</span>
-          <Studioarea sizeVariant="standard" rows={2} aria-label="Compatibility Studioarea specimen" placeholder="DESCRIPTION" />
-        </div>
-      </Family>
+            
 
       <Family title="Compatibility Control Exports · Standard" nonDefaultSettings={[
         "Legacy switch and toggle aliases remain under Controls; use canonical Studio control APIs for new work.",
