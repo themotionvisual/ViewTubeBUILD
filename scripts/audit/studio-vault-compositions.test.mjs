@@ -71,3 +71,18 @@ test("split switch row embeds the canonical rectangular StudioSwitch without a n
   assert.match(css, /\.vt-studio-split-switch-row \[data-vt-studio-split-rail\][\s\S]*?padding: 0 !important/)
   assert.match(css, /\.vt-studio-split-switch-row \.vt-studio-split-switch-row__primitive[\s\S]*?width: 100%[\s\S]*?height: 100%/)
 })
+
+
+test("the active Development CPL registers Script Assembly and the complete Vault composition set", () => {
+  const reconstruction = read("src/views/development/StudioControlsReconstructionLibrary.tsx")
+  const specimens = read("src/views/development/StudioControlsCplSpecimens.tsx")
+  for (const subsection of ["Progress & Health", "Script Assembly & Timeline", "Vault Compositions"]) {
+    assert.ok(reconstruction.includes(subsection), subsection + " subsection is mounted in the active CPL")
+  }
+  for (const name of ["StudioScriptAssemblyModule", "StudioProgressBar", "StudioMeterRow", "StudioSplitSwitchRow", "StudioSettingsPanel", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker"]) {
+    assert.ok(reconstruction.includes(name), name + " is registered in the active CPL")
+  }
+  for (const name of ["StudioSettingsPanel", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker", "StudioScriptAssemblyModule"]) {
+    assert.ok(specimens.includes(name), name + " has a production-backed live specimen")
+  }
+})
