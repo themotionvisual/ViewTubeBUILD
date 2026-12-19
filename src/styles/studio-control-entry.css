@@ -81,3 +81,6 @@
 @import "./studio-closeable-badge-unified.css";
 @import "./studio-chevron-pop.css";
 @import "./studio-multi-section-module-header.css";
+
+/* Vault-focused compositions and their explicitly registered geometry exceptions. */
+@import "./studio-vault-compositions.css";

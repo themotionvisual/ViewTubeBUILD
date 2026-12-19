@@ -250,6 +250,15 @@ export const STUDIO_CONTROL_EXCEPTIONS = {
     width: "content" as const,
     rationale: "Individual removable tag in the tag editor.",
   },
+  progressLabel: { id: "progressLabel", owner: "StudioProgressBar", width: "content" as const, rationale: "Progress labels remain content-sized beside a flexible track." },
+  progressValue: { id: "progressValue", owner: "StudioProgressBar", width: "content" as const, rationale: "Progress value readouts remain content-sized beside a flexible track." },
+  moduleTitleCount: { id: "moduleTitleCount", owner: "StudioAssetModule", width: "content" as const, rationale: "A title count badge sizes to its count rather than stretching to the row." },
+} as const
+
+
+/** Explicit geometry departures from the shared 1:1 split-icon rail. */
+export const STUDIO_CONTROL_GEOMETRY_EXCEPTIONS = {
+  splitSwitchRail: { id: "splitSwitchRail", owner: "StudioSplitSwitchRow", widthRatio: 1.72, heightRatio: 1, allowedProperties: ["width", "flex", "flex-basis"] as const, rationale: "Only this composition's switch rail is wider than a square icon rail." },
 } as const
 
 export const STUDIO_WIDTH_POLICY = {

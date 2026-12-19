@@ -9,6 +9,7 @@ import { ConfirmedChoiceVariantRows, CONFIRMED_CHOICE_COLOURING_SETTINGS } from 
 import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
 import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
 import { StudioDailyOracleModule, StudioInteractiveChecklist, StudioSpectrumSurface, StudioSplitIconSection, StudioToneIconTitleModule } from "../../studio-ui"
+import { StudioProgressBar, StudioSplitSwitchRow, StudioSettingsPanel, StudioMeterRow, StudioAssetModule, StudioStoryboardReel, StudioAdjustmentSliders, StudioSubToolboxMaker } from "../../studio-ui"
 import { StudioResourceChecklist } from "../../studio-ui/primitives/StudioResourceChecklist"
 import { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "../../studio-ui/primitives/StudioComponentGrid"
 import {
@@ -786,6 +787,11 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
         </div>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioVideoStandIn"><span>Video Stand-In · TONES 0 – 3 · 16:9</span>
           <div style={{ display: "flex", gap: 8 }}>{[0, 1, 2, 3].map(tone => <div key={tone} style={{ width: 160, aspectRatio: "16 / 9", position: "relative", border: "3px solid #000", overflow: "hidden" }}><StudioVideoStandIn tone={tone} /></div>)}</div>
+        </div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioProgressBar" data-vt-library-status="provisional">
+          <span>STUDIO PROGRESS BAR · PROVISIONAL PRIMITIVE</span>
+          <StudioProgressBar label="ASSET GENERATION" value={68} />
+          <StudioProgressBar label="UPLOAD" value={32} tone="secondary" />
         </div>
         <h4 className="vt-confirmed-representative-heading">COMPOSITIONS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioPublishingCard"><span>Publishing Card · STANDARD</span><StudioPublishingCard sizeVariant="standard" title="A CREATOR UPDATE" description="A representative publishing workflow card." tags={["VIEWTUBE", "CREATOR UPDATE"]} /></div>
@@ -2282,6 +2288,22 @@ export const StudioHubConfirmedPrimitiveCatalog: React.FC = () => {
       </div>
     </Family>
     
+    <Family title="Vault Compositions · Studio Controls" nonDefaultSettings={[
+      "These are reusable compositions built from confirmed Studio primitives; only StudioProgressBar is a provisional standalone primitive.",
+      "StudioAssetModule is one composition with media, square, tall and half layout variants. The production VaultAssetModule remains unchanged.",
+      "The switch rail is the sole registered 1.72:1 geometry exception. Progress label/value cells and asset title count badges are registered content-width exceptions.",
+    ]} provenance={<Provenance primitive="StudioSplitSwitchRow · StudioSettingsPanel · StudioMeterRow · StudioAssetModule · StudioStoryboardReel · StudioAdjustmentSliders · StudioSubToolboxMaker" tsx="src/studio-ui/compositions/" css="src/styles/studio-vault-compositions.css" tokens="Five Studio size tiers; canonical split-shell, slider, segmented-control and grid primitives; three explicit layout exceptions" imports={["src/studio-ui/compositions/", "src/studio-ui/primitives/StudioProgressBar.tsx", "src/styles/studio-vault-compositions.css"]} />}>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitSwitchRow"><span>SPLIT SWITCH ROW · START / END RAIL</span><StudioSplitSwitchRow label="START RAIL SWITCH" side="start" defaultChecked /><StudioSplitSwitchRow label="END RAIL SWITCH" side="end" /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSettingsPanel"><span>SETTINGS PANEL · STANDARD</span><StudioSettingsPanel title="GENERATION SETTINGS" /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioMeterRow"><span>METER ROW · LED + PROGRESS</span><StudioMeterRow label="RENDER PROGRESS" value={72} detail="72 / 100" /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAssetModule" data-layout="media"><span>ASSET MODULE · MEDIA + SQUARE</span><div className="grid grid-cols-1 sm:grid-cols-2 gap-2"><StudioAssetModule title="VIDEO THUMBNAIL" layout="media" kind="image" subtitle="16:9 media preview" tags={["THUMBNAIL", "READY"]} count={3} /><StudioAssetModule title="CHANNEL ICON" layout="square" kind="image" subtitle="1:1 square asset" /></div></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAssetModule" data-layout="tall"><span>ASSET MODULE · TALL</span><StudioAssetModule title="AUDIO WAVEFORM" layout="tall" kind="audio" subtitle="Heading re-anchored below the preview" /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAssetModule" data-layout="half"><span>ASSET MODULE · HALF · AUDIO / DOCUMENT / SCRIPT / ARCHIVE</span><div className="grid grid-cols-2 sm:grid-cols-4 gap-2"><StudioAssetModule title="AUDIO" layout="half" kind="audio" /><StudioAssetModule title="DOCUMENT" layout="half" kind="document" /><StudioAssetModule title="SCRIPT" layout="half" kind="script" /><StudioAssetModule title="ARCHIVE" layout="half" kind="archive" /></div></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioStoryboardReel"><span>STORYBOARD REEL · 4×3 GRID</span><StudioStoryboardReel shots={[{ id: "shot-1", title: "OPENING", selected: true }, { id: "shot-2", title: "CONTEXT" }, { id: "shot-3", title: "DETAIL" }, { id: "shot-4", title: "CUTAWAY" }, { id: "shot-5", title: "TRANSITION" }, { id: "shot-6", title: "CLOSING" }]} /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAdjustmentSliders"><span>ADJUSTMENT SLIDERS · DOUBLE-SPLIT</span><StudioAdjustmentSliders /></div>
+      <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSubToolboxMaker"><span>SUB-TOOLBOX MAKER · 4×3 GRID</span><StudioSubToolboxMaker /></div>
+    </Family>
+
     <ConfirmedStudioValueToggleFamily />
     <ConfirmedStudioCounterFamily />
     <ConfirmedStudioSideTextCounterFamily />
