@@ -52,9 +52,9 @@ The audit uses the existing TypeScript/PostCSS registry rather than introducing 
 - `scripts/audit/studio-primitive-registry.mjs`
   - Parses TypeScript/TSX using the TypeScript compiler API.
   - Resolves public exports through local re-export chains.
-  - Records locally exported Studio declarations.
+  - Records source-defined Studio declarations in `src/studio-ui/` and `src/components/studio-hub/`, including internal exports that are not in the public barrel.
   - Records stylesheet imports and CSS `@import` edges.
-  - Records public export consumers, test consumers and catalog reachability.
+  - Records public and internal Studio consumer edges, test consumers and catalog reachability.
   - Records direct and transitive source-module dependency edges, including imported bindings and type-only edges.
   - Parses CSS rules, declarations, `!important`, custom properties and syntactic selector/property overlaps.
   - Now also exposes every resolved local source import as `sourceImportEdges`, so dependency closure can be traversed.
@@ -87,26 +87,51 @@ The JSON is the detailed machine-readable evidence. The Markdown is its human-re
 
 The fourth library now records production source entries across the requested groups, including:
 
-| CPL group | Production design | Implementation owner |
+| CPL group / module | Production design(s) | Implementation owner |
 |---|---|---|
-| Text Fields | `StudioTextInput` | `src/studio-ui/primitives/StudioTextInput.tsx` |
-| Text Fields | `StudioTextArea` | `src/studio-ui/primitives/StudioTextArea.tsx` |
-| Text Fields | `StudioTextBox` | `src/studio-ui/primitives/StudioControls.tsx` |
-| Buttons | `StudioButton`, split button family | `src/studio-ui/primitives/StudioControls.tsx` |
-| Controls | `StudioSwitch`, `StudioRadio`, `StudioCheckbox`, `StudioXCheckbox` | `src/studio-ui/primitives/StudioControls.tsx` |
-| Controls | Arrow, side, double-side and bar toggles | `src/studio-ui/primitives/StudioValueToggles.tsx` |
-| Controls | `StudioCounter`, side counters, sliders | `StudioControls.tsx` and `StudioValueToggles.tsx` |
-| Controls | Dropdown family | `StudioControls.tsx`; video catalog dropdown has its own module |
-| Compositions | `StudioPublishingCard` | `src/studio-ui/compositions/StudioPublishingCard.tsx` |
-| Compositions | `StudioTagEditorBox`, `StudioTagInputEditor` | Dedicated primitive modules |
-| Compositions | `StudioInteractiveChecklist`, `StudioDataVisualModule` | Dedicated primitive modules |
-| Modules | `StudioSquareIconButtonGroup`, `StudioSegmentedControls`, `StudioSplitAccordion` | Aggregate and dedicated primitive modules |
-| Elements | `StudioSplitIconSection`, `StudioBarToggleTooltip` | Aggregate and dedicated primitive modules |
-| Compounds | `StudioSplitLeftBadgeSwitch` | Resolves through its public re-export to `StudioBadgeSwitch.tsx` |
-| Compounds | `StudioCheckboxCard` | `src/studio-ui/primitives/StudioCheckboxCard.tsx` |
-| Experiments | `StudioBetaButtonDesignModule` | `src/studio-ui/primitives/StudioBetaButtonDesignModule.tsx` |
+| Text Fields / Text Inputs | `StudioTextInput`, `StudioInput` alias, `StudioNumberInput` | `StudioTextInput.tsx`, `StudioControls.tsx` |
+| Text Fields / Text Areas | `StudioTextArea`, `Studioarea` alias | `StudioTextArea.tsx` |
+| Text Fields / Text Boxes | `StudioTextBox` | `StudioControls.tsx` |
+| Buttons | `StudioButton`, split-left/right/double-split buttons, resource split button | `StudioControls.tsx`, `StudioResourceSplitButton.tsx` |
+| Buttons · migration candidates | `StudioActionButton`, `StudioPlayPauseButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton` | Aggregate StudioControls implementation; consumer migration required before removal |
+| Controls / Binary Controls | Round and rectangular `StudioSwitch`, `StudioRadio`, `StudioCheckbox`, `StudioXCheckbox` | `StudioControls.tsx` |
+| Controls / Word Toggles | Word, arrow, side, double-side and bar toggles | `StudioControls.tsx`, `StudioValueToggles.tsx` |
+| Controls / Counters | `StudioCounter`, `StudioSideTextCounter` | `StudioControls.tsx` |
+| Controls / Sliders | `StudioSlider`, `StudioDoubleSplitSlider`, `StudioProgressBar`, `StudioMeterRow` | `StudioControls.tsx`, `StudioProgressBar.tsx`, `StudioMeterRow.tsx` |
+| Controls / Dropdowns | `StudioDropdown`, `StudioVideoCatalogDropdown` | `StudioControls.tsx`, `StudioVideoCatalogDropdown.tsx` |
+| Controls / Toggles | `StudioLabeledDoubleSideToggle`, `StudioSplitSwitchRow`, legacy `StudioCounterSideToggleDesign` | Dedicated primitives/compositions and Studio Hub migration candidate |
+| Compositions / Publishing Cards | `StudioPublishingCard` | `StudioPublishingCard.tsx` |
+| Compositions / Tag Editors | `StudioTagEditorBox`, `StudioTagInputEditor` | Dedicated primitive modules |
+| Modules / Button Groups | `StudioSquareIconButtonGroup` | `StudioControls.tsx` |
+| Modules / Segmented Controls | `StudioSegmentedButton`, `StudioSegmentedMultiSelect`, `StudioSplitLeftSegmentedButton`, `StudioSplitLeftSegmentedMultiSelect` | `StudioSegmentedControls.tsx` |
+| Modules / Split Accordions | `StudioSplitAccordion` | `StudioSplitAccordion.tsx` |
+| Elements | `StudioSplitIconSection`, `StudioChoice`, `StudioBarToggleTooltip`, `StudioSplitLeftSpectrumTag` | Aggregate and dedicated primitive modules |
+| Compounds | `StudioSplitLeftBadgeSwitch`, `StudioCheckboxCard` | `StudioBadgeSwitch.tsx`, `StudioCheckboxCard.tsx` |
+| Experiments / Beta Button Group | `StudioBetaButtonDesignModule` | `StudioBetaButtonDesignModule.tsx`
 
-The in-library source-backed seed is intentionally a readable first slice. The generated Stage 2 inventory is the exhaustive export/dependency record and will expose additional designs and internal catalog-only dependencies.
+Additional production compositions such as `StudioInteractiveChecklist` and `StudioDataVisualModule` remain in the exhaustive source inventory but are not inserted into the initial CPL module list. They will be assigned to a family only when the group structure is explicitly expanded.
+
+The first populated CPL pass contains 53 source-backed family records across the eight requested groups, representing 52 distinct design/export names because the round and rectangular switch specimens share the single `StudioSwitch` implementation. This is the first curated library slice, not the total system inventory. Global-default compliance remains unverified until the computed-style and visual certification pass.
+
+The Binary Controls module renders five canonical designs and twenty specimens: two switch shapes plus radio, checkmark checkbox and X checkbox, each across Solid, Color Swap, Black and White skins. Checkbox Card remains a separate compound.
+
+`StudioCounterSideToggleDesign` is inventoried as a migration candidate under Controls / Toggles because it is a counter + side-toggle combination slated for replacement by the parameterized split-shell foundation. `StudioMeterRow` and `StudioProgressBar` are included as current production designs; their requested border and size-bracket conformance remains a later visual correction and certification item.
+
+The in-library source-backed seed is intentionally a readable first slice. The generated Stage 2 inventory is the exhaustive export/dependency record and will expose additional designs and internal catalog-only dependencies. It also records non-public Studio declarations from the source owners, so internal controls and catalog-only modules are not omitted from the dependency map.
+
+The grouped CPL is also a specimen root in the registry. `src/views/development/StudioControlsCplSpecimens.tsx` renders real production controls inside their corresponding family modules, including Text Fields, Buttons, all 20 Binary Controls specimens (two switch shapes plus radio/checkmark/X checkbox across four skins), the separate Checkbox Card compound, labeled toggles, split-switch row, the legacy counter + side-toggle design, meter row and progress bar, tag editors, segmented controls, split accordions, publishing card and beta button design. The family modules also reuse the production render entries from `STUDIO_LAYOUT_BUILDER_ENTRIES` for counters, sliders, dropdowns, word toggles, icon-button groups and accordion previews.
+
+The Development CPL renders the requested top-level groups as Standard 44px `StudioCollapsingSplitModule` shells. Text Fields, Controls, Compositions, and Modules contain their requested Compact 28px nested submodules. Buttons, Elements, and Compounds remain top-level groups, as requested, rather than being duplicated as inner modules.
+
+The Binary Controls interior is consolidated into one four-column matrix. The columns are labeled once: SOLID, COLOR SWAP, BLACK and WHITE. Each column contains the five production designs in this order: round switch, rectangular switch, radio, checkmark checkbox and X checkbox. The design order is stated once above the columns as “ROUND • RECTANGULAR • RADIO • CHECK • XBOX”; labels are not repeated between specimen rows. Every cell uses the actual production component at `sizeVariant="standard"` (the 44px global bracket), yielding twenty live specimens.
+
+Each production-design record now has a collapsible “Settings & Source” section. It distinguishes a true imported production representative from a production render-entry specimen and an inventory-only record; shows implementation source, CSS import roots and the generated consumer-map path; and separately lists verified global defaults followed, confirmed defaults broken, and approved variant overrides. The five Binary Controls designs record the 44px Standard height bracket, centered indicators and flat/no-shadow shell as followed. The source CSS also reveals two real global-default deviations: the switch track is approximately 75.68px × 44px even though the global fixed-ratio rule says switches should be 1:1, and switch/choice controls explicitly set `border: 0` despite the 3px Standard stroke token. The radio/checkbox source uses `width: auto` and flex sizing, so its 1:1 footprint is host-layout-dependent; the CPL specimen constrains those hosts to 44px × 44px. These appear as broken defaults in the settings panel. The four skin treatments are recorded separately as approved color-variant overrides, not as geometry failures. For other designs, the panel deliberately says verification is pending rather than claiming compliance without source/CSS evidence.
+
+The registry now follows both catalog roots:
+- `src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx`
+- `src/views/development/StudioControlsReconstructionLibrary.tsx`
+
+It follows nested specimen modules in both `src/components/studio-hub/` and `src/views/development/`. A design is counted as represented only when a static library-component marker and a rendered production component are both found. Metadata-only records remain visible in the inventory without being falsely certified as visual specimens.
 
 ## Confirmed architecture and dependency observations
 
