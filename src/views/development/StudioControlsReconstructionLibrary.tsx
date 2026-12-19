@@ -83,7 +83,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "controls", module: "Binary Controls", name: "StudioRadio", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Radio specimen in the shared five-design matrix.", globalDefaultsFollowed: ["44px Standard height bracket", "centered radio dot or checkbox mark", "flat/no-shadow shell"], globalDefaultsBroken: ["Global Standard stroke is 3px; production switch/choice controls explicitly set border: 0.", "The component CSS uses width:auto and flex sizing rather than enforcing its global 1:1 footprint; this CPL specimen constrains the choice host to 44px × 44px."], approvedOverrides: ["Four explicit skin treatments override the base primary/secondary fill: Solid, Color Swap, Black and White."] },
   { groupId: "controls", module: "Binary Controls", name: "StudioCheckbox", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Checkmark specimen in the shared five-design matrix.", globalDefaultsFollowed: ["44px Standard height bracket", "centered radio dot or checkbox mark", "flat/no-shadow shell"], globalDefaultsBroken: ["Global Standard stroke is 3px; production switch/choice controls explicitly set border: 0.", "The component CSS uses width:auto and flex sizing rather than enforcing its global 1:1 footprint; this CPL specimen constrains the choice host to 44px × 44px."], approvedOverrides: ["Four explicit skin treatments override the base primary/secondary fill: Solid, Color Swap, Black and White."] },
   { groupId: "controls", module: "Binary Controls", name: "StudioXCheckbox", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "X checkbox specimen in the shared five-design matrix.", globalDefaultsFollowed: ["44px Standard height bracket", "centered radio dot or checkbox mark", "flat/no-shadow shell"], globalDefaultsBroken: ["Global Standard stroke is 3px; production switch/choice controls explicitly set border: 0.", "The component CSS uses width:auto and flex sizing rather than enforcing its global 1:1 footprint; this CPL specimen constrains the choice host to 44px × 44px."], approvedOverrides: ["Four explicit skin treatments override the base primary/secondary fill: Solid, Color Swap, Black and White."] },
-  { groupId: "controls", module: "Word Toggles", name: "StudioWordToggle", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "controls", module: "Word Toggles", name: "StudioWordToggle", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json", note: "Public canonical alias of the source implementation export Studiotoggle; retain both export names and their consumer edges in the inventory." },
   { groupId: "controls", module: "Word Toggles", name: "StudioArrowToggle", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "controls", module: "Word Toggles", name: "StudioSideToggle", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "controls", module: "Word Toggles", name: "StudioDoubleSideToggle", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
@@ -101,7 +101,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "controls", module: "Dropdowns", name: "StudioVideoCatalogDropdown", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioVideoCatalogDropdown.tsx", css: ["src/styles/studio-video-catalog-dropdown.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
 
   { groupId: "compositions", module: "Publishing Cards", name: "StudioPublishingCard", kind: "composition", exportStatus: "public", source: "src/studio-ui/compositions/StudioPublishingCard.tsx", css: ["src/styles/studio-publishing-card.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
-  { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "primitive", exportStatus: "public", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
+  { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
   { groupId: "compositions", module: "Tag Editors", name: "StudioTagInputEditor", kind: "composition", exportStatus: "public", source: "src/studio-ui/primitives/StudioTagInputEditor.tsx", css: ["src/styles/studio-extended-primitives.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
 
   { groupId: "modules", module: "Button Groups", name: "StudioSquareIconButtonGroup", kind: "combination", exportStatus: "public", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-upload-frame-thumbnails.css"], consumerEvidence: "reports/studio-controls-stage2/studio-controls-inventory.json" },
@@ -139,10 +139,10 @@ const PREVIEW_ENTRY_IDS: Record<string, string> = {
 
 const DIRECT_IMPORT_REPRESENTATIVES = new Set([
   "StudioTextInput", "StudioTextArea", "StudioTextBox", "StudioNumberInput",
-  "StudioButton", "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
-  "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",
-  "StudioLabeledDoubleSideToggle", "StudioBarToggleTooltip", "StudioTagEditorBox",
-  "StudioSplitLeftSpectrumTag", "StudioCheckboxCard", "StudioSplitLeftBadgeSwitch", "StudioSegmentedButton", "StudioSquareIconButton",
+  "StudioButton", "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton", "StudioResourceSplitButton",
+  "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioWordToggle", "StudioVideoCatalogDropdown",
+  "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle", "StudioBarToggle", "StudioCounter", "StudioSideTextCounter", "StudioSlider", "StudioDoubleSplitSlider", "StudioDropdown", "StudioLabeledDoubleSideToggle", "StudioBarToggleTooltip", "StudioTagEditorBox",
+  "StudioSplitLeftSpectrumTag", "StudioCheckboxCard", "StudioSplitLeftBadgeSwitch", "StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect", "StudioSquareIconButton",
   "StudioPublishingCard", "StudioTagInputEditor", "StudioBetaButtonDesignModule",
   "StudioSplitSwitchRow", "StudioMeterRow", "StudioProgressBar", "StudioCounterSideToggleDesign",
 ])
@@ -172,7 +172,11 @@ const ProductionDesignRecord: React.FC<{ design: ProductionDesignSeed }> = ({ de
           </span>
         </summary>
         <div className="space-y-2 border-t border-black px-2 py-2">
-          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-1 sm:grid-cols-3">
+            <div>
+              <p className="text-[7px] font-black uppercase text-black/50">Export name</p>
+              <p className="text-[8px] font-bold">{design.name}</p>
+            </div>
             <div>
               <p className="text-[7px] font-black uppercase text-black/50">Export status</p>
               <p className="text-[8px] font-bold uppercase">{design.exportStatus}</p>
@@ -183,11 +187,11 @@ const ProductionDesignRecord: React.FC<{ design: ProductionDesignSeed }> = ({ de
             </div>
           </div>
           <div>
-            <p className="text-[7px] font-black uppercase text-black/50">Implementation source</p>
+            <p className="text-[7px] font-black uppercase text-black/50">Implementation owner</p>
             <p className="break-all font-mono text-[8px]">{design.source}</p>
           </div>
           <div>
-            <p className="text-[7px] font-black uppercase text-black/50">CSS import roots (entry points)</p>
+            <p className="text-[7px] font-black uppercase text-black/50">CSS dependencies (entry roots)</p>
             <p className="break-all font-mono text-[8px]">{design.css.join(" · ")}</p>
           </div>
           <div>
@@ -232,7 +236,7 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
     collapsible={true}
     isOpenInitial={false}
     persistenceId="development-studio-controls-reconstruction-library"
-    helpText="Incremental Studio Controls CPL. Each record shows the production export disposition, implementation owner, CSS import roots and architectural kind. Full direct/transitive source and CSS dependencies plus exact production/test consumer paths are generated in reports/studio-controls-stage2/studio-controls-inventory.json."
+    helpText="Incremental Studio Controls CPL. Each record shows the export name and disposition, implementation owner, CSS dependency entry points and generated dependency/consumer map. The Stage 2 report includes production and test consumers, export chains, direct and transitive source dependencies, CSS edges and unresolved imports."
   >
     <section
       className="space-y-3 bg-[#f3f4f6] p-3 sm:p-4"
