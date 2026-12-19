@@ -160,6 +160,65 @@ const CPL_GROUPS: CplGroup[] = [
   },
 ]
 
+type ProductionDesignSeed = {
+  groupId: string
+  module: string
+  name: string
+  kind: "primitive" | "element" | "combination" | "compound" | "composition" | "tool"
+  source: string
+  css: string[]
+  note?: string
+}
+
+const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
+  { groupId: "text-fields", module: "Text Inputs", name: "StudioTextInput", kind: "primitive", source: "src/studio-ui/primitives/StudioTextInput.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-text-input.css"] },
+  { groupId: "text-fields", module: "Text Areas", name: "StudioTextArea", kind: "primitive", source: "src/studio-ui/primitives/StudioTextArea.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "text-fields", module: "Text Boxes", name: "StudioTextBox", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"], note: "Implemented in the shared control module; symbol-level ownership is part of the AST audit." },
+  { groupId: "text-fields", module: "Text Inputs", name: "StudioNumberInput", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"], note: "Wrapper over StudioTextInput with numeric type behavior." },
+
+  { groupId: "buttons", module: "Buttons", name: "StudioButton", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "buttons", module: "Buttons", name: "StudioSplitLeftButton", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-foundation.css", "src/styles/studio-split-button-geometry.css"] },
+  { groupId: "buttons", module: "Buttons", name: "StudioSplitRightButton", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-foundation.css", "src/styles/studio-split-button-geometry.css"] },
+  { groupId: "buttons", module: "Buttons", name: "StudioDoubleSplitButton", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-foundation.css", "src/styles/studio-split-button-geometry.css"] },
+  { groupId: "buttons", module: "Buttons", name: "StudioSquareIconButton", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-square-icon-face-alignment.css"] },
+  { groupId: "buttons", module: "Buttons", name: "StudioResourceSplitButton", kind: "combination", source: "src/studio-ui/primitives/StudioResourceSplitButton.tsx", css: ["src/styles/studio-control-entry.css"] },
+
+  { groupId: "controls", module: "Binary Controls", name: "StudioSwitch", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"], note: "Canonical binary-control family; reconcile aliases and legacy implementations against the locked five-design contract." },
+  { groupId: "controls", module: "Binary Controls", name: "StudioRadio", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Binary Controls", name: "StudioCheckbox", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Binary Controls", name: "StudioXCheckbox", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioWordToggle", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioArrowToggle", kind: "primitive", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioSideToggle", kind: "primitive", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioDoubleSideToggle", kind: "combination", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioBarToggle", kind: "primitive", source: "src/studio-ui/primitives/StudioValueToggles.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-control-value-toggles.css"] },
+  { groupId: "controls", module: "Word Toggles", name: "StudioBarToggleTooltip", kind: "element", source: "src/studio-ui/primitives/StudioBarToggleTooltip.tsx", css: ["src/styles/studio-bar-toggle-tooltip.css"] },
+  { groupId: "controls", module: "Counters", name: "StudioCounter", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Counters", name: "StudioSideTextCounter", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-side-rail-unify.css"] },
+  { groupId: "controls", module: "Sliders", name: "StudioSlider", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css"] },
+  { groupId: "controls", module: "Sliders", name: "StudioDoubleSplitSlider", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-foundation.css"] },
+  { groupId: "controls", module: "Dropdowns", name: "StudioDropdown", kind: "primitive", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-chevron-dropdowns.css"] },
+  { groupId: "controls", module: "Dropdowns", name: "StudioVideoCatalogDropdown", kind: "composition", source: "src/studio-ui/primitives/StudioVideoCatalogDropdown.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-video-catalog-dropdown.css"] },
+
+  { groupId: "compositions", module: "Publishing Cards", name: "StudioPublishingCard", kind: "composition", source: "src/studio-ui/compositions/StudioPublishingCard.tsx", css: ["src/styles/studio-publishing-card.css"] },
+  { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "primitive", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"] },
+  { groupId: "compositions", module: "Tag Editors", name: "StudioTagInputEditor", kind: "composition", source: "src/studio-ui/primitives/StudioTagInputEditor.tsx", css: ["src/styles/studio-extended-primitives.css"] },
+  { groupId: "compositions", module: "Compositions", name: "StudioInteractiveChecklist", kind: "composition", source: "src/studio-ui/primitives/StudioInteractiveChecklist.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-interactive-checklist.css"] },
+  { groupId: "compositions", module: "Compositions", name: "StudioDataVisualModule", kind: "composition", source: "src/studio-ui/primitives/StudioDataVisualModule.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-data-visual-module.css"] },
+
+  { groupId: "modules", module: "Button Groups", name: "StudioSquareIconButtonGroup", kind: "combination", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-square-icon-face-alignment.css"] },
+  { groupId: "modules", module: "Segmented Controls", name: "StudioSegmentedControls", kind: "combination", source: "src/studio-ui/primitives/StudioSegmentedControls.tsx", css: ["src/styles/studio-segmented-controls.css", "src/styles/studio-segmented-controls-autofit.css"] },
+  { groupId: "modules", module: "Split Accordions", name: "StudioSplitAccordion", kind: "combination", source: "src/studio-ui/primitives/StudioSplitAccordion.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-accordion.css"] },
+
+  { groupId: "elements", module: "Elements", name: "StudioSplitIconSection", kind: "element", source: "src/studio-ui/primitives/StudioControls.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-split-icon-section.css"] },
+  { groupId: "elements", module: "Elements", name: "StudioBarToggleTooltip", kind: "element", source: "src/studio-ui/primitives/StudioBarToggleTooltip.tsx", css: ["src/styles/studio-bar-toggle-tooltip.css"] },
+
+  { groupId: "compounds", module: "Compounds", name: "StudioSplitLeftBadgeSwitch", kind: "compound", source: "src/studio-ui/compositions/StudioBadgeSwitch.tsx", css: ["src/styles/studio-control-entry.css"], note: "Public compatibility name resolves to StudioBadgeSwitch; current source location is transitional." },
+  { groupId: "compounds", module: "Compounds", name: "StudioCheckboxCard", kind: "compound", source: "src/studio-ui/primitives/StudioCheckboxCard.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-checkbox-card.css"] },
+
+  { groupId: "experiments", module: "Beta Button Group", name: "StudioBetaButtonDesignModule", kind: "tool", source: "src/studio-ui/primitives/StudioBetaButtonDesignModule.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-beta-button-design.css", "src/styles/studio-beta-button-design-module.css"] },
+]
+
 const STATUS_LABELS = [
   "Not inventoried",
   "Inventoried",
@@ -255,7 +314,7 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
                 <p className="mt-1 text-[10px] font-semibold leading-relaxed">{group.description}</p>
               </div>
               <div className="space-y-2 p-3">
-                {group.modules.length > 0 ? group.modules.map((module) => (
+                {group.modules.map((module) => (
                   <div
                     key={module}
                     data-vt-cpl-module={module.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
@@ -263,11 +322,29 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
                   >
                     {module}
                   </div>
-                )) : (
+                ))}
+                {PRODUCTION_DESIGNS.filter((design) => design.groupId === group.id).map((design) => (
+                  <article
+                    key={design.name}
+                    data-vt-cpl-production-design={design.name}
+                    className="border border-black bg-white p-2"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-[10px] font-black">{design.name}</p>
+                      <span className="border border-black bg-[#CCFF00] px-1.5 py-0.5 text-[8px] font-black uppercase">{design.kind}</span>
+                    </div>
+                    <p className="mt-1 text-[9px] font-bold text-black/65">{design.module}</p>
+                    <p className="mt-1 break-all font-mono text-[8px] text-black/65">{design.source}</p>
+                    <p className="mt-1 text-[8px] font-semibold text-black/55">CSS: {design.css.map((file) => file.split("/").pop()).join(" · ")}</p>
+                    {design.note ? <p className="mt-1 text-[8px] font-semibold leading-relaxed text-black/65">{design.note}</p> : null}
+                    <p className="mt-1 text-[8px] font-black uppercase text-black/45">Consumer edges: generated by Stage 2 AST audit</p>
+                  </article>
+                ))}
+                {PRODUCTION_DESIGNS.every((design) => design.groupId !== group.id) ? (
                   <p className="border border-dashed border-black/50 px-3 py-2 text-[9px] font-bold uppercase text-black/55">
-                    Group created · designs to be inventoried
+                    Group created · source-backed designs awaiting classification
                   </p>
-                )}
+                ) : null}
               </div>
             </section>
           ))}
