@@ -15,6 +15,12 @@ test("classifies production exports into the requested CPL groups and architectu
   assert.deepEqual(classifyStudioDesign("StudioPublishingCard"), {
     group: "Compositions", module: "Publishing Cards", kind: "composition", status: "classified",
   });
+  assert.deepEqual(classifyStudioDesign("StudioLabeledDoubleSideToggle"), {
+    group: "Controls", module: "Toggles", kind: "combination", status: "classified",
+  });
+  assert.deepEqual(classifyStudioDesign("StudioChoice"), {
+    group: "Elements", module: "Elements", kind: "element", status: "classified",
+  });
   assert.deepEqual(classifyStudioDesign("StudioSplitAccordion"), {
     group: "Modules", module: "Split Accordions", kind: "combination", status: "classified",
   });
