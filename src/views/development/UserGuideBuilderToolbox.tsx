@@ -1,15 +1,44 @@
 import React from "react"
 import { BookOpen, FileText } from "lucide-react"
-import { SubToolbox, ToolboxScaffold } from "../../components/Toolbox"
+import { ToolboxScaffold } from "../../components/Toolbox"
+import { StudioCollapsingSplitModule, StudioInterModule } from "../../studio-ui"
 import {
   GUIDE_PAGE_MODULES,
   GUIDE_STATUS_LABEL,
   type GuideEntry,
   type GuidePageModule,
 } from "../../content/user-guide-builder"
+import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "../developmentPathCatalog"
 
 const labelClass = "text-[10px] font-black uppercase tracking-widest text-black/50"
 const bodyClass = "text-[13px] font-bold leading-relaxed text-black"
+const NOT_WRITTEN = "Not written yet."
+const INTERNAL_SECTIONS = ["system", "unclassified"]
+
+interface GuidePageRow {
+  key: string
+  title: string
+  route: string
+  module?: GuidePageModule
+  registry?: DevelopmentPathEntry
+}
+
+const buildRows = (): GuidePageRow[] => {
+  const pages = getDevelopmentPathEntries().filter((entry) => entry.kind === "page")
+  const seen = new Set<string>()
+  const withContent: GuidePageRow[] = GUIDE_PAGE_MODULES.map((module) => {
+    seen.add(module.route)
+    const registry = pages.find((page) => page.path === module.route)
+    return { key: module.id, title: registry?.title ?? module.title, route: module.route, module, registry }
+  })
+  const rest: GuidePageRow[] = []
+  for (const page of pages) {
+    if (seen.has(page.path)) continue
+    seen.add(page.path)
+    rest.push({ key: page.path, title: page.title, route: page.path, registry: page })
+  }
+  return [...withContent, ...rest]
+}
 
 const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
   <div className="space-y-1">
@@ -19,7 +48,8 @@ const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
 )
 
 const EntryBody: React.FC<{ entry: GuideEntry }> = ({ entry }) => (
-  <div className="space-y-4 bg-white p-3 sm:p-4">
+  <div className="space-y-4 p-2 sm:p-3">
+    <p className={labelClass}>{GUIDE_STATUS_LABEL[entry.status]}</p>
     <Block title="Brief">
       <p className={bodyClass}>{entry.brief}</p>
       <p className={bodyClass}><span className="font-black">Next: </span>{entry.next}</p>
@@ -49,74 +79,74 @@ const EntryBody: React.FC<{ entry: GuideEntry }> = ({ entry }) => (
     {entry.example ? <Block title="Example input"><p className={bodyClass}>{entry.example}</p></Block> : null}
     {entry.related?.length ? <Block title="Related"><p className={bodyClass}>{entry.related.join(", ")}</p></Block> : null}
     {entry.pending ? (
-      <div className="border-2 border-black bg-[#FFF3C4] p-3">
-        <h4 className={labelClass}>Still to write</h4>
-        <p className={bodyClass}>{entry.pending}</p>
-      </div>
+      <Block title="Still to write"><p className={bodyClass}>{entry.pending}</p></Block>
     ) : null}
     {entry.technical || entry.verifiedAgainst ? (
-      <details className="border-2 border-black bg-[#f3f4f6] p-3">
-        <summary className={`${labelClass} cursor-pointer`}>Technical</summary>
-        {entry.technical ? <p className={`${bodyClass} mt-2`}>{entry.technical}</p> : null}
-        {entry.verifiedAgainst ? <p className={`${bodyClass} mt-2`}>Verified against: {entry.verifiedAgainst}</p> : null}
-      </details>
+      <Block title="Technical">
+        {entry.technical ? <p className={bodyClass}>{entry.technical}</p> : null}
+        {entry.verifiedAgainst ? <p className={bodyClass}>Verified against: {entry.verifiedAgainst}</p> : null}
+      </Block>
     ) : null}
   </div>
 )
 
-const PageModule: React.FC<{ page: GuidePageModule }> = ({ page }) => {
-  const verified = page.entries.filter((entry) => entry.status === "verified").length
+const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
+  const entries = row.module?.entries ?? []
+  const verified = entries.filter((entry) => entry.status === "verified").length
+  const status = row.module ? `${verified} of ${entries.length} tools verified` : "Not started"
+  const internal = Boolean(row.registry && INTERNAL_SECTIONS.includes(row.registry.section))
+  const overview = row.module?.overview
   return (
-    <SubToolbox
-      title={page.title}
-      subtitle={`${page.route} \u00b7 ${verified} of ${page.entries.length} verified`}
-      icon={<BookOpen />}
-      collapsible
-      isOpenInitial={false}
-      heightMode="standard"
-      persistenceId={`guide-builder-page-${page.id}`}
+    <StudioCollapsingSplitModule
+      title={row.title}
+      split="double"
+      startIcon={<BookOpen aria-hidden="true" />}
+      sizeVariant="standard"
+      defaultOpen={false}
     >
-      <div className="space-y-4 bg-white p-3 sm:p-4">
-        <Block title="What this page is"><p className={bodyClass}>{page.overview.whatItIs}</p></Block>
-        <Block title="How to use it"><p className={bodyClass}>{page.overview.howToUse}</p></Block>
-        <Block title="What the page does as a whole"><p className={bodyClass}>{page.overview.function}</p></Block>
-        <div className="space-y-2">
-          {page.entries.map((entry) => (
-            <SubToolbox
-              key={entry.id}
-              title={entry.title}
-              subtitle={GUIDE_STATUS_LABEL[entry.status]}
-              icon={<FileText />}
-              collapsible
-              isOpenInitial={false}
-              unmountOnClose
-              heightMode="compact"
-              persistenceId={`guide-builder-${page.id}-${entry.id}`}
-            >
-              <EntryBody entry={entry} />
-            </SubToolbox>
-          ))}
-        </div>
+      <div className="space-y-4 p-2 sm:p-3">
+        <p className={labelClass}>{row.route} \u00b7 {status}</p>
+        <Block title="What this page is">
+          <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
+        </Block>
+        <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
+        <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
+        {internal ? <p className={bodyClass}>Internal page. No creator-facing guide is planned.</p> : null}
+        {entries.map((entry) => (
+          <StudioInterModule
+            key={entry.id}
+            title={entry.title}
+            startIcon={<FileText aria-hidden="true" />}
+            sizeVariant="compact"
+            defaultOpen={false}
+          >
+            <EntryBody entry={entry} />
+          </StudioInterModule>
+        ))}
+        {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
-    </SubToolbox>
+    </StudioCollapsingSplitModule>
   )
 }
 
-export const UserGuideBuilderToolbox: React.FC = () => (
-  <ToolboxScaffold
-    title="User Guide Builder"
-    subtitle="Author the guide for each page, tool and widget. Each tool entry holds a brief and a full tutorial."
-    icon={<BookOpen size={36} strokeWidth={3} />}
-    paletteIndex={10}
-    collapsible={true}
-    isOpenInitial={false}
-    persistenceId="development-user-guide-builder"
-    helpText="Pages are listed as modules. Open a module to read its overview and each tool entry. Status shows how far each entry has been checked against the source."
-  >
-    <div className="space-y-3 bg-[#f3f4f6] p-3 sm:p-4">
-      {GUIDE_PAGE_MODULES.map((page) => <PageModule key={page.id} page={page} />)}
-    </div>
-  </ToolboxScaffold>
-)
+export const UserGuideBuilderToolbox: React.FC = () => {
+  const rows = React.useMemo(buildRows, [])
+  return (
+    <ToolboxScaffold
+      title="User Guide Builder"
+      subtitle="Author the guide for each page and tool. Each page is a module, and each tool inside it is an intersection."
+      icon={<BookOpen size={36} strokeWidth={3} />}
+      paletteIndex={10}
+      collapsible={true}
+      isOpenInitial={false}
+      persistenceId="development-user-guide-builder"
+      helpText="Every site page has a module. Open a module to read its page overview and the tool entries inside it. Pages without a written guide say Not started."
+    >
+      <div className="space-y-3 bg-white p-3 sm:p-4">
+        {rows.map((row) => <PageRow key={row.key} row={row} />)}
+      </div>
+    </ToolboxScaffold>
+  )
+}
 
 export default UserGuideBuilderToolbox
