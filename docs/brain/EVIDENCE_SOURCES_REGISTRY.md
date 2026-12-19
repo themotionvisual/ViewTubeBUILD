@@ -1,9 +1,9 @@
 # Evidence Sources Registry
 
 **Class:** REFERENCE (projection; not a new authority)
-**Status:** DRAFT - static source read, not runtime-verified
+**Status:** DRAFT - static source read, not runtime-verified. Producer coverage per owner is code-enforced (section 2a).
 **Created:** 2026-12-16
-**Corrected:** 2026-12-16 (see tasks/ai-brain-evidence-completion/phase-0-receipt.md)
+**Corrected:** 2026-12-16 (see tasks/ai-brain-evidence-completion/phase-0-receipt.md); 2026-12-18 (producer coverage, EV-06)
 **Code state described:** default branch fix/studio-controls-regression-recovery-2026-10-31 at 4a28b31. main (1d3a979) is older and differs; see the receipt.
 **Parent authorities:** docs/domains/BRAIN.md; docs/brain/EVIDENCE_UNIFICATION_PLAN.md; tasks/system-convergence/EVIDENCE-RECORD-DERIVED-SIGNAL-CONTRACT.md; docs/domains/brain/EVIDENCE_AND_CONTEXT.md
 **Plan:** tasks/ai-brain-evidence-completion/plan.md
@@ -34,14 +34,20 @@ Owner system (source of truth)
 | EV-01 | VT-SYNC analytics (34 active datasets) | analytics-canon | src/services/analytics-canon/ (vtSyncAdapter.ts, intelligenceEvidence.ts, currentEvidence.ts, metricComparability.ts); src/services/brain/EvidenceRecord.ts (projectCanonicalEvidenceRecords); EvidenceIntelligenceResolver.ts | VT Sync Local snapshot (in-memory + IndexedDB) is reshaped by a pure adapter. Every active VT_SYNC_VISIBLE_TABLE_DEFINITIONS entry appears once in the manifest. Each dataset metric becomes a record: available -> OBSERVED, confidence 1; partial -> 0.6; stale -> STALE, 0.35; failed/unavailable -> MISSING, 0. Missing metrics get explicit :missing records. observedAt is null on purpose (capture time is not observation time). Five preset windows. | Live (default branch). On main the older five-state version is present. |
 | EV-02 | Creator answers (30-question channel-context registry plus legacy fields) | creator-confirmed | src/services/brain/CreatorAnswerEvidence.ts (buildCreatorAnswerEvidenceRecords); src/context/channelContextQuestions.ts; src/services/aiBrainContext.ts | One record per answered field. Id creator-answer:{channelId}:{field}; sourceRef ai-brain-context:{field}; state USER_PROVIDED; limitation that the answer is not independently verified; scoped to a channel. Tests assert one record per question. | Live (default branch). Confirmed in source and tests. |
 
+## 2a. Producer coverage (code-enforced)
+
+Every EvidenceOwner has a coverage decision in src/services/brain/EvidenceProducerRegistry.ts (`EVIDENCE_OWNER_COVERAGE`): live, adapter-ready, or deferred with a reason. `scripts/audit/evidence-registry-governance.mjs` fails when an owner has no decision, a registry id repeats, a live or adapter-ready owner lacks a producer file or test, or a row below does not name its owner. The Evidence Registry Governance workflow runs it.
+
+Current decisions: analytics-canon (EV-01) and creator-confirmed (EV-02) live; project (EV-06) adapter-ready; the other eight deferred. When a producer ships, change its status in that table and update its row here in the same PR.
+
 ## 3. Declared owners with no confirmed producer
 
 | ID | Owner value | Natural source | Existing anchors | What a producer must do |
 |---|---|---|---|---|
-| EV-03 | comments | Audience comments and activity | AudienceEvidenceCollector.ts, BrainCommunicationIngestion.ts, commentEngagement.ts | Project collected packets into records; keep the acquisition packet. Respect Brain controls and redaction. |
-| EV-04 | transcript | Video transcripts | transcript storage/acquisition owners (not yet traced) | Project time-ranged records with video scope. |
+| EV-03 | comments | Audience comments and activity | AudienceEvidenceCollector.ts, BrainCommunicationIngestion.ts, commentEngagement.ts | Project collected packets into records; keep the acquisition packet. Respect Brain controls and redaction. Deferred until the capture-to-delete path is verified. |
+| EV-04 | transcript | Video transcripts | transcript storage/acquisition owners (not yet traced) | Project time-ranged records with video scope. Same privacy gate as comments. |
 | EV-05 | vault | Asset metadata, usage, lineage | BrainVaultAdapter.ts, Asset Engine, src/services/asset-engine/ | Project asset facts as OBSERVED or INFERRED with provenance. |
-| EV-06 | project | Project and ContentBuild state | BrainProjectContext.ts, resolveActiveBrainProject.ts, ContentBuild event stream | Project stage, decisions and requirements as records with projectId and contentBuildId. |
+| EV-06 | project | Project and ContentBuild state | BrainProjectContext.ts, resolveActiveBrainProject.ts, ContentBuild event stream, src/services/brain/ProjectEvidence.ts | A producer exists (buildProjectEvidenceRecords, PR #173) and an adapter is registered in EvidenceProducerRegistry.ts (adapter-ready). It projects plan fields only (title, topic, format, planned publish date, target audience) as USER_PROVIDED. Not yet wired into BrainContextBroker; stage, decisions and requirements still need records with projectId and contentBuildId. |
 | EV-07 | publishing | Approved publish snapshot and transaction | PublishTransaction, ApprovedPublishSnapshot, BrainPublicationOutcomeBridge.ts | Record exact published metadata and YouTube identity. |
 | EV-08 | outcomes | Outcome ledger and evaluations | BrainOutcomeLedger.ts, AlgorithmEvaluationEngine.ts, BrainRecommendationDecisionLedger.ts | Record measured outcomes with checkpoints and comparability. |
 | EV-09 | experiment | Title, thumbnail and format experiments | Packaging/experiment capabilities, AlgorithmWorkflowOutcomeBridge.ts | Record hypothesis, exposure, measured result, limitations. |
@@ -81,16 +87,17 @@ Owner system (source of truth)
 
 ## 6. Known gaps
 
-1. Two live producers; nine declared owners have none.
+1. Two live producers and one adapter-ready (project); eight declared owners have none (each with a recorded reason in EvidenceProducerRegistry.ts).
 2. channel-context-intake capability API was reported as a scaffold (not rechecked).
-3. Creator context, controls, style profiles, the outcome ledger (500 record cap) and the trace sink depend on localStorage (per audit, not rechecked).
+3. Creator context, controls, style profiles, the outcome ledger (500 record cap) and the trace sink depend on localStorage (per audit, not rechecked). server/brain-settings-store.mjs adds a revision-checked server store for controls, style profile and working context; it is not routed or used yet.
 4. governance/convergence/capability-evidence-map.json was last edited 2026-10-15 (per audit).
 5. Observation time is unknown for analytics records (observedAt null).
 6. Evidence lineage covers only ContentBuild events and the Algorithm Intelligence ledger.
 7. main is behind the default branch; the evidence code above is not on main (see receipt).
+8. The project adapter and collectProducerEvidence are not yet called from BrainContextBroker or BrainOrchestrator.
 
 Resolved since the 2026-12-13 audit: evidence-quality-validation is no longer a scaffold; the context graph attaches evidence ids.
 
 ## 7. Maintenance rule
 
-When a producer ships, add or update its row here in the same PR, keep the owner value from EvidenceOwner, and add a producer test. Do not add rows for model output, creator goals, prompts or recommendations; those are not evidence.
+When a producer ships, add or update its row here in the same PR, keep the owner value from EvidenceOwner, update its status in EVIDENCE_OWNER_COVERAGE, and add a producer test. Do not add rows for model output, creator goals, prompts or recommendations; those are not evidence.
