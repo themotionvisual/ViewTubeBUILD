@@ -275,14 +275,15 @@ export function buildRegistry(root = process.cwd()) {
   }
 
   const catalogPath = path.join(root, "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx");
+  const reconstructionLibraryPath = path.join(root, "src/views/development/StudioControlsReconstructionLibrary.tsx");
+  const catalogRootPaths = [catalogPath, reconstructionLibraryPath].filter((filePath) => fs.existsSync(filePath));
   const barrelPath = path.join(root, "src/studio-ui/index.ts");
-  const catalog = parsedFiles.get(catalogPath) ?? analyzeSource(fs.readFileSync(catalogPath, "utf8"), catalogPath);
   const barrel = parsedFiles.get(barrelPath) ?? analyzeSource(fs.readFileSync(barrelPath, "utf8"), barrelPath);
 
-  // Follow the catalog's reachable local specimen modules. A component rendered in a family
-  // module is part of the confirmed library even when the top-level catalog only imports that module.
-  const catalogModulePaths = new Set([catalogPath]);
-  const catalogQueue = [catalogPath];
+  // Follow both the established Studio Hub catalog and the new grouped CPL. A specimen nested
+  // inside a family module counts as represented only when its production component is rendered.
+  const catalogModulePaths = new Set(catalogRootPaths);
+  const catalogQueue = [...catalogRootPaths];
   while (catalogQueue.length) {
     const currentPath = catalogQueue.shift();
     const current = parsedFiles.get(currentPath);
@@ -291,7 +292,8 @@ export function buildRegistry(root = process.cwd()) {
       if (!item.source.startsWith(".")) continue;
       const resolved = ts.resolveModuleName(item.source, currentPath, options, ts.sys).resolvedModule?.resolvedFileName;
       if (!resolved || !parsedFiles.has(resolved)) continue;
-      if (!relative(root, resolved).startsWith("src/components/studio-hub/")) continue;
+      const resolvedRelative = relative(root, resolved);
+      if (!resolvedRelative.startsWith("src/components/studio-hub/") && !resolvedRelative.startsWith("src/views/development/")) continue;
       if (!catalogModulePaths.has(resolved)) {
         catalogModulePaths.add(resolved);
         catalogQueue.push(resolved);
@@ -311,7 +313,8 @@ export function buildRegistry(root = process.cwd()) {
     const resolved = item.source.startsWith(".")
       ? ts.resolveModuleName(item.source, path.join(root, file), options, ts.sys).resolvedModule?.resolvedFileName
       : null;
-    if (!resolved || !isStudioModule(resolved)) return [];
+    const resolvedRelative = resolved ? relative(root, resolved) : "";
+    if (!resolved || (!isStudioModule(resolved) && !resolvedRelative.startsWith("src/components/studio-hub/"))) return [];
     return item.bindings.filter((binding) => /^Studio/.test(binding.imported) && !binding.typeOnly)
       .map((binding) => ({ ...binding, module: relative(root, resolved), importer: file }));
   }));
@@ -458,7 +461,8 @@ export function buildRegistry(root = process.cwd()) {
   }));
 
   return {
-    target: "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx",
+    target: "Studio Hub catalog + Development Studio Controls Reconstruction Library",
+    catalogRoots: catalogRootPaths.map((filePath) => relative(root, filePath)),
     summary: {
       scannedSourceFiles: sourceFiles.length,
       publicStudioValueExports: publicRows.length,
