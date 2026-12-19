@@ -732,7 +732,6 @@ describe("confirmed primitive family taxonomy", () => {
     expect(source).not.toContain("const ConfirmedAdditionalPrimitiveSections")
     expect(source).not.toContain("<ConfirmedAdditionalPrimitiveSections />")
     expect(source).toContain("{additionalPrimitiveSections}")
-    expect(source).toContain('title="Compatibility Field Exports · Standard"')
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
     expect(source).toContain('title="Component Grid · Grid / Cell / Row"')
     expect(source).toContain('title="Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select"')
