@@ -25,8 +25,8 @@ A creator can import files, have their types detected automatically, assign tags
 ### Decisions for this execution
 
 1. **One library toolbar owns discovery.** Search, sort, Groups, Tags and filter access live together. Duplicate tag/group filter affordances are removed after the replacement controls are verified.
-2. **Groups reuse manual collections.** Keep existing IDs, membership and Brand Kit role. Groups use union semantics; Ungrouped is available; clear means SHOW ALL. Projects and Smart Collections remain distinct.
-3. **Tags are multi-select and case-insensitive.** Tags default to ANY matching; ALL is explicit. Migrate legacy single-tag state without losing saved workspaces.
+2. **Groups are the Vault folder hierarchy.** Preserve existing IDs during migration, but converge the user-facing model on one singular Group placement per asset. Groups support unlimited nesting (Group → Subgroup → deeper descendants), parent/child navigation, rename/move/delete and a customizable palette color pair inherited/displayed on assets in that Group. A Group is not a Project or a tag. Ungrouped is the explicit state for assets with no Group.
+3. **Tags are unlimited, independent metadata.** An asset may carry any number of tags. Tag identity is case-insensitive with a canonical display label. Tag filtering exposes explicit ANY (Tag 1 OR Tag 2) and ALL (Tag 1 AND Tag 2) modes. Tag membership does not affect Group placement or Project links.
 4. **Import is one flow.** Remove file-type selection and infer type from MIME → extension → magic bytes. Use one staged review experience with Apply to all and Apply to N selected for tags/groups.
 5. **No hidden import defaults.** The imported tag is visible/removable. Per-row edits remain independent; defaults apply when staging a new row.
 6. **No silent truncation.** Group filtering occurs before pagination/limits; the UI shows truthful totals and does not imply a truncated result set is complete.
@@ -89,7 +89,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [x] Compute group/tag counts from live assets and remove stale memberships when an asset is deleted.
 - [x] Add batch collection membership writes and a batch asset-import write path so multi-file imports do not rewrite the full store once per file.
 - [x] Add MIME → extension → magic-byte type detection and focused tests for generic/empty MIME and common file types.
-- [x] Add backward-compatible workspace-state migration from selectedTag to selectedTags[] and persist selectedGroupIds, selectedTags and tagMatch.
+- [x] Add backward-compatible workspace-state migration from selectedTag to selectedTags[] and persist selectedGroupId/folder scope, selectedTags and tagMatch.
 - [x] Stabilize tag hotkey order using pinned tags first, then alphabetical; do not derive hotkeys from a shifting alphabetical array alone.
 
 **Acceptance:** service tests prove group union (including assets beyond the former first 100), Ungrouped, ANY/ALL tags, case normalization, migration, stale-group handling, type detection and one-write batch behavior. Existing asset IDs and collection memberships remain intact.
@@ -105,7 +105,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 
 - [x] Place Search (with clear action), Sort, Groups, Tags and Filter access in one compact Library toolbar.
 - [x] Sort by Title, Date (createdAt), Type, Size, Last edited (updatedAt) and Tag(s); missing sizes sort as zero.
-- [x] Add Groups multi-select legend with live counts, Ungrouped, ALL GROUPS placeholder and SHOW ALL clear behavior.
+- [x] Add Folder-tree Group navigator with live counts, Ungrouped, selected-folder/descendant scope and SHOW ALL clear behavior.
 - [x] Add Tags multi-select legend with live counts, Untagged, ALL TAGS placeholder, and ANY/ALL switch.
 - [x] Add removable active-filter chips and one Clear all action.
 - [x] Show Showing N of M when group/tag filters are active and progressively load additional results; filter-specific empty-state wording remains to verify.
@@ -114,7 +114,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [ ] Reuse the existing StudioLegendMultiDropdown. Add searchable behavior to the shared primitive only if tag/group scale and measured usability justify the cross-system change; do not create a Vault-only dropdown.
 - [ ] Ensure mobile menus use the established sheet/panel pattern and do not overflow at narrow widths.
 
-**Acceptance:** selecting groups A and B shows their union without truncation; SHOW ALL restores the full library; tag ANY/ALL changes matching as expected; filters survive reload; removed groups are migrated away; Brand/brand resolve to one option; desktop and phone layouts remain usable.
+**Acceptance:** selecting a Group filters to its assets (with optional descendant inclusion) without truncation; SHOW ALL restores the full library; tag ANY/ALL changes matching as expected; filters survive reload; removed groups are migrated away; Brand/brand resolve to one option; desktop and phone layouts remain usable.
 
 ### Phase 3 — Simplified Import & Tags
 
@@ -125,7 +125,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 - [x] Add row selection and Apply to N selected controls for tags and groups.
 - [ ] Keep per-row tag/group editing and make the imported default tag visible and removable.
 - [ ] Apply import defaults at staging time; changing defaults later must not rewrite existing staged rows.
-- [x] Add group multi-select and canonical Project-ID assignment during import; free-text project names are not accepted.
+- [x] Add singular Group destination assignment and canonical multi-Project-ID links during import; free-text project names are not accepted. Multiple Project connections never imply multiple Group placements.
 - [ ] Replace the two-mode choice with Skip review when no duplicates, preserving safe duplicate-preflight behavior.
 - [x] Add actionable preflight failures, retry, per-file task progress, and batch import summary; failed rows remain staged and cannot be ingested until retried or rejected.
 - [ ] Preserve exact-duplicate resolution to the existing canonical asset.
@@ -137,7 +137,7 @@ The next product decision is not "what else can we add?" It is "which of these f
 
 - [ ] A creator can import one file and a mixed batch.
 - [ ] A creator can apply one or several tags to one or many staged assets.
-- [ ] A creator can assign one or several groups to one or many staged assets.
+- [ ] A creator can assign exactly one Group destination to each staged asset, while independently linking it to one or more canonical Projects.
 - [ ] A creator can find those assets using search, sort, group and tag filters.
 - [ ] A creator can clear all filters and recover the complete library.
 - [ ] Duplicate, failure and retry behavior is visible and tested.
@@ -776,9 +776,9 @@ Do not render empty or incompatible contextual modules. No selected image means 
 
 **Groups**
 - Keep existing manual Collections as the source for user-facing Groups. Preserve IDs, membership and the Brand Kit role.
-- Assets may belong to multiple Groups. Multi-group filtering remains union/ANY; include Ungrouped and live counts; SHOW ALL clears the restriction.
+- Every asset has exactly one Group placement (or Ungrouped). Groups form an unlimited-depth folder tree. Moving an asset changes its singular location; it never creates additional Group membership. Group filters select a folder and, where explicitly enabled, its descendants. Group color pair is customizable and is reflected consistently on its assets.
 - The Group manager performs Group work only: create, rename, assign/remove selected assets, view members, and delete with a clear membership consequence.
-- Use one membership editor in Library selection actions and Import staging. Do not create a second Group database or a separate full-page application.
+- Use one folder-location editor in Library selection actions and Import staging. Each staged/imported asset resolves to at most one Group location. Do not create a second Group database or a separate full-page application.
 - Drag-to-group is deferred until keyboard/touch alternatives and accessible drop targets are verified.
 
 **Projects**
@@ -796,6 +796,47 @@ Do not render empty or incompatible contextual modules. No selected image means 
 - Support multi-tag assignment, batch assignment, per-row staged assignment, suggestions and explicit ANY/ALL filtering.
 - Tag rename/merge/delete must be safe service operations with affected-asset preview, duplicate normalization, protected-asset policy, result receipt and recovery plan. Never implement as a UI-only string replacement.
 - Suggested tags remain proposals; AI must not silently apply, rename or remove creator tags.
+
+
+
+### 2026-12-19 — Canonical Vault relationship and folder semantics
+
+This section supersedes any earlier statement in this plan that assets can belong to multiple Groups or that Group filtering is a multi-select union. The canonical relationship model is:
+
+| Dimension | Cardinality per asset | Meaning | Ownership |
+|---|---:|---|---|
+| Group location | Exactly 1 (or Ungrouped) | Physical organizational home in the Vault folder tree | Vault Groups |
+| Tags | 0..N, unlimited | Descriptive/classification metadata | Vault tag service |
+| Project links | 0..N, unlimited | Explicit links to real, existing ViewTube Projects | Projects / canonical project-asset relationship |
+| Group palette | One customizable color pair per Group | Visual identity displayed on Group and its assets | Group metadata / shared palette tokens |
+
+**Folder hierarchy**
+- Groups are the Vault equivalent of folders, not labels or collections that an asset can join repeatedly.
+- Support unlimited depth: Group → Subgroup → Sub-subgroup → deeper descendants, with stable Group IDs and parent IDs.
+- Every asset has one and only one Group location. Moving it changes that location; it does not create a second membership.
+- Ungrouped is a valid location state, not a synthetic Group.
+- Folder filters can target the selected Group alone or include its descendants. The UI must make the scope explicit.
+- Moving, renaming, reparenting or deleting a Group must define child-folder and contained-asset behavior, preview affected assets, prevent cycles, and preserve IDs/data through migrations.
+- Each Group has a customizable palette color pair using the existing palette system. The Group row/folder and assets in that Group display the pair consistently, with accessible contrast and no arbitrary per-asset override that obscures folder identity.
+
+**Project connections**
+- Project links are relationships to canonical, existing ViewTube Project IDs—not folders, tags, copied project records or free-text labels.
+- An asset may link to any number of Projects. Adding/removing a Project link never changes the asset's Group location.
+- Project creation remains in the Projects domain. Vault may expose an explicit create-and-link handoff, but must not turn a Project into a Group or duplicate its identity.
+
+**Tags and filtering**
+- An asset may have any number of tags; there is no product-level tag-count limit.
+- Group, Project and Tag are independent filter dimensions. Users can combine dimensions (for example, a folder AND a Project AND a tag expression).
+- Tag expression mode is explicit: ANY means Tag 1 OR Tag 2; ALL means Tag 1 AND Tag 2. This applies to the selected tag set and is not conflated with Group or Project matching.
+- Project filtering supports one or more selected canonical Project IDs with clear ANY/ALL semantics when multiple Projects are selected.
+- Group filtering uses folder scope, not union membership. Descendant inclusion is a separate, visible option.
+- Clear All restores the complete library. Counts and result totals reflect all active dimensions, and filtering occurs before pagination/limits.
+
+**Migration and compatibility**
+- Existing multi-collection assets require deterministic migration to one Group location. Do not silently pick a Group: produce a reviewed conflict report, preserve the original memberships as recoverable migration evidence, and require a deterministic user/system-approved resolution rule before cutover.
+- Preserve legacy collection IDs and Brand Kit behavior where compatible; split non-folder semantics into their correct owner rather than retaining multiple Group membership.
+- Saved workspaces that selected multiple collections migrate to a folder-scope representation only when unambiguous; otherwise preserve the old state and surface a migration prompt rather than silently changing results.
+- Tests must prove singular placement, unlimited hierarchy operations, cycle prevention, move semantics, descendant filtering, independent unlimited tags, multi-Project links, AND/OR tag filtering, combined dimension filtering, palette propagation and lossless migration/recovery.
 
 ### E. Import Station
 
