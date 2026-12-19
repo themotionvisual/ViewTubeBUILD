@@ -233,6 +233,7 @@ export function buildRegistry(root = process.cwd()) {
   const options = compilerOptions(root);
   const sourceFiles = walkSource(root);
   const consumers = new Map();
+  const sourceImportEdges = [];
   const unresolved = [];
   const parsedFiles = new Map();
 
@@ -244,10 +245,18 @@ export function buildRegistry(root = process.cwd()) {
       if (!item.source.startsWith(".") && !item.source.startsWith("/")) continue;
       const resolved = ts.resolveModuleName(item.source, filePath, options, ts.sys).resolvedModule?.resolvedFileName;
       if (/\.(?:css|scss|sass|less|svg|png|jpe?g|webp|gif|woff2?|ttf)(?:\?.*)?$/i.test(item.source)) continue;
+      const importer = relative(root, filePath);
       if (!resolved) {
-        unresolved.push({ importer: relative(root, filePath), specifier: item.source });
+        unresolved.push({ importer, specifier: item.source });
+        sourceImportEdges.push({ importer, specifier: item.source, resolved: null, bindings: item.bindings });
         continue;
       }
+      sourceImportEdges.push({
+        importer,
+        specifier: item.source,
+        resolved: relative(root, resolved),
+        bindings: item.bindings,
+      });
       if (!isStudioModule(resolved)) continue;
       for (const binding of item.bindings.filter((entry) => /^Studio/.test(entry.imported) && entry.imported !== "default")) {
         const list = consumers.get(binding.imported) ?? [];
@@ -477,6 +486,7 @@ export function buildRegistry(root = process.cwd()) {
     catalogModules: catalogModuleRecords.map((item) => item.file).sort(),
     sourceDeclarations,
     stylesheetImports,
+    sourceImportEdges,
     cssRows,
     cssImportEdges,
     duplicateSelectorPropertyPairs,

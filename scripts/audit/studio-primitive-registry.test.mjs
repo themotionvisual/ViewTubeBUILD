@@ -123,6 +123,8 @@ test("real repository registry includes source declarations and CSS ownership ed
   assert.ok(report.summary.studioExportedDeclarations > 0);
   assert.equal(report.summary.unresolvedPublicExportImplementations, 0);
   assert.ok(report.summary.stylesheetImportEdges > 0);
+  assert.ok(report.sourceImportEdges.length > 0);
+  assert.ok(report.sourceImportEdges.some(edge => edge.importer.endsWith("StudioControls.tsx") && edge.resolved?.endsWith("StudioTextInput.tsx")));
   assert.ok(report.sourceDeclarations.some(item => item.name === "StudioBarToggleTooltip"));
   assert.ok(report.sourceDeclarations.some(item => item.name === "StudioTagEditorBox"));
   assert.ok(report.stylesheetImports.some(item =>
