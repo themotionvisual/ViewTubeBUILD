@@ -1065,3 +1065,30 @@ Historical docs/plans/Vault☆Plans, donor maps and recovery handoffs remain pro
 4. Certify final processing parity, non-destructive derivative save and the complete recovered feature inventory.
 5. Close the Wave 4 workbench gate only after exact-head and post-merge verification.
 
+
+
+### O.1 Correction: recover the already-built implementation; do not recreate it
+
+This subsection supersedes any wording in O that could be interpreted as commissioning a new image editor or rebuilding the requested features from scratch.
+
+**The lost implementation already exists in preserved repository artifacts.** Source inspection on 2026-12-19 confirmed:
+- `.github/agents/VaultImageWorkbench.tsx` is a 31 KB preserved implementation artifact. It already contains a canvas-backed, selected-image live preview at the top of the workbench; a Show Edits / Show Original control; responsive preview sizing; crop overlay and drag interactions; live preview rendering; and seven adjustment sliders (brightness, contrast, saturation, warmth/temperature, tint, sharpness and noise) using the canonical `StudioDoubleSplitSlider`.
+- The same preserved component already includes rotate presets, output-format selection, horizontal/vertical flip, aspect-ratio preservation, crop position/size controls, resize controls, quality control, thumbnail and web-optimization presets, full-resolution Render Output, palette extraction, reset, download, derivative registration, source lineage, operation receipts and quota-aware large-output handling.
+- The current `src/services/vaultImageWorkbench.ts` contains the expanded adjustment model and preview-proxy/rendering helpers required by that component. The older `fix/vault-image-workbench-all-relative-imports` branch also preserves an earlier working UI/service implementation.
+- `.github/agents/vaultImageWorkbench.test.ts` preserves service contract tests, and `.github/agents/vault-image-workbench-update.patch` preserves a larger related implementation patch.
+
+**Correct recovery procedure**
+1. Treat `.github/agents/VaultImageWorkbench.tsx` as a primary recovery candidate, not merely inspiration. Compare it against the currently mounted `src/views/vault/VaultImageWorkbench.tsx`, the service implementation, and the preserved branch versions.
+2. Build a capability-by-capability diff and dependency check. Recover the exact working component and matching tests/processor helpers from the preserved artifacts; do not reimplement behavior that is already present.
+3. Restore the recovered component into the canonical `src/views/vault/VaultImageWorkbench.tsx` path, retaining the existing selected-asset mount and current canonical Vault services. Resolve imports against current exports rather than blindly copying obsolete paths.
+4. Only after restoration, apply the requested presentation changes: remove the leading decorative image icon, remove the explanatory subtitle/copy, keep the IMAGE WORKBENCH heading, and retain the live preview immediately below it at the top of the SubToolbox.
+5. Preserve the existing seven adjustment sliders and add/confirm accessible visible values as needed. The user's minimum requirement is brightness, contrast and saturation sliders; do not regress the other four existing adjustments.
+6. Keep the recovered canvas-backed live preview and its Show Edits / Show Original behavior. Verify every adjustment and geometric transform updates that preview immediately. Full-resolution Render Output remains a separate explicit action.
+7. Use the existing archived tests and patch as recovery evidence, then add focused regression tests for the restored component and the requested header cleanup. Do not replace the old feature suite with only a shallow render test.
+
+**Acceptance priority**
+- First: feature parity with the preserved, already-built workbench.
+- Second: exact requested header and preview placement.
+- Third: regression-proofing against future overwrite by tests and a preservation/ownership note in the canonical Vault implementation documentation.
+
+This is a regression recovery. Any implementation estimate or task accounting must count restoration and verification, not a fresh feature build.
