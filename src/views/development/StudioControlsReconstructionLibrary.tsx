@@ -102,6 +102,64 @@ const WORKSTREAMS: Workstream[] = [
   },
 ]
 
+type CplGroup = {
+  id: string
+  title: string
+  modules: string[]
+  description: string
+}
+
+const CPL_GROUPS: CplGroup[] = [
+  {
+    id: "text-fields",
+    title: "Text Fields",
+    modules: ["Text Inputs", "Text Areas", "Text Boxes"],
+    description: "Text-entry primitives and their canonical size, state and formatting variants.",
+  },
+  {
+    id: "buttons",
+    title: "Buttons",
+    modules: [],
+    description: "Canonical button designs and approved button variants.",
+  },
+  {
+    id: "controls",
+    title: "Controls",
+    modules: ["Binary Controls", "Word Toggles", "Counters", "Sliders", "Dropdowns", "Toggles"],
+    description: "Interactive controls, grouped by behavior and shared foundations.",
+  },
+  {
+    id: "compositions",
+    title: "Compositions",
+    modules: ["Publishing Cards", "Tag Editors"],
+    description: "Multi-part product formations assembled from canonical primitives and elements.",
+  },
+  {
+    id: "modules",
+    title: "Modules",
+    modules: ["Button Groups", "Segmented Controls", "Split Accordions"],
+    description: "Reusable control arrangements and larger toolbox-ready modules.",
+  },
+  {
+    id: "elements",
+    title: "Elements",
+    modules: [],
+    description: "Internal building blocks used by other designs, not standalone specimens.",
+  },
+  {
+    id: "compounds",
+    title: "Compounds",
+    modules: [],
+    description: "Host designs containing other primitives within a single outer perimeter.",
+  },
+  {
+    id: "experiments",
+    title: "Experiments",
+    modules: ["Beta Button Group"],
+    description: "Clearly isolated exploratory designs that are not yet part of the certified catalog.",
+  },
+]
+
 const STATUS_LABELS = [
   "Not inventoried",
   "Inventoried",
@@ -177,10 +235,49 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
         </div>
       </section>
 
+      <section aria-labelledby="studio-reconstruction-cpl-groups" className="space-y-3" data-vt-cpl-group-index>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className={labelClass}>Confirmed Primitive Library · initial structure</p>
+            <h3 id="studio-reconstruction-cpl-groups" className="text-sm font-black uppercase">CPL group modules</h3>
+          </div>
+          <span className="border-2 border-black bg-white px-2 py-1 text-[9px] font-black uppercase">8 groups</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {CPL_GROUPS.map((group) => (
+            <section
+              key={group.id}
+              data-vt-cpl-group={group.id}
+              className="min-w-0 border-2 border-black bg-white shadow-[3px_3px_0_0_#000]"
+            >
+              <div className="border-b-2 border-black bg-[#CCFF00] p-3">
+                <h4 className="text-[12px] font-black uppercase tracking-wide">{group.title}</h4>
+                <p className="mt-1 text-[10px] font-semibold leading-relaxed">{group.description}</p>
+              </div>
+              <div className="space-y-2 p-3">
+                {group.modules.length > 0 ? group.modules.map((module) => (
+                  <div
+                    key={module}
+                    data-vt-cpl-module={module.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                    className="border-2 border-black bg-[#f3f4f6] px-3 py-2 text-[10px] font-black uppercase"
+                  >
+                    {module}
+                  </div>
+                )) : (
+                  <p className="border border-dashed border-black/50 px-3 py-2 text-[9px] font-bold uppercase text-black/55">
+                    Group created · designs to be inventoried
+                  </p>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      </section>
+
       <section aria-labelledby="studio-reconstruction-kinds" className="space-y-2">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p className={labelClass}>Canonical taxonomy</p>
+            <p className={labelClass}>Architecture and migration workstreams</p>
             <h3 id="studio-reconstruction-kinds" className="text-sm font-black uppercase">Six design kinds + tools and system workstreams</h3>
           </div>
           <span className="border-2 border-black bg-white px-2 py-1 text-[9px] font-black uppercase">11 workstreams</span>
