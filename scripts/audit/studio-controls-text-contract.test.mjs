@@ -59,3 +59,13 @@ test("Confirmed Primitive Library documents the canonical text box stroke contra
   assert.match(catalog, /primary inline stroke/i)
   assert.match(catalog, /secondary focus(?:\/outer)? outline/i)
 })
+
+
+test("global Studio text-bearing modules wrap overflow into a centered maximum of two lines", () => {
+  const sharedTextPolicy = blockFor(coreCss, '[data-vt-studio-control="true"] :is(')
+  assert.match(sharedTextPolicy, /white-space:\\s*normal/)
+  assert.match(sharedTextPolicy, /overflow-wrap:\\s*anywhere/)
+  assert.match(sharedTextPolicy, /max-block-size:\\s*2lh/)
+  assert.match(sharedTextPolicy, /text-overflow:\\s*clip/)
+  assert.doesNotMatch(sharedTextPolicy, /white-space:\\s*nowrap/)
+})
