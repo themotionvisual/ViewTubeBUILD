@@ -13,6 +13,9 @@ import {
  Database,
  Loader2,
  Upload,
+ Clapperboard,
+ Files,
+ Smartphone,
 } from "lucide-react"
 import { hasGeminiKey } from "../services/gemini"
 import { generateVideoPublisherSeoPackage } from "../services/brain/creatorAssets"
@@ -26,13 +29,13 @@ import { nexusSyncService } from "../services/nexusSyncService"
 import { readChannelTitleScore, type CreatorTitleScore } from "../services/creatorCtrScoring"
 import { PostActionReflection } from "../components/PostActionReflection"
 import { SubToolboxActions, SubToolboxGrid, SubToolboxStack } from "../components/subtoolbox/SubToolboxLayouts"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import {
  SubToolboxButton,
  SubToolboxFileTarget,
  SubToolboxInput,
  SubToolboxOutputCard,
  SubToolboxTextArea,
- ToolboxHeaderToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 
 const CopyBox: React.FC<{
@@ -243,29 +246,28 @@ const SeoGenerator: React.FC<{
    embedded={embedded}
    helpText="Create a full metadata package for your video. Generate titles, descriptions, tags, and packaging prompts from your concept."
    shellClassName="animate-fade-in"
-   contentClassName={embedded ? "p-0" : "p-8"}
-   headerActions={
-    <div className="flex flex-wrap items-center justify-end gap-2">
-     <ToolboxHeaderToggle
+   contentClassName={embedded ? "p-0" : "p-8"}>
+   <>
+    <div className="flex flex-col gap-2">
+     <ToolboxBodyModeSwitch
       value={formatMode}
-      aria-label="Video format"
+      ariaLabel="Video format"
       options={[
-       { value: "longform", label: "Longform" },
-       { value: "shorts", label: "Shorts" },
+       { value: "longform", label: "Longform", icon: <Clapperboard aria-hidden="true" /> },
+       { value: "shorts", label: "Shorts", icon: <Smartphone aria-hidden="true" /> },
       ]}
       onValueChange={(value) => setFormatMode(value === "shorts" ? "shorts" : "longform")}
      />
-     <ToolboxHeaderToggle
+     <ToolboxBodyModeSwitch
       value={scopeMode}
-      aria-label="Generation scope"
+      ariaLabel="Generation scope"
       options={[
-       { value: "single", label: "Single" },
-       { value: "bulk", label: "Bulk" },
+       { value: "single", label: "Single", icon: <FileText aria-hidden="true" /> },
+       { value: "bulk", label: "Bulk", icon: <Files aria-hidden="true" /> },
       ]}
       onValueChange={(value) => setScopeMode(value === "bulk" ? "bulk" : "single")}
      />
     </div>
-   }>
    {!result ? (
     <SubToolboxStack density="comfortable">
      <SubToolboxGrid minItemWidth="wide">
@@ -485,6 +487,7 @@ const SeoGenerator: React.FC<{
      <PostActionReflection toolId="VIDEO_PUBLISHER" />
     </SubToolboxStack>
    )}
+   </>
   </ToolboxScaffold>
  )
 }
