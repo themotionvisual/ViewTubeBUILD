@@ -83,7 +83,7 @@ describe("Video Manager metadata layout contract", () => {
   })
 
 
-  it("places the Video Manager mode switch at the top of its body", () => {
+  it("places Manager and Publisher mode switches at the top of their bodies", () => {
     const manager = read("src/views/VideoManager.tsx")
     const publisher = read("src/views/VideoPublisher.tsx")
     expect(manager).toContain("<ToolboxBodyModeSwitch")
@@ -92,7 +92,10 @@ describe("Video Manager metadata layout contract", () => {
     expect(manager).not.toContain('headerActionsPlacement="header"')
     expect(manager).toContain('label: "Manage"')
     expect(manager).toContain('label: "Generate"')
-    expect(publisher).toContain('headerActionsPlacement="header"')
+    expect(publisher).toContain("<ToolboxBodyModeSwitch")
+    expect(publisher.indexOf("<ToolboxBodyModeSwitch")).toBeLessThan(publisher.indexOf("<ViewTubeHandoffReceiver"))
+    expect(publisher).not.toContain("ToolboxHeaderToggle")
+    expect(publisher).not.toContain('headerActionsPlacement="header"')
     expect(publisher).toContain('{ value: "write", label: "Write" }')
     expect(publisher).toContain('{ value: "create", label: "Create / Generate" }')
     expect(publisher).toContain('media.duration < 180')
