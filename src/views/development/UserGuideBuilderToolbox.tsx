@@ -1,7 +1,7 @@
 import React from "react"
 import { BookOpen, FileText } from "lucide-react"
 import { ToolboxScaffold } from "../../components/Toolbox"
-import { StudioCollapsingSplitModule } from "../../studio-ui"
+import { StudioCollapsingSplitModule, StudioInterModule, getStudioToolboxPaletteColors } from "../../studio-ui"
 import {
   GUIDE_PAGE_MODULES,
   GUIDE_STATUS_LABEL,
@@ -25,6 +25,12 @@ interface GuidePageRow {
 }
 
 const ALL_ENTRIES: readonly GuideEntry[] = GUIDE_PAGE_MODULES.flatMap((page) => page.entries)
+
+/** Each module takes the next pair in the 12-color spectrum: header color at the index, icon rail color four stops on. */
+const pairStyle = (index: number): React.CSSProperties => {
+  const colors = getStudioToolboxPaletteColors(index)
+  return { "--pair-a": colors.header, "--pair-b": colors.icon } as React.CSSProperties
+}
 
 const buildRows = (): GuidePageRow[] => {
   const pages = getDevelopmentPathEntries().filter(
@@ -98,7 +104,7 @@ const EntryBody: React.FC<{ entry: GuideEntry }> = ({ entry }) => (
   </div>
 )
 
-const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
+const PageRow: React.FC<{ row: GuidePageRow; index: number }> = ({ row, index }) => {
   const linkedIds = PAGE_TOOL_LINKS[row.route] ?? []
   const entries = row.module?.entries ?? ALL_ENTRIES.filter((entry) => linkedIds.includes(entry.id))
   const overview = row.module?.overview ?? PAGE_OVERVIEWS[row.route]
@@ -115,6 +121,7 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
       startIcon={<BookOpen aria-hidden="true" />}
       sizeVariant="standard"
       defaultOpen={false}
+      style={pairStyle(index)}
     >
       <div className="space-y-4 p-2 sm:p-3">
         <p className={labelClass}>{row.route} \u00b7 {status}</p>
@@ -123,17 +130,17 @@ const PageRow: React.FC<{ row: GuidePageRow }> = ({ row }) => {
         </Block>
         <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
         <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
-        {entries.map((entry) => (
-          <StudioCollapsingSplitModule
+        {entries.map((entry, entryIndex) => (
+          <StudioInterModule
             key={entry.id}
             title={entry.title}
-            split="double"
             startIcon={<FileText aria-hidden="true" />}
-            sizeVariant="compact"
+            sizeVariant="standard"
             defaultOpen={false}
+            style={pairStyle(index + 1 + entryIndex)}
           >
             <EntryBody entry={entry} />
-          </StudioCollapsingSplitModule>
+          </StudioInterModule>
         ))}
         {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
@@ -146,16 +153,16 @@ export const UserGuideBuilderToolbox: React.FC = () => {
   return (
     <ToolboxScaffold
       title="User Guide Builder"
-      subtitle="Author the guide for each page in the navigation. Each page is a module, and each tool inside it is a section."
+      subtitle="Author the guide for each page in the navigation. Each page is a module, and each tool inside it is an intersection."
       icon={<BookOpen size={36} strokeWidth={3} />}
       paletteIndex={10}
       collapsible={true}
       isOpenInitial={false}
       persistenceId="development-user-guide-builder"
-      helpText="One module per page in the navigation. Open a module to read its page overview and the tool sections inside it."
+      helpText="One module per page in the navigation. Open a module to read its page overview and the tool intersections inside it. Colors follow the 12-color spectrum, one pair per module."
     >
       <div className="space-y-3 bg-white p-3 sm:p-4">
-        {rows.map((row) => <PageRow key={row.key} row={row} />)}
+        {rows.map((row, index) => <PageRow key={row.key} row={row} index={index} />)}
       </div>
     </ToolboxScaffold>
   )
