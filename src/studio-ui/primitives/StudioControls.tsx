@@ -6,6 +6,7 @@ import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Downloa
 import { STUDIO_CONTROL_SIZE_CONTRACT, STUDIO_DROPDOWN_TOKENS, STUDIO_FOCUS_INTERACTION_TOKENS, type StudioControlSize, type StudioControlInteractiveSize, type StudioIconSizeVariant } from "../tokens"
 import { useStudioInteractionFocus } from "./useStudioInteractionFocus"
 import { useStudioMenuPresence } from "./useStudioMenuPresence"
+import { useStudioTwoLineOverflow } from "./useStudioTwoLineOverflow"
 import { StudioTextInput, StudioInput } from "./StudioTextInput"
 import { StudioTextArea } from "./StudioTextArea"
 import { StudioBarToggleTooltip } from "./StudioBarToggleTooltip"
@@ -131,7 +132,7 @@ export const STUDIO_COMPONENT_GLOBAL_DEFAULTS = {
   globalSizeLattice: "supreme 60px / 3px border / 6px radius / 52px type and icon; standard 44px / 3px border / 6px radius / 38px type and icon; compact 28px / 2px border / 4px radius / 24px type and icon; mini 20px / 1.5px border / 3px radius / 17.5px type and icon; micro 12px / 1px border / 2px radius / 10px type and icon",
   globalTextWeight: 1000,
   globalTextAlignment: "center for buttons, badges, split labels, icon faces, and side-text-counter/input value panels; standalone single-line text inputs and text areas align left",
-  textContainment: "Global rule for single-line text-bearing Studio primitives: split-left, split-right, and double-split labels center against the full component outer border box, independent of rail placement; side-text-counter and side-text-counter-icon value panels center within the text panel; standalone single-line text inputs remain left-aligned. Allow centered labels to wrap automatically to a maximum of two lines using normal whitespace and anywhere word-breaking; clip only beyond the second line (never ellipsize or overlap adjacent controls). Editable input values and multiline textareas retain their native editing and scrolling behavior.",
+  textContainment: "Global rule for single-line text-bearing Studio primitives: split-left, split-right, and double-split labels center against the full component outer border box, independent of rail placement; side-text-counter and side-text-counter-icon value panels center within the text panel; standalone single-line text inputs remain left-aligned. Allow centered labels to wrap automatically to a maximum of two lines using normal whitespace and anywhere word-breaking; clip only beyond the second line (never ellipsize or overlap adjacent controls). Module and intermodule header titles use the same migration: when one-line copy overflows, switch to the two-line module title scale, clamp to two lines and keep the size-bracket band. Editable input values and multiline textareas retain their native editing and scrolling behavior.",
   buttonVariantContract: {
     v1: "primary fill / black text",
     v2: "secondary fill / black text",
@@ -1661,6 +1662,10 @@ export const StudioTopSplitModule: React.FC<StudioTopSplitModuleProps> = ({
   ...rest
 }) => {
   const headSplit = split === "none" ? "none" : split
+  const titleRef = React.useRef<HTMLSpanElement | null>(null)
+  const headRef = React.useRef<HTMLDivElement | null>(null)
+  const measurableTitle = typeof title === "string" || typeof title === "number" ? title : null
+  useStudioTwoLineOverflow(measurableTitle !== null, titleRef, headRef, measurableTitle)
   return (
     <Comp
       data-vt-studio-control="true"
@@ -1671,6 +1676,7 @@ export const StudioTopSplitModule: React.FC<StudioTopSplitModuleProps> = ({
       {...rest}
     >
       <div
+        ref={headRef}
         className="vt-studio-top-split-module__head"
         data-split={headSplit}
         style={split === "none" ? { display: "flex", alignItems: "center", paddingInline: 8 } : undefined}
@@ -1678,7 +1684,7 @@ export const StudioTopSplitModule: React.FC<StudioTopSplitModuleProps> = ({
         {(split === "left" || split === "double") ? (
           <span className="vt-studio-top-split-module__rail" data-rail="start" aria-hidden="true">{startIcon}</span>
         ) : null}
-        <span className="vt-studio-top-split-module__title">{title}</span>
+        <span ref={titleRef} className="vt-studio-top-split-module__title">{title}</span>
         {(split === "right" || split === "double") ? (
           <span className="vt-studio-top-split-module__rail" data-rail="end" aria-hidden="true">{endIcon}</span>
         ) : null}
@@ -1712,6 +1718,10 @@ export const StudioCollapsingSplitModule: React.FC<StudioCollapsingSplitModulePr
   const [internalOpen, setInternalOpen] = React.useState(defaultOpen)
   const isOpen = open ?? internalOpen
   const headSplit = split === "none" ? "none" : split
+  const titleRef = React.useRef<HTMLSpanElement | null>(null)
+  const headRef = React.useRef<HTMLElement | null>(null)
+  const measurableTitle = typeof title === "string" || typeof title === "number" ? title : null
+  useStudioTwoLineOverflow(measurableTitle !== null, titleRef, headRef, measurableTitle)
   return (
     <details
       {...rest}
@@ -1728,13 +1738,14 @@ export const StudioCollapsingSplitModule: React.FC<StudioCollapsingSplitModulePr
       }}
     >
       <summary
+        ref={headRef}
         className="vt-studio-top-split-module__head vt-studio-collapsing-split-module__head"
         data-split={headSplit}
       >
         {(split === "left" || split === "double") ? (
           <span className="vt-studio-top-split-module__rail" data-rail="start" aria-hidden="true">{startIcon}</span>
         ) : null}
-        <span className="vt-studio-top-split-module__title">{title}</span>
+        <span ref={titleRef} className="vt-studio-top-split-module__title">{title}</span>
         {(split === "right" || split === "double") ? (
           <span className="vt-studio-top-split-module__rail" data-rail="end" aria-hidden="true">{endIcon ?? <ChevronDown aria-hidden="true" />}</span>
         ) : (

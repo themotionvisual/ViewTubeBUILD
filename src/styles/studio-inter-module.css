@@ -147,6 +147,26 @@
   -webkit-text-stroke: var(--vt-im-text-stroke) currentColor;
 }
 
+/* Canonical two-line migration for intermodule headers: overflow switches the
+   title to the two-line module title scale and clamps it to two rows inside the
+   same intermodule band. */
+.vt-studio-inter-module__title[data-two-line="true"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  align-self: center;
+  height: auto;
+  max-height: 2lh;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  font-size: calc(var(--vt-im-font) * 0.42);
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.35px currentColor;
+}
+
 /* Two-line intermodule header: same size-bracket band height as the single-line
    head and the tone icon title module, with the copy inset matched to it. */
 .vt-studio-inter-module--two-line .vt-studio-inter-module__title,

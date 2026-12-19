@@ -5161,6 +5161,27 @@ button[data-vt-studio-action-button="true"] > [data-vt-studio-action-face] {
   white-space: nowrap;
   text-overflow: clip;
 }
+/* Canonical two-line migration for module headers: when a one-line title no
+   longer fits, drop to the two-line module title scale and clamp to two rows.
+   The header keeps its size-bracket band. */
+.vt-studio-top-split-module__title[data-two-line="true"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  align-self: center;
+  justify-content: initial;
+  height: auto;
+  max-height: 2lh;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  text-align: center;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.42);
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0.35px currentColor;
+}
 .vt-studio-top-split-module__body {
   box-sizing: border-box;
   width: 100%;
