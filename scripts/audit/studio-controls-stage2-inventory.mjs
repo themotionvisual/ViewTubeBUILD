@@ -200,7 +200,8 @@ export function buildStage2Inventory(report) {
     },
     groups,
     designs,
-    internalDesigns,\n    supportDeclarations,
+    internalDesigns,
+    supportDeclarations,
     catalogModules: report.catalogModules ?? [],
     findings,
   };
