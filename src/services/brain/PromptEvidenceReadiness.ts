@@ -16,13 +16,21 @@ const requirements = new Map<string, PromptEvidenceRequirement>()
 const sameOwners = (left: readonly EvidenceOwner[], right: readonly EvidenceOwner[]): boolean =>
  left.length === right.length && left.every((owner) => right.includes(owner))
 
+/**
+ * Registration is first-wins: an identical re-registration (same owners in any order) is a
+ * no-op, so the stored owner order stays the order of the first registration. A different
+ * owner set for the same prompt id is an error.
+ */
 export const registerPromptEvidenceRequirement = (requirement: PromptEvidenceRequirement): void => {
  const promptId = requirement.promptId.trim()
  if (!promptId) throw new Error("A prompt evidence requirement needs a prompt id.")
  const requiredOwners = Array.from(new Set(requirement.requiredOwners))
  const existing = requirements.get(promptId)
- if (existing && !sameOwners(existing.requiredOwners, requiredOwners)) {
-  throw new Error(`Prompt ${promptId} already declares different required evidence owners.`)
+ if (existing) {
+  if (!sameOwners(existing.requiredOwners, requiredOwners)) {
+   throw new Error(`Prompt ${promptId} already declares different required evidence owners.`)
+  }
+  return
  }
  requirements.set(promptId, { promptId, requiredOwners })
 }
