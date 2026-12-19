@@ -1,8 +1,9 @@
 import React from "react"
-import { Code2, ExternalLink, Layers3, Route, Wrench } from "lucide-react"
+import { BookOpen, Code2, ExternalLink, Layers3, Route, Wrench } from "lucide-react"
 import { ToolboxScaffold } from "../components/Toolbox"
 import { ToolboxUIReferenceLibrary } from "../components/ToolboxUIReferenceLibrary"
 import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "./developmentPathCatalog"
+import UserGuideBuilderToolbox from "./development/UserGuideBuilderToolbox"
 
 const PATH_GROUPS = [
   { id: "studio", label: "Studio & production", sections: ["studio", "editor", "vault", "resources"] },
@@ -31,6 +32,10 @@ const DevelopmentPage: React.FC = () => {
         <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-black uppercase"><span className="border-2 border-black bg-white px-3 py-2">{pageEntries.length} registered page paths</span><span className="border-2 border-black bg-white px-3 py-2">{apiEntries.length} API / proxy paths</span><span className="border-2 border-black bg-white px-3 py-2">3 component library tracks</span></div>
       </header>
       <section aria-labelledby="development-component-libraries"><div className="mb-3 flex items-center gap-2"><Layers3 size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-component-libraries" className="text-xl font-[1000] uppercase tracking-tight">Component libraries</h2></div><ToolboxUIReferenceLibrary collapsible={true} isOpenInitial={true} paletteIndex={8} /></section>
+      <section aria-labelledby="development-user-guide-builder">
+        <div className="mb-3 flex items-center gap-2"><BookOpen size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-user-guide-builder" className="text-xl font-[1000] uppercase tracking-tight">User guide</h2></div>
+        <UserGuideBuilderToolbox />
+      </section>
       <section aria-labelledby="development-path-directory">
         <div className="mb-3 flex items-center gap-2"><Route size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-path-directory" className="text-xl font-[1000] uppercase tracking-tight">Site path directory</h2></div>
         <ToolboxScaffold title="All registered site paths" subtitle="Direct destinations, hidden pages, legacy aliases, dynamic route templates, API rewrites and development proxies." icon={<Wrench size={36} strokeWidth={3} />} paletteIndex={9} collapsible={true} isOpenInitial={true} persistenceId="development-all-registered-site-paths" helpText="Page paths are sourced from the canonical page registry. API entries are known rewrite/proxy patterns, not guarantees that every upstream handler is healthy.">
