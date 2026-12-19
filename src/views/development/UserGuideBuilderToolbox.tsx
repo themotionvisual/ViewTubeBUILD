@@ -8,13 +8,13 @@ import {
   type GuideEntry,
   type GuidePageModule,
 } from "../../content/user-guide-builder"
-import { PAGE_OVERVIEWS, PAGE_TOOL_LINKS } from "../../content/user-guide-builder/pageOverviews"
+import { PAGE_OVERVIEWS } from "../../content/user-guide-builder/pageOverviews"
+import { PRIMARY_NAV_ITEMS } from "../../components/navigation/navigationContract"
 import { getDevelopmentPathEntries, type DevelopmentPathEntry } from "../developmentPathCatalog"
 
 const labelClass = "text-[10px] font-black uppercase tracking-widest text-black/50"
 const bodyClass = "text-[13px] font-bold leading-relaxed text-black"
 const NOT_WRITTEN = "Not written yet."
-const NAVIGATION_VISIBILITY = ["top-nav", "drawer", "both"]
 
 interface GuidePageRow {
   key: string
@@ -24,34 +24,26 @@ interface GuidePageRow {
   registry?: DevelopmentPathEntry
 }
 
-const ALL_ENTRIES: readonly GuideEntry[] = GUIDE_PAGE_MODULES.flatMap((page) => page.entries)
-
 /** Each module takes the next pair in the 12-color spectrum: header color at the index, icon rail color four stops on. */
 const pairStyle = (index: number): React.CSSProperties => {
   const colors = getStudioToolboxPaletteColors(index)
   return { "--pair-a": colors.header, "--pair-b": colors.icon } as React.CSSProperties
 }
 
+/** One module per user-facing page, in the order the application navigation lists them. */
 const buildRows = (): GuidePageRow[] => {
-  const pages = getDevelopmentPathEntries().filter(
-    (entry) => entry.kind === "page" && NAVIGATION_VISIBILITY.includes(entry.visibility),
-  )
-  const seen = new Set<string>()
-  const rows: GuidePageRow[] = []
-  for (const module of GUIDE_PAGE_MODULES) {
-    const registry = pages.find((page) => page.path === module.route)
-    seen.add(module.route)
-    rows.push({ key: module.id, title: registry?.title ?? module.title, route: module.route, module, registry })
-  }
-  for (const page of pages) {
-    if (seen.has(page.path)) continue
-    seen.add(page.path)
-    rows.push({ key: page.path, title: page.title, route: page.path, registry: page })
-  }
-  const written = rows.filter((row) => row.module)
-  const drafted = rows.filter((row) => !row.module && PAGE_OVERVIEWS[row.route])
-  const others = rows.filter((row) => !row.module && !PAGE_OVERVIEWS[row.route])
-  return [...written, ...drafted, ...others]
+  const pages = getDevelopmentPathEntries().filter((entry) => entry.kind === "page")
+  return PRIMARY_NAV_ITEMS.map((item) => {
+    const module = GUIDE_PAGE_MODULES.find((page) => page.route === item.path)
+    const registry = pages.find((page) => page.path === item.path)
+    return {
+      key: module?.id ?? item.id,
+      title: registry?.title ?? module?.title ?? item.label,
+      route: item.path,
+      module,
+      registry,
+    }
+  })
 }
 
 const Block: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
@@ -105,8 +97,7 @@ const EntryBody: React.FC<{ entry: GuideEntry }> = ({ entry }) => (
 )
 
 const PageRow: React.FC<{ row: GuidePageRow; index: number }> = ({ row, index }) => {
-  const linkedIds = PAGE_TOOL_LINKS[row.route] ?? []
-  const entries = row.module?.entries ?? ALL_ENTRIES.filter((entry) => linkedIds.includes(entry.id))
+  const entries = row.module?.entries ?? []
   const overview = row.module?.overview ?? PAGE_OVERVIEWS[row.route]
   const verified = entries.filter((entry) => entry.status === "verified").length
   const status = entries.length
@@ -124,26 +115,26 @@ const PageRow: React.FC<{ row: GuidePageRow; index: number }> = ({ row, index })
       style={pairStyle(index)}
     >
       <div className="space-y-4 p-2 sm:p-3">
-        <p className={labelClass}>{row.route} \u00b7 {status}</p>
+        <p className={labelClass}>{row.route} · {status}</p>
         <Block title="What this page is">
           <p className={bodyClass}>{overview?.whatItIs ?? row.registry?.description ?? NOT_WRITTEN}</p>
         </Block>
         <Block title="How to use it"><p className={bodyClass}>{overview?.howToUse ?? NOT_WRITTEN}</p></Block>
         <Block title="What the page does as a whole"><p className={bodyClass}>{overview?.function ?? NOT_WRITTEN}</p></Block>
-        {entries.map((entry, entryIndex) => (
-          <StudioInterModule
-            key={entry.id}
-            title={entry.title}
-            startIcon={<FileText aria-hidden="true" />}
-            sizeVariant="standard"
-            defaultOpen={false}
-            style={pairStyle(index + 1 + entryIndex)}
-          >
-            <EntryBody entry={entry} />
-          </StudioInterModule>
-        ))}
         {!entries.length ? <p className={labelClass}>No tool entries yet.</p> : null}
       </div>
+      {entries.map((entry, entryIndex) => (
+        <StudioInterModule
+          key={entry.id}
+          title={entry.title}
+          startIcon={<FileText aria-hidden="true" />}
+          sizeVariant="standard"
+          defaultOpen={false}
+          style={pairStyle(index + 1 + entryIndex)}
+        >
+          <EntryBody entry={entry} />
+        </StudioInterModule>
+      ))}
     </StudioCollapsingSplitModule>
   )
 }
@@ -161,7 +152,7 @@ export const UserGuideBuilderToolbox: React.FC = () => {
       persistenceId="development-user-guide-builder"
       helpText="One module per page in the navigation. Open a module to read its page overview and the tool intersections inside it. Colors follow the 12-color spectrum, one pair per module."
     >
-      <div className="space-y-3 bg-white p-3 sm:p-4">
+      <div className="flex flex-col bg-white p-3 sm:p-4" style={{ gap: 4 }}>
         {rows.map((row, index) => <PageRow key={row.key} row={row} index={index} />)}
       </div>
     </ToolboxScaffold>
