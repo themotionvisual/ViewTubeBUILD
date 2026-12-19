@@ -1,7 +1,7 @@
 import React from "react"
 import { Layers3 } from "lucide-react"
 import { ToolboxScaffold } from "../../components/Toolbox"
-import { StudioCollapsingSplitModule } from "../../studio-ui"
+import { StudioCollapsingSplitModule, StudioInterModule } from "../../studio-ui"
 import {
   StudioCplBarToggleTooltipSpecimen,
   StudioCplBadgeSwitchSpecimen,
@@ -268,12 +268,12 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
             ) : group.subsections.map((subsection) => {
               const designs = PRODUCTION_DESIGNS.filter((design) => design.groupId === group.id && design.module === subsection)
               return (
-                <StudioCollapsingSplitModule
+                <StudioInterModule
                   key={subsection}
                   title={subsection}
-                  split="double"
                   sizeVariant="compact"
-                  defaultOpen={subsection === "Binary Controls"}
+                  collapsible={false}
+                  className="vt-studio-inter-host--bleed"
                   data-vt-cpl-inner-module={subsection.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
                   data-vt-cpl-subsection={subsection.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
                 >
@@ -298,7 +298,7 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
                     {group.id === "compounds" && subsection === "Compounds" ? <><StudioCplBadgeSwitchSpecimen /><StudioCplCheckboxCardSpecimen /></> : null}
                     {group.id === "experiments" && subsection === "Beta Button Group" ? <StudioCplBetaButtonSpecimen /> : null}
                   </div>
-                </StudioCollapsingSplitModule>
+                </StudioInterModule>
               )
             })}
           </div>
