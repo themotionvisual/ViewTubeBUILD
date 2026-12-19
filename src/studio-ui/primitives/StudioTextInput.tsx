@@ -225,5 +225,3 @@ export const StudioTextInput = React.forwardRef<HTMLInputElement, StudioTextInpu
 
 StudioTextInput.displayName = "StudioTextInput"
 
-/** Back-compat alias for the canonical input family. */
-export const StudioInput = StudioTextInput
