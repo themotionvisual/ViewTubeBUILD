@@ -155,8 +155,6 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
               ))}
             </div>
           )}
-            </div>
-          ) : null}
         </StudioCollapsingSplitModule>
       ))}
     </section>
