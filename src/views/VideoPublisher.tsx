@@ -49,6 +49,7 @@ import MetadataMaster from "./MetadataMaster"
 import ProjectManifestation from "../components/projects/ProjectManifestation"
 import { SubToolbox, SubToolboxGridActionButton, ToolboxScaffold } from "../components/Toolbox"
 import { SubToolboxActions, SubToolboxGrid, SubToolboxStack } from "../components/subtoolbox/SubToolboxLayouts"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import {
   SubToolboxButton,
   SubToolboxFileTarget,
@@ -57,7 +58,6 @@ import {
   SubToolboxOutputCard,
   SubToolboxStatePanel,
   SubToolboxTextArea,
-  ToolboxHeaderToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 
 const fileToDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -828,21 +828,16 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       helpText="Create a full metadata package for your video. Generate titles, descriptions, tags, and packaging prompts from your concept."
       shellClassName="animate-fade-in"
       contentClassName={embedded ? "p-0" : "p-8"}
-      headerActionsPlacement="header"
-      headerActions={
-        <div className="flex flex-wrap items-center justify-end gap-2 max-w-full">
-          <ToolboxHeaderToggle
-            value={workspaceMode}
-            aria-label="Video Publisher page"
-            options={[
-              { value: "write", label: "Write" },
-              { value: "create", label: "Create / Generate" },
-            ]}
-            onValueChange={(value) => setWorkspaceMode(value === "create" ? "create" : "write")}
-          />
-        </div>
-      }
     >
+      <ToolboxBodyModeSwitch
+        value={workspaceMode}
+        ariaLabel="Video Publisher page"
+        options={[
+          { value: "write", label: "Write", icon: <FileText aria-hidden="true" /> },
+          { value: "create", label: "Create / Generate", icon: <Sparkles aria-hidden="true" /> },
+        ]}
+        onValueChange={(value) => setWorkspaceMode(value === "create" ? "create" : "write")}
+      />
       <ViewTubeHandoffReceiver targetToolId="video-publisher" onPacket={handleMetadataMasterHandoff} />
       <ProjectManifestation
        projects={brain.projects || []}
