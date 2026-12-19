@@ -165,7 +165,7 @@ test("every true-import representative is imported and rendered as its real prod
   assert.ok(directNames.length >= 40);
   for (const name of directNames) {
     assert.ok(importNames.has(name), `${name} is marked direct-import but is not imported by the specimen module`);
-    assert.match(specimens, new RegExp(`<${name}\\\\b`), `${name} is not rendered by the specimen module`);
+    assert.match(specimens, new RegExp(`<${name}\\b`), `${name} is not rendered by the specimen module`);
   }
 });
 
