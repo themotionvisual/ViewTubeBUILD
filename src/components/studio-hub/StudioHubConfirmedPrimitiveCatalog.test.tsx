@@ -1403,6 +1403,13 @@ describe("Studio CPL visual parity corrections", () => {
     for (const primitive of ["StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect", "StudioSegmentedIconButtonGroup"]) {
       expect((html.match(new RegExp(`data-vt-library-component="${primitive}"`, "g")) ?? []).length).toBe(1)
     }
+    for (const value of ["audio", "docs"]) {
+      expect((html.match(new RegExp(`data-vt-studio-segmented-option="${value}"`, "g")) ?? []).length).toBe(4)
+    }
+    const segmentedCss = readFileSync(resolve(process.cwd(), "src/styles/studio-segmented-controls-autofit.css"), "utf8")
+    expect(segmentedCss).toContain("flex: 0 0 auto;")
+    expect(segmentedCss).toContain("justify-content: center;")
+    expect(segmentedCss).toContain("text-align: center;")
     expect(html).not.toContain("ADAPTIVE ROWS")
     expect(html).not.toContain("StudioSegmentedButton · Five Sizes")
     expect(html).toContain('data-vt-library-component="StudioResourceChecklist"')
