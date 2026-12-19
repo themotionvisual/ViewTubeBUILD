@@ -1,0 +1,40 @@
+name: Evidence Registry Governance
+
+on:
+  pull_request:
+    paths:
+      - "src/services/brain/EvidenceRecord.ts"
+      - "src/services/brain/EvidenceProducer*.ts"
+      - "src/services/brain/ProjectEvidence.ts"
+      - "src/services/brain/CreatorAnswerEvidence.ts"
+      - "docs/brain/EVIDENCE_SOURCES_REGISTRY.md"
+      - "scripts/audit/evidence-registry-governance.*"
+      - ".github/workflows/evidence-registry-governance.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "src/services/brain/EvidenceRecord.ts"
+      - "src/services/brain/EvidenceProducer*.ts"
+      - "src/services/brain/ProjectEvidence.ts"
+      - "src/services/brain/CreatorAnswerEvidence.ts"
+      - "docs/brain/EVIDENCE_SOURCES_REGISTRY.md"
+      - "scripts/audit/evidence-registry-governance.*"
+      - ".github/workflows/evidence-registry-governance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  evidence-registry-governance:
+    name: Evidence owner coverage and registry rows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Audit tests
+        run: node --test scripts/audit/evidence-registry-governance.test.mjs
+      - name: Audit repository evidence registry
+        run: node scripts/audit/evidence-registry-governance.mjs
