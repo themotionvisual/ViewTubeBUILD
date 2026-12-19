@@ -41,8 +41,7 @@ test("reconstruction toolbox interior contains only the requested CPL group modu
 test("family modules list real production designs with export, source, CSS and consumer evidence", () => {
   for (const design of [
     "StudioTextInput", "StudioTextArea", "StudioTextBox",
-  assert.match(specimens, /<StudioResourceSplitButton\b/);
-    "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioSplitSwitchRow", "StudioCounterSideToggleDesign", "StudioMeterRow", "StudioProgressBar",
+    "StudioResourceSplitButton", "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioSplitSwitchRow", "StudioCounterSideToggleDesign", "StudioMeterRow", "StudioProgressBar",
     "StudioWordToggle", "StudioLabeledDoubleSideToggle", "StudioCounter", "StudioSlider", "StudioDropdown", "StudioVideoCatalogDropdown",
     "StudioPublishingCard", "StudioTagEditorBox", "StudioTagInputEditor",
     "StudioSquareIconButtonGroup", "StudioSegmentedButton", "StudioSegmentedMultiSelect", "StudioSplitLeftSegmentedButton", "StudioSplitLeftSegmentedMultiSelect", "StudioSplitAccordion",
@@ -61,7 +60,6 @@ test("family modules list real production designs with export, source, CSS and c
   assert.match(library, /StudioCplTextFieldsSpecimen/);
   assert.match(library, /StudioCplButtonsSpecimen/);
   assert.match(specimens, /data-vt-library-component="StudioSquareIconButton"/);
-  assert.match(specimens, /<StudioResourceSplitButton\b/);
   assert.match(specimens, /<StudioResourceSplitButton\b/);
   assert.match(specimens, /data-vt-library-component="StudioVideoCatalogDropdown"/);
   assert.match(specimens, /<StudioSquareIconButton\b/);
