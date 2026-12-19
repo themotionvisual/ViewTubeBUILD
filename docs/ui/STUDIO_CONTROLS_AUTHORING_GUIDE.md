@@ -42,8 +42,8 @@ Do not author Studio controls in `src/components/subtoolbox/SubToolboxPrimitives
 
 | Public name | Purpose |
 | --- | --- |
-| `Studioinput` / `StudioInput` | Standard/compact text input |
-| `Studioarea` / `StudioTextArea` | Standard/compact multiline input |
+| `StudioTextInput` | Standard/compact text input |
+| `StudioTextArea` | Standard/compact multiline input |
 | `Studiotoggle` | Word-based toggle with a measured active-word indicator |
 | `Studioswitch` | Switch control |
 | `Studioradio` | Radio choice |
