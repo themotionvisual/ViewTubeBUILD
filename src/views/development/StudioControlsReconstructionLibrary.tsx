@@ -105,6 +105,11 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
       data-vt-cpl-production-primitives
       aria-label="Production Primitives"
     >
+      <div className="border-2 border-black bg-white p-3" data-vt-cpl-dependency-map>
+        <h3 className="text-[10px] font-black uppercase">Production export and dependency inventory</h3>
+        <p className="mt-1 text-[10px] font-semibold leading-relaxed">Each specimen records its public export name, implementation owner, CSS dependencies and architectural kind. The Stage 2 report generates the full re-export chains, source-module dependency graph, production consumers, test consumers and unresolved edges from the current repository source.</p>
+        <p className="mt-1 break-all font-mono text-[9px] text-black/60">reports/studio-controls-stage2/studio-controls-inventory.json · reports/studio-controls-stage2/studio-controls-inventory.md</p>
+      </div>
       {CPL_GROUPS.map((group) => (
         <StudioCollapsingSplitModule
           key={group.id}
@@ -129,11 +134,11 @@ export const StudioControlsReconstructionLibrary: React.FC = () => (
                   {PRODUCTION_DESIGNS.filter((design) => design.groupId === group.id && design.module === subsection).map((design) => (
                     <article key={design.name} data-vt-cpl-production-design={design.name} className="border border-black bg-white p-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-[10px] font-black">{design.name}</p>
+                        <p className="text-[10px] font-black">Export name: {design.name}</p>
                         <span className="border border-black bg-[#CCFF00] px-1.5 py-0.5 text-[8px] font-black uppercase">{design.kind}</span>
                       </div>
-                      <p className="mt-1 break-all font-mono text-[8px] text-black/65">{design.source}</p>
-                      <p className="mt-1 text-[8px] font-semibold text-black/55">CSS: {design.css.map((file) => file.split("/").pop()).join(" · ")}</p>
+                      <p className="mt-1 break-all font-mono text-[8px] text-black/65">Implementation owner: {design.source}</p>
+                      <p className="mt-1 text-[8px] font-semibold text-black/55">CSS dependencies: {design.css.map((file) => file.split("/").pop()).join(" · ")}</p>
                       {design.note ? <p className="mt-1 text-[8px] font-semibold leading-relaxed text-black/65">{design.note}</p> : null}
                     </article>
                   ))}
