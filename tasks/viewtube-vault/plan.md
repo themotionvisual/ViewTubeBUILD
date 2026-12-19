@@ -1024,3 +1024,44 @@ Historical docs/plans/Vault☆Plans, donor maps and recovery handoffs remain pro
 |---|---|---|---|---|
 | DOC-20261219-002 | 2026-12-19 11:42 EST | CLARIFY / SUPERSEDE | Established Groups as an unlimited-depth folder tree with exactly one Group location per asset; Tags as unlimited independent metadata; Projects as many-to-many links to canonical Projects; independent combined filtering and per-Group palette pairs. Explicitly supersedes legacy multi-Group union semantics. | Updated on plan branch; exact-head read-back and contradiction scan performed. Runtime migration and behavior tests remain pending. |
 | DOC-20261219-001 | 2026-12-19 10:22:14 EST | EDIT / EXTEND | Added a dependency-ordered Vault-wide implementation program reconciled against existing Vault, Studio tag, Projects/ContentBuild and source evidence. No runtime implementation status was changed. | GitHub source reads on baseline b35280ce0188c4486179188301dd6f11800c46cc; plan content committed as 880ea4747fe4a8d800ddbd6069fae8e977f52af0 and final plan metadata as 9d9b697d171fc89ba7ea46cfc79451b7674e1d7b. PR and document-system checks pending. |
+
+
+### O. Image Workbench recovery and interaction requirements
+
+**Recovery context:** PR #247 restored the formerly-null `VaultImageWorkbench` component from the preserved implementation. That restoration is a baseline recovery, not the final interaction design. The current implementation has numeric text controls for brightness, contrast and saturation and requires an explicit Apply & Preview action; it does not yet provide the requested immediate thumbnail feedback.
+
+**Required user-facing composition**
+- Keep the module named **IMAGE WORKBENCH** within the selected-image contextual SubToolbox.
+- Remove the decorative image icon to the left of the heading and remove the explanatory subtitle/copy (“Non-destructive crop, transform, resize, optimize, and derivative preview”). Keep the concise heading; do not replace the removed copy with another descriptive paragraph.
+- Place a persistent live image preview at the very top of the SubToolbox, directly below its heading and before editing controls. It must show the currently selected image, not a generic placeholder. Keep the preview visible while users scroll through the controls; use a compact, responsive thumbnail-sized frame that preserves aspect ratio and does not create a second nested collapsing module.
+- Show an honest loading, missing-source, or unreadable-source state in that preview area. Do not silently fall back to a stale image from a previously selected asset.
+
+**Immediate adjustment controls**
+- Replace the brightness, contrast and saturation number-only controls with proper range sliders, each with a visible label, current numeric value, sensible bounded range, keyboard operation and touch-friendly target.
+- Retain an editable numeric value/precise adjustment affordance where useful, synchronized with its slider; the slider is the primary interaction.
+- Moving a slider updates the preview immediately, without requiring Apply & Preview. The preview must use the actual selected image and reflect the current brightness, contrast and saturation values. Do not mutate the source asset or wait for a derivative save.
+- Reset restores neutral values and updates the preview immediately. Switching selected assets resets or explicitly scopes all draft adjustment state to the new asset so settings cannot leak between images.
+- Apply the same interaction contract to any other continuous image adjustment retained in the workbench (including output quality where represented as a continuous control); do not turn discrete choices such as output format or rotation presets into sliders.
+
+**Preview and processing architecture**
+- Use a lightweight, responsive preview path for immediate visual feedback (for example, CSS image filters for brightness/contrast/saturation) and keep its values synchronized with the transform model.
+- Geometric edits such as crop, rotate, flip and resize must be represented in the top preview as well. If those need a separate canvas/render path, update it responsively and clean up object URLs, image bitmaps and listeners when the selected asset changes or the workbench unmounts.
+- Keep the final Apply/Generate action as the authoritative full-resolution processing step. It must run the existing media-operation policy and real image processor, and the final output preview must match the chosen settings. Avoid doing repeated full-resolution encoding on every slider movement.
+- Keep source/after comparison, crop coordinates and pointer selection, rotation, flips, resize/aspect ratio, output format/quality, thumbnail preset, web optimization preset, palette extraction, reset, download, derivative save, lineage and operation receipts wherever present in the recovered implementation. A visual redesign must not silently remove capabilities.
+- Preserve the original asset bytes and metadata. A saved derivative is a new asset linked to its source; it must not overwrite the source. Preserve size/quota guardrails and truthful failure states.
+
+**Verification and acceptance**
+- Add focused component tests proving the heading has no leading decorative icon or explanatory subtitle; the live preview is above the controls; brightness/contrast/saturation sliders exist and expose accessible labels and current values.
+- Add interaction tests that move each slider and verify the preview filter/style updates immediately without clicking Apply & Preview; test reset, asset switching, and no stale preview leakage.
+- Add service/processor tests proving the final derivative matches the same adjustment values shown in the live preview and source bytes remain unchanged.
+- Test crop/rotate/flip/resize combined with tonal adjustments, all output formats, palette extraction, download, derivative save, operation success/failure and quota handling.
+- Verify compact SubToolbox placement and responsive desktop/mobile behavior, including keyboard and touch use.
+- Re-run focused Vitest tests, typecheck, lint, production build and selected-image browser walkthrough on the exact PR head and again after merge.
+
+**Implementation order**
+1. Reconcile PR #247's merged restoration against the preserved December 14 implementation and current default-branch source; inventory every restored capability and record any remaining gaps.
+2. Add tests for the requested layout, slider controls and instant preview before changing component behavior.
+3. Implement the top live preview and synchronized adjustment sliders, with per-asset state reset and resource cleanup.
+4. Certify final processing parity, non-destructive derivative save and the complete recovered feature inventory.
+5. Close the Wave 4 workbench gate only after exact-head and post-merge verification.
+
