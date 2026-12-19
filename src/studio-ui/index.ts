@@ -56,7 +56,6 @@ export {
   StudioCircleIconButton,
   StudioPlayPauseButton,
   StudioSwitch,
-  StudioThreePositionSwitch,
   StudioWordToggle,
   StudioRadio,
   StudioCheckbox,
@@ -109,9 +108,6 @@ export type {
   StudioSquareIconButtonEffect,
   StudioControlSkin,
   StudioControlButtonProps,
-  StudioThreePositionSwitchProps,
-  StudioThreePosition,
-  StudioThreePositionSwitchSkin,
   StudioChoiceKind,
   StudioChoiceProps,
   StudioWordToggleProps,
@@ -282,3 +278,6 @@ export type { StudioSegmentedOption, StudioSegmentedButtonProps, StudioSegmented
 
 export { StudioSegmentedIconButtonGroup } from "./primitives/StudioSegmentedIconButtonGroup"
 export type { StudioSegmentedIconButtonGroupProps, StudioSegmentedIconOption } from "./primitives/StudioSegmentedIconButtonGroup"
+
+export { StudioThreePositionSwitch } from "./primitives/StudioThreePositionSwitch"
+export type { StudioThreePositionSwitchProps, StudioThreePosition, StudioThreePositionSwitchSkin } from "./primitives/StudioThreePositionSwitch"
