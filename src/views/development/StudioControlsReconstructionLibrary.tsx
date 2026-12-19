@@ -62,7 +62,7 @@ const PRODUCTION_DESIGNS: ProductionDesignSeed[] = [
   { groupId: "controls", module: "Dropdowns", name: "StudioVideoCatalogDropdown", kind: "composition", source: "src/studio-ui/primitives/StudioVideoCatalogDropdown.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-video-catalog-dropdown.css"] },
 
   { groupId: "compositions", module: "Publishing Cards", name: "StudioPublishingCard", kind: "composition", source: "src/studio-ui/compositions/StudioPublishingCard.tsx", css: ["src/styles/studio-publishing-card.css"] },
-  { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "primitive", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"] },
+  { groupId: "compositions", module: "Tag Editors", name: "StudioTagEditorBox", kind: "composition", source: "src/studio-ui/primitives/StudioTagEditorBox.tsx", css: ["src/styles/studio-tag-editor-box.css"] },
   { groupId: "compositions", module: "Tag Editors", name: "StudioTagInputEditor", kind: "composition", source: "src/studio-ui/primitives/StudioTagInputEditor.tsx", css: ["src/styles/studio-extended-primitives.css"] },
   { groupId: "compositions", module: "Compositions", name: "StudioInteractiveChecklist", kind: "composition", source: "src/studio-ui/primitives/StudioInteractiveChecklist.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-interactive-checklist.css"] },
   { groupId: "compositions", module: "Compositions", name: "StudioDataVisualModule", kind: "composition", source: "src/studio-ui/primitives/StudioDataVisualModule.tsx", css: ["src/styles/studio-control-entry.css", "src/styles/studio-data-visual-module.css"] },
