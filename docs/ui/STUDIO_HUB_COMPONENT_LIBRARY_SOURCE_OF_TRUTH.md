@@ -448,7 +448,7 @@ The Text Input family in the Complete Component + Primitive Catalog now renders 
 
 ### Ownership and exports
 - Canonical Studio field implementation and visual styling: `src/studio-ui/primitives/StudioControls.tsx` and `src/styles/studio-control-system.css`.
-- `StudioInput`, `StudioSearchInput`, `StudioNumberInput`, `StudioTextArea`, `StudioSelect`, `StudioLabeledInput`, and `StudioLabeledTextArea` use the Studio Controls field contract.
+- `StudioTextInput`, `StudioSearchInput`, `StudioNumberInput`, `StudioTextArea`, `StudioSelect`, `StudioLabeledInput`, and `StudioLabeledTextArea` use the Studio Controls field contract.
 - The Component Library must render the actual production exports. Compatibility names may remain as API adapters, but must not own an independent visual implementation.
 - Keep the confirmed 44px/28px switch, choice, and word-toggle primitives from PR #78. Do not replace these button-based components with browser-native checkbox/radio inputs.
 
@@ -699,7 +699,7 @@ The Confirmed Primitive Library now renders direct representatives for every non
 
 The 11 formerly excepted exports are covered explicitly:
 
-- **Compatibility aliases (7):** `StudioInput`, `Studioarea`, `Studiotoggle`, `Studioswitch`, `Studioradio`, `Studiocheck`, and `Studioxbox`. These specimens are labelled compatibility-only; they are not presented as new canonical primitive designs.
+- **Compatibility aliases (5):** `Studiotoggle`, `Studioswitch`, `Studioradio`, `Studiocheck`, and `Studioxbox`. These remaining specimens are labelled compatibility-only; they are not presented as new canonical primitive designs.
 - **Grid composition helpers (3):** `StudioComponentGridRow`, `StudioComponentGridSpecimen`, and `StudioComponentGridSpecimenPair`. Each is composed from existing production controls and shared grid primitives.
 - **Certification surface (1):** `StudioHubCertification` has its own full-composition specimen and is not counted as a primitive control face.
 
