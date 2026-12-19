@@ -215,7 +215,8 @@ describe("confirmed composite primitive catalog", () => {
     expect(iconButtonModule?.[1] ?? "").not.toContain("vt-confirmed-button-family")
     expect(source).not.toMatch(/StudioChatComposerDock|StudioChatResponseShell|StudioResponseMetaRow|StudioActionButton|MetadataEditorRecipe|SearchResultsRecipe/);
     expect(source).toContain("useConfirmedAdditionalPrimitiveSections")
-    expect(source).toContain('title="Compatibility Field Exports · Standard"')
+    expect(source).not.toContain('title="Compatibility Field Exports · Standard"')
+    expect(source).not.toMatch(/StudioInput|Studioarea/)
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
     expect(source).toContain('title="Component Grid · Grid / Cell / Row"')
   })
@@ -732,7 +733,6 @@ describe("confirmed primitive family taxonomy", () => {
     expect(source).not.toContain("const ConfirmedAdditionalPrimitiveSections")
     expect(source).not.toContain("<ConfirmedAdditionalPrimitiveSections />")
     expect(source).toContain("{additionalPrimitiveSections}")
-    expect(source).toContain('title="Compatibility Field Exports · Standard"')
     expect(source).toContain('title="Compatibility Control Exports · Standard"')
     expect(source).toContain('title="Component Grid · Grid / Cell / Row"')
     expect(source).toContain('title="Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select"')
@@ -795,8 +795,6 @@ describe("public export representative runtime coverage", () => {
   it("server-renders every formerly excepted public export as an explicitly named catalog specimen", () => {
     const markup = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />);
     for (const representative of [
-      "StudioInput",
-      "Studioarea",
       "Studiotoggle",
       "Studioswitch",
       "StudioRadio",

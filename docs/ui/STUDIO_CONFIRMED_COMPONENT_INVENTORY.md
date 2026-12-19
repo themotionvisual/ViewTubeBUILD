@@ -3,7 +3,7 @@
 **Status:** Source-backed inventory for the active Confirmed library  
 **Source of truth:** `src/studio-ui/index.ts` for public value exports; `src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx` for production specimens and category placement.
 
-The Confirmed library uses six parent groups. Each public Studio component value export must have a `data-vt-library-component` specimen in the active catalog. Compatibility exports remain visible but are labeled as compatibility; they are not treated as new canonical implementations.
+The Confirmed library uses six parent groups. Each public Studio component value export must have a `data-vt-library-component` specimen in the active catalog. Compatibility exports remain visible only where explicitly retained; retired field aliases are not listed or rendered.
 
 ## Text Fields
 

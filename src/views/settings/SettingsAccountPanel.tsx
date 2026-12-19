@@ -9,7 +9,7 @@ import {
   SubToolboxNameValueList,
   SubToolboxSettingsSwitch,
 } from "../../components/subtoolbox/SubToolboxPrimitives"
-import { StudioInput } from "../../studio-ui"
+import { StudioTextInput } from "../../studio-ui"
 
 export interface SettingsAccountPanelProps {
   profileName: string
@@ -89,7 +89,7 @@ export const SettingsAccountPanel: React.FC<SettingsAccountPanelProps> = ({
           Public channel handle or URL
         </SubToolboxFieldLabel>
         <div className="grid min-w-0 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <StudioInput
+          <StudioTextInput
             id="settings-public-channel"
             sizeVariant="standard"
             value={currentHandleValue}

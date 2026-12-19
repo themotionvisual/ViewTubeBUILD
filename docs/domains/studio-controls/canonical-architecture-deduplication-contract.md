@@ -47,7 +47,7 @@ Examples:
 | --- | --- | --- |
 | `StudioInput` / `StudioTextInput` | `StudioTextInput` | `StudioInput` alias/API, duplicate registrations and styles |
 | Studio area alias / `StudioTextArea` | `StudioTextArea` | `Studioarea` alias/API, duplicate registrations and styles |
-| `StudioButton` / `StudioActionButton` | `StudioButton` | `StudioActionButton` standalone implementation/API; migrate consumers to `StudioButton` variants |
+| `StudioButton` / `StudioActionButton` | `StudioButton` | `StudioActionButton` standalone implementation/API (already retired); use `StudioButton` variants for all actions |
 | Two-line button / regular button | `StudioButton` with adaptive text layout | `StudioTwoLineButton`, `StudioSplitTwoLineButton` as separate primitive implementations/files/registrations |
 | Play/pause / split-left button | `StudioSplitLeftButton` | Standalone `StudioPlayPauseButton` implementation/file; preserve play/pause behavior as a typed split-left variant |
 | Resource Library split button / Resource split button | Existing canonical Resource split button design | Legacy Resource Library split-button implementation; migrate every import and consumer to the canonical Resource split button |

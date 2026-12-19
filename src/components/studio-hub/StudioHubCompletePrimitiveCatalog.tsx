@@ -7,7 +7,7 @@ import {
 import {
   SubToolboxInput, SubToolboxInput20, SubToolboxTextArea, SubToolboxTextArea21, SubToolboxStatusBadge,
 } from "../subtoolbox/SubToolboxPrimitives"
-import { StudioSplitLeftButton, StudioSplitLeftBadge, StudioSquareIconButton, StudioSlider, StudioTextInput, StudioInput, StudioTextArea, Studioswitch as StudioSwitch, StudioChoice, Studiotoggle as StudioWordToggle, StudioUploadFrame, StudioBrainStatusBadge } from "../../studio-ui/primitives/StudioControls"
+import { StudioSplitLeftButton, StudioSplitLeftBadge, StudioSquareIconButton, StudioSlider, StudioTextInput, StudioTextArea, Studioswitch as StudioSwitch, StudioChoice, Studiotoggle as StudioWordToggle, StudioUploadFrame, StudioBrainStatusBadge } from "../../studio-ui/primitives/StudioControls"
 import { getAlphabeticalSpectrumColor, VT_SPECTRUM_PALETTE_06 } from "../../styles/toolboxPalette"
 import "./studio-hub-primitive-catalogs.css"
 
@@ -133,7 +133,7 @@ export const HardcodedGenericControl: React.FC<{ name: string; level: Level; ind
   }
   if (name === "Studio Text Input") return <StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field is-simple-text is-${level}`} style={style} aria-label="Canonical Studio text input" placeholder="TYPE HERE" data-vt-library-component="StudioTextInput" />
   if (name === "Studio Text Area") return <StudioTextArea sizeVariant={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field vt-catalog-textarea is-${level}`} style={style} aria-label="Canonical Studio text area" placeholder="TYPE DESCRIPTION" data-vt-library-component="StudioTextArea" />
-  if (name === "Text Input") return <StudioInput sizeVariant={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field is-simple-text is-${level}`} style={style} type="text" aria-label="Studio text input" placeholder="TYPE HERE" />
+  if (name === "Text Input") return <StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field is-simple-text is-${level}`} style={style} type="text" aria-label="Studio text input" placeholder="TYPE HERE" />
    if (name === "20 Simple Text Input") return <SubToolboxInput20 controlSize={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field is-simple-text is-${level}`} style={style} type="text" aria-label="Studio Controls text input primitive 20" placeholder="TYPE HERE" data-vt-simple-text-input="true" />
   if (name === "Number Field" || name === "20 Plain Input") return <SubToolboxInput20 className={`vt-catalog-field is-${level}`} style={style} type={name === "Number Field" ? "number" : "text"} defaultValue={name === "Number Field" ? "25" : "TEXT INPUT"} />
   if (name === "Textarea") return <StudioTextArea sizeVariant={level === "l2" ? "compact" : "standard"} className={`vt-catalog-field vt-catalog-textarea is-${level}`} style={style} aria-label="Studio text area" defaultValue="DESCRIPTION" />

@@ -4,15 +4,11 @@ import path from "node:path";
 import { buildRegistry } from "./studio-primitive-registry.mjs";
 
 const ALIASES = {
-  StudioInput: "StudioTextInput",
-  Studioarea: "StudioTextArea",
   StudioSwitch: "Studioswitch",
   StudioWordToggle: "Studiotoggle",
 };
 
 const DECISION_NOTES = {
-  StudioInput: "Known compatibility alias for StudioTextInput; retain in the inventory, but do not treat as a second field implementation.",
-  Studioarea: "Known compatibility alias for StudioTextArea; retain in the inventory, but do not treat as a second field implementation.",
   StudioPlayPauseButton: "User decision: this is a StudioSplitLeftButton variant, not a separate component design.",
   StudioTwoLineButton: "User decision: fold behavior into automatic text-fit behavior of the canonical button.",
   StudioSplitTwoLineButton: "User decision: fold behavior into automatic text-fit behavior of the canonical split-button family.",
@@ -22,7 +18,7 @@ const DECISION_NOTES = {
   StudioLayoutBuilder: "Design-authoring tool; do not classify or render as a product primitive.",
   StudioSplitLeftBadgeSwitch: "User decision: compound; the switch is contained within the badge host perimeter.",
   StudioBadgeSwitch: "User decision: compound; this is the implementation owner of the Split-Left Badge Switch public name.",
-  StudioActionButton: "User decision: StudioButton is canonical; migrate consumers before removing this duplicate design.",
+  StudioActionButton: "Retired: StudioButton is canonical; no standalone implementation or public export remains.",
   StudioCounterSideToggleDesign: "User decision: replace this bespoke design with the parameterized StudioSplitShell combination; do not delete until consumers are mapped.",
   StudioThreePositionSwitch: "Disposition unresolved: inventory it separately, but do not silently add it to the five-design Binary Controls target.",
 
@@ -36,10 +32,10 @@ const GROUP_RULES = [
   { test: (name) => /Studio(SplitAccordion|SnapAccordion)/.test(name), group: "Modules", module: "Split Accordions", kind: () => "combination" },
   { test: (name) => /Studio(SplitIconSection|BarToggleTooltip|Tooltip|Popover|Modal|Drawer|Alert|ToastStack|SpectrumIcon|IconBadge|MetricIcon|BrainStatusBadge|BrainStatusIndicator|LedBadgeTab)/.test(name), group: "Elements", module: "Elements", kind: () => "element" },
   { test: (name) => name === "StudioChoice", group: "Elements", module: "Elements", kind: () => "element" },
-  { test: (name) => /^(StudioTextArea|Studioarea)/.test(name), group: "Text Fields", module: "Text Areas", kind: () => "primitive" },
+  { test: (name) => /^(StudioTextArea)/.test(name), group: "Text Fields", module: "Text Areas", kind: () => "primitive" },
   { test: (name) => /^StudioTextBox/.test(name), group: "Text Fields", module: "Text Boxes", kind: () => "primitive" },
-  { test: (name) => /^(StudioTextInput|StudioNumberInput|StudioInput|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name), group: "Text Fields", module: "Text Inputs", kind: (name) => /Split/.test(name) ? "combination" : "primitive" },
-  { test: (name) => /Studio(Button|SplitLeftButton|SplitRightButton|DoubleSplitButton|TwoLineButton|SplitTwoLineButton|PlayPauseButton|ActionButton|ResourceSplitButton|SquareIconButton|CircleIconButton)/.test(name), group: "Buttons", module: "Buttons", kind: (name) => /Split|Group/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /^(StudioTextInput|StudioNumberInput|StudioSplitLeftTextInput|StudioSplitRightTextInput|StudioSplitTextInput)/.test(name), group: "Text Fields", module: "Text Inputs", kind: (name) => /Split/.test(name) ? "combination" : "primitive" },
+  { test: (name) => /Studio(Button|SplitLeftButton|SplitRightButton|DoubleSplitButton|TwoLineButton|SplitTwoLineButton|PlayPauseButton|ResourceSplitButton|SquareIconButton|CircleIconButton)/.test(name), group: "Buttons", module: "Buttons", kind: (name) => /Split|Group/.test(name) ? "combination" : "primitive" },
   { test: (name) => name === "StudioThreePositionSwitch", group: "Unclassified", module: "Review required", kind: () => "unclassified" },
   { test: (name) => /Studio(Switch|switch|Radio|Checkbox|XCheckbox|Choice|ThreePositionSwitch)/.test(name), group: "Controls", module: "Binary Controls", kind: () => "primitive" },
   { test: (name) => name === "StudioLabeledDoubleSideToggle", group: "Controls", module: "Toggles", kind: () => "combination" },

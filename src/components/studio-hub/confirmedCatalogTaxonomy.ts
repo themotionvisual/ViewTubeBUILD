@@ -35,7 +35,6 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   // Representatives (rendered once, above the family grid)
   { title: "Direct Imported Primitive Representatives · Standard", family: "representatives" },
   // 1 Text Fields
-  { title: "Compatibility Field Exports · Standard", family: "text-fields" },
   { title: "Studio Text Input · Standalone + Simple + Floating + Fixed Label", family: "text-fields" },
   { title: "Studio Text Area · Standalone + Simple + Floating + Fixed Label", family: "text-fields" },
   { title: "Studio Text Box · Supreme + Standard + Compact + Mini + Micro", family: "text-fields" },
@@ -125,8 +124,8 @@ export const CONFIRMED_CATALOG_COMPOSITION_EXPORTS: readonly string[] = [
 ] as const
 
 export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
-  "StudioButton", "StudioNumberInput", "StudioInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
-  "Studioarea", "Studiotoggle", "Studioswitch",
+  "StudioButton", "StudioNumberInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
+  "Studiotoggle", "Studioswitch",
   "StudioWordToggle", "StudioVerticalWordToggle", "StudioSwitch", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioChoice",
   "StudioCounter", "StudioSideTextCounter", "StudioSideTextCounterIcon", "StudioDoubleSideTextCounter",
   "StudioLeftWordCounter", "StudioDoubleSplitSlider", "StudioSlider",
@@ -196,7 +195,7 @@ const CLASSIFIERS: Matcher[] = [
   { family: "representatives", title: /Direct Imported Primitive Representatives|Primitive Representatives · Standard/ },
   { family: "choice-toggles", title: /44px StudioSwitch|44px StudioRadio|Switches, Radios & Checkboxes|Word Toggles?|Arrow \/ Side \/ Double Side \/ Bar Toggles|Arrow Toggle|Side Toggle|Double Side Toggle|Bar Toggle|StudioSwitch|StudioRadio|StudioCheckbox|StudioXCheckbox|StudioWordToggle|StudioVerticalWordToggle|StudioArrowToggle|StudioSideToggle|StudioDoubleSideToggle|StudioBarToggle|StudioChoice|Compatibility Control Exports/, componentNames: ["CanonicalControlFamilies", "CanonicalWordToggleFamily", "ConfirmedStudioValueToggleFamily"] },
   { family: "split-text-fields", title: /StudioSideTextCounterIcon|Icon Rail Text Inputs|Icon Button Rail Text Inputs|SplitLeftTextInput|SplitRightTextInput|SplitLeftInput|SearchInput|SideTextCounter/, componentNames: ["ConfirmedStudioSideTextCounterFamily", "ConfirmedStudioSideTextCounterIconFamily", "ConfirmedStudioSplitLeftTextInputFamily", "ConfirmedStudioSplitRightTextInputFamily"] },
-  { family: "text-fields", title: /Studio Text Input|Studio Text Area|Studio Text Box|StudioTextInput|StudioTextArea|StudioTextBox|UsernameInput|NumberInput|Compatibility Field Exports/ },
+  { family: "text-fields", title: /Studio Text Input|Studio Text Area|Studio Text Box|StudioTextInput|StudioTextArea|StudioTextBox|UsernameInput|NumberInput/ },
   { family: "icon-buttons", title: /Square Icon Button|Circle Icon Button|Icon Button ·/ },
   { family: "badges", title: /Split-left Badge|Split-right Badge|Double-split Badge|StudioSplitLeftBadge|StudioSplitRightBadge|StudioDoubleSplitBadge|Closeable Badge|StudioCloseableBadge|StudioEditableCloseableBadge/, componentNames: ["CanonicalSplitBadgeFamily"] },
   { family: "tags-status", title: /SpectrumTag|TagEditor|Tag Editor|Tag Input Editor|Spectrum Tags|Ranked Metadata Tag|Brain Status|StudioBrainStatusBadge|StudioBrainStatusIndicator|StudioLedBadgeTab|Status \/ navigation|LED|StudioSpectrumIcon|StudioIconBadge|StudioMetricIcon|Spectrum \+ Metric Icons|Metric Icons|Semantic Icon/ },

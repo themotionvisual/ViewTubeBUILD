@@ -6,7 +6,7 @@ import { Bell, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Downloa
 import { STUDIO_CONTROL_SIZE_CONTRACT, STUDIO_DROPDOWN_TOKENS, STUDIO_FOCUS_INTERACTION_TOKENS, type StudioControlSize, type StudioControlInteractiveSize, type StudioIconSizeVariant } from "../tokens"
 import { useStudioInteractionFocus } from "./useStudioInteractionFocus"
 import { useStudioMenuPresence } from "./useStudioMenuPresence"
-import { StudioTextInput, StudioInput } from "./StudioTextInput"
+import { StudioTextInput } from "./StudioTextInput"
 import { StudioTextArea } from "./StudioTextArea"
 import { StudioBarToggleTooltip } from "./StudioBarToggleTooltip"
 
@@ -254,7 +254,7 @@ const withStudioAttrs = (size: StudioControlSize, tone?: StudioControlTone) => (
   ...(tone ? { "data-tone": tone } : {}),
 })
 
-export { StudioTextInput, StudioInput }
+export { StudioTextInput }
 export type { StudioTextInputProps } from "./StudioTextInput"
 
 export { StudioTextArea }
@@ -1082,7 +1082,6 @@ export const StudioCheckbox: React.FC<StudioCheckboxProps> = ({ shape = "rect", 
 StudioCheckbox.displayName = "StudioCheckbox"
 export const StudioXCheckbox: React.FC<StudioCheckboxProps> = ({ shape = "rect", ...props }) => <StudioChoice {...props} shape={shape} kind="checkbox" mark="xwide" />
 StudioXCheckbox.displayName = "StudioXCheckbox"
-export const Studioarea = StudioTextArea
 
 /** Canonical public names; lowercase legacy exports remain compatibility aliases. */
 export const StudioSwitch = Studioswitch

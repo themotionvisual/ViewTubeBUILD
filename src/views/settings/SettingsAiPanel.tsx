@@ -9,7 +9,7 @@ import {
   SubToolboxIconButton,
   SubToolboxMetricStrip,
 } from "../../components/subtoolbox/SubToolboxPrimitives"
-import { StudioInput } from "../../studio-ui"
+import { StudioTextInput } from "../../studio-ui"
 
 export interface SettingsAiPanelProps {
   canViewGeminiKey: boolean
@@ -105,7 +105,7 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
               Gemini API key
             </SubToolboxFieldLabel>
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_48px] gap-2">
-              <StudioInput
+              <StudioTextInput
                 id="settings-gemini-key"
                 sizeVariant="standard"
                 type={showKey ? "text" : "password"}

@@ -18,9 +18,9 @@ describe("Settings Account + AI primitive governance", () => {
 
     expect(account).toContain("SubToolboxSettingsSwitch")
     expect(account).toContain("SubToolboxNameValueList")
-    expect(account).toContain("StudioInput")
+    expect(account).toContain("StudioTextInput")
     expect(ai).toContain("SubToolbox")
-    expect(ai).toContain("StudioInput")
+    expect(ai).toContain("StudioTextInput")
     expect(ai).not.toContain("rounded-[20px]")
   })
 })

@@ -33,7 +33,7 @@ The standalone library does not emit `data-vt-library-component` attributes, so 
 These are exported for composition or compatibility and should not get their own catalog module:
 
 - `StudioSplitIconSection` — internal rail/icon geometry primitive.
-- `StudioInput`, `Studioarea`, `Studiotoggle`, `Studioswitch` — compatibility aliases covered by the compatibility export modules.
+- `Studiotoggle`, `Studioswitch` — remaining compatibility aliases covered by the compatibility export modules.
 - `StudioVideoStandIn` — support graphic, already documented under the video catalog module.
 
 ## Recommended next action

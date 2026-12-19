@@ -66,10 +66,8 @@ This matrix connects each Studio-prefixed symbol exported from `src/studio-ui/in
 
 | Public name | Canonical target / interpretation | Current disposition |
 |---|---|---|
-| `Studioarea` | `StudioTextArea` | Alias; preserve pending consumer review |
 | `StudioSwitch` | `Studioswitch` | Alias; preserve pending consumer review |
 | `StudioWordToggle` | `Studiotoggle` | Alias; preserve pending consumer review |
-| `StudioInput` | `StudioTextInput` | Public alias/compatibility name; verify exact export chain |
 | `StudioNumberInput` | `StudioTextInput` with numeric type behavior | Wrapper, not a second input implementation |
 | `StudioToneIconTitleModule` | `StudioIconTitleModule` | Public renamed export from dedicated module |
 
@@ -94,12 +92,9 @@ These entries are not deletion candidates. Their production consumers, tests and
 | `StudioSlider` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `StudioTwoLineButton` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `StudioSplitTwoLineButton` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
-| `StudioActionButton` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
-| `StudioInput` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | `StudioTextInput` |
 | `StudioTextInput` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `StudioTextArea` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `StudioTextBox` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
-| `Studioarea` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | `StudioTextArea` |
 | `Studiotoggle` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `Studioswitch` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
 | `StudioChoice` | value | `./primitives/StudioControls` | — | required catalog export | `../../studio-ui/primitives/StudioControls` | JSX tag; component marker | — |
@@ -141,7 +136,6 @@ These entries are not deletion candidates. Their production consumers, tests and
 | `StudioButtonVariant` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
 | `StudioTwoLineButtonProps` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
 | `StudioSplitTwoLineButtonProps` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
-| `StudioActionButtonProps` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
 | `StudioLegendMultiDropdownProps` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
 | `StudioLegendMultiDropdownOption` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |
 | `StudioCounterProps` | type | `./primitives/StudioControls` | — | type API (no visual specimen expected) | not directly imported in top-level catalog | — | — |

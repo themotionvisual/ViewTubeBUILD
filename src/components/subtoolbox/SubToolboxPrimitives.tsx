@@ -8,7 +8,7 @@ import "../../styles/toolbox-entry.css"
 import { getComponentLevelCssVars } from "./tokens"
 import type { SubToolboxControlSize, SubToolboxState, ToolboxControlLevel } from "./tokens"
 import { getAlphabeticalSpectrumColor } from "../../styles/toolboxPalette"
-import { StudioInput as CanonicalStudioInput, StudioTextArea as CanonicalStudioTextArea, Studiotoggle } from "../../studio-ui/primitives/StudioControls"
+import { StudioTextInput as CanonicalStudioTextInput, StudioTextArea as CanonicalStudioTextArea, Studiotoggle } from "../../studio-ui/primitives/StudioControls"
 
 type PrimitiveTone = "accent" | "neutral" | "ink" | "danger" | "warning" | "success"
 type SplitActionVariant = "head" | "tail"
@@ -39,7 +39,7 @@ export interface SubToolboxInputProps extends React.InputHTMLAttributes<HTMLInpu
 }
 /** Compatibility API for primitive 20; rendering and visual ownership live in Studio Controls. */
 export const SubToolboxInput20 = React.forwardRef<HTMLInputElement, SubToolboxInputProps>(({ className, controlSize = "standard", level, variant = "default", style, ...props }, ref) => (
-  <CanonicalStudioInput
+  <CanonicalStudioTextInput
     ref={ref}
     sizeVariant={controlSize === "standard" ? "standard" : "compact"}
     data-size={controlSize === "micro" ? "micro" : controlSize === "compact" ? "compact" : "standard"}

@@ -6,9 +6,7 @@ test("classifies production exports into the requested CPL groups and architectu
   assert.deepEqual(classifyStudioDesign("StudioTextArea"), {
     group: "Text Fields", module: "Text Areas", kind: "primitive", status: "classified",
   });
-  assert.deepEqual(classifyStudioDesign("Studioarea"), {
-    group: "Text Fields", module: "Text Areas", kind: "primitive", status: "classified",
-  });
+  assert.equal(classifyStudioDesign("Studioarea").status, "review-required");
   assert.deepEqual(classifyStudioDesign("StudioTextBox"), {
     group: "Text Fields", module: "Text Boxes", kind: "primitive", status: "classified",
   });

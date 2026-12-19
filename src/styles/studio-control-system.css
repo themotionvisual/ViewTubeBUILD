@@ -4809,7 +4809,7 @@ button[data-vt-studio-button="true"][data-size="micro"] > [data-vt-studio-button
   text-overflow: clip;
 }
 
-/* The canonical single-line textbox (StudioTextInput / StudioInput) shares the
+/* The canonical single-line textbox (StudioTextInput) shares the
    textarea focus color contract while retaining its native left-aligned value. */
 [data-vt-studio-control="true"][data-vt-studio-field-kind="text-input"]:is(:focus, :focus-visible) {
   background: color-mix(in srgb, var(--vt-field-primary, var(--pair-a, #36e0f6)) 15%, white);

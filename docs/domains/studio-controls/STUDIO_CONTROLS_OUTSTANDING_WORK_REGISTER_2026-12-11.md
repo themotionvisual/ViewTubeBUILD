@@ -131,7 +131,7 @@ The 100 entries are a deduplicated improvement backlog, not 100 mandatory new co
 
 ### Consolidate as one family with named variants or compatibility wrappers
 
-- StudioInput / StudioTextInput; Studioarea / StudioTextArea.
+- StudioInput / StudioTextInput and Studioarea / StudioTextArea — completed in PR #243.
 - StudioSimpleDropdown / StudioDropdown.
 - Legacy lowercase choice-control aliases.
 - Split text input left/right/double variants.

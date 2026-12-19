@@ -20,7 +20,7 @@ Contents: 1 Anatomy vocabulary · 2 Families · 3 Reuse-first checklist · 4 Gap
 ## 2. Families (export names, anatomy, ownership)
 
 **Buttons and action**
-- `StudioButton` (variants V1 to V7 appear in the library), `StudioActionButton`, `StudioTwoLineButton`, `StudioSplitTwoLineButton`: solid primary face, black text, flat.
+- `StudioButton` (variants V1 to V7 appear in the library), `StudioTwoLineButton`, `StudioSplitTwoLineButton`: solid primary face, black text, flat.
 - `StudioIconButton`, `StudioSquareIconButton` (+ `Group`, variants and effects), `StudioCircleIconButton`, `StudioPlayPauseButton`: icon-only; square ones follow the rail rules; circle is the one round exception.
 - Split family: `StudioSplitLeftButton`, `StudioSplitRightButton`, `StudioDoubleSplitButton`: rail(s) secondary, face primary, unique icon per rail.
 
@@ -28,7 +28,7 @@ Contents: 1 Anatomy vocabulary · 2 Families · 3 Reuse-first checklist · 4 Gap
 - `StudioSplitLeftBadge`, `StudioSplitRightBadge`, `StudioDoubleSplitBadge` (role=status), `StudioSpectrumTag` (full spectrum allowed), `StudioCloseableBadge`, `StudioTagEditor`, `StudioBrainStatusBadge` / `StudioBrainStatusIndicator`, LED badge/tab (`studio-led-badge-tab.css`).
 
 **Text fields** (three-layer contract)
-- `StudioInput`, `StudioTextInput`, `StudioTextArea`, `StudioTextBox`, `StudioNumberInput`, `StudioSplitTextInput`, icon-rail text inputs (`StudioSplitLeft/Right/DoubleSplitIconRailTextInput`, icon-button variants), `StudioUploadFrame`.
+- `StudioTextInput`, `StudioTextArea`, `StudioTextBox`, `StudioNumberInput`, `StudioSplitTextInput`, icon-rail text inputs (`StudioSplitLeft/Right/DoubleSplitIconRailTextInput`, icon-button variants), `StudioUploadFrame`.
 
 **Selection and word toggles**
 - `Studioswitch` / `StudioSwitch`, `Studioradio` / `StudioRadio`, `Studiocheck` / `StudioCheckbox`, `Studioxbox` / `StudioXCheckbox`, `StudioChoice`, `StudioWordToggle`, `StudioVerticalWordToggle` (two-word stack, height exception).

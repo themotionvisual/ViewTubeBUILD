@@ -105,7 +105,7 @@ import { VaultAssetModule, type VaultAssetModuleKind, type VaultAssetModuleVaria
 import { TagRankTag } from "../metadata/TagRankTag"
 import { EducationTimestampNotes } from "../metadata/EducationTimestampNotes"
 import { SubToolboxNestedSquareChoice, SubToolboxTagActionRow } from "../subtoolbox/SubToolboxCompoundPrimitives"
-import { StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioDropdown, StudioSplitLeftDropdown, StudioSquareIconButton, StudioLegendMultiDropdown, StudioUploadFrame, StudioCounter, StudioLeftWordCounter, StudioSlider, StudioTextInput, StudioInput, StudioNumberInput, StudioTextArea } from "../../studio-ui/primitives/StudioControls"
+import { StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioDropdown, StudioSplitLeftDropdown, StudioSquareIconButton, StudioLegendMultiDropdown, StudioUploadFrame, StudioCounter, StudioLeftWordCounter, StudioSlider, StudioTextInput, StudioNumberInput, StudioTextArea } from "../../studio-ui/primitives/StudioControls"
 import "./studio-hub-primitive-migration-catalog.css"
 
 type StudioHubComponentLevel = ToolboxControlLevel
@@ -519,7 +519,7 @@ const PrimitiveMigrationControl: React.FC<{
     return <StudioTextArea sizeVariant="standard" aria-label="Canonical Studio text area" placeholder="TYPE DESCRIPTION" data-vt-library-component="StudioTextArea" />
   }
   if (name === "Text Input") {
-    return <StudioInput sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue="TEXT INPUT" aria-label="Text input primitive" />
+    return <StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue="TEXT INPUT" aria-label="Text input primitive" />
   }
   if (name === "Textarea") {
     return <StudioTextArea sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue="DESCRIPTION" aria-label="Textarea primitive" />
@@ -669,7 +669,7 @@ const PrimitiveMigrationControl: React.FC<{
   if (name === "Split Search") {
     return <div className="flex min-w-0 items-center gap-1"><StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} aria-label="Search" placeholder="SEARCH" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /><StudioSquareIconButton sizeVariant={level === "l2" ? "compact" : "standard"} icon={<X aria-hidden="true" />} label="Clear search" onClick={() => setSearchQuery("")} /></div>
   }
-  if (name === "20 Plain Input") return <StudioInput sizeVariant="standard" defaultValue="TEXT INPUT" />
+  if (name === "20 Plain Input") return <StudioTextInput sizeVariant="standard" defaultValue="TEXT INPUT" />
   if (name === "21 Plain Text Area") return <StudioTextArea sizeVariant="compact" defaultValue="TEXT AREA" />
   if (name === "137 Floating Label Input") return <StudioTextInput variant="floating-label" sizeVariant="standard" label="TITLE" aria-label="Title" />
   if (name === "138 Floating Label Text Area") return <StudioTextArea variant="floating-label" sizeVariant="compact" label="DESCRIPTION" aria-label="Description" />
