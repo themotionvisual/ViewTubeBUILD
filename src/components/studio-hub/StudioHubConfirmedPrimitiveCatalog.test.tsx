@@ -70,7 +70,7 @@ describe("confirmed composite primitive catalog", () => {
       "StudioDropdown", "StudioLegendMultiDropdown", "StudioSplitLeftDropdown",
       "StudioArrowToggle", "StudioBarToggle", "StudioWordToggle", "StudioVerticalWordToggle",
       "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter",
-      "StudioSlider", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
+      "StudioSlider", "StudioSliderInput", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
       "StudioSpectrumTag", "StudioCloseableBadge", "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioTagEditor", "StudioUploadFrame",
       "StudioTopSplitModule", "StudioCollapsingSplitModule", "StudioCollapsingTwoLineModule", "StudioInterModule", "StudioTwoLineInterModule", "StudioSplitAccordion",
     ]) {
@@ -1413,4 +1413,15 @@ describe("Studio CPL visual parity corrections", () => {
     expect(html).toContain('data-vt-library-component="StudioResourceChecklist"')
   })
 
+})
+
+describe("StudioSliderInput confirmed representative", () => {
+  it("registers the combined reset-slider and editable number field as one primitive", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+    expect(source).toContain('data-vt-library-component="StudioSliderInput"')
+    expect(source).toContain("<StudioSliderInput")
+    expect(source).toContain("resetValue={0}")
+    expect(source).toContain("min={-222}")
+    expect(source).toContain("max={222}")
+  })
 })
