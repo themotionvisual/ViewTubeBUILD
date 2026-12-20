@@ -34,10 +34,10 @@ export const ConfirmedVaultSpecimens: React.FC<ConfirmedVaultSpecimensProps> = (
   const [created, setCreated] = React.useState("")
   const shots = [
     { id: "shot-1", title: "OPENING" },
-    { id: "shot-2", title: "DETAIL", selected: selectedShot === "shot-2" },
+    { id: "shot-2", title: "DETAIL" },
     { id: "shot-3", title: "MAIN" },
     { id: "shot-4", title: "OUTRO" },
-  ]
+  ].map(shot => ({ ...shot, selected: shot.id === selectedShot }))
 
   return (
     <div className="vt-confirmed-vault-specimens" style={{ display: "grid", gap: 12 }}>
