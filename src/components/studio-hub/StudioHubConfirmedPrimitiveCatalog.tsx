@@ -84,6 +84,7 @@ import { StudioVideoCatalogDropdown } from "../../studio-ui/primitives/StudioVid
 import { StudioChevronLeftDropdown, StudioChevronRightDropdown, StudioIconChevronDropdown } from "../../studio-ui/primitives/StudioChevronDropdowns"
 import { StudioTagInputEditor } from "../../studio-ui/primitives/StudioTagInputEditor"
 import { ConfirmedNewDesignSpecimens } from "./StudioConfirmedNewDesignSpecimens"
+import { ConfirmedVaultSpecimens } from "./StudioConfirmedVaultSpecimens"
 import { StudioChevronStepperComposition } from "./StudioChevronStepperComposition"
 import { StudioSplitLeftBadgeSwitchComposition } from "./StudioSplitLeftBadgeSwitchComposition"
 import { StudioSplitLeftBadgeSwitch } from "../../studio-ui/compositions/StudioSplitLeftBadgeSwitch"
@@ -817,6 +818,15 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
           <span>NEW PRIMITIVE BUILDING BLOCKS · STANDARD</span>
           <ConfirmedNewDesignSpecimens />
         </div>
+        <h4 className="vt-confirmed-representative-heading">VAULT BUILDING BLOCKS + COMPOSITIONS</h4>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitSwitchRow"><span>SPLIT SWITCH ROW · STANDARD</span><ConfirmedVaultSpecimens only={["StudioSplitSwitchRow"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioProgressBar"><span>PROGRESS BAR · STANDARD</span><ConfirmedVaultSpecimens only={["StudioProgressBar"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioMeterRow"><span>METER ROW · STANDARD</span><ConfirmedVaultSpecimens only={["StudioMeterRow"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSettingsPanel"><span>SETTINGS PANEL · STANDARD</span><ConfirmedVaultSpecimens only={["StudioSettingsPanel"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAssetModule"><span>ASSET MODULE · MEDIA / SQUARE / TALL / HALF</span><ConfirmedVaultSpecimens only={["StudioAssetModule"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioStoryboardReel"><span>STORYBOARD REEL · STANDARD</span><ConfirmedVaultSpecimens only={["StudioStoryboardReel"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioAdjustmentSliders"><span>ADJUSTMENT SLIDERS · STANDARD</span><ConfirmedVaultSpecimens only={["StudioAdjustmentSliders"]} /></div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSubToolboxMaker"><span>SUB-TOOLBOX MAKER · STANDARD</span><ConfirmedVaultSpecimens only={["StudioSubToolboxMaker"]} /></div>
       </div>
     </Family>
   )
@@ -1608,6 +1618,48 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
           <span>TONES 0 – 3 · 16:9</span>
           <div style={{ display: "flex", gap: 8 }}>{[0, 1, 2, 3].map(tone => <div key={tone} style={{ width: 160, aspectRatio: "16 / 9", position: "relative", border: "3px solid #000", overflow: "hidden" }}><StudioVideoStandIn tone={tone} /></div>)}</div>
         </div>
+      </Family>
+      <Family title="Studio Split Switch Row · Left / Right Rail" nonDefaultSettings={[
+        "The canonical standard-size split switch row is shown with the switch rail on both the leading and trailing edge.",
+        "The whole row remains an interactive setting control; both placements use the current production StudioSplitSwitchRow API.",
+      ]} provenance={<Provenance primitive="StudioSplitSwitchRow" tsx="src/studio-ui/compositions/StudioSplitSwitchRow.tsx" css="src/styles/studio-control-system.css" tokens="44px Standard · left / right rail · canonical split shell + rectangular StudioSwitch" imports={["src/studio-ui/compositions/StudioSplitSwitchRow.tsx", "src/studio-ui/primitives/StudioControls.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioSplitSwitchRow"]} />
+      </Family>
+      <Family title="Progress &amp; Health · Progress Bar + Meter Row" nonDefaultSettings={[
+        "ProgressBar is the individual progress primitive; MeterRow composes it with the LED lead and optional detail cell.",
+        "Both specimens use the current target-branch component contracts and Standard sizing.",
+      ]} provenance={<Provenance primitive="StudioProgressBar · StudioMeterRow" tsx="src/studio-ui/primitives/StudioProgressBar.tsx + src/studio-ui/compositions/StudioMeterRow.tsx" css="src/styles/studio-control-system.css" tokens="Standard progress track · segmented meter composition" imports={["src/studio-ui/primitives/StudioProgressBar.tsx", "src/studio-ui/compositions/StudioMeterRow.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioProgressBar", "StudioMeterRow"]} />
+      </Family>
+      <Family title="Studio Adjustment Sliders · Image Controls" nonDefaultSettings={[
+        "Three-channel image adjustment composition using the canonical Studio slider controls and BASIC / FINE mode selector.",
+        "The specimen is controlled so its values can be inspected and changed in the library.",
+      ]} provenance={<Provenance primitive="StudioAdjustmentSliders" tsx="src/studio-ui/compositions/StudioAdjustmentSliders.tsx" css="src/styles/studio-control-system.css" tokens="Three canonical double-split sliders · BASIC / FINE mode" imports={["src/studio-ui/compositions/StudioAdjustmentSliders.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioAdjustmentSliders"]} />
+      </Family>
+      <Family title="Studio Settings Panel · Vault Settings" nonDefaultSettings={[
+        "Collapsing settings composition built from the confirmed split-switch, counter and segmented-button controls.",
+        "The panel is shown open so its internal composition is visible.",
+      ]} provenance={<Provenance primitive="StudioSettingsPanel" tsx="src/studio-ui/compositions/StudioSettingsPanel.tsx" css="src/styles/studio-control-system.css" tokens="Standard collapsing split module · nested canonical controls" imports={["src/studio-ui/compositions/StudioSettingsPanel.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioSettingsPanel"]} />
+      </Family>
+      <Family title="Studio Asset Module · Media / Square / Tall / Half" nonDefaultSettings={[
+        "Four distinct Vault asset-card arrangements: media, square, tall and half-width.",
+        "Each layout is rendered by the production StudioAssetModule; the specimen only supplies representative content.",
+      ]} provenance={<Provenance primitive="StudioAssetModule" tsx="src/studio-ui/compositions/StudioAssetModule.tsx" css="src/styles/studio-control-system.css" tokens="Standard split-module head · media / square / tall / half body layouts" imports={["src/studio-ui/compositions/StudioAssetModule.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioAssetModule"]} />
+      </Family>
+      <Family title="Studio Storyboard Reel · Story Sequence" nonDefaultSettings={[
+        "Four-shot storyboard using the production component grid, split badge and square icon button primitives.",
+        "Shot selection is interactive; the composition retains the current shots / columns API.",
+      ]} provenance={<Provenance primitive="StudioStoryboardReel" tsx="src/studio-ui/compositions/StudioStoryboardReel.tsx" css="src/styles/studio-control-system.css + src/styles/studio-component-grid.css" tokens="Standard component grid · split badge + square action button" imports={["src/studio-ui/compositions/StudioStoryboardReel.tsx", "src/studio-ui/primitives/StudioComponentGrid.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioStoryboardReel"]} />
+      </Family>
+      <Family title="Studio Sub-Toolbox Maker · Palette Builder" nonDefaultSettings={[
+        "A 4×3 selection grid for assembling a named sub-toolbox from confirmed controls.",
+        "The specimen exposes the name, filter, multi-selection and create callback states.",
+      ]} provenance={<Provenance primitive="StudioSubToolboxMaker" tsx="src/studio-ui/compositions/StudioSubToolboxMaker.tsx" css="src/styles/studio-control-system.css + src/styles/studio-component-grid.css" tokens="Standard text input + compact segmented filter + component grid + split-left action" imports={["src/studio-ui/compositions/StudioSubToolboxMaker.tsx", "src/studio-ui/primitives/StudioComponentGrid.tsx"]} />}>
+        <ConfirmedVaultSpecimens only={["StudioSubToolboxMaker"]} />
       </Family>
       <Family title="Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar" nonDefaultSettings={[
         "Design A (default): left icon rail, title block, and a top-right controller grid of up to 4 rows with 1–3 Studio Controls per row; a stats bar sits directly under the header.",
