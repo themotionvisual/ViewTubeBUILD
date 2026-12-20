@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
+import { StudioSegmentedButton } from "../studio-ui"
 import {
  Archive,
  Database,
@@ -8,7 +9,7 @@ import {
  FileImage,
  FileText,
  Filter,
- Search,
+ Tag,
  UploadCloud,
  Video,
 } from "lucide-react"
@@ -266,6 +267,8 @@ const CreatorVaultOS: React.FC = () => {
  const [filterKind, setFilterKind] = useState<"all" | VaultAssetKind>(initialWorkspace.filterKind)
  const [libraryLimit, setLibraryLimit] = useState(100)
  const [selectedTags, setSelectedTags] = useState<string[]>(initialWorkspace.selectedTags.map(normalizeVaultTag))
+ const [customTags, setCustomTags] = useState<string[]>(initialWorkspace.customTags || [])
+ const [tagRenames, setTagRenames] = useState<Record<string, string>>(initialWorkspace.tagRenames || {})
  const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>(initialWorkspace.selectedGroupIds)
  const [tagMatch, setTagMatch] = useState<"any" | "all">(initialWorkspace.tagMatch)
  const [source, setSource] = useState(initialWorkspace.source)
@@ -306,6 +309,9 @@ const CreatorVaultOS: React.FC = () => {
  const [importGroupIds, setImportGroupIds] = useState<string[]>([])
  const [importTagDraft, setImportTagDraft] = useState("")
  const [bulkTagDraft, setBulkTagDraft] = useState("")
+ const [tagDraft, setTagDraft] = useState("")
+ const [tagEditMode, setTagEditMode] = useState(false)
+ const [editingTagKey, setEditingTagKey] = useState<string | null>(null)
  const [bulkGroupIds, setBulkGroupIds] = useState<string[]>([])
  const [pendingSelectedIds, setPendingSelectedIds] = useState<string[]>([])
  const [importSummary, setImportSummary] = useState<string | null>(null)
@@ -519,6 +525,8 @@ const CreatorVaultOS: React.FC = () => {
    query,
    selectedTag: selectedTags[0] || null,
    selectedTags,
+   customTags,
+   tagRenames,
    selectedGroupIds,
    tagMatch,
    filterKind,
@@ -547,6 +555,8 @@ const CreatorVaultOS: React.FC = () => {
  }, [
   query,
   selectedTags,
+  customTags,
+  tagRenames,
   selectedGroupIds,
   tagMatch,
   filterKind,
@@ -849,14 +859,16 @@ const CreatorVaultOS: React.FC = () => {
   const labels = new Map<string, string>()
   for (const tag of CORE_TAGS) labels.set(normalizeVaultTag(tag), tag)
   for (const option of tagOptions) if (!labels.has(option.value)) labels.set(option.value, option.label)
-  return [...CORE_TAGS, ...[...labels.entries()]
-   .filter(([key]) => !CORE_TAGS.some((tag) => normalizeVaultTag(tag) === key))
-   .map(([, label]) => label).sort((a, b) => a.localeCompare(b))]
- }, [tagOptions])
- const tagLegendOptions = useMemo(() => [
-  ...tagOptions.map((option) => ({ value: option.value, label: `${option.label.toUpperCase()} · ${option.count}` })),
-  { value: "__untagged__", label: `UNTAGGED · ${allAssets.filter((asset) => !(asset.tags || []).some((tag) => tag.trim())).length}` },
- ], [tagOptions, allAssets])
+  for (const tag of customTags) {
+   const key = normalizeVaultTag(tag)
+   if (key && !labels.has(key)) labels.set(key, tag)
+  }
+  const renamed = [...labels.entries()].map(([key, label]) => [key, tagRenames[key] || label] as const)
+  const coreLabels = CORE_TAGS.map((tag) => tagRenames[normalizeVaultTag(tag)] || tag)
+  const coreKeys = new Set(coreLabels.map(normalizeVaultTag))
+  const extras = renamed.filter(([key]) => !coreKeys.has(normalizeVaultTag(tagRenames[key] || key))).map(([, label]) => label).sort((a, b) => a.localeCompare(b))
+  return [...new Map([...coreLabels, ...extras].map((tag) => [normalizeVaultTag(tag), tag])).values()]
+ }, [tagOptions, customTags, tagRenames])
  useEffect(() => {
   setAttentionNoteDraft(
    selectedAsset && typeof selectedAsset.metadata?.attentionNote === "string"
@@ -1005,6 +1017,61 @@ const CreatorVaultOS: React.FC = () => {
  const removeSmartCollection = (id: string) => {
   deleteVaultSmartCollection(id)
   setCollectionRefresh((value) => value + 1)
+ }
+
+ const persistTagRegistry = (nextTags: string[], nextRenames: Record<string, string> = tagRenames) => {
+  const normalized = Array.from(new Map(nextTags.map((tag) => [normalizeVaultTag(tag), tag.trim()])).values()).filter(Boolean)
+  const workspace = readVaultWorkspaceState()
+  writeVaultWorkspaceState({ ...workspace, customTags: normalized, tagRenames: nextRenames })
+  setCustomTags(normalized)
+  setTagRenames(nextRenames)
+ }
+
+ const commitTagDraft = () => {
+  const next = tagDraft.trim().replace(/\\s+/g, " ")
+  if (!next) return
+  const customTags = [...(readVaultWorkspaceState().customTags || [])]
+  if (editingTagKey) {
+   const previous = availableTags.find((tag) => normalizeVaultTag(tag) === editingTagKey)
+   if (!previous || normalizeVaultTag(previous) === normalizeVaultTag(next)) {
+    setEditingTagKey(null)
+    setTagDraft("")
+    setTagEditMode(false)
+    return
+   }
+   for (const asset of allAssets) {
+    if (!(asset.tags || []).some((tag) => normalizeVaultTag(tag) === editingTagKey)) continue
+    updateVaultAsset(asset.id, { tags: (asset.tags || []).map((tag) => normalizeVaultTag(tag) === editingTagKey ? next : tag) })
+   }
+   const isCoreTag = CORE_TAGS.some((tag) => normalizeVaultTag(tag) === editingTagKey)
+   const renamedKeys = Object.fromEntries(Object.entries(tagRenames).map(([key, value]) => [key, normalizeVaultTag(value) === editingTagKey ? next : value]))
+   if (!Object.values(renamedKeys).some((value) => normalizeVaultTag(value) === normalizeVaultTag(next)) && isCoreTag) renamedKeys[editingTagKey] = next
+   const nextCustomTags = customTags.filter((tag) => normalizeVaultTag(tag) !== editingTagKey)
+   persistTagRegistry(isCoreTag ? nextCustomTags : [...nextCustomTags, next], renamedKeys)
+   setSelectedTags((current) => current.map((tag) => tag === editingTagKey ? normalizeVaultTag(next) : tag))
+   setEditingTagKey(null)
+   setTagDraft("")
+   setTagEditMode(false)
+   setRefreshTick((value) => value + 1)
+   return
+  }
+  if (availableTags.some((tag) => normalizeVaultTag(tag) === normalizeVaultTag(next))) return
+  persistTagRegistry([...customTags, next])
+  setTagDraft("")
+  setRefreshTick((value) => value + 1)
+ }
+
+ const applySelectedTagsToAssets = () => {
+  if (!selectedTags.length || !selectedAssetIds.length) return
+  const selectedKeys = new Set(selectedTags.map(normalizeVaultTag))
+  for (const assetId of selectedAssetIds) {
+   const asset = allAssets.find((candidate) => candidate.id === assetId)
+   if (!asset) continue
+   const existing = asset.tags || []
+   const additions = availableTags.filter((tag) => selectedKeys.has(normalizeVaultTag(tag)))
+   updateVaultAsset(assetId, { tags: Array.from(new Map([...existing, ...additions].map((tag) => [normalizeVaultTag(tag), tag])).values()) })
+  }
+  setRefreshTick((value) => value + 1)
  }
 
  const applyTagToSelection = (tag: string) => {
@@ -2160,6 +2227,96 @@ const CreatorVaultOS: React.FC = () => {
          ×
         </button>
        </div>
+       <div data-vault-tags-module>
+       <SubToolbox
+        title="Tags"
+        icon={<Tag />}
+        paletteIndex={3}
+        isOpenInitial
+        persistenceId="vault-tag-filter-module"
+       >
+        <div className="flex flex-col gap-2" data-vt-studio-tag-edit-mode={tagEditMode ? "true" : "false"}>
+         <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1" data-vault-tag-entry>
+          <StandardInput
+           value={tagDraft}
+           onChange={(event) => setTagDraft(event.target.value)}
+           placeholder="ADD TAG"
+           aria-label="New tag name"
+          />
+          <SubToolboxInnerActionButton
+           label={editingTagKey ? "Save tag" : "Add tag"}
+           tone="cyan"
+           onClick={commitTagDraft}
+           disabled={!tagDraft.trim()}
+          />
+          <SubToolboxInnerActionButton
+           label={tagEditMode ? "Done" : "Edit tags"}
+           tone="green"
+           onClick={() => {
+            setTagEditMode((editing) => !editing)
+            setEditingTagKey(null)
+            setTagDraft("")
+           }}
+          />
+         </div>
+         <div className="flex flex-wrap gap-1">
+          {availableTags.map((tag) => {
+           const key = normalizeVaultTag(tag)
+           const selected = selectedTags.includes(key)
+           return (
+            <StudioSpectrumTag
+             key={key}
+             label={tag}
+             spectrumKey={tag}
+             size="20px"
+             selected={selected}
+             ariaLabel={tagEditMode ? `Edit tag ${tag}` : `Select tag ${tag}`}
+             onClick={() => {
+              if (tagEditMode) {
+               setEditingTagKey(key)
+               setTagDraft(tag)
+               return
+              }
+              setSelectedTags((current) => current.includes(key)
+               ? current.filter((value) => value !== key)
+               : [...current, key])
+             }}
+            />
+           )
+          })}
+          <StudioSpectrumTag
+           label="UNTAGGED"
+           spectrumKey="untagged"
+           size="20px"
+           selected={selectedTags.includes("__untagged__")}
+           ariaLabel="Select untagged assets"
+           onClick={() => setSelectedTags((current) => current.includes("__untagged__")
+            ? current.filter((value) => value !== "__untagged__")
+            : [...current, "__untagged__"])}
+          />
+         </div>
+         <div className="flex items-center justify-between gap-2 border-t border-current/30 pt-2">
+          <span className="text-[10px] font-black uppercase opacity-65">Match tags</span>
+          <SubToolboxSegmentedToggle
+           level="l1"
+           ariaLabel="Tag filter matching mode"
+           value={tagMatch}
+           onValueChange={(value) => setTagMatch(value as "any" | "all")}
+           options={[{ value: "any", label: "ANY" }, { value: "all", label: "ALL" }]}
+          />
+         </div>
+         <div className="flex items-center justify-between gap-2 border-t-2 border-current pt-2" data-vault-apply-tags>
+          <span className="text-[10px] font-black uppercase opacity-65">{selectedAssetIds.length} assets · {selectedTags.length} tags selected</span>
+          <SubToolboxInnerActionButton
+           label="Apply tags to selected assets"
+           tone="green"
+           onClick={applySelectedTagsToAssets}
+           disabled={!selectedAssetIds.length || !selectedTags.length}
+          />
+         </div>
+        </div>
+       </SubToolbox>
+       </div>
        <div data-vault-toolbar-secondary className="grid grid-cols-2 items-start gap-2 xl:grid-cols-1">
         <div className="min-w-0">
         <button
@@ -2188,30 +2345,6 @@ const CreatorVaultOS: React.FC = () => {
           clearLabel="SHOW ALL"
           options={groupLegendOptions}
          />
-         <div className="flex min-w-0 items-end gap-2">
-          <div className="min-w-0 flex-1">
-           <StudioLegendMultiDropdown
-            className="vault-sort-state-view-dropdown"
-            sizeVariant="compact"
-            label="Tags"
-            accessibleLabel="Filter assets by tags"
-            selectionMode="multiple"
-            value={selectedTags}
-            onChange={setSelectedTags}
-            placeholder="ALL TAGS"
-            clearLabel="SHOW ALL"
-            options={tagLegendOptions}
-           />
-          </div>
-          <SubToolboxSegmentedToggle
-           className="shrink-0"
-           level="l1"
-           ariaLabel="Tag filter matching mode"
-           value={tagMatch}
-           onValueChange={(value) => setTagMatch(value as "any" | "all")}
-           options={[{ value: "any", label: "ANY" }, { value: "all", label: "ALL" }]}
-          />
-         </div>
         </div>
         <div data-vault-sort-state-view-stack className="grid min-w-0 grid-cols-1 gap-2">
         <StudioLegendMultiDropdown
@@ -2282,10 +2415,10 @@ const CreatorVaultOS: React.FC = () => {
         />
         </div>
        </div>
-       <div className="vault-media-type-filter-row">
-        <SubToolboxSegmentedToggle
+       <div className="vault-media-type-filter-row" data-vault-media-type-filter>
+        <StudioSegmentedButton
          className="vault-media-type-filter"
-         level="l1"
+         sizeVariant="standard"
          ariaLabel="Vault media type"
          value={filterKind}
          onValueChange={(value) => setFilterKind(value as "all" | VaultAssetKind)}
@@ -2654,15 +2787,7 @@ const CreatorVaultOS: React.FC = () => {
        </section>
       ) : null}
 
-      <div ref={assetLibraryRef} tabIndex={-1} data-vault-first-viewport="library" style={moduleStyle("asset-library" as VaultWorkspaceModuleId)}>
-      <SubToolbox
-       title="Asset Library"
-       subtitle="Search, select, preview, and organize canonical Vault assets"
-       icon={<Search />}
-       paletteIndex={10}
-       isOpenInitial
-       persistenceId="vault-asset-library"
-      >
+      <div ref={assetLibraryRef} tabIndex={-1} data-vault-first-viewport="library" data-vault-asset-library style={moduleStyle("asset-library" as VaultWorkspaceModuleId)}>
        <div className="flex flex-col gap-3">
         {selectedAssetIds.length ? (
          <section
@@ -2895,7 +3020,6 @@ const CreatorVaultOS: React.FC = () => {
           </button>
          </div>
         ) : null}
-      </SubToolbox>
       </div>
 
       <div ref={imageWorkbenchRef} tabIndex={-1} data-vault-image-workbench-module style={moduleStyle("image-workbench" as VaultWorkspaceModuleId)}>
