@@ -5,22 +5,35 @@ import { describe, expect, it } from "vitest";
 const read = (file: string) => fs.readFileSync(path.resolve(process.cwd(), file), "utf8");
 
 describe("Vault and Studio Hub shared Studio Controls migration", () => {
-  it("uses the canonical split-left input for Vault asset search", () => {
+  it("uses the canonical double-split Studio input for Vault search and Studio controls for tag editing", () => {
     const vault = read("src/views/CreatorVaultOS.tsx");
-    /* StudioSplitLeftInput was removed in dfb7b4d96; Vault search uses canonical StudioTextInput. */
-    expect(vault).not.toContain("StudioSplitLeftInput");
-    expect(vault).toContain("<StudioTextInput");
+    expect(vault).toContain("StudioDoubleSplitTextInput");
     expect(vault).toContain('aria-label="Search Vault assets"');
-    expect(vault).toContain('placeholder="Search…"');
+    expect(vault).toContain('leftIcon={<Search');
+    expect(vault).toContain('rightIcon={<X');
+    expect(vault).toContain("onRightIconClick={() => setQuery(\"\")}");
     expect(vault).toContain("data-vault-search-field");
     expect(vault).toContain("ref={searchInputRef}");
+    expect(vault).toContain("<StudioTextInput sizeVariant=\"standard\" value={tagDraft}");
+    expect(vault).toContain("<StudioButton type=\"button\" sizeVariant=\"compact\"");
     expect(vault).not.toContain("SubToolboxSplitField");
     const styles = read("src/styles/subtoolbox-system.css");
     expect(styles).toContain("[data-vault-search-row] [data-vault-search-field]");
-    expect(styles).not.toContain('[data-vault-search-row] [data-vt-studio-username-input="true"]');
+    expect(styles).not.toContain('[data-vault-search-row] [data-vt-studio-username-input=\"true\"]');
     expect(styles).not.toContain(".vault-library-search-field");
   });
 
+  it("removes the global selected-asset action panels while preserving selection itself", () => {
+    const vault = read("src/views/CreatorVaultOS.tsx");
+    expect(vault).not.toContain("data-vault-selection-toolbar");
+    expect(vault).not.toContain('aria-label="Vault selection actions"');
+    expect(vault).not.toContain('aria-label="Send to ViewTube"');
+    expect(vault).not.toContain('aria-label="Vault group builder"');
+    expect(vault).not.toContain('data-vault-bulk-actions');
+    expect(vault).toContain("setSelectedAssetIds");
+    expect(vault).toContain("selectedAssetIds");
+    expect(vault).toContain("openSelectedInspector");
+  });
   it("uses the canonical upload frame for Vault multi-file staging", () => {
     const vault = read("src/views/CreatorVaultOS.tsx");
     expect(vault).toContain("<StudioUploadFrame");
