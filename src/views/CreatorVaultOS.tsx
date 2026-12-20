@@ -1042,8 +1042,11 @@ const CreatorVaultOS: React.FC = () => {
     if (!(asset.tags || []).some((tag) => normalizeVaultTag(tag) === editingTagKey)) continue
     updateVaultAsset(asset.id, { tags: (asset.tags || []).map((tag) => normalizeVaultTag(tag) === editingTagKey ? next : tag) })
    }
-   const renamedKeys = { ...tagRenames, [editingTagKey]: next }
-   persistTagRegistry(customTags.filter((tag) => normalizeVaultTag(tag) !== editingTagKey), renamedKeys)
+   const isCoreTag = CORE_TAGS.some((tag) => normalizeVaultTag(tag) === editingTagKey)
+   const renamedKeys = Object.fromEntries(Object.entries(tagRenames).map(([key, value]) => [key, normalizeVaultTag(value) === editingTagKey ? next : value]))
+   if (!Object.values(renamedKeys).some((value) => normalizeVaultTag(value) === normalizeVaultTag(next)) && isCoreTag) renamedKeys[editingTagKey] = next
+   const nextCustomTags = customTags.filter((tag) => normalizeVaultTag(tag) !== editingTagKey)
+   persistTagRegistry(isCoreTag ? nextCustomTags : [...nextCustomTags, next], renamedKeys)
    setSelectedTags((current) => current.map((tag) => tag === editingTagKey ? normalizeVaultTag(next) : tag))
    setEditingTagKey(null)
    setTagDraft("")
