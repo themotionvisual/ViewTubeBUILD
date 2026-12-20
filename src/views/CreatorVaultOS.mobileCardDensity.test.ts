@@ -222,4 +222,29 @@ describe("CreatorVaultOS mobile card density", () => {
  })
 
 
+
+ it("uses the canonical Studio segmented button group for the five media filters", () => {
+  expect(source).toContain("StudioSegmentedButton")
+  expect(source).toContain('data-vault-media-type-filter')
+  expect(source).not.toContain('className="vault-media-type-filter"')
+ })
+
+ it("places the complete tag library in a Tags split module directly below search", () => {
+  expect(source).toContain('data-vault-tags-module')
+  expect(source).toContain('title="Tags"')
+  expect(source).toContain("availableTags.map((tag) =>")
+  expect(source).toContain('aria-label={`Filter assets by tag ${tag}`}')
+  expect(source).not.toContain('label="Tags"')
+  const searchIndex = source.indexOf('data-vault-search-row')
+  const tagsIndex = source.indexOf('data-vault-tags-module')
+  const mediaIndex = source.indexOf('data-vault-media-type-filter')
+  expect(tagsIndex).toBeGreaterThan(searchIndex)
+  expect(mediaIndex).toBeGreaterThan(tagsIndex)
+ })
+
+ it("renders the asset library content directly in the main Vault toolbox without a nested Asset Library SubToolbox", () => {
+  expect(source).toContain('data-vault-first-viewport="library"')
+  expect(source).not.toContain('title="Asset Library"')
+  expect(source).not.toContain('persistenceId="vault-asset-library"')
+ })
 })
