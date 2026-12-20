@@ -3,9 +3,8 @@ import { RotateCcw } from "lucide-react"
 import {
   StudioCheckbox,
   StudioDoubleSideTextCounter,
-  StudioNumberInput,
   StudioSplitLeftDropdown,
-  StudioSlider,
+  StudioSliderInput,
   StudioSideTextCounter,
   StudioDoubleSideToggle,
   StudioSquareIconButton,
@@ -488,35 +487,17 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
           onChange={(value) => setSelectedAdjustment(value as VaultImageAdjustmentKey)}
           options={ADJUSTMENT_CONTROLS.map(({ key, label }) => ({ value: key, label: label.replace(" / Temp", "").toUpperCase() }))}
         />
-        <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(64px,1fr)] items-stretch gap-2" data-vault-image-adjustment-row>
-          <StudioSlider
+        <div className="min-w-0" data-vault-image-adjustment-row>
+          <StudioSliderInput
             size="standard"
-            layout="double"
-            leftControls="reset"
-            rightControls="counter"
-            resetValue={0}
             ariaLabel={`${activeAdjustment.label} value`}
             data-vault-image-adjustment-slider
             value={activeAdjustmentValue}
-            min={-100}
-            max={100}
+            min={selectedAdjustment === "hue" ? -180 : -100}
+            max={selectedAdjustment === "hue" ? 180 : 100}
             step={1}
+            resetValue={0}
             onValueChange={updateActiveAdjustment}
-          />
-          <StudioNumberInput
-            sizeVariant="standard"
-            data-vault-image-adjustment-number
-            aria-label={activeAdjustment.label}
-            value={String(activeAdjustmentValue)}
-            min={-100}
-            max={100}
-            step={1}
-            inputMode="numeric"
-            onChange={(event) => {
-              const next = Number(event.currentTarget.value)
-              if (event.currentTarget.value.trim() !== "" && Number.isFinite(next)) updateActiveAdjustment(next)
-            }}
-            className="min-w-0 w-full"
           />
         </div>
         <span className="text-[10px] font-bold uppercase opacity-55" data-vault-image-adjustment-active={selectedAdjustment}>{activeAdjustment.hint}</span>

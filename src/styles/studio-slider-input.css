@@ -1,0 +1,46 @@
+/* StudioSliderInput — composition layout only; child primitives retain production styling. */
+.vt-studio-slider-input {
+  --vt-studio-slider-input-height: var(--vt-studio-standard-height, 44px);
+  --vt-studio-slider-input-field-width: 124px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--vt-studio-slider-input-field-width);
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.vt-studio-slider-input[data-size="supreme"] {
+  --vt-studio-slider-input-height: var(--vt-studio-supreme-height, 60px);
+  --vt-studio-slider-input-field-width: 156px;
+}
+.vt-studio-slider-input[data-size="standard"] {
+  --vt-studio-slider-input-height: var(--vt-studio-standard-height, 44px);
+  --vt-studio-slider-input-field-width: 124px;
+}
+.vt-studio-slider-input[data-size="compact"] {
+  --vt-studio-slider-input-height: var(--vt-studio-compact-height, 28px);
+  --vt-studio-slider-input-field-width: 92px;
+}
+.vt-studio-slider-input[data-size="mini"] {
+  --vt-studio-slider-input-height: var(--vt-studio-mini-height, 20px);
+  --vt-studio-slider-input-field-width: 76px;
+}
+.vt-studio-slider-input[data-size="micro"] {
+  --vt-studio-slider-input-height: var(--vt-studio-micro-height, 12px);
+  --vt-studio-slider-input-field-width: 64px;
+}
+.vt-studio-slider-input > .vt-studio-double-split-slider {
+  width: 100%;
+  min-width: 0;
+}
+.vt-studio-slider-input > .vt-studio-slider-input__field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .vt-studio-slider-input[data-size="standard"] {
+    --vt-studio-slider-input-field-width: 104px;
+  }
+}

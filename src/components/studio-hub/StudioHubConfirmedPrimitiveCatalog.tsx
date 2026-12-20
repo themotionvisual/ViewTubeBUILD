@@ -10,6 +10,7 @@ import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
 import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
 import { StudioDailyOracleModule, StudioInteractiveChecklist, StudioSpectrumSurface, StudioSplitIconSection, StudioToneIconTitleModule } from "../../studio-ui"
 import { StudioResourceChecklist } from "../../studio-ui/primitives/StudioResourceChecklist"
+import { StudioSliderInput } from "../../studio-ui/primitives/StudioSliderInput"
 import { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "../../studio-ui/primitives/StudioComponentGrid"
 import {
   STUDIO_COMPONENT_GLOBAL_DEFAULTS,
@@ -554,6 +555,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
   const [sideCounterValue, setSideCounterValue] = React.useState(36)
   const [leftWordValue, setLeftWordValue] = React.useState(1)
   const [sliderValue, setSliderValue] = React.useState(58)
+  const [sliderInputValue, setSliderInputValue] = React.useState(-22)
   const [sliderResetValue] = React.useState(72)
   const [barResetValue] = React.useState(64)
   const [leftCounterRepValue, setLeftCounterRepValue] = React.useState(12)
@@ -608,6 +610,19 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
           <StudioSplitLeftBadgeSwitch label="NOTIFICATIONS" defaultChecked />
           <StudioSplitLeftBadgeSwitch label="AUTO PUBLISH" />
           <StudioSplitLeftBadgeSwitch label="SYNC STATUS" defaultChecked />
+        </div>
+        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSliderInput">
+          <span>STUDIO SLIDER + NUMBER INPUT · RESET LEFT / DIVIDED UP-DOWN CHEVRONS / EDITABLE FIELD · STANDARD</span>
+          <StudioSliderInput
+            ariaLabel="Confirmed library slider input specimen"
+            value={sliderInputValue}
+            onValueChange={setSliderInputValue}
+            min={-222}
+            max={222}
+            step={1}
+            resetValue={0}
+            size="standard"
+          />
         </div>
         <h4 className="vt-confirmed-representative-heading">TEXT FIELDS</h4>
         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioNumberInput"><span>Number Input · STANDARD</span><StudioNumberInput aria-label="Number input specimen" defaultValue={42} sizeVariant="standard" /></div>

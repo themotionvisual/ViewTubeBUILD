@@ -28,6 +28,9 @@
 /* Last field layer: persistent primary inset must survive every family/correction sheet. */
 @import "./studio-text-input.css";
 
+/* Unified reset-slider + editable numeric field composition. */
+@import "./studio-slider-input.css";
+
 /* Numbered interaction fixes (focus text, split-text align, double-side width,
    circle buttons, bar-toggle track isolation, unified fixed-label, etc.).
    MUST remain last so it wins over recovery / distill sheets. */
