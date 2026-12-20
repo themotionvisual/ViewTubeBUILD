@@ -2411,6 +2411,24 @@
         "docs/architecture/PRODUCT_ARCHITECTURE.md",
         "docs/governance/VERIFICATION.md"
       ]
+    },
+    {
+      "id": "DOC-VAULT-SELECTION-ACTIONS-RELOCATION-2026-12-20",
+      "path": "docs/domains/VAULT_SELECTION_ACTIONS_RELOCATION_PLAN_2026-12-20.md",
+      "class": "DECISION_RECORD",
+      "status": "ACTIVE",
+      "concern": "removal-of-global-selection-action-panels-and-contextual-relocation-of-asset-actions",
+      "owner": "Vault Domain",
+      "productionDate": "2026-12-20",
+      "lastEdited": "2026-12-20",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/VAULT.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "tasks/viewtube-vault/plan.md",
+        "docs/governance/VERIFICATION.md"
+      ]
     }
   ],
   "legacyGlobalSources": [
