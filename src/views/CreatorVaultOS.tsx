@@ -864,9 +864,10 @@ const CreatorVaultOS: React.FC = () => {
    if (key && !labels.has(key)) labels.set(key, tag)
   }
   const renamed = [...labels.entries()].map(([key, label]) => [key, tagRenames[key] || label] as const)
-  return [...CORE_TAGS.map((tag) => tagRenames[normalizeVaultTag(tag)] || tag), ...renamed
-   .filter(([key]) => !CORE_TAGS.some((tag) => normalizeVaultTag(tag) === key))
-   .map(([, label]) => label).sort((a, b) => a.localeCompare(b))]
+  const coreLabels = CORE_TAGS.map((tag) => tagRenames[normalizeVaultTag(tag)] || tag)
+  const coreKeys = new Set(coreLabels.map(normalizeVaultTag))
+  const extras = renamed.filter(([key]) => !coreKeys.has(normalizeVaultTag(tagRenames[key] || key))).map(([, label]) => label).sort((a, b) => a.localeCompare(b))
+  return [...new Map([...coreLabels, ...extras].map((tag) => [normalizeVaultTag(tag), tag])).values()]
  }, [tagOptions, customTags, tagRenames])
  useEffect(() => {
   setAttentionNoteDraft(
