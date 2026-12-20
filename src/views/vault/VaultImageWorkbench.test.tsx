@@ -21,15 +21,20 @@ const selectedImage: VaultAsset = {
 describe("VaultImageWorkbench rendering", () => {
   it("places the thumbnail first and the preview mode toggle directly below it", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+    const toggleRow = html.indexOf("data-vault-image-preview-toggle-row")
+    const toggle = html.indexOf("data-vault-image-preview-toggle")
     const preview = html.indexOf("data-vault-image-preview")
     const canvas = html.indexOf("data-vault-image-stage")
-    const toggle = html.indexOf("data-vault-image-preview-toggle")
     const adjustments = html.indexOf("data-vault-image-adjustments")
 
-    expect(preview).toBeGreaterThan(-1)
+    expect(toggleRow).toBeGreaterThan(-1)
+    expect(toggle).toBeGreaterThan(toggleRow)
+    expect(preview).toBeGreaterThan(toggleRow)
     expect(canvas).toBeGreaterThan(preview)
-    expect(toggle).toBeGreaterThan(canvas)
-    expect(adjustments).toBeGreaterThan(toggle)
+    expect(adjustments).toBeGreaterThan(canvas)
+    expect(html).toContain("SHOW:")
+    expect(html).toContain("ORIGINAL")
+    expect(html).toContain("EDITS")
     expect(html).not.toContain('title="selected-image.png"')
     expect(html).not.toContain("<h3")
     expect(html).not.toContain("Source 640")
@@ -41,6 +46,7 @@ describe("VaultImageWorkbench rendering", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
 
     expect(html).toContain('data-vault-image-adjustment-selector')
+    expect(html).toContain('data-vt-studio-dropdown-variant="split-left"')
     expect(html).toContain('data-vault-image-adjustment-active="brightness"')
     for (const label of ["BRIGHTNESS", "CONTRAST", "SATURATION", "HUE", "WARMTH", "TINT", "SHARPNESS", "NOISE"]) {
       expect(html).toContain(label)
