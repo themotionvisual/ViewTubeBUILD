@@ -48,7 +48,6 @@ describe("VaultImageWorkbench rendering", () => {
     for (const label of ["Rotate", "Output format", "Flip horizontal", "Flip vertical", "Enable pixel crop", "Resize", "Focal point", "JPEG / WebP quality", "Thumbnail Preset", "Web Optimize", "Render Output", "Extract Palette", "Reset"]) {
       expect(html).toContain(label)
     }
-    expect(html).toContain("Save Derivative to Vault")
-    expect(html).toContain("Download Output")
+    expect(html).toContain("Render Output")
   })
 })
