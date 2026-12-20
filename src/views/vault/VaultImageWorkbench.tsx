@@ -4,7 +4,7 @@ import {
   StudioCheckbox,
   StudioDoubleSideTextCounter,
   StudioNumberInput,
-  StudioSegmentedButton,
+  StudioSplitLeftDropdown,
   StudioSlider,
   StudioSideTextCounter,
   StudioDoubleSideToggle,
@@ -423,6 +423,17 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
 
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-md border-2 border-current p-3" data-vault-image-workbench aria-label="Image Workbench">
+      <div className="flex min-w-0 items-center justify-end gap-2" data-vault-image-preview-toggle-row>
+        <span className="text-xs font-black uppercase">SHOW:</span>
+        <StudioWordToggle
+          size="28"
+          aria-label="Preview mode"
+          data-vault-image-preview-toggle
+          words={["ORIGINAL", "EDITS"]}
+          value={!showOriginal}
+          onValueChange={(value) => setShowOriginal(!value)}
+        />
+      </div>
       <div data-vault-image-preview className="sticky top-0 z-10 flex min-w-0 flex-col gap-2 rounded-md border-2 border-current bg-white p-2">
         <div
           className="flex w-full justify-center rounded border-2 border-current"
@@ -466,23 +477,15 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
             </div>
           )}
         </div>
-        <StudioWordToggle
-          size="28"
-          aria-label="Preview mode"
-          data-vault-image-preview-toggle
-          words={["SHOW EDITS", "SHOW ORIGINAL"]}
-          value={showOriginal}
-          onValueChange={setShowOriginal}
-        />
       </div>
 
       <div className="flex min-w-0 flex-col gap-2" data-vault-image-adjustments>
-        <StudioSegmentedButton
+        <StudioSplitLeftDropdown
           sizeVariant="compact"
           ariaLabel="Image adjustment setting"
           data-vault-image-adjustment-selector
           value={selectedAdjustment}
-          onValueChange={(value) => setSelectedAdjustment(value as VaultImageAdjustmentKey)}
+          onChange={(value) => setSelectedAdjustment(value as VaultImageAdjustmentKey)}
           options={ADJUSTMENT_CONTROLS.map(({ key, label }) => ({ value: key, label: label.replace(" / Temp", "").toUpperCase() }))}
         />
         <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(64px,1fr)] items-stretch gap-2" data-vault-image-adjustment-row>
