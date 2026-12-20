@@ -115,6 +115,13 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string; 
   { title: "Split-left Badge Switch Composition", family: "compositions" },
   { title: "Shared Chevron Stepper Composition · Counter / Arrow / Bar", family: "compositions" },
   { title: "Studio Data Visual Module · Split-Left Header + Controller Grid + Stats Bar", family: "compositions" },
+  { title: "Studio Split Switch Row · Left / Right Rail", family: "choice-toggles" },
+  { title: "Progress & Health · Progress Bar + Meter Row", family: "steppers-sliders" },
+  { title: "Studio Adjustment Sliders · Image Controls", family: "steppers-sliders" },
+  { title: "Studio Settings Panel · Vault Settings", family: "modules-frames" },
+  { title: "Studio Asset Module · Media / Square / Tall / Half", family: "modules-frames" },
+  { title: "Studio Storyboard Reel · Story Sequence", family: "compositions" },
+  { title: "Studio Sub-Toolbox Maker · Palette Builder", family: "compositions" },
   // 15 Overlays & Feedback
   { title: "Studio Overlays & Feedback · Tooltip, Popover, Modal, Drawer, Alert, Toast", family: "overlays-feedback" },
 ]
@@ -144,6 +151,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
   "StudioSpectrumIcon", "StudioIconBadge", "StudioMetricIcon",
   "StudioVideoCatalogDropdown", "StudioTagInputEditor",
   "StudioDataVisualModule", "StudioTooltip", "StudioPopover", "StudioModal", "StudioDrawer", "StudioAlert", "StudioToastStack", "StudioVideoStandIn", "StudioResourceSplitButton",
+  "StudioSplitSwitchRow", "StudioProgressBar", "StudioMeterRow", "StudioSettingsPanel", "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker",
   "StudioCalendarEventChip", "StudioCalendarMultiDayBar", "StudioCalendarThumbnailEventChip", "StudioCalendarMediaRail",
 ] as const
 
@@ -193,22 +201,22 @@ export const isAllowedCombinedModuleTitle = (title: string): boolean =>
 type Matcher = { family: ConfirmedCatalogFamilyId; title?: RegExp; componentNames?: string[] }
 const CLASSIFIERS: Matcher[] = [
   { family: "representatives", title: /Direct Imported Primitive Representatives|Primitive Representatives · Standard/ },
-  { family: "choice-toggles", title: /44px StudioSwitch|44px StudioRadio|Switches, Radios & Checkboxes|Word Toggles?|Arrow \/ Side \/ Double Side \/ Bar Toggles|Arrow Toggle|Side Toggle|Double Side Toggle|Bar Toggle|StudioSwitch|StudioRadio|StudioCheckbox|StudioXCheckbox|StudioWordToggle|StudioVerticalWordToggle|StudioArrowToggle|StudioSideToggle|StudioDoubleSideToggle|StudioBarToggle|StudioChoice|Compatibility Control Exports/, componentNames: ["CanonicalControlFamilies", "CanonicalWordToggleFamily", "ConfirmedStudioValueToggleFamily"] },
+  { family: "choice-toggles", title: /Studio Split Switch Row|44px StudioSwitch|44px StudioRadio|Switches, Radios & Checkboxes|Word Toggles?|Arrow \/ Side \/ Double Side \/ Bar Toggles|Arrow Toggle|Side Toggle|Double Side Toggle|Bar Toggle|StudioSwitch|StudioRadio|StudioCheckbox|StudioXCheckbox|StudioWordToggle|StudioVerticalWordToggle|StudioArrowToggle|StudioSideToggle|StudioDoubleSideToggle|StudioBarToggle|StudioChoice|Compatibility Control Exports/, componentNames: ["CanonicalControlFamilies", "CanonicalWordToggleFamily", "ConfirmedStudioValueToggleFamily"] },
   { family: "split-text-fields", title: /StudioSideTextCounterIcon|Icon Rail Text Inputs|Icon Button Rail Text Inputs|SplitLeftTextInput|SplitRightTextInput|SplitLeftInput|SearchInput|SideTextCounter/, componentNames: ["ConfirmedStudioSideTextCounterFamily", "ConfirmedStudioSideTextCounterIconFamily", "ConfirmedStudioSplitLeftTextInputFamily", "ConfirmedStudioSplitRightTextInputFamily"] },
   { family: "text-fields", title: /Studio Text Input|Studio Text Area|Studio Text Box|StudioTextInput|StudioTextArea|StudioTextBox|UsernameInput|NumberInput/ },
   { family: "icon-buttons", title: /Square Icon Button|Circle Icon Button|Icon Button ·/ },
   { family: "badges", title: /Split-left Badge|Split-right Badge|Double-split Badge|StudioSplitLeftBadge|StudioSplitRightBadge|StudioDoubleSplitBadge|Closeable Badge|StudioCloseableBadge|StudioEditableCloseableBadge/, componentNames: ["CanonicalSplitBadgeFamily"] },
   { family: "tags-status", title: /SpectrumTag|TagEditor|Tag Editor|Tag Input Editor|Spectrum Tags|Ranked Metadata Tag|Brain Status|StudioBrainStatusBadge|StudioBrainStatusIndicator|StudioLedBadgeTab|Status \/ navigation|LED|StudioSpectrumIcon|StudioIconBadge|StudioMetricIcon|Spectrum \+ Metric Icons|Metric Icons|Semantic Icon/ },
   { family: "counters", title: /Studio Counters|StudioCounter|StudioLeftWordCounter|StudioDoubleSplitWordCounter|DoubleSplitWordCounter|Double Split Word|Double Split Side Counter|Double Split Bar Toggle|Side Counter|Left Word Counter/, componentNames: ["ConfirmedStudioCounterFamily", "ConfirmedStudioLeftWordCounterFamily", "ConfirmedStudioDoubleSplitSideCounterFamily", "ConfirmedStudioDoubleSplitWordCounterFamily"] },
-  { family: "steppers-sliders", title: /StudioSlider|StudioDoubleSplitSlider|Double Split Slider|Slider/, componentNames: ["ConfirmedStudioSliderFamily"] },
+  { family: "steppers-sliders", title: /Progress & Health|Adjustment Sliders|StudioSlider|StudioDoubleSplitSlider|Double Split Slider|Slider/, componentNames: ["ConfirmedStudioSliderFamily"] },
   { family: "dropdowns", title: /Dropdown/, componentNames: ["ConfirmedStudioDropdownFamily"] },
   { family: "buttons", title: /Button ·|Resource Button|Two-Line Button|Split-left Button|Split Button Family|Play\/Pause|StudioSplitLeftButton|StudioDoubleSplitButton|StudioSplitRightButton|StudioTwoLineButton|StudioSplitTwoLineButton/, componentNames: ["ConfirmedStudioButtonFamily", "ConfirmedStudioSplitButtonFamily"] },
-  { family: "modules-frames", title: /Top Split Module|Collapsing|InterModule|Upload Frame|StudioUploadFrame|Two-Line InterModule|Collapsing Two-Line|Icon Title|StudioToneIconTitleModule|Daily Oracle|Interactive Checklist|Spectrum Surface|Multi Section Module|StudioMultiSectionModule|Script Assembly Module|StudioScriptAssemblyModule/ },
+  { family: "modules-frames", title: /Studio Settings Panel|Studio Asset Module|Top Split Module|Collapsing|InterModule|Upload Frame|StudioUploadFrame|Two-Line InterModule|Collapsing Two-Line|Icon Title|StudioToneIconTitleModule|Daily Oracle|Interactive Checklist|Spectrum Surface|Multi Section Module|StudioMultiSectionModule|Script Assembly Module|StudioScriptAssemblyModule/ },
   { family: "accordions-layout", title: /Split Accordion|Snap Accordion|Panel Module|StudioPanelModule|Component Grid|Beta Button Design|StudioBetaButtonDesignModule/ },
   { family: "calendar", title: /Calendar Event|Multi-day|Thumbnail Event|Media Rail|StudioCalendar/ },
   { family: "overlays-feedback", title: /Overlays & Feedback/ },
   { family: "dropdowns", title: /Video Stand-In/ },
-  { family: "compositions", title: /Publishing Card|Layout Builder|Data Visual Module|Counter \\+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper/ },
+  { family: "compositions", title: /Storyboard Reel|Sub-Toolbox Maker|Publishing Card|Layout Builder|Data Visual Module|Counter \\+ Side Toggle|StudioSplitLeftBadgeSwitch|Split-left Badge Switch Composition|Shared Chevron Stepper/ },
 ]
 
 export const classifyConfirmedCatalogTitle = (title: string, componentName = ""): ConfirmedCatalogFamilyId => {
