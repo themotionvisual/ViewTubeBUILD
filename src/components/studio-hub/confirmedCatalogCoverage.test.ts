@@ -194,4 +194,34 @@ describe("Confirmed Primitive Library coverage of the real Studio barrel", () =>
     const duplicated = rows.filter((row, index) => rows.indexOf(row) !== index)
     expect(duplicated, `Identical representative rows: ${duplicated.length}`).toEqual([])
   })
+  it("registers all eight PR 257 Vault specimens as direct primitive representatives", () => {
+    const start = catalog.indexOf('data-vt-confirmed-representatives="true"')
+    const end = catalog.indexOf("</Family>", start)
+    const representatives = catalog.slice(start, end)
+    for (const name of [
+      "StudioSplitSwitchRow", "StudioProgressBar", "StudioMeterRow", "StudioSettingsPanel",
+      "StudioAssetModule", "StudioStoryboardReel", "StudioAdjustmentSliders", "StudioSubToolboxMaker",
+    ]) {
+      expect(representatives, name).toContain(`data-vt-library-component="${name}"`)
+      expect(representatives, name).toContain(`only={["${name}"]}`)
+    }
+  })
+
+  it("places all eight PR 257 Vault specimens in the correct classified family modules", () => {
+    const placements = [
+      ["StudioSplitSwitchRow", "Studio Split Switch Row · Left / Right Rail"],
+      ["StudioProgressBar", "Progress & Health · Progress Bar + Meter Row"],
+      ["StudioMeterRow", "Progress & Health · Progress Bar + Meter Row"],
+      ["StudioAdjustmentSliders", "Studio Adjustment Sliders · Image Controls"],
+      ["StudioSettingsPanel", "Studio Settings Panel · Vault Settings"],
+      ["StudioAssetModule", "Studio Asset Module · Media / Square / Tall / Half"],
+      ["StudioStoryboardReel", "Studio Storyboard Reel · Story Sequence"],
+      ["StudioSubToolboxMaker", "Studio Sub-Toolbox Maker · Palette Builder"],
+    ] as const
+    for (const [name, title] of placements) {
+      expect(catalog, name + " family placement").toContain(`title="${title.replace("&", "&amp;")}"`)
+      expect(CONFIRMED_CATALOG_MODULE_INVENTORY.some((item) => item.title === title), title).toBe(true)
+    }
+  })
+
 })
