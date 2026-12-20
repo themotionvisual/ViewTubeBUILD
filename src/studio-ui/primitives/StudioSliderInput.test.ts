@@ -3,7 +3,7 @@ import { resolveStudioSliderInputValue } from "./StudioSliderInput"
 
 describe("resolveStudioSliderInputValue", () => {
   const bounds = { min: -100, max: 100, step: 1 }
-  it("accepts negative three-digit values", () => {
+  it("clamps negative values below the minimum", () => {
     expect(resolveStudioSliderInputValue("-222", bounds)).toBe(-100)
   })
   it("snaps values to the step grid anchored at min", () => {

@@ -50,13 +50,18 @@ export const StudioSliderInput: React.FC<StudioSliderInputProps> = ({
   const current = Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
   const display = String(Number(current.toFixed(precision)))
   const [draft, setDraft] = React.useState<string | null>(null)
+  const discardDraftOnBlurRef = React.useRef(false)
 
   const commit = (raw: string) => {
     const next = resolveStudioSliderInputValue(raw, bounds)
     setDraft(null)
     if (next !== null && next !== current) onValueChange(next)
   }
-  const nudge = (direction: -1 | 1) => commit(String(current + direction * safeStep))
+  const nudge = (direction: -1 | 1) => {
+    const draftValue = draft === null ? null : resolveStudioSliderInputValue(draft, bounds)
+    const baseValue = draftValue ?? current
+    commit(String(baseValue + direction * safeStep))
+  }
 
   return (
     <div
@@ -91,10 +96,17 @@ export const StudioSliderInput: React.FC<StudioSliderInputProps> = ({
         value={draft ?? display}
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => { if (/^-?\d*[.,]?\d*$/.test(event.target.value)) setDraft(event.target.value) }}
-        onBlur={(event) => commit(event.currentTarget.value)}
+        onBlur={(event) => {
+          if (discardDraftOnBlurRef.current) {
+            discardDraftOnBlurRef.current = false
+            setDraft(null)
+            return
+          }
+          commit(event.currentTarget.value)
+        }}
         onKeyDown={(event) => {
           if (event.key === "Enter") { event.preventDefault(); commit(event.currentTarget.value) }
-          else if (event.key === "Escape") { event.preventDefault(); setDraft(null); event.currentTarget.blur() }
+          else if (event.key === "Escape") { event.preventDefault(); discardDraftOnBlurRef.current = true; setDraft(null); event.currentTarget.blur() }
           else if (event.key === "ArrowUp") { event.preventDefault(); nudge(1) }
           else if (event.key === "ArrowDown") { event.preventDefault(); nudge(-1) }
         }}
