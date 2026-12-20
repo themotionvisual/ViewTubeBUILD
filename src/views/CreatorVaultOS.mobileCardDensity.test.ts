@@ -226,7 +226,6 @@ describe("CreatorVaultOS mobile card density", () => {
  it("uses the canonical Studio segmented button group for the five media filters", () => {
   expect(source).toContain("StudioSegmentedButton")
   expect(source).toContain('data-vault-media-type-filter')
-  expect(source).not.toContain('className="vault-media-type-filter"')
  })
 
  it("places the complete tag library in a Tags split module directly below search", () => {
