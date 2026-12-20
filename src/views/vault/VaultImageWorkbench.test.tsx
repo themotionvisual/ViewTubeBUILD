@@ -19,15 +19,35 @@ const selectedImage: VaultAsset = {
 }
 
 describe("VaultImageWorkbench rendering", () => {
-  it("renders the image editing workbench for the selected image asset", () => {
+  it("renders the live preview above all adjustment controls", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
 
     expect(html).toContain('data-vault-image-workbench')
     expect(html).toContain('aria-label="Image Workbench"')
-    expect(html).toContain("selected-image.png")
-    expect(html).toContain("Apply &amp; Preview")
-    expect(html).toContain("Extract Palette")
-    expect(html).toContain("Hue")
-    expect(html).toContain('aria-label="Hue"')
+    expect(html).toContain('data-vault-image-preview')
+    expect(html).toContain('data-vault-image-preview-toggle')
+    expect(html).toContain("SHOW EDITS")
+    expect(html).toContain("SHOW ORIGINAL")
+    expect(html.indexOf("data-vault-image-preview")).toBeLessThan(html.indexOf("data-vault-image-adjustments"))
+    expect(html).not.toContain("Non-destructive live edits")
+    expect(html).not.toContain("lucide-image")
+  })
+
+  it("renders all eight live adjustment sliders including hue", () => {
+    const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+
+    for (const label of ["Brightness", "Contrast", "Saturation", "Hue", "Warmth / Temp", "Tint", "Sharpness", "Noise"]) {
+      expect(html).toContain(label)
+    }
+    expect(html).toContain('data-vault-image-adjustments')
+  })
+
+  it("keeps crop, transform, presets, palette and derivative output actions", () => {
+    const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+
+    for (const label of ["Rotate", "Output format", "Flip horizontal", "Flip vertical", "Enable pixel crop", "Resize", "Focal point", "JPEG / WebP quality", "Thumbnail Preset", "Web Optimize", "Render Output", "Extract Palette", "Reset"]) {
+      expect(html).toContain(label)
+    }
+    expect(html).toContain("Render Output")
   })
 })
