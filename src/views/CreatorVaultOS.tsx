@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { StudioLegendMultiDropdown, StudioSegmentedButton, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
+import { StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
+import { StudioSegmentedButton } from "../studio-ui"
 import {
  Archive,
  Database,
@@ -2161,13 +2162,13 @@ const CreatorVaultOS: React.FC = () => {
          ×
         </button>
        </div>
+       <div data-vault-tags-module>
        <SubToolbox
         title="Tags"
         icon={<Tag />}
         paletteIndex={3}
         isOpenInitial
         persistenceId="vault-tag-filter-module"
-        data-vault-tags-module
        >
         <div className="flex flex-col gap-2">
          <div className="flex flex-wrap gap-1">
@@ -2212,6 +2213,7 @@ const CreatorVaultOS: React.FC = () => {
          </div>
         </div>
        </SubToolbox>
+       </div>
        <div data-vault-toolbar-secondary className="grid grid-cols-2 items-start gap-2 xl:grid-cols-1">
         <div className="min-w-0">
         <button
