@@ -10,7 +10,7 @@ import {
   StudioSquareIconButton,
   StudioTextBox,
   StudioWordToggle,
-} from "../../studio-ui/primitives/StudioControls"
+} from "../../studio-ui"
 import { SubToolboxInnerActionButton } from "../../components/Toolbox"
 import { SubToolboxStatePanel } from "../../components/subtoolbox/SubToolboxPrimitives"
 import { createImportedVaultAsset } from "../../services/vaultAdapter"
