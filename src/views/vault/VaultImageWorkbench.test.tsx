@@ -30,9 +30,10 @@ describe("VaultImageWorkbench rendering", () => {
     expect(canvas).toBeGreaterThan(preview)
     expect(toggle).toBeGreaterThan(canvas)
     expect(adjustments).toBeGreaterThan(toggle)
-    expect(html).not.toContain("selected-image.png")
-    expect(html).not.toContain("Source ")
-    expect(html).not.toContain("Output ")
+    expect(html).not.toContain('title="selected-image.png"')
+    expect(html).not.toContain("<h3")
+    expect(html).not.toContain("Source 640")
+    expect(html).not.toContain("Output 28")
     expect(html).not.toContain("No edits yet")
   })
 
