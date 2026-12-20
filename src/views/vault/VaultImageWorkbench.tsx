@@ -4,13 +4,13 @@ import {
   StudioCheckbox,
   StudioDoubleSideTextCounter,
   StudioSplitLeftDropdown,
-  StudioSliderInput,
   StudioSideTextCounter,
   StudioDoubleSideToggle,
   StudioSquareIconButton,
   StudioTextBox,
   StudioWordToggle,
 } from "../../studio-ui"
+import { StudioSliderInput } from "../../studio-ui/primitives/StudioSliderInput"
 import { SubToolboxInnerActionButton } from "../../components/Toolbox"
 import { SubToolboxStatePanel } from "../../components/subtoolbox/SubToolboxPrimitives"
 import { createImportedVaultAsset } from "../../services/vaultAdapter"
