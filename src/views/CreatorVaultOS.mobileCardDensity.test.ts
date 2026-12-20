@@ -250,10 +250,11 @@ describe("CreatorVaultOS mobile card density", () => {
  it("provides a 20px spectrum tag editor with persistent custom tags and rename mode", () => {
   expect(source).toContain('data-vault-tag-entry')
   expect(source).toContain('placeholder="ADD TAG"')
-  expect(source).toContain('aria-label="Add tag"')
-  expect(source).toContain('aria-label="Edit tags"')
+  expect(source).toContain('label={editingTagKey ? "Save tag" : "Add tag"}')
+  expect(source).toContain('label={tagEditMode ? "Done" : "Edit tags"}')
   expect(source).toContain('size="20px"')
-  expect(source).toContain('data-vault-tag-edit-mode')
+  expect(source).toContain('data-vt-studio-tag-edit-mode')
+  expect(source).toContain('tagRenames')
   expect(source).toContain('customTags')
  })
 
