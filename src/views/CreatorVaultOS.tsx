@@ -267,6 +267,7 @@ const CreatorVaultOS: React.FC = () => {
  const [filterKind, setFilterKind] = useState<"all" | VaultAssetKind>(initialWorkspace.filterKind)
  const [libraryLimit, setLibraryLimit] = useState(100)
  const [selectedTags, setSelectedTags] = useState<string[]>(initialWorkspace.selectedTags.map(normalizeVaultTag))
+ const [customTags, setCustomTags] = useState<string[]>(initialWorkspace.customTags || [])
  const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>(initialWorkspace.selectedGroupIds)
  const [tagMatch, setTagMatch] = useState<"any" | "all">(initialWorkspace.tagMatch)
  const [source, setSource] = useState(initialWorkspace.source)
@@ -853,14 +854,14 @@ const CreatorVaultOS: React.FC = () => {
   const labels = new Map<string, string>()
   for (const tag of CORE_TAGS) labels.set(normalizeVaultTag(tag), tag)
   for (const option of tagOptions) if (!labels.has(option.value)) labels.set(option.value, option.label)
-  for (const tag of initialWorkspace.customTags || []) {
+  for (const tag of customTags) {
    const key = normalizeVaultTag(tag)
    if (key && !labels.has(key)) labels.set(key, tag)
   }
   return [...CORE_TAGS, ...[...labels.entries()]
    .filter(([key]) => !CORE_TAGS.some((tag) => normalizeVaultTag(tag) === key))
    .map(([, label]) => label).sort((a, b) => a.localeCompare(b))]
- }, [tagOptions, initialWorkspace.customTags])
+ }, [tagOptions, customTags])
  useEffect(() => {
   setAttentionNoteDraft(
    selectedAsset && typeof selectedAsset.metadata?.attentionNote === "string"
@@ -1011,9 +1012,11 @@ const CreatorVaultOS: React.FC = () => {
   setCollectionRefresh((value) => value + 1)
  }
 
- const persistCustomTags = (customTags: string[]) => {
+ const persistCustomTags = (nextTags: string[]) => {
+  const normalized = Array.from(new Map(nextTags.map((tag) => [normalizeVaultTag(tag), tag.trim()])).values()).filter(Boolean)
   const workspace = readVaultWorkspaceState()
-  writeVaultWorkspaceState({ ...workspace, customTags: Array.from(new Set(customTags.map((tag) => tag.trim()).filter(Boolean))) })
+  writeVaultWorkspaceState({ ...workspace, customTags: normalized })
+  setCustomTags(normalized)
  }
 
  const commitTagDraft = () => {
@@ -2220,7 +2223,7 @@ const CreatorVaultOS: React.FC = () => {
         isOpenInitial
         persistenceId="vault-tag-filter-module"
        >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2" data-vt-studio-tag-edit-mode={tagEditMode ? "true" : "false"}>
          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1" data-vault-tag-entry>
           <StandardInput
            value={tagDraft}
@@ -2236,7 +2239,7 @@ const CreatorVaultOS: React.FC = () => {
           />
           <SubToolboxInnerActionButton
            label={tagEditMode ? "Done" : "Edit tags"}
-           tone={tagEditMode ? "green" : "neutral"}
+           tone="green"
            onClick={() => {
             setTagEditMode((editing) => !editing)
             setEditingTagKey(null)
