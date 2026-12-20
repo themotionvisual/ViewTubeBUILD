@@ -52,10 +52,13 @@ describe("VaultImageWorkbench rendering", () => {
       expect(html).toContain(label)
     }
     expect(html).toContain('data-vault-image-adjustment-slider')
-    expect(html).toContain('data-vt-studio-slider="double-split"')
+    expect(html).toContain('data-vt-studio-slider-input="true"')
+    expect(html).toContain('data-vt-library-component="StudioSliderInput"')
     expect(html).toContain('aria-label="Brightness value"')
-    expect(html).toContain('aria-label="Brightness"')
-    expect(html).toContain('data-vault-image-adjustment-number')
+    expect(html).toContain('aria-label="Reset Brightness value"')
+    expect(html).toContain('aria-label="Increase Brightness value"')
+    expect(html).toContain('aria-label="Decrease Brightness value"')
+    expect(html).not.toContain('data-vault-image-adjustment-number')
     expect(html).not.toContain('data-vault-image-adjustment-grid')
   })
 
