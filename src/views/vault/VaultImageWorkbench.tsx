@@ -202,7 +202,6 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
   const cropOnView = mapVaultImageRectToView(crop, sourceDimensions.width, sourceDimensions.height, orientation)
   const basis = cropEnabled ? crop : sourceDimensions
   const turned = vaultImageViewSize(basis.width, basis.height, transform.rotation)
-  const outputDimensions = resolveVaultImageOutputDimensions(turned.width, turned.height, transform)
   const resizePercent = transform.resizeWidth !== null
     ? Math.round((transform.resizeWidth / Math.max(1, turned.width)) * 100)
     : transform.resizeHeight !== null
@@ -422,7 +421,6 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
   const activeAdjustmentValue = adjustments[selectedAdjustment]
   const updateActiveAdjustment = (value: number) => patchTransform({ [selectedAdjustment]: Math.max(-100, Math.min(100, value)) })
   const stageAspect = canvasSize.width / Math.max(1, canvasSize.height)
-  const editedCount = VAULT_IMAGE_ADJUSTMENT_KEYS.filter((key) => adjustments[key] !== 0).length
   const cropPercent = (value: number, total: number) => `${(value / Math.max(1, total)) * 100}%`
 
   return (
@@ -607,7 +605,6 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
             }}
             className="min-w-0 w-full"
           />
-          <StudioSquareIconButton label="Reset resize to original size" tooltip={`Original: ${turned.width} × ${turned.height}px`} icon={<RotateCcw aria-hidden="true" size={14} />} onClick={() => patchTransform({ resizeWidth: null, resizeHeight: null, preserveAspectRatio: true })} />
         </div>
       </div>
 
