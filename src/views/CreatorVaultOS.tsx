@@ -9,7 +9,6 @@ import {
  FileImage,
  FileText,
  Filter,
- Search,
  Tag,
  UploadCloud,
  Video,
@@ -855,10 +854,6 @@ const CreatorVaultOS: React.FC = () => {
    .filter(([key]) => !CORE_TAGS.some((tag) => normalizeVaultTag(tag) === key))
    .map(([, label]) => label).sort((a, b) => a.localeCompare(b))]
  }, [tagOptions])
- const tagLegendOptions = useMemo(() => [
-  ...tagOptions.map((option) => ({ value: option.value, label: `${option.label.toUpperCase()} · ${option.count}` })),
-  { value: "__untagged__", label: `UNTAGGED · ${allAssets.filter((asset) => !(asset.tags || []).some((tag) => tag.trim())).length}` },
- ], [tagOptions, allAssets])
  useEffect(() => {
   setAttentionNoteDraft(
    selectedAsset && typeof selectedAsset.metadata?.attentionNote === "string"
