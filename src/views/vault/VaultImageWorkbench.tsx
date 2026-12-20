@@ -3,10 +3,11 @@ import { RotateCcw } from "lucide-react"
 import {
   StudioCheckbox,
   StudioDoubleSideTextCounter,
-  StudioDoubleSplitSlider,
+  StudioNumberInput,
+  StudioSegmentedButton,
+  StudioSlider,
   StudioSideTextCounter,
-  StudioSideToggle,
-  StudioSplitLeftDropdown,
+  StudioDoubleSideToggle,
   StudioSquareIconButton,
   StudioTextBox,
   StudioWordToggle,
@@ -19,13 +20,11 @@ import { resolveVaultMediaOperationPlan } from "../../services/vaultMediaOperati
 import { computeVaultImagePalette } from "../../services/vaultImagePalette"
 import {
   DEFAULT_VAULT_IMAGE_TRANSFORM,
-  VAULT_IMAGE_ADJUSTMENT_KEYS,
   createVaultImagePreviewProxy,
   mapVaultImageRectFromView,
   mapVaultImageRectToView,
   normalizeVaultImageCrop,
   renderVaultImagePreview,
-  resolveVaultImageOutputDimensions,
   transformVaultImage,
   vaultImageAdjustmentsOf,
   vaultImageViewSize,
@@ -107,6 +106,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
   const [palette, setPalette] = React.useState<string[]>([])
   const [focalPoint, setFocalPoint] = React.useState({ x: 50, y: 50 })
   const [showOriginal, setShowOriginal] = React.useState(false)
+  const [selectedAdjustment, setSelectedAdjustment] = React.useState<VaultImageAdjustmentKey>("brightness")
   const [proxyVersion, setProxyVersion] = React.useState(0)
   const [previewStatus, setPreviewStatus] = React.useState<"loading" | "ready" | "failed">("loading")
   const [viewSize, setViewSize] = React.useState({ width: 1, height: 1 })
@@ -200,7 +200,11 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
   const cropOnView = mapVaultImageRectToView(crop, sourceDimensions.width, sourceDimensions.height, orientation)
   const basis = cropEnabled ? crop : sourceDimensions
   const turned = vaultImageViewSize(basis.width, basis.height, transform.rotation)
-  const outputDimensions = resolveVaultImageOutputDimensions(turned.width, turned.height, transform)
+  const resizePercent = transform.resizeWidth !== null
+    ? Math.round((transform.resizeWidth / Math.max(1, turned.width)) * 100)
+    : transform.resizeHeight !== null
+      ? Math.round((transform.resizeHeight / Math.max(1, turned.height)) * 100)
+      : 100
   const cropIsPartial = crop.x > 0 || crop.y > 0 || crop.width < sourceDimensions.width || crop.height < sourceDimensions.height
 
   const pointerToView = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -411,28 +415,15 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
   }
 
   const adjustments = vaultImageAdjustmentsOf(transform)
+  const activeAdjustment = ADJUSTMENT_CONTROLS.find((control) => control.key === selectedAdjustment) ?? ADJUSTMENT_CONTROLS[0]
+  const activeAdjustmentValue = adjustments[selectedAdjustment]
+  const updateActiveAdjustment = (value: number) => patchTransform({ [selectedAdjustment]: Math.max(-100, Math.min(100, value)) })
   const stageAspect = canvasSize.width / Math.max(1, canvasSize.height)
-  const editedCount = VAULT_IMAGE_ADJUSTMENT_KEYS.filter((key) => adjustments[key] !== 0).length
   const cropPercent = (value: number, total: number) => `${(value / Math.max(1, total)) * 100}%`
 
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-md border-2 border-current p-3" data-vault-image-workbench aria-label="Image Workbench">
-      <header className="flex items-center">
-        <h3 className="text-sm font-black uppercase">IMAGE WORKBENCH</h3>
-      </header>
-
       <div data-vault-image-preview className="sticky top-0 z-10 flex min-w-0 flex-col gap-2 rounded-md border-2 border-current bg-white p-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-xs font-black uppercase" title={asset.name}>{asset.name}</span>
-          <StudioWordToggle
-            size="28"
-            aria-label="Preview mode"
-            data-vault-image-preview-toggle
-            words={["SHOW EDITS", "SHOW ORIGINAL"]}
-            value={showOriginal}
-            onValueChange={setShowOriginal}
-          />
-        </div>
         <div
           className="flex w-full justify-center rounded border-2 border-current"
           style={{ backgroundImage: "conic-gradient(#d8d8d8 25%, #f4f4f4 0 50%, #d8d8d8 0 75%, #f4f4f4 0)", backgroundSize: "16px 16px" }}
@@ -475,49 +466,75 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
             </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold uppercase opacity-70" aria-live="polite">
-          <span>Source {sourceDimensions.width} × {sourceDimensions.height}</span>
-          <span>Output {outputDimensions.width} × {outputDimensions.height}</span>
-          <span>{showOriginal ? "Showing original" : editedCount || transform.rotation || transform.flipHorizontal || transform.flipVertical || cropEnabled ? "Live edits" : "No edits yet"}</span>
-          {cropEnabled && !showOriginal ? <span>Drag the image to set the crop · drag inside the box to move it</span> : null}
-        </div>
+        <StudioWordToggle
+          size="28"
+          aria-label="Preview mode"
+          data-vault-image-preview-toggle
+          words={["SHOW EDITS", "SHOW ORIGINAL"]}
+          value={showOriginal}
+          onValueChange={setShowOriginal}
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2" data-vault-image-adjustments>
-        {ADJUSTMENT_CONTROLS.map(({ key, label, hint }) => (
-          <div key={key} className="flex min-w-0 flex-col gap-1">
-            <FieldLabel hint={hint}>{label}</FieldLabel>
-            <StudioDoubleSplitSlider
-              ariaLabel={label}
-              value={adjustments[key]}
-              min={-100}
-              max={100}
-              step={1}
-              onValueChange={(value) => patchTransform({ [key]: value })}
-            />
-          </div>
-        ))}
+      <div className="flex min-w-0 flex-col gap-2" data-vault-image-adjustments>
+        <StudioSegmentedButton
+          sizeVariant="compact"
+          ariaLabel="Image adjustment setting"
+          data-vault-image-adjustment-selector
+          value={selectedAdjustment}
+          onValueChange={(value) => setSelectedAdjustment(value as VaultImageAdjustmentKey)}
+          options={ADJUSTMENT_CONTROLS.map(({ key, label }) => ({ value: key, label: label.replace(" / Temp", "").toUpperCase() }))}
+        />
+        <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(64px,1fr)] items-stretch gap-2" data-vault-image-adjustment-row>
+          <StudioSlider
+            size="standard"
+            layout="double"
+            leftControls="reset"
+            rightControls="counter"
+            resetValue={0}
+            ariaLabel={`${activeAdjustment.label} value`}
+            data-vault-image-adjustment-slider
+            value={activeAdjustmentValue}
+            min={-100}
+            max={100}
+            step={1}
+            onValueChange={updateActiveAdjustment}
+          />
+          <StudioNumberInput
+            sizeVariant="standard"
+            data-vault-image-adjustment-number
+            aria-label={activeAdjustment.label}
+            value={String(activeAdjustmentValue)}
+            min={-100}
+            max={100}
+            step={1}
+            inputMode="numeric"
+            onChange={(event) => {
+              const next = Number(event.currentTarget.value)
+              if (event.currentTarget.value.trim() !== "" && Number.isFinite(next)) updateActiveAdjustment(next)
+            }}
+            className="min-w-0 w-full"
+          />
+        </div>
+        <span className="text-[10px] font-bold uppercase opacity-55" data-vault-image-adjustment-active={selectedAdjustment}>{activeAdjustment.hint}</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3" data-vault-image-rotate-format-row>
-        <div className="flex min-w-0 flex-col gap-1">
-          <FieldLabel>Rotate</FieldLabel>
-          <StudioSideToggle
-            ariaLabel="Rotate"
-            options={ROTATION_OPTIONS}
-            value={`${transform.rotation}°`}
-            onValueChange={(value) => patchTransform({ rotation: parseInt(value, 10) || 0 })}
-          />
-        </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <FieldLabel>Output format</FieldLabel>
-          <StudioSplitLeftDropdown
-            ariaLabel="Output format"
-            options={FORMAT_OPTIONS}
-            value={transform.outputFormat}
-            onChange={(value) => patchTransform({ outputFormat: value as VaultImageOutputFormat })}
-          />
-        </div>
+      <div className="flex min-w-0 flex-col gap-1" data-vault-image-rotate-format-toggle>
+        <StudioDoubleSideToggle
+          size="standard"
+          left={{
+            ariaLabel: "Rotate",
+            options: ROTATION_OPTIONS,
+            value: `${transform.rotation}°`,
+            onValueChange: (value) => patchTransform({ rotation: parseInt(value, 10) || 0 }),
+          }}
+          right={{
+            ariaLabel: "Output format",
+            options: ["PNG", "JPEG", "WEBP"],
+            value: transform.outputFormat === "image/jpeg" ? "JPEG" : transform.outputFormat === "image/webp" ? "WEBP" : "PNG",
+            onValueChange: (value) => patchTransform({ outputFormat: value === "JPEG" ? "image/jpeg" : value === "WEBP" ? "image/webp" : "image/png" }),
+          }}
+        />
       </div>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -548,17 +565,44 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-col gap-1">
-        <FieldLabel hint="px · blank keeps original">Resize · Width / Height</FieldLabel>
-        <div className="flex min-w-0 items-stretch gap-2">
-          <div className="min-w-0 flex-1">
-            <StudioDoubleSideTextCounter
-              ariaLabel="Resize"
-              left={{ ariaLabel: "Resize width", value: transform.resizeWidth ?? "", min: 1, max: 16384, step: 1, inputMode: "numeric", placeholder: String(outputDimensions.width), onValueChange: (value) => patchTransform({ resizeWidth: parseCount(value) }) }}
-              right={{ ariaLabel: "Resize height", value: transform.resizeHeight ?? "", min: 1, max: 16384, step: 1, inputMode: "numeric", placeholder: String(outputDimensions.height), onValueChange: (value) => patchTransform({ resizeHeight: parseCount(value) }) }}
-            />
-          </div>
-          <StudioSquareIconButton label="Reset resize to original size" tooltip={`Original: ${basis.width} × ${basis.height}px`} icon={<RotateCcw aria-hidden="true" size={14} />} onClick={() => patchTransform({ resizeWidth: null, resizeHeight: null })} />
+      <div className="flex min-w-0 flex-col gap-1" data-vault-image-resize-percent>
+        <FieldLabel hint="% · aspect ratio locked">Resize</FieldLabel>
+        <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(64px,1fr)] items-stretch gap-2">
+          <StudioSlider
+            size="standard"
+            layout="double"
+            leftControls="reset"
+            rightControls="counter"
+            resetValue={100}
+            ariaLabel="Resize percentage"
+            value={Math.max(1, Math.min(800, resizePercent))}
+            min={1}
+            max={800}
+            step={1}
+            onValueChange={(value) => patchTransform({
+              preserveAspectRatio: true,
+              resizeWidth: Math.max(1, Math.round(turned.width * value / 100)),
+              resizeHeight: Math.max(1, Math.round(turned.height * value / 100)),
+            })}
+          />
+          <StudioNumberInput
+            sizeVariant="standard"
+            aria-label="Resize percentage"
+            value={String(resizePercent)}
+            min={1}
+            max={800}
+            step={1}
+            inputMode="numeric"
+            onChange={(event) => {
+              const next = Number(event.currentTarget.value)
+              if (event.currentTarget.value.trim() !== "" && Number.isFinite(next)) patchTransform({
+                preserveAspectRatio: true,
+                resizeWidth: Math.max(1, Math.round(turned.width * Math.max(1, Math.min(800, next)) / 100)),
+                resizeHeight: Math.max(1, Math.round(turned.height * Math.max(1, Math.min(800, next)) / 100)),
+              })
+            }}
+            className="min-w-0 w-full"
+          />
         </div>
       </div>
 

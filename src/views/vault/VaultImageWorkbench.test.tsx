@@ -19,33 +19,59 @@ const selectedImage: VaultAsset = {
 }
 
 describe("VaultImageWorkbench rendering", () => {
-  it("renders the live preview above all adjustment controls", () => {
+  it("places the thumbnail first and the preview mode toggle directly below it", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+    const preview = html.indexOf("data-vault-image-preview")
+    const canvas = html.indexOf("data-vault-image-stage")
+    const toggle = html.indexOf("data-vault-image-preview-toggle")
+    const adjustments = html.indexOf("data-vault-image-adjustments")
 
-    expect(html).toContain('data-vault-image-workbench')
-    expect(html).toContain('aria-label="Image Workbench"')
-    expect(html).toContain('data-vault-image-preview')
-    expect(html).toContain('data-vault-image-preview-toggle')
-    expect(html).toContain("SHOW EDITS")
-    expect(html).toContain("SHOW ORIGINAL")
-    expect(html.indexOf("data-vault-image-preview")).toBeLessThan(html.indexOf("data-vault-image-adjustments"))
-    expect(html).not.toContain("Non-destructive live edits")
-    expect(html).not.toContain("lucide-image")
+    expect(preview).toBeGreaterThan(-1)
+    expect(canvas).toBeGreaterThan(preview)
+    expect(toggle).toBeGreaterThan(canvas)
+    expect(adjustments).toBeGreaterThan(toggle)
+    expect(html).not.toContain('title="selected-image.png"')
+    expect(html).not.toContain("<h3")
+    expect(html).not.toContain("Source 640")
+    expect(html).not.toContain("Output 28")
+    expect(html).not.toContain("No edits yet")
   })
 
-  it("renders all eight live adjustment sliders including hue", () => {
+  it("uses one compact segmented selector for all eight live adjustment settings", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
 
-    for (const label of ["Brightness", "Contrast", "Saturation", "Hue", "Warmth / Temp", "Tint", "Sharpness", "Noise"]) {
+    expect(html).toContain('data-vault-image-adjustment-selector')
+    expect(html).toContain('data-vault-image-adjustment-active="brightness"')
+    for (const label of ["BRIGHTNESS", "CONTRAST", "SATURATION", "HUE", "WARMTH", "TINT", "SHARPNESS", "NOISE"]) {
       expect(html).toContain(label)
     }
-    expect(html).toContain('data-vault-image-adjustments')
+    expect(html).toContain('data-vault-image-adjustment-slider')
+    expect(html).toContain('data-vt-studio-slider="double-split"')
+    expect(html).toContain('aria-label="Brightness value"')
+    expect(html).toContain('aria-label="Brightness"')
+    expect(html).toContain('data-vault-image-adjustment-number')
+    expect(html).not.toContain('data-vault-image-adjustment-grid')
   })
 
-  it("keeps crop, transform, presets, palette and derivative output actions", () => {
+  it("uses a double-side toggle for rotation and format", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+    expect(html).toContain('data-vault-image-rotate-format-toggle')
+    expect(html).toContain('aria-label="Rotate"')
+    expect(html).toContain('aria-label="Output format"')
+    expect(html).not.toContain('data-vault-image-rotate-format-row')
+  })
 
-    for (const label of ["Rotate", "Output format", "Flip horizontal", "Flip vertical", "Enable pixel crop", "Resize", "Focal point", "JPEG / WebP quality", "Thumbnail Preset", "Web Optimize", "Render Output", "Extract Palette", "Reset"]) {
+  it("uses one aspect-locked percentage resize control", () => {
+    const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+    expect(html).toContain('data-vault-image-resize-percent')
+    expect(html).toContain('aria-label="Resize percentage"')
+    expect(html).not.toContain('aria-label="Resize width"')
+    expect(html).not.toContain('aria-label="Resize height"')
+  })
+
+  it("keeps crop, transforms, presets, palette and derivative output actions", () => {
+    const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
+    for (const label of ["Flip horizontal", "Flip vertical", "Enable pixel crop", "Focal point", "JPEG / WebP quality", "Thumbnail Preset", "Web Optimize", "Render Output", "Extract Palette", "Reset"]) {
       expect(html).toContain(label)
     }
     expect(html).toContain("Render Output")
