@@ -246,4 +246,22 @@ describe("CreatorVaultOS mobile card density", () => {
   expect(source).not.toContain('title="Asset Library"')
   expect(source).not.toContain('persistenceId="vault-asset-library"')
  })
+
+ it("provides a 20px spectrum tag editor with persistent custom tags and rename mode", () => {
+  expect(source).toContain('data-vault-tag-entry')
+  expect(source).toContain('placeholder="ADD TAG"')
+  expect(source).toContain('aria-label="Add tag"')
+  expect(source).toContain('aria-label="Edit tags"')
+  expect(source).toContain('size="20px"')
+  expect(source).toContain('data-vault-tag-edit-mode')
+  expect(source).toContain('customTags')
+ })
+
+ it("applies every selected tag to all selected assets", () => {
+  expect(source).toContain('data-vault-apply-tags')
+  expect(source).toContain('Apply tags to selected assets')
+  expect(source).toContain('selectedAssetIds')
+  expect(source).toContain('selectedTags')
+  expect(source).toContain('updateVaultAsset')
+ })
 })
