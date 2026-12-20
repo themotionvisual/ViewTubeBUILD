@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
-import { StudioSegmentedButton } from "../studio-ui"
+import { StudioDoubleSplitTextInput, StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
+import { StudioButton, StudioSegmentedButton } from "../studio-ui"
 import {
  Archive,
  Database,
@@ -9,7 +9,9 @@ import {
  FileImage,
  FileText,
  Filter,
+ Search,
  Tag,
+ X,
  UploadCloud,
  Video,
 } from "lucide-react"
@@ -2032,19 +2034,6 @@ const CreatorVaultOS: React.FC = () => {
     persistenceId="creator-vault-production"
     contentClassName="p-3 sm:p-4"
    >
-    <div className="flex justify-end">
-     <button
-      type="button"
-      aria-label="Open workspace layout settings"
-      aria-expanded={workspaceSettingsOpen}
-      className="inline-flex min-h-9 items-center gap-2 rounded-md border-2 border-[var(--vt-ink,#16161d)] bg-white px-3 text-xs font-black uppercase tracking-wide shadow-[3px_3px_0_var(--vt-ink,#16161d)]"
-      onClick={() => setWorkspaceSettingsOpen(true)}
-     >
-      <Filter className="h-4 w-4" aria-hidden="true" />
-      Workspace
-     </button>
-    </div>
-
     {deepLinkNotice ? (
       <div
        data-vt-vault-deep-link-status={deepLinkNotice.tone}
@@ -2139,39 +2128,27 @@ const CreatorVaultOS: React.FC = () => {
      : "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(220px,0.72fr)_minmax(0,2.1fr)_minmax(260px,0.9fr)]"} data-vault-layout-grid>
      <div className="flex min-w-0 flex-col gap-4">
       <section aria-label="Vault library toolbar" className="flex flex-col gap-2">
-       <div data-vault-search-row className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <button
-         type="button"
-         aria-label="Open library navigation"
-         data-vault-library-trigger
-         aria-expanded={libraryNavigationOpen}
-         className="min-h-9 rounded-md border-2 border-current px-3 text-xs font-black uppercase"
-         onClick={() => {
-          setLibraryFiltersOpen(false)
-          setLibraryNavigationOpen((open) => !open)
-         }}
-        >
-         Library
-        </button>
-        <StudioTextInput
-         sizeVariant="standard"
-         ref={searchInputRef}
-         value={query}
-         onChange={(event) => setQuery(event.target.value)}
-         placeholder="Search…"
-         aria-label="Search Vault assets"
-         data-vault-search-field
-        />
-        <button
-         type="button"
-         aria-label="Clear Vault search"
-         data-vault-search-clear
-         disabled={!query}
-         className="min-h-9 min-w-9 rounded-md border-2 border-current px-2 text-xs font-black uppercase disabled:opacity-30"
-         onClick={() => setQuery("")}
-        >
-         ×
-        </button>
+       <div data-vault-search-row className="flex min-w-0 items-center gap-2">
+        <div className="min-w-0 flex-1">
+         <StudioDoubleSplitTextInput
+          split="double"
+          sizeVariant="standard"
+          ref={searchInputRef}
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Search…"
+          aria-label="Search Vault assets"
+          data-vault-search-field
+          leftIcon={<Search size={15} aria-hidden="true" />}
+          leftIconLabel="Search Vault assets"
+          rightIcon={<X size={15} aria-hidden="true" />}
+          rightIconLabel="Clear Vault search"
+          onRightIconClick={() => setQuery("")}
+         />
+        </div>
+        <StudioButton type="button" sizeVariant="compact" tone="neutral" aria-label="Open workspace layout settings" aria-expanded={workspaceSettingsOpen} onClick={() => setWorkspaceSettingsOpen(true)}>
+         <Filter size={14} aria-hidden="true" /> Settings
+        </StudioButton>
        </div>
        <div data-vault-tags-module>
        <SubToolbox
@@ -2183,27 +2160,9 @@ const CreatorVaultOS: React.FC = () => {
        >
         <div className="flex flex-col gap-2" data-vt-studio-tag-edit-mode={tagEditMode ? "true" : "false"}>
          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1" data-vault-tag-entry>
-          <StandardInput
-           value={tagDraft}
-           onChange={(event) => setTagDraft(event.target.value)}
-           placeholder="ADD TAG"
-           aria-label="New tag name"
-          />
-          <SubToolboxInnerActionButton
-           label={editingTagKey ? "Save tag" : "Add tag"}
-           tone="cyan"
-           onClick={commitTagDraft}
-           disabled={!tagDraft.trim()}
-          />
-          <SubToolboxInnerActionButton
-           label={tagEditMode ? "Done" : "Edit tags"}
-           tone="green"
-           onClick={() => {
-            setTagEditMode((editing) => !editing)
-            setEditingTagKey(null)
-            setTagDraft("")
-           }}
-          />
+          <StudioTextInput sizeVariant="standard" value={tagDraft} onChange={(event) => setTagDraft(event.target.value)} placeholder="ADD TAG" aria-label="New tag name" />
+          <StudioButton type="button" sizeVariant="compact" tone="accent" onClick={commitTagDraft} disabled={!tagDraft.trim()}>{editingTagKey ? "Save tag" : "Add tag"}</StudioButton>
+          <StudioButton type="button" sizeVariant="compact" tone="neutral" onClick={() => { setTagEditMode((editing) => !editing); setEditingTagKey(null); setTagDraft("") }}>{tagEditMode ? "Done" : "Edit tags"}</StudioButton>
          </div>
          <div className="flex flex-wrap gap-1">
           {availableTags.map((tag) => {
@@ -2652,113 +2611,8 @@ const CreatorVaultOS: React.FC = () => {
      </div>
 
      <div className="flex min-w-0 flex-col gap-4">
-      {selectedAssetIds.length && assetOperationsMode === "groups" ? (
-       <section aria-label="Vault group builder" className="rounded-lg border-[3px] border-current p-3">
-        <section data-vault-project-assignment className="-mx-3 border-y-[2px] border-current px-3 py-2">
-         <div className="mb-2 text-xs font-black uppercase">Projects</div>
-         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {brain.projects.length ? (
-           <SubToolboxSelect value={existingProjectId} onChange={(event) => setExistingProjectId(event.target.value)} aria-label="Existing project for selected Vault assets">
-            <option value="">Attach to existing project…</option>
-            {brain.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-           </SubToolboxSelect>
-          ) : null}
-          <SubToolboxInnerActionButton label="Attach Selection to Project" iconName="link" tone="blue" onClick={attachSelectionToExistingProject} disabled={!existingProjectId} />
-          <StandardInput ref={selectionProjectInputRef} value={selectionProjectName} onChange={(event) => setSelectionProjectName(event.target.value)} placeholder="New project from selection" aria-label="New project from selected assets" />
-          <SubToolboxInnerActionButton label="Create Project From Selection" iconName="checklist" tone="purple" onClick={createProjectFromSelection} disabled={!selectionProjectName.trim()} />
-         </div>
-        </section>
-        <section data-vault-group-management className="-mx-3 border-b-[2px] border-current px-3 py-2">
-         <div className="mb-2 text-xs font-black uppercase">Groups</div>
-         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <StandardInput value={manualCollectionName} onChange={(event) => setManualCollectionName(event.target.value)} placeholder="New group name" aria-label="New Vault group name" />
-          <SubToolboxInnerActionButton label="Create Group From Selection" iconName="collection" tone="green" onClick={createManualCollection} disabled={!manualCollectionName.trim()} />
-          <SubToolboxInnerActionButton label="Create Brand Kit From Selection" iconName="sparkles" tone="yellow" onClick={createBrandKitFromSelection} />
-          <SubToolboxInnerActionButton label="Add Selection to Brand Kit" iconName="sparkles" tone="yellow" onClick={addSelectionToBrandKit} disabled={!brandKit || !selectedAssetIds.length} />
-          <SubToolboxSelect value={targetCollectionId} onChange={(event) => setTargetCollectionId(event.target.value)} aria-label="Target Vault group">
-           <option value="">Target group…</option>
-           {manualCollections.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-          </SubToolboxSelect>
-          <SubToolboxInnerActionButton label="Add Selection to Group" iconName="collection" tone="cyan" onClick={addSelectionToCollection} disabled={!targetCollectionId} />
-          <SubToolboxInnerActionButton label="Set Target Group as Brand Kit" iconName="sparkles" tone="yellow" onClick={() => targetCollectionId && makeBrandKit(targetCollectionId)} disabled={!targetCollectionId} />
-          <SubToolboxInnerActionButton label="Remove Selected Asset From Active Group" iconName="x" tone="pink" onClick={removeSelectedAssetFromActiveCollection} disabled={!activeCollectionId || !selectedAsset} />
-          <StandardInput value={collectionRename} onChange={(event) => setCollectionRename(event.target.value)} placeholder="Rename active group" aria-label="Rename active Vault group" />
-          <SubToolboxInnerActionButton label="Rename Active Group" iconName="edit" tone="orange" onClick={renameActiveCollection} disabled={!activeCollectionId || !collectionRename.trim()} />
-          <SubToolboxInnerActionButton label="Delete Active Group" iconName="x" tone="pink" onClick={() => activeCollectionId && removeManualCollection(activeCollectionId)} disabled={!activeCollectionId} />
-         </div>
-        </section>
-       </section>
-      ) : null}
-
-      {selectedAssetIds.length && assetOperationsMode === "tools" ? (
-       <section aria-label="Send to ViewTube" className="rounded-lg border-[3px] border-current p-3">
-        <div className="mb-2 text-xs font-black uppercase">Send to ViewTube…</div>
-        {selectedAssetIds.length === 1 && selectedAsset && selectedToolTargets.length ? (
-         <div className="flex flex-wrap gap-2">
-          {selectedToolTargets.map((target) => (
-           <SubToolboxInnerActionButton key={target.id} label={target.label} iconName="link" tone="blue" onClick={() => sendSelectedAssetToTool(target.id)} />
-          ))}
-         </div>
-        ) : (
-         <StudioTextBox size="standard" role="status" aria-live="polite">{"Select one compatible asset to reveal ViewTube handoff destinations."}</StudioTextBox>
-        )}
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-         <SubToolboxInnerActionButton label="Export Selected Metadata JSON" iconName="database" tone="cyan" onClick={() => exportVaultMetadata(allAssets.filter((asset) => selectedAssetIds.includes(asset.id)), "json")} />
-         <SubToolboxInnerActionButton label="Export Selected Metadata CSV" iconName="database" tone="cyan" onClick={() => exportVaultMetadata(allAssets.filter((asset) => selectedAssetIds.includes(asset.id)), "csv")} />
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-         <SubToolboxInnerActionButton label="Open Quick Look" iconName="eye" tone="cyan" onClick={openSelectedQuickLook} disabled={!selectedAsset} />
-         <SubToolboxInnerActionButton label="Open Filmstrip" iconName="layers" tone="orange" onClick={() => { setViewMode("filmstrip"); assetLibraryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }) }} />
-         <SubToolboxInnerActionButton label="Open Lineage" iconName="layers" tone="purple" onClick={() => { setViewMode("lineage"); assetLibraryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }) }} disabled={!selectedAsset} />
-         <SubToolboxInnerActionButton label="Copy Asset ID" iconName="link" tone="yellow" onClick={copySelectedAssetId} disabled={!selectedAsset} />
-         <SubToolboxInnerActionButton label="Open Inspector" iconName="database" tone="green" onClick={openSelectedInspector} disabled={!selectedAsset} />
-        </div>
-       </section>
-      ) : null}
-
       <div ref={assetLibraryRef} tabIndex={-1} data-vault-first-viewport="library" data-vault-asset-library style={moduleStyle("asset-library" as VaultWorkspaceModuleId)}>
        <div className="flex flex-col gap-3">
-        {selectedAssetIds.length ? (
-         <section
-          aria-label="Vault selection actions"
-          data-vault-selection-toolbar
-          className="grid grid-cols-2 items-center gap-2 rounded-md border-2 border-current bg-white p-2 sm:grid-cols-4 xl:grid-cols-4"
-         >
-          <div className="col-span-full mr-auto min-w-[5.5rem] text-xs font-black uppercase">{selectedAssetIds.length} Selected</div>
-          <SubToolboxInnerActionButton label="Group" iconName="collection" tone="green" onClick={() => setAssetOperationsMode("groups")} />
-          <div className="col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1">
-           <SubToolboxSelect
-            value={targetCollectionId}
-            aria-label="Quick add selected assets to collection"
-            onChange={(event) => setTargetCollectionId(event.target.value)}
-           >
-            <option value="">ADD TO COLLECTION…</option>
-            {manualCollections.map((collection) => (
-             <option key={collection.id} value={collection.id}>{collection.name}</option>
-            ))}
-           </SubToolboxSelect>
-           <SubToolboxInnerActionButton
-            label="Add"
-            iconName="plus"
-            tone="green"
-            onClick={addSelectionToCollection}
-            disabled={!targetCollectionId || !selectedAssetIds.length}
-           />
-          </div>
-
-          <SubToolboxInnerActionButton
-           label="Compare"
-           iconName="layers"
-           tone="purple"
-           onClick={() => compareVersionsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-           disabled={selectedAssetIds.length !== 2}
-          />
-          <SubToolboxInnerActionButton label="Metadata" iconName="database" tone="cyan" onClick={openSelectedInspector} disabled={!selectedAsset} />
-          <SubToolboxInnerActionButton label="Export" iconName="database" tone="yellow" onClick={exportSelectionManifest} />
-          <SubToolboxInnerActionButton label="Send to ViewTube" iconName="link" tone="blue" onClick={() => setAssetOperationsMode("tools")} />
-          <SubToolboxInnerActionButton label="Clear" iconName="x" tone="cyan" onClick={() => setSelectedAssetIds([])} />
-         </section>
-        ) : null}
         {viewMode === "lineage" ? (
          <div>
           <div className="mb-2 text-xs font-black uppercase opacity-60">Vault Lineage</div>
