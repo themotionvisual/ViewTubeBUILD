@@ -256,6 +256,8 @@ describe("CreatorVaultOS mobile card density", () => {
   expect(source).toContain('data-vt-studio-tag-edit-mode')
   expect(source).toContain('tagRenames')
   expect(source).toContain('customTags')
+  expect(source).toContain('selected={selected}')
+  expect(source).toContain('onClick={() => {')
  })
 
  it("applies every selected tag to all selected assets", () => {
