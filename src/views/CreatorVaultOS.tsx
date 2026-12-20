@@ -268,6 +268,7 @@ const CreatorVaultOS: React.FC = () => {
  const [libraryLimit, setLibraryLimit] = useState(100)
  const [selectedTags, setSelectedTags] = useState<string[]>(initialWorkspace.selectedTags.map(normalizeVaultTag))
  const [customTags, setCustomTags] = useState<string[]>(initialWorkspace.customTags || [])
+ const [tagRenames, setTagRenames] = useState<Record<string, string>>(initialWorkspace.tagRenames || {})
  const [selectedGroupIds, setSelectedGroupIds] = useState<string[]>(initialWorkspace.selectedGroupIds)
  const [tagMatch, setTagMatch] = useState<"any" | "all">(initialWorkspace.tagMatch)
  const [source, setSource] = useState(initialWorkspace.source)
@@ -524,6 +525,8 @@ const CreatorVaultOS: React.FC = () => {
    query,
    selectedTag: selectedTags[0] || null,
    selectedTags,
+   customTags,
+   tagRenames,
    selectedGroupIds,
    tagMatch,
    filterKind,
@@ -552,6 +555,8 @@ const CreatorVaultOS: React.FC = () => {
  }, [
   query,
   selectedTags,
+  customTags,
+  tagRenames,
   selectedGroupIds,
   tagMatch,
   filterKind,
@@ -858,10 +863,11 @@ const CreatorVaultOS: React.FC = () => {
    const key = normalizeVaultTag(tag)
    if (key && !labels.has(key)) labels.set(key, tag)
   }
-  return [...CORE_TAGS, ...[...labels.entries()]
+  const renamed = [...labels.entries()].map(([key, label]) => [key, tagRenames[key] || label] as const)
+  return [...CORE_TAGS.map((tag) => tagRenames[normalizeVaultTag(tag)] || tag), ...renamed
    .filter(([key]) => !CORE_TAGS.some((tag) => normalizeVaultTag(tag) === key))
    .map(([, label]) => label).sort((a, b) => a.localeCompare(b))]
- }, [tagOptions, customTags])
+ }, [tagOptions, customTags, tagRenames])
  useEffect(() => {
   setAttentionNoteDraft(
    selectedAsset && typeof selectedAsset.metadata?.attentionNote === "string"
@@ -1012,11 +1018,12 @@ const CreatorVaultOS: React.FC = () => {
   setCollectionRefresh((value) => value + 1)
  }
 
- const persistCustomTags = (nextTags: string[]) => {
+ const persistTagRegistry = (nextTags: string[], nextRenames: Record<string, string> = tagRenames) => {
   const normalized = Array.from(new Map(nextTags.map((tag) => [normalizeVaultTag(tag), tag.trim()])).values()).filter(Boolean)
   const workspace = readVaultWorkspaceState()
-  writeVaultWorkspaceState({ ...workspace, customTags: normalized })
+  writeVaultWorkspaceState({ ...workspace, customTags: normalized, tagRenames: nextRenames })
   setCustomTags(normalized)
+  setTagRenames(nextRenames)
  }
 
  const commitTagDraft = () => {
@@ -1035,7 +1042,8 @@ const CreatorVaultOS: React.FC = () => {
     if (!(asset.tags || []).some((tag) => normalizeVaultTag(tag) === editingTagKey)) continue
     updateVaultAsset(asset.id, { tags: (asset.tags || []).map((tag) => normalizeVaultTag(tag) === editingTagKey ? next : tag) })
    }
-   persistCustomTags(customTags.map((tag) => normalizeVaultTag(tag) === editingTagKey ? next : tag))
+   const renamedKeys = { ...tagRenames, [editingTagKey]: next }
+   persistTagRegistry(customTags.filter((tag) => normalizeVaultTag(tag) !== editingTagKey), renamedKeys)
    setSelectedTags((current) => current.map((tag) => tag === editingTagKey ? normalizeVaultTag(next) : tag))
    setEditingTagKey(null)
    setTagDraft("")
@@ -1044,7 +1052,7 @@ const CreatorVaultOS: React.FC = () => {
    return
   }
   if (availableTags.some((tag) => normalizeVaultTag(tag) === normalizeVaultTag(next))) return
-  persistCustomTags([...customTags, next])
+  persistTagRegistry([...customTags, next])
   setTagDraft("")
   setRefreshTick((value) => value + 1)
  }
