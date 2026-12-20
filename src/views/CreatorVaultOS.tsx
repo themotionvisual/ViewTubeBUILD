@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
+import { StudioLegendMultiDropdown, StudioSegmentedButton, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
 import {
  Archive,
  Database,
@@ -9,6 +9,7 @@ import {
  FileText,
  Filter,
  Search,
+ Tag,
  UploadCloud,
  Video,
 } from "lucide-react"
@@ -2160,6 +2161,57 @@ const CreatorVaultOS: React.FC = () => {
          ×
         </button>
        </div>
+       <SubToolbox
+        title="Tags"
+        icon={<Tag />}
+        paletteIndex={3}
+        isOpenInitial
+        persistenceId="vault-tag-filter-module"
+        data-vault-tags-module
+       >
+        <div className="flex flex-col gap-2">
+         <div className="flex flex-wrap gap-1">
+          {availableTags.map((tag) => {
+           const key = normalizeVaultTag(tag)
+           const selected = selectedTags.includes(key)
+           const count = tagOptions.find((option) => option.value === key)?.count || 0
+           return (
+            <button
+             key={key}
+             type="button"
+             aria-pressed={selected}
+             aria-label={`Filter assets by tag ${tag}`}
+             onClick={() => setSelectedTags((current) => current.includes(key)
+              ? current.filter((value) => value !== key)
+              : [...current, key])}
+            >
+             <StudioSpectrumTag label={`${selected ? "✓ " : ""}${tag.toUpperCase()} · ${count}`} spectrumKey={tag} />
+            </button>
+           )
+          })}
+          <button
+           type="button"
+           aria-pressed={selectedTags.includes("__untagged__")}
+           aria-label="Filter untagged assets"
+           onClick={() => setSelectedTags((current) => current.includes("__untagged__")
+            ? current.filter((value) => value !== "__untagged__")
+            : [...current, "__untagged__"])}
+          >
+           <StudioSpectrumTag label={`${selectedTags.includes("__untagged__") ? "✓ " : ""}UNTAGGED · ${allAssets.filter((asset) => !(asset.tags || []).some((tag) => tag.trim())).length}`} spectrumKey="untagged" />
+          </button>
+         </div>
+         <div className="flex items-center justify-between gap-2 border-t border-current/30 pt-2">
+          <span className="text-[10px] font-black uppercase opacity-65">Match tags</span>
+          <SubToolboxSegmentedToggle
+           level="l1"
+           ariaLabel="Tag filter matching mode"
+           value={tagMatch}
+           onValueChange={(value) => setTagMatch(value as "any" | "all")}
+           options={[{ value: "any", label: "ANY" }, { value: "all", label: "ALL" }]}
+          />
+         </div>
+        </div>
+       </SubToolbox>
        <div data-vault-toolbar-secondary className="grid grid-cols-2 items-start gap-2 xl:grid-cols-1">
         <div className="min-w-0">
         <button
@@ -2188,30 +2240,6 @@ const CreatorVaultOS: React.FC = () => {
           clearLabel="SHOW ALL"
           options={groupLegendOptions}
          />
-         <div className="flex min-w-0 items-end gap-2">
-          <div className="min-w-0 flex-1">
-           <StudioLegendMultiDropdown
-            className="vault-sort-state-view-dropdown"
-            sizeVariant="compact"
-            label="Tags"
-            accessibleLabel="Filter assets by tags"
-            selectionMode="multiple"
-            value={selectedTags}
-            onChange={setSelectedTags}
-            placeholder="ALL TAGS"
-            clearLabel="SHOW ALL"
-            options={tagLegendOptions}
-           />
-          </div>
-          <SubToolboxSegmentedToggle
-           className="shrink-0"
-           level="l1"
-           ariaLabel="Tag filter matching mode"
-           value={tagMatch}
-           onValueChange={(value) => setTagMatch(value as "any" | "all")}
-           options={[{ value: "any", label: "ANY" }, { value: "all", label: "ALL" }]}
-          />
-         </div>
         </div>
         <div data-vault-sort-state-view-stack className="grid min-w-0 grid-cols-1 gap-2">
         <StudioLegendMultiDropdown
@@ -2282,10 +2310,10 @@ const CreatorVaultOS: React.FC = () => {
         />
         </div>
        </div>
-       <div className="vault-media-type-filter-row">
-        <SubToolboxSegmentedToggle
+       <div className="vault-media-type-filter-row" data-vault-media-type-filter>
+        <StudioSegmentedButton
          className="vault-media-type-filter"
-         level="l1"
+         sizeVariant="standard"
          ariaLabel="Vault media type"
          value={filterKind}
          onValueChange={(value) => setFilterKind(value as "all" | VaultAssetKind)}
@@ -2654,15 +2682,7 @@ const CreatorVaultOS: React.FC = () => {
        </section>
       ) : null}
 
-      <div ref={assetLibraryRef} tabIndex={-1} data-vault-first-viewport="library" style={moduleStyle("asset-library" as VaultWorkspaceModuleId)}>
-      <SubToolbox
-       title="Asset Library"
-       subtitle="Search, select, preview, and organize canonical Vault assets"
-       icon={<Search />}
-       paletteIndex={10}
-       isOpenInitial
-       persistenceId="vault-asset-library"
-      >
+      <div ref={assetLibraryRef} tabIndex={-1} data-vault-first-viewport="library" data-vault-asset-library style={moduleStyle("asset-library" as VaultWorkspaceModuleId)}>
        <div className="flex flex-col gap-3">
         {selectedAssetIds.length ? (
          <section
@@ -2895,7 +2915,6 @@ const CreatorVaultOS: React.FC = () => {
           </button>
          </div>
         ) : null}
-      </SubToolbox>
       </div>
 
       <div ref={imageWorkbenchRef} tabIndex={-1} data-vault-image-workbench-module style={moduleStyle("image-workbench" as VaultWorkspaceModuleId)}>
