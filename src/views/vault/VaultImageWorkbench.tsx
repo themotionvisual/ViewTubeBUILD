@@ -490,7 +490,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
         <div className="min-w-0" data-vault-image-adjustment-row>
           <StudioSliderInput
             size="standard"
-            ariaLabel={`${activeAdjustment.label} value`}
+            ariaLabel={activeAdjustment.label}
             data-vault-image-adjustment-slider
             value={activeAdjustmentValue}
             min={selectedAdjustment === "hue" ? -180 : -100}
