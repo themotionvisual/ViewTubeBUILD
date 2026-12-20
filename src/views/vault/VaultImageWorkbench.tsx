@@ -20,13 +20,11 @@ import { resolveVaultMediaOperationPlan } from "../../services/vaultMediaOperati
 import { computeVaultImagePalette } from "../../services/vaultImagePalette"
 import {
   DEFAULT_VAULT_IMAGE_TRANSFORM,
-  VAULT_IMAGE_ADJUSTMENT_KEYS,
   createVaultImagePreviewProxy,
   mapVaultImageRectFromView,
   mapVaultImageRectToView,
   normalizeVaultImageCrop,
   renderVaultImagePreview,
-  resolveVaultImageOutputDimensions,
   transformVaultImage,
   vaultImageAdjustmentsOf,
   vaultImageViewSize,
