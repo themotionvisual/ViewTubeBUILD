@@ -300,8 +300,6 @@ const CreatorVaultOS: React.FC = () => {
   const [deepLinkTargetId, setDeepLinkTargetId] = useState<string | null>(null)
  const [selectionAnchorId, setSelectionAnchorId] = useState<string | null>(null)
  const selectionShiftRef = useRef(false)
- const [batchTag, setBatchTag] = useState("")
- const [batchPrefix, setBatchPrefix] = useState("")
  const [pending, setPending] = useState<PendingVaultImport[]>([])
  const [skipReview, setSkipReview] = useState(false)
  const [importProjectId, setImportProjectId] = useState("")
@@ -358,7 +356,6 @@ const CreatorVaultOS: React.FC = () => {
  const [explorerProject, setExplorerProject] = useState<"all" | "unassigned" | string>("all")
  const searchInputRef = useRef<HTMLInputElement | null>(null)
  const selectionProjectInputRef = useRef<HTMLInputElement | null>(null)
- const batchTagInputRef = useRef<HTMLInputElement | null>(null)
  const assetLibraryRef = useRef<HTMLDivElement | null>(null)
  const inspectorRef = useRef<HTMLDivElement | null>(null)
  const compareVersionsRef = useRef<HTMLDivElement | null>(null)
@@ -1347,32 +1344,6 @@ const CreatorVaultOS: React.FC = () => {
   setRefreshTick((value) => value + 1)
  }
 
- const applyBatchTag = () => {
-  const tag = batchTag.trim()
-  if (!tag || !selectedAssetIds.length) return
-  selectedAssetIds.forEach((assetId) => {
-   const asset = allAssets.find((candidate) => candidate.id === assetId)
-   if (!asset) return
-   updateVaultAsset(asset.id, {
-    tags: Array.from(new Set([...(asset.tags || []), tag])),
-   })
-  })
-  setBatchTag("")
-  setRefreshTick((value) => value + 1)
- }
-
- const applyBatchPrefix = () => {
-  const prefix = batchPrefix.trim()
-  if (!prefix || !selectedAssetIds.length) return
-  selectedAssetIds.forEach((assetId) => {
-   const asset = allAssets.find((candidate) => candidate.id === assetId)
-   if (!asset) return
-   updateVaultAsset(asset.id, { name: `${prefix}${asset.name}` })
-  })
-  setBatchPrefix("")
-  setRefreshTick((value) => value + 1)
- }
-
  const renameActiveCollection = () => {
   if (!activeCollectionId || !collectionRename.trim()) return
   renameManualCollection(activeCollectionId, collectionRename.trim())
@@ -1867,20 +1838,6 @@ const CreatorVaultOS: React.FC = () => {
   URL.revokeObjectURL(url)
  }
 
- const toggleFavoriteSelection = () => {
-  if (!selectedAssetIds.length) return
-  const selected = allAssets.filter((asset) => selectedAssetIds.includes(asset.id))
-  const shouldFavorite = selected.some((asset) => asset.metadata?.favorite !== true)
-  selected.forEach((asset) => setVaultAssetState(asset.id, { favorite: shouldFavorite }))
-  setRefreshTick((value) => value + 1)
- }
-
- const archiveSelection = () => {
-  selectedAssetIds.forEach((id) => setVaultAssetState(id, { archived: true, trashed: false }))
-  setSelectedAssetIds([])
-  setRefreshTick((value) => value + 1)
- }
-
  const permanentlyDeleteSelection = () => {
   const deletable = allAssets.filter((asset) => selectedAssetIds.includes(asset.id) && canMutateVaultAsset(asset, "permanent-delete"))
   if (!deletable.length || typeof window === "undefined") return
@@ -1894,17 +1851,6 @@ const CreatorVaultOS: React.FC = () => {
  const scrollToVaultSurface = (node: HTMLElement | null) => {
   node?.scrollIntoView({ behavior: "smooth", block: "start" })
   node?.focus({ preventScroll: true })
- }
-
- const trashSelection = () => {
-  selectedAssetIds.forEach((id) => setVaultAssetState(id, { trashed: true, archived: false }))
-  setSelectedAssetIds([])
-  setRefreshTick((value) => value + 1)
- }
-
- const restoreSelection = () => {
-  selectedAssetIds.forEach((id) => setVaultAssetState(id, { archived: false, trashed: false }))
-  setRefreshTick((value) => value + 1)
  }
 
  const detachSelectedVersion = () => {
@@ -2706,23 +2652,6 @@ const CreatorVaultOS: React.FC = () => {
      </div>
 
      <div className="flex min-w-0 flex-col gap-4">
-      {selectedAssetIds.length && assetOperationsMode === "batch" ? (
-       <section aria-label="Vault batch actions" className="rounded-lg border-[3px] border-current p-3">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-         <StandardInput ref={batchTagInputRef} value={batchTag} onChange={(event) => setBatchTag(event.target.value)} placeholder="Add tag to selection" aria-label="Batch tag" />
-         <SubToolboxInnerActionButton label="Apply Tag" iconName="tag" tone="pink" onClick={applyBatchTag} disabled={!batchTag.trim()} />
-         <StandardInput value={batchPrefix} onChange={(event) => setBatchPrefix(event.target.value)} placeholder="Rename prefix, e.g. EP01_" aria-label="Batch rename prefix" />
-         <SubToolboxInnerActionButton label="Apply Prefix" iconName="edit" tone="orange" onClick={applyBatchPrefix} disabled={!batchPrefix.trim()} />
-        </div>
-        <div className="mt-2 flex flex-wrap gap-2">
-         <SubToolboxInnerActionButton label="Toggle Favorite" iconName="sparkles" tone="yellow" onClick={toggleFavoriteSelection} />
-         <SubToolboxInnerActionButton label="Archive Selection" iconName="archive" tone="cyan" onClick={archiveSelection} />
-         <SubToolboxInnerActionButton label="Trash Selection" iconName="x" tone="pink" onClick={trashSelection} />
-         <SubToolboxInnerActionButton label="Restore Selection" iconName="checklist" tone="green" onClick={restoreSelection} />
-        </div>
-       </section>
-      ) : null}
-
       {selectedAssetIds.length && assetOperationsMode === "groups" ? (
        <section aria-label="Vault group builder" className="rounded-lg border-[3px] border-current p-3">
         <section data-vault-project-assignment className="-mx-3 border-y-[2px] border-current px-3 py-2">
@@ -2796,8 +2725,6 @@ const CreatorVaultOS: React.FC = () => {
           className="grid grid-cols-2 items-center gap-2 rounded-md border-2 border-current bg-white p-2 sm:grid-cols-4 xl:grid-cols-4"
          >
           <div className="col-span-full mr-auto min-w-[5.5rem] text-xs font-black uppercase">{selectedAssetIds.length} Selected</div>
-          <SubToolboxInnerActionButton label="Tag" iconName="tag" tone="pink" onClick={() => { setAssetOperationsMode("batch"); window.requestAnimationFrame(() => batchTagInputRef.current?.focus()) }} />
-          <SubToolboxInnerActionButton label="Batch" iconName="edit" tone="orange" onClick={() => setAssetOperationsMode("batch")} />
           <SubToolboxInnerActionButton label="Group" iconName="collection" tone="green" onClick={() => setAssetOperationsMode("groups")} />
           <div className="col-span-full grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-1">
            <SubToolboxSelect
@@ -3877,7 +3804,6 @@ const CreatorVaultOS: React.FC = () => {
             organize: () => { setAssetOperationsMode("groups"); scrollToVaultSurface(assetLibraryRef.current) },
             lineage: () => { setViewMode("lineage"); scrollToVaultSurface(assetLibraryRef.current) },
             "send-to": () => { setAssetOperationsMode("tools"); scrollToVaultSurface(assetLibraryRef.current) },
-            archive: archiveSelection,
             delete: permanentlyDeleteSelection,
             compare: () => revealAndOpenModule("compare-versions", compareVersionsRef.current),
             "image-edit": () => revealAndOpenModule("image-workbench", imageWorkbenchRef.current),
