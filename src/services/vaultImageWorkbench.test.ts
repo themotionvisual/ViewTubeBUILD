@@ -101,4 +101,16 @@ describe("Vault image workbench live-preview contracts", () => {
     expect(warm[0]).toBeGreaterThan(100)
     expect(warm[2]).toBeLessThan(140)
   })
+
+  it("shifts pixel hue independently of the other color adjustments", () => {
+    const original = new Uint8ClampedArray([210, 80, 45, 255])
+    const shifted = new Uint8ClampedArray(original)
+    applyVaultImageAdjustments(shifted, 1, 1, {
+      brightness: 0, contrast: 0, saturation: 0, hue: 50,
+      warmth: 0, tint: 0, sharpness: 0, noise: 0,
+    }, 1)
+
+    expect(Array.from(shifted.slice(0, 3))).not.toEqual(Array.from(original.slice(0, 3)))
+    expect(shifted[3]).toBe(255)
+  })
 })

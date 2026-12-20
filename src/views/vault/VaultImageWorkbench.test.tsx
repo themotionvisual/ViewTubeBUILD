@@ -27,5 +27,7 @@ describe("VaultImageWorkbench rendering", () => {
     expect(html).toContain("selected-image.png")
     expect(html).toContain("Apply &amp; Preview")
     expect(html).toContain("Extract Palette")
+    expect(html).toContain("Hue")
+    expect(html).toContain('aria-label="Hue"')
   })
 })

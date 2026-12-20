@@ -1,6 +1,6 @@
 import React from "react"
 import { Image as ImageIcon, RotateCcw } from "lucide-react"
-import { StudioSideTextCounter, StudioSquareIconButton, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
+import { StudioDoubleSplitSlider, StudioSideTextCounter, StudioSquareIconButton, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
 import { SubToolboxInnerActionButton } from "../../components/Toolbox"
 import {
   SubToolboxSelect,
@@ -202,6 +202,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
         resizeHeight: transform.resizeHeight,
         outputFormat: result.mimeType,
         quality: transform.quality,
+        hue: transform.hue || 0,
       },
     })
     transitionVaultOperation(operationRecord.id, "queued")
@@ -238,6 +239,7 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
             brightness: transform.brightness || 0,
             contrast: transform.contrast || 0,
             saturation: transform.saturation || 0,
+            hue: transform.hue || 0,
           },
           focalPoint,
           extractedPalette: palette,
@@ -282,6 +284,19 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
           <span className="text-xs font-black uppercase">Source: {asset.name}</span>
           <span className="text-xs font-bold opacity-65">{sourceDimensions.width} × {sourceDimensions.height}</span>
           <span className="text-xs font-bold opacity-65">{Math.ceil((asset.metadata?.byteSize as number || 0) / 1024)} KB source metadata</span>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-1" data-vault-image-hue-control>
+          <label className="text-xs font-black uppercase" htmlFor="vault-image-hue">Hue</label>
+          <StudioDoubleSplitSlider
+            ariaLabel="Hue"
+            value={transform.hue ?? 0}
+            min={-100}
+            max={100}
+            step={1}
+            onValueChange={(value) => patchTransform({ hue: value })}
+          />
+          <span className="text-[10px] font-bold uppercase opacity-60">−180° to +180°</span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
