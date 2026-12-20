@@ -87,6 +87,7 @@ export interface VaultWorkspaceState {
  /** @deprecated Read-only migration field; use selectedTags. */
  selectedTag: string | null
  selectedTags: string[]
+ customTags: string[]
  selectedGroupIds: string[]
  tagMatch: "any" | "all"
  filterKind: "all" | VaultAssetKind
@@ -119,6 +120,7 @@ export const DEFAULT_VAULT_WORKSPACE_STATE: VaultWorkspaceState = {
  query: "",
  selectedTag: null,
  selectedTags: [],
+ customTags: [],
  selectedGroupIds: [],
  tagMatch: "any",
  filterKind: "all",
@@ -206,6 +208,7 @@ export const readVaultWorkspaceState = (): VaultWorkspaceState => {
    : "tags"
 
   const selectedTags = migrateSelectedTags(parsed.selectedTag, parsed.selectedTags)
+  const customTags = Array.from(new Set((Array.isArray(parsed.customTags) ? parsed.customTags : []).map((tag) => String(tag).trim()).filter(Boolean)))
   const availableGroupIds = new Set(listVaultCollections().map((group) => group.id))
   const selectedGroupIds = Array.from(new Set(
    (Array.isArray(parsed.selectedGroupIds) ? parsed.selectedGroupIds : [])
@@ -218,6 +221,7 @@ export const readVaultWorkspaceState = (): VaultWorkspaceState => {
    ...DEFAULT_VAULT_WORKSPACE_STATE,
    ...parsed,
    selectedTags,
+   customTags,
    selectedGroupIds,
    tagMatch,
    assetOperationsMode,
