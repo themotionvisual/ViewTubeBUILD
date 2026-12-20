@@ -42,7 +42,7 @@ describe("VaultImageWorkbench rendering", () => {
     expect(html).not.toContain("No edits yet")
   })
 
-  it("uses one compact segmented selector for all eight live adjustment settings", () => {
+  it("uses one compact split-left dropdown for all eight live adjustment settings", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
 
     expect(html).toContain('data-vault-image-adjustment-selector')
