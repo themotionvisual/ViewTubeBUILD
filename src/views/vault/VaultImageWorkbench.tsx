@@ -5,6 +5,7 @@ import {
   StudioDoubleSideTextCounter,
   StudioSplitLeftDropdown,
   StudioSideTextCounter,
+  StudioSlider,
   StudioDoubleSideToggle,
   StudioSquareIconButton,
   StudioTextBox,
