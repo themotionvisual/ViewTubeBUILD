@@ -5,6 +5,8 @@ import "./interactions/studioChevronPop"
 
 export { STUDIO_TOKENS } from "./tokens"
 export type { StudioControlSize, StudioHierarchyLevel } from "./tokens"
+export { StudioSliderInput, resolveStudioSliderInputValue } from "./primitives/StudioSliderInput"
+export type { StudioSliderInputProps, StudioSliderInputBounds } from "./primitives/StudioSliderInput"
 export { STUDIO_PALETTE, getStudioPaletteColor, getStudioToolboxPaletteColors } from "./palette"
 export type { StudioConnectionState, StudioDataState, StudioStateSnapshot } from "./states"
 export { isStudioCapabilityAvailable } from "./states"
