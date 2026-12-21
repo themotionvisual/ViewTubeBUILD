@@ -26,6 +26,9 @@ const MODES = new Set<FragmentMode>(["lock", "improve", "inspire"])
 
 const now = () => new Date().toISOString()
 
+const scopedStorageKey = (baseKey: string, scope?: string): string =>
+ scope ? `${baseKey}::${encodeURIComponent(scope)}` : baseKey
+
 export const makeScriptId = (prefix: string): string =>
  `${prefix}-${globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(16).slice(2, 8)}`}`
 
@@ -211,17 +214,19 @@ const announce = () => {
 }
 
 /** The autosaved working draft, or null when nothing has been saved yet. */
-export const readScriptProjectState = (): ScriptDraftV1 | null => {
- const stored = readJson(SCRIPT_PROJECT_STATE_KEY)
+export const readScriptProjectState = (scope?: string): ScriptDraftV1 | null => {
+ const stored = readJson(scopedStorageKey(SCRIPT_PROJECT_STATE_KEY, scope))
  return stored ? normalizeScriptDraft(stored) : null
 }
 
 export const writeScriptProjectState = (
  project: ScriptProject,
  result: GeneratedScript | null,
+ scope?: string,
 ): void => {
  if (!canUseStorage()) return
- const existing = readScriptProjectState()
+ const storageKey = scopedStorageKey(SCRIPT_PROJECT_STATE_KEY, scope)
+ const existing = readScriptProjectState(scope)
  const draft: ScriptDraftV1 = {
   version: 1,
   id: existing?.id || makeScriptId("draft"),
@@ -232,7 +237,7 @@ export const writeScriptProjectState = (
   updatedAt: now(),
  }
  try {
-  localStorage.setItem(SCRIPT_PROJECT_STATE_KEY, JSON.stringify(draft))
+  localStorage.setItem(storageKey, JSON.stringify(draft))
  } catch (error) {
   // A quota failure must never take the tool down mid-edit.
   console.warn("[ScriptArchitect] could not autosave draft", error)
@@ -241,21 +246,21 @@ export const writeScriptProjectState = (
  announce()
 }
 
-export const clearScriptProjectState = (): void => {
+export const clearScriptProjectState = (scope?: string): void => {
  if (!canUseStorage()) return
- localStorage.removeItem(SCRIPT_PROJECT_STATE_KEY)
+ localStorage.removeItem(scopedStorageKey(SCRIPT_PROJECT_STATE_KEY, scope))
  announce()
 }
 
-export const readScriptVault = (): ScriptDraftV1[] => {
- const stored = readJson(SCRIPT_PROJECT_VAULT_KEY)
+export const readScriptVault = (scope?: string): ScriptDraftV1[] => {
+ const stored = readJson(scopedStorageKey(SCRIPT_PROJECT_VAULT_KEY, scope))
  return Array.isArray(stored) ? stored.map(normalizeScriptDraft) : []
 }
 
-const writeScriptVault = (vault: ScriptDraftV1[]): void => {
+const writeScriptVault = (vault: ScriptDraftV1[], scope?: string): void => {
  if (!canUseStorage()) return
  try {
-  localStorage.setItem(SCRIPT_PROJECT_VAULT_KEY, JSON.stringify(vault))
+  localStorage.setItem(scopedStorageKey(SCRIPT_PROJECT_VAULT_KEY, scope), JSON.stringify(vault))
  } catch (error) {
   console.warn("[ScriptArchitect] could not write the script vault", error)
   return
@@ -268,9 +273,10 @@ export const saveScriptDraft = (
  name: string,
  project: ScriptProject,
  result: GeneratedScript | null,
+ scope?: string,
 ): ScriptDraftV1[] => {
  const trimmed = name.trim() || project.topic.trim() || "Untitled script"
- const vault = readScriptVault()
+ const vault = readScriptVault(scope)
  const existing = vault.find((draft) => draft.name.toLowerCase() === trimmed.toLowerCase())
  const timestamp = now()
  const draft: ScriptDraftV1 = {
@@ -285,12 +291,12 @@ export const saveScriptDraft = (
  const next = existing
   ? vault.map((entry) => (entry.id === existing.id ? draft : entry))
   : [draft, ...vault]
- writeScriptVault(next)
+ writeScriptVault(next, scope)
  return next
 }
 
-export const removeScriptDraft = (id: string): ScriptDraftV1[] => {
- const next = readScriptVault().filter((draft) => draft.id !== id)
- writeScriptVault(next)
+export const removeScriptDraft = (id: string, scope?: string): ScriptDraftV1[] => {
+ const next = readScriptVault(scope).filter((draft) => draft.id !== id)
+ writeScriptVault(next, scope)
  return next
 }
