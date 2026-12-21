@@ -104,7 +104,7 @@ const ProjectAssetEngineSimple: React.FC<{ project: Project }> = ({ project }) =
         size="compact"
         tone={ready ? "neutral" : "accent"}
         icon={ready ? <Sparkles size={14} /> : <Icon size={14} />}
-        onClick={() => navigate(stage.route)}
+        onClick={() => navigate(stage.id === "script" ? `${stage.route}?projectId=${encodeURIComponent(project.id)}` : stage.route)}
        >
         {ready ? "Review / Continue" : "Open Stage"}
        </SubToolboxButton>
