@@ -1,4 +1,8 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { useBrain } from "../context/useBrain"
+import { resolveScriptArchitectProject } from "../features/script-architect/scriptProjectHandoff"
+import { writeScriptProjectState } from "../features/script-architect/scriptProjectStore"
 import {
  AlertTriangle,
  ArrowDown,
@@ -33,7 +37,7 @@ import {
  useScriptArchitect,
 } from "../features/script-architect/useScriptArchitect"
 import { getToolboxPaletteColors } from "../styles/toolboxPalette"
-import type { FragmentMode } from "../types"
+import type { FragmentMode, Project } from "../types"
 import { StudioSplitLeftButton } from "../studio-ui"
 
 interface ScriptArchitectProps {
@@ -41,6 +45,8 @@ interface ScriptArchitectProps {
  collapsible?: boolean
  isOpenInitial?: boolean
  paletteIndex?: number
+ sourceProject?: Project
+ draftScope?: string
 }
 
 const FRAGMENT_TONE: Record<FragmentMode, string> = {
@@ -56,12 +62,27 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
  collapsible = false,
  isOpenInitial = true,
  paletteIndex,
+ sourceProject,
+ draftScope,
 }) => {
- const architect = useScriptArchitect()
+ const architect = useScriptArchitect(sourceProject, draftScope)
+ const { updateProject, setActiveProject } = useBrain()
+ const navigate = useNavigate()
  const importInputRef = useRef<HTMLInputElement>(null)
  const [importError, setImportError] = useState<string | null>(null)
  const [isOpen, setIsOpen] = useState(isOpenInitial)
  const { project, budget, result } = architect
+ const scriptText = result?.fullScript ?? ""
+ const attached = Boolean(scriptText.trim()) && sourceProject?.script === scriptText
+
+ const attachScript = () => {
+  if (!sourceProject || !scriptText.trim() || attached) return
+  if (
+   sourceProject.script?.trim() &&
+   !window.confirm(`Replace the script attached to ${sourceProject.videoTitle || sourceProject.name}?`)
+  ) return
+  updateProject(sourceProject.id, { script: scriptText, updatedAt: Date.now() })
+ }
 
  const segmentColor = (index: number) => getToolboxPaletteColors(index + 1).header
 
@@ -78,6 +99,35 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
    helpText="Fill in as much or as little as you want — every field is optional. Paste your own script pieces and mark them Lock (used word-for-word), Improve (rewritten), or Inspire (direction only), then hit Assemble Script."
    shellClassName="animate-fade-in"
    contentClassName={embedded ? "p-0" : "p-8"}>
+   {sourceProject && (
+    <section aria-label="Linked video project" className="mb-6 flex flex-wrap items-center gap-3">
+     <div className="min-w-0 flex-1 basis-48 break-words">
+      <p className={fieldLabel}>Linked video project</p>
+      <strong>{sourceProject.videoTitle || sourceProject.name}</strong>
+      <p role="status" className="text-sm">
+       {attached
+        ? "Script attached to the project."
+        : "Edits stay in this tool's draft until you attach the script to the project."}
+      </p>
+     </div>
+     <SubToolboxButton
+      size="compact"
+      disabled={!scriptText.trim() || attached || architect.loading}
+      onClick={attachScript}>
+      Save script to project
+     </SubToolboxButton>
+     <SubToolboxButton
+      size="compact"
+      tone="neutral"
+      onClick={() => {
+       writeScriptProjectState(project, result, draftScope)
+       setActiveProject(sourceProject.id)
+       navigate("/projects#project-builder")
+      }}>
+      Back to project
+     </SubToolboxButton>
+    </section>
+   )}
    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start w-full">
     {/* ---------------- INPUTS ---------------- */}
     <div className="flex flex-col gap-6 min-w-0">
@@ -995,6 +1045,37 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
    </div>
   </ToolboxScaffold>
  )
+}
+
+export const ScriptArchitectRoute: React.FC = () => {
+ const [params] = useSearchParams()
+ const { brain, setActiveProject } = useBrain()
+ const id = params.get("projectId")
+ const sourceProject = id === null ? null : resolveScriptArchitectProject(brain.projects, id)
+ const sourceProjectId = sourceProject?.id
+
+ useEffect(() => {
+  if (sourceProjectId && brain.activeProjectId !== sourceProjectId) {
+   setActiveProject(sourceProjectId)
+  }
+ }, [sourceProjectId, brain.activeProjectId, setActiveProject])
+
+ if (id === null) return <ScriptArchitect key="standalone" />
+
+ if (!sourceProject) {
+  return (
+   <section className="space-y-3 p-8">
+    <h1>Project unavailable</h1>
+    <p>This project is not in the current workspace. No other project was opened in its place.</p>
+    <Link className="underline" to="/projects">Back to Projects</Link>
+   </section>
+  )
+ }
+
+ // Project ids are stable in the workspace. Do not include channelIdentity:
+ // asynchronous hydration must not change the key or discard unsaved edits.
+ const draftScope = `project:${sourceProject.id}`
+ return <ScriptArchitect key={draftScope} sourceProject={sourceProject} draftScope={draftScope} />
 }
 
 export default ScriptArchitect
