@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useBrain } from "../context/useBrain"
 import { resolveScriptArchitectProject } from "../features/script-architect/scriptProjectHandoff"
@@ -1049,12 +1049,18 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
 
 export const ScriptArchitectRoute: React.FC = () => {
  const [params] = useSearchParams()
- const { brain } = useBrain()
+ const { brain, setActiveProject } = useBrain()
  const id = params.get("projectId")
+ const sourceProject = id === null ? null : resolveScriptArchitectProject(brain.projects, id)
+
+ useEffect(() => {
+  if (sourceProject && brain.activeProjectId !== sourceProject.id) {
+   setActiveProject(sourceProject.id)
+  }
+ }, [sourceProject?.id, brain.activeProjectId, setActiveProject])
 
  if (id === null) return <ScriptArchitect key="standalone" />
 
- const sourceProject = resolveScriptArchitectProject(brain.projects, id)
  if (!sourceProject) {
   return (
    <section className="space-y-3 p-8">
