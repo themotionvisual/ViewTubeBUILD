@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { generateScript } from "../../services/gemini"
 import { runBrainJsonTask } from "../../services/brain/runtime/BrainRuntime"
 import { buildScriptArchitectBrainTaskRequest } from "./scriptBrainRuntime"
@@ -138,10 +138,10 @@ export const useScriptArchitect = (
  )
  const [restored] = useState(() => readScriptProjectState(draftScope))
  const [project, setProject] = useState<ScriptProject>(() => restored?.project || initialSeed.project)
- const [result, setResult] = useState<GeneratedScript | null>(() => restored?.result || initialSeed.result)
+ const [result, setResult] = useState<GeneratedScript | null>(() => restored ? restored.result : initialSeed.result)
  const [restoredFromDraft] = useState(() => Boolean(restored))
  const [drafts, setDrafts] = useState<ScriptDraftV1[]>(() => readScriptVault(draftScope))
- const [draftName, setDraftName] = useState(() => restored?.name || initialSeed.draftName)
+ const [draftName, setDraftName] = useState(() => restored ? restored.name : initialSeed.draftName)
  const [loading, setLoading] = useState(false)
  const [error, setError] = useState<string | null>(null)
  const [status, setStatus] = useState<string | null>(null)
@@ -434,7 +434,7 @@ export const useScriptArchitect = (
 
  const deleteDraft = useCallback((id: string) => {
   setDrafts(removeScriptDraft(id, draftScope))
- }, [])
+ }, [draftScope])
 
  const startNewDraft = useCallback(() => {
   setProject(initialSeed.project)
