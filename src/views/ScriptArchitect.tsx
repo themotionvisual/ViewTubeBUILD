@@ -1052,12 +1052,13 @@ export const ScriptArchitectRoute: React.FC = () => {
  const { brain, setActiveProject } = useBrain()
  const id = params.get("projectId")
  const sourceProject = id === null ? null : resolveScriptArchitectProject(brain.projects, id)
+ const sourceProjectId = sourceProject?.id
 
  useEffect(() => {
-  if (sourceProject && brain.activeProjectId !== sourceProject.id) {
-   setActiveProject(sourceProject.id)
+  if (sourceProjectId && brain.activeProjectId !== sourceProjectId) {
+   setActiveProject(sourceProjectId)
   }
- }, [sourceProject?.id, brain.activeProjectId, setActiveProject])
+ }, [sourceProjectId, brain.activeProjectId, setActiveProject])
 
  if (id === null) return <ScriptArchitect key="standalone" />
 
