@@ -5,6 +5,7 @@ import { buildScriptArchitectBrainTaskRequest } from "./scriptBrainRuntime"
 import { toScriptExportFilename } from "./scriptExport"
 import { formatScriptMarkdown, toScriptMarkdownFilename } from "./scriptMarkdownExport"
 import { buildImportedScript } from "./scriptImport"
+import { createScriptArchitectProjectSeed } from "./scriptProjectHandoff"
 import { createSuperToolActionPacket } from "../../services/superToolActionPackets"
 import { resolveWorkspaceContentBuildToolContext } from "../../services/asset-engine/ToolContext"
 import {
@@ -45,6 +46,7 @@ import type {
  ReferenceLink,
  ScriptFragment,
  ScriptPacing,
+ Project,
  ScriptProject,
 } from "../../types"
 
@@ -121,18 +123,25 @@ export interface ScriptArchitectController {
  startNewDraft: () => void
 }
 
-export const useScriptArchitect = (): ScriptArchitectController => {
+export const useScriptArchitect = (
+ sourceProject?: Project,
+ draftScope?: string,
+): ScriptArchitectController => {
  const { brain, emitSignal } = useBrain()
 
- // Restore the autosaved draft on first render so a reload never costs a brief.
- const restored = useRef(readScriptProjectState())
- const [project, setProject] = useState<ScriptProject>(
-  () => restored.current?.project || emptyScriptProject(),
+ // The project scope is stable, so channel identity hydration cannot remount
+ // this editor or discard changes.
+ const [initialSeed] = useState(() =>
+  sourceProject
+   ? createScriptArchitectProjectSeed(sourceProject)
+   : { project: emptyScriptProject(), result: null, draftName: "" },
  )
- const [result, setResult] = useState<GeneratedScript | null>(() => restored.current?.result || null)
- const [restoredFromDraft] = useState(() => Boolean(restored.current))
- const [drafts, setDrafts] = useState<ScriptDraftV1[]>(() => readScriptVault())
- const [draftName, setDraftName] = useState(() => restored.current?.name || "")
+ const [restored] = useState(() => readScriptProjectState(draftScope))
+ const [project, setProject] = useState<ScriptProject>(() => restored?.project || initialSeed.project)
+ const [result, setResult] = useState<GeneratedScript | null>(() => restored?.result || initialSeed.result)
+ const [restoredFromDraft] = useState(() => Boolean(restored))
+ const [drafts, setDrafts] = useState<ScriptDraftV1[]>(() => readScriptVault(draftScope))
+ const [draftName, setDraftName] = useState(() => restored?.name || initialSeed.draftName)
  const [loading, setLoading] = useState(false)
  const [error, setError] = useState<string | null>(null)
  const [status, setStatus] = useState<string | null>(null)
@@ -152,11 +161,11 @@ export const useScriptArchitect = (): ScriptArchitectController => {
  // Debounced autosave: every keystroke would thrash localStorage.
  useEffect(() => {
   const timer = window.setTimeout(
-   () => writeScriptProjectState(project, result),
+   () => writeScriptProjectState(project, result, draftScope),
    AUTOSAVE_DEBOUNCE_MS,
   )
   return () => window.clearTimeout(timer)
- }, [project, result])
+ }, [project, result, draftScope])
 
  const sectionPinOptions = useMemo<SectionPinOption[]>(() => {
   const options: SectionPinOption[] = [{ id: "", label: "Unpinned" }]
@@ -406,10 +415,10 @@ export const useScriptArchitect = (): ScriptArchitectController => {
  }, [])
 
  const saveDraft = useCallback(() => {
-  const next = saveScriptDraft(draftName, project, result)
+  const next = saveScriptDraft(draftName, project, result, draftScope)
   setDrafts(next)
   setStatus(`Saved "${next[0]?.name || draftName}" to the script vault.`)
- }, [draftName, project, result])
+ }, [draftName, project, result, draftScope])
 
  const loadDraft = useCallback(
   (id: string) => {
@@ -424,17 +433,17 @@ export const useScriptArchitect = (): ScriptArchitectController => {
  )
 
  const deleteDraft = useCallback((id: string) => {
-  setDrafts(removeScriptDraft(id))
+  setDrafts(removeScriptDraft(id, draftScope))
  }, [])
 
  const startNewDraft = useCallback(() => {
-  setProject(emptyScriptProject())
-  setResult(null)
-  setDraftName("")
+  setProject(initialSeed.project)
+  setResult(initialSeed.result)
+  setDraftName(initialSeed.draftName)
   setError(null)
-  clearScriptProjectState()
+  clearScriptProjectState(draftScope)
   setStatus("Started a new script. Saved drafts are untouched.")
- }, [])
+ }, [draftScope, initialSeed])
 
  const savePacket = useCallback(async () => {
   if (!result) return
