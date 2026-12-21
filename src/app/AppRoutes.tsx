@@ -46,7 +46,9 @@ const MediaAnalyzer = lazy(() => import("../views/MediaAnalyzer"))
 const SeoGenerator = lazy(() => import("../views/SeoGenerator"))
 const VideoPublisher = lazy(() => import("../views/VideoPublisher"))
 const HookGenerator = lazy(() => import("../views/HookGenerator"))
-const ScriptArchitect = lazy(() => import("../views/ScriptArchitect"))
+const ScriptArchitect = lazy(() =>
+ import("../views/ScriptArchitect").then((module) => ({ default: module.ScriptArchitectRoute })),
+)
 const PackagingLabPro = lazy(() => import("../views/PackagingLabPro"))
 const StoryboardStudio = lazy(() => import("../views/StoryboardStudio"))
 const ComponentGridLab = lazy(() =>
