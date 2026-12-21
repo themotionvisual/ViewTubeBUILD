@@ -438,8 +438,8 @@ export const useScriptArchitect = (
 
  const startNewDraft = useCallback(() => {
   setProject(initialSeed.project)
-  setResult(initialSeed.result)
-  setDraftName(initialSeed.draftName)
+  setResult(null)
+  setDraftName("")
   setError(null)
   clearScriptProjectState(draftScope)
   setStatus("Started a new script. Saved drafts are untouched.")
