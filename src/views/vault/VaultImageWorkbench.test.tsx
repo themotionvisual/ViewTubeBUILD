@@ -74,6 +74,7 @@ describe("VaultImageWorkbench rendering", () => {
     const html = renderToStaticMarkup(<VaultImageWorkbench asset={selectedImage} />)
     expect(html).toContain('data-vault-image-resize-percent')
     expect(html).toContain('aria-label="Resize percentage"')
+    expect(html).toContain('data-vt-studio-slider="double-split"')
     expect(html).not.toContain('aria-label="Resize width"')
     expect(html).not.toContain('aria-label="Resize height"')
   })
