@@ -1,6 +1,27 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { copyLegacyAiBrainContextToChannel, getUnscopedLegacyAiBrainContext, loadAiBrainContext, saveChannelContextProfile, syncChannelContextToLegacyAnswers, syncLegacyAnswersToChannelContext } from "./aiBrainContext"
 import type { ChannelContextProfile } from "../context/ChannelContextProfile"
+
+const memoryStorage = (() => {
+ const values = new Map<string, string>()
+ return {
+  get length() { return values.size },
+  clear: () => values.clear(),
+  getItem: (key: string) => values.get(String(key)) ?? null,
+  key: (index: number) => [...values.keys()][index] ?? null,
+  removeItem: (key: string) => { values.delete(String(key)) },
+  setItem: (key: string, value: string) => { values.set(String(key), String(value)) },
+ }
+})()
+
+beforeEach(() => {
+ memoryStorage.clear()
+ vi.stubGlobal("localStorage", memoryStorage)
+})
+
+afterEach(() => {
+ vi.unstubAllGlobals()
+})
 
 const profile: ChannelContextProfile = {
  identity: { name: "History Channel", niche: "Historical explainers" },
