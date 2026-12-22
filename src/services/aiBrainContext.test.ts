@@ -116,7 +116,7 @@ describe("Creator Brain intake convergence", () => {
   expect(localStorage.getItem("vt_ai_brain_context_v1:channel:channel-cooking")).not.toBeNull()
  })
 
- it("migrates a legacy global profile only when its name matches the active channel label", () => {
+ it("does not assign an unscoped legacy profile to a channel based on a matching display name", () => {
   localStorage.clear()
   const legacyProfile: ChannelContextProfile = {
    identity: { name: "History Channel", niche: "History" },
@@ -124,22 +124,21 @@ describe("Creator Brain intake convergence", () => {
   }
   saveChannelContextProfile(legacyProfile)
 
-  expect(loadAiBrainContext("history channel", "History Channel").channelContext.identity.name).toBe("History Channel")
-  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:history%20channel")).not.toBeNull()
-  expect(loadAiBrainContext("channel-cooking", "Cooking Channel").channelContext.identity.name).toBeUndefined()
+  expect(loadAiBrainContext("history channel", "History Channel").channelContext.identity.name).toBeUndefined()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:history%20channel")).toBeNull()
   expect(localStorage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
  })
 
- it("migrates handle-scoped answers to the stable channel ID when identity matches", () => {
+ it("does not promote a handle-scoped profile to a stable channel ID without confirmation", () => {
   localStorage.clear()
   const saved = saveChannelContextProfile(profile, "@history")
 
   const restored = loadAiBrainContext("UC_HISTORY_123", "History Channel", ["@history"])
 
-  expect(restored.channelContext).toEqual(saved.channelContext)
-  expect(JSON.parse(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123") || "{}").channelContext)
-   .toEqual(saved.channelContext)
+  expect(restored.channelContext.identity.name).toBeUndefined()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).toBeNull()
   expect(localStorage.getItem("vt_ai_brain_context_v1:channel:%40history")).not.toBeNull()
+  expect(saved.channelContext.identity.name).toBe("History Channel")
  })
 
  it("does not migrate a handle-scoped profile when the active channel label conflicts", () => {
