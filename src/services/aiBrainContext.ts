@@ -257,9 +257,12 @@ export const loadAiBrainContext = (
  return scoped || defaultContext
 }
 
-/** Read the unscoped legacy profile without assigning it to any channel. */
+/** Read a recoverable legacy profile source without assigning it to any channel. */
+export const getLegacyAiBrainContext = (sourceChannelId?: string | null): AiBrainContext | null =>
+ readStoredContext(sourceChannelId ? scopedKey(STORAGE_KEY, sourceChannelId) : STORAGE_KEY)
+
 export const getUnscopedLegacyAiBrainContext = (): AiBrainContext | null =>
- readStoredContext(STORAGE_KEY)
+ getLegacyAiBrainContext()
 
 /**
  * Copy a legacy profile into the active stable channel scope only after an
