@@ -98,7 +98,7 @@ export const ChannelContextSettingsSection: React.FC<{
   const score = useMemo(() => scoreContext(profile), [profile])
   const legacySourceIdsKey = JSON.stringify(legacySourceChannelIds.filter(Boolean))
   const stableLegacySourceChannelIds = useMemo(
-    () => legacySourceChannelIds.filter(Boolean),
+    () => JSON.parse(legacySourceIdsKey) as string[],
     [legacySourceIdsKey],
   )
   const updateLegacyMigrationCandidate = useCallback(() => {
