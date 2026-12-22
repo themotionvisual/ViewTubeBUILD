@@ -49,6 +49,11 @@ const profileHasAnswers = (profile: ChannelContextProfile): boolean =>
 
 const profilesMatch = (left: ChannelContextProfile, right: ChannelContextProfile): boolean => JSON.stringify(left) === JSON.stringify(right)
 
+const hasUnassignedLegacyProfile = (): boolean => {
+  const legacy = getUnscopedLegacyAiBrainContext()
+  return Boolean(legacy && profileHasAnswers(legacy.channelContext))
+}
+
 const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
   switch (result.status) {
     case "idle": return "No pending server changes."
@@ -65,9 +70,7 @@ const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
 
 export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null }> = ({ channelId }) => {
   const [profile, setProfile] = useState<ChannelContextProfile>(() => loadAiBrainContext(channelId).channelContext)
-  const [legacyMigrationAvailable, setLegacyMigrationAvailable] = useState(() =>
-    Boolean(channelId && !profileHasAnswers(loadAiBrainContext(channelId).channelContext) && getUnscopedLegacyAiBrainContext()),
-  )
+  const [legacyMigrationAvailable, setLegacyMigrationAvailable] = useState(false)
   const [legacyMigrationReview, setLegacyMigrationReview] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -90,7 +93,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
     let active = true
     const localContext = loadAiBrainContext(channelId)
     setProfile(localContext.channelContext)
-    setLegacyMigrationAvailable(Boolean(channelId && !profileHasAnswers(localContext.channelContext) && getUnscopedLegacyAiBrainContext()))
+    setLegacyMigrationAvailable(false)
     setLegacyMigrationReview(false)
     setSaved(false)
     setSaveError(null)
@@ -107,6 +110,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       if (!active || generation !== generationRef.current) return
       if (hydrated.revision !== undefined) setServerRevision(hydrated.revision)
       if (hydrated.status === "sign-in-required" || hydrated.status === "channel-unavailable" || hydrated.status === "offline" || hydrated.status === "error") {
+        setLegacyMigrationAvailable(!profileHasAnswers(localContext.channelContext) && hasUnassignedLegacyProfile())
         if (profileHasAnswers(localContext.channelContext) && !syncClient.getPending(channelId)) {
           try { syncClient.queueProfile(channelId, localContext.channelContext, hydrated.revision ?? 0) } catch { /* Local profile remains saved in the canonical browser store. */ }
         }
@@ -116,6 +120,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
 
       const envelope = hydrated.envelope
       if (hydrated.status === "pending") {
+        setLegacyMigrationAvailable(false)
         const synced = await syncClient.sync(channelId)
         if (!active || generation !== generationRef.current) return
         if (synced.revision !== undefined) setServerRevision(synced.revision)
@@ -125,6 +130,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       }
 
       if (!envelope) {
+        setLegacyMigrationAvailable(!profileHasAnswers(localContext.channelContext) && hasUnassignedLegacyProfile())
         setSyncStatus("Server profile is unavailable. Your local profile remains intact.")
         return
       }
@@ -156,6 +162,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       }
 
       if (localHasAnswers) {
+        setLegacyMigrationAvailable(false)
         try {
           syncClient.queueProfile(channelId, localContext.channelContext, envelope.revision)
           setSyncStatus("Local profile queued · syncing to server…")
@@ -171,6 +178,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
         }
       }
 
+      setLegacyMigrationAvailable(hasUnassignedLegacyProfile())
       setSyncStatus(envelope.durable === false ? "No server profile yet · device-local only." : "No saved profile yet · ready to sync.")
     })()
 
