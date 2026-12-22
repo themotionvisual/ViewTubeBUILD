@@ -3,7 +3,7 @@ import { StudioButton, StudioTextArea, StudioTextInput } from "../../studio-ui"
 import { CHANNEL_CONTEXT_QUESTIONS, type ChannelContextQuestion } from "../../context/channelContextQuestions"
 import type { ChannelContextProfile } from "../../context/ChannelContextProfile"
 import { scoreContext } from "../../context/ChannelContextScoring"
-import { copyLegacyAiBrainContextToChannel, getUnscopedLegacyAiBrainContext, loadAiBrainContext, saveChannelContextProfile } from "../../services/aiBrainContext"
+import { copyLegacyAiBrainContextToChannel, getLegacyAiBrainContext, loadAiBrainContext, saveChannelContextProfile } from "../../services/aiBrainContext"
 import { createCreatorProfileSyncClient, type CreatorProfileEnvelope, type CreatorProfileSyncResult } from "../../services/brain/creatorProfileSync"
 
 const CATEGORIES = [
@@ -49,9 +49,19 @@ const profileHasAnswers = (profile: ChannelContextProfile): boolean =>
 
 const profilesMatch = (left: ChannelContextProfile, right: ChannelContextProfile): boolean => JSON.stringify(left) === JSON.stringify(right)
 
-const hasUnassignedLegacyProfile = (): boolean => {
-  const legacy = getUnscopedLegacyAiBrainContext()
-  return Boolean(legacy && profileHasAnswers(legacy.channelContext))
+const findLegacyProfileSource = (sourceChannelIds: Array<string | null | undefined>) => {
+  const unscoped = getLegacyAiBrainContext()
+  if (unscoped && profileHasAnswers(unscoped.channelContext)) {
+    return { sourceChannelId: null as string | null, sourceLabel: "unscoped device profile" }
+  }
+  for (const sourceChannelId of sourceChannelIds) {
+    if (!sourceChannelId) continue
+    const legacy = getLegacyAiBrainContext(sourceChannelId)
+    if (legacy && profileHasAnswers(legacy.channelContext)) {
+      return { sourceChannelId, sourceLabel: "profile saved under " + sourceChannelId }
+    }
+  }
+  return null
 }
 
 const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
@@ -68,9 +78,14 @@ const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
   }
 }
 
-export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null }> = ({ channelId }) => {
+export const ChannelContextSettingsSection: React.FC<{
+  channelId?: string | null
+  legacySourceChannelIds?: Array<string | null | undefined>
+}> = ({ channelId, legacySourceChannelIds = [] }) => {
   const [profile, setProfile] = useState<ChannelContextProfile>(() => loadAiBrainContext(channelId).channelContext)
   const [legacyMigrationAvailable, setLegacyMigrationAvailable] = useState(false)
+  const [legacySourceChannelId, setLegacySourceChannelId] = useState<string | null>(null)
+  const [legacySourceLabel, setLegacySourceLabel] = useState("unscoped device profile")
   const [legacyMigrationReview, setLegacyMigrationReview] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -81,6 +96,12 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
   const syncTimerRef = useRef<number | null>(null)
   const syncClient = useMemo(() => createCreatorProfileSyncClient(), [])
   const score = useMemo(() => scoreContext(profile), [profile])
+  const updateLegacyMigrationCandidate = () => {
+    const candidate = findLegacyProfileSource(legacySourceChannelIds)
+    setLegacyMigrationAvailable(Boolean(candidate))
+    setLegacySourceChannelId(candidate?.sourceChannelId ?? null)
+    setLegacySourceLabel(candidate?.sourceLabel ?? "unscoped device profile")
+  }
 
   useEffect(() => () => {
     if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
@@ -94,6 +115,8 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
     const localContext = loadAiBrainContext(channelId)
     setProfile(localContext.channelContext)
     setLegacyMigrationAvailable(false)
+    setLegacySourceChannelId(null)
+    setLegacySourceLabel("unscoped device profile")
     setLegacyMigrationReview(false)
     setSaved(false)
     setSaveError(null)
@@ -110,7 +133,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       if (!active || generation !== generationRef.current) return
       if (hydrated.revision !== undefined) setServerRevision(hydrated.revision)
       if (hydrated.status === "sign-in-required" || hydrated.status === "channel-unavailable" || hydrated.status === "offline" || hydrated.status === "error") {
-        setLegacyMigrationAvailable(!profileHasAnswers(localContext.channelContext) && hasUnassignedLegacyProfile())
+        if (!profileHasAnswers(localContext.channelContext)) updateLegacyMigrationCandidate()
         if (profileHasAnswers(localContext.channelContext) && !syncClient.getPending(channelId)) {
           try { syncClient.queueProfile(channelId, localContext.channelContext, hydrated.revision ?? 0) } catch { /* Local profile remains saved in the canonical browser store. */ }
         }
@@ -155,6 +178,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
 
       if (serverHasAnswers && envelope.profile) {
         setLegacyMigrationAvailable(false)
+        setLegacySourceChannelId(null)
         setProfile(envelope.profile)
         saveChannelContextProfile(envelope.profile, channelId)
         setSyncStatus(syncStatusLabel(hydrated))
@@ -163,6 +187,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
 
       if (localHasAnswers) {
         setLegacyMigrationAvailable(false)
+        setLegacySourceChannelId(null)
         try {
           syncClient.queueProfile(channelId, localContext.channelContext, envelope.revision)
           setSyncStatus("Local profile queued · syncing to server…")
@@ -178,7 +203,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
         }
       }
 
-      setLegacyMigrationAvailable(hasUnassignedLegacyProfile())
+      updateLegacyMigrationCandidate()
       setSyncStatus(envelope.durable === false ? "No server profile yet · device-local only." : "No saved profile yet · ready to sync.")
     })()
 
@@ -292,12 +317,13 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
 
   const confirmLegacyProfileCopy = () => {
     if (!channelId) return
-    const copied = copyLegacyAiBrainContextToChannel(channelId, true)
+    const copied = copyLegacyAiBrainContextToChannel(channelId, true, legacySourceChannelId)
     if (!copied) {
       setSyncStatus("Legacy profile was not copied. Existing channel data and the original profile remain unchanged.")
       return
     }
     setLegacyMigrationAvailable(false)
+    setLegacySourceChannelId(null)
     setLegacyMigrationReview(false)
     setProfile(copied.channelContext)
     persist(copied.channelContext)
@@ -321,7 +347,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       {channelId && legacyMigrationAvailable ? (
         <section className="space-y-3 border-2 border-black p-3 sm:p-4" aria-label="Unassigned legacy Creator Brain profile">
           <h3 className="text-base font-black uppercase">Saved profile needs channel confirmation</h3>
-          <p className="text-sm">An older Creator Brain profile exists on this device without verified channel ownership. A matching display name is not enough to assign it automatically. The original profile will be retained.</p>
+          <p className="text-sm">An older Creator Brain profile exists ({legacySourceLabel}) without verified channel ownership. A matching display name is not enough to assign it automatically. The original profile will be retained.</p>
           {legacyMigrationReview ? (
             <div className="space-y-2" role="group" aria-label="Confirm legacy profile assignment">
               <p className="text-sm">Copy the saved profile to connected channel <strong>{channelId}</strong>? This will not delete or alter the original record.</p>
