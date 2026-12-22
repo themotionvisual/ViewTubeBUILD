@@ -7,6 +7,11 @@ on:
       - "server/brain-channel-profile-postgres.integration.test.mjs"
       - ".github/workflows/brain-profile-postgres.yml"
       - "package-lock.json"
+      - "src/services/aiBrainContext.ts"
+      - "src/services/aiBrainContext.test.ts"
+      - "src/views/Settings.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.test.tsx"
   push:
     branches:
       - "test/brain-profile-postgres-durability-2026-12-22"
@@ -15,6 +20,11 @@ on:
       - "server/brain-channel-profile-postgres.integration.test.mjs"
       - ".github/workflows/brain-profile-postgres.yml"
       - "package-lock.json"
+      - "src/services/aiBrainContext.ts"
+      - "src/services/aiBrainContext.test.ts"
+      - "src/views/Settings.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.test.tsx"
 
 jobs:
   postgres-profile-durability:
