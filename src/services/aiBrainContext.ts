@@ -243,58 +243,52 @@ const normalizeContext = (parsed: Partial<AiBrainContext> = {}): AiBrainContext 
 }
 
 /**
- * Load the profile for one channel. Legacy global data is only migrated when
- * its saved channel name exactly matches the active channel label; it is never
- * silently assigned to a different channel.
+ * Load the profile for one channel. Unscoped and handle-scoped legacy profiles
+ * remain available as recoverable sources, but are never assigned to a channel
+ * without explicit creator confirmation.
  */
 export const loadAiBrainContext = (
  channelId?: string | null,
- activeChannelLabel?: string | null,
- fallbackChannelIds: Array<string | null | undefined> = [],
+ _activeChannelLabel?: string | null,
+ _fallbackChannelIds: Array<string | null | undefined> = [],
 ): AiBrainContext => {
  if (!channelId) return readStoredContext(STORAGE_KEY) || defaultContext
- const key = scopedKey(STORAGE_KEY, channelId)
- const scoped = readStoredContext(key)
- if (scoped) return scoped
+ const scoped = readStoredContext(scopedKey(STORAGE_KEY, channelId))
+ return scoped || defaultContext
+}
 
- // Channel connections may initially expose only a handle, then resolve a stable
- // YouTube channel ID. Migrate that same channel's local profile forward without
- // creating another store or deleting the recoverable source record.
- const seenFallbackKeys = new Set<string>([key])
- for (const fallbackId of fallbackChannelIds) {
-  if (!fallbackId) continue
-  const fallbackKey = scopedKey(STORAGE_KEY, fallbackId)
-  if (seenFallbackKeys.has(fallbackKey)) continue
-  seenFallbackKeys.add(fallbackKey)
-  const fallback = readStoredContext(fallbackKey)
-  if (!fallback) continue
-  const profileName = fallback.channelContext.identity.name
-  if (activeChannelLabel && profileName && !sameChannelLabel(profileName, activeChannelLabel)) continue
-  try {
-   localStorage.setItem(key, JSON.stringify(fallback))
-   if (localStorage.getItem(scopedKey(COMPLETED_KEY, fallbackId)) === "true") {
-    localStorage.setItem(scopedKey(COMPLETED_KEY, channelId), "true")
-   }
-  } catch {
-   // Return the recovered in-memory profile even if the browser blocks migration.
-  }
-  return fallback
- }
+/** Read the unscoped legacy profile without assigning it to any channel. */
+export const getUnscopedLegacyAiBrainContext = (): AiBrainContext | null =>
+ readStoredContext(STORAGE_KEY)
 
- // Legacy global data is only migrated when its saved channel name exactly matches
- // the active channel label; it is never silently assigned to a different channel.
- const legacy = readStoredContext(STORAGE_KEY)
- const label = activeChannelLabel || channelId
- if (legacy && sameChannelLabel(legacy.channelContext.identity.name, label)) {
-  try {
-   localStorage.setItem(key, JSON.stringify(legacy))
-   localStorage.setItem(scopedKey(COMPLETED_KEY, channelId), legacy.completedAt || localStorage.getItem(COMPLETED_KEY) === "true" ? "true" : "false")
-  } catch {
-   // Keep the original legacy record untouched if browser storage is unavailable.
+/**
+ * Copy a legacy profile into the active stable channel scope only after an
+ * explicit creator confirmation. The source record is always retained and an
+ * existing target record is never overwritten.
+ */
+export const copyLegacyAiBrainContextToChannel = (
+ channelId?: string | null,
+ confirmed = false,
+ sourceChannelId?: string | null,
+): AiBrainContext | null => {
+ if (!channelId || !confirmed) return null
+ const targetKey = scopedKey(STORAGE_KEY, channelId)
+ if (localStorage.getItem(targetKey) !== null) return null
+ const sourceKey = sourceChannelId ? scopedKey(STORAGE_KEY, sourceChannelId) : STORAGE_KEY
+ if (sourceKey === targetKey) return null
+ const source = readStoredContext(sourceKey)
+ if (!source) return null
+ try {
+  localStorage.setItem(targetKey, JSON.stringify(source))
+  const sourceCompletedKey = sourceChannelId ? scopedKey(COMPLETED_KEY, sourceChannelId) : COMPLETED_KEY
+  if (source.completedAt || localStorage.getItem(sourceCompletedKey) === "true") {
+   localStorage.setItem(scopedKey(COMPLETED_KEY, channelId), "true")
   }
-  return legacy
+ } catch {
+  return null
  }
- return defaultContext
+ notifyCreatorContextUpdated(source)
+ return source
 }
 
 /** Notify other Brain surfaces that the canonical local creator profile changed. */
