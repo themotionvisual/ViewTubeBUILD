@@ -157,6 +157,54 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
 
 
 
+  it("requires creator confirmation before copying an unscoped legacy profile into the connected channel", async () => {
+    storage.setItem("vt_ai_brain_context_v1", JSON.stringify({
+      version: 2,
+      channelContext: serverProfile("Unassigned legacy profile"),
+    }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        creatorProfile: {
+          channelId: "channel-a",
+          schemaVersion: 1,
+          profile: { identity: {}, goals: {}, audience: {}, content: {}, brand: {}, intelligence: {} },
+          profileVersion: 1,
+          revision: 0,
+          updatedAt: null,
+          durable: true,
+        },
+      }),
+    }))
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    const nameField = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    expect(nameField?.value).toBe("")
+    expect(host.textContent).toContain("A matching display name is not enough to assign it automatically")
+    expect(storage.getItem("vt_ai_brain_context_v1:channel:channel-a")).toBeNull()
+
+    const reviewButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Review saved profile assignment"))
+    expect(reviewButton).toBeTruthy()
+    await act(async () => { reviewButton?.click() })
+
+    const confirmButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Confirm copy to this channel"))
+    expect(confirmButton).toBeTruthy()
+    await act(async () => { confirmButton?.click() })
+
+    const copied = JSON.parse(storage.getItem("vt_ai_brain_context_v1:channel:channel-a") || "{}")
+    expect(copied.channelContext.identity.name).toBe("Unassigned legacy profile")
+    expect(storage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
+  })
+
   it("requires an explicit choice when local and server creator profiles differ", async () => {
     storage.setItem("vt_ai_brain_context_v1:channel:channel-a", JSON.stringify({
       version: 2,
