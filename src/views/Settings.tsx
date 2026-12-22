@@ -383,7 +383,7 @@ const Settings: React.FC = () => {
         showKey={showKey}
       />
 
-      {activePanel === "ai" ? <ChannelContextSettingsSection channelId={activeChannelId} /> : null}
+      {activePanel === "ai" ? <ChannelContextSettingsSection channelId={activeChannelId} legacySourceChannelIds={[profileHandle]} /> : null}
       {activePanel === "widgets" ? <DashboardWidgetsSettingsSection /> : null}
       {activePanel === "help" ? <SettingsHelpSection onNavigate={navigate} /> : null}
       </SettingsWorkspace>
