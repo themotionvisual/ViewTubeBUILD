@@ -3,7 +3,7 @@ import { StudioButton, StudioTextArea, StudioTextInput } from "../../studio-ui"
 import { CHANNEL_CONTEXT_QUESTIONS, type ChannelContextQuestion } from "../../context/channelContextQuestions"
 import type { ChannelContextProfile } from "../../context/ChannelContextProfile"
 import { scoreContext } from "../../context/ChannelContextScoring"
-import { loadAiBrainContext, saveChannelContextProfile } from "../../services/aiBrainContext"
+import { copyLegacyAiBrainContextToChannel, getUnscopedLegacyAiBrainContext, loadAiBrainContext, saveChannelContextProfile } from "../../services/aiBrainContext"
 import { createCreatorProfileSyncClient, type CreatorProfileEnvelope, type CreatorProfileSyncResult } from "../../services/brain/creatorProfileSync"
 
 const CATEGORIES = [
@@ -65,6 +65,10 @@ const syncStatusLabel = (result: CreatorProfileSyncResult): string => {
 
 export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null }> = ({ channelId }) => {
   const [profile, setProfile] = useState<ChannelContextProfile>(() => loadAiBrainContext(channelId).channelContext)
+  const [legacyMigrationAvailable, setLegacyMigrationAvailable] = useState(() =>
+    Boolean(channelId && !profileHasAnswers(loadAiBrainContext(channelId).channelContext) && getUnscopedLegacyAiBrainContext()),
+  )
+  const [legacyMigrationReview, setLegacyMigrationReview] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [syncStatus, setSyncStatus] = useState(channelId ? "Checking server profile…" : "Device-local only · connect a channel to sync.")
@@ -86,6 +90,8 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
     let active = true
     const localContext = loadAiBrainContext(channelId)
     setProfile(localContext.channelContext)
+    setLegacyMigrationAvailable(Boolean(channelId && !profileHasAnswers(localContext.channelContext) && getUnscopedLegacyAiBrainContext()))
+    setLegacyMigrationReview(false)
     setSaved(false)
     setSaveError(null)
     setConflictEnvelope(null)
@@ -142,6 +148,7 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
       }
 
       if (serverHasAnswers && envelope.profile) {
+        setLegacyMigrationAvailable(false)
         setProfile(envelope.profile)
         saveChannelContextProfile(envelope.profile, channelId)
         setSyncStatus(syncStatusLabel(hydrated))
@@ -275,6 +282,19 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
 
   const save = () => persist(profile)
 
+  const confirmLegacyProfileCopy = () => {
+    if (!channelId) return
+    const copied = copyLegacyAiBrainContextToChannel(channelId, true)
+    if (!copied) {
+      setSyncStatus("Legacy profile was not copied. Existing channel data and the original profile remain unchanged.")
+      return
+    }
+    setLegacyMigrationAvailable(false)
+    setLegacyMigrationReview(false)
+    setProfile(copied.channelContext)
+    persist(copied.channelContext)
+  }
+
   return (
     <section className="min-w-0 space-y-4" aria-labelledby="channel-context-title">
       <header className="space-y-2">
@@ -290,6 +310,23 @@ export const ChannelContextSettingsSection: React.FC<{ channelId?: string | null
           </div>
         </div>
       </header>
+      {channelId && legacyMigrationAvailable ? (
+        <section className="space-y-3 border-2 border-black p-3 sm:p-4" aria-label="Unassigned legacy Creator Brain profile">
+          <h3 className="text-base font-black uppercase">Saved profile needs channel confirmation</h3>
+          <p className="text-sm">An older Creator Brain profile exists on this device without verified channel ownership. A matching display name is not enough to assign it automatically. The original profile will be retained.</p>
+          {legacyMigrationReview ? (
+            <div className="space-y-2" role="group" aria-label="Confirm legacy profile assignment">
+              <p className="text-sm">Copy the saved profile to connected channel <strong>{channelId}</strong>? This will not delete or alter the original record.</p>
+              <div className="flex flex-wrap gap-2">
+                <StudioButton onClick={confirmLegacyProfileCopy}>Confirm copy to this channel</StudioButton>
+                <StudioButton onClick={() => setLegacyMigrationReview(false)}>Cancel</StudioButton>
+              </div>
+            </div>
+          ) : (
+            <StudioButton onClick={() => setLegacyMigrationReview(true)}>Review saved profile assignment</StudioButton>
+          )}
+        </section>
+      ) : null}
       {CATEGORIES.map(([category, title]) => (
         <section key={category} className="min-w-0 space-y-3 border-2 border-black p-3 sm:p-4" aria-labelledby={`channel-context-${category}`}>
           <h3 id={`channel-context-${category}`} className="text-base font-black uppercase">{title}</h3>
