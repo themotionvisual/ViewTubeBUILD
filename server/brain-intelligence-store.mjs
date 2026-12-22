@@ -6,6 +6,7 @@ const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
 
 let pool = null;
 let initialized = false;
+let initializationPromise = null;
 const memoryEvents = new Map();
 const memoryObservations = new Map();
 const memoryLearningRecords = new Map();
@@ -105,18 +106,32 @@ const mergeBrainEventPreservingRedaction = (existing, incoming) => {
 
 export const initBrainIntelligenceStore = async () => {
   if (initialized) return;
-  if (!DATABASE_URL) {
-    initialized = true;
-    return;
+  if (initializationPromise) return initializationPromise;
+  initializationPromise = (async () => {
+    if (!DATABASE_URL) {
+      initialized = true;
+      return;
+    }
+    const candidate = new Pool({
+      connectionString: withVerifiedPostgresSslMode(DATABASE_URL),
+      ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== "false" },
+      max: Math.max(2, Number(process.env.DATABASE_POOL_SIZE || 8)),
+    });
+    try {
+      await candidate.query(schemaSql);
+      pool = candidate;
+      initialized = true;
+    } catch (error) {
+      await candidate.end().catch(() => undefined);
+      throw error;
+    }
+  })();
+  try {
+    await initializationPromise;
+  } catch (error) {
+    initializationPromise = null;
+    throw error;
   }
-  const candidate = new Pool({
-    connectionString: withVerifiedPostgresSslMode(DATABASE_URL),
-    ssl: process.env.DATABASE_SSL === "false" ? false : { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== "false" },
-    max: Math.max(2, Number(process.env.DATABASE_POOL_SIZE || 8)),
-  });
-  await candidate.query(schemaSql);
-  pool = candidate;
-  initialized = true;
 };
 
 export const listPersistedBrainEvents = async ({ userId, channelId }) => {
