@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { loadAiBrainContext, saveChannelContextProfile, syncChannelContextToLegacyAnswers, syncLegacyAnswersToChannelContext } from "./aiBrainContext"
+import { copyLegacyAiBrainContextToChannel, getUnscopedLegacyAiBrainContext, loadAiBrainContext, saveChannelContextProfile, syncChannelContextToLegacyAnswers, syncLegacyAnswersToChannelContext } from "./aiBrainContext"
 import type { ChannelContextProfile } from "../context/ChannelContextProfile"
 
 const profile: ChannelContextProfile = {
@@ -116,7 +116,7 @@ describe("Creator Brain intake convergence", () => {
   expect(localStorage.getItem("vt_ai_brain_context_v1:channel:channel-cooking")).not.toBeNull()
  })
 
- it("migrates a legacy global profile only when its name matches the active channel label", () => {
+ it("does not assign an unscoped legacy profile to a channel based on a matching display name", () => {
   localStorage.clear()
   const legacyProfile: ChannelContextProfile = {
    identity: { name: "History Channel", niche: "History" },
@@ -124,22 +124,66 @@ describe("Creator Brain intake convergence", () => {
   }
   saveChannelContextProfile(legacyProfile)
 
-  expect(loadAiBrainContext("history channel", "History Channel").channelContext.identity.name).toBe("History Channel")
-  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:history%20channel")).not.toBeNull()
-  expect(loadAiBrainContext("channel-cooking", "Cooking Channel").channelContext.identity.name).toBeUndefined()
+  expect(loadAiBrainContext("history channel", "History Channel").channelContext.identity.name).toBeUndefined()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:history%20channel")).toBeNull()
   expect(localStorage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
  })
 
- it("migrates handle-scoped answers to the stable channel ID when identity matches", () => {
+ it("does not promote a handle-scoped profile to a stable channel ID without confirmation", () => {
   localStorage.clear()
   const saved = saveChannelContextProfile(profile, "@history")
 
   const restored = loadAiBrainContext("UC_HISTORY_123", "History Channel", ["@history"])
 
-  expect(restored.channelContext).toEqual(saved.channelContext)
-  expect(JSON.parse(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123") || "{}").channelContext)
-   .toEqual(saved.channelContext)
+  expect(restored.channelContext.identity.name).toBeUndefined()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).toBeNull()
   expect(localStorage.getItem("vt_ai_brain_context_v1:channel:%40history")).not.toBeNull()
+  expect(saved.channelContext.identity.name).toBe("History Channel")
+ })
+
+ it("copies an unscoped legacy profile only after explicit creator confirmation and retains the source", () => {
+  localStorage.clear()
+  const saved = saveChannelContextProfile(profile)
+
+  expect(getUnscopedLegacyAiBrainContext()?.channelContext).toEqual(saved.channelContext)
+  expect(copyLegacyAiBrainContextToChannel("UC_HISTORY_123", false)).toBeNull()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).toBeNull()
+
+  const copied = copyLegacyAiBrainContextToChannel("UC_HISTORY_123", true)
+
+  expect(copied?.channelContext).toEqual(saved.channelContext)
+  expect(loadAiBrainContext("UC_HISTORY_123").channelContext).toEqual(saved.channelContext)
+  expect(localStorage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).not.toBeNull()
+ })
+
+ it("copies a handle-scoped profile to a stable channel only after explicit confirmation", () => {
+  localStorage.clear()
+  const saved = saveChannelContextProfile(profile, "@history")
+
+  expect(copyLegacyAiBrainContextToChannel("UC_HISTORY_123", false, "@history")).toBeNull()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).toBeNull()
+
+  const copied = copyLegacyAiBrainContextToChannel("UC_HISTORY_123", true, "@history")
+
+  expect(copied?.channelContext).toEqual(saved.channelContext)
+  expect(loadAiBrainContext("UC_HISTORY_123").channelContext).toEqual(saved.channelContext)
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:%40history")).not.toBeNull()
+ })
+
+ it("does not overwrite an existing channel profile when copying a legacy profile", () => {
+  localStorage.clear()
+  saveChannelContextProfile(profile)
+  const canonical = saveChannelContextProfile({
+   ...profile,
+   identity: { ...profile.identity, name: "Canonical stable channel" },
+  }, "UC_HISTORY_123")
+
+  const copied = copyLegacyAiBrainContextToChannel("UC_HISTORY_123", true)
+
+  expect(copied).toBeNull()
+  expect(loadAiBrainContext("UC_HISTORY_123").channelContext).toEqual(canonical.channelContext)
+  expect(localStorage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
  })
 
  it("does not migrate a handle-scoped profile when the active channel label conflicts", () => {

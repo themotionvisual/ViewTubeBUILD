@@ -40,6 +40,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Verify Creator Brain legacy migration and Settings confirmation
+        run: npx vitest run src/services/aiBrainContext.test.ts src/views/settings/ChannelContextSettingsSection.test.tsx
       - name: Prove profile durability across fresh processes
         run: node --test --test-concurrency=1 server/brain-channel-profile-postgres.integration.test.mjs server/brain-channel-profile-api.integration.test.mjs
         env:
