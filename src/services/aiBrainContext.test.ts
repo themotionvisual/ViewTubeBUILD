@@ -157,6 +157,20 @@ describe("Creator Brain intake convergence", () => {
   expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).not.toBeNull()
  })
 
+ it("copies a handle-scoped profile to a stable channel only after explicit confirmation", () => {
+  localStorage.clear()
+  const saved = saveChannelContextProfile(profile, "@history")
+
+  expect(copyLegacyAiBrainContextToChannel("UC_HISTORY_123", false, "@history")).toBeNull()
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:uc_history_123")).toBeNull()
+
+  const copied = copyLegacyAiBrainContextToChannel("UC_HISTORY_123", true, "@history")
+
+  expect(copied?.channelContext).toEqual(saved.channelContext)
+  expect(loadAiBrainContext("UC_HISTORY_123").channelContext).toEqual(saved.channelContext)
+  expect(localStorage.getItem("vt_ai_brain_context_v1:channel:%40history")).not.toBeNull()
+ })
+
  it("does not overwrite an existing channel profile when copying a legacy profile", () => {
   localStorage.clear()
   saveChannelContextProfile(profile)
