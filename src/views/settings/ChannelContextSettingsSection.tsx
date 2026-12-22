@@ -97,12 +97,16 @@ export const ChannelContextSettingsSection: React.FC<{
   const syncClient = useMemo(() => createCreatorProfileSyncClient(), [])
   const score = useMemo(() => scoreContext(profile), [profile])
   const legacySourceIdsKey = JSON.stringify(legacySourceChannelIds.filter(Boolean))
+  const stableLegacySourceChannelIds = useMemo(
+    () => legacySourceChannelIds.filter(Boolean),
+    [legacySourceIdsKey],
+  )
   const updateLegacyMigrationCandidate = useCallback(() => {
-    const candidate = findLegacyProfileSource(legacySourceChannelIds)
+    const candidate = findLegacyProfileSource(stableLegacySourceChannelIds)
     setLegacyMigrationAvailable(Boolean(candidate))
     setLegacySourceChannelId(candidate?.sourceChannelId ?? null)
     setLegacySourceLabel(candidate?.sourceLabel ?? "unscoped device profile")
-  }, [legacySourceIdsKey])
+  }, [stableLegacySourceChannelIds])
 
   useEffect(() => () => {
     if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
