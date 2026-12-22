@@ -50,6 +50,7 @@ vi.mock("../../gemini", () => ({
 vi.mock("../BrainContextBroker", () => ({
   buildBrainContextPack: vi.fn(() => ({
     systemInstruction: "Use the supplied evidence. Do not invent metrics.",
+    producerEvidenceRecords: [],
     budget: { usedCharacters: 100, maximumCharacters: 12000, estimatedInputTokens: 100, omittedSections: [] },
   })),
 }));
