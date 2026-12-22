@@ -205,6 +205,46 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
     expect(storage.getItem("vt_ai_brain_context_v1")).not.toBeNull()
   })
 
+  it("offers explicit confirmation before promoting a handle-scoped profile to the connected channel", async () => {
+    storage.setItem("vt_ai_brain_context_v1:channel:%40history", JSON.stringify({
+      version: 2,
+      channelContext: serverProfile("Handle-scoped legacy profile"),
+    }))
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        creatorProfile: {
+          channelId: "channel-a",
+          schemaVersion: 1,
+          profile: { identity: {}, goals: {}, audience: {}, content: {}, brand: {}, intelligence: {} },
+          profileVersion: 1,
+          revision: 0,
+          updatedAt: null,
+          durable: true,
+        },
+      }),
+    }))
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" legacySourceChannelIds={["@history"]} />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    expect(host.textContent).toContain("profile saved under @history")
+    expect(storage.getItem("vt_ai_brain_context_v1:channel:channel-a")).toBeNull()
+    const reviewButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Review saved profile assignment"))
+    await act(async () => { reviewButton?.click() })
+    const confirmButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Confirm copy to this channel"))
+    await act(async () => { confirmButton?.click() })
+
+    const copied = JSON.parse(storage.getItem("vt_ai_brain_context_v1:channel:channel-a") || "{}")
+    expect(copied.channelContext.identity.name).toBe("Handle-scoped legacy profile")
+    expect(storage.getItem("vt_ai_brain_context_v1:channel:%40history")).not.toBeNull()
+  })
+
   it("requires an explicit choice when local and server creator profiles differ", async () => {
     storage.setItem("vt_ai_brain_context_v1:channel:channel-a", JSON.stringify({
       version: 2,
