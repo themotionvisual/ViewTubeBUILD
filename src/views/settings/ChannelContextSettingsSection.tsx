@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { StudioButton, StudioTextArea, StudioTextInput } from "../../studio-ui"
 import { CHANNEL_CONTEXT_QUESTIONS, type ChannelContextQuestion } from "../../context/channelContextQuestions"
 import type { ChannelContextProfile } from "../../context/ChannelContextProfile"
@@ -96,12 +96,13 @@ export const ChannelContextSettingsSection: React.FC<{
   const syncTimerRef = useRef<number | null>(null)
   const syncClient = useMemo(() => createCreatorProfileSyncClient(), [])
   const score = useMemo(() => scoreContext(profile), [profile])
-  const updateLegacyMigrationCandidate = () => {
+  const legacySourceIdsKey = JSON.stringify(legacySourceChannelIds.filter(Boolean))
+  const updateLegacyMigrationCandidate = useCallback(() => {
     const candidate = findLegacyProfileSource(legacySourceChannelIds)
     setLegacyMigrationAvailable(Boolean(candidate))
     setLegacySourceChannelId(candidate?.sourceChannelId ?? null)
     setLegacySourceLabel(candidate?.sourceLabel ?? "unscoped device profile")
-  }
+  }, [legacySourceIdsKey])
 
   useEffect(() => () => {
     if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current)
@@ -153,7 +154,7 @@ export const ChannelContextSettingsSection: React.FC<{
       }
 
       if (!envelope) {
-        setLegacyMigrationAvailable(!profileHasAnswers(localContext.channelContext) && hasUnassignedLegacyProfile())
+        if (!profileHasAnswers(localContext.channelContext)) updateLegacyMigrationCandidate()
         setSyncStatus("Server profile is unavailable. Your local profile remains intact.")
         return
       }
@@ -208,7 +209,7 @@ export const ChannelContextSettingsSection: React.FC<{
     })()
 
     return () => { active = false }
-  }, [channelId, syncClient])
+  }, [channelId, syncClient, updateLegacyMigrationCandidate])
 
   const persist = (nextProfile: ChannelContextProfile) => {
     try {
