@@ -41,7 +41,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Prove profile durability across fresh processes
-        run: node --test server/brain-channel-profile-postgres.integration.test.mjs server/brain-channel-profile-api.integration.test.mjs
+        run: node --test --test-concurrency=1 server/brain-channel-profile-postgres.integration.test.mjs server/brain-channel-profile-api.integration.test.mjs
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/viewtube_test
           DATABASE_SSL: "false"
