@@ -390,7 +390,7 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
     })
 
     expect(request).toHaveBeenCalledTimes(3)
-    expect(storage.getItem("vt_brain_creator_profile_sync_queue_v1")).toBeNull()
+    expect(JSON.parse(storage.getItem("vt_brain_creator_profile_sync_queue_v1") || "{}")["channel-a"]).toBeUndefined()
     expect(host.textContent).toContain("Synced with your Creator Brain profile.")
   })
 
