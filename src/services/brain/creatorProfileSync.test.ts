@@ -182,4 +182,37 @@ describe("Creator Brain profile synchronization", () => {
     expect(client.getPending("UC-HISTORY")?.profile.identity.name).toBe("Newer local edit");
     expect(client.getPending("UC-HISTORY")?.expectedRevision).toBe(2);
   });
+
+  it("does not treat a non-durable server acknowledgement as a completed sync", async () => {
+    const nonDurable = { ...envelope("UC-HISTORY", profile("Local"), 1), durable: false };
+    const client = createCreatorProfileSyncClient({
+      storage: localStorage,
+      request: vi.fn().mockResolvedValue(response({ ok: true, clientMutationId: "mutation-memory", creatorProfile: nonDurable })),
+      makeMutationId: () => "mutation-memory",
+    });
+    client.queueProfile("UC-HISTORY", profile("Local"), 0);
+
+    const result = await client.sync("UC-HISTORY");
+
+    expect(result.status).toBe("queued");
+    expect(result.envelope?.durable).toBe(false);
+    expect(client.getPending("UC-HISTORY")?.mutationId).toBe("mutation-memory");
+  });
+
+  it("does not clear a non-durable exact-profile 409 reconciliation", async () => {
+    const nonDurable = { ...envelope("UC-HISTORY", profile("Local"), 1), durable: false };
+    const client = createCreatorProfileSyncClient({
+      storage: localStorage,
+      request: vi.fn().mockResolvedValue(response({ code: "PROFILE_REVISION_CONFLICT", creatorProfile: nonDurable }, 409)),
+      makeMutationId: () => "mutation-memory-conflict",
+    });
+    client.queueProfile("UC-HISTORY", profile("Local"), 0);
+
+    const result = await client.sync("UC-HISTORY");
+
+    expect(result.status).toBe("queued");
+    expect(result.envelope?.durable).toBe(false);
+    expect(client.getPending("UC-HISTORY")?.mutationId).toBe("mutation-memory-conflict");
+  });
+
 });

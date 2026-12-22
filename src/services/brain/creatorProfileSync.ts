@@ -171,6 +171,16 @@ export const createCreatorProfileSyncClient = (options: ClientOptions = {}) => {
       const envelope = parseEnvelope(body, channelId);
       if (response.status === 409) {
         if (envelope?.profile && envelope.revision > pending.expectedRevision && sameProfile(envelope.profile, pending.profile)) {
+          if (envelope.durable !== true) {
+            return {
+              status: "queued",
+              revision: envelope.revision,
+              localProfile: pending.profile,
+              serverProfile: envelope.profile,
+              envelope,
+              message: "The server acknowledged this profile in non-durable memory only; the local mutation remains queued.",
+            };
+          }
           const queue = readQueue(storage);
           if (queue[channelId]?.mutationId === pending.mutationId) {
             delete queue[channelId];
@@ -188,6 +198,16 @@ export const createCreatorProfileSyncClient = (options: ClientOptions = {}) => {
       if (!response.ok) return { status: "error", localProfile: pending.profile, message: String(body.error || `Profile sync failed (${response.status}).`) };
       if (!envelope || body.clientMutationId !== pending.mutationId) {
         return { status: "error", localProfile: pending.profile, message: "The server did not acknowledge the exact creator profile mutation." };
+      }
+      if (envelope.durable !== true) {
+        return {
+          status: "queued",
+          revision: envelope.revision,
+          localProfile: pending.profile,
+          serverProfile: envelope.profile,
+          envelope,
+          message: "The server acknowledged this profile in non-durable memory only; the local mutation remains queued.",
+        };
       }
 
       const queue = readQueue(storage);
