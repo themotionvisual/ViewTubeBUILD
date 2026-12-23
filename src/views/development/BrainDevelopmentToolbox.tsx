@@ -580,8 +580,11 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               {ORACLE_PROMPT_TEMPLATES.map((template) => (
                 <article key={template.templateId} className="grid min-w-0 gap-1 border border-black p-2">
                   <p className="text-[10px] font-black uppercase">{template.templateId} · {template.agentId}</p>
-                  <p className="text-[9px] font-semibold leading-4">{template.systemCore}</p>
-                  <p className="text-[9px] font-semibold leading-4 text-black/60">OUTPUT: {template.outputPack}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">SYSTEM CORE:</span> {template.systemCore}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">DOMAIN PACK:</span> {template.domainPack}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">CHANNEL PACK:</span> {template.channelPackTemplate}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">TASK PACK:</span> {template.taskPackTemplate}</p>
+                  <p className="text-[9px] font-semibold leading-4 text-black/60"><span className="font-[1000]">OUTPUT PACK:</span> {template.outputPack}</p>
                 </article>
               ))}
             </div>
