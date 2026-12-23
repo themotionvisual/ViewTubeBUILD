@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { useBrain } from "../context/useBrain"
 import { resolveScriptArchitectProject } from "../features/script-architect/scriptProjectHandoff"
 import { writeScriptProjectState } from "../features/script-architect/scriptProjectStore"
+import { projectPackagingPath } from "../features/projects/projectPackaging"
 import {
  AlertTriangle,
  ArrowDown,
@@ -126,6 +127,10 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
       }}>
       Back to project
      </SubToolboxButton>
+     <SubToolboxButton size="compact" tone="neutral" onClick={() => {
+      writeScriptProjectState(project, result, draftScope)
+      navigate(projectPackagingPath(sourceProject.id))
+     }}>Compare titles and thumbnails</SubToolboxButton>
     </section>
    )}
    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start w-full">
