@@ -1,0 +1,85 @@
+import React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { MemoryRouter } from "react-router-dom"
+import { describe, expect, it } from "vitest"
+import { BRAIN_CAPABILITY_REGISTRY } from "../../services/brain/BrainCapabilityRegistry"
+import { CAPABILITIES } from "../../features/capabilities/registry"
+import { SUPER_TOOLS } from "../../services/superToolRegistry"
+import { ORACLE_AGENT_PROFILES } from "../../services/oracle/agents"
+import { ORACLE_SKILL_SPECS } from "../../services/oracle/registry"
+import { ORACLE_TOOL_CONTRACTS } from "../../services/oracle/tools"
+import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
+import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
+import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
+import { TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
+import { BrainDevelopmentToolbox } from "./BrainDevelopmentToolbox"
+
+const renderToolbox = () => renderToStaticMarkup(
+  <MemoryRouter>
+    <BrainDevelopmentToolbox />
+  </MemoryRouter>,
+)
+
+describe("BrainDevelopmentToolbox", () => {
+  it("renders the source-backed system inventory without merging distinct registries", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain('data-vt-brain-development-toolbox="true"')
+    expect(html).toContain("BRAIN DEVELOPMENT TOOLBOX")
+    expect(html).toContain(String(BRAIN_CAPABILITY_REGISTRY.length))
+    expect(html).toContain(String(CAPABILITIES.length))
+    expect(html).toContain(String(SUPER_TOOLS.length))
+    expect(html).toContain(String(ORACLE_AGENT_PROFILES.length))
+    expect(html).toContain(String(ORACLE_SKILL_SPECS.length))
+    expect(html).toContain(String(ORACLE_TOOL_CONTRACTS.length))
+    expect(html).toContain(String(API_CAPABILITY_REGISTRY.capabilities.length))
+    expect(html).toContain(String(Object.keys(BRAIN_PROMPT_FAMILIES).length))
+    expect(html).toContain(String(Object.keys(GEMINI_MODEL_REGISTRY).length))
+    expect(html).toContain(String(Object.keys(GEMINI_CANDIDATE_MODELS).length))
+    expect(html).toContain(String(TOOLBOX_COMPONENT_REGISTRY.length))
+  })
+
+  it("keeps partial roadmap previews separate from unverified candidates", () => {
+    const partial = CAPABILITIES.filter((capability) => capability.classification === "C").length
+    const unverified = CAPABILITIES.filter((capability) => capability.classification === "unverified").length
+    const html = renderToolbox()
+
+    expect(html).toContain(`${partial} PARTIAL PREVIEWS`)
+    expect(html).toContain(`${unverified} UNVERIFIED`)
+    expect(html).toContain("not the canonical runtime capability registry")
+  })
+
+  it("discloses simulated Oracle execution, browser-local trace retention and local settings persistence", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain("DETERMINISTIC SIMULATION")
+    expect(html).toContain("BROWSER-LOCAL")
+    expect(html).toContain("200-RECORD CAP")
+    expect(html).toContain("CHANNEL-SCOPED LOCALSTORAGE")
+    expect(html).toContain("server settings store is not routed")
+  })
+
+  it("links to the existing creator Brain, controls and capability hub instead of creating duplicate destinations", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain('href="/ai-brain"')
+    expect(html).toContain('href="/brain-controls"')
+    expect(html).toContain('href="/capabilities"')
+  })
+
+  it("uses canonical Studio collapsing modules and remains a full-width single-column workbench", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain('data-vt-studio-two-line-module="true"')
+    expect(html).toContain('data-vt-studio-collapsing-split-module="true"')
+    expect(html).toContain("BRAIN SYSTEM MAP")
+    expect(html).toContain("TOOL LIBRARY")
+    expect(html).toContain("PROMPT STUDIO")
+    expect(html).toContain("EVIDENCE CENTER")
+    expect(html).toContain("TRACE INSPECTOR")
+    expect(html).toContain("MODEL & PROVIDER")
+    expect(html).toContain("SETTINGS & PERMISSIONS")
+    expect(html).toContain("DIAGNOSTICS & GOVERNANCE")
+    expect(html).not.toContain("grid-cols-2")
+  })
+})
