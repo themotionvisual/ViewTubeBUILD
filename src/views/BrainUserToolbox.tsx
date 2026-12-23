@@ -79,6 +79,7 @@ const DestinationButton: React.FC<{ item: BrainDestination }> = ({ item }) => {
         firstLine={item.firstLine}
         secondLine={item.secondLine}
         className="w-full"
+        data-vt-brain-destination={item.path}
         style={controlAccent(item.palette)}
         onClick={() => navigate(item.path)}
       />
@@ -108,6 +109,7 @@ export const BrainUserToolbox: React.FC = () => {
             firstLine="START A"
             secondLine="CONVERSATION"
             className="w-full sm:max-w-[360px]"
+            data-vt-brain-destination="/ai-brain"
             style={controlAccent(0)}
             onClick={() => navigate("/ai-brain")}
           />
@@ -132,6 +134,7 @@ export const BrainUserToolbox: React.FC = () => {
             firstLine="OPEN"
             secondLine="BRAIN CHAT"
             className="w-full"
+            data-vt-brain-destination="/ai-brain"
             style={controlAccent(5)}
             onClick={() => navigate("/ai-brain")}
           />
@@ -170,6 +173,7 @@ export const BrainUserToolbox: React.FC = () => {
             firstLine="MANAGE"
             secondLine="BRAIN SETTINGS"
             className="w-full sm:max-w-[360px]"
+            data-vt-brain-destination="/brain-controls"
             style={controlAccent(3)}
             onClick={() => navigate("/brain-controls")}
           />
