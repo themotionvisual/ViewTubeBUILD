@@ -1,4 +1,6 @@
 import React from "react"
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { MemoryRouter } from "react-router-dom"
 import { describe, expect, it } from "vitest"
@@ -65,6 +67,13 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain('href="/ai-brain"')
     expect(html).toContain('href="/brain-controls"')
     expect(html).toContain('href="/capabilities"')
+  })
+
+  it("is mounted in the existing Development page rather than creating another route", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/DevelopmentPage.tsx"), "utf8")
+
+    expect(source).toContain('import { BrainDevelopmentToolbox } from "./development/BrainDevelopmentToolbox"')
+    expect(source).toContain("<BrainDevelopmentToolbox />")
   })
 
   it("uses canonical Studio collapsing modules and remains a full-width single-column workbench", () => {
