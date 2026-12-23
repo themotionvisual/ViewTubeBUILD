@@ -86,7 +86,7 @@ const TOOL_INVENTORY: ToolInventoryEntry[] = [
   ...ORACLE_TOOL_CONTRACTS.map((entry) => ({
     id: entry.toolId,
     title: entry.name,
-    kind: "Oracle tool contract",
+    kind: "Oracle tool",
     summary: entry.description,
     status: `CONTRACT · ${entry.permission}`,
     details: `Category: ${entry.category} · Input: ${entry.inputSchemaRef} · Output: ${entry.outputSchemaRef}`,
@@ -108,6 +108,17 @@ const TOOL_INVENTORY: ToolInventoryEntry[] = [
     details: `Scopes: ${entry.requiredScopes.join(", ")} · Accounts: ${entry.supportedAccountContexts.join(", ")} · Fallback: ${entry.fallbackBehavior}`,
   })),
 ]
+
+export const filterBrainToolInventory = (query: string): ToolInventoryEntry[] => {
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  if (!normalizedQuery) return TOOL_INVENTORY
+  return TOOL_INVENTORY.filter((entry) =>
+    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
+      .join(" ")
+      .toLocaleLowerCase()
+      .includes(normalizedQuery),
+  )
+}
 
 const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "RUNTIME", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
@@ -131,117 +142,38 @@ const MetricCard: React.FC<{ metric: InventoryMetric }> = ({ metric }) => (
 
 
 
-type ToolInventoryEntry = {
-  id: string
-  title: string
-  kind: string
-  description: string
-  metadata: string
-}
 
-const TOOL_INVENTORY_ENTRIES: ToolInventoryEntry[] = [
-  ...SUPER_TOOLS.map((tool) => ({
-    id: tool.id,
-    title: tool.title,
-    kind: "Super Tool",
-    description: tool.summary,
-    metadata: `${tool.category} · ${tool.status} · ${tool.visibility} · ${tool.sourceOfTruth}`,
-  })),
-  ...ORACLE_AGENT_PROFILES.map((agent) => ({
-    id: agent.agentId,
-    title: agent.name,
-    kind: "Oracle agent",
-    description: agent.responsibility,
-    metadata: `Allowed tools: ${agent.allowedToolIds.join(", ")} · output: ${agent.outputContractRef}`,
-  })),
-  ...ORACLE_SKILL_SPECS.map((skill) => ({
-    id: skill.skillId,
-    title: skill.skillId,
-    kind: "Oracle skill",
-    description: skill.intent,
-    metadata: `Triggers: ${skill.triggerConditions.join(", ")} · inputs: ${skill.requiredInputs.join(", ")}`,
-  })),
-  ...ORACLE_TOOL_CONTRACTS.map((tool) => ({
-    id: tool.toolId,
-    title: tool.name,
-    kind: "Oracle tool",
-    description: tool.description,
-    metadata: `${tool.category} · permission: ${tool.permission} · ${tool.inputSchemaRef} → ${tool.outputSchemaRef}`,
-  })),
-  ...ORACLE_PROMPT_TEMPLATES.map((prompt) => ({
-    id: prompt.templateId,
-    title: prompt.templateId,
-    kind: "Oracle prompt",
-    description: prompt.domainPack,
-    metadata: `Agent: ${prompt.agentId}`,
-  })),
-  ...API_CAPABILITY_REGISTRY.capabilities.map((capability) => ({
-    id: capability.key,
-    title: capability.key,
-    kind: "YouTube API",
-    description: capability.sampleAction,
-    metadata: `${capability.family} · ${capability.endpointPattern} · scopes: ${capability.requiredScopes.join(", ")} · ${capability.enabled ? "enabled" : "disabled"}`,
-  })),
-]
-
-const BrainToolInventorySearch: React.FC = () => {
-  const [query, setQuery] = React.useState("")
-  const normalizedQuery = query.trim().toLocaleLowerCase()
-  const filteredEntries = React.useMemo(() => {
-    if (!normalizedQuery) return []
-    return TOOL_INVENTORY_ENTRIES.filter((entry) =>
-      `${entry.id} ${entry.title} ${entry.kind} ${entry.description} ${entry.metadata}`.toLocaleLowerCase().includes(normalizedQuery),
-    )
-  }, [normalizedQuery])
-
-  return (
-    <div data-vt-brain-tool-inventory="true" className="grid w-full min-w-0 gap-2">
-      <StudioTopSplitModule
-        as="section"
-        sizeVariant="compact"
-        split="none"
-        title={<span>SEARCH ALL TOOL CONTRACTS</span>}
-        className="w-full min-w-0"
-      />
-      <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
-        SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES
-      </label>
-      <StudioTextInput
-        id="brain-tool-inventory-search"
-        sizeVariant="compact"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="SEARCH BY NAME OR ID"
-        aria-label="Search tools, agents, skills, prompts or API capabilities"
-        className="w-full min-w-0"
-      />
-      <p className="text-[10px] font-bold leading-4 text-black/65">
-        Read-only index across {SUPER_TOOLS.length} Super Tool records, {ORACLE_AGENT_PROFILES.length} Oracle agent profiles, {ORACLE_SKILL_SPECS.length} Oracle skills, {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts, {ORACLE_PROMPT_TEMPLATES.length} Oracle prompts and {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities.
-      </p>
-      {normalizedQuery ? (
-        <div aria-live="polite" className="grid min-w-0 gap-2">
-          <p className="text-[10px] font-[1000] uppercase">{filteredEntries.length} matching contracts</p>
-          {filteredEntries.length ? (
-            <ul className="grid min-w-0 gap-2">
-              {filteredEntries.map((entry) => (
-                <li key={entry.kind + ":" + entry.id} className="grid min-w-0 gap-1 border-2 border-black bg-white p-2">
-                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
-                    <span className="text-[10px] font-[1000] uppercase">{entry.title}</span>
-                    <span className="text-[9px] font-black uppercase text-black/60">{entry.kind}</span>
-                  </div>
-                  <p className="text-[10px] font-semibold leading-4">{entry.description}</p>
-                  <p className="break-words text-[9px] font-semibold leading-4 text-black/60">{entry.metadata}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="border-2 border-black bg-white p-3 text-[10px] font-bold">No registered tool contracts match this search.</p>
-          )}
-        </div>
-      ) : null}
-    </div>
-  )
-}
+const ToolInventorySearch: React.FC<{
+  query: string
+  onQueryChange: (query: string) => void
+  matchCount: number
+  totalCount: number
+}> = ({ query, onQueryChange, matchCount, totalCount }) => (
+  <div data-vt-brain-tool-inventory="true" className="grid w-full min-w-0 gap-2">
+    <StudioTopSplitModule
+      as="section"
+      sizeVariant="compact"
+      split="none"
+      title={<span>SEARCH ALL TOOL CONTRACTS</span>}
+      className="w-full min-w-0"
+    />
+    <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
+      SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES
+    </label>
+    <StudioTextInput
+      id="brain-tool-inventory-search"
+      sizeVariant="compact"
+      value={query}
+      onChange={(event) => onQueryChange(event.target.value)}
+      placeholder="SEARCH BY NAME OR ID"
+      aria-label="Search tools, agents, skills, prompts or API capabilities"
+      className="w-full min-w-0"
+    />
+    <p className="text-[10px] font-bold leading-4 text-black/65">
+      Read-only index across {SUPER_TOOLS.length} Super Tool records, {ORACLE_AGENT_PROFILES.length} Oracle agent profiles, {ORACLE_SKILL_SPECS.length} Oracle skills, {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts, {ORACLE_PROMPT_TEMPLATES.length} Oracle prompts and {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities. {matchCount} matches of {totalCount}; open Tool Library to inspect records.
+    </p>
+  </div>
+)
 
 const WorkbenchLink: React.FC<{ to: string; title: string; description: string }> = ({ to, title, description }) => (
   <Link
@@ -298,12 +230,7 @@ const SupremeModule: React.FC<{
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
   const normalizedToolQuery = toolQuery.trim().toLowerCase()
-  const filteredToolInventory = TOOL_INVENTORY.filter((entry) =>
-    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
-      .join(" ")
-      .toLowerCase()
-      .includes(normalizedToolQuery),
-  )
+  const filteredToolInventory = filterBrainToolInventory(toolQuery)
 
   return (
   <section
@@ -318,7 +245,12 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       </p>
     </header>
 
-    <BrainToolInventorySearch />
+    <ToolInventorySearch
+      query={toolQuery}
+      onQueryChange={setToolQuery}
+      matchCount={filteredToolInventory.length}
+      totalCount={TOOL_INVENTORY.length}
+    />
 
     <div className="grid w-full min-w-0 grid-cols-1 gap-3">
       <SupremeModule
@@ -400,16 +332,8 @@ export const BrainDevelopmentToolbox: React.FC = () => {
           </p>
           <WorkbenchLink to="/tools" title="OPEN SUPER TOOL INDEX" description="Browse mounted product tools and workbench destinations." />
         </StandardModule>
-        <StandardModule title="SEARCH ALL TOOL CONTRACTS" description="Read-only source inventory across Super Tools, Oracle contracts and YouTube API capabilities." defaultOpen>
-          <StudioTextInput
-            aria-label="Search tool inventory"
-            placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
-            value={toolQuery}
-            onChange={(event) => setToolQuery(event.target.value)}
-            sizeVariant="standard"
-            className="w-full min-w-0"
-          />
-          <div data-vt-brain-tool-inventory="true" className="grid min-w-0 gap-2">
+        <StandardModule title="TOOL CONTRACT RESULTS" description="Filtered read-only records. Search from the global field above." defaultOpen>
+          <div data-vt-brain-tool-inventory-results="true" className="grid min-w-0 gap-2">
             <p className="text-[10px] font-black uppercase tracking-wide">{filteredToolInventory.length} / {TOOL_INVENTORY.length} SOURCE RECORDS</p>
             {filteredToolInventory.length === 0 ? (
               <p className="border-2 border-black p-3 text-xs font-bold">No source records match this search.</p>
