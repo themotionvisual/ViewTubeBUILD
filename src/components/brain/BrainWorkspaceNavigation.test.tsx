@@ -13,6 +13,7 @@ describe("BrainWorkspaceNavigation", () => {
     )
 
     expect(markup).toContain('aria-label="Brain workspace navigation"')
+    expect(markup).toContain('href="/brain/toolbox"')
     expect(markup).toContain('href="/ai-brain"')
     expect(markup).toContain('href="/tools/brain-command-center"')
     expect(markup).toContain('href="/analytics"')
