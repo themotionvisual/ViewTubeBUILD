@@ -30,7 +30,7 @@ it("edits and saves alternatives to the linked project without changing the publ
   </MemoryRouter>
  }
  const enter = (label: string, value: string) => act(() => {
-  const field = host.querySelector<HTMLInputElement>(\`input[aria-label="\${label}"]\`)!
+  const field = host.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value)
   field.dispatchEvent(new Event("input", { bubbles: true }))
  })
