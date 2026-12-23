@@ -20,6 +20,7 @@ const recordSearchText = (record: EvidenceRecord): string => [
  record.datasetId || "",
  record.metric || "",
  record.value === null || record.value === undefined ? "" : String(record.value),
+ record.coverage === null || record.coverage === undefined ? "" : String(record.coverage),
  record.epistemicState,
  record.limitations?.join(" ") || "",
  record.missingness?.join(" ") || "",
@@ -42,6 +43,7 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
   return scopedTraces.filter((trace) => !query || [
    trace.id, trace.intent || "", trace.kind, trace.status, trace.outputRef || "",
    trace.evidence.requested.join(" "), trace.evidence.returned.join(" "), trace.evidence.missing.join(" "),
+   (trace.evidence.records || []).map(recordSearchText).join(" "),
   ].join(" ").toLocaleLowerCase().includes(query))
  }, [scopedTraces, traceQuery])
  const [selectedTraceId, setSelectedTraceId] = React.useState<string | null>(null)
@@ -198,6 +200,7 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
             <div className="grid min-w-0 gap-2 border-t-2 border-black p-2">
              <div className="grid min-w-0 grid-cols-2 gap-1 text-[9px] font-bold">
               <p className="break-words">VALUE: {record.value === null || record.value === undefined ? "Unknown" : String(record.value)} {record.unit || ""}</p>
+              <p>COVERAGE: {typeof record.coverage === "number" ? record.coverage : "Not recorded"}</p>
               <p>FRESHNESS: {record.freshness}</p>
               <p className="break-all">SOURCE: {record.sourceRef}</p>
               <p className="break-all">SNAPSHOT: {record.sourceSnapshotId || "Not recorded"}</p>
