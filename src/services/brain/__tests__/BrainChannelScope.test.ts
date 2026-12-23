@@ -94,7 +94,13 @@ describe("Brain request channel scope", () => {
   const firstProducerInputs = build.mock.calls[0][0].producerEvidence
   const secondProducerInputs = build.mock.calls[1][0].producerEvidence
   expect(firstProducerInputs).toBe(secondProducerInputs)
-  expect(firstProducerInputs).toEqual({ project })
+  // The intake supplies every producible source for one turn, including a read that
+ // legitimately returned no records: an empty read is evidence, not an absent source.
+ expect(firstProducerInputs).toEqual({
+  project,
+  outcomes: [],
+  vault: { assets: [], vaultAccessAllowed: DEFAULT_BRAIN_USER_CONTROLS.allowVault },
+ })
   for (const result of build.mock.results) {
    expect(result.value.systemInstruction).toContain("project-fact:restricted-channel:project-1:title")
    expect(result.value.producerEvidenceRecords.map((record: { id: string }) => record.id))

@@ -18,6 +18,7 @@ import { metadataChangeEvidenceProducer, type MetadataChangeEvidenceInput } from
 import { outcomesEvidenceProducer } from "./OutcomeEvidence"
 import { buildProjectEvidenceRecords } from "./ProjectEvidence"
 import { publishingEvidenceProducer, type PublishingEvidenceInput } from "./PublishingEvidence"
+import { researchEvidenceProducer, type ResearchEvidenceInput } from "./ResearchEvidence"
 import { vaultEvidenceProducer, type VaultEvidenceInput } from "./VaultEvidence"
 
 export type EvidenceOwnerCoverageStatus = "live" | "adapter-ready" | "deferred"
@@ -39,13 +40,13 @@ export const EVIDENCE_OWNER_COVERAGE: Record<EvidenceOwner, EvidenceOwnerCoverag
  "analytics-canon": { status: "live", registryId: "EV-01", producerFile: "src/services/brain/EvidenceRecord.ts", testFile: "src/services/brain/__tests__/EvidenceIntelligenceResolver.test.ts", reason: "VT-SYNC canonical analytics projected by projectCanonicalEvidenceRecords." },
  "creator-confirmed": { status: "live", registryId: "EV-02", producerFile: "src/services/brain/CreatorAnswerEvidence.ts", testFile: "src/services/brain/__tests__/CreatorAnswerEvidence.test.ts", reason: "Channel-context answers projected as USER_PROVIDED records." },
  "project": { status: "live", registryId: "EV-06", producerFile: "src/services/brain/ProjectEvidence.ts", testFile: "src/services/brain/__tests__/ProjectEvidence.test.ts", reason: "Project plan fields are resolved once from the channel-scoped CreatorContext and passed through both Brain context builds; final rendered records are captured in the turn snapshot." },
- "outcomes": { status: "adapter-ready", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Producer and adapter exist for recorded workflow outcomes; measured performance outcomes and server durability are not covered, and it is not yet wired into BrainContextBroker." },
- "publishing": { status: "adapter-ready", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Producers exist for local publish transactions and for ContentBuild metadata-change history (MetadataChangeEvidence.ts); server-authoritative receipts and remote reconciliation are not covered, and neither is wired into BrainContextBroker." },
- "vault": { status: "adapter-ready", registryId: "EV-05", producerFile: "src/services/brain/VaultEvidence.ts", testFile: "src/services/brain/__tests__/VaultEvidence.test.ts", reason: "Producer and adapter exist for Vault asset metadata behind the Vault Brain control; assets carry no channel id, so scope comes from the project, and it is not yet wired into BrainContextBroker." },
+ "outcomes": { status: "live", registryId: "EV-08", producerFile: "src/services/brain/OutcomeEvidence.ts", testFile: "src/services/brain/__tests__/OutcomeEvidence.test.ts", reason: "Recorded workflow outcomes projected from the channel-scoped outcome ledger and supplied through the per-turn evidence intake; measured performance outcomes and server durability are still not covered." },
+ "publishing": { status: "live", registryId: "EV-07", producerFile: "src/services/brain/PublishingEvidence.ts", testFile: "src/services/brain/__tests__/PublishingEvidence.test.ts", reason: "Local publish transactions and ContentBuild metadata-change history projected from their canonical owners, supplied through the per-turn evidence intake behind a verified ContentBuild-to-channel binding; server-authoritative receipts and remote reconciliation are still not covered." },
+ "vault": { status: "live", registryId: "EV-05", producerFile: "src/services/brain/VaultEvidence.ts", testFile: "src/services/brain/__tests__/VaultEvidence.test.ts", reason: "Vault asset metadata projected from the Vault adapter behind the Vault Brain control and a channel-scoped control read, supplied through the per-turn evidence intake with project scope; assets carry no channel id, so scope still comes from the project." },
  "experiment": { status: "deferred", registryId: "EV-09", reason: "No experiment record store exists: experiment.started and experiment.completed are declared ContentBuild event types but nothing emits them, experimentId is only an identity link, and the A/B thumbnail widget uses simulated scores. Metadata before/after comparisons are a derived signal over analytics-canon, not experiment evidence." },
  "comments": { status: "deferred", registryId: "EV-03", reason: "Privacy controls, redaction and the capture-to-delete path must be verified first." },
  "transcript": { status: "deferred", registryId: "EV-04", reason: "Transcript storage owner not yet traced; same privacy gate as comments." },
- "research": { status: "deferred", registryId: "EV-10", reason: "External citation and source ownership must be preserved; design first." },
+ "research": { status: "live", registryId: "EV-10", producerFile: "src/services/brain/ResearchEvidence.ts", testFile: "src/services/brain/__tests__/ResearchEvidence.test.ts", reason: "Grounded external research with citation ownership projected as channel-less KNOWN records; records support audit and assessment, not channel performance claims." },
  "youtube-read": { status: "deferred", registryId: "EV-11", reason: "Decide whether direct YouTube reads fold into analytics-canon before building a producer." },
 }
 
@@ -79,6 +80,7 @@ export interface EvidenceProducerInputs {
  publishing?: readonly PublishingEvidenceInput[] | null
  metadataChanges?: readonly MetadataChangeEvidenceInput[] | null
  vault?: VaultEvidenceInput | null
+ research?: ResearchEvidenceInput | null
 }
 
 /**
@@ -147,6 +149,7 @@ export const collectProducerEvidence = (
  inputs.publishing ? runEvidenceProducer(publishingEvidenceProducer, inputs.publishing, scope) : [],
  inputs.metadataChanges ? runEvidenceProducer(metadataChangeEvidenceProducer, inputs.metadataChanges, scope) : [],
  inputs.vault ? runEvidenceProducer(vaultEvidenceProducer, inputs.vault, scope) : [],
+ inputs.research ? runEvidenceProducer(researchEvidenceProducer, inputs.research, scope) : [],
 ])
 
 export interface EvidenceCoverageSummary {
