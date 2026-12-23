@@ -115,6 +115,14 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("model.pricing.source")
   })
 
+  it("exposes the canonical task profile identifiers in Prompt Studio", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("BRAIN_TASK_PROFILE_IDS")
+    expect(source).toContain('title="TASK PROFILE ROUTER"')
+    expect(source).toContain("RESOLVED BY THE EXISTING TASK PROFILE ROUTER")
+  })
+
   it("surfaces legacy prompt exports and their full source text without merging aliases", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
