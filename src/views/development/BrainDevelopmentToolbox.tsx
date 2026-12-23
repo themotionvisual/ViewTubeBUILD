@@ -31,6 +31,7 @@ import { DEFAULT_BRAIN_ENGINE_CONTROLS, readBrainEngineControls } from "../../se
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { BRAIN_TRACE_EVENT, listBrainTraces, type BrainTrace } from "../../services/brain/BrainTrace"
 import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
+import { BRAIN_TASK_PROFILE_IDS } from "../../services/brain/BrainTaskProfileRegistry"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
 
@@ -590,6 +591,14 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
             <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Select a prompt and send it through the canonical Brain chat." />
+          </StandardModule>
+          <StandardModule title="TASK PROFILE ROUTER" description="The resolver's canonical profile IDs are exported from BrainTaskProfileRegistry.">
+            <p className="text-[9px] font-black uppercase">RESOLVED BY THE EXISTING TASK PROFILE ROUTER · NOT A SECOND PROMPT REGISTRY</p>
+            <div className="grid min-w-0 gap-1">
+              {BRAIN_TASK_PROFILE_IDS.map((profileId) => (
+                <p key={profileId} className="break-words border border-black px-2 py-1 text-[9px] font-black">{profileId}</p>
+              ))}
+            </div>
           </StandardModule>
           <StandardModule title="RUNTIME PROMPT REGISTRY" description="The versioned prompt registry API is distinct from the prompt-family governance map.">
             <p className="text-xs font-bold leading-5">{RUNTIME_PROMPT_REGISTRY_ENTRIES.length} registered runtime prompt entries.</p>
