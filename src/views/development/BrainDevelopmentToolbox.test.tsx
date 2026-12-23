@@ -115,6 +115,23 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("model.pricing.source")
   })
 
+  it("surfaces legacy prompt exports and their full source text without merging aliases", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("LEGACY_PROMPT_EXPORTS")
+    expect(source).toContain("filterLegacyPromptExports")
+    expect(source).toContain("legacyPrompt.content")
+    expect(source).toContain("LEGACY PROMPT EXPORTS")
+  })
+
+  it("reports the actual runtime prompt registry population", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("listPrompts")
+    expect(source).toContain("RUNTIME PROMPT REGISTRY")
+    expect(source).toContain("RUNTIME_PROMPT_REGISTRY_ENTRIES.length")
+  })
+
   it("surfaces the existing creator prompt cards as a distinct prompt source", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
