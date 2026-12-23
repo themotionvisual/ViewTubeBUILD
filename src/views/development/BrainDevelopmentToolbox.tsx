@@ -8,6 +8,7 @@ import {
   Gauge,
   MessageSquare,
   Network,
+  MessageSquareText,
   Search,
   Settings2,
   ShieldCheck,
