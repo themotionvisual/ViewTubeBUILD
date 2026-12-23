@@ -1,4 +1,5 @@
 import type { Project } from "../../types"
+import { loadAiBrainContext, type AiBrainContext } from "../aiBrainContext"
 import { getContentBuild } from "../asset-engine/ContentBuildRepository"
 import type { ContentBuildSnapshot } from "../asset-engine/contracts"
 import type { AlgorithmProjectContext } from "./AlgorithmIntelligenceOrchestrator"
@@ -27,6 +28,7 @@ export interface ResolveCreatorContextInput {
  query: string
  projectId?: string | null
  project?: Project | null
+ projects?: Project[]
  visibleContext?: Record<string, unknown> | null
  artifactRefs?: string[]
  assetType?: string
@@ -39,6 +41,7 @@ export interface CreatorContextEnvelope {
  channelId: string | null
  controls: BrainUserControls
  profile: BrainChannelProfileBundle | null
+ creatorAnswers: AiBrainContext | null
  channelKnowledge: ChannelKnowledgeRetrieval | null
  styleProfile: StyleProfile | null
  project: AlgorithmProjectContext | null
@@ -55,6 +58,7 @@ export interface CreatorContextEnvelope {
 export interface CreatorContextResolverDependencies {
  readControls: (channelId?: string | null) => BrainUserControls
  loadProfile: (channelId: string) => Promise<BrainChannelProfileBundle>
+ loadCreatorAnswers?: (channelId: string) => AiBrainContext
  buildKnowledge: (input: {
   profile: BrainChannelProfileBundle
   query: string
@@ -108,10 +112,14 @@ export const resolveCreatorContext = async (
  const evidenceRefs = uniqueRefs(input.artifactRefs, input.selection?.evidenceIds)
 
  let profile: BrainChannelProfileBundle | null = null
+ let creatorAnswers: AiBrainContext | null = null
  let channelKnowledge: ChannelKnowledgeRetrieval | null = null
  let styleProfile: StyleProfile | null = null
 
  if (channelId && controls.enabled && controls.personalization) {
+  creatorAnswers = dependencies.loadCreatorAnswers
+   ? dependencies.loadCreatorAnswers(channelId)
+   : loadAiBrainContext(channelId)
   profile = await dependencies.loadProfile(channelId)
   if (profile.personalizationEnabled) {
    channelKnowledge = dependencies.buildKnowledge({
@@ -127,10 +135,22 @@ export const resolveCreatorContext = async (
  }
 
  const requestedProjectId = cleanId(input.projectId)
- const canonicalProject = input.project
+ const suppliedProject = input.project
   && (!requestedProjectId || input.project.id === requestedProjectId)
   ? input.project
   : null
+ // Resolve by exact ID from the active Brain project index when the caller only
+ // has projectId. Never borrow a neighboring or stale active project.
+ const indexedProject = requestedProjectId
+  ? (input.projects || []).find((project) => project.id === requestedProjectId) || null
+  : null
+ const canonicalProject = suppliedProject || indexedProject
+ // Visible UI context must explicitly identify the active project when a project
+ // ID is requested; stale or unscoped UI context cannot fill canonical gaps.
+ const visibleContextProjectId = cleanId(input.visibleContext?.projectId as string | null | undefined)
+ const visibleContextMatchesProject = !requestedProjectId
+  || !input.visibleContext
+  || visibleContextProjectId === requestedProjectId
  const projectId = requestedProjectId || cleanId(canonicalProject?.id)
  const linkedContentBuild = canonicalProject?.contentBuildId && dependencies.getContentBuild
   ? dependencies.getContentBuild(canonicalProject.contentBuildId)
@@ -142,7 +162,7 @@ export const resolveCreatorContext = async (
     projectId,
     project: canonicalProject,
     contentBuild: linkedContentBuild,
-    visibleContext: input.visibleContext,
+    visibleContext: visibleContextMatchesProject ? input.visibleContext : null,
     artifactRefs: evidenceRefs,
    })
   : null
@@ -152,7 +172,9 @@ export const resolveCreatorContext = async (
    ? "canonical_project_content_build" as const
    : canonicalProject
     ? "canonical_project" as const
-    : "visible_context" as const
+    : visibleContextMatchesProject && input.visibleContext
+     ? "visible_context" as const
+     : null
   : null
 
  return {
@@ -160,6 +182,7 @@ export const resolveCreatorContext = async (
   channelId,
   controls,
   profile,
+  creatorAnswers,
   channelKnowledge,
   styleProfile,
   project,

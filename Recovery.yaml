@@ -1,0 +1,1189 @@
+schema_version: "1.0"
+updated: "2026-10-04"
+project: "ViewTube"
+repository: "viewtube-dev/viewtube"
+branch: "main"
+
+canonical:
+  human_document: "Recovery.md"
+  structured_state: "Recovery.yaml"
+  compatibility_pointer: "Recovery"
+  source_protocol: "docs/recovery/VIEWTUBE_MULTI_CONVERSATION_RECOVERY_PROTOCOL_2026-10-02.md"
+  source_ledger: "docs/recovery/VIEWTUBE_MULTI_CONVERSATION_RECOVERY_LEDGER_2026-10-02.md"
+  artifact_index: "docs/recovery/Index.md"
+
+agent_contract:
+  read_before_work:
+    - "Recovery.md"
+    - "Recovery.yaml"
+  write_durable_artifacts: true
+  update_work_log: true
+  preserve_provenance: true
+  append_round_1: true
+  reconcile_round_2: true
+  stale_write_protection: true
+  require_current_blob_sha_before_update: true
+
+status_vocabulary:
+  - VERIFIED
+  - REPORTED
+  - INFERRED
+  - PROPOSED
+  - IMPLEMENTED
+  - VERIFIED IMPLEMENTATION
+  - FAILED
+  - BLOCKED
+  - SUPERSEDED
+  - UNKNOWN
+
+event_classes:
+  - DISCOVERY
+  - DOCUMENT
+  - ARCHITECTURE
+  - IMPLEMENTATION
+  - FIX
+  - TEST
+  - BUILD
+  - DEPLOYMENT
+  - DECISION
+  - APPROVAL
+  - FAILURE
+  - REGRESSION
+  - BLOCKER
+  - CONFLICT
+  - RECONCILIATION
+  - HANDOFF
+  - UNKNOWN
+
+artifact_roots:
+  canonical_project: "Use existing project path when known"
+  recovery_only: "docs/recovery"
+  structure: "flat"
+  canonical_short_docs:
+    index: "docs/recovery/Index.md"
+    agent: "docs/recovery/Agent.md"
+    playbook: "docs/recovery/Playbook.md"
+    knowledge: "docs/recovery/Knowledge.md"
+    findings: "docs/recovery/Findings.md"
+    handoff: "docs/recovery/Handoff.md"
+  rule: "Keep recovery artifacts flat under docs/recovery/; use short descriptive names and metadata inside files."
+
+rounds:
+  round_1:
+    purpose: "Independent conversation recovery"
+    reconciliation: false
+    preserve_conflicts: true
+  round_2:
+    purpose: "Cross-conversation reconciliation"
+    reconciliation: true
+    establish_authoritative_versions: true
+
+completion_rule:
+  plans_are_completion: false
+  audits_are_completion: false
+  tracked_task_completion_requires:
+    - "implementation completed"
+    - "merged to main"
+    - "verified"
+
+provenance_chain:
+  - SOURCE
+  - DISCOVERY
+  - DECISION
+  - IMPLEMENTATION
+  - VERIFICATION
+
+priority_for_conflict_resolution:
+  - "current verified implementation"
+  - "verified tests/deployments"
+  - "current canonical docs"
+  - "explicit approved decisions"
+  - "recovery artifacts"
+  - "conversation plans"
+  - "general discussion"
+
+work_log:
+  format: "REC-YYYYMMDD-<agent>-<sequence>"
+  append_only_round_1: true
+  required_fields:
+    - LOG-ID
+    - timestamp
+    - agent
+    - round
+    - category
+    - action
+    - source
+    - evidence
+    - status
+    - artifact
+    - external_identifier
+    - dependencies
+    - result
+    - next_action
+    - verification
+
+initial_events:
+  - id: "REC-20261004-system-001"
+    status: "VERIFIED IMPLEMENTATION"
+    category: "GOVERNANCE / RECOVERY"
+    action: "Converted recovery to Markdown master plus structured YAML state."
+    artifacts:
+      - "Recovery.md"
+      - "Recovery.yaml"
+    date: "2026-10-04"
+
+  - id: "REC-20261004-toolcopy-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Tool Copy / Widget Documentation Conversation Recovery Handoff"
+    path: "docs/recovery/Handoff-Tool-Copy-Knowledge.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Canonical recovery/documentation governance files inspected before write; historical tool-copy repository artifacts preserved as unverified historical evidence."
+    commit: "b1bcf82aaadeb105398d9d07974122c2cdc6096c"
+    unresolved:
+      - "Reconcile complete Dashboard and page/tool manifestation inventory against canonical main."
+      - "Determine canonical owner for final tool/widget copy catalog."
+      - "Verify current ? / Learn More implementation."
+      - "Reconcile historical cbrewsterthegreat/ViewTube artifacts against viewtube-dev/viewtube/main."
+
+current_state:
+  repository_recoverability: "UNKNOWN"
+  code_recoverability: "UNKNOWN"
+  documentation_recoverability: "VERIFIED"
+  architecture_recoverability: "RECOVERED / REQUIRES RECONCILIATION"
+  deployment_recoverability: "UNKNOWN"
+  data_schema_recoverability: "UNKNOWN"
+  youtube_creator_recoverability: "UNKNOWN"
+  remaining_gaps: []
+  reconciliation_round: "PENDING"
+
+known_repository_facts:
+  repository: "viewtube-dev/viewtube"
+  default_branch: "main"
+  recovery_directory: "Recovery"
+  note: "Current GitHub repository state is authoritative for file existence; historical conversation claims require verification."
+
+agent_handoff_minimum:
+  - "what_was_found"
+  - "where_it_came_from"
+  - "what_it_means"
+  - "what_is_verified"
+  - "what_is_not"
+  - "what_must_happen_next"
+
+conversation_recovery_artifacts:
+  - id: "REC-20261004-vault-recovery-001"
+    round: 1
+    status: "IMPLEMENTED"
+    title: "Vault + Projects Conversation Recovery Handoff"
+    path: "docs/recovery/handoffs/VIEWTUBE_VAULT_PROJECTS_CONVERSATION_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Canonical Recovery files and Vault/Asset Workbench master inspected; external implementation claims remain unverified."
+    commit: "c0e4696167ea1ca459a69812402736d8c3158411"
+    unresolved:
+      - "Reconcile cbrewsterthegreat/ViewTube historical implementation claims against viewtube-dev/viewtube/main."
+      - "Determine current runtime ownership for Vault assets and Projects."
+      - "Determine canonical SubToolbox implementation and available primitives."
+
+  - id: "REC-20261004-quickwins-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Quick Wins Conversation Recovery Handoff"
+    path: "docs/recovery/handoffs/VIEWTUBE_QUICK_WINS_CONVERSATION_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Canonical Recovery system and Quick Wins 100 resource references inspected; historical implementation claims remain unverified against canonical main."
+    commit: "2de62da15c8b261c1d2ed4f0fc3210bb7695f3a3"
+    unresolved:
+      - "Recover the authoritative Quick Wins 100 source before recreating the tracker."
+      - "Reconcile historical cbrewsterthegreat/ViewTube quick-win claims against viewtube-dev/viewtube/main."
+      - "Establish the canonical implementation count only from merged and verified main state."
+
+  - id: "REC-20261004-creator-workspace-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Creator Workspace Documentation + Resource Verification Handoff"
+    path: "docs/recovery/handoffs/VIEWTUBE_CREATOR_WORKSPACE_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Recovery governance, creator-workspace master, source relationships, and public Resource Library URL were directly inspected."
+    commit: "7bf178ba7f6715ce09a9761b9232063474dbd3b9"
+    discoveries:
+      - "Canonical tool-context hierarchy is Description → Inputs → Workflow → Outputs → Connections."
+      - "Dashboard evidence contains 66 widgets while an older registry reported 65."
+      - "Studio Hub contains 13 documented tools."
+      - "The inspected public Resource Library URL is a published analytics guide, not the general master documentation."
+      - "Brain, Account/Identity, and Context require cross-document reconciliation before new competing authorities are created."
+    unresolved:
+      - "Reconcile Dashboard 66-vs-65 inventory against current implementation."
+      - "Run Round 2 reconciliation across Brain, Account, Context, Conversation OS, Creator Workspaces, Vault, Projects, Analytics, Dashboard, Studio Hub, and Master Rebuild resources."
+      - "Verify historical Toolbox/SubToolbox and external-repository implementation claims against current main."
+
+  - id: "REC-20261004-convergence-recovery-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Projects / ContentBuild / Asset Engine / Vault Convergence Conversation Recovery"
+    path: "docs/recovery/handoffs/VIEWTUBE_VAULT_PROJECTS_CONVERSATION_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT → REPOSITORY RECONCILIATION"
+    verification: "Canonical viewtube-dev/viewtube/main recovery state was read. Historical application-code claims remain explicitly non-canonical until source recovery and verification."
+    commit: "badd45135efa5a4383bac35dabdc84f46d5c2d19"
+    update_id: "UPDATE-20261004-recovery-001"
+    discoveries:
+      - "User approved stopping planning-only work and beginning actual application/code improvement."
+      - "Target architecture converges Project, ContentBuild, Asset Engine, Vault, Video Package, Publishing Package, and specialist tools around one identity spine."
+      - "Historical code inspection identified a revision-concurrency gap at ContentBuildRepository and exposed a test/implementation API mismatch."
+      - "The connected canonical repository is viewtube-dev/viewtube; cbrewsterthegreat/ViewTube remains historical/unverified source evidence."
+    optimizations:
+      - "Do not create another content identity/store to solve convergence."
+      - "Treat package duplication as a migration seam toward projections/snapshots."
+      - "Require create → retry → reopen → edit → handoff → return → package → publish identity certification."
+    blockers:
+      - "Canonical application source tree for the historical code paths has not been established in viewtube-dev/viewtube/main."
+      - "Historical repository/branch authorization and recoverability remain unresolved."
+    next_actions:
+      - "Recover or establish the canonical application source."
+      - "Re-run Project ↔ ContentBuild identity inspection against canonical code."
+      - "Implement revision-safe mutation with matching production callers and tests."
+      - "Verify tests/builds before the Asset/Vault vertical slice."
+
+# Full-conversation document preservation policy
+conversation_document_preservation:
+  review_entire_conversation: true
+  preserve_major_plans: true
+  preserve_major_audits: true
+  preserve_substantive_assistant_responses: true
+  response_can_be_document_equivalent: true
+  summary_is_not_substitute_for_artifact: true
+  one_line_log_is_not_sufficient_for_major_artifact: true
+  update_existing_canonical_document_when_available: true
+  consolidate_related_documents_when_appropriate: true
+  create_new_document_when_no_canonical_target_exists: true
+  preserve_conversation_specific_material_as_recovery_artifact: true
+  preserve_conflicting_versions_for_round_2: true
+  required_final_report:
+    - documents_created
+    - documents_updated
+    - material_not_preserved_and_reason
+    - verification_status
+    - unresolved_items
+  activation_prompt: "docs/recovery/VIEWTUBE_CONVERSATION_AGENT_ACTIVATION_PROMPT.md"
+
+agent_update_report:
+  required: true
+  timezone: America/New_York
+  exact_timestamp: true
+  distinguish_est_from_edt: true
+  required_fields:
+    - update_id
+    - exact_eastern_timestamp
+    - conversation_title
+    - main_focus
+    - files_added
+    - files_edited
+    - commit_shas
+    - discoveries
+    - code_discoveries
+    - optimizations
+    - recommended_improvements
+    - verification
+    - blockers
+    - next_actions
+  inventory_all_repository_file_changes: true
+  discoveries_are_first_class_artifacts: true
+  optimizations_are_first_class_artifacts: true
+  preserve_in_recovery_md: true
+  preserve_in_structured_state_when_appropriate: true
+
+engineering_product_intelligence:
+  mandatory: true
+  finding_classes:
+    - bugs
+    - code_structure_issues
+    - tool_improvements
+    - new_tools
+    - workflow_improvements
+    - handoff_improvements
+    - ai_improvements
+    - ux_product_improvements
+    - performance_scalability
+    - security_reliability
+    - data_model_improvements
+    - testing_verification_improvements
+  implementation_not_required_to_record: true
+  required_finding_fields:
+    - finding_id
+    - category
+    - title
+    - affected_area
+    - discovery
+    - source
+    - evidence
+    - status
+    - impact
+    - recommended_improvement
+    - proposed_implementation
+    - dependencies
+    - related_documents
+    - verification_needed
+  preserve_as_first_class_project_intelligence: true
+
+  - id: "REC-20261004-document-inventory-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Documentation / Brain / Account Artifact Inventory"
+    path: "docs/recovery/handoffs/VIEWTUBE_DOCUMENT_ARTIFACT_INVENTORY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Recovery system, playbook, index, catalog, and relevant Brain/Account/Project/Vault resources inspected on canonical main."
+    commit: "d7c813b519951330953068a3a963ea9701411a03"
+    discoveries:
+      - "AI Brain is a first-class ViewTube system."
+      - "Account/Login/Identity is a first-class foundation."
+      - "Context bridges Account/Identity and AI Brain."
+      - "Projects page-level tools are AI Brain, Analytics, Vault, and Editor; Analytics contains Sync Controller, Intelligence Hub, Master Data Tables, and Data Visuals."
+      - "Resource Library is a page-level tool."
+      - "UI size defaults apply to widget layouts while components/primitives remain adaptable."
+      - "Audits are evidence/findings, not implementation completion."
+    reconciliation_required:
+      - "Existing Brain report and related Brain resources."
+      - "Existing Account System recovery/master resources."
+      - "Context across Brain, Conversation OS, Creator Workspaces, Vault, Projects, and Account."
+      - "Proposed artifact families must not create competing sources of truth."
+
+  - id: "REC-20261004-account-system-conversation-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Account / YouTube / Beta Conversation Recovery"
+    path: "docs/recovery/handoffs/VIEWTUBE_ACCOUNT_YOUTUBE_BETA_CONVERSATION_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT"
+    verification: "Canonical recovery files and playbook directly read; historical account-system repository work preserved with explicit non-canonical status."
+    commit: "b940b17396e2115b9897859cde347ece4d6f6b91"
+    unresolved:
+      - "Reconcile historical cbrewsterthegreat/ViewTube account branch against canonical viewtube-dev/viewtube/main."
+      - "Finish canonical channel-state migration."
+      - "Migrate VT Sync analytics to typed server-side analytics transport and verify parity."
+      - "Remove browser-token fallback only after parity."
+      - "Complete production Google OAuth/live verification when external access returns."
+
+  - id: "REC-20261004-quickwins-matrix-recovery-002"
+    round: 1
+    status: "VERIFIED"
+    title: "Quick Wins 100 Recovered Conversation Matrix Snapshot"
+    path: "docs/recovery/handoffs/VIEWTUBE_QUICK_WINS_MATRIX_RECOVERED_2026-10-04.md"
+    source: "Prior 2026-10-02 ViewTube conversation matrix recovered through conversation context"
+    provenance: "SOURCE → DISCOVERY → RECOVERY ARTIFACT → CANONICAL RECONCILIATION"
+    commit: "5ee9b13d801f8a7e0af15375f616c8cb529aea44"
+    verification: "Recovered QW-001–100 task sequence and searched canonical viewtube-dev/viewtube/main for the referenced historical source families; no matching canonical implementation surface was established."
+    unresolved:
+      - "Recover authoritative A/B/C/D source artifacts referenced by the historical matrix."
+      - "Reconcile every task against canonical main before implementation."
+      - "Do not promote this snapshot to QUICK_WINS_100_MASTER until source authority is established."
+
+  - id: "REC-20261004-deployment-branch-recovery-001"
+    round: 1
+    status: "VERIFIED"
+    title: "Deployment + Branch Recovery Conversation Handoff"
+    path: "docs/recovery/handoffs/VIEWTUBE_DEPLOYMENT_BRANCH_RECOVERY_2026-10-04.md"
+    source: "Current ChatGPT conversation"
+    provenance: "Conversation source → GitHub repository inspection → recovery artifact"
+    verification: "Canonical Recovery files and current main source were directly inspected; current production build/deployment remains UNKNOWN."
+    commit: "1cbb7ec3817fdb9142f8a0b1730388b82d3b0f10"
+    update_id: "UPDATE-20261004-deployment-branch-recovery-001"
+    discoveries:
+      - "Current main uses a source-local Resource Library glob and has runtime resources under src/features/resource-library/resources/."
+      - "The historical Vercel unresolved docs import came from an older feature-branch commit and must not be used to diagnose current main without reproducing it."
+      - "Current main package.json contains a start script suitable for the earlier Render npm start failure."
+      - "Current main Toolbox source contains the compatibility exports implicated by the earlier Render build failure."
+      - "User requires that application/runtime imports remain inside src."
+    unresolved:
+      - "Run the real production build against the exact current main SHA."
+      - "Verify Vercel/Render deployment provenance against current main."
+      - "Reconcile remaining historical branches and PRs against canonical main."
+
+knowledge_system:
+  canonical_index: "docs/recovery/KNOWLEDGE_INDEX.md"
+  operating_system: "docs/recovery/VIEWTUBE_KNOWLEDGE_OPERATING_SYSTEM.md"
+  findings_register: "docs/recovery/FINDINGS_REGISTER.md"
+  lifecycle:
+    - SOURCE
+    - FINDING
+    - KNOWLEDGE
+    - DECISION
+    - PLAN
+    - IMPLEMENTATION
+    - VERIFICATION
+    - HANDOFF_REUSE
+  document_selection:
+    existing_canonical: "update"
+    related_documents: "consolidate_when_appropriate"
+    no_canonical_owner: "create"
+    conversation_specific_evidence: "handoff_recovery_artifact"
+    superseded_material: "preserve_as_history"
+  goal: "Maximum reusable project intelligence with minimum duplication and ambiguity."
+
+document_system:
+  canonical_standard: "docs/Document-System.md"
+  operation_history: "docs/recovery/History.md"
+  lifecycle:
+    - IDEA
+    - DRAFT
+    - ACTIVE
+    - UPDATED
+    - CONSOLIDATED
+    - SUPERSEDED
+    - ARCHIVED
+  operation_ids: "DOC-YYYYMMDD-NNN"
+  required_receipt_fields:
+    - update_id
+    - timestamp
+    - conversation
+    - agent
+    - application
+    - action
+    - source
+    - destination
+    - files
+    - commits
+    - summary
+    - important_information
+    - discoveries
+    - conflicts
+    - verification
+    - blockers
+    - follow_up
+  concurrency_rule: "Fetch latest blob SHA before update; re-fetch shared History.md before append."
+  completion_gate: "CHANGE -> PRESERVATION CHECK -> WRITE -> VERIFY -> HISTORY RECEIPT -> RECOVERY REGISTRATION -> HANDOFF"
+
+document_health:
+  canonical_standard: "docs/Document-Health.md"
+  migration_plan: "docs/Organization.md"
+  pre_migration_snapshot_branch: "recovery/pre-document-system-migration-2026-10-04"
+  states:
+    - HEALTHY
+    - ATTENTION
+    - WARNING
+    - CONFLICT
+    - BLOCKED
+    - UNKNOWN
+    - VERIFIED
+  workflow: "SCAN -> CLASSIFY -> COLLECT EVIDENCE -> RECOMMEND -> REVIEW -> CHANGE -> VERIFY -> LOG"
+  destructive_cleanup_gate: "INVENTORY -> PRESERVATION -> RECONCILIATION -> LINK CHECK -> VERIFICATION -> HISTORY RECEIPT -> CLEANUP"
+  destructive_automation: false
+
+sync_activation:
+  canonical_prompt: "docs/recovery/Sync.md"
+  activation_phrase: "VIEWTUBE SYNC — GO TO GITHUB"
+  internal_shorthand: "VIEWTUBE SYNC"
+  canonical_branch: "main"
+  canonical_repository_url: "https://github.com/viewtube-dev/viewtube"
+  behavior: "Go to the canonical GitHub repository, open docs/recovery/Sync.md, read the canonical system files it specifies, and execute the full ViewTube documentation/recovery synchronization protocol. A fresh conversation must not assume prior knowledge."
+
+latest_conversation_update:
+  update_id: "UPDATE-20261004-sync-016"
+  exact_eastern_timestamp: "2026-10-04 21:41:17 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — title not exposed in current conversation context"
+  main_focus: "Master system rebuild, Conversation OS, documentation governance, Vault/Asset Workbench, Quick Wins 100, Account/@Thinking, Brain, UI/Toolbox governance, and canonical synchronization."
+  files_added:
+    - "docs/recovery/System-Rebuild-Sync-2026-10-04.md"
+  files_edited:
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  files_moved: []
+  files_merged: []
+  files_superseded: []
+  commits:
+    - "8c6664a71d191840c527bff10adada946123f3ad"
+    - "abcc85e23c2ad4440d094e23eb4fff7682b79af7"
+    - "5d5282aed9d67e2e7a91b6ca2bf3bc14935e6fab"
+  discoveries:
+    - "Current main already contains canonical short subject targets for Conversation OS, Vault, Quick Wins, Account, AI, and Studio Hub; Organization.md defines how detailed rebuild resources are consolidated into them."
+    - "The conversation's master-system rebuild work is preserved, but reconstructed systems must remain clearly distinguished from verified runtime implementation."
+    - "The next high-value reconciliation artifact is a System Inventory + Source Map built by updating/consolidating existing inventory and source-map resources rather than creating a competing authority."
+  code_discoveries:
+    - "This synchronization pass did not establish complete runtime implementation for the reconstructed Conversation OS, Vault/Asset Workbench, Quick Wins, or Account systems."
+  optimizations:
+    - "Use blast-radius routing and proportional context."
+    - "Use SEARCH → UPDATE → EXTEND → COMBINE → CONSOLIDATE → MERGE → ADAPT → CREATE before adding resources."
+    - "Use evidence proportional to risk and stop duplicate investigation when further research cannot change the decision."
+  recommended_improvements:
+    - "Build/update the System Inventory + Source Map."
+    - "Continue Round 2 reconciliation of rebuild masters into canonical short subject documents."
+    - "Recover the authoritative @Thinking source before incorporating its contents."
+  conflicts:
+    - "Historical cbrewsterthegreat/ViewTube references and conversation-derived implementation claims remain lower-authority evidence than current verified main implementation."
+  verification:
+    - "docs/recovery/Sync.md and all required canonical recovery/documentation files were read from main before changes."
+    - "Relevant canonical subject documents were inspected."
+    - "New recovery handoff, History receipt, Recovery.md registration, and Recovery.yaml update were written and returned commit SHAs."
+  blockers:
+    - "Complete runtime verification of reconstructed systems remains pending."
+    - "@Thinking source is not available in canonical main."
+    - "System Inventory + Source Map reconciliation remains pending."
+  next_actions:
+    - "Verify all synchronization files from main after the final write."
+    - "Build/update the System Inventory + Source Map using existing canonical/recovery resources."
+    - "Continue Round 2 reconciliation without creating competing authorities."
+
+
+  - id: "REC-20261004-quickwins-executable-matrix-003"
+    round: 1
+    status: "VERIFIED"
+    title: "Quick Wins 100 Executable Implementation Matrix"
+    path: "docs/recovery/handoffs/VIEWTUBE_QUICK_WINS_100_EXECUTABLE_IMPLEMENTATION_MATRIX_2026-10-04.md"
+    source: "Recovered 2026-10-02 implementation matrix"
+    commit: "410bda25665c91b604ea627abb3c8a0c2e01c88c"
+    verification: "Confirmed 100 task rows are represented with execution metadata and explicit merge/verification gates."
+    caveat: "Recovered planning artifact; not canonical task authority until source reconciliation."
+
+latest_conversation_update_studiohub_tools:
+  update_id: "UPDATE-20261004-studiohub-tools-001"
+  exact_eastern_timestamp: "2026-10-04 21:52:42 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — title not exposed in current conversation context"
+  main_focus: "Studio Hub user-facing tool inventory, definitive tool ownership, and consolidation of proposed intelligence capabilities into existing tools."
+  status: "VERIFIED_PRESERVATION / PROPOSED_ARCHITECTURE"
+  files_added:
+    - "docs/recovery/Handoff-Studio-Hub-Tool-Architecture-2026-10-04.md"
+  files_edited:
+    - "docs/product/VIEWTUBE_STUDIO_HUB_MASTER_TOOL_ARCHITECTURE.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  files_moved: []
+  files_merged: []
+  files_superseded: []
+  commits:
+    - "d7784a4de90cf64564311357de9ca2c4bcf067c1"
+    - "8ec9179c594b36758beb71c368b8e5649755bfca"
+    - "d5bfe645bbd0a1905bdcc982afd1745124067a7b"
+  proposed_user_facing_tools:
+    - "Opportunity Radar"
+    - "Content Architect"
+    - "Video Director"
+    - "Asset Forge"
+    - "Thumbnail Studio"
+    - "Video Manager"
+    - "Video Publisher"
+    - "Pre-Publication Analysis"
+    - "Post-Publication Analysis"
+    - "Audience Studio"
+    - "Tactics Engine"
+    - "Revenue Architect"
+    - "Creator Strategy Engine"
+  preserved_boundaries:
+    - "Video Manager owns metadata management for already-published videos."
+    - "Video Publisher owns pre-publication preparation and multi-project publication packaging."
+    - "Pre-Publication Analysis owns user-controlled AI review before publication."
+    - "Post-Publication Analysis owns AI review after publication and may surface opportunity candidates."
+    - "Revenue Architect owns income generation and revenue opportunities."
+    - "Content Architect is the proposed consolidated concept/story/script planning tool."
+    - "Thumbnail Studio may absorb End-Screen/viewer-path functionality."
+    - "Audience Studio may absorb Community Posts and Comment Responder."
+  capability_reassessment:
+    - "Video Genome"
+    - "Audience Pulse"
+    - "Content Autopilot"
+    - "Experiment Lab"
+    - "Causal Intelligence"
+    - "Channel Simulator"
+    - "Channel Flywheel"
+    - "End-Screen Architect"
+    - "Publishing Package"
+  discoveries:
+    - "Capability architecture and user-facing Toolbox architecture are separate questions."
+    - "The earlier 13-engine model should not be treated as an automatic 13-Toolbox UI requirement."
+  code_discoveries:
+    - "No runtime implementation was established by this synchronization pass."
+  optimizations:
+    - "Use one definitive primary purpose per user-facing tool."
+    - "Prefer internal engines/subtools when a capability does not justify a separate top-level Toolbox."
+    - "Keep specialized opportunity ownership explicit."
+  conflicts:
+    - "Earlier canonical Studio Hub master describes 13 intelligence engines; the current conversation proposes a separate user-facing inventory. The master has been annotated to preserve both layers pending reconciliation."
+  blockers:
+    - "Exact current Studio Hub runtime/tool registry inventory remains to be verified."
+    - "Final ownership of several intelligence capabilities remains a Round 2 reconciliation task."
+  next_actions:
+    - "Inventory current Studio Hub routes/components/tool registry on main."
+    - "Map existing tools and proposed capabilities to definitive owners."
+    - "Update canonical subject documentation only after implementation/source reconciliation."
+
+
+latest_conversation_update_studiohub_interactions:
+  update_id: "UPDATE-20261004-studiohub-interactions-002"
+  exact_eastern_timestamp: "2026-10-04, 22:02:06 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — ViewTube Studio Hub tool architecture conversation"
+  main_focus: "Expand Tool-to-Tool Interaction Architecture with pre-existing Studio Hub tools and planned interactions with consolidated/new user-facing tools."
+  status: "VERIFIED_PENDING_FINAL_REREAD"
+  files_edited:
+    - "docs/product/VIEWTUBE_STUDIO_HUB_MASTER_TOOL_ARCHITECTURE.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  commits:
+    - "d004b9c44cc38fff8e6e2727de58068da63272df"
+  preexisting_tools_covered:
+    - "Video Manager"
+    - "Video Publisher"
+    - "Content Analysis"
+    - "Video Director"
+    - "Script Architect"
+    - "Thumbnail Studio"
+    - "Publishing Package"
+    - "Community Posts"
+    - "Comment Responder"
+    - "End-Screen Architect"
+    - "Pre-Launch Priming"
+    - "Hook Generator"
+    - "Tactics Engine"
+  planned_new_or_consolidated_targets:
+    - "Opportunity Radar"
+    - "Content Architect"
+    - "Asset Forge"
+    - "Pre-Publication Analysis"
+    - "Post-Publication Analysis"
+    - "Audience Studio"
+    - "Revenue Architect"
+    - "Creator Strategy Engine"
+  next_action:
+    - "Re-read the updated interaction section from main and verify coverage."
+
+
+latest_conversation_update_widget_ui_governance:
+  update_id: "UPDATE-20261004-widget-ui-governance-001"
+  exact_eastern_timestamp: "2026-10-04 22:05:18 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — title not exposed in current conversation context"
+  main_focus: "ViewTube documentation governance, architecture-to-implementation workflow, and Widget UI Reference Library/primitives/default-size governance."
+  status: "VERIFIED_PRESERVATION / RUNTIME_ALIGNMENT_UNKNOWN"
+  files_added:
+    - "docs/Widgets.md"
+    - "docs/recovery/Handoff-Widget-UI-Governance-2026-10-04.md"
+  files_edited:
+    - "docs/UI.md"
+    - "docs/recovery/Findings.md"
+    - "docs/recovery/Index.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  files_moved: []
+  files_merged: []
+  files_superseded: []
+  files_archived: []
+  commits:
+    - "0819fd2e25306ed60dc13d2826512293f0816a13"
+    - "f9caf276b2e5a37a2bd4df8556400a9bddbfa982"
+    - "e4938d4641eb6bfa5bca4d93a794fbe7d2939c42"
+    - "d6cde2b53210bc9595ac3349b2961d9c58e88a81"
+    - "493f2f7ce432e14ca330ff8569c86b8bb19ffc74"
+    - "d728f203b710d7248245f31e62f821c42026af44"
+  discoveries:
+    - "The Widget system already has production primitives and a UI Reference Library; this conversation does not justify a replacement system."
+    - "The UI Reference Library is intended to contain/render actual production primitives and be the visual representative of the Widget style/token/default-size system."
+    - "Widget size definitions are default layout sizes; components and primitives remain adaptable to other sizes."
+    - "Widget needs are resolved case-by-case by fixing the existing Widget, creating a new Widget, or adding a variant."
+    - "Widget UI audits use exactly four classifications: CANONICAL, DRIFT, DEFECT, INTENTIONAL."
+    - "A DEFECT may require fixing an existing primitive/component, changing token/size behavior, adding a variant, creating a new primitive/component, or correcting the consumer depending on evidence."
+    - "The canonical Widget authority target docs/Widgets.md was referenced by the organization/index system but did not exist on main before this operation."
+  code_discoveries:
+    - "No new runtime bug was directly verified in this conversation."
+    - "Runtime alignment of the Widget Reference Library, primitive sources, token/size definitions, CSS, and consuming Widgets remains UNKNOWN."
+  optimizations:
+    - "Use the existing production primitive system instead of creating parallel primitives or a second Reference Library."
+    - "Treat default sizes as layout guidance, reducing unnecessary size-specific primitive proliferation."
+    - "Use the four-way audit classification to route work to the correct layer."
+    - "Audit source and rendered UI together before changing the canonical system."
+  recommended_improvements:
+    - "Trace canonical Widget primitives, tokens, size definitions, primitive CSS, Reference Library, and representative consumers."
+    - "Apply CANONICAL/DRIFT/DEFECT/INTENTIONAL classification to a representative Widget cohort."
+    - "Implement only evidence-backed fixes, variants, or new primitives."
+  conflicts:
+    - "No direct documentation conflict found; runtime/source alignment remains UNKNOWN."
+  verification:
+    - "Recovery.md, Recovery.yaml, docs/Index.md, docs/Organization.md, docs/Document-System.md, docs/Document-Health.md, docs/recovery/Index.md, docs/recovery/Agent.md, docs/recovery/History.md, docs/UI.md, docs/recovery/Findings.md, and related Widget/UI recovery artifacts were inspected."
+    - "Current main branch was checked at SHA 3a8d642eeffab00d1c6393925a7d6274f0e7c5e1 before mutation."
+    - "No destructive cleanup was performed."
+  blockers:
+    - "Exact runtime Widget source-of-truth trace and visual certification remain pending."
+  next_actions:
+    - "Re-read the committed files from main."
+    - "Build the Widget source map and audit matrix."
+
+
+latest_conversation_update_widget_source_audit:
+  update_id: "UPDATE-20261004-widget-source-audit-001"
+  exact_eastern_timestamp: "2026-10-04 22:12:28 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — title not exposed in current conversation context"
+  main_focus: "Source-level Widget UI reconciliation against canonical main and the preserved pre-migration snapshot."
+  status: "VERIFIED DISCOVERY / BLOCKED"
+  files_added: []
+  files_edited:
+    - "docs/Widgets.md"
+    - "docs/recovery/Handoff-Widget-UI-Governance-2026-10-04.md"
+    - "docs/recovery/Findings.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  files_moved: []
+  files_merged: []
+  files_superseded: []
+  files_archived: []
+  commits:
+    - "0b57ccb4b1b15f8c0275aea198a8375eab0455a9"
+    - "8c953511d22ebb0900c4a4a0de3ff9704b28f4e5"
+    - "8ce501a8bdaa7b7245c30c23efb779da82ff7297"
+    - "4773041e2211960fed8e3c09b5880396144ccae9"
+    - "75a4ae048c0312fe84ff08773f9a6c37d032cfd6"
+  discoveries:
+    - "The previously referenced Widget runtime paths are absent from canonical main."
+    - "The preserved recovery/pre-document-system-migration-2026-10-04 tree also lacks those implementation paths."
+    - "Direct fetches returned 404 and repository code search found no matches for the named Widget primitive/Reference Library symbols."
+    - "The Widget governance model is therefore preserved design/recovery knowledge, not verified current runtime implementation."
+  code_discoveries:
+    - "No canonical Widget primitive, Reference Library, primitive-extension, Dashboard-widget, or related runtime source surface was established in the inspected trees."
+  optimizations:
+    - "Do not reconstruct production Widget code from documentation alone."
+    - "Recover source authority before implementing fixes; this prevents creating a third parallel implementation."
+  recommended_improvements:
+    - "Identify the authoritative runtime source repository/branch and establish provenance against main and deployment history."
+    - "After recovery, build the source map from primitives/tokens/sizes/CSS through Reference Library and representative consumers."
+    - "Apply CANONICAL / DRIFT / DEFECT / INTENTIONAL classification only after source authority is established."
+  conflicts:
+    - "Widget governance documentation describes an existing production system, while the canonical main tree does not currently expose the previously referenced implementation paths."
+  verification:
+    - "Directly fetched all three previously referenced Widget source paths on main; each returned 404."
+    - "Inspected recursive trees for main and recovery/pre-document-system-migration-2026-10-04."
+    - "Ran repository code searches for WidgetPrimitives, WidgetPrimitiveExtensions, UIReferenceLibraryWidget, and related source-path references."
+  blockers:
+    - "Authoritative runtime Widget source is unresolved."
+    - "Representative Widget consumers cannot yet be audited or certified."
+  next_actions:
+    - "Recover/identify the authoritative runtime source."
+    - "Establish source provenance against canonical main and deployment history."
+    - "Build the Widget source map and then resume implementation-level reconciliation."
+
+latest_conversation_update:
+  update_id: "UPDATE-20261004-studiohub-five-docs-001"
+  exact_eastern_timestamp: "2026-10-04 22:17:37 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — ViewTube Studio Hub documentation architecture"
+  main_focus: "Reduce and execute the Studio Hub master-document split into exactly five focused documents."
+  files_added:
+    - "docs/product/studio-hub/01_STUDIO_HUB_ARCHITECTURE.md"
+    - "docs/product/studio-hub/02_STUDIO_HUB_TOOLS.md"
+    - "docs/product/studio-hub/03_STUDIO_HUB_INTELLIGENCE_AI_BRAIN_PROMPTS.md"
+    - "docs/product/studio-hub/04_STUDIO_HUB_INTERACTIONS_WORKFLOWS_HANDOFFS_CONTRACTS.md"
+    - "docs/product/studio-hub/05_STUDIO_HUB_UI_ARCHITECTURE.md"
+  files_edited:
+    - "docs/product/VIEWTUBE_STUDIO_HUB_MASTER_TOOL_ARCHITECTURE.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  files_moved: []
+  files_merged: []
+  files_superseded: []
+  commits:
+    - "cd5aba9ffa79b59db6a667df534851eebde1fc46"
+    - "bf4d842a579ce281d8c3f224b892eb50e8f5b653"
+    - "55de03d4d96639fb077b982ae908ba65e3f5a4bc"
+    - "584ab29c7cd20f9ea41b6f2214b562b6e10cf97b"
+    - "ec9534c319ef74563a8d5c1f254ace0166433ad"
+    - "555992dec835a154ab1fda3f2a8236e41ba1c729"
+  discoveries:
+    - "The agreed Studio Hub documentation target is exactly five documents."
+    - "Tools and pre-existing tools share one ownership document."
+    - "Intelligence, AI generation, prompts, and AI Brain share one intelligence document."
+    - "Interactions, workflows, handoffs, and contracts share one interaction-contract document."
+    - "Architecture, implementation, migration, governance, and index-level information share one architecture document."
+    - "UI architecture remains a distinct fifth document."
+  code_discoveries: []
+  optimizations:
+    - "Reduced documentation fragmentation and duplicate ownership surfaces."
+    - "Preserved the original master during migration."
+  recommended_improvements:
+    - "Complete source-to-destination coverage verification before retiring or shortening the original master."
+    - "Perform Round 2 runtime inventory reconciliation for actual Studio Hub tool ownership."
+  verification: "Five files created successfully; original master preserved and updated with the split record. Final content re-read remains pending."
+  blockers:
+    - "Runtime Studio Hub ownership and implementation inventory remain subject to Round 2 reconciliation."
+  next_actions:
+    - "Re-read all five split documents and the source master."
+    - "Verify no critical source section was lost."
+    - "Continue Studio Hub runtime/source-map reconciliation."
+
+
+studio_hub_document_split:
+  status: "VERIFIED IMPLEMENTATION"
+  date: "2026-10-05"
+  document_count: 5
+  source_master: "docs/product/VIEWTUBE_STUDIO_HUB_MASTER_TOOL_ARCHITECTURE.md"
+  migration_rule: "Preserve source master until coverage and cross-document consistency are verified."
+  documents:
+    - "docs/product/studio-hub/01_STUDIO_HUB_ARCHITECTURE.md"
+    - "docs/product/studio-hub/02_STUDIO_HUB_TOOLS.md"
+    - "docs/product/studio-hub/03_STUDIO_HUB_INTELLIGENCE_AI_BRAIN_PROMPTS.md"
+    - "docs/product/studio-hub/04_STUDIO_HUB_INTERACTIONS_WORKFLOWS_HANDOFFS_CONTRACTS.md"
+    - "docs/product/studio-hub/05_STUDIO_HUB_UI_ARCHITECTURE.md"
+  design_decisions:
+    - "Tools and pre-existing tools are one document."
+    - "Intelligence, AI generation, prompts, and AI Brain connection are one document."
+    - "Interactions, workflows, handoffs, and contracts are one document."
+    - "Index-level architecture, implementation, migration, and governance are one document."
+    - "UI architecture is one document."
+  commits:
+    - "cd5aba9ffa79b59db6a667df534851eebde1fc46"
+    - "bf4d842a579ce281d8c3f224b892eb50e8f5b653"
+    - "55de03d4d96639fb077b982ae908ba65e3f5a4bc"
+    - "584ab29c7cd20f9ea41b6f2214b562b6e10cf97b"
+    - "ec9534c319ef74563a8d5c1f254ace0166433ad"
+    - "555992dec835a154ab1fda3f2a8236e41ba1c729"
+
+
+latest_conversation_update_widget_source_recovery:
+  update_id: "UPDATE-20261004-widget-source-recovery-002"
+  exact_eastern_timestamp: "2026-10-04 22:25:00 EDT"
+  timezone: "America/New_York"
+  conversation_title: "UNKNOWN — title not exposed in current conversation context"
+  main_focus: "Recover the missing Widget runtime source and reconcile its provenance against canonical viewtube-dev/viewtube."
+  status: "VERIFIED RECOVERY SOURCE / CANONICAL TARGET UNKNOWN"
+  files_added: []
+  files_edited:
+    - "docs/recovery/Findings.md"
+    - "docs/recovery/Handoff-Widget-UI-Governance-2026-10-04.md"
+    - "docs/Widgets.md"
+    - "Recovery.md"
+    - "Recovery.yaml"
+    - "docs/recovery/History.md"
+  commits_pending_history_receipt:
+    - "f6df97076fede5256113aa018bdf97d69c9c349c"
+    - "51f2a22cc02ea0e5eec8422ba1d61592ef157208"
+    - "8382d089ccff3a468414c188d585b9b3b69ee371"
+    - "f2743e79e024f03c3f5d6fd3069e93560ad2c1e9"
+  discoveries:
+    - "Recovered the previously missing Widget runtime source in themotionvisual/ViewTubeBUILD/main."
+    - "Recovered source contains WidgetPrimitives, WidgetPrimitiveExtensions, widgetPrimitiveSystem, primitive CSS layers, UIReferenceLibraryWidget, ToolboxUIReferenceLibrary, Studio Hub primitive catalogs, and tests."
+    - "Recovered source map explicitly identifies current production owners and states that the UI Reference Library renders production primitives."
+    - "Concrete size/tone/state/palette architecture is now directly verified in source."
+  code_discoveries:
+    - "Widget primitive size lattice is 18/24/32/38px."
+    - "Primitive tones are default/primary/secondary; explicit states include default/selected/active/loading/disabled/success/warning/danger/info."
+    - "widgetPrimitiveSystem.ts centralizes size/tone/state classes and size tokens; dedicated CSS layers own exact geometry, tones, variants, responsive behavior, and mobile contracts."
+    - "WidgetPrimitives.tsx is the primary consumer import surface; WidgetPrimitiveExtensions.tsx is documented as a temporary compatibility/implementation module."
+  optimizations:
+    - "Use recovered source maps rather than reconstructing missing runtime code from documentation."
+    - "Require repository provenance reconciliation before copying implementation into canonical main."
+  recommended_improvements:
+    - "Compare repository identity/history and deployment provenance between ViewTubeBUILD and viewtube-dev/viewtube."
+    - "Produce a controlled source diff before any migration/copy."
+    - "After canonical-source decision, resume the Widget four-way audit against representative consumers."
+  conflicts:
+    - "viewtube-dev/viewtube/main is the canonical documentation target but lacks the recovered Widget runtime source; themotionvisual/ViewTubeBUILD/main contains it."
+  verification:
+    - "Fetched ViewTubeBUILD repository metadata and recursively inspected its main tree."
+    - "Directly fetched key Widget implementation files and source-map references."
+    - "Updated canonical Widget/recovery documents without copying production code."
+  blockers:
+    - "Canonical relationship between ViewTubeBUILD and viewtube-dev/viewtube is unresolved."
+    - "Deployment provenance and intended canonical implementation source remain unresolved."
+  next_actions:
+    - "Reconcile repository identity/history/deployment provenance."
+    - "Compare recovered Widget source against canonical main."
+    - "Make an explicit canonical-source decision."
+    - "Resume four-way Widget audit and implementation only after authority is established."
+
+
+vault_workbench_systems_reference:
+  status: "VERIFIED IMPLEMENTATION"
+  date: "2026-10-13"
+  update_id: "UPDATE-20261013-vault-reference-001"
+  title: "Vault Workbench Tools, Capabilities, Plans and Systems Reference"
+  canonical_document: "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md"
+  overview_document: "docs/Vault.md"
+  recovery_source: "docs/recovery/handoffs/VIEWTUBE_VAULT_PROJECTS_CONVERSATION_RECOVERY_2026-10-04.md"
+  commit: "5e70c1e18aee6b00f973e02e72ed5814eee0b4f9"
+  related_commits:
+    - "1fa574fff31b17b18a6dd7b4cd95ff8cc7ff4c39"
+    - "13c7eeeb27919acfc608f8e7cff8fa5a404636d2"
+    - "e151396e62004b709888236a6b34e72ba03048c5"
+    - "0595f8f736890d824def3597b0240689fcf5c850"
+    - "a9702360e226bbee164243d3d91d17b7393c045a"
+  scope:
+    - "Adaptive Workbench modes and capability eligibility"
+    - "Complete capability taxonomy and target inventory"
+    - "Canonical tool record contract"
+    - "Shared operation lifecycle, receipts, retries, and lineage"
+    - "Conceptual asset/collection model with schema-reconciliation warning"
+    - "Projects, ContentBuild, Asset Engine, Resource Library, Brain, Analytics, and account integration"
+    - "Toolbox/SubToolbox reuse and UI interaction standards"
+    - "Security, reliability, testing, and verification matrix"
+    - "Phased implementation plan and exit gates"
+    - "Historical provenance, unresolved questions, and completion governance"
+  implementation_boundary: "Documentation is implemented; runtime capabilities are not claimed complete by inclusion in the catalog."
+  discoveries:
+    - "The existing canonical Vault master was the correct home; a competing master was not created."
+    - "The recovery handoff contains a richer capability inventory and adaptive Workbench decision set than the former master."
+    - "Canonical runtime ownership and per-capability implementation coverage still require source-level verification."
+  optimizations:
+    - "Consolidate capabilities into shared adaptive surfaces rather than separate mini-apps."
+    - "Use one operation contract and link results to lineage/history."
+    - "Preserve one canonical asset identity across Vault, Projects, ContentBuild, Asset Engine, and package handoffs."
+    - "Reuse canonical Toolbox/SubToolbox primitives rather than hard-coded duplicates."
+  verification:
+    - "GitHub accepted the canonical master update."
+    - "Post-write read-back confirmed the canonical master content."
+    - "Recovery.md, Recovery.yaml, docs/Vault.md, and the recovery index were re-read after writes."
+    - "The overview link points to docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md."
+    - "Runtime tests/builds were not run because no runtime code changed."
+  unresolved:
+    - "Canonical runtime source tree and asset service ownership."
+    - "Authorization/recoverability of historical adaptive Workbench donor branch."
+    - "Per-capability runtime/test coverage."
+    - "Current deployment state for the exact canonical commit."
+
+
+vault_workbench_phases_0_1_2:
+  status: "IMPLEMENTED / CI VERIFICATION PENDING"
+  date: "2026-10-15"
+  update_id: "REC-20261015-vault-phases-0-1-2-001"
+  title: "Vault Workbench phases 0–2: source audit, identity/selection, adaptive host"
+  target_branch: "master/consolidated-feature-integration"
+  implementation_branch: "vault/phases-0-1-2-workbench"
+  audit_document: "docs/vault/VAULT_PHASES_0_1_2_IMPLEMENTATION_AUDIT.md"
+  changed_files:
+    - "src/features/vault-workbench/capabilities.ts"
+    - "src/features/vault-workbench/capabilities.test.ts"
+    - "src/features/vault-workbench/VaultAdaptiveWorkbenchHost.tsx"
+    - "src/features/vault-workbench/VaultAdaptiveWorkbenchHost.test.tsx"
+    - "src/views/CreatorVaultOS.tsx"
+    - "src/services/vaultSelection.ts"
+    - "src/services/__tests__/vaultSelection.test.ts"
+    - "src/services/vaultMutationPolicy.ts"
+    - "src/services/__tests__/vaultMutationPolicy.test.ts"
+    - "src/services/__tests__/vaultAdapterIdentity.test.ts"
+  findings:
+    - "VaultAsset.id remains the canonical local asset identity; update/upsert preserve ID and creation time."
+    - "Stale clicked selection IDs are rejected by the selection resolver."
+    - "Protected/GOLDEN and permanent-delete lifecycle eligibility is centralized and tested."
+    - "Video/audio processing is unavailable unless a processor is explicitly verified."
+    - "The reviewed Vault adapter is localStorage-backed and does not establish server-enforced account/workspace authorization."
+  blockers:
+    - "True per-user/per-workspace authorization remains blocked pending canonical server/account authorization integration."
+    - "Focused tests, typecheck, build, browser verification, and PR CI remain pending."
+  verification:
+    - "GitHub accepted source and test writes on the implementation branch."
+    - "No local test/build run is claimed."
+
+
+vault_workbench_phases_3_4_5_6:
+  status: "IMPLEMENTED / CI VERIFICATION PENDING"
+  date: "2026-10-15"
+  update_id: "REC-20261015-vault-phases-3-4-5-6-001"
+  target_branch: "master/consolidated-feature-integration"
+  implementation_branch: "vault/phases-0-1-2-workbench"
+  audit_document: "docs/vault/VAULT_PHASES_3_4_5_6_IMPLEMENTATION_AUDIT.md"
+  capabilities:
+    phase_3:
+      - "Normalized asset inspection projection with technical, rights, lineage, tag and health findings."
+      - "Inspector integration for technical summaries, lineage and actionable findings."
+      - "Existing manual/smart collection, search, custom field and metadata inspection services retained as canonical owners."
+    phase_4:
+      - "Browser-local operation receipt ledger with guarded transitions, input/output IDs, parameters, error and receipt."
+      - "Image/video derivative-save integration and recent receipts in Inspector."
+    phase_5:
+      - "Shared media preflight for kind, selection bounds, known 64 MB source limit and non-destructive output."
+      - "Image/video workbench preflight integration."
+    phase_6:
+      - "Stable field-level comparison including metadata."
+      - "Rights and expiry/restriction findings."
+      - "Metadata suggestion proposal/acceptance contract that protects lifecycle/provenance."
+  blockers:
+    - "Server-side per-user/per-workspace authorization."
+    - "Server-backed, cross-device operation receipts and job queue."
+    - "Deployed FFmpeg/processor health and persistent media storage verification."
+    - "Batch media execution (planner only)."
+    - "Actual AI vision/suggested-tag provider integration."
+    - "Focused tests, full suite, typecheck, production build, browser and deployment verification."
+  changed_paths:
+    - "src/services/vaultInspection.ts"
+    - "src/services/__tests__/vaultInspection.test.ts"
+    - "src/services/vaultOperationLedger.ts"
+    - "src/services/__tests__/vaultOperationLedger.test.ts"
+    - "src/services/vaultMediaOperations.ts"
+    - "src/services/__tests__/vaultMediaOperations.test.ts"
+    - "src/services/vaultReviewGovernance.ts"
+    - "src/services/__tests__/vaultReviewGovernance.test.ts"
+    - "src/views/CreatorVaultOS.tsx"
+    - "src/views/vault/VaultImageWorkbench.tsx"
+    - "src/views/vault/VaultVideoWorkbench.tsx"
+    - "src/services/vaultAdapter.ts"
+    - "src/services/__tests__/vaultAdapterIdentity.test.ts"
+    - "docs/vault/VAULT_PHASES_3_4_5_6_IMPLEMENTATION_AUDIT.md"
+    - "docs/Vault.md"
+
+
+vault_workbench_phases_0_6:
+  status: "IMPLEMENTATION IN BRANCH / EXACT-HEAD CI VERIFICATION PENDING"
+  date: "2026-10-15"
+  update_id: "REC-20261015-vault-phases-0-6-001"
+  title: "Vault Workbench phases 0–6 canonical implementation and verification"
+  target_branch: "master/consolidated-feature-integration"
+  implementation_branch: "vault/phases-0-1-2-workbench"
+  pull_request: 336
+  audit_documents:
+    - "docs/vault/VAULT_PHASES_0_1_2_IMPLEMENTATION_AUDIT.md"
+    - "docs/vault/VAULT_PHASES_3_4_5_6_IMPLEMENTATION_AUDIT.md"
+  canonical_phase_3:
+    - "src/services/vaultInspection.ts"
+    - "src/services/vaultAdapter.ts"
+    - "src/services/vaultCollections.ts"
+    - "src/services/vaultCustomFields.ts"
+  canonical_phase_4:
+    - "src/services/vaultOperationLedger.ts"
+    - "src/services/assetEngine.ts"
+  canonical_phase_5:
+    - "src/services/vaultMediaOperations.ts"
+    - "src/services/__tests__/vaultMediaOperations.test.ts"
+  canonical_phase_6:
+    - "src/services/vaultReviewGovernance.ts"
+    - "src/services/__tests__/vaultReviewGovernance.test.ts"
+  reconciliation:
+    - "Removed duplicate experimental maintenance/operation/comparison/governance services and tests."
+    - "Restored CreatorVaultOS to canonical inspection, operation ledger, and rights/compare flows."
+    - "Corrected docs/Vault.md and the Vault master checkpoint to reference the canonical audit."
+  boundaries:
+    - "Browser localStorage is not server-side durability or account/workspace authorization."
+    - "Media preflight is not proof that a deployed worker is healthy."
+    - "Metadata suggestion proposal/acceptance is not a connected AI provider."
+    - "Rights findings are not legal clearance."
+  verification:
+    - "GitHub read-back confirms duplicate files removed and canonical services retained."
+    - "Exact-head CI, typecheck/build, browser verification, merge, and post-merge read-back remain pending."
+  next_action: "Review the latest PR checks and resolve failures before merging."
+
+
+vault_workbench_phases_7_10:
+  status: "IMPLEMENTED IN BRANCH / EXACT-HEAD VERIFICATION PENDING; PHASE 8 BLOCKED"
+  date: "2026-10-15"
+  update_id: "REC-20261015-vault-phases-7-10-001"
+  title: "Vault Workbench phases 7–10 cross-system, batch and certification continuation"
+  target_branch: "master/consolidated-feature-integration"
+  implementation_branch: "vault/phases-0-1-2-workbench"
+  pull_request: 336
+  audit_documents:
+    - "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md"
+    - "docs/vault/VAULT_PHASES_7_8_9_10_IMPLEMENTATION_AUDIT.md"
+  implementation:
+    - "src/services/vaultBatchOperations.ts"
+    - "src/services/__tests__/vaultBatchOperations.test.ts"
+    - "src/services/assetEngine.ts (existing canonical Asset Engine and ActionPacket handoff path audited, not duplicated)"
+  phase_status:
+    phase_7: "PARTIAL — canonical Asset Engine, ContentBuild and ActionPacket path exists; end-to-end browser flow not certified"
+    phase_8: "BLOCKED — authenticated workspace authorization and durable server-side operation/job contract not verified"
+    phase_9: "IMPLEMENTED IN BRANCH / PARTIAL INTEGRATION — bounded per-item batch planning/execution results and tests; processor/ledger/AI provider integration pending"
+    phase_10: "PENDING — exact-head CI, browser/runtime verification, merge and post-merge read-back"
+  boundaries:
+    - "Client-side guards, localStorage and IndexedDB are not server authorization or cross-device durability."
+    - "The batch runner takes an executor callback and does not itself claim a durable worker or wire every media processor."
+    - "Metadata suggestion contracts are not an AI provider; rights findings are not legal clearance."
+  verification:
+    - "Release-gate run #1503 before these writes passed production build, local smoke and Brain quality loop."
+    - "That run failed typecheck, source governance, focused contracts and full suite; it predates the newest head."
+    - "No exact-head verification, merge, browser certification or deployment is claimed."
+  next_action: "Run and inspect CI for the newest PR head, fix branch-introduced failures, resolve phase 8 prerequisites, complete real processor/lineage wiring and certify post-merge target."
+
+
+vault_phase_8_operation_store_current_base:
+  status: "IMPLEMENTED IN FOLLOW-UP BRANCH / EXACT-HEAD CI FAILED; WORKER EXECUTION AND DEPLOYMENT CONFIGURATION PENDING"
+  date: "2026-10-15"
+  update_id: "REC-20261015-vault-phase-8-operation-store-followup-002"
+  title: "Authenticated Vault operation records on current integration base"
+  implementation_branch: "vault/phase-8-operation-store-current"
+  target_branch: "master/consolidated-feature-integration"
+  files:
+    - "server/vault-operation-store.mjs"
+    - "server/vault-operation-store.test.mjs"
+    - "server/billing-server.mjs"
+    - "package.json"
+    - "docs/vault/VAULT_PHASES_7_8_9_10_IMPLEMENTATION_AUDIT.md"
+  security:
+    - "Uses canonical authenticated account-session resolver."
+    - "Per-user record directory, owner checks, private no-store responses and idempotency key."
+    - "Fails closed when VAULT_OPERATION_STORAGE_DIR is missing."
+  limits:
+    - "Durable operation records only; no media worker execution yet."
+    - "Requires persistent mounted disk and restart verification."
+    - "Filesystem idempotency requires race-safe coordination before multi-process scaling."
+  next_action: "Reconcile exact-head runtime lint and integration-test failures against the target branch; implement worker leases and race-safe claims; configure persistent storage and verify deployed restart recovery before merge."
+
+  - id: "REC-20261030-chatgpt-002"
+    round: 1
+    status: "PR #1135/#1140 MERGED TO TARGET; HANDOFF ADDENDUM IN PR #1227 (OPEN); VISUAL VERIFICATION PENDING"
+    category: "STUDIO CONTROLS / HANDOFF / DELIVERY RECONCILIATION"
+    title: "Studio slider global-default cleanup and October 30 handoff continuation"
+    action: "Recorded the exact user instructions and reconciled merged PR #1135 and #1140 in the existing October 30 handoff; confirmed the reusable handoff process PRs #1177 and #1223 are merged."
+    source: "Current ChatGPT conversation, existing October 30 handoff, GitHub PR metadata and commit status checks."
+    artifacts:
+      - "docs/recovery/Handoff-Conversation-20261030.md"
+      - "Recovery.md"
+      - "Recovery.yaml"
+      - "docs/recovery/History.md"
+    external_identifiers:
+      - "https://github.com/viewtube-dev/viewtube/pull/1135"
+      - "https://github.com/viewtube-dev/viewtube/pull/1140"
+      - "https://github.com/viewtube-dev/viewtube/pull/1177"
+      - "https://github.com/viewtube-dev/viewtube/pull/1223"
+    evidence:
+      - "PR #1135 merged as d59e192e3b311a3345e3cd8171773b00f5a1aebd."
+      - "PR #1140 merged as df4f4bd1106ad262f82df25b8582522ea25ab530."
+      - "Both slider PR heads reported Vercel build-rate-limit failures; no local tests/build/browser verification is claimed."
+    result: "Slider centers use shared field rest/focus defaults, no local inset stroke or 50%/15% fill calculation, inherited handle radius, and secondary active-bar color. The current handoff records each instruction, PR lineage, merge commit, verification boundary and next action."
+    next_action: "Run focused Studio tests, source-governance/typecheck/build, inspect desktop/mobile computed styles, and complete the remaining Confirmed Library and paginated PR reconciliation."
+    verification: "GitHub PR metadata confirms merges; source/test execution and visual/runtime acceptance remain pending."
+
+recent_work_log:
+  - id: "REC-20261016-publisher-render-api-001"
+    status: "BLOCKED"
+    category: "DEPLOYMENT / FAILURE"
+    action: "Verified Publisher dashboard availability and identified API startup configuration mismatch."
+    source: "Read-only public browser check; Render deployment metadata and application logs; current integration branch source."
+    evidence:
+      - "Publisher dashboard renders but /api/release and /api/auth-session return HTTP 502."
+      - "Render logs show Vite proxy ECONNREFUSED for /api/auth-session and /api/youtube/playlists."
+      - "Render start command runs Vite preview only; repository has start:production launcher that starts API and web preview."
+    artifact: "docs/recovery/Publisher-Render-API-Startup-Blocker-2026-10-16.md"
+    external_identifier: "Render service srv-db4rukd9fdbs73amd2gg; deployment dep-db9an2vavr4c73dbpb4g"
+    result: "API outage confirmed; corrective start-command change requires authenticated Render dashboard session."
+    next_action: "Set start command to npm run start:production, deploy manually, verify API routes, then continue end-to-end lifecycle certification."
+    verification: "Dashboard shell observed; API HTTP 502 observed; no service settings changed and no deployment triggered."
+
+  - id: "REC-20261030-chatgpt-001"
+    round: 1
+    status: "IMPLEMENTED"
+    category: "HANDOFF / STUDIO UI / GITHUB RECONCILIATION"
+    title: "Studio Library and integration conversation handoff"
+    action: "Captured Studio primitive grid/representative requirements, upload-frame and dropdown requests, PR lineage, Brain/deployment context, constraints, and next actions."
+    source: "Current ViewTube conversation, prior-conversation summaries available to the agent, and GitHub PR metadata fetched 2026-10-30."
+    artifacts:
+      - "docs/recovery/Handoff-Conversation-20261030.md"
+      - "Recovery.md"
+      - "Recovery.yaml"
+    external_identifiers:
+      - "https://github.com/viewtube-dev/viewtube/pull/1114"
+      - "https://github.com/viewtube-dev/viewtube/pull/1112"
+      - "https://github.com/viewtube-dev/viewtube/pull/1111"
+      - "docs/conversation-handoff-log-completion-2026-10-30"
+    evidence:
+      - "GitHub reports PR #1114 merged on 2026-10-28."
+      - "PR #1112 is closed unmerged and its description names #1114 as its superseding replacement."
+      - "PR #1111 was open at the last query; its focused resolver tests and production build are reported passed in its PR body, while broader checks remain failing."
+    result: "Conversation handoff persisted; full unmerged-PR reconciliation and browser verification remain open."
+    next_action: "Verify documentation diff, then perform complete PR pagination/hunk reconciliation and desktop/mobile Confirmed Library verification."
+    verification: "Handoff file created on the documentation branch. No repository tests, build, browser checks, or full PR audit run in this documentation step."

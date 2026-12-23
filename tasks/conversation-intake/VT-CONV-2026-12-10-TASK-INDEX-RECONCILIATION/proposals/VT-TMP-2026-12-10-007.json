@@ -1,0 +1,48 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-007",
+  "taskId": null,
+  "candidateTitle": "Implement the unified AI Control Center using canonical provider, model, prompt, usage, credit and billing services",
+  "reason": "PR #35 establishes a unified AI Platform Control Center contract and the existing AI Platform todo adds an implementation workstream, but the current Task Index has no single task identity for implementing the account-facing control-center experience. The candidate must remain subordinate to existing registries, BrainModelGateway, prompt registry, account services, credit ledger and Stripe boundary.",
+  "proposedChanges": {
+    "classification": "NEW",
+    "taskType": "FEATURE",
+    "owner": "AI Platform & Monetization",
+    "lifecycle": "CANDIDATE",
+    "relatedTaskIds": [
+      "vt-1527",
+      "vt-1725",
+      "vt-1726",
+      "vt-1727",
+      "vt-2266"
+    ],
+    "scope": [
+      "AI Overview",
+      "Providers and key status",
+      "Models and capability-aware preferences",
+      "Prompts and governed version/preview/test views",
+      "Token/media usage with provider-reported vs estimated vs unavailable dimensions",
+      "Credits, plans and payment history from authoritative account services",
+      "Preferences and responsive account settings"
+    ],
+    "acceptanceCriteria": [
+      "All surfaces consume canonical service projections; no second provider/model/prompt/plan/credit registry or ledger is created.",
+      "Prompt ID/version and generation provenance remain traceable without exposing raw prompt content in ordinary usage logs.",
+      "Provider-reported, estimated and unavailable usage dimensions are visibly distinct.",
+      "Credit balances, reservations and payment history come from authoritative server/account services; no local balance arithmetic.",
+      "BYOK usage is visible as telemetry without ViewTube credit debit.",
+      "Mobile/desktop, loading/empty/error, keyboard and accessibility gates pass.",
+      "Hosted paid AI and live Stripe remain separately gated and are not enabled by this UI task."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/35",
+    "docs/specifications/AI_PLATFORM_CONTROL_CENTER_UI_AND_DOMAIN_CONTRACT.md",
+    "tasks/ai-platform-monetization/todo.md",
+    "docs/domains/AI_PLATFORM_AND_MONETIZATION.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 35,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": true
+}

@@ -27,8 +27,13 @@
 
 import type { Schema } from "@google/genai"
 import { beginBrainTrace, type BrainTrace } from "./BrainTrace"
+import type { EvidenceRecord } from "./EvidenceRecord"
 import { auditNumericClaims } from "./numericClaims"
 import type { ModelResolution } from "./modelRouting"
+import { getContentBuild } from "../asset-engine/ContentBuildRepository"
+import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabilities"
+import { buildBrainPromptRunReceipt, promptFamilyForAsset, validateBrainPromptFamilyContext, validateBrainPromptRunReceipt, type BrainPromptRunReceipt } from "./BrainPromptGovernance"
+import { formatBrainOutputValidationIssues, validateBrainStructuredOutput } from "./BrainOutputValidation"
 import {
  buildStylePromptSection,
  evaluateStyleFidelity,
@@ -69,6 +74,7 @@ export const ASSET_CONSTITUTION = [
 ].join("\n")
 
 export const ASSET_CONSTITUTION_VERSION = "asset-constitution-v1"
+export const ASSET_CONTEXT_COMPOSITION_VERSION = "asset-context-composition-v1"
 
 export interface RubricFinding {
  /** Rule that failed, e.g. "post_count". */
@@ -79,6 +85,8 @@ export interface RubricFinding {
 }
 
 export interface AssetEvidence {
+ /** Canonical typed evidence records, preserved through prompt and trace provenance. */
+ records?: EvidenceRecord[]
  /** Evidence class names that were requested. */
  requested: string[]
  /** Stable refs for what resolved, recorded on the trace. */
@@ -104,6 +112,13 @@ export const EMPTY_ASSET_EVIDENCE: AssetEvidence = {
 
 export interface AssetRequest {
  channelId: string
+ /** Canonical lifecycle identity for provider-side stage/revision revalidation. */
+ contentBuildId?: string
+ /** Captured ContentBuild revision; required whenever contentBuildId is supplied. */
+ contextRevision?: number
+ /** Shared operation identity supplied by the orchestration/handoff layer. */
+ operationId?: string
+ workflowId?: string
  assetType: AssetType
  /** What the creator asked for. */
  instruction: string
@@ -117,6 +132,7 @@ export interface AssetModelCall {
  userText: string
  schema: Schema
  mediaAttachments?: string[]
+ tools?: Array<Record<string, unknown>>
 }
 
 export interface AssetModelResponse<TOutput> {
@@ -134,10 +150,14 @@ export interface AssetGeneratorStrategy<TOutput> {
  promptVersion: string
  evidenceClasses: string[]
  schema: Schema
+ /** Provider tools explicitly approved for this specialist strategy. */
+ tools?: Array<Record<string, unknown>>
  buildTaskInstruction: (request: AssetRequest, evidence: AssetEvidence) => string
  /** Prose to grade for style and numeric grounding. */
  toGradeableText: (output: TOutput) => string
  rubric?: (output: TOutput, request: AssetRequest) => RubricFinding[]
+ /** Stable schema version for output validation and outcome attribution. */
+ outputSchemaVersion?: string
 }
 
 export type AssetStatus =
@@ -155,6 +175,11 @@ export interface AssetRecord<TOutput = unknown> {
  id: string
  channelId: string
  projectId?: string
+ /** Canonical lifecycle and orchestration identity carried from the request. */
+ contentBuildId?: string
+ contextRevision?: number
+ operationId?: string
+ workflowId?: string
  assetType: AssetType
  status: AssetStatus
  output?: TOutput
@@ -169,6 +194,7 @@ export interface AssetRecord<TOutput = unknown> {
  rubricFindings: RubricFinding[]
  repairAttempts: number
  promptVersions: Record<string, string>
+ promptReceipt?: BrainPromptRunReceipt
 }
 
 export interface AssetGenerationResult<TOutput> {
@@ -275,7 +301,11 @@ const grade = <TOutput>(input: {
  const text = input.strategy.toGradeableText(input.output)
  const numeric = auditNumericClaims({ text, evidence: input.evidence.payload })
  const style = evaluateStyleFidelity({ text, profile: input.style })
- const rubricFindings = input.strategy.rubric?.(input.output, input.request) || []
+ const schemaIssues = validateBrainStructuredOutput(input.strategy.schema, input.output)
+ const schemaFindings: RubricFinding[] = formatBrainOutputValidationIssues(schemaIssues).map((detail) => ({
+  rule: "output_schema", detail, severity: "blocking",
+ }))
+ const rubricFindings = [...schemaFindings, ...(input.strategy.rubric?.(input.output, input.request) || [])]
 
  const fabricated = numeric.fabricated.map((claim) => claim.token)
  const blocking: string[] = []
@@ -320,11 +350,40 @@ export const generateAsset = async <TOutput>(input: {
  const style = input.styleProfile !== undefined
   ? input.styleProfile
   : resolveStyleProfile({ channelId: request.channelId, assetType: request.assetType })
+ const hasInputValue = (...keys: string[]): boolean => keys.some((key) => {
+  const value = request.inputs?.[key]
+  if (typeof value === "string") return Boolean(value.trim())
+  if (Array.isArray(value)) return value.length > 0
+  if (value && typeof value === "object") return Object.keys(value).length > 0
+  return value !== undefined && value !== null && value !== false
+ })
+ const availablePromptContext = [
+  ...(request.instruction.trim() ? ["creator_instruction", "creator_goal"] : []),
+  ...(request.assetType === strategy.assetType && strategy.schema ? ["asset_constraints"] : []),
+  ...(hasInputValue("contentPromise", "content_promise", "topic", "videoTopic", "videoTitle", "outline", "script") ? ["content_promise"] : []),
+  ...(evidence.summary.trim() && evidence.refs.length ? ["relevant_evidence"] : []),
+  ...(style ? ["creator_voice"] : []),
+  ...(hasInputValue("currentMetadata", "metadata", "transcript", "duration", "videoDuration", "title", "description", "timestamps") ? ["current_metadata"] : []),
+  ...(hasInputValue("publishConstraints", "schedule", "visibility", "audience", "playlist", "publishAt", "plannedPublishAt") ? ["publish_constraints"] : []),
+  ...(hasInputValue("schedule") ? ["publishing_schedule"] : []),
+  ...(hasInputValue("projectContext", "projectDetails", "projectAssets") ? ["project_context", "project_assets"] : []),
+  ...(hasInputValue("targetEntity", "targetId") ? ["target_entity"] : []),
+  ...(hasInputValue("allowedOperations") ? ["allowed_operations"] : []),
+  ...(hasInputValue("sourceProvenance") && evidence.refs.length ? ["source_provenance"] : []),
+  ...(hasInputValue("reportingWindow", "dateRange", "window") ? ["reporting_window"] : []),
+  ...(hasInputValue("audienceEvidence") ? ["audience_evidence"] : []),
+  ...(hasInputValue("revenueEvidence") ? ["revenue_evidence"] : []),
+  ...(hasInputValue("researchQuestion") ? ["research_question"] : []),
+ ]
+ const promptFamily = promptFamilyForAsset(strategy.assetType)
+ const promptFamilyContextIssues = validateBrainPromptFamilyContext(promptFamily, availablePromptContext)
 
  const trace = beginBrainTrace({
   kind: "asset",
   channelId: request.channelId,
   assetType: request.assetType,
+  operationId: request.operationId,
+  workflowId: request.workflowId,
  })
  trace.setIntent({ intent: "content_generation" })
  trace.recordCapabilities(["content-generation"])
@@ -332,9 +391,18 @@ export const generateAsset = async <TOutput>(input: {
   requested: strategy.evidenceClasses,
   returned: evidence.refs,
   missing: evidence.missing,
+  records: evidence.records,
  })
  trace.recordPromptVersion("constitution", ASSET_CONSTITUTION_VERSION)
  trace.recordPromptVersion(strategy.assetType, strategy.promptVersion)
+ trace.recordPromptVersion("prompt_family", promptFamilyForAsset(strategy.assetType))
+ trace.recordPromptVersion("context_composer", ASSET_CONTEXT_COMPOSITION_VERSION)
+ // Record the context contract before dispatch gating so rejected generations remain
+ // diagnosable in the trace even though no provider call was made.
+ trace.recordContext({
+  sectionsIncluded: availablePromptContext,
+  sectionsDropped: promptFamilyContextIssues,
+ })
  if (style) trace.recordStyle({ styleProfileId: style.id })
 
  const assetId = makeAssetId()
@@ -342,6 +410,10 @@ export const generateAsset = async <TOutput>(input: {
   id: assetId,
   channelId: request.channelId,
   ...(request.projectId ? { projectId: request.projectId } : {}),
+  ...(request.contentBuildId ? { contentBuildId: request.contentBuildId } : {}),
+  ...(request.contextRevision !== undefined ? { contextRevision: request.contextRevision } : {}),
+  ...(request.operationId ? { operationId: request.operationId } : {}),
+  ...(request.workflowId ? { workflowId: request.workflowId } : {}),
   assetType: request.assetType,
   status: "failed",
   createdAt: new Date().toISOString(),
@@ -358,7 +430,35 @@ export const generateAsset = async <TOutput>(input: {
   },
  }
 
+ const assertProviderDispatchAllowed = () => {
+  // Non-ContentBuild previews remain supported. Once a request claims a canonical
+  // lifecycle identity, however, both its ID and captured revision are mandatory.
+  if (!request.contentBuildId && request.contextRevision === undefined) return
+  if (!request.contentBuildId || request.contextRevision === undefined) {
+   throw new Error("Provider dispatch requires both ContentBuild ID and captured revision.")
+  }
+  const build = getContentBuild(request.contentBuildId)
+  if (!build) throw new Error(`Provider dispatch denied: unknown ContentBuild ${request.contentBuildId}.`)
+  if (build.channelId && build.channelId !== request.channelId) {
+   throw new Error(`Provider dispatch denied: channel scope mismatch for ContentBuild ${build.id}.`)
+  }
+  if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
+   throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
+  }
+  assertContentBuildCapability(build, "generate")
+  if (build.revision !== request.contextRevision) {
+   throw new Error(`Provider dispatch denied: ContentBuild ${build.id} revision is stale; expected current revision ${build.revision}, received ${request.contextRevision}.`)
+  }
+ }
+
  const callModel = async (repairInstructions: string[]) => {
+  // Revalidate immediately before each provider call, including the repair call.
+  // A stage/revision change while the first request was in flight cannot authorize
+  // a second provider request against stale lifecycle context.
+  assertProviderDispatchAllowed()
+  if (promptFamilyContextIssues.length) {
+   throw new Error(`Prompt family ${promptFamily} contract failed: ${promptFamilyContextIssues.join("; ")}`)
+  }
   const systemInstruction = buildSystemInstruction({
    evidence,
    style,
@@ -381,6 +481,7 @@ export const generateAsset = async <TOutput>(input: {
    systemInstruction,
    userText: request.instruction,
    schema: strategy.schema,
+   ...(strategy.tools?.length ? { tools: strategy.tools } : {}),
    ...(input.mediaAttachments?.length
     ? { mediaAttachments: input.mediaAttachments }
     : {}),
@@ -427,22 +528,59 @@ export const generateAsset = async <TOutput>(input: {
   trace.recordGrade("styleFidelity", assessment.style.score)
   trace.recordGrade("grounding", assessment.fabricated.length ? 0 : 100)
 
+  const promptReceipt = buildBrainPromptRunReceipt({
+   traceId: trace.id,
+   outputId: assetId,
+   channelId: request.channelId,
+   projectId: request.projectId || null,
+   operationId: request.operationId || null,
+   workflowId: request.workflowId || null,
+   contentBuildId: request.contentBuildId || null,
+   contextRevision: request.contextRevision ?? null,
+   promptFamily: promptFamilyForAsset(strategy.assetType),
+   promptVersion: strategy.promptVersion,
+   constitutionVersion: ASSET_CONSTITUTION_VERSION,
+   contextResolverVersion: ASSET_CONTEXT_COMPOSITION_VERSION,
+   outputSchemaVersion: strategy.outputSchemaVersion || `${strategy.assetType}-schema-v1`,
+   requestedModel: response.model?.requested || null,
+   servedModel: response.model?.served || null,
+   evidenceSnapshotIds: Array.isArray(request.inputs?.evidenceSnapshotIds) ? request.inputs.evidenceSnapshotIds.filter((value): value is string => typeof value === "string") : [],
+   evidenceRefs: evidence.refs,
+   channelKnowledgeFingerprint: typeof request.inputs?.channelKnowledgeFingerprint === "string" ? request.inputs.channelKnowledgeFingerprint : null,
+   projectRevision: typeof request.inputs?.projectRevision === "string" ? request.inputs.projectRevision : null,
+   styleProfileVersion: style?.id || null,
+   creatorConstraints: Array.isArray(request.inputs?.creatorConstraints)
+    ? request.inputs.creatorConstraints.filter((value): value is string => typeof value === "string")
+    : [],
+   repairCount: repairAttempts,
+  })
+  const receiptIssues = validateBrainPromptRunReceipt(promptReceipt)
+  const finalStatus: AssetStatus = receiptIssues.length ? "needs_review" : status
+  if (receiptIssues.length) {
+   assessment.rubricFindings.push(...receiptIssues.map((detail) => ({
+    rule: "prompt_provenance",
+    detail,
+    severity: "blocking" as const,
+   })))
+  }
+
   const record: AssetRecord<TOutput> = {
    ...baseRecord,
-   status,
+   status: finalStatus,
    output: response.output,
    styleScore: assessment.style.score,
    fabricatedNumbers: assessment.fabricated,
    unverifiedDerivedNumbers: assessment.unverifiedDerived,
    rubricFindings: assessment.rubricFindings,
    repairAttempts,
+   promptReceipt,
   }
   persistAsset(record as AssetRecord)
 
   return {
    record,
    trace: trace.complete({
-    status: status === "needs_review" ? "fallback" : "complete",
+    status: finalStatus === "needs_review" ? "fallback" : "complete",
     outputRef: record.id,
    }),
    style: assessment.style,

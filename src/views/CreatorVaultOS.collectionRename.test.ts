@@ -8,6 +8,7 @@ describe("CreatorVaultOS collection rename", () => {
  it("renames manual collections inline without rebuilding membership", () => {
   expect(source).toContain("renameVaultCollection")
   expect(source).toContain("renameManualCollection")
-  expect(source).toContain("Rename collection")
+  expect(source).toContain('aria-label="Rename active Vault collection"')
+  expect(source).toContain('label="Rename Active Collection"')
  })
 })

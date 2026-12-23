@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
  ASSET_CONSTITUTION_VERSION,
+ ASSET_CONTEXT_COMPOSITION_VERSION,
  generateAsset,
  getGeneratedAsset,
  listGeneratedAssets,
@@ -12,6 +13,7 @@ import {
 } from "../AssetGenerator"
 import { communityPostStrategy, type CommunityPostPlan } from "../assetStrategies/communityPost"
 import { createStyleProfile } from "../StyleProfile"
+import { createContentBuild, setContentBuildStage } from "../../asset-engine/ContentBuildRepository"
 
 const terseSamples = [
  { text: "Pulled the head off. Bearings were shot. Rebuilt it in a day." },
@@ -74,6 +76,81 @@ beforeEach(() => {
 })
 
 describe("generateAsset", () => {
+ it("blocks provider dispatch for a post-publication ContentBuild before calling the runner", async () => {
+  const build = createContentBuild({
+   id: "cb-asset-generator-published-dispatch",
+   channelId: "channel-1",
+   legacyProjectId: "project-1",
+   stage: "published",
+  })
+  const { runner, calls } = makeRunner([goodPlan])
+  const result = await generateAsset({
+   request: { ...request, projectId: "project-1", contentBuildId: build.id, contextRevision: build.revision },
+   strategy: communityPostStrategy,
+   evidence,
+   runner,
+   styleProfile: null,
+  })
+
+  expect(calls).toHaveLength(0)
+  expect(result.record.status).toBe("failed")
+  expect(result.trace.failureReason).toMatch(/does not allow capability generate.*published/i)
+ })
+
+ it("blocks provider dispatch when the active prompt family lacks its creator instruction", async () => {
+  const { runner, calls } = makeRunner([goodPlan])
+  const result = await generateAsset({
+   request: { ...request, instruction: "   " },
+   strategy: communityPostStrategy,
+   evidence,
+   runner,
+   styleProfile: null,
+  })
+
+  expect(calls).toHaveLength(0)
+  expect(result.record.status).toBe("failed")
+  expect(result.trace.failureReason).toContain("required context missing: creator_instruction")
+  expect(result.trace.context.sectionsDropped).toContain("required context missing: creator_instruction")
+  expect(result.trace.context.sectionsIncluded).not.toContain("creator_instruction")
+ })
+
+ it("blocks provider dispatch when request constraints do not match the asset strategy", async () => {
+  const { runner, calls } = makeRunner([goodPlan])
+  const result = await generateAsset({
+   request: { ...request, assetType: "script" },
+   strategy: communityPostStrategy,
+   evidence,
+   runner,
+   styleProfile: null,
+  })
+
+  expect(calls).toHaveLength(0)
+  expect(result.record.status).toBe("failed")
+  expect(result.trace.failureReason).toContain("required context missing: asset_constraints")
+ })
+
+ it("rechecks ContentBuild revision immediately before provider dispatch", async () => {
+  const build = createContentBuild({
+   id: "cb-asset-generator-stale-dispatch",
+   channelId: "channel-1",
+   legacyProjectId: "project-1",
+  })
+  const capturedRevision = build.revision
+  setContentBuildStage(build.id, "edit")
+  const { runner, calls } = makeRunner([goodPlan])
+  const result = await generateAsset({
+   request: { ...request, projectId: "project-1", contentBuildId: build.id, contextRevision: capturedRevision },
+   strategy: communityPostStrategy,
+   evidence,
+   runner,
+   styleProfile: null,
+  })
+
+  expect(calls).toHaveLength(0)
+  expect(result.record.status).toBe("failed")
+  expect(result.trace.failureReason).toMatch(/revision is stale/i)
+ })
+
  it("delivers a clean asset and records a joinable asset id", async () => {
   const { runner } = makeRunner([goodPlan])
   const result = await generateAsset({
@@ -108,6 +185,41 @@ describe("generateAsset", () => {
   expect(instruction).not.toContain("FIX THE PREVIOUS DRAFT")
  })
 
+ it("carries canonical lifecycle identities into the prompt receipt", async () => {
+  const build = createContentBuild({
+   id: "cb-prompt-receipt-lineage",
+   channelId: "channel-1",
+   legacyProjectId: "project-1",
+  })
+  const { runner } = makeRunner([goodPlan])
+  const result = await generateAsset({
+   request: {
+    ...request,
+    projectId: "project-1",
+    operationId: "operation:asset-generation:1",
+    workflowId: "workflow:publishing-package:1",
+    contentBuildId: build.id,
+    contextRevision: build.revision,
+   },
+   strategy: communityPostStrategy,
+   evidence,
+   runner,
+   styleProfile: null,
+  })
+
+  expect(result.record.status).toBe("delivered")
+  expect(result.trace.operationId).toBe("operation:asset-generation:1")
+  expect(result.trace.workflowId).toBe("workflow:publishing-package:1")
+  expect(result.record.promptReceipt).toMatchObject({
+   traceId: result.trace.id,
+   outputId: result.record.id,
+   operationId: "operation:asset-generation:1",
+   workflowId: "workflow:publishing-package:1",
+   contentBuildId: build.id,
+   contextRevision: build.revision,
+  })
+ })
+
  it("records both prompt versions so an outcome is attributable to a configuration", async () => {
   const { runner } = makeRunner([goodPlan])
   const result = await generateAsset({
@@ -116,6 +228,24 @@ describe("generateAsset", () => {
   expect(result.record.promptVersions).toEqual({
    constitution: ASSET_CONSTITUTION_VERSION,
    community_post: "community-post-v1",
+  })
+  expect(result.trace.promptVersions).toMatchObject({
+   prompt_family: "community",
+   context_composer: ASSET_CONTEXT_COMPOSITION_VERSION,
+  })
+  expect(result.trace.promptVersions).not.toHaveProperty("context_resolver")
+  expect(result.record.promptReceipt).toMatchObject({
+   schemaVersion: "brain-prompt-run-receipt-v1",
+   promptFamily: "community",
+   promptVersion: "community-post-v1",
+   contextResolverVersion: ASSET_CONTEXT_COMPOSITION_VERSION,
+   outputSchemaVersion: "community-post-plan-v1",
+   traceId: result.trace.id,
+   outputId: result.record.id,
+   operationId: null,
+   workflowId: null,
+   contentBuildId: null,
+   contextRevision: null,
   })
  })
 

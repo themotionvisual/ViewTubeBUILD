@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react"
+import { Image, ScanSearch } from "lucide-react"
 import { useNavigate, useParams } from "react-router-dom"
 import {
  generateThumbnail,
@@ -9,6 +10,7 @@ import { AspectRatio, ImageSize, type ThumbnailHistoryItem } from "../types"
 import { useBrain } from "../context/useBrain"
 import { CustomIcon } from "../components/CustomIcon"
 import { AccordionContainer } from "../components/Toolbox"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import { EXTERNAL_INGEST_SOURCES } from "../services/externalIngestSources"
 import { UI_TOKEN_SCALE } from "../styles/uiTokenScale"
 import {
@@ -1084,21 +1086,7 @@ const ReferenceStudio: React.FC = () => {
        </h1>
       </div>
 
-      <div className="flex items-center gap-6 pr-6">
-       {/* Tab Switcher */}
-       <div className="flex bg-white ${UI_CONSTANTS.border} p-1 rounded-xl shadow-[3px_3px_0px_0px_black]">
-        <button
-         onClick={() => setActiveTab("generate")}
-         className={`px-5 py-2 text-[11px] font-[1000] uppercase tracking-tighter rounded-lg transition-all flex items-center gap-2 ${activeTab === "generate" ? "bg-black text-white" : "text-black/30 hover:text-black"}`}>
-         Studio
-        </button>
-        <button
-         onClick={() => setActiveTab("analyze")}
-         className={`px-5 py-2 text-[11px] font-[1000] uppercase tracking-tighter rounded-lg transition-all flex items-center gap-2 ${activeTab === "analyze" ? "bg-black text-white" : "text-black/30 hover:text-black"}`}>
-         Analyzer
-        </button>
-       </div>
-
+      <div className="flex items-center pr-6">
        <div
         onClick={() => setIsMainToolOpen(!isMainToolOpen)}
         className={`cursor-pointer transition-all duration-700 ease-in-out transform ${isMainToolOpen ? "rotate-180 scale-110" : "rotate-0 scale-100"}`}>
@@ -1116,6 +1104,15 @@ const ReferenceStudio: React.FC = () => {
       className={`grid transition-[grid-template-rows,opacity] duration-700 ease-in-out ${isMainToolOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
       <div className="overflow-hidden">
        <main className="p-8 bg-white min-h-[600px] relative">
+        <ToolboxBodyModeSwitch
+         value={activeTab}
+         ariaLabel="Thumbnail Studio mode"
+         options={[
+          { value: "generate", label: "Studio", icon: <Image aria-hidden="true" /> },
+          { value: "analyze", label: "Analyzer", icon: <ScanSearch aria-hidden="true" /> },
+         ]}
+         onValueChange={(value) => setActiveTab(value as "generate" | "analyze")}
+        />
         {/* Studio Tab — Animated Transition */}
         <div
          className={`transition-all duration-500 transform ${activeTab === "generate" ? "opacity-100 scale-100 translate-x-0" : "opacity-0 scale-95 -translate-x-10 pointer-events-none absolute inset-8"}`}>

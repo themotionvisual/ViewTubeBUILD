@@ -1,15 +1,27 @@
 import React from "react"
+import { toolboxHeaderToggleWord } from "./toolboxHeaderToggleWord"
+import { StudioWordToggle, StudioTextBox } from "../../studio-ui/primitives/StudioControls"
+import { StudioSegmentedButton } from "../../studio-ui/primitives/StudioSegmentedControls"
 import { createPortal } from "react-dom"
-import { CircleQuestionMark } from "lucide-react"
+import { CircleQuestionMark, Upload } from "lucide-react"
 import "../../styles/toolbox-entry.css"
 import { getComponentLevelCssVars } from "./tokens"
 import type { SubToolboxControlSize, SubToolboxState, ToolboxControlLevel } from "./tokens"
 import { getAlphabeticalSpectrumColor } from "../../styles/toolboxPalette"
+import { StudioTextInput as CanonicalStudioTextInput, StudioTextArea as CanonicalStudioTextArea, Studiotoggle } from "../../studio-ui/primitives/StudioControls"
 
 type PrimitiveTone = "accent" | "neutral" | "ink" | "danger" | "warning" | "success"
 type SplitActionVariant = "head" | "tail"
 
 const classes = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" ")
+
+/** Strip legacy field classes that can override canonical Studio Controls defaults. */
+const canonicalStudioFieldClasses = (className?: string) => classes(
+  ...(className ?? "").split(/\s+/).filter((token) => token && ![
+    "vt-subtoolbox-input", "vt-subtoolbox-textarea", "has-component-level",
+    "is-standard", "is-compact", "is-micro", "is-fill",
+  ].includes(token)),
+)
 
 const withComponentLevelStyle = (
   level: ToolboxControlLevel | undefined,
@@ -21,47 +33,100 @@ const withComponentLevelStyle = (
 export const SubToolboxFieldLabel: React.FC<React.LabelHTMLAttributes<HTMLLabelElement> & { level?: ToolboxControlLevel }> = ({ level, className, style, ...props }) => <label data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-label", level && "has-component-level", className)} {...props} />
 
 export interface SubToolboxInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  controlSize?: "micro" | "standard"
+  controlSize?: "micro" | "compact" | "standard"
   level?: ToolboxControlLevel
+  variant?: "default" | "right-label" | "floating-label"
 }
-export const SubToolboxInput = React.forwardRef<HTMLInputElement, SubToolboxInputProps>(({ className, controlSize = "standard", level, style, ...props }, ref) => <input ref={ref} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-input", `is-${controlSize}`, level && "has-component-level", className)} {...props} />)
+/** Compatibility API for primitive 20; rendering and visual ownership live in Studio Controls. */
+export const SubToolboxInput20 = React.forwardRef<HTMLInputElement, SubToolboxInputProps>(({ className, controlSize = "standard", level, variant = "default", style, ...props }, ref) => (
+  <CanonicalStudioTextInput
+    ref={ref}
+    sizeVariant={controlSize === "standard" ? "standard" : "compact"}
+    data-size={controlSize === "micro" ? "micro" : controlSize === "compact" ? "compact" : "standard"}
+    data-vt-primitive-id="20"
+    data-vt-control-level={level}
+    data-vt-input-variant={variant}
+    style={style}
+    className={canonicalStudioFieldClasses(className)}
+    {...props}
+  />
+))
+SubToolboxInput20.displayName = "SubToolboxInput20"
+
+/** Backwards-compatible name; implementation and styling are owned by Studio Controls. */
+export const SubToolboxInput = SubToolboxInput20
 SubToolboxInput.displayName = "SubToolboxInput"
 
-export const SubToolboxTextArea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { height?: "compact" | "standard" | "fill"; level?: ToolboxControlLevel }>(({ className, height = "standard", level, style, ...props }, ref) => <textarea ref={ref} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-input", "vt-subtoolbox-textarea", `is-${height}`, level && "has-component-level", className)} {...props} />)
+/** Compatibility API for primitive 21; textarea styling is owned by Studio Controls. */
+export const SubToolboxTextArea21 = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement> & { height?: "compact" | "standard" | "fill"; level?: ToolboxControlLevel; variant?: "default" | "right-label" | "floating-label" }>(({ className, height = "standard", level, variant = "default", style, ...props }, ref) => (
+  <CanonicalStudioTextArea
+    ref={ref}
+    sizeVariant={height === "compact" ? "compact" : "standard"}
+    data-size={height === "compact" ? "compact" : "standard"}
+    data-vt-primitive-id="21"
+    data-vt-control-level={level}
+    data-vt-input-variant={variant}
+    style={height === "fill" ? { ...style, minHeight: "100%", resize: "none" } : style}
+    className={canonicalStudioFieldClasses(className)}
+    {...props}
+  />
+))
+SubToolboxTextArea21.displayName = "SubToolboxTextArea21"
+
+/** Backwards-compatible name; implementation and styling are owned by Studio Controls. */
+export const SubToolboxTextArea = SubToolboxTextArea21
 SubToolboxTextArea.displayName = "SubToolboxTextArea"
-
-export interface SubToolboxLabeledInputProps extends SubToolboxInputProps {
-  overlayLabel: React.ReactNode
-}
-export const SubToolboxLabeledInput = React.forwardRef<HTMLInputElement, SubToolboxLabeledInputProps>(({ overlayLabel, className, level = "l1", style, ...props }, ref) => (
-  <label className="vt-subtoolbox-labeled-field" data-vt-control-level={level} style={withComponentLevelStyle(level, style)}>
-    <SubToolboxInput ref={ref} level={level} className={classes("vt-subtoolbox-labeled-control", className)} {...props} />
-    <span className="vt-subtoolbox-labeled-field-overlay" aria-hidden="true">{overlayLabel}</span>
-  </label>
-))
-SubToolboxLabeledInput.displayName = "SubToolboxLabeledInput"
-
-export interface SubToolboxLabeledTextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  overlayLabel: React.ReactNode
-  height?: "compact" | "standard" | "fill"
-  level?: ToolboxControlLevel
-}
-export const SubToolboxLabeledTextArea = React.forwardRef<HTMLTextAreaElement, SubToolboxLabeledTextAreaProps>(({ overlayLabel, className, height = "standard", level = "l1", style, ...props }, ref) => (
-  <label className="vt-subtoolbox-labeled-field is-textarea" data-vt-control-level={level} style={withComponentLevelStyle(level, style)}>
-    <SubToolboxTextArea ref={ref} level={level} height={height} className={classes("vt-subtoolbox-labeled-control", className)} {...props} />
-    <span className="vt-subtoolbox-labeled-field-overlay" aria-hidden="true">{overlayLabel}</span>
-  </label>
-))
-SubToolboxLabeledTextArea.displayName = "SubToolboxLabeledTextArea"
 
 export interface SubToolboxSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   controlSize?: "micro" | "standard"
 }
-export const SubToolboxSelect = React.forwardRef<HTMLSelectElement, SubToolboxSelectProps>(({ className, controlSize = "standard", ...props }, ref) => <select ref={ref} className={classes("vt-subtoolbox-input", "vt-subtoolbox-select", `is-${controlSize}`, className)} {...props} />)
+const SEGMENTED_SELECT_MAX = 6
+
+export const SubToolboxSelect = React.forwardRef<HTMLSelectElement, SubToolboxSelectProps>(
+  ({ className, controlSize = "standard", ...props }, ref) => {
+    const optionNodes = React.Children.toArray(props.children)
+    const allOptions = optionNodes.every(
+      (n) => React.isValidElement(n) && n.type === "option" && typeof (n.props as any).children === "string",
+    )
+    const canSegment =
+      allOptions && !ref && !props.multiple && props.value !== undefined && typeof props.onChange === "function" &&
+      optionNodes.length >= 2 && optionNodes.length <= SEGMENTED_SELECT_MAX
+
+    if (canSegment) {
+      const options = (optionNodes as React.ReactElement<any>[]).map((n) => ({
+        value: String(n.props.value ?? n.props.children),
+        label: n.props.children as string,
+        disabled: n.props.disabled,
+      }))
+      return (
+        <StudioSegmentedButton
+          ariaLabel={props["aria-label"] ?? props.name ?? "Choose an option"}
+          options={options}
+          value={String(props.value)}
+          disabled={props.disabled}
+          className={className}
+          onValueChange={(next) =>
+            props.onChange?.({ target: { value: next, name: props.name }, currentTarget: { value: next, name: props.name } } as unknown as React.ChangeEvent<HTMLSelectElement>)
+          }
+        />
+      )
+    }
+    return <select ref={ref} className={classes("vt-subtoolbox-input", "vt-subtoolbox-select", `is-${controlSize}`, className)} {...props} />
+  },
+)
 SubToolboxSelect.displayName = "SubToolboxSelect"
 
 export interface SubToolboxButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { size?: SubToolboxControlSize; tone?: PrimitiveTone; selected?: boolean; icon?: React.ReactNode; level?: ToolboxControlLevel }
-export const SubToolboxButton: React.FC<SubToolboxButtonProps> = ({ className, size = "standard", tone = "accent", selected = false, icon, children, type = "button", level, style, ...props }) => <button type={type} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-button", `is-${size}`, `is-${tone}`, level && "has-component-level", selected && "is-selected", className)} aria-pressed={props["aria-pressed"] ?? (selected || undefined)} {...props}>{icon ? <span className="vt-subtoolbox-button-icon" aria-hidden="true">{icon}</span> : null}<span className="vt-subtoolbox-button-label">{children}</span></button>
+export type PrimaryButtonProps = SubToolboxButtonProps
+export const PrimaryButton: React.FC<SubToolboxButtonProps> = ({ className, size = "standard", tone = "accent", selected = false, icon, children, type = "button", level, style, ...props }) => <button type={type} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-button", `is-${size}`, `is-${tone}`, level && "has-component-level", selected && "is-selected", className)} aria-pressed={props["aria-pressed"] ?? (selected || undefined)} {...props}>{icon ? <span className="vt-subtoolbox-button-icon" aria-hidden="true">{icon}</span> : null}<span className="vt-subtoolbox-button-label">{children}</span></button>
+PrimaryButton.displayName = "PrimaryButton"
+
+/** Backwards-compatible name; all styling and behavior stay in PrimaryButton. */
+export const SubToolboxButton: React.FC<SubToolboxButtonProps> = (props) => <PrimaryButton {...props} />
+
+/** Explicit icon-plus-label API backed by the canonical SubToolboxButton primitive. */
+export interface SubToolboxIconTextButtonProps extends SubToolboxButtonProps { icon: React.ReactNode }
+export const SubToolboxIconTextButton: React.FC<SubToolboxIconTextButtonProps> = ({ icon, ...props }) => <PrimaryButton icon={icon} {...props} />
 
 export interface SubToolboxIconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   level?: ToolboxControlLevel
@@ -90,7 +155,7 @@ export const ToolboxHeaderIconRail: React.FC<ToolboxHeaderIconRailProps> = ({
   <div
     data-vt-header-icon-rail={level}
     className={classes("vt-toolbox-header-icon-rail", `is-${level}`, className)}
-    style={{ ...style, backgroundColor }}
+    style={{ ...style, backgroundColor: backgroundColor ?? style?.backgroundColor }}
     {...props}
   >
     {children}
@@ -167,37 +232,83 @@ export interface ToolboxHeaderToggleProps extends Omit<React.HTMLAttributes<HTML
   level?: "toolbox" | "subtoolbox"
 }
 export const ToolboxHeaderToggle: React.FC<ToolboxHeaderToggleProps> = ({
-  value,
-  options,
-  onValueChange,
-  level = "toolbox",
-  className,
-  style,
-  ...props
-}) => (
-  <div
-    className={classes("vt-toolbox-header-toggle", level === "subtoolbox" && "is-subtoolbox", className)}
-    data-vt-header-toggle={level}
-    data-vt-header-toggle-primitive="v38-95"
-    style={style}
-    role="group"
-    {...props}
-  >
-    {options.map((option) => (
-      <button
-        key={option.value}
-        type="button"
-        className={classes(option.value === value && "is-active")}
-        aria-pressed={option.value === value}
-        aria-label={option.ariaLabel}
-        onClick={() => onValueChange?.(option.value)}
-      >
-        {option.label}
-      </button>
-    ))}
-  </div>
-)
+  value, options, onValueChange, level = "toolbox", className, style, ...props
+}) => {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const [size, setSize] = React.useState<"44" | "28">(() => {
+    if (typeof window === "undefined") return "44"
+    return window.matchMedia("(orientation: portrait) and (max-width: 768px)").matches ? "28" : "44"
+  })
 
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+
+    const portraitMobile = window.matchMedia("(orientation: portrait) and (max-width: 768px)")
+
+    const updateSize = () => {
+      // Compact whenever portrait-mobile OR the header cannot fit title + icon rail + toggle.
+      let cramped = false
+      const host = rootRef.current?.closest("header")
+      if (host) {
+        const identity = host.querySelector(".vt-toolbox-header-identity, [data-vt-header-identity]") as HTMLElement | null
+        const actions = host.querySelector(".vt-toolbox-header-actions") as HTMLElement | null
+        const titleSlot = host.querySelector(".vt-toolbox-header-title-slot") as HTMLElement | null
+        const available = host.clientWidth
+        const used =
+          (identity?.scrollWidth ?? 0) +
+          (actions?.scrollWidth ?? 0) +
+          (titleSlot?.scrollWidth ?? 0)
+        // Leave a small buffer so we compact before overflow clips the title.
+        cramped = used > available - 8
+      }
+      setSize(portraitMobile.matches || cramped ? "28" : "44")
+    }
+
+    updateSize()
+    portraitMobile.addEventListener?.("change", updateSize)
+    window.addEventListener("resize", updateSize)
+
+    const host = rootRef.current?.closest("header")
+    const ro = typeof ResizeObserver !== "undefined" && host
+      ? new ResizeObserver(() => updateSize())
+      : null
+    if (host && ro) ro.observe(host)
+
+    return () => {
+      portraitMobile.removeEventListener?.("change", updateSize)
+      window.removeEventListener("resize", updateSize)
+      ro?.disconnect()
+    }
+  }, [])
+
+  const selectedIndex = Math.max(0, options.findIndex(option => option.value === value))
+  const words = [
+    toolboxHeaderToggleWord(options[0]),
+    toolboxHeaderToggleWord(options[1]),
+  ] as const
+
+  return (
+    <div ref={rootRef} className="vt-toolbox-header-toggle-host">
+      <Studiotoggle
+        value={selectedIndex > 0}
+        onValueChange={(next) => onValueChange?.(options[next ? 1 : 0]?.value ?? value)}
+        words={words}
+        size={size}
+        skin="black-indicator"
+        orientation="horizontal"
+        verticalOnMobilePortrait
+        className={classes(
+          "vt-toolbox-header-toggle-replacement",
+          "vt-toolbox-header-word-toggle",
+          className,
+        )}
+        aria-label={props["aria-label"] ?? "Choose an option"}
+        data-vt-header-toggle={level}
+        data-vt-header-toggle-primitive="studio-word-toggle"
+      />
+    </div>
+  )
+}
 export interface SubToolboxToggleSwitchProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   level?: ToolboxControlLevel
   pressed: boolean
@@ -222,11 +333,17 @@ export const SubToolboxRadioControl: React.FC<SubToolboxRadioControlProps> = ({ 
   <button type={type} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-radio-control", checked && "is-on", className)} aria-pressed={checked} {...props}><span aria-hidden="true" /></button>
 )
 
+export type SubToolboxStatusBadgeTone = "blue" | "cyan" | "green" | "pink" | "orange" | "yellow" | "purple" | "neutral"
 export interface SubToolboxStatusBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   level?: ToolboxControlLevel
+  /** Monochromatic outlined status/result badge, matching Analytics sync-controller rows. */
+  variant?: "default" | "outlined"
+  tone?: SubToolboxStatusBadgeTone
+  /** Compact, low-height variant for calendar cells and dense metadata rows. */
+  dense?: boolean
 }
-export const SubToolboxStatusBadge: React.FC<SubToolboxStatusBadgeProps> = ({ level = "l0", className, style, children, ...props }) => (
-  <span data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-status-badge", className)} {...props}><i aria-hidden="true" />{children}</span>
+export const SubToolboxStatusBadge: React.FC<SubToolboxStatusBadgeProps> = ({ level = "l0", variant = "default", tone = "cyan", dense = false, className, style, children, ...props }) => (
+  <span data-vt-control-level={level} data-vt-badge-variant={variant} data-vt-badge-tone={tone} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-status-badge", variant === "outlined" && "is-outlined", dense && "is-dense", className)} {...props}><i aria-hidden="true" />{children}</span>
 )
 
 export const SubToolboxLinkButton: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { size?: SubToolboxControlSize; tone?: PrimitiveTone; icon?: React.ReactNode; level?: ToolboxControlLevel }> = ({ className, size = "action", tone = "accent", icon, children, level, style, ...props }) => <a data-vt-control-level={level} style={withComponentLevelStyle(level, style)} className={classes("vt-subtoolbox-button", `is-${size}`, `is-${tone}`, level && "has-component-level", className)} {...props}>{icon ? <span className="vt-subtoolbox-button-icon" aria-hidden="true">{icon}</span> : null}<span className="vt-subtoolbox-button-label">{children}</span></a>
@@ -520,15 +637,41 @@ export const SubToolboxSegmentedToggle: React.FC<SubToolboxSegmentedToggleProps>
   className,
   style,
   ...props
-}) => (
-  <div className={classes("vt-subtoolbox-segmented", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} role="group" aria-label={ariaLabel} {...props}>
-    {options.map((option) => (
-      <button type="button" key={option.value} className={value === option.value ? "is-active" : ""} aria-pressed={value === option.value} onClick={() => onValueChange?.(option.value)}>
-        {option.label}
-      </button>
-    ))}
-  </div>
-)
+}) => {
+  const mergedStyle = withComponentLevelStyle(level, style)
+  // Binary word choices are the shared Studio Word Toggle use case. Keep the
+  // legacy segmented layout for 3+ options and non-text labels, which the
+  // canonical word-toggle API intentionally does not represent.
+  const wordOptions = options.length === 2 && options.every(option => typeof option.label === "string")
+    ? options as Array<SubToolboxSegmentedOption & { label: string }>
+    : null
+
+  if (wordOptions) {
+    return (
+      <StudioWordToggle
+        value={value === wordOptions[1].value}
+        onValueChange={(selected) => onValueChange?.(wordOptions[selected ? 1 : 0].value)}
+        words={[wordOptions[0].label, wordOptions[1].label]}
+        size={level === "l0" ? "44" : "28"}
+        className={classes("vt-subtoolbox-word-toggle-adapter", className)}
+        style={mergedStyle}
+        aria-label={ariaLabel}
+        data-vt-control-level={level}
+        {...props}
+      />
+    )
+  }
+
+  return (
+    <div className={classes("vt-subtoolbox-segmented", className)} data-vt-control-level={level} style={mergedStyle} role="group" aria-label={ariaLabel} {...props}>
+      {options.map((option) => (
+        <button type="button" key={option.value} className={value === option.value ? "is-active" : ""} aria-pressed={value === option.value} onClick={() => onValueChange?.(option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 
 export interface SubToolboxTopTitleDropdownOption {
@@ -545,6 +688,7 @@ export interface SubToolboxTopTitleDropdownProps extends Omit<React.HTMLAttribut
   onValueChange?: (value: string) => void
   multiSelect?: boolean
   selectedValues?: string[]
+  onClear?: () => void
   ariaLabel?: string
 }
 
@@ -556,6 +700,7 @@ export const SubToolboxTopTitleDropdown: React.FC<SubToolboxTopTitleDropdownProp
   onValueChange,
   multiSelect = false,
   selectedValues = [],
+  onClear,
   ariaLabel = "Choose an option",
   className,
   style,
@@ -604,6 +749,7 @@ export const SubToolboxTopTitleDropdown: React.FC<SubToolboxTopTitleDropdownProp
   }, [open, recalcMenuRect])
 
   const mergedStyle = withComponentLevelStyle(level, style)
+  const isLegendMultiDropdown = className?.split(/\s+/).includes("vt-legend-multi-dropdown") ?? false
 
   return (
     <div
@@ -624,13 +770,14 @@ export const SubToolboxTopTitleDropdown: React.FC<SubToolboxTopTitleDropdownProp
         <span className="vt-subtoolbox-top-title-dropdown-title">{label}</span>
         <span className="vt-subtoolbox-top-title-dropdown-value">
           <b>{value}</b>
+          {isLegendMultiDropdown && multiSelect ? <span className={classes("vt-legend-multi-dropdown-count", selectedValues.length > 0 && "is-active")} aria-label={`${selectedValues.length} selected`}>{selectedValues.length}</span> : null}
           <span className="vt-subtoolbox-top-title-dropdown-chevron" aria-hidden="true">⌄</span>
         </span>
       </button>
       {open && menuRect ? createPortal(
         <div
           ref={panelRef}
-          className="vt-subtoolbox-top-title-dropdown-panel"
+          className={classes("vt-subtoolbox-top-title-dropdown-panel", isLegendMultiDropdown && "vt-legend-multi-dropdown-panel")}
           role="menu"
           aria-label={ariaLabel}
           data-vt-control-level={level}
@@ -660,11 +807,21 @@ export const SubToolboxTopTitleDropdown: React.FC<SubToolboxTopTitleDropdownProp
                   if (!multiSelect) setOpen(false)
                 }}
               >
-                {multiSelect ? <span className="vt-subtoolbox-top-title-dropdown-check" aria-hidden="true">{selected ? "×" : ""}</span> : null}
+                {multiSelect ? <span className={classes("vt-subtoolbox-top-title-dropdown-check", selected && "is-checked")} aria-hidden="true">{selected ? "✓" : ""}</span> : null}
                 <span>{option.label}</span>
               </button>
             )
           })}
+          {isLegendMultiDropdown && multiSelect ? (
+            <button
+              type="button"
+              className="vt-legend-multi-dropdown-clear"
+              disabled={selectedValues.length === 0}
+              onClick={() => onClear?.()}
+            >
+              CLEAR ALL
+            </button>
+          ) : null}
         </div>,
         document.body,
       ) : null}
@@ -672,195 +829,11 @@ export const SubToolboxTopTitleDropdown: React.FC<SubToolboxTopTitleDropdownProp
   )
 }
 
-export interface SubToolboxVideoSelectorOption {
-  value: string
-  title: string
-  thumbnail?: string
-  dateLabel?: string
-  durationLabel?: string
-  disabled?: boolean
-}
-
-export interface SubToolboxVideoSelectorProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
-  level?: ToolboxControlLevel
-  value: string
-  options: SubToolboxVideoSelectorOption[]
-  onValueChange?: (value: string) => void
-  searchValue?: string
-  onSearchValueChange?: (value: string) => void
-  searchIcon?: React.ReactNode
-  placeholder?: string
-  searchPlaceholder?: string
-  ariaLabel?: string
-  disabled?: boolean
-}
-
-export const SubToolboxVideoSelector: React.FC<SubToolboxVideoSelectorProps> = ({
-  level = "l0",
-  value,
-  options,
-  onValueChange,
-  searchValue = "",
-  onSearchValueChange,
-  searchIcon,
-  placeholder = "CHOOSE VIDEO",
-  searchPlaceholder = "SEARCH VIDEOS...",
-  ariaLabel = "Choose video",
-  disabled = false,
-  className,
-  style,
-  ...props
-}) => {
-  const [open, setOpen] = React.useState(false)
-  const rootRef = React.useRef<HTMLDivElement>(null)
-  const [panelRect, setPanelRect] = React.useState<{ left: number; top: number; width: number } | null>(null)
-  const [inheritedPair, setInheritedPair] = React.useState({ pairA: "", pairB: "" })
-  const selected = options.find((option) => option.value === value)
-  const titleSizeFor = (title: string) => {
-    const length = title.trim().length
-    if (length > 92) return "12px"
-    if (length > 72) return "13px"
-    if (length > 54) return "15px"
-    if (length > 38) return "17px"
-    return "20px"
-  }
-  const filtered = React.useMemo(() => {
-    const q = searchValue.trim().toLowerCase()
-    if (!q) return options
-    return options.filter((option) => option.title.toLowerCase().includes(q))
-  }, [options, searchValue])
-
-  React.useLayoutEffect(() => {
-    if (!open || typeof window === "undefined") {
-      setPanelRect(null)
-      return
-    }
-    const sync = () => {
-      const rect = rootRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const viewportPadding = 8
-      const rootStyle = rootRef.current ? getComputedStyle(rootRef.current) : null
-      setInheritedPair({
-        pairA: rootStyle?.getPropertyValue("--pair-a").trim() || "",
-        pairB: rootStyle?.getPropertyValue("--pair-b").trim() || "",
-      })
-      const width = Math.min(rect.width, window.innerWidth - viewportPadding * 2)
-      const left = Math.min(Math.max(viewportPadding, rect.left), Math.max(viewportPadding, window.innerWidth - viewportPadding - width))
-      setPanelRect({ left, top: rect.bottom + 6, width })
-    }
-    sync()
-    const frame = window.requestAnimationFrame(sync)
-    window.addEventListener("resize", sync)
-    window.addEventListener("scroll", sync, true)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener("resize", sync)
-      window.removeEventListener("scroll", sync, true)
-    }
-  }, [open])
-
-  React.useEffect(() => {
-    if (!open) return
-    const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        const target = event.target as HTMLElement
-        if (!target.closest(".vt-subtoolbox-video-selector-panel")) setOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", onPointerDown)
-    return () => document.removeEventListener("mousedown", onPointerDown)
-  }, [open])
-
-  return (
-    <div
-      ref={rootRef}
-      className={classes("vt-subtoolbox-video-selector", open && "is-open", className)}
-      data-vt-control-level={level}
-      style={withComponentLevelStyle(level, style)}
-      {...props}
-    >
-      <button
-        type="button"
-        className="vt-subtoolbox-video-selector-trigger"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={ariaLabel}
-        disabled={disabled}
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span className="vt-subtoolbox-video-selector-rail">
-          {selected?.thumbnail ? <img src={selected.thumbnail} alt="" /> : <span className="vt-subtoolbox-video-selector-empty-thumb" />}
-          <span className="vt-subtoolbox-video-selector-badges">
-            {selected?.dateLabel ? <b>{selected.dateLabel}</b> : null}
-            {selected?.durationLabel ? <b>{selected.durationLabel}</b> : null}
-          </span>
-        </span>
-        <span className="vt-subtoolbox-video-selector-title" style={{ ["--vt-video-title-size" as string]: titleSizeFor(selected?.title || placeholder) }}>{selected?.title || placeholder}</span>
-        <span className="vt-subtoolbox-video-selector-chevron" aria-hidden="true">⌄</span>
-      </button>
-
-      {open && panelRect && typeof document !== "undefined" ? createPortal(
-        <div
-          className="vt-subtoolbox-video-selector-panel"
-          role="listbox"
-          aria-label={ariaLabel}
-          data-vt-control-level={level}
-          style={{
-            ...withComponentLevelStyle(level, style),
-            ...(inheritedPair.pairA ? { ["--pair-a" as string]: inheritedPair.pairA } : {}),
-            ...(inheritedPair.pairB ? { ["--pair-b" as string]: inheritedPair.pairB } : {}),
-            position: "fixed",
-            left: panelRect.left,
-            top: panelRect.top,
-            width: panelRect.width,
-          }}
-        >
-          <div className="vt-subtoolbox-video-selector-search">
-            <SubToolboxSplitField
-              level="l1"
-              variant="search"
-              icon={searchIcon}
-              inputProps={{
-                "aria-label": "Search videos",
-                value: searchValue,
-                placeholder: searchPlaceholder,
-                onChange: (event) => onSearchValueChange?.(event.target.value),
-              }}
-            />
-          </div>
-          <div className="vt-subtoolbox-video-selector-options">
-            {filtered.map((option) => (
-              <button
-                type="button"
-                role="option"
-                aria-selected={value === option.value}
-                key={option.value}
-                className={classes("vt-subtoolbox-video-selector-option", value === option.value && "is-selected")}
-                disabled={option.disabled}
-                onClick={() => {
-                  if (option.disabled) return
-                  onValueChange?.(option.value)
-                  setOpen(false)
-                }}
-              >
-                <span className="vt-subtoolbox-video-selector-rail">
-                  {option.thumbnail ? <img src={option.thumbnail} alt="" /> : <span className="vt-subtoolbox-video-selector-empty-thumb" />}
-                  <span className="vt-subtoolbox-video-selector-badges">
-                    {option.dateLabel ? <b>{option.dateLabel}</b> : null}
-                    {option.durationLabel ? <b>{option.durationLabel}</b> : null}
-                  </span>
-                </span>
-                <span className="vt-subtoolbox-video-selector-title" style={{ ["--vt-video-title-size" as string]: titleSizeFor(option.title) }}>{option.title}</span>
-              </button>
-            ))}
-            {filtered.length === 0 ? <div className="vt-subtoolbox-video-selector-empty">NO VIDEOS MATCH SEARCH</div> : null}
-          </div>
-        </div>,
-        document.body,
-      ) : null}
-    </div>
-  )
-}
+/** 09 V2 Legend Multi dropdown. Uses the shared accessible menu/state engine and canonical control tokens. */
+export const LegendMultiDropdown: React.FC<SubToolboxTopTitleDropdownProps> = ({ className, ...props }) => (
+  <SubToolboxTopTitleDropdown {...props} className={classes("vt-legend-multi-dropdown", className)} />
+)
+LegendMultiDropdown.displayName = "LegendMultiDropdown"
 
 export interface SubToolboxMenuOption {
   value: string
@@ -937,7 +910,7 @@ export const SubToolboxSplitField: React.FC<SubToolboxSplitFieldProps> = ({
 }) => (
   <div className={classes("vt-subtoolbox-split-field", `is-${variant}`, Boolean(actionIcon) && "has-action", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
     {variant === "search" && icon ? <span className="vt-subtoolbox-split-field-rail" aria-hidden="true">{icon}</span> : null}
-    <input ref={inputRef} {...inputProps} />
+    <SubToolboxInput20 ref={inputRef} {...inputProps} />
     {actionIcon ? <button type="button" className="vt-subtoolbox-split-field-action" aria-label={actionLabel} onClick={onAction}>{actionIcon}</button> : null}
   </div>
 )
@@ -988,13 +961,42 @@ export const SubToolboxSettingsSwitch: React.FC<SubToolboxSettingsSwitchProps> =
 
 export interface SubToolboxButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   level?: ToolboxControlLevel
-  items: Array<{ value: string; label: React.ReactNode }>
+  items: Array<{ value: string; label: React.ReactNode; disabled?: boolean }>
+  /** Single-select mode preserves the original value/onValueChange contract. */
   value?: string
   onValueChange?: (value: string) => void
+  /** Multiple-select mode supports independently toggling any number of options. */
+  selectionMode?: "single" | "multiple"
+  values?: string[]
+  onValuesChange?: (values: string[]) => void
 }
-export const SubToolboxButtonGroup: React.FC<SubToolboxButtonGroupProps> = ({ level = "l0", items, value, onValueChange, className, style, ...props }) => (
-  <div className={classes("vt-subtoolbox-button-group", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
-    {items.map((item) => <button type="button" key={item.value} className={value === item.value ? "is-active" : ""} aria-pressed={value === item.value} onClick={() => onValueChange?.(item.value)}>{item.label}</button>)}
+export const SubToolboxButtonGroup: React.FC<SubToolboxButtonGroupProps> = ({
+  level = "l0", items, value, onValueChange, selectionMode = "single", values = [], onValuesChange, className, style, ...props
+}) => (
+  <div className={classes("vt-subtoolbox-button-group", selectionMode === "multiple" && "is-multiple", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
+    {items.map((item) => {
+      const active = selectionMode === "multiple" ? values.includes(item.value) : value === item.value
+      return (
+        <button
+          type="button"
+          key={item.value}
+          disabled={item.disabled}
+          className={active ? "is-active" : ""}
+          aria-pressed={active}
+          onClick={() => {
+            if (item.disabled) return
+            if (selectionMode === "multiple") {
+              const nextValues = active ? values.filter(selected => selected !== item.value) : [...values, item.value]
+              onValuesChange?.(nextValues)
+            } else {
+              onValueChange?.(item.value)
+            }
+          }}
+        >
+          {item.label}
+        </button>
+      )
+    })}
   </div>
 )
 
@@ -1064,6 +1066,7 @@ export interface SubToolboxTagEditorProps extends React.HTMLAttributes<HTMLDivEl
   label?: React.ReactNode
   tagLevel?: SubToolboxSpectrumTagLevel
   spectrum?: boolean
+  renderTag?: (tag: string, onRemove: () => void) => React.ReactNode
 }
 export const SubToolboxTagEditor: React.FC<SubToolboxTagEditorProps> = ({
   level = "l0",
@@ -1075,24 +1078,33 @@ export const SubToolboxTagEditor: React.FC<SubToolboxTagEditorProps> = ({
   label,
   tagLevel,
   spectrum = false,
+  renderTag,
   className,
   style,
   ...props
 }) => {
   const [editing, setEditing] = React.useState(false)
   const [draft, setDraft] = React.useState("")
+  const [committingTag, setCommittingTag] = React.useState("")
   const save = () => {
     const next = draft.trim().toUpperCase()
-    if (next && !tags.includes(next)) onTagsChange?.([...tags, next])
-    setDraft("")
-    setEditing(false)
+    if (!next) { setDraft(""); setEditing(false); return }
+    if (tags.includes(next)) { setDraft(""); setEditing(false); return }
+    setCommittingTag(next)
+    onTagsChange?.([...tags, next])
+    // Preserve the text for the full morph; clear it only after the transition finishes.
+    window.setTimeout(() => {
+      setDraft("")
+      setCommittingTag("")
+      setEditing(false)
+    }, 360)
   }
 
   return (
-    <div className={classes("vt-subtoolbox-tag-editor", editing && "is-editing", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
+    <div className={classes("vt-subtoolbox-tag-editor", editing && "is-editing", committingTag && "is-committing", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
       {label ? <strong className="vt-subtoolbox-tag-editor-label">{label}</strong> : null}
       <div className="vt-subtoolbox-tag-editor-tags">
-        {tags.map((tag) => spectrum ? (
+        {tags.map((tag) => renderTag ? renderTag(tag, () => onTagsChange?.(tags.filter((item) => item !== tag))) : spectrum ? (
           <SubToolboxSpectrumRemovableTag
             key={tag}
             level={tagLevel ?? "l3"}
@@ -1111,24 +1123,28 @@ export const SubToolboxTagEditor: React.FC<SubToolboxTagEditorProps> = ({
             {tag}
           </SubToolboxRemovableTag>
         ))}
-        {!editing ? <button type="button" className="add" aria-label="Add tag" onClick={() => setEditing(true)}>{addIcon}</button> : null}
+        {editing ? (
+          <>
+            <span className="vt-subtoolbox-tag-entry">
+              {committingTag ? <span className="vt-subtoolbox-tag-morph" aria-hidden="true">{committingTag}</span> : null}
+              <SubToolboxInput20
+              controlSize="micro"
+              autoFocus
+              className="vt-subtoolbox-tag-editor-input"
+              aria-label="New tag"
+              value={draft}
+              placeholder="ADD TAG"
+              onChange={(event) => setDraft(event.target.value.toUpperCase())}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") save()
+                if (event.key === "Escape") { setDraft(""); setEditing(false) }
+              }}
+              />
+            </span>
+            <button type="button" className="submit" aria-label="Save tag" onClick={save}>{saveIcon}</button>
+          </>
+        ) : <button type="button" className="add" aria-label="Add tag" onClick={() => setEditing(true)}>{addIcon}</button>}
       </div>
-      {editing ? (
-        <>
-          <input
-            autoFocus
-            aria-label="New tag"
-            value={draft}
-            placeholder="ADD TAG"
-            onChange={(event) => setDraft(event.target.value.toUpperCase())}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") save()
-              if (event.key === "Escape") { setDraft(""); setEditing(false) }
-            }}
-          />
-          <button type="button" className="submit" aria-label="Save tag" onClick={save}>{saveIcon}</button>
-        </>
-      ) : null}
     </div>
   )
 }
@@ -1337,7 +1353,7 @@ export const SubToolboxColorPicker: React.FC<SubToolboxColorPickerProps> = ({ le
       <span className="vt-subtoolbox-color-swatch" style={{ background: value }} aria-hidden="true" />
       <strong>{label}</strong>
     </label>
-    <input className="vt-subtoolbox-color-value" value={value.toUpperCase()} aria-label="Color hex value" onChange={(event) => onValueChange?.(event.target.value)} />
+    <SubToolboxInput20 controlSize="micro" className="vt-subtoolbox-color-value" value={value.toUpperCase()} aria-label="Color hex value" onChange={(event) => onValueChange?.(event.target.value)} />
   </div>
 )
 
@@ -1893,7 +1909,7 @@ export const SubToolboxCommandPalette: React.FC<SubToolboxCommandPaletteProps> =
   const matches = items.filter((item) => !normalized || `${String(item.label)} ${item.keywords ?? ""}`.toLowerCase().includes(normalized))
   return (
     <div className={classes("vt-subtoolbox-command", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} {...props}>
-      <input value={query} placeholder={placeholder} aria-label={placeholder} onChange={(event) => setQuery(event.target.value)} />
+      <SubToolboxInput20 controlSize="micro" value={query} placeholder={placeholder} aria-label={placeholder} onChange={(event) => setQuery(event.target.value)} />
       <div role="listbox" aria-label="Commands">{matches.map((item) => <button type="button" role="option" key={item.id} onClick={() => onSelect?.(item.id)}>{item.label}</button>)}</div>
     </div>
   )
@@ -1907,25 +1923,83 @@ export const SubToolboxOutputCard: React.FC<Omit<React.HTMLAttributes<HTMLElemen
 
 /* Canonical Toolbox upload primitive: Tight Reveal (#05).
  * Seven flush nested bands replace the legacy dashed drop-zone treatment. */
-export const SubToolboxFileTarget: React.FC<{ label: React.ReactNode; icon?: React.ReactNode; accept?: string; multiple?: boolean; minHeight?: number; onFiles?: (files: FileList | null) => void; className?: string; level?: ToolboxControlLevel; style?: React.CSSProperties }> = ({ label, icon, accept, multiple = false, minHeight = 220, onFiles, className, level, style }) => {
+export const SubToolboxFileTarget: React.FC<{
+  label: React.ReactNode
+  icon?: React.ReactNode
+  accept?: string
+  multiple?: boolean
+  minHeight?: number
+  onFiles?: (files: FileList | null) => void
+  className?: string
+  level?: ToolboxControlLevel
+  style?: React.CSSProperties
+  preview?: string | null
+  file?: File | null
+  tooltip?: string
+  previewAlt?: string
+}> = ({
+  label, icon, accept, multiple = false, minHeight = 220, onFiles,
+  className, level, style, preview, file, tooltip = "Click or drop a file to upload or change it.",
+  previewAlt = "Uploaded file preview",
+}) => {
   const inputRef = React.useRef<HTMLInputElement>(null)
   const [dragging, setDragging] = React.useState(false)
+  const [internalFile, setInternalFile] = React.useState<File | null>(null)
+  const effectiveFile = file === undefined ? internalFile : file
+  const [localPreview, setLocalPreview] = React.useState<string | null>(null)
+  React.useEffect(() => {
+    if (!effectiveFile || !(effectiveFile.type.startsWith("image/") || effectiveFile.type.startsWith("video/"))) {
+      setLocalPreview(null)
+      return
+    }
+    const url = URL.createObjectURL(effectiveFile)
+    setLocalPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [effectiveFile])
+  const resolvedPreview = preview || localPreview
+  const isVideo = Boolean(effectiveFile?.type.startsWith("video/") || (!effectiveFile && accept?.includes("video")))
+  const handleFiles = (files: FileList | null) => {
+    const first = files?.[0] || null
+    if (file === undefined) setInternalFile(first)
+    onFiles?.(files)
+  }
   const choose = () => inputRef.current?.click()
+  const iconNode = icon || <Upload size={28} strokeWidth={3} />
   return <SubToolboxSurface
     level={level}
-    className={classes("vt-subtoolbox-file-target", "vt-upload-tight-reveal", dragging && "is-dragging", className)}
-    style={{ ...style, ["--vt-upload-target-min-height" as string]: `${minHeight}px`, border: 0 } as React.CSSProperties}
+    className={classes("vt-subtoolbox-file-target", "vt-upload-tight-reveal", resolvedPreview && "has-preview", dragging && "is-dragging", className)}
+    style={{ ...style, ["--vt-upload-target-min-height" as string]: `${minHeight}px` } as React.CSSProperties}
   >
-    <input ref={inputRef} type="file" accept={accept} multiple={multiple} className="hidden" onChange={(event) => onFiles?.(event.target.files)} />
-    <button type="button" className="vt-subtoolbox-file-target-button" onClick={choose} onDragEnter={(e) => { e.preventDefault(); setDragging(true) }} onDragOver={(e) => { e.preventDefault(); setDragging(true) }} onDragLeave={(e) => { e.preventDefault(); setDragging(false) }} onDrop={(e) => { e.preventDefault(); setDragging(false); onFiles?.(e.dataTransfer.files) }}>
+    <input ref={inputRef} type="file" accept={accept} multiple={multiple} className="hidden" onChange={(event) => { handleFiles(event.target.files); event.currentTarget.value = "" }} />
+    <button
+      type="button"
+      className="vt-subtoolbox-file-target-button"
+      title={tooltip}
+      aria-label={typeof label === "string" ? `${label}. ${tooltip}` : tooltip}
+      onClick={choose}
+      onDragEnter={(e) => { e.preventDefault(); setDragging(true) }}
+      onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+      onDragLeave={(e) => { e.preventDefault(); setDragging(false) }}
+      onDrop={(e) => { e.preventDefault(); setDragging(false); if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files) }}
+    >
       <span className="vt-upload-tight-reveal-layers" aria-hidden="true">{[7,6,5,4,3,2,1].map((layer) => <span key={layer} className={`vt-upload-tight-reveal-layer is-l${layer}`} />)}</span>
-      <span className="vt-upload-tight-reveal-center"><span className="vt-subtoolbox-file-target-icon" aria-hidden="true">{icon}</span><span className="vt-upload-tight-reveal-label">{label}</span></span>
+      {resolvedPreview ? (
+        <span className="vt-upload-preview-frame" aria-hidden="true">
+          {isVideo ? <video src={resolvedPreview} muted playsInline preload="metadata" onLoadedMetadata={event => { try { event.currentTarget.currentTime = 0.1 } catch { /* Browser may not seek until data is ready. */ } }} /> : <img src={resolvedPreview} alt={previewAlt} />}
+        </span>
+      ) : null}
+      <span className={classes("vt-upload-tight-reveal-center", resolvedPreview && "has-preview")}>
+        <span className="vt-subtoolbox-file-target-icon" aria-hidden="true">{iconNode}</span>
+        {!resolvedPreview ? <span className="vt-upload-tight-reveal-label">{label}</span> : null}
+      </span>
+      <span className="vt-upload-target-tooltip" role="tooltip">{tooltip}</span>
     </button>
   </SubToolboxSurface>
 }
 
+
 const DEFAULT_STATE_COPY: Record<SubToolboxState, string> = { loading: "Loading…", ready: "Ready.", empty: "Nothing to show yet.", "filtered-empty": "No results match the current filters.", disconnected: "Connect your channel to load this.", blocked: "A required connection is unavailable.", stale: "This information may be out of date.", permission: "You do not have access to this.", error: "This section could not be loaded." }
-export const SubToolboxStatePanel: React.FC<{ state: SubToolboxState; message?: React.ReactNode; action?: React.ReactNode; className?: string; level?: ToolboxControlLevel; style?: React.CSSProperties }> = ({ state, message, action, className, level, style }) => { const urgent = state === "error" || state === "blocked"; return <section className={classes("vt-subtoolbox-state", `is-${state}`, level && "has-component-level", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} data-subtoolbox-state={state} role={urgent ? "alert" : "status"} aria-live={urgent ? "assertive" : "polite"}><p>{message ?? DEFAULT_STATE_COPY[state]}</p>{action}</section> }
+export const SubToolboxStatePanel: React.FC<{ state: SubToolboxState; message?: React.ReactNode; action?: React.ReactNode; className?: string; level?: ToolboxControlLevel; style?: React.CSSProperties }> = ({ state, message, action, className, level, style }) => { const urgent = state === "error" || state === "blocked"; const copy = message ?? DEFAULT_STATE_COPY[state]; return <section className={classes("vt-subtoolbox-state", `is-${state}`, typeof copy === "string" && "has-studio-text-box", level && "has-component-level", className)} data-vt-control-level={level} style={withComponentLevelStyle(level, style)} data-subtoolbox-state={state} role={urgent ? "alert" : "status"} aria-live={urgent ? "assertive" : "polite"}>{typeof copy === "string" ? <StudioTextBox size="standard">{copy}</StudioTextBox> : <div>{copy}</div>}{action}</section> }
 
 
 export interface SubToolboxScrollbarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
@@ -2042,7 +2116,8 @@ export const SubToolboxVaultAsset: React.FC<SubToolboxVaultAssetProps> = ({
       <header>
         <button type="button" className="select" aria-pressed={selected} aria-label="Select asset" onClick={() => onSelectedChange?.(!selected)}><span /></button>
         {editableTitle ? (
-          <input
+          <SubToolboxInput20
+            controlSize="micro"
             className="vt-subtoolbox-vault-title-input"
             value={titleDraft}
             aria-label={titleAriaLabel ?? `Edit title ${String(title)}`}
@@ -2138,3 +2213,77 @@ export const SubToolboxToolbar: React.FC<SubToolboxToolbarProps> = ({ level = "l
 export * from "./SubToolboxMediaPrimitives"
 
 export * from "./SubToolboxWorkflowPrimitives"
+
+/** A weighted, multi-section timeline used by Script Architect and reusable in other editors. */
+export interface SubToolboxScriptBarSegment {
+  id: string
+  label: string
+  minutes: number
+  words?: number
+  color: string
+  durationLabel?: string
+}
+
+export interface SubToolboxScriptBarProps extends React.HTMLAttributes<HTMLDivElement> {
+  segments: SubToolboxScriptBarSegment[]
+  level?: ToolboxControlLevel
+  onSegmentSelect?: (segmentId: string) => void
+  selectedSegmentId?: string | null
+}
+
+export const SubToolboxScriptBar: React.FC<SubToolboxScriptBarProps> = ({
+  segments,
+  level = "l1",
+  onSegmentSelect,
+  selectedSegmentId = null,
+  className,
+  style,
+  ...props
+}) => (
+  <div
+    className={classes("vt-subtoolbox-script-bar", "flex w-full min-w-0 overflow-hidden rounded-xl border-[3px] border-black bg-white", className)}
+    data-vt-control-level={level}
+    role={onSegmentSelect ? "group" : "list"}
+    aria-label={props["aria-label"] || "Script section timeline"}
+    style={withComponentLevelStyle(level, style)}
+    {...props}
+  >
+    {segments.map((segment, index) => {
+      const content = (
+        <>
+          <span className="block truncate text-[9px] font-black uppercase leading-tight">{segment.label}</span>
+          <span className="block text-[10px] font-black leading-tight">{segment.durationLabel || `${segment.minutes} MIN`}</span>
+        </>
+      )
+      const sharedClass = classes(
+        "flex min-w-0 flex-col justify-center gap-1 border-r-[3px] border-black px-2 py-2 text-left last:border-r-0",
+        selectedSegmentId === segment.id && "ring-2 ring-inset ring-black",
+        "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-5px] focus-visible:outline-black",
+      )
+      const sharedStyle = { flex: Math.max(0.4, segment.minutes), backgroundColor: segment.color }
+      const label = `${segment.label}, ${segment.durationLabel || `${segment.minutes} minutes`}${typeof segment.words === "number" ? `, ${segment.words} words` : ""}`
+      return onSegmentSelect ? (
+        <button
+          key={segment.id}
+          type="button"
+          className={sharedClass}
+          style={sharedStyle}
+          title={label}
+          aria-label={label}
+          aria-pressed={selectedSegmentId === segment.id}
+          onClick={() => onSegmentSelect(segment.id)}
+        >{content}</button>
+      ) : (
+        <div key={segment.id} role="listitem" className={sharedClass} style={sharedStyle} title={label}>{content}</div>
+      )
+    })}
+  </div>
+)
+
+/** Backward-compatible exports. Studio Controls owns implementation and CSS. */
+export type SubToolboxControlSkin = import("../../studio-ui/primitives/StudioControls").StudioControlSkin;
+export type SubToolbox44ControlProps = import("../../studio-ui/primitives/StudioControls").StudioControlButtonProps;
+export type SubToolbox44ChoiceKind = import("../../studio-ui/primitives/StudioControls").StudioChoiceKind;
+export type SubToolbox44ChoiceProps = import("../../studio-ui/primitives/StudioControls").StudioChoiceProps;
+export type SubToolbox44WordToggleProps = import("../../studio-ui/primitives/StudioControls").StudioWordToggleProps;
+export { Studioswitch as SubToolbox44Switch, StudioChoice as SubToolbox44Choice, Studiotoggle as SubToolbox44WordToggle } from "../../studio-ui/primitives/StudioControls";

@@ -29,6 +29,19 @@ It does **not** own:
 
 Those concerns belong to their current authorities.
 
+## Subdomain authority
+
+- [AI Brain Evidence & Context](./brain/EVIDENCE_AND_CONTEXT.md) — detailed default-branch audit, evidence/context architecture, creator/channel knowledge, onboarding, chat and controls, analytics integration, research references, optimization programme and file-level improvement register.
+- [Brain Evidence Pipeline Review & Completion Plan](../brain/BRAIN_EVIDENCE_PIPELINE_REVIEW_AND_COMPLETION_PLAN_2026-12-19.md) — dated review of PR #211/#219, producer-to-orchestrator wiring, turn receipts, evidence integrity, CI findings and recommended implementation sequence; review guidance, not a completion receipt.
+- [Brain Foundation & Onboarding Consolidation](./brain/FOUNDATION_AND_ONBOARDING_CONSOLIDATION.md) — controlling cleanup programme, staged onboarding, ownership, migration and quarantine gates.
+- [Brain Foundation Implementation Plan](./brain/BRAIN_FOUNDATION_IMPLEMENTATION_PLAN.md) — reconciled Batches 3–4 implementation and remaining verification gates.
+- [Brain Foundation Cleanup Plan](./brain/BRAIN_FOUNDATION_CLEANUP_PLAN.md) — canonical owners, quarantine rules and safe retirement sequence.
+- [Brain Quick-Wins Checklist](./brain/BRAIN_QUICK_WINS_CHECKLIST.md) — prioritized execution queue for verification, safe cleanup, persistence and governed-learning follow-ups.
+- [Unified Creator Onboarding](./brain/UNIFIED_CREATOR_ONBOARDING_SPEC.md) — canonical 8+12 guided progression and answer/permission boundaries.
+- [Brain System Consolidation Register](./brain/BRAIN_SYSTEM_CONSOLIDATION_REGISTER.md) — verified owner/disposition snapshot.
+
+This subdomain is subordinate to this Brain authority. It does not create a second runtime, evidence store, analytics owner, creator profile store, project system or learning authority.
+
 ## Canonical runtime
 
 Creator-facing AI surfaces converge on one runtime contract:
@@ -91,6 +104,14 @@ Brain Runtime coordinates these capabilities; it does not silently become their 
 | Outcome attribution | canonical outcome owners / Brain outcome projection | separate creator preference from measured result |
 | Evaluation | evaluation owners | preserve scope/comparability/insufficient-data states |
 | Durable learning | learning governance + Channel Knowledge | no one-shot silent promotion |
+
+## Project phase, communication and attribution contract
+
+- The active creation phase is projected from the canonical ContentBuild stage. Project/Brain surfaces may display or filter capabilities from that projection, but may not create a second lifecycle-stage owner.
+- Creator communication is evidence about what was said. Classification into instruction, preference, correction, criticism, factual claim, goal, constraint, approval, rejection, experiment note or style feedback does not itself make the content a confirmed fact or durable memory.
+- Communication events may be promoted into durable Channel Profile knowledge only through the existing governed review/promotion path; the ingestion writer must never write validated knowledge directly.
+- Recommendation attribution joins recommendation, creator decision, execution, publication, measured outcome and learning only through explicit event ancestry or exact stable identity references. Time proximity and project co-membership are not sufficient.
+- Publication confirmation proves a publication lifecycle event, not that a recommendation caused an outcome. Missing chain stages remain explicit and block complete attribution claims.
 
 ## Evidence and epistemic contract
 
@@ -311,6 +332,14 @@ Evidence
 
 Traceability should support debugging, evaluation, rollback and creator explanation without exposing private chain-of-thought.
 
+
+
+### Evidence lineage reconstruction and integrity
+
+The read-only diagnostic entry point `inspectContentBuildEvidenceLineage(contentBuildId, rootRecordId)` in `src/services/asset-engine/EvidenceLineageDiagnostics.ts` reconstructs ancestry from the canonical ContentBuild event stream and the existing Algorithm Intelligence event ledger. It reports `complete`, `incomplete`, `unverified`, or `invalid` rather than silently treating absent parent/evidence references as verified.
+
+This is a projection over existing owners, not a new event store. ContentBuild events now have an optional typed `parentEventIds` field; the existing event writer preserves these links, allows delayed parents, rejects self/circular ancestry, and rejects idempotency replays that change recorded parent links. Legacy `metadata.parentEventIds` is still read as a compatibility fallback. The diagnostic detects duplicate IDs, cycles, missing parent/root references, and evidence IDs that are not resolvable within the reconstructed graph. External evidence not represented in these two ledgers remains explicitly unverified; this diagnostic does not claim that it can verify every analytics-canon or external record. The current browser/localStorage persistence boundary remains distinct from server-authoritative durability and must not be described as cross-device or restart-safe until separately proven.
+
 ## Reachability and operational health
 
 Definitions and registries do not prove production reachability.
@@ -377,3 +406,9 @@ When Brain architecture materially changes:
 5. route exact implementation work through Task Authority;
 6. preserve migration/donor sources through Documentation Governance;
 7. verify code/runtime claims under the Verification authority.
+
+
+## Current Brain reconciliation records
+
+- [PR #74 / #134 selective reconciliation](brain/PR_74_134_RECONCILIATION.md) records which contributions were carried forward and which were already superseded.
+- [Batch 5 creator profile persistence contract](brain/BRAIN_BATCH_5_CREATOR_PROFILE_PERSISTENCE_CONTRACT.md) is a design/acceptance contract only; it does not claim runtime persistence is implemented.

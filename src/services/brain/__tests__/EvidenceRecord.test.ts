@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest"
 import type { CanonicalIntelligenceEvidenceBundle } from "../../analytics-canon"
 import {
  compareEvidenceRecords,
+ EVIDENCE_EPISTEMIC_STATES,
+ isEvidenceRecord,
+ formatEvidenceRecordForPrompt,
  projectCanonicalEvidenceRecords,
+ selectEvidenceRecordsForPrompt,
  type EvidenceRecord,
 } from "../EvidenceRecord"
+import { buildBrainEvidenceRecordQuality, isBrainEvidenceRecordQualityInSync } from "../BrainEvidenceQuality"
 
 const bundle: CanonicalIntelligenceEvidenceBundle = {
  version: "vt-intelligence-evidence-v1",
@@ -52,6 +57,34 @@ const bundle: CanonicalIntelligenceEvidenceBundle = {
 }
 
 describe("EvidenceRecord", () => {
+ it("defines one canonical ten-state epistemic vocabulary", () => {
+  expect(EVIDENCE_EPISTEMIC_STATES).toEqual([
+   "KNOWN", "OBSERVED", "CALCULATED", "USER_PROVIDED", "INFERRED",
+   "HYPOTHESIS", "ESTIMATE", "STALE", "MISSING", "CONFLICTING",
+  ])
+ })
+
+
+ it("validates persisted evidence records before they are projected into UI", () => {
+  const record: EvidenceRecord = {
+   id: "analytics:snapshot-1:channel_summary:views",
+   owner: "analytics-canon",
+   sourceRef: "channel_summary",
+   sourceSnapshotId: "snapshot-1",
+   metric: "views",
+   value: 2800,
+   freshness: "fresh",
+   epistemicState: "OBSERVED",
+   provenance: { evidenceIds: ["evidence:channel-summary"], sourceRoute: "/analytics" },
+  }
+
+  expect(isEvidenceRecord(record)).toBe(true)
+  expect(isEvidenceRecord({ ...record, id: "" })).toBe(false)
+  expect(isEvidenceRecord({ ...record, owner: "untrusted-owner" })).toBe(false)
+  expect(isEvidenceRecord({ ...record, provenance: { evidenceIds: [42] } })).toBe(false)
+  expect(isEvidenceRecord(null)).toBe(false)
+ })
+
  it("projects canonical analytics metrics without changing their source owner or provenance", () => {
   const records = projectCanonicalEvidenceRecords(bundle)
 
@@ -65,10 +98,67 @@ describe("EvidenceRecord", () => {
    value: 2800,
    aggregation: "sum",
    freshness: "fresh",
-   epistemicState: "observed",
+   epistemicState: "OBSERVED",
   })
   expect(records[0].provenance.evidenceIds).toEqual(["evidence:channel-summary"])
   expect(records[0].window?.kind).toBe("28d")
+  expect(records[0].observedAt).toBeNull()
+  expect(records[0].updatedAt).toBe("2026-09-27T15:00:00.000Z")
+ })
+
+ it("preserves missing metrics as explicit missing records and never normalizes them to zero", () => {
+  const records = projectCanonicalEvidenceRecords({
+   ...bundle,
+   datasets: [{
+    ...bundle.datasets[0],
+    status: "partial",
+    missingMetrics: ["impressions", "clickThroughRate"],
+    metrics: {
+     views: bundle.datasets[0].metrics.views,
+    },
+   }],
+  })
+
+  expect(records).toHaveLength(3)
+  expect(records.find((record) => record.metric === "views")).toMatchObject({
+   value: 2800,
+   epistemicState: "OBSERVED",
+   observedAt: null,
+  })
+  expect(records.find((record) => record.metric === "impressions")).toMatchObject({
+   id: "analytics:snapshot-1:channel_summary:impressions:missing",
+   value: null,
+   epistemicState: "MISSING",
+   availability: "unavailable",
+   missingness: ["impressions"],
+   observedAt: null,
+  })
+  expect(records.find((record) => record.metric === "clickThroughRate")).toMatchObject({
+   value: null,
+   epistemicState: "MISSING",
+   availability: "unavailable",
+  })
+ })
+
+ it("selects exactly the records that fit the bounded prompt evidence budget", () => {
+  const records: EvidenceRecord[] = Array.from({ length: 7 }, (_, index) => ({
+   id: `evidence-${index}`,
+   owner: "analytics-canon",
+   sourceRef: `dataset-${index}`,
+   sourceSnapshotId: "snapshot-1",
+   channelId: "channel-1",
+   metric: "views",
+   value: index + 1,
+   freshness: "fresh",
+   epistemicState: "OBSERVED",
+   provenance: { evidenceIds: [`source-${index}`] },
+  }))
+  const selected = selectEvidenceRecordsForPrompt(records, { maximumRecords: 5, maximumCharacters: 800 })
+
+  expect(selected.length).toBeGreaterThan(0)
+  expect(selected.length).toBeLessThanOrEqual(5)
+  expect(selected.map(formatEvidenceRecordForPrompt).join("\n").length).toBeLessThanOrEqual(800)
+  expect(selected.every((record) => records.includes(record))).toBe(true)
  })
 
  it("allows exact comparisons only when metric, unit, scope and window semantics match", () => {
@@ -90,7 +180,7 @@ describe("EvidenceRecord", () => {
    observedAt: null,
    updatedAt: null,
    freshness: "fresh",
-   epistemicState: "observed",
+   epistemicState: "OBSERVED",
    provenance: { evidenceIds: ["e1"] },
   }
   const right: EvidenceRecord = {
@@ -127,7 +217,7 @@ describe("EvidenceRecord", () => {
    observedAt: null,
    updatedAt: null,
    freshness: "fresh",
-   epistemicState: "observed",
+   epistemicState: "OBSERVED",
    provenance: { evidenceIds: ["e1"] },
   }
   const right: EvidenceRecord = {
@@ -161,7 +251,7 @@ describe("EvidenceRecord", () => {
    observedAt: null,
    updatedAt: null,
    freshness: "fresh",
-   epistemicState: "observed",
+   epistemicState: "OBSERVED",
    provenance: { evidenceIds: ["e1"] },
   }
 
@@ -184,4 +274,30 @@ describe("EvidenceRecord", () => {
   expect(result.level).toBe("directional")
   expect(result.reasons.join(" ")).toContain("stale")
  })
+ it("fingerprints the exact ordered evidence records used by prompt and grading", () => {
+  const selected = selectEvidenceRecordsForPrompt(projectCanonicalEvidenceRecords(bundle))
+  const records = [...selected, { ...selected[0], id: "second-evidence", metric: "likes", value: 42 }]
+  const quality = buildBrainEvidenceRecordQuality(records, { expectedChannelId: "channel-1" })
+  const reordered = buildBrainEvidenceRecordQuality([...records].reverse(), { expectedChannelId: "channel-1" })
+  const changedValue = buildBrainEvidenceRecordQuality(records.map((record) => ({ ...record, value: 2801 })), { expectedChannelId: "channel-1" })
+
+  expect(quality.evidenceFingerprint).toBeTruthy()
+  expect(quality.evidenceRecordIds).toEqual(records.map((record) => record.id))
+  expect(reordered.evidenceFingerprint).not.toBe(quality.evidenceFingerprint)
+  expect(changedValue.evidenceFingerprint).not.toBe(quality.evidenceFingerprint)
+ })
+
+ it("detects when the graded evidence report no longer matches the records sent to the prompt", () => {
+  const records = projectCanonicalEvidenceRecords(bundle)
+  const quality = buildBrainEvidenceRecordQuality(records, { expectedChannelId: "channel-1" })
+  const changedRecords = records.map((record) => ({ ...record, value: 9999 }))
+
+  expect(isBrainEvidenceRecordQualityInSync(records, quality)).toBe(true)
+  expect(isBrainEvidenceRecordQualityInSync(changedRecords, quality)).toBe(false)
+  expect(isBrainEvidenceRecordQualityInSync(records, {
+   ...quality,
+   evidenceRecordIds: ["different-record"],
+  })).toBe(false)
+ })
+
 })

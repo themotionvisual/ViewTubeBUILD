@@ -34,10 +34,10 @@ import type { Project } from "../../types"
 import ProjectCreationDialog from "./ProjectCreationDialog"
 import { syncProjectToContentBuild } from "../../services/asset-engine/ProjectContentBuildBridge"
 import { useProjectsWorkspace } from "./ProjectsWorkspaceContext"
+import { StudioTextInput } from "../../studio-ui/primitives/StudioControls"
 import {
  SubToolboxButton,
  SubToolboxSelect,
- SubToolboxSplitField,
 } from "../subtoolbox/SubToolboxPrimitives"
 import {
  PROJECT_LANES,
@@ -322,16 +322,12 @@ const ProjectKanbanWorkspace: React.FC<{ embedded?: boolean }> = ({ embedded = f
    )}
 
    <div className="grid gap-2 border-b-[3px] border-black bg-white p-2 md:grid-cols-[minmax(180px,1fr)_140px_150px_auto]">
-    <SubToolboxSplitField
-     level="l1"
-     variant="search"
-     icon={<Search size={14}/>}
-     inputProps={{
-      value:workspace.query,
-      onChange:(event)=>setWorkspace((state)=>({...state,query:event.currentTarget.value})),
-      placeholder:"Search projects",
-      "aria-label":"Search projects",
-     }}
+    <StudioTextInput
+     sizeVariant="compact"
+     value={workspace.query}
+     onChange={(event)=>setWorkspace((state)=>({...state,query:event.currentTarget.value}))}
+     placeholder="Search projects"
+     aria-label="Search projects"
     />
     <SubToolboxSelect value={workspace.priorityFilter} onChange={(event) => setWorkspace((state) => ({ ...state, priorityFilter: event.target.value as ProjectWorkspaceState["priorityFilter"] }))} aria-label="Priority filter">
      <option value="all">All priorities</option>

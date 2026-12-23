@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "viewtube.work-order.v1",
+  "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+  "executionId": "VT-EXEC-SOVEREIGN-MASTER-FINALIZATION-2026-12-01",
+  "checkout": "ViewtubeConor/Viewtube",
+  "baseRef": "fix/studio-controls-regression-recovery-2026-10-31",
+  "baseSha": "00570fcb5689ba9323de5d8ee8055fbb1753e170",
+  "headRef": "fix/studio-controls-regression-recovery-2026-10-31",
+  "writers": [
+    {
+      "role": "sovereign-documentation-steward",
+      "paths": [
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md",
+        "docs/governance/conversation-work-log.schema.json",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/registry.json",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/**"
+      ]
+    },
+    {
+      "role": "sovereign-stewardship-automation",
+      "paths": [
+        ".github/workflows/governance-steward.yml"
+      ]
+    },
+    {
+      "role": "crown-coordination",
+      "paths": [
+        ".viewtube/exchange/**"
+      ]
+    }
+  ],
+  "reviewers": [
+    "viewtube-archivist",
+    "viewtube-verification-chancellor"
+  ],
+  "orderedSteps": [
+    "Resolve Crown decision VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12; do not implement canonical Task Index VNext writer/storage or cut over legacy HTML until Creator approval is recorded.",
+    "Reconcile Task Index artifact, task ID corpus, status baseline and provenance against Task Authority.",
+    "Clarify Task Index projection versus Task Authority lifecycle mutation; preserve all IDs and history.",
+    "Standardize agent session metadata and handoff/resumption fields.",
+    "Register sovereign governance/program sources without duplicate authority claims.",
+    "Run report-only document, Task Index, Crown, convergence and agent-governance checks.",
+    "Exercise onboarding, interrupted-work resumption and overlapping-writer conflict scenarios.",
+    "Publish evidence-backed readiness report and update Master journal and plan."
+  ],
+  "testsRequired": [
+    "npm run test:conversation-handoff-contract",
+    "npm run test:document-system",
+    "npm run audit:documents",
+    "node scripts/validate-crown-exchange.mjs",
+    "node scripts/report-crown-links.mjs --task-index=docs/recovery/task-index/ViewTube-Task-Index.html",
+    "npm run test:ai-systems-governance",
+    "npm run test:ai-systems-herald",
+    "npm run audit:ai-systems",
+    "npm run test:convergence-governance",
+    "npm run audit:convergence"
+  ],
+  "releaseRequired": false,
+  "status": "in_progress"
+}

@@ -1,0 +1,127 @@
+/**
+ * Side toggle ↔ side counter unification
+ * Rail dimensions, chevrons, and interaction are globally owned.
+ */
+
+
+/* Unified rail geometry for side toggles and side counters */
+[data-vt-studio-side-rail="true"],
+.vt-studio-side-counter__actions,
+.vt-studio-value-toggle__arrow-stack {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  width: var(--vt-studio-control-height, 44px);
+  min-width: var(--vt-studio-control-height, 44px);
+  max-width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  border: 0;
+  box-sizing: border-box;
+}
+
+/* Centered horizontal divider */
+[data-vt-studio-side-rail="true"]::after,
+.vt-studio-side-counter__actions::after,
+.vt-studio-value-toggle__arrow-stack::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--vt-studio-control-stroke, 3px);
+  background: #000;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Unified chevron and button sizing */
+[data-vt-studio-side-rail="true"] > button,
+.vt-studio-side-counter__actions > button,
+.vt-studio-value-toggle__arrow-stack > button {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Unified chevron icon sizing */
+[data-vt-studio-side-rail="true"] svg,
+.vt-studio-side-counter__actions svg,
+.vt-studio-value-toggle__arrow-stack svg {
+  display: block;
+  width: min(calc(var(--vt-studio-control-height, 44px) * 0.62), 100%);
+  height: min(calc(var(--vt-studio-control-height, 44px) * 0.62), 100%);
+  stroke: #000;
+  stroke-width: var(--vt-studio-control-icon-stroke, 2.5);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transform-origin: center;
+}
+
+/* Interaction feedback */
+[data-vt-studio-side-rail="true"] > button:active:not(:disabled) svg,
+.vt-studio-side-counter__actions > button:active:not(:disabled) svg,
+.vt-studio-value-toggle__arrow-stack > button:active:not(:disabled) svg {
+  animation: vt-studio-counter-pop 180ms cubic-bezier(.2, .8, .2, 1);
+}
+
+[data-vt-studio-side-rail="true"] > button.is-holding svg,
+.vt-studio-side-counter__actions > button.is-holding svg,
+.vt-studio-value-toggle__arrow-stack > button.is-holding svg {
+  animation: vt-studio-counter-hold-pulse 1.15s ease-in-out infinite;
+}
+
+@keyframes vt-studio-counter-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); }
+  100% { transform: scale(1); }
+}
+
+@keyframes vt-studio-counter-hold-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+/* Focus state */
+[data-vt-studio-side-rail="true"] > button:focus-visible,
+.vt-studio-side-counter__actions > button:focus-visible,
+.vt-studio-value-toggle__arrow-stack > button:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * 0.65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: calc(var(--vt-studio-control-stroke, 3px) * -1);
+  z-index: 4;
+}
+
+/* Disabled state */
+[data-vt-studio-side-rail="true"] > button:disabled,
+.vt-studio-side-counter__actions > button:disabled,
+.vt-studio-value-toggle__arrow-stack > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vt-studio-side-rail="true"] svg,
+  .vt-studio-side-counter__actions svg,
+  .vt-studio-value-toggle__arrow-stack svg {
+    animation: none !important;
+  }
+}
+

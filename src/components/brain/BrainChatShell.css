@@ -1,0 +1,328 @@
+/* Brain chat compositions — layout only; Studio owns control geometry. */
+
+.vt-brain-chat-shell {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+}
+
+.vt-brain-chat-shell__header {
+  flex-shrink: 0;
+  min-width: 0;
+  border-bottom: var(--vt-studio-control-stroke, 2px) solid #000;
+}
+
+.vt-brain-chat-shell__transcript {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vt-brain-chat-shell__transcript > * {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+/* Default composer chrome (legacy BrainComposerBar without dock) */
+.vt-brain-chat-shell__composer {
+  flex-shrink: 0;
+  min-width: 0;
+  border-top: var(--vt-studio-control-stroke, 2px) solid #000;
+  padding: 8px;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: #fff;
+}
+
+/* The nested Brain workspace composer owns its own border, padding and safe-area inset. */
+.vt-brain-chat-shell__composer:has(.vt-brain-composer-dock) {
+  border-top: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.vt-brain-chat-shell__composer:has(.vt-brain-composer-dock) > .vt-brain-chat-column__dock {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.vt-brain-chat-shell__sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.vt-brain-chat-shell__sheet > * {
+  pointer-events: auto;
+}
+
+.vt-brain-status-strip {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  background: #f7f7f4;
+}
+
+.vt-brain-status-strip__row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.vt-brain-status-strip__items {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.vt-brain-status-strip__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.vt-brain-status-strip__dot {
+  margin: 0 6px;
+  opacity: 0.45;
+}
+
+.vt-brain-status-strip__label {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.55;
+  font-size: 9px;
+  font-weight: 1000;
+}
+
+.vt-brain-status-strip__value {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  max-width: 12rem;
+}
+
+.vt-brain-status-strip__item.is-ok .vt-brain-status-strip__value {
+  color: #0a7a32;
+}
+
+.vt-brain-status-strip__item.is-warn .vt-brain-status-strip__value {
+  color: #9a6b00;
+}
+
+.vt-brain-status-strip__item.is-bad .vt-brain-status-strip__value {
+  color: #b00030;
+}
+
+.vt-brain-status-strip__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1.5px solid #000;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 1000;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.vt-brain-status-strip__more svg.is-open {
+  transform: rotate(180deg);
+}
+
+.vt-brain-status-strip__details {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #0003;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.vt-brain-answer-first {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: var(--vt-studio-control-stroke, 2px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 4px);
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.vt-brain-answer-first__eyebrow {
+  font-size: 10px;
+  font-weight: 1000;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.vt-brain-answer-first__insight {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 1000;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.vt-brain-answer-first__alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.vt-brain-answer-first__body {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.vt-brain-answer-first__details {
+  min-width: 0;
+  border-top: 1px solid #0002;
+  padding-top: 4px;
+}
+
+.vt-brain-answer-first__details > summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  list-style: none;
+}
+
+.vt-brain-answer-first__details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vt-brain-answer-first__details-body {
+  margin-top: 6px;
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  opacity: 0.92;
+}
+
+.vt-brain-answer-first__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: var(--vt-studio-control-stroke, 2px) solid #000;
+}
+
+/* Legacy bar (prefer BrainComposerDock on Chat tab) */
+.vt-brain-composer-bar {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.vt-brain-composer-bar__launchers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .vt-brain-composer-bar__launchers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vt-brain-composer-bar__accessories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.vt-brain-composer-bar__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.vt-brain-composer-bar__field {
+  min-width: 0;
+  width: 100%;
+  max-height: 144px;
+}
+
+.vt-brain-composer-bar__send {
+  align-self: stretch;
+}
+
+/* Brain-owned chat column and keyboard viewport behavior (formerly coupled to the Studio composer stylesheet). */
+.vt-brain-chat-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.vt-brain-chat-column__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.vt-brain-chat-column__dock {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.vt-brain-module-shell {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+.vt-brain-module-shell[data-keyboard-open="true"] {
+  overflow: hidden;
+}

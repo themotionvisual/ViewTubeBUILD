@@ -1,7 +1,7 @@
 # ViewTube Documentation Governance
 
 **Production Date:** 2026-09-26  
-**Last Edited:** 2026-09-27  
+**Last Edited:** 2026-10-29  
 **Class:** CONSTITUTION  
 **Status:** ACTIVE  
 **Concern:** documentation authority, lifecycle, consolidation, archive, and knowledge governance  
@@ -39,6 +39,8 @@ This contract governs ViewTube's durable knowledge system. It prevents plans, au
 - PRODUCT_ARCHITECTURE — product model, capabilities, tool topology, lifecycle, and ownership boundaries.
 - PROGRAM — cross-system convergence, dependency and execution-program structure.
 - DOMAIN_AUTHORITY — bounded current system truth.
+- PLAN — bounded execution plan subordinate to its surviving authority or program.
+- ACTIVE_PLAN — current active execution plan subordinate to its surviving authority or program.
 - SPECIFICATION — detailed subordinate contract, schema, workflow, interface, or design rule.
 - DECISION — durable ADR-like decision and rationale.
 - REFERENCE — curated supporting resource.
@@ -50,6 +52,8 @@ This contract governs ViewTube's durable knowledge system. It prevents plans, au
 - HISTORICAL — time-bounded provenance.
 - SUPERSEDED — replaced source awaiting or residing in Removed Archive.
 - GENERATED — deterministic projection of canonical structured data.
+
+**Authority-class rule:** The one-active-primary-authority-per-concern invariant applies to `CONSTITUTION`, `PRODUCT_ARCHITECTURE`, `PROGRAM`, and `DOMAIN_AUTHORITY`. Supporting classes—including `PLAN`, `ACTIVE_PLAN`, `SPECIFICATION`, `DECISION`, `REFERENCE`, `AUDIT`, `EVIDENCE`, `RECEIPT`, `DONOR`, `PROTOTYPE`, `HISTORICAL`, `SUPERSEDED`, and `GENERATED`—may share a concern with the governing authority; they must reference that authority and must not claim primary authority themselves. The document-system validator enforces uniqueness only across the four authority-bearing classes.
 
 ## Standard metadata
 
@@ -159,3 +163,17 @@ Before creating a new plan, workflow, tool/system specification, idea document o
 A new filename is not evidence of a new concern.
 
 When plans overlap, preserve all unique material through a Plan Merge record and keep one survivor.
+
+
+## Conversation handoff and living logs
+Domain-specific update logs, implementation checkpoints and certification ledgers remain valid only for their bounded technical evidence; they are projections and must not become alternate conversation handoffs, cross-domain worklogs or task ledgers. The global handoff specification defines their relationship and the single-package rule.
+
+
+Long or multi-agent conversations use the existing [Conversation Handoffs specification](CONVERSATION_HANDOFFS.md) and the Conversation & Improvement OS. The handoff package is stored at `tasks/conversation-intake/<conversation-id>/` as `handoff.md`, `worklog.json` and `review.md`. The handoff is the living human-readable continuation log; the worklog is structured provenance; the review records reconciliation and evidence. They are not a second Task Index or canonical task ledger, and they are not competing idea registries.
+
+When a user supplies the existing log link and says **“Update the unfinished work log.”**, update that package in place. Preserve individual instructions, single-line unfinished-work checkboxes, links to all created/changed artifacts, a maximum ten-sentence executive handoff, branch/PR/post-PR evidence and five improvement proposals routed through existing authorities. Task Authority, Ideas Registry and Crown retain their existing ownership boundaries.
+
+
+## Handoff package completion and provenance
+
+The conversation-intake workspace is the required provenance record for substantial conversations, not an alternate task system. The complete execution order, required package fields, branch/PR reconciliation, instruction register, nine-axis integration-gap review, proposal routing and closure gate are defined by `docs/governance/CONVERSATION_HANDOFFS.md`. Use its existing three-file package and update a supplied handoff in place. Keep the package indexed in `tasks/conversation-intake/INDEX.md`; do not register each handoff as a new authority or create a parallel work/idea ledger. The package's review status is not Task Index lifecycle, and a merged PR is not proof of runtime acceptance.

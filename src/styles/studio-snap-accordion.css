@@ -1,0 +1,335 @@
+/* Studio Snap Accordion: one integrated position slides the rail, each icon following through its own lag.
+ *
+ * Geometry comes from the shared Studio control tokens, exactly as studio-split-accordion.css does, so the standard
+ * and compact tiers match every other control. Colours come from two custom properties per section: --vt-snap-pair
+ * for the icon face and --vt-snap-pair-alt for the revealed label, which the navigation maps from the nav palette.
+ */
+
+.vt-snap-accordion {
+  --vt-snap-height: var(--vt-studio-control-height, 44px);
+  --vt-snap-stroke: var(--vt-studio-control-stroke, 3px);
+  --vt-snap-radius: var(--vt-studio-control-radius, 6px);
+  --vt-snap-font: var(--vt-studio-control-font-size, 38px);
+  --vt-snap-icon: var(--vt-studio-control-icon-size, 38px);
+  --vt-snap-face: calc(var(--vt-snap-height) - var(--vt-snap-stroke) - var(--vt-snap-stroke));
+  --vt-snap-border: var(--vt-studio-control-border, #000);
+  --vt-snap-pad: 0px;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: calc(var(--vt-snap-height) + var(--vt-snap-pad) + var(--vt-snap-pad));
+  color: #000;
+}
+
+.vt-snap-accordion[data-size="standard"] {
+  --vt-snap-height: 44px;
+  --vt-snap-stroke: 3px;
+  --vt-snap-radius: 6px;
+  --vt-snap-font: 38px;
+  --vt-snap-icon: 38px;
+  --vt-snap-face: 38px;
+}
+
+.vt-snap-accordion[data-size="compact"] {
+  --vt-snap-height: 28px;
+  --vt-snap-stroke: 2px;
+  --vt-snap-radius: 4px;
+  --vt-snap-font: 24px;
+  --vt-snap-icon: 24px;
+  --vt-snap-face: 24px;
+}
+
+.vt-snap-accordion[data-border="white"] {
+  --vt-snap-border: #fff;
+}
+
+.vt-snap-accordion[data-border="transparent"] {
+  --vt-snap-border: transparent;
+}
+
+.vt-snap-accordion__rail {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--vt-snap-height);
+  border: var(--vt-snap-stroke) solid var(--vt-snap-border);
+  border-radius: var(--vt-snap-radius);
+  overflow: hidden;
+  background: var(--vt-snap-border);
+}
+
+.vt-snap-accordion--full-bleed .vt-snap-accordion__rail {
+  border-radius: 0;
+  border-inline-width: 0;
+}
+
+.vt-snap-accordion__viewport {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: 0;
+}
+
+.vt-snap-accordion__viewport:active {
+  cursor: grabbing;
+}
+
+.vt-snap-accordion__track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.vt-snap-accordion__section {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  height: 100%;
+  color: #000;
+  cursor: pointer;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: var(--vt-snap-font);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vt-snap-accordion__section:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: -4px;
+}
+
+.vt-snap-accordion__section[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.vt-snap-accordion__icon {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--vt-snap-face);
+  height: 100%;
+  background: var(--vt-snap-pair, transparent);
+  color: #000;
+  font-style: normal;
+}
+
+/* The icon keeps its own library geometry: filled Phosphor glyphs must stay filled, and stroke icons keep their
+   own stroke, so neither fill nor stroke is forced here. Only the box is governed by the tier. */
+.vt-snap-accordion__icon svg {
+  display: block;
+  width: var(--vt-snap-icon);
+  height: var(--vt-snap-icon);
+  color: currentColor;
+}
+
+/* Option A: closed glyphs wash toward white, the open glyph is black, and the live route stays black while closed. */
+.vt-snap-accordion__section:not([data-open="true"]) .vt-snap-accordion__icon {
+  color: color-mix(in srgb, var(--vt-snap-pair, #000) 50%, white);
+}
+
+.vt-snap-accordion__section[data-current="true"] .vt-snap-accordion__icon {
+  color: #000;
+}
+
+.vt-snap-accordion__panel {
+  box-sizing: border-box;
+  display: block;
+  flex: none;
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--vt-snap-border);
+}
+
+.vt-snap-accordion__label {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(0px, calc(100% - var(--vt-snap-stroke) - var(--vt-snap-stroke)));
+  height: 100%;
+  margin: 0 var(--vt-snap-stroke);
+  background: var(--vt-snap-pair-alt, transparent);
+  color: #000;
+  -webkit-text-stroke: calc(var(--vt-snap-stroke) * 0.3) currentColor;
+  font-style: normal;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 0.16s linear;
+}
+
+.vt-snap-accordion__section:last-child .vt-snap-accordion__label {
+  width: max(0px, calc(100% - var(--vt-snap-stroke)));
+  margin-right: 0;
+}
+
+/* Measurement twin: identical typography, out of the flow and hidden. */
+.vt-snap-accordion__measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: var(--vt-snap-font);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  -webkit-text-stroke: calc(var(--vt-snap-stroke) * 0.3) currentColor;
+}
+
+/* Tall thin arrows that slide out from the rail edge. */
+.vt-snap-accordion__arrow {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: calc((var(--vt-snap-height) - var(--vt-snap-stroke)) / 2);
+  background: var(--vt-snap-border);
+  color: #000;
+  cursor: pointer;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.32s;
+}
+
+.vt-snap-accordion__arrow span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.vt-snap-accordion__arrow svg {
+  width: 60%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vt-snap-accordion__arrow--l {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+.vt-snap-accordion__arrow--r {
+  right: 0;
+  transform: translateX(100%);
+}
+
+.vt-snap-accordion__arrow[data-visible="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1), visibility 0s;
+}
+
+.vt-snap-accordion[data-arrows="none"] .vt-snap-accordion__arrow {
+  display: none;
+}
+
+/* Variants. Scoped by data-variant so the base treatment stays the segmented convention. */
+
+.vt-snap-accordion[data-variant="black"] .vt-snap-accordion__icon {
+  background: #000;
+  color: var(--vt-snap-pair, #fff);
+}
+
+.vt-snap-accordion[data-variant="black"] .vt-snap-accordion__section[data-open="true"] .vt-snap-accordion__icon {
+  background: var(--vt-snap-pair, #000);
+  color: #000;
+}
+
+.vt-snap-accordion[data-variant="black"] .vt-snap-accordion__label {
+  background: #000;
+  color: var(--vt-snap-pair-alt, #fff);
+  -webkit-text-stroke-color: var(--vt-snap-pair-alt, #fff);
+  box-shadow: inset 0 0 0 var(--vt-snap-stroke) var(--vt-snap-pair-alt, #fff);
+}
+
+.vt-snap-accordion[data-variant="reversed"] .vt-snap-accordion__icon {
+  background: var(--vt-snap-pair-alt, transparent);
+}
+
+.vt-snap-accordion[data-variant="reversed"] .vt-snap-accordion__label {
+  background: var(--vt-snap-pair, transparent);
+}
+
+.vt-snap-accordion[data-variant="soft"] .vt-snap-accordion__icon {
+  background: color-mix(in srgb, var(--vt-snap-pair, #000) 50%, transparent);
+  box-shadow: inset 0 0 0 var(--vt-snap-stroke) var(--vt-snap-pair, #000);
+}
+
+.vt-snap-accordion[data-variant="soft"] .vt-snap-accordion__section[data-open="true"] .vt-snap-accordion__icon {
+  background: var(--vt-snap-pair, #000);
+}
+
+.vt-snap-accordion[data-variant="inset"] .vt-snap-accordion__label {
+  background: color-mix(in srgb, var(--vt-snap-pair-alt, #000) 50%, transparent);
+  box-shadow: inset 0 0 0 var(--vt-snap-stroke) var(--vt-snap-pair-alt, #000);
+}
+
+.vt-snap-accordion[data-variant="glow"] {
+  --vt-snap-pad: calc(var(--vt-snap-height) * 0.3);
+}
+
+.vt-snap-accordion[data-variant="glow"] .vt-snap-accordion__rail {
+  height: calc(var(--vt-snap-height) + var(--vt-snap-pad) + var(--vt-snap-pad));
+}
+
+.vt-snap-accordion[data-variant="glow"] .vt-snap-accordion__viewport {
+  height: var(--vt-snap-height);
+  margin-block: var(--vt-snap-pad);
+}
+
+.vt-snap-accordion[data-variant="glow"] .vt-snap-accordion__section[data-open="true"] {
+  position: relative;
+  z-index: 1;
+  border-radius: var(--vt-snap-radius);
+  overflow: hidden;
+  outline: calc(var(--vt-snap-stroke) * 0.7) solid var(--vt-snap-pair, #000);
+  outline-offset: calc(var(--vt-snap-stroke) * 0.7);
+  box-shadow: 0 0 calc(var(--vt-snap-height) * 0.32) calc(var(--vt-snap-stroke) * 0.4) var(--vt-snap-pair, #000);
+}
+
+.vt-snap-accordion[data-variant="blackInset"] .vt-snap-accordion__rail {
+  background: #000;
+}
+
+.vt-snap-accordion[data-variant="blackInset"] .vt-snap-accordion__icon {
+  box-shadow: inset 0 0 0 var(--vt-snap-stroke) #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-snap-accordion__label {
+    transition: none;
+  }
+
+  .vt-snap-accordion__arrow,
+  .vt-snap-accordion__arrow[data-visible="true"] {
+    transition: none;
+  }
+}

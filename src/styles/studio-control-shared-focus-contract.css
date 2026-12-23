@@ -1,0 +1,147 @@
+/* Shared focus contract for value toggles, counters, sliders and bar toggles.
+   Token and generated-CSS authority: src/studio-ui/tokens.ts. */
+
+:root {
+  --vt-studio-focus-text-color: var(--vt-studio-number-active-color, #000000);
+  --vt-studio-focus-text-stroke-color: var(--vt-studio-number-active-stroke, #000000);
+  --vt-studio-focus-outline-color: var(
+    --vt-studio-control-secondary,
+    var(--pair-b, #ff2d55)
+  );
+  --vt-studio-focus-outline-stroke: var(
+    --vt-studio-control-secondary-outline-width,
+    calc(
+      var(--vt-studio-control-stroke, 3px)
+        * var(--vt-studio-focus-outline-width-ratio, 0.65)
+    )
+  );
+  --vt-studio-focus-outline-offset-resolved: var(
+    --vt-studio-focus-outline-offset,
+    0px
+  );
+  --vt-studio-focus-fade: var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+
+.vt-studio-shared-focus-shell {
+  outline: 0 solid transparent;
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+  transition:
+    outline-color var(--vt-studio-focus-fade),
+    outline-width var(--vt-studio-focus-fade);
+}
+
+.vt-studio-shared-focus-text {
+  color: var(--vt-studio-focus-text-color);
+  -webkit-text-fill-color: var(--vt-studio-focus-text-color);
+  -webkit-text-stroke-color: var(--vt-studio-focus-text-stroke-color);
+}
+
+.vt-studio-shared-focus-shell:focus-within,
+.vt-studio-shared-focus-shell:focus-visible {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-value-toggle {
+  outline: 0 solid transparent;
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+  transition:
+    outline-color var(--vt-studio-focus-fade),
+    outline-width var(--vt-studio-focus-fade);
+}
+
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within,
+.vt-studio-value-toggle--double:focus-within,
+.vt-studio-value-toggle--bar:focus-within {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within .vt-studio-value-toggle__face,
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within .vt-studio-word-counter__value,
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side:focus-within .vt-studio-value-toggle__face,
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side:focus-within .vt-studio-word-counter__value {
+  color: var(--vt-studio-focus-text-color);
+  -webkit-text-fill-color: var(--vt-studio-focus-text-color);
+  -webkit-text-stroke-color: var(--vt-studio-focus-text-stroke-color);
+}
+
+.vt-studio-value-toggle--double .vt-studio-value-toggle--nested:focus-within {
+  outline: none;
+}
+
+/* Composite double controls (counter + side toggle, labeled double side toggle)
+   share the double-split counter's focus design: one secondary outline on the
+   composition's outer perimeter, never on the centre divider. :has keeps the
+   perimeter tied to whichever half is in use for pointer interaction, where
+   :focus-within alone is unreliable; the active child keeps its own black text
+   while the untouched half stays at rest. */
+.vt-studio-value-toggle--double:has([data-vt-interaction-focus="true"]),
+.vt-studio-value-toggle--double:has(:focus-within) {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-value-toggle--double :is(.vt-studio-counter, .vt-studio-side-counter)[data-vt-interaction-focus="true"],
+.vt-studio-value-toggle--double :is(.vt-studio-counter, .vt-studio-side-counter):focus-within,
+.vt-studio-value-toggle--double .vt-studio-value-toggle--nested[data-vt-interaction-focus="true"] {
+  outline: none;
+}
+
+.vt-studio-counter,
+.vt-studio-side-counter,
+.vt-studio-left-counter,
+.vt-studio-left-word-counter,
+.vt-studio-word-counter {
+  outline: 0 solid transparent;
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+  transition:
+    outline-color var(--vt-studio-focus-fade),
+    outline-width var(--vt-studio-focus-fade);
+}
+
+.vt-studio-counter:focus-within,
+.vt-studio-side-counter:focus-within,
+.vt-studio-left-counter:focus-within,
+.vt-studio-left-word-counter:focus-within,
+.vt-studio-word-counter:focus-within {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-counter:focus-within .vt-studio-counter__value,
+.vt-studio-side-counter:focus-within .vt-studio-side-counter__value,
+.vt-studio-left-counter:focus-within .vt-studio-side-counter__value,
+.vt-studio-left-word-counter:focus-within .vt-studio-side-counter__value,
+.vt-studio-left-word-counter[data-vt-interaction-focus="true"] .vt-studio-side-counter__value,
+.vt-studio-word-counter:focus-within .vt-studio-word-counter__value {
+  color: var(--vt-studio-focus-text-color);
+  -webkit-text-fill-color: var(--vt-studio-focus-text-color);
+  -webkit-text-stroke-color: var(--vt-studio-focus-text-stroke-color);
+}
+
+.vt-studio-counter button:focus-visible,
+.vt-studio-side-counter__actions button:focus-visible,
+.vt-studio-left-counter button:focus-visible {
+  outline: none;
+}
+
+.vt-studio-double-split-slider,
+.vt-studio-left-word-slider {
+  outline: 0 solid transparent;
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+  transition:
+    outline-color var(--vt-studio-focus-fade),
+    outline-width var(--vt-studio-focus-fade);
+}
+
+.vt-studio-double-split-slider:focus-within,
+.vt-studio-left-word-slider:focus-within {
+  outline: var(--vt-studio-focus-outline-stroke) solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved);
+}
+
+.vt-studio-left-word-slider input[type="range"]:focus-visible,
+.vt-studio-double-split-slider input[type="range"]:focus-visible {
+  outline: none;
+}

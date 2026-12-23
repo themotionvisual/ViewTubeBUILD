@@ -8,7 +8,7 @@ describe("CreatorVaultOS corrected Vault tool ownership", () => {
  it("replaces permanent Asset Operations with contextual selection workflows", () => {
   expect(source).not.toContain('title="Asset Operations"')
   expect(source).toContain('aria-label="Vault selection actions"')
-  expect(source).toContain('aria-label="Vault batch operations"')
+  expect(source).toContain('aria-label="Vault batch actions"')
   expect(source).toContain('aria-label="Vault group builder"')
   expect(source).toContain('aria-label="Send to ViewTube"')
  })

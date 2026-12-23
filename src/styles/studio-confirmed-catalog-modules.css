@@ -1,0 +1,566 @@
+/* Collapsible Confirmed Primitive Library modules. */
+/* Modules must not clip: open dropdown / legend / video menus extend past the module edge. The header
+   keeps the perimeter radius itself (inner radius = outer radius - stroke). */
+.vt-confirmed-family-module,
+.vt-confirmed-primitive-module {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
+  margin: 0 0 8px;
+  border: 3px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  overflow: visible;
+}
+.vt-confirmed-family-module > summary,
+.vt-confirmed-family-module__top {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-bottom: 3px solid #000;
+  border-radius: 3px 3px 0 0;
+  background: var(--pair-a, #36e0f6);
+  color: #000;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 1000;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+.vt-confirmed-family-module > summary::-webkit-details-marker,
+.vt-confirmed-primitive-module > summary::-webkit-details-marker { display: none; }
+.vt-confirmed-family-module:not([open]) > summary,
+.vt-confirmed-family-module:not([open]) .vt-confirmed-family-module__top,
+.vt-confirmed-primitive-module:not([open]) > summary { border-bottom: 0; }
+.vt-confirmed-family-module:not([open]) > summary,
+.vt-confirmed-family-module:not([open]) .vt-confirmed-family-module__top { border-radius: 3px; }
+.vt-confirmed-family-module__body { display: grid; gap: 6px; padding: 8px; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.vt-confirmed-primitive-module {
+  margin: 0;
+  border-width: 2px;
+  border-radius: 4px;
+}
+.vt-confirmed-primitive-module > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 8px;
+  border-bottom: 2px solid #000;
+  border-radius: 2px 2px 0 0;
+  background: #f4f4f0;
+  color: #000;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 1000;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+.vt-confirmed-primitive-module:not([open]) > summary { border-radius: 2px; }
+.vt-confirmed-primitive-module__body { display: grid; gap: 4px; padding: 6px; }
+.vt-confirmed-defaults-module > summary { background: #ffda47; font-size: 14px; }
+.vt-confirmed-defaults-module .vt-confirmed-family-module__body { font-size: 11px; line-height: 1.25; }
+
+/* Catalog-specific hooks keep legacy specimen layout intact inside disclosures. */
+.vt-confirmed-primitive-module.vt-confirmed-family {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #000;
+  border-radius: 4px;
+  background: #fff;
+}
+.vt-confirmed-primitive-summary {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background: #f4f4f0;
+  list-style: none;
+}
+.vt-confirmed-primitive-module:not([open]) > .vt-confirmed-primitive-summary { border-radius: 2px; }
+.vt-confirmed-primitive-summary::-webkit-details-marker { display: none; }
+.vt-confirmed-primitive-summary h3 {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font: inherit;
+  line-height: 1;
+}
+.vt-confirmed-primitive-module[open] > .vt-confirmed-primitive-summary {
+  border-bottom: 2px solid #000;
+}
+.vt-confirmed-primitive-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+}
+.vt-confirmed-primitive-body > .vt-confirmed-variants {
+  display: grid;
+  gap: var(--vt-confirmed-space-2, 4px);
+  min-width: 0;
+  width: 100%;
+}
+.vt-confirmed-button-family > .vt-confirmed-primitive-body > .vt-confirmed-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vt-confirmed-grid-unit, 4px);
+  min-width: 0;
+  width: 100%;
+}
+.vt-confirmed-button-family > .vt-confirmed-primitive-body > .vt-confirmed-variants > .vt-confirmed-variant.is-full-row {
+  grid-column: 1 / -1;
+}
+.vt-confirmed-defaults-combined {
+  display: block;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 2px solid #000;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.vt-confirmed-defaults-heading {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--pair-a, #36e0f6);
+  color: #000;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 1000;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+.vt-confirmed-defaults-heading::-webkit-details-marker { display: none; }
+.vt-confirmed-defaults-combined[open] > .vt-confirmed-defaults-heading {
+  border-bottom: 2px solid #000;
+}
+.vt-confirmed-defaults-combined > .vt-confirmed-defaults-summary,
+.vt-confirmed-defaults-combined > p,
+.vt-confirmed-defaults-combined > h4,
+.vt-confirmed-defaults-combined > ul,
+.vt-confirmed-defaults-combined > details {
+  margin-inline: 8px;
+}
+.vt-confirmed-defaults-combined > .vt-confirmed-defaults-summary { margin-top: 8px; }
+.vt-confirmed-defaults-combined > p:last-child { margin-bottom: 8px; }
+@media (max-width: 560px) {
+  .vt-confirmed-primitive-body { padding: 4px; }
+  .vt-confirmed-primitive-summary { padding-inline: 6px; }
+}
+
+.vt-confirmed-family-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+.vt-confirmed-family-group {
+  min-width: 0;
+}
+.vt-confirmed-family-group > .vt-confirmed-family-module__top {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.vt-confirmed-family-group > .vt-confirmed-family-module__body {
+  min-width: 0;
+}
+
+
+/* The top direct-representative ledger is a single full-width module, never a
+   two-column sidebar. Each specimen gets its own full-width row. */
+.vt-confirmed-direct-representatives {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  grid-column: 1 / -1;
+}
+.vt-confirmed-direct-representatives > .vt-confirmed-primitive-module,
+.vt-confirmed-direct-representatives > .vt-confirmed-family {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  grid-column: 1 / -1;
+}
+.vt-confirmed-direct-representatives .vt-confirmed-primitive-body > .vt-confirmed-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+.vt-confirmed-direct-primitive-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.vt-confirmed-direct-primitive-rows > .vt-confirmed-variant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.vt-confirmed-direct-primitive-rows > .vt-confirmed-variant > :not(span):not(.vt-studio-square-icon-button-group):not(.vt-studio-square-icon-button):not([data-vt-studio-circle-icon-button]) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+
+.vt-confirmed-representative-heading {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  border-bottom: 2px solid #000;
+  background: #f4f4f0;
+  color: #000;
+  font: 1000 12px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.vt-confirmed-representative-heading:first-child { margin-top: 0; }
+
+
+/* Confirmed library mobile containment: module cards must fit the toolbox column.
+   Keep module and specimen wrappers shrinkable at every nested grid boundary. */
+.vt-confirmed-catalog,
+.vt-confirmed-catalog > *,
+.vt-confirmed-family-grid,
+.vt-confirmed-family-grid > *,
+.vt-confirmed-family-module,
+.vt-confirmed-primitive-module,
+.vt-confirmed-family,
+.vt-confirmed-family-module__body,
+.vt-confirmed-primitive-module__body,
+.vt-confirmed-primitive-body,
+.vt-confirmed-variants {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.vt-confirmed-family-grid,
+.vt-confirmed-family-module__body,
+.vt-confirmed-primitive-module__body,
+.vt-confirmed-primitive-body,
+.vt-confirmed-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.vt-confirmed-family-module,
+.vt-confirmed-primitive-module,
+.vt-confirmed-family {
+  justify-self: stretch;
+  grid-column: 1 / -1;
+}
+.vt-confirmed-variants > *,
+.vt-confirmed-primitive-body > *,
+.vt-confirmed-family-module__body > *,
+.vt-confirmed-primitive-module__body > * {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  .vt-confirmed-catalog,
+  .vt-confirmed-family-grid,
+  .vt-confirmed-family-module,
+  .vt-confirmed-primitive-module,
+  .vt-confirmed-family,
+  .vt-confirmed-family-module__body,
+  .vt-confirmed-primitive-module__body,
+  .vt-confirmed-primitive-body,
+  .vt-confirmed-variants {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== Phases 3–8 + full-width module layout ===== */
+.vt-confirmed-catalog-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.vt-confirmed-catalog-chrome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  border: 3px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vt-confirmed-catalog-chrome__label {
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  opacity: 0.55;
+}
+.vt-confirmed-catalog-chrome__sizes,
+.vt-confirmed-catalog-chrome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.vt-confirmed-catalog-chrome__size,
+.vt-confirmed-catalog-chrome__action {
+  height: 28px;
+  padding: 0 10px;
+  border: 2px solid #000;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.vt-confirmed-catalog-chrome__size.is-active,
+.vt-confirmed-catalog-chrome__action.is-active {
+  background: var(--pair-a, #36e0f6);
+}
+.vt-confirmed-catalog-chrome__hint {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+/* Kill compacting multi-column / max-width constraints from earlier layout polish */
+.vt-confirmed-catalog--families .vt-confirmed-variants,
+.vt-confirmed-catalog--families .vt-confirmed-primitive-body,
+.vt-confirmed-catalog--families .vt-confirmed-family-module__body,
+.vt-confirmed-catalog--representatives .vt-confirmed-variants,
+.vt-confirmed-catalog--representatives .vt-confirmed-primitive-body {
+  max-width: none !important;
+  width: 100% !important;
+}
+
+/* Family + primitive modules: always one full-width column */
+.vt-confirmed-family-grid,
+.vt-confirmed-catalog,
+.vt-confirmed-catalog--families,
+.vt-confirmed-catalog--representatives {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  gap: 10px;
+}
+
+.vt-confirmed-family-module,
+.vt-confirmed-primitive-module,
+.vt-confirmed-family,
+.vt-confirmed-family-group {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+/* Uniform module body: single-column stack */
+.vt-confirmed-family-module__body,
+.vt-confirmed-primitive-module__body,
+.vt-confirmed-primitive-body,
+.vt-confirmed-variants {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Specimen rows: label above, control full width below — no side label column */
+.vt-confirmed-variant,
+.vt-confirmed-variant.is-full-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto;
+  gap: 6px;
+  align-items: stretch;
+  justify-items: stretch;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.vt-confirmed-variant > span:first-child,
+.vt-confirmed-variant.is-full-row > span:first-child {
+  display: block;
+  width: 100%;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  opacity: 0.65;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* Full-row hosts expand; content-sized primitives keep intrinsic width */
+.vt-confirmed-variant > :not(span):not(h4):not(strong),
+.vt-confirmed-variant.is-full-row > :not(span):not(h4):not(strong) {
+  box-sizing: border-box;
+  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
+}
+
+/* Row-fill controls only */
+.vt-confirmed-variant > .vt-studio-dropdown,
+.vt-confirmed-variant > .vt-studio-legend-multi,
+.vt-confirmed-variant > .vt-studio-text-input,
+.vt-confirmed-variant > .vt-studio-text-area,
+.vt-confirmed-variant > .vt-studio-text-box,
+.vt-confirmed-variant > .vt-studio-split-shell,
+.vt-confirmed-variant > .vt-studio-counter,
+.vt-confirmed-variant > .vt-studio-side-counter,
+.vt-confirmed-variant > .vt-studio-left-counter,
+.vt-confirmed-variant > .vt-studio-double-split-slider,
+.vt-confirmed-variant > .vt-studio-top-split-module,
+.vt-confirmed-variant > .vt-studio-collapsing-split-module,
+.vt-confirmed-variant > .vt-studio-two-line-module,
+.vt-confirmed-variant > .vt-studio-inter-module,
+.vt-confirmed-variant > .vt-studio-upload-frame,
+.vt-confirmed-variant > [data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button]):not([data-vt-studio-circle-icon-button]),
+.vt-confirmed-variant.is-full-row > .vt-studio-dropdown,
+.vt-confirmed-variant.is-full-row > .vt-studio-legend-multi,
+.vt-confirmed-variant.is-full-row > .vt-studio-text-input,
+.vt-confirmed-variant.is-full-row > .vt-studio-text-area,
+.vt-confirmed-variant.is-full-row > .vt-studio-text-box,
+.vt-confirmed-variant.is-full-row > .vt-studio-split-shell,
+.vt-confirmed-variant.is-full-row > .vt-studio-counter,
+.vt-confirmed-variant.is-full-row > .vt-studio-side-counter,
+.vt-confirmed-variant.is-full-row > .vt-studio-left-counter,
+.vt-confirmed-variant.is-full-row > .vt-studio-double-split-slider,
+.vt-confirmed-variant.is-full-row > .vt-studio-top-split-module,
+.vt-confirmed-variant.is-full-row > .vt-studio-collapsing-split-module,
+.vt-confirmed-variant.is-full-row > .vt-studio-two-line-module,
+.vt-confirmed-variant.is-full-row > .vt-studio-inter-module,
+.vt-confirmed-variant.is-full-row > .vt-studio-upload-frame,
+.vt-confirmed-variant.is-full-row > [data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button]):not([data-vt-studio-circle-icon-button]) {
+  width: 100% !important;
+  max-width: none !important;
+  justify-self: stretch;
+}
+
+/* Only source-documented word-toggle families retain intrinsic content sizing. */
+.vt-confirmed-catalog .vt-studio-word-toggle,
+.vt-confirmed-catalog .vt-studio-44-word-toggle,
+.vt-confirmed-catalog .vt-studio-vertical-word-toggle {
+  max-width: 100%;
+}
+
+.vt-confirmed-catalog [data-vt-studio-circle-icon-button="true"] {
+  width: var(--vt-studio-control-height) !important;
+  height: var(--vt-studio-control-height) !important;
+  border-radius: 999px !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+.vt-confirmed-catalog [data-vt-studio-square-icon-button="true"]:not([data-vt-studio-circle-icon-button]),
+.vt-confirmed-catalog .vt-studio-square-icon-button:not(.vt-studio-circle-icon-button) {
+  width: var(--vt-studio-control-height) !important;
+  height: var(--vt-studio-control-height) !important;
+  max-width: var(--vt-studio-control-height) !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: var(--vt-studio-control-radius) !important;
+}
+
+/* Nested specimen grids inside confirmed library must not multi-column compact */
+.vt-confirmed-catalog .vt-specimen-row--2,
+.vt-confirmed-catalog .vt-specimen-row--3,
+.vt-confirmed-catalog .vt-specimen-row--4,
+.vt-confirmed-catalog .vt-specimen-size-comparison,
+.vt-confirmed-catalog .vt-specimen-tier-grid,
+.vt-confirmed-catalog-root .vt-specimen-row--2,
+.vt-confirmed-catalog-root .vt-specimen-row--3,
+.vt-confirmed-catalog-root .vt-specimen-row--4,
+.vt-confirmed-catalog-root .vt-specimen-size-comparison,
+.vt-confirmed-catalog-root .vt-specimen-tier-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100%;
+  max-width: none;
+}
+
+.vt-confirmed-catalog .vt-specimen-tier-column,
+.vt-confirmed-catalog .vt-specimen-comparison-column,
+.vt-confirmed-catalog-root .vt-specimen-tier-column,
+.vt-confirmed-catalog-root .vt-specimen-comparison-column {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+/* Paired compact rows that still use multi-child flex: stack full width */
+.vt-confirmed-paired-compact-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+}
+
+/* Size matrix filter (opt-in rows only) */
+.vt-confirmed-catalog-root[data-vt-catalog-size-matrix="false"][data-vt-catalog-size="supreme"] .vt-confirmed-variant[data-vt-catalog-size-row]:not([data-vt-catalog-size-row="supreme"]),
+.vt-confirmed-catalog-root[data-vt-catalog-size-matrix="false"][data-vt-catalog-size="standard"] .vt-confirmed-variant[data-vt-catalog-size-row]:not([data-vt-catalog-size-row="standard"]),
+.vt-confirmed-catalog-root[data-vt-catalog-size-matrix="false"][data-vt-catalog-size="compact"] .vt-confirmed-variant[data-vt-catalog-size-row]:not([data-vt-catalog-size-row="compact"]),
+.vt-confirmed-catalog-root[data-vt-catalog-size-matrix="false"][data-vt-catalog-size="mini"] .vt-confirmed-variant[data-vt-catalog-size-row]:not([data-vt-catalog-size-row="mini"]),
+.vt-confirmed-catalog-root[data-vt-catalog-size-matrix="false"][data-vt-catalog-size="micro"] .vt-confirmed-variant[data-vt-catalog-size-row]:not([data-vt-catalog-size-row="micro"]) {
+  display: none !important;
+}
+[data-vt-representatives="true"] .vt-confirmed-variant[data-vt-catalog-size-row] {
+  display: grid !important;
+}

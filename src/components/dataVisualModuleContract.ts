@@ -272,6 +272,17 @@ export const DATA_VISUAL_MODULE_CONTRACTS = {
   // Each pillar is a button the reader taps to drill in.
   markInteraction: "discrete",
  },
+ "video-performance": {
+  id: "video-performance",
+  family: "spatial",
+  canvasAspect: "16:9",
+  density: "normal",
+  overflow: "clip",
+  densityProfile: { desktop: 20, landscape: 12, portrait: 8 },
+  // Bars are a ranked field; the metric/window controllers provide the
+  // accessible route to values when the portrait density budget is lower.
+  markInteraction: "field",
+ },
 } as const satisfies Record<string, DataVisualModuleCanvasContract>
 
 export type RegisteredDataVisualModuleId = keyof typeof DATA_VISUAL_MODULE_CONTRACTS

@@ -1,0 +1,120 @@
+/* StudioInteractiveChecklist body — lives inside a standard StudioTopSplitModule (module owns border + header).
+   The module body carries no padding, so rows and their dividers run edge to edge; each row pads its own sides
+   so the checkbox and badge keep the same 8px inset as the inputs. */
+
+.vt-studio-checklist-module > .vt-studio-top-split-module__body {
+  padding: 0 !important;
+}
+
+.vt-studio-checklist {
+  --vt-check-stroke: var(--vt-studio-control-stroke, 3px);
+  --vt-check-control-size: var(--vt-studio-control-height, 44px);
+  --vt-check-side: 8px;
+  /* Colour pair: every tint derives from the secondary (pair-b); no literal colours. */
+  --vt-check-secondary: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 0;
+  background: #fff;
+}
+
+.vt-studio-checklist__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.vt-studio-checklist__row {
+  display: grid;
+  grid-template-columns: var(--vt-check-control-size) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px var(--vt-check-side);
+  border-bottom: 1px solid color-mix(in srgb, #000 12%, transparent);
+  background: transparent;
+}
+
+.vt-studio-checklist__row[data-checked="true"] {
+  background: color-mix(in srgb, var(--vt-check-secondary) 18%, #fff);
+}
+
+.vt-studio-checklist__row[data-disabled="true"] {
+  opacity: 0.55;
+}
+
+.vt-studio-checklist__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+.vt-studio-checklist__label {
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: 14.8px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #000;
+  line-height: 0.95;
+}
+
+.vt-studio-checklist__desc {
+  font-size: 12px;
+  font-weight: 500;
+  color: #333;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.vt-studio-checklist__add {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px var(--vt-check-side);
+  border-bottom: 1px solid color-mix(in srgb, #000 12%, transparent);
+}
+
+.vt-studio-checklist__progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  margin: 6px var(--vt-check-side) 8px;
+  border: 2px solid #000;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--vt-check-secondary) 16%, #fff);
+  overflow: hidden;
+}
+
+/* Completed portion: the full-strength secondary colour. */
+.vt-studio-checklist__progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--vt-check-secondary);
+  transition: width 180ms ease-out;
+}
+
+.vt-studio-checklist__progress-label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #000;
+  -webkit-text-stroke: 0.3px #000;
+}

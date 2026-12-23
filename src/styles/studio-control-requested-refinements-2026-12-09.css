@@ -1,0 +1,637 @@
+/* ==========================================================================
+   Studio Controls — requested refinements (2026-12-09)
+   --------------------------------------------------------------------------
+   Final layer. It must stay imported LAST from studio-control-entry.css so the
+   requested anatomy wins over the family, distill and recovery sheets.
+
+   Scope of this sheet
+     1. Shared split-menu opening animation (reverse on close)
+     2. Menu row alignment / spacing parity (dropdown vs legend multi)
+     3. Legend multi closed label centring, default chevron, count badge, CLEAR ALL
+     4. Legend multi v1 xwide primary checkbox rows
+     5. Video catalog: 1.75x closed height, mini format + sort toggles
+     6. Module body stroking (panel module excluded)
+     7. Secondary focus outline for buttons, dropdown rows and clicked modules
+     8. Beta button doubled shadow offsets
+     9. Square icon button icon fit + group dividers / square split sections
+    10. Resource library two-line vertical spacing
+    11. Tag editor / closeable badge height parity
+    12. Checkbox radius and total height per size bracket
+    13. Double split counter + double split bar toggle anatomy
+   ========================================================================== */
+
+/* -- 1. Shared split-menu reveal (global default) -------------------------- */
+@keyframes vt-studio-split-menu-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+    clip-path: inset(50% 0 50% 0);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes vt-studio-split-menu-conceal {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+    clip-path: inset(50% 0 50% 0);
+  }
+}
+
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, .vt-studio-video-catalog-menu) {
+  transform-origin: top center;
+  animation: vt-studio-split-menu-reveal 220ms cubic-bezier(.2, .75, .2, 1) both;
+}
+
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, .vt-studio-video-catalog-menu)[data-state="closed"] {
+  pointer-events: none;
+  animation: vt-studio-split-menu-conceal 180ms cubic-bezier(.4, 0, .6, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, .vt-studio-video-catalog-menu) {
+    animation-duration: .01ms !important;
+  }
+}
+
+/* -- 2. Menu row parity ---------------------------------------------------- */
+/* GLOBAL DEFAULT: every open dropdown/legend row centres its copy. This is the
+   single authority for menu-row text alignment; the video catalog composition
+   is intentionally outside this selector and keeps its own row layout. */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
+  --vt-studio-dropdown-menu-text-align: center;
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)
+  :is(.vt-studio-dropdown-option, .vt-studio-legend-option) {
+  display: flex;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px;
+  box-sizing: border-box;
+  padding-inline: 8px;
+  margin: 0;
+  text-align: var(--vt-studio-dropdown-menu-text-align, center) !important;
+}
+
+html body .vt-studio-dropdown-menu
+  .vt-studio-dropdown-option + .vt-studio-dropdown-option {
+  margin-top: 3px;
+}
+
+/* Legend rows: every row owns the 3px below it, so the gap is identical between any two rows and before
+   CLEAR ALL whether or not the rows are adjacent siblings. */
+html body .vt-studio-legend-menu .vt-studio-legend-option {
+  /* Equal side tracks keep the text optically centred on the row itself while
+     the checkbox stays at the leading edge. */
+  --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
+  display: grid !important;
+  grid-template-columns: var(--vt-legend-check-size) minmax(0, 1fr) var(--vt-legend-check-size);
+  justify-content: normal !important;
+  margin: 0 0 3px;
+}
+
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-legend-option-text, .vt-studio-dropdown-option-label) {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: var(--vt-studio-dropdown-menu-text-align, center);
+}
+
+html body .vt-studio-legend-menu .vt-studio-legend-clear {
+  margin: 0;
+}
+
+/* -- 3. Legend multi closed trigger --------------------------------------- */
+/* Chevron size and stroke follow the global dropdown tier tokens (the same
+   values studio-control-system.css gives .vt-studio-dropdown per size). */
+html body .vt-studio-legend-multi {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-standard-chevron-size, 28px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-standard-chevron-stroke, 2.5);
+  --vt-legend-chevron-size: var(--vt-studio-dropdown-chevron-size);
+}
+html body .vt-studio-legend-multi[data-size="supreme"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-supreme-chevron-size, 38px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-supreme-chevron-stroke, 3.41);
+}
+html body .vt-studio-legend-multi[data-size="standard"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-standard-chevron-size, 28px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-standard-chevron-stroke, 2.5);
+}
+html body .vt-studio-legend-multi[data-size="compact"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-compact-chevron-size, 18px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-compact-chevron-stroke, 1.65);
+}
+html body .vt-studio-legend-multi[data-size="mini"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-mini-chevron-size, 14px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-mini-chevron-stroke, 1.2);
+}
+html body .vt-studio-legend-multi[data-size="micro"] {
+  --vt-studio-dropdown-chevron-size: var(--vt-studio-dropdown-micro-chevron-size, 8px);
+  --vt-studio-dropdown-chevron-stroke: var(--vt-studio-dropdown-micro-chevron-stroke, 1);
+}
+
+/* The closed label is centred on the trigger itself, so the trailing chevron
+   and the black count badge can never push it off centre. */
+html body .vt-studio-legend-trigger {
+  /* Square count badge: a fraction of the tier's count size. */
+  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * 1.07);
+  position: relative;
+  /* Flex-end rail: the count badge and chevron hug the trailing edge while the
+     absolutely positioned copy stays centred on the button itself. */
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  padding-inline: 8px;
+}
+
+html body .vt-studio-legend-trigger .vt-studio-legend-trigger-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  justify-items: center;
+  padding-inline: calc(var(--vt-legend-chevron-size, 28px) + 12px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+html body .vt-studio-legend-trigger .vt-studio-legend-trigger-label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* The badge occupies the trailing flex rail, so the centred copy only needs
+   clearance for the chevron. Reserving a second badge-width on both sides was
+   clipping ordinary labels such as COMMUNITY and forcing ellipses. */
+html body .vt-studio-legend-trigger:has(.vt-studio-legend-count-badge) .vt-studio-legend-trigger-text {
+  padding-left: calc(var(--vt-legend-chevron-size, 28px) + 12px);
+  padding-right: calc(var(--vt-legend-chevron-size, 28px) + var(--vt-legend-count-box, 30px) + 14px);
+}
+
+html body .vt-studio-legend-trigger .vt-studio-legend-chevron {
+  margin-inline-start: 0;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--vt-legend-chevron-size);
+  width: var(--vt-legend-chevron-size);
+  min-width: var(--vt-legend-chevron-size);
+  height: var(--vt-legend-chevron-size);
+  min-height: var(--vt-legend-chevron-size);
+  transform: rotate(0deg);
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(.2, .75, .2, 1);
+}
+
+html body .vt-studio-legend-trigger .vt-studio-legend-chevron svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #000;
+  stroke-width: inherit;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+html body .vt-studio-legend-trigger .vt-studio-legend-chevron svg * {
+  stroke-width: var(--vt-studio-dropdown-chevron-stroke, 2.5);
+}
+
+/* Count badge: the same black pill, now a small square so +N never overlaps the label. */
+html body .vt-studio-legend-count-badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--vt-legend-count-box, 20px);
+  height: var(--vt-legend-count-box, 20px);
+  min-width: var(--vt-legend-count-box, 20px);
+  min-height: var(--vt-legend-count-box, 20px);
+  padding: 0;
+  margin: 0 6px 0 0;
+  border: 0;
+  border-radius: max(2px, calc(var(--vt-legend-count-box, 20px) * .18));
+  background: #000;
+  color: #fff;
+  font-size: calc(var(--vt-legend-count-box, 20px) * .62);
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
+
+/* CLEAR ALL keeps its white fill in every state. */
+html body .vt-studio-legend-clear,
+html body .vt-studio-legend-clear:is(:hover, :active, :focus, :focus-visible),
+html body .vt-studio-legend-multi[data-size] .vt-studio-legend-clear {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+/* -- 4. Legend multi checkbox rows ---------------------------------------- */
+/* The row indicator is the canonical Studio X checkbox, solid variant. Only its
+   footprint is adapted to the menu row: the existing row-relative box size and
+   stroke are preserved, while the component owns the X geometry, solid fill and
+   two-stage path animation. The row owns interaction, so the visual checkbox
+   never becomes a nested focus target. */
+html body .vt-studio-legend-option .vt-studio-44-choice.vt-studio-legend-checkbox {
+  --vt-legend-check-size: calc(var(--vt-menu-row-h, 44px) * .62);
+  --vt-legend-check-stroke: max(1.5px, calc(var(--vt-menu-row-stroke, 3px) * .75));
+  flex: 0 0 var(--vt-legend-check-size) !important;
+  box-sizing: border-box;
+  width: var(--vt-legend-check-size) !important;
+  min-width: var(--vt-legend-check-size) !important;
+  max-width: var(--vt-legend-check-size) !important;
+  height: var(--vt-legend-check-size) !important;
+  min-height: var(--vt-legend-check-size) !important;
+  border-width: var(--vt-legend-check-stroke) !important;
+  border-radius: max(2px, calc(var(--vt-legend-check-size) * .18)) !important;
+  pointer-events: none;
+}
+
+html body .vt-studio-legend-option[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+/* -- 5. Video catalog ------------------------------------------------------ */
+/* Row layout, badges and selected state live in studio-video-catalog-dropdown.css. */
+html body .vt-studio-video-catalog-dropdown {
+  --vt-video-catalog-closed-scale: 1.75;
+  --vt-video-catalog-closed-h: calc(var(--vt-studio-control-height) * var(--vt-video-catalog-closed-scale));
+  --vt-video-thumb-track: calc(
+    (var(--vt-video-catalog-closed-h) - 2 * var(--vt-studio-control-stroke)) * 16 / 9 + var(--vt-studio-control-stroke)
+  );
+}
+
+/* Closed trigger: 1.75x the tier height for this family only. */
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] {
+  height: var(--vt-video-catalog-closed-h) !important;
+  min-height: var(--vt-video-catalog-closed-h) !important;
+  max-height: var(--vt-video-catalog-closed-h) !important;
+}
+
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] > [data-vt-studio-split-face] {
+  height: 100%;
+}
+
+/* The taller closed button keeps the default chevron: only the shell grows. */
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron,
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] .vt-studio-video-catalog-trigger-chevron {
+  height: var(--vt-studio-dropdown-chevron-size, 28px);
+  max-height: var(--vt-studio-dropdown-chevron-size, 28px);
+  align-self: center;
+}
+
+/* The search bar keeps its own tier height; only the trigger breaks the rule. */
+html body .vt-studio-video-catalog-dropdown .vt-studio-video-catalog-menu__search {
+  padding: 4px;
+}
+
+/* Format + sort controls sit under the search bar as mini side toggles. */
+.vt-studio-video-catalog-menu__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  padding: 4px 0 0;
+  background: transparent;
+}
+
+.vt-studio-video-catalog-menu__filters-label {
+  color: #000;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(var(--vt-studio-mini-font-size, 17.5px) * .62);
+  font-weight: 1000;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vt-studio-video-catalog-filter-toggle,
+.vt-studio-video-catalog-sort-toggle {
+  flex: 0 0 auto;
+  min-width: 0;
+  /* Mini bracket widths, sized off the tier height so every bracket scales
+     together: the format toggle holds "LONG FORM ONLY", the sort toggle "LENGTH". */
+  width: calc(var(--vt-studio-mini-height, 20px) * 8.4) !important;
+}
+
+.vt-studio-video-catalog-sort-toggle {
+  width: calc(var(--vt-studio-mini-height, 20px) * 5.4) !important;
+}
+
+/* Mini filter/sort faces read as black labels, like the standard toggle copy. */
+html body .vt-studio-video-catalog-menu__filters :is(.vt-studio-video-catalog-filter-toggle, .vt-studio-video-catalog-sort-toggle) {
+  --vt-toggle-text: #000;
+  --vt-toggle-fill: #fff;
+  color: #000;
+}
+
+.vt-studio-video-catalog-menu__filters-label {
+  color: #000;
+  font-size: calc(var(--vt-studio-mini-font-size, 17.5px) * .72);
+}
+
+/* -- 6. Module body stroking ---------------------------------------------- */
+/* Module bodies sit inside a module shell that already owns the black
+   perimeter. They carry no body fill and no inset stroke of their own: the
+   shell supplies the only perimeter. The panel module keeps its canonical
+   text-box treatment. */
+html body .vt-studio-module-body:not(.vt-studio-panel-module__textbox) {
+  border-width: 0 !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+html body .vt-studio-module-body:not(.vt-studio-panel-module__textbox)::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body .vt-studio-module-body:not(.vt-studio-panel-module__textbox):is(:focus, :focus-visible) {
+  outline: 0 !important;
+}
+
+/* -- 7. Secondary focus outline ------------------------------------------- */
+/* Buttons, dropdown rows and clicked modules all take the shared secondary
+   focus stroke at the standard 65% width ratio with zero offset. */
+html body button[data-vt-studio-button="true"]:focus-visible,
+html body button[data-vt-studio-square-icon-button="true"]:focus-visible,
+html body button[data-vt-studio-circle-icon-button="true"]:focus-visible,
+html body .vt-studio-dropdown-option:focus-visible,
+html body .vt-studio-legend-option:focus-visible,
+html body .vt-studio-video-catalog-option:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65))
+    solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+}
+
+html body .vt-studio-top-split-module.is-clicked,
+html body .vt-studio-collapsing-split-module.is-clicked,
+html body .vt-studio-collapsing-two-line-module.is-clicked,
+html body [data-vt-studio-module][data-clicked="true"],
+html body .vt-studio-dropdown[data-open="true"] button[data-dropdown-trigger="true"],
+html body .vt-studio-legend-multi[data-open="true"] .vt-studio-legend-trigger,
+html body .vt-studio-video-catalog-dropdown[data-open="true"] button[data-dropdown-trigger="true"] {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65))
+    solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+}
+
+/* -- 8. Beta button: doubled shadow offsets ------------------------------- */
+/* Both offsets double (3px -> 6px rest, 1.5px -> 3px hover). The press state
+   stays seated at 0, so the full doubled lift is spent on release. */
+.vt-studio-beta-button-design {
+  --vt-beta-button-lift: 6px;
+  --vt-beta-button-hover-lift: 3px;
+  --vt-beta-button-shadow: var(--vt-beta-button-lift) var(--vt-beta-button-lift) 0 var(--vt-beta-button-shadow-color);
+}
+
+/* -- 9. Square icon buttons ------------------------------------------------ */
+/* The group shell, its square split sections and the divider join geometry are
+   owned by studio-split-icon-section.css so a single sheet holds icon-section
+   geometry (see scripts/audit/split-icon-single-source.test.mjs). */
+/* Icons follow the same bracket values as split-rail icons, and the face is
+   exactly one control height so the glyph is never clipped or oversized. */
+html body button[data-vt-studio-square-icon-button="true"] [data-vt-square-icon-current] svg,
+html body button[data-vt-studio-square-icon-button="true"] [data-vt-square-icon-current] > svg {
+  width: calc(var(--vt-split-icon-size, 38px) * var(--vt-split-icon-scale, 1));
+  height: calc(var(--vt-split-icon-size, 38px) * var(--vt-split-icon-scale, 1));
+  max-width: 100%;
+  max-height: 100%;
+  flex: 0 0 auto;
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
+}
+
+html body button[data-vt-studio-square-icon-button="true"] {
+  box-sizing: border-box;
+  width: var(--vt-studio-control-height);
+  height: var(--vt-studio-control-height);
+  aspect-ratio: 1 / 1;
+}
+
+/* -- 10. Resource library two-line copy ----------------------------------- */
+button.vt-studio-resource-split-button[data-vt-studio-button="true"] [data-vt-studio-split-label] {
+  align-items: center;
+  padding-block: calc(var(--vt-studio-control-stroke, 3px) * 1.25);
+}
+
+button.vt-studio-resource-split-button[data-vt-studio-button="true"] .vt-studio-resource-split-button__copy {
+  gap: calc(var(--vt-studio-control-stroke, 3px) * 1.1);
+  padding-block: calc(var(--vt-studio-control-stroke, 3px) * .9);
+}
+
+.vt-studio-resource-split-button__category {
+  line-height: 1.18;
+}
+
+.vt-studio-resource-split-button__title {
+  line-height: 1.14;
+  padding-bottom: calc(var(--vt-studio-control-stroke, 3px) * .35);
+}
+
+/* -- 11. Closeable badges match the field and square button ---------------- */
+.vt-studio-closeable-badge {
+  --vt-badge-h: var(--vt-studio-control-height, 44px);
+  box-sizing: border-box;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  max-height: var(--vt-studio-control-height, 44px);
+  border: 0 !important;
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .5);
+}
+
+.vt-studio-tag-editor .vt-studio-closeable-badge,
+.vt-studio-tag-editor__badge .vt-studio-closeable-badge {
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  max-height: var(--vt-studio-control-height, 44px);
+}
+
+.vt-studio-tag-editor {
+  min-height: calc(var(--vt-studio-control-height, 44px) + 2 * var(--vt-studio-control-stroke, 3px));
+}
+
+/* -- 12. Checkbox geometry per size bracket -------------------------------- */
+html body button.vt-studio-44-choice[data-vt-studio-control="true"] {
+  box-sizing: border-box;
+  width: var(--vt-studio-control-height, 44px);
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  border-width: var(--vt-studio-control-stroke, 3px);
+  border-radius: var(--vt-studio-control-radius, 6px) !important;
+}
+
+html body button.vt-studio-44-choice[data-vt-studio-control="true"].is-rect,
+html body button.vt-studio-44-choice[data-vt-studio-control="true"].is-checkbox.is-rect {
+  border-radius: var(--vt-studio-control-radius, 6px) !important;
+}
+
+/* -- 13. Double split counters and the double split bar toggle ------------- */
+.vt-studio-double-side-counter [data-vt-studio-split-rail] {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.vt-studio-side-counter__reset {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.vt-studio-side-counter__reset-icon {
+  display: grid;
+  place-items: center;
+  width: var(--vt-split-icon-size, 50%);
+  height: var(--vt-split-icon-size, 50%);
+}
+
+.vt-studio-side-counter__reset > svg,
+.vt-studio-side-counter__reset-icon > svg {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  stroke: currentColor;
+  stroke-width: var(--vt-split-icon-stroke, 1.9);
+}
+
+.vt-studio-side-counter__reset[data-spin="true"] .vt-studio-side-counter__reset-icon {
+  animation: vt-studio-counter-reset-spin 480ms cubic-bezier(.4, 0, .2, 1);
+}
+
+@keyframes vt-studio-counter-reset-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vt-studio-side-counter__reset:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65))
+    solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: calc(-1 * var(--vt-studio-control-stroke, 3px));
+}
+
+.vt-studio-side-counter__reset:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.vt-studio-double-side-counter__value {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0 8px;
+  color: var(--vt-studio-number-color, #000);
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .62);
+  font-weight: 1000;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vt-studio-double-split-bar-toggle [data-vt-studio-split-rail]:has(.vt-studio-double-split-bar-toggle__value) {
+  width: calc(var(--vt-studio-control-height, 44px) * 1.4);
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.4);
+  max-width: calc(var(--vt-studio-control-height, 44px) * 1.4);
+}
+
+
+/* -- Final 2026-12-13 primitive corrections --------------------------------- */
+/* The count badge is 50% larger at the standard tier and sits immediately to
+   the left of the chevron with a single small breathing gap. */
+html body .vt-studio-legend-count-badge {
+  --vt-legend-count-box: calc(var(--vt-legend-count-size, 28px) * 1.07);
+  margin: 0 6px 0 0;
+  font-size: calc(var(--vt-legend-count-box, 30px) * .62);
+}
+
+/* Show the complete trigger label. The old ellipsis treatment is forbidden;
+   clipping only becomes relevant for genuinely overlong copy. */
+html body .vt-studio-legend-trigger .vt-studio-legend-trigger-label {
+  text-overflow: clip;
+}
+
+/* Legend rows use the global Studio component text contract, including the
+   same fine text stroke as the closed trigger and every other component face. */
+html body .vt-studio-legend-menu .vt-studio-legend-option,
+html body .vt-studio-legend-menu .vt-studio-legend-option-text {
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+}
+
+/* Keep the canonical X geometry, but inset it inside the legend checkbox so
+   its diagonals never touch or cross the box perimeter. */
+html body .vt-studio-legend-option .vt-studio-44-choice.vt-studio-legend-checkbox svg {
+  width: 68% !important;
+  height: 68% !important;
+}
+
+/* GLOBAL CENTRING: split-left dropdown copy centres on the complete control,
+   not on the space left between the leading icon rail and trailing chevron. */
+html body .vt-studio-dropdown.is-split-left button[data-dropdown-trigger="true"] > [data-vt-studio-split-face] [data-vt-studio-split-label] {
+  position: absolute;
+  inset: 0;
+  grid-column: auto;
+  grid-row: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: calc(var(--vt-studio-control-height, 44px) + 10px);
+  text-align: center;
+}
+
+/* GLOBAL CENTRING: the double-split side counter value centres on the outer
+   shell even though both action rails are separate grid tracks. */
+html body .vt-studio-side-counter.vt-studio-double-side-counter > [data-vt-studio-split-label] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  text-align: center;
+}
+html body .vt-studio-side-counter.vt-studio-double-side-counter .vt-studio-double-side-counter__value {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}

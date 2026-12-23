@@ -1,0 +1,105 @@
+/* Auto-fit segmented controls: every option shows its full label (and icon rail); rows are packed to full width.
+   Loaded after studio-segmented-controls.css so these rules override the fixed-height, equal-width, clipped layout. */
+.vt-studio-segmented-control {
+  position: relative;
+  flex-direction: column;
+  height: auto;
+  container-type: inline-size;
+  container-name: vt-segmented;
+  --vt-segment-inner-radius: max(0px, calc(var(--vt-segment-radius, 6px) - (var(--vt-segment-stroke, 3px) * 1.5)));
+}
+.vt-studio-segmented-control__row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-segment-height, 44px);
+}
+.vt-studio-segmented-control__row + .vt-studio-segmented-control__row {
+  border-top: var(--vt-segment-stroke, 3px) solid #000;
+}
+.vt-studio-segmented-control .vt-studio-segmented-control__option {
+  flex: 1 1 max-content;
+  min-width: max-content;
+  overflow: visible;
+  border-radius: 0;
+}
+.vt-studio-segmented-control__row[data-vt-studio-segmented-row="0"] > .vt-studio-segmented-control__option:first-child { border-top-left-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-row="0"] > .vt-studio-segmented-control__option:last-child { border-top-right-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-last="true"] > .vt-studio-segmented-control__option:first-child { border-bottom-left-radius: var(--vt-segment-inner-radius); }
+.vt-studio-segmented-control__row[data-vt-studio-segmented-last="true"] > .vt-studio-segmented-control__option:last-child { border-bottom-right-radius: var(--vt-segment-inner-radius); }
+/* Label centering. The option grows to fill its row, so the label must grow with it and center its text inside
+   the space it owns. That space is bounded by the vertical dividers at both ends of the text section:
+   - Standard layout: the divider before this option (the previous option's right border) and this option's own
+     right border. The last option has no right border, so its far end is the control's outer border.
+   - Split-left layout (deliberate exception to the global centering rule): the divider between the icon rail and
+     the text section, and this option's right border. The icon rail takes its own width first, so the label
+     is centered in what remains and never relative to the whole button. */
+.vt-studio-segmented-control .vt-studio-segmented-control__label {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 1 1 auto;
+  min-width: max-content;
+  margin: 0;
+  text-align: center;
+  padding: 0 .4em;
+  overflow: visible;
+}
+.vt-studio-segmented-control .vt-studio-segmented-control__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: max-content;
+  height: var(--vt-segment-height, 44px);
+  visibility: hidden;
+  pointer-events: none;
+}
+.vt-studio-segmented-control__measure .vt-studio-segmented-control__option {
+  flex: 0 0 auto;
+  border-right: var(--vt-segment-stroke, 3px) solid #000;
+}
+
+/* Split-left selected text. The shared black-label rule in studio-segmented-controls.css excludes split-left
+   controls, so a selected split-left option kept the muted primary label tone while only its icon rail turned
+   black. The selected option's label, and its text stroke (which follows currentColor), are black in every
+   interaction state. */
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"],
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:hover,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:active,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:focus,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"]:focus-visible,
+.vt-studio-segmented-control[data-vt-studio-segmented-layout="split-left"] .vt-studio-segmented-control__option[data-selected="true"] .vt-studio-segmented-control__label {
+  color: #000;
+  -webkit-text-stroke-color: #000;
+}
+
+/* Narrow-column density: on narrow containers (phones) the large tiers scale their type, row height,
+   split-left icon tile and label padding together by one factor (--vt-seg-k), so the tile stays
+   proportional to the row and more options fit per row. The floor is 75% of the tier size; the
+   heavy uppercase look, strokes and borders are unchanged. Compact and smaller tiers are untouched.
+   The measure strip scales identically, so the row packer sees the real widths. */
+@container vt-segmented (max-width: 440px) {
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) :is(.vt-studio-segmented-control__row, .vt-studio-segmented-control__measure) {
+    --vt-seg-k: .85;
+    height: calc(var(--vt-segment-height, 44px) * var(--vt-seg-k));
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__option {
+    font-size: calc(var(--vt-segment-font-size, 38px) * var(--vt-seg-k));
+    --vt-studio-control-height: calc(var(--vt-segment-height, 44px) * var(--vt-seg-k));
+    --vt-split-icon-scale: var(--vt-seg-k);
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__label {
+    padding: 0 .3em;
+  }
+}
+@container vt-segmented (max-width: 380px) {
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) :is(.vt-studio-segmented-control__row, .vt-studio-segmented-control__measure) {
+    --vt-seg-k: .75;
+  }
+  .vt-studio-segmented-control:is([data-size="standard"], [data-size="supreme"]) .vt-studio-segmented-control__label {
+    padding: 0 .22em;
+  }
+}

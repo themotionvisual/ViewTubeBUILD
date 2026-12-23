@@ -1,6 +1,6 @@
 import React from "react"
-import { Captions, Check, ChevronDown, ChevronRight, Expand, FileText, Gauge, Image, Lightbulb, ListVideo, Menu, Minus, MoreHorizontal, Music, Pause, Play, Plus, Search, Settings2, SlidersHorizontal, Upload, Volume2, X } from "lucide-react"
-import { MiniSubToolbox, SubToolbox } from "../Toolbox"
+import { Captions, Check, ChevronDown, ChevronLeft, ChevronRight, Expand, FileText, Gauge, Image, Lightbulb, ListVideo, Menu, Minus, MoreHorizontal, Music, Pause, Play, Plus, Search, Settings2, SlidersHorizontal, Upload, Volume2, X } from "lucide-react"
+import { MiniSubToolbox, SubToolbox, SubToolboxDropdownControl } from "../Toolbox"
 import type { ToolboxControlLevel } from "../subtoolbox/tokens"
 import {
   SubToolboxAlert,
@@ -11,7 +11,7 @@ import {
   SubToolboxCarousel,
   SubToolboxCommandPalette,
   SubToolboxBadge,
-  SubToolboxButton,
+  PrimaryButton,
   SubToolboxButtonGroup,
   SubToolboxCheckControl,
   SubToolboxColorPicker,
@@ -22,11 +22,10 @@ import {
   SubToolboxDivider,
   SubToolboxDrawer,
   SubToolboxFieldLabel,
-  SubToolboxFileTarget,
   SubToolboxIconButton,
   SubToolboxInput,
-  SubToolboxLabeledInput,
-  SubToolboxLabeledTextArea,
+  SubToolboxInput20,
+  SubToolboxTextArea21,
   SubToolboxKnob,
   SubToolboxLinkButton,
   SubToolboxLoader,
@@ -71,6 +70,7 @@ import {
   SubToolboxSelectableTag,
   SubToolboxSkeleton,
   SubToolboxSettingsSwitch,
+  SubToolboxScriptBar,
   SubToolboxSlider,
   SubToolboxControllerSwitch,
   SubToolboxSplitField,
@@ -82,7 +82,6 @@ import {
   SubToolboxLed,
   SubToolboxLedDot,
   SubToolboxNameValueList,
-  SubToolboxStepper,
   SubToolboxSurface,
   SubToolboxTabs,
   SubToolboxTag,
@@ -95,47 +94,56 @@ import {
   SubToolboxTooltip,
   SubToolboxLegendTooltip,
   SubToolboxTree,
-  SubToolboxVideoSelector,
   ToolboxHeaderCollapseButton,
   ToolboxHeaderHelpButton,
   ToolboxHeaderIconRail,
   ToolboxHeaderTitle,
   ToolboxHeaderToggle,
 } from "../subtoolbox/SubToolboxPrimitives"
-import { SubToolboxKpiCard, SubToolboxSplitButton, SubToolboxSplitDropdown } from "../subtoolbox/SubToolboxSplitPrimitives"
+import { SubToolboxKpiCard, SubToolboxSplitDropdown } from "../subtoolbox/SubToolboxSplitPrimitives"
 import { VaultAssetModule, type VaultAssetModuleKind, type VaultAssetModuleVariant } from "../subtoolbox/VaultAssetModule"
+import { TagRankTag } from "../metadata/TagRankTag"
+import { EducationTimestampNotes } from "../metadata/EducationTimestampNotes"
+import { SubToolboxNestedSquareChoice, SubToolboxTagActionRow } from "../subtoolbox/SubToolboxCompoundPrimitives"
+import { StudioSplitLeftButton, StudioSplitRightButton, StudioDoubleSplitButton, StudioTwoLineButton, StudioSplitTwoLineButton, StudioDropdown, StudioSplitLeftDropdown, StudioSquareIconButton, StudioLegendMultiDropdown, StudioUploadFrame, StudioCounter, StudioLeftWordCounter, StudioSlider, StudioTextInput, StudioNumberInput, StudioTextArea } from "../../studio-ui/primitives/StudioControls"
 import "./studio-hub-primitive-migration-catalog.css"
 
 type StudioHubComponentLevel = ToolboxControlLevel
 
-const LEVELS: StudioHubComponentLevel[] = ["l0", "l1", "l2"]
+const STANDARD_LEVEL: StudioHubComponentLevel = "l1"
 
 export const STUDIO_HUB_MIGRATED_FAMILIES = [
-  "Primary Button",
-  "Secondary Button",
-  "Neutral Button",
-  "Destructive Button",
+  "Switches / Toggles / Radio / Checkbox",
+  "Studio Button Family",
   "Square Icon Button",
   "Split Left Button",
+  "Studio Dropdown Family",
+  "Studio Counter Family",
+  "Studio Slider Family",
+  "Loader Family",
+  "Tooltip Family",
+  "Skeleton Family",
+  "Data Stats Family",
+  "Scrollbar Family",
+  "LED Family",
+  "Toolbox Header Family",
   "Head Tail Action",
-  "Split Menu",
-  "Dropdown",
-  "Top Title Dropdown",
-  "Select Menu",
-  "Context Menu",
+  "Nested Square Choice",
+  "Tag-Adjacent Split Action Row",
+  "Multi-Section Script Bar",
+  "Ranked Metadata Tag",
+  "Education Timestamp Notes",
+  "Studio Text Input",
+  "Studio Text Area",
   "Text Input",
   "Textarea",
+  "20 Plain Input",
+  "21 Plain Text Area",
+  "137 Floating Label Input",
+  "138 Floating Label Text Area",
   "Split Search",
   "Number Field",
   "Input Action",
-  "Stepper",
-  "Slider",
-  "Range Slider",
-  "Toggle",
-  "Settings Switch",
-  "Checkbox",
-  "Radio",
-  "Segmented Choice",
   "Button Group",
   "Tag",
   "Removable Tag",
@@ -147,7 +155,6 @@ export const STUDIO_HUB_MIGRATED_FAMILIES = [
   "Progress Value",
   "KPI",
   "Stat Card",
-  "Tooltip",
   "Knob Dial",
   "Alphabetical Spectrum Tags",
   "Field Label",
@@ -167,15 +174,11 @@ export const STUDIO_HUB_MIGRATED_FAMILIES = [
   "Dialog",
   "Drawer",
   "Calendar",
-  "Loader",
-  "Skeleton",
   "Toast",
   "Popover",
   "Disclosure",
   "Divider",
   "Pagination",
-  "Controller Switch",
-  "LED Light",
   "Icon Rail Control",
   "Hover Card",
   "Meter",
@@ -185,9 +188,6 @@ export const STUDIO_HUB_MIGRATED_FAMILIES = [
   "Carousel",
   "Command Palette",
   "Metric Strip",
-  "Horizontal Scrollbar",
-  "Vertical Scrollbar",
-  "Data Stats Module",
   "Upload Frame",
   "Vault Landscape Asset",
   "Vault Landscape Swapped Asset",
@@ -196,34 +196,9 @@ export const STUDIO_HUB_MIGRATED_FAMILIES = [
   "Vault Audio Asset",
   "Vault Document Asset",
   "Tree View",
-  "Disabled Button",
-  "Disabled Split Button",
-  "Two Color Data Stats",
-  "Monochrome Data Stats",
-  "Tiny Data Stats",
-  "Tooltip Dark",
-  "Tooltip Color",
   "Dashboard Pill Tags",
   "Aspect Ratio Frame",
   "Toolbar",
-  "Toolbox Header Icon Rail",
-  "SubToolbox Header Icon Rail",
-  "Toolbox Header Title",
-  "SubToolbox Header Title",
-  "Toolbox Header Help",
-  "SubToolbox Header Help",
-  "Toolbox Header Collapse",
-  "SubToolbox Header Collapse",
-  "Toolbox Header Toggle",
-  "SubToolbox Header Toggle",
-  "LED Dot",
-  "Loader Progress",
-  "Loader Split",
-  "Loader Orbit",
-  "Loader Bars",
-  "Tooltip Visual Key",
-  "Skeleton Compact",
-  "Skeleton Media",
   "Media Control Button",
   "Media Play Toggle",
   "Media Seek Bar",
@@ -241,7 +216,6 @@ export const STUDIO_HUB_MIGRATED_FAMILIES = [
   "Media Review Panel",
   "Labeled Input",
   "Labeled Textarea",
-  "Video Selector",
   "Mini SubToolbox",
   "Full-Width Section Band",
   "Text + Badge Data Grid",
@@ -259,13 +233,14 @@ type CatalogPreviewGeometry = {
   portraitStack?: boolean
 }
 
-const CATALOG_PREVIEW_GEOMETRY: Partial<Record<StudioHubMigratedFamily, CatalogPreviewGeometry>> = {
+// Keys are the migrated families plus Toolbox-owned labels that are previewed here
+// from capture scripts without joining STUDIO_HUB_MIGRATED_FAMILIES (for example "LED Dot").
+const CATALOG_PREVIEW_GEOMETRY: { [family: string]: CatalogPreviewGeometry } = {
+  "Studio Dropdown Family": { mode: "compound", inlineUnits: 6.5, portraitStack: true },
+  "Studio Counter Family": { mode: "compound", inlineUnits: 5.8, portraitStack: true },
+  "Studio Slider Family": { mode: "compound", inlineUnits: 5.8, portraitStack: true },
+  "Switches / Toggles / Radio / Checkbox": { mode: "compound", inlineUnits: 8.2, portraitStack: true },
   "Square Icon Button": { mode: "fixed" },
-  "Toggle": { mode: "fixed" },
-  "Settings Switch": { mode: "fixed" },
-  "Checkbox": { mode: "fixed" },
-  "Radio": { mode: "fixed" },
-  "Controller Switch": { mode: "fixed" },
   "LED Dot": { mode: "fixed" },
   "Knob Dial": { mode: "fixed" },
   "Media Control Button": { mode: "fixed" },
@@ -277,10 +252,16 @@ const CATALOG_PREVIEW_GEOMETRY: Partial<Record<StudioHubMigratedFamily, CatalogP
   "Dropdown": { mode: "compound", inlineUnits: 4.75, portraitStack: true },
   "Select Menu": { mode: "compound", inlineUnits: 4.75, portraitStack: true },
   "Top Title Dropdown": { mode: "compound", inlineUnits: 4.9, portraitStack: true },
+  "Tone / Tension / Cinematic Dropdown": { mode: "compound", inlineUnits: 5.0, portraitStack: true },
+  "Nested Square Choice": { mode: "compound", inlineUnits: 4.8, portraitStack: true },
+  "Tag-Adjacent Split Action Row": { mode: "compound", inlineUnits: 6.2, portraitStack: true },
+  "Multi-Section Script Bar": { mode: "compound", inlineUnits: 7.0, portraitStack: true },
+  "Ranked Metadata Tag": { mode: "compound", inlineUnits: 4.5, portraitStack: true },
+  "Education Timestamp Notes": { mode: "field", inlineUnits: 6.2, portraitStack: true },
   "Split Search": { mode: "compound", inlineUnits: 5.15, portraitStack: true },
   "Input Action": { mode: "compound", inlineUnits: 4.7, portraitStack: true },
   "Stepper": { mode: "compound", inlineUnits: 3.2, portraitStack: true },
-  "Segmented Choice": { mode: "compound", inlineUnits: 4.2, portraitStack: true },
+  "Studio Left Word Counter": { mode: "compound", inlineUnits: 3.2, portraitStack: true },
   "Button Group": { mode: "compound", inlineUnits: 4.1, portraitStack: true },
   "Progress Value": { mode: "compound", inlineUnits: 4.8, portraitStack: true },
   "Pagination": { mode: "compound", inlineUnits: 4.6, portraitStack: true },
@@ -338,7 +319,6 @@ const CATALOG_PREVIEW_GEOMETRY: Partial<Record<StudioHubMigratedFamily, CatalogP
   "Media Review Panel": { mode: "canvas", inlineUnits: 10.8, portraitStack: true },
   "Labeled Input": { mode: "field", inlineUnits: 5.2, portraitStack: true },
   "Labeled Textarea": { mode: "field", inlineUnits: 6.2, portraitStack: true },
-  "Video Selector": { mode: "canvas", inlineUnits: 7.4, portraitStack: true },
   "Mini SubToolbox": { mode: "canvas", inlineUnits: 6.4, portraitStack: true },
   "Full-Width Section Band": { mode: "field", inlineUnits: 6.4, portraitStack: true },
   "Text + Badge Data Grid": { mode: "canvas", inlineUnits: 8.2, portraitStack: true },
@@ -370,6 +350,7 @@ const PrimitiveMigrationControl: React.FC<{
   level: StudioHubComponentLevel
 }> = ({ name, level }) => {
   const [stepperValue, setStepperValue] = React.useState(5)
+  const [wordCounterValue, setWordCounterValue] = React.useState(1)
   const [toggleOn, setToggleOn] = React.useState(true)
   const [settingsOn, setSettingsOn] = React.useState(true)
   const [checkboxOn, setCheckboxOn] = React.useState(true)
@@ -377,6 +358,12 @@ const PrimitiveMigrationControl: React.FC<{
   const [segmentChoice, setSegmentChoice] = React.useState("A")
   const [groupChoice, setGroupChoice] = React.useState("ONE")
   const [menuChoice, setMenuChoice] = React.useState("OPTION 1")
+  const [privacyChoice, setPrivacyChoice] = React.useState("PUBLIC")
+  const [legendFilters, setLegendFilters] = React.useState<string[]>(["VIDEOS"])
+  const [toneChoice, setToneChoice] = React.useState("CINEMATIC")
+  const [nestedChoice, setNestedChoice] = React.useState("HOOK")
+  const [educationNotes, setEducationNotes] = React.useState("0:00 Open with the central question\n1:25 Explain the key evidence")
+  const [tagActionStatus, setTagActionStatus] = React.useState("")
   const [sliderValue, setSliderValue] = React.useState(62)
   const [rangeLow, setRangeLow] = React.useState(22)
   const [rangeHigh, setRangeHigh] = React.useState(76)
@@ -415,25 +402,147 @@ const PrimitiveMigrationControl: React.FC<{
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`
   }, [])
 
+  // Keep all binary and segmented choice controls discoverable together.
+  // Each preview is the actual production primitive, not a catalog imitation.
+  if (name === "Switches / Toggles / Radio / Checkbox") {
+    return (
+      <div className="vt-catalog-choice-family" role="group" aria-label="Switches, toggles, radio buttons, and checkboxes">
+        <div className="vt-catalog-choice-specimen">
+          <span>TOGGLE</span>
+          <SubToolboxToggleSwitch level={level} pressed={toggleOn} aria-label="Toggle" onClick={() => setToggleOn((value) => !value)} />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>WORD TOGGLE</span>
+          <SubToolboxSegmentedToggle level={level} options={[{ value: "show", label: "SHOW" }, { value: "hide", label: "HIDE" }]} value={toggleOn ? "show" : "hide"} onValueChange={(value) => setToggleOn(value === "show")} ariaLabel="Word toggle" />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>SETTINGS SWITCH</span>
+          <SubToolboxSettingsSwitch level={level} pressed={settingsOn} aria-label="Settings switch" onClick={() => setSettingsOn((value) => !value)} />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>CHECKBOX</span>
+          <SubToolboxCheckControl level={level} checked={checkboxOn} aria-label="Checkbox" onClick={() => setCheckboxOn((value) => !value)} />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>RADIO</span>
+          <SubToolboxRadioControl level={level} checked={radioOn} aria-label="Radio" onClick={() => setRadioOn((value) => !value)} />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>SEGMENTED CHOICE</span>
+          <SubToolboxSegmentedToggle level={level} style={{ ["--vt-segment-count" as string]: 3 } as React.CSSProperties} options={[{ value: "A", label: "A" }, { value: "B", label: "B" }, { value: "C", label: "C" }]} value={segmentChoice} onValueChange={setSegmentChoice} />
+        </div>
+        <div className="vt-catalog-choice-specimen">
+          <span>CONTROLLER SWITCH</span>
+          <SubToolboxControllerSwitch level={level} pressed={controllerOn} onClick={() => setControllerOn((value) => !value)} />
+        </div>
+      </div>
+    )
+  }
+
   // Primitive track rule: only production primitives + shared CSS render here.
   // Unmigrated hardcoded families remain exclusively in the frozen baseline.
+  if (name === "Studio Button Family") {
+    return (
+      <div className="vt-catalog-button-family" role="group" aria-label="Standard button family">
+        <div className="vt-catalog-family-variant"><span>PRIMARY</span><PrimaryButton level={level}>SAVE</PrimaryButton></div>
+        <div className="vt-catalog-family-variant"><span>SECONDARY</span><PrimaryButton level={level} tone="neutral">CANCEL</PrimaryButton></div>
+        <div className="vt-catalog-family-variant"><span>NEUTRAL</span><PrimaryButton level={level} tone="ink">OPEN</PrimaryButton></div>
+        <div className="vt-catalog-family-variant"><span>DESTRUCTIVE</span><PrimaryButton level={level} tone="danger">DELETE</PrimaryButton></div>
+        <div className="vt-catalog-family-variant"><span>DISABLED</span><PrimaryButton level={level} disabled>UNAVAILABLE</PrimaryButton></div>
+        <details className="vt-catalog-variants"><summary>VARIANTS</summary><p>Primary, secondary, neutral, destructive, and disabled are tones/states of the same standard button system. Split and square-icon buttons remain in their own geometry families.</p></details>
+      </div>
+    )
+  }
+
   if (name === "Primary Button" || name === "Secondary Button" || name === "Neutral Button" || name === "Destructive Button") {
-    return <SubToolboxButton level={level}>{name.replace(" Button", "")}</SubToolboxButton>
+    return <PrimaryButton level={level} tone={name === "Destructive Button" ? "danger" : name === "Neutral Button" || name === "Secondary Button" ? "neutral" : "accent"}>{name.replace(" Button", "")}</PrimaryButton>
+  }
+  if (name === "Studio Dropdown Family") {
+    const options = ["OPTION 1", "OPTION 2", "OPTION 3"].map((option) => ({ value: option, label: option }));
+    const filterOptions = ["VIDEOS", "SHORTS", "LIVE", "PLAYLISTS"].map((option) => ({ value: option, label: option }));
+    const privacyOptions = ["PUBLIC", "UNLISTED", "PRIVATE"].map((option) => ({ value: option, label: option }));
+    return (
+      <div className="vt-catalog-dropdown-family" role="group" aria-label="Dropdown and menu primitive family">
+        <div className="vt-catalog-family-variant"><span>SIMPLE</span><StudioDropdown sizeVariant="standard" value={menuChoice} options={options} onChange={setMenuChoice} ariaLabel="Standard dropdown" placeholder="CHOOSE" /></div>
+        <div className="vt-catalog-family-variant"><span>SPLIT LEFT</span><StudioSplitLeftDropdown sizeVariant="standard" value={menuChoice} options={options} onChange={setMenuChoice} ariaLabel="Split-left dropdown" placeholder="CHOOSE" /></div>
+        <div className="vt-catalog-family-variant"><span>SPLIT MENU</span><SubToolboxSplitDropdown level={level} value={menuChoice} options={options.map((option) => ({ ...option, icon: <Menu /> }))} onChange={setMenuChoice} icon={<Menu />} chevron={<ChevronDown />} ariaLabel="Split menu" /></div>
+        <div className="vt-catalog-family-variant"><span>TITLE LABEL</span><SubToolboxTopTitleDropdown level={level} label="PRIVACY" value={privacyChoice} options={privacyOptions} onValueChange={setPrivacyChoice} ariaLabel="Publishing dropdown" /></div>
+        <div className="vt-catalog-family-variant"><span>MULTI-SELECT</span><StudioLegendMultiDropdown level={level} label="MULTI SELECT" options={filterOptions} value={legendFilters} onChange={setLegendFilters} sizeVariant="standard" placeholder="ANY" clearLabel="CLEAR ALL" /></div>
+        <div className="vt-catalog-family-variant"><span>SELECT MENU</span><SubToolboxMenu level={level} variant="select" value={menuChoice} options={options} onValueChange={setMenuChoice} triggerLabel={menuChoice} ariaLabel="Select menu" /></div>
+        <div className="vt-catalog-family-variant"><span>CONTEXT MENU</span><SubToolboxMenu level={level} variant="context" value={menuChoice} options={options} onValueChange={setMenuChoice} triggerLabel="MORE" ariaLabel="Context menu" /></div>
+        <div className="vt-catalog-family-variant"><span>TONE / STYLE</span><SubToolboxDropdownControl label="TONE / TENSION / STYLE" value={toneChoice} options={["TONE", "TENSION", "CINEMATIC"]} onChange={setToneChoice} tone="pink" className="w-full" /></div>
+        <details className="vt-catalog-variants"><summary>VARIANTS</summary><p>Simple, split-left, split menu, title-label, multi-select, select, context, and tone/style variants belong together. All specimens use their production primitives.</p></details>
+      </div>
+    )
+  }
+  if (name === "Split Left Button") {
+    return (
+      <div className="vt-catalog-split-button-family">
+        <StudioSplitLeftButton sizeVariant="standard" icon={<ChevronLeft />} aria-label="Split left button">LEFT</StudioSplitLeftButton>
+        <StudioSplitRightButton sizeVariant="standard" icon={<ChevronRight />} aria-label="Split right button">RIGHT</StudioSplitRightButton>
+        <StudioDoubleSplitButton sizeVariant="standard" leftIcon={<ChevronLeft />} rightIcon={<ChevronRight />} aria-label="Double split button">DOUBLE</StudioDoubleSplitButton>
+        <StudioTwoLineButton sizeVariant="standard" firstLine="PRIMARY" secondLine="SECOND LINE" aria-label="Two-line button" />
+        <StudioSplitTwoLineButton sizeVariant="standard" icon={<ChevronLeft />} firstLine="PRIMARY" secondLine="SECOND LINE" aria-label="Two-line split button" />
+        <details className="vt-catalog-variants"><summary>VARIANTS</summary><p>Split-left, split-right, double-split, two-line, and two-line split stay together in this family. The representative size is standard.</p></details>
+      </div>
+    )
+  }
+  if (name === "Studio Counter Family") {
+    return (
+      <div className="vt-catalog-counter-family" role="group" aria-label="Counter primitive family">
+        <div className="vt-catalog-family-variant"><span>SIDE COUNTER</span><StudioCounter layout="right" size="standard" value={sliderValue} onValueChange={setSliderValue} ariaLabel="Split-right counter" /></div>
+        <div className="vt-catalog-family-variant"><span>DOUBLE-SIDE</span><StudioCounter size="standard" value={sliderValue} onValueChange={setSliderValue} ariaLabel="Double-side counter" /></div>
+        <div className="vt-catalog-family-variant"><span>LEFT COUNTER</span><StudioCounter layout="left" size="standard" value={sliderValue} onValueChange={setSliderValue} ariaLabel="Split-left counter" /></div>
+        <div className="vt-catalog-family-variant"><span>WORD COUNTER</span><StudioLeftWordCounter size="standard" value={wordCounterValue} onValueChange={setWordCounterValue} ariaLabel="Word counter" /></div>
+        <details className="vt-catalog-variants"><summary>VARIANTS</summary><p>Side, double-side, left-rail, and word-option counters share the standard counter family. Numeric counter rails use secondary fill; the word counter defaults to primary fill with black text. Background alternatives belong here rather than as duplicate representatives.</p></details>
+      </div>
+    )
+  }
+  if (name === "Studio Slider Family") {
+    return (
+      <div className="vt-catalog-slider-family" role="group" aria-label="Slider primitive family">
+        <div className="vt-catalog-family-variant"><span>VALUE SLIDER</span><SubToolboxSlider level={level} value={sliderValue} onValueChange={setSliderValue} railIcon={<span>S</span>} onReset={() => setSliderValue(62)} /></div>
+        <div className="vt-catalog-family-variant"><span>RANGE SLIDER</span><SubToolboxRangeSlider level={level} low={rangeLow} high={rangeHigh} onLowChange={setRangeLow} onHighChange={setRangeHigh} railIcon={<SlidersHorizontal />} onReset={() => { setRangeLow(22); setRangeHigh(76) }} /></div>
+        <div className="vt-catalog-family-variant"><span>DOUBLE-SPLIT</span><StudioSlider layout="double" size="standard" value={sliderValue} onValueChange={setSliderValue} ariaLabel="Double split slider" /></div>
+        <div className="vt-catalog-family-variant"><span>WORD VALUE</span><StudioSlider layout="left" size="standard" value={sliderValue} onValueChange={setSliderValue} ariaLabel="Split-left slider" /></div>
+        <details className="vt-catalog-variants"><summary>VARIANTS</summary><p>Single-value, range, double-split, and word-value sliders live in one family. Active center fill is primary; split sections and rails are secondary.</p></details>
+      </div>
+    )
   }
   if (name === "Square Icon Button") {
     return <SubToolboxIconButton level={level} icon={<Settings2 />} ariaLabel="Settings" />
   }
+  if (name === "Studio Text Input") {
+    return <StudioTextInput sizeVariant="standard" aria-label="Canonical Studio text input" placeholder="TYPE HERE" data-vt-library-component="StudioTextInput" />
+  }
+  if (name === "Studio Text Area") {
+    return <StudioTextArea sizeVariant="standard" aria-label="Canonical Studio text area" placeholder="TYPE DESCRIPTION" data-vt-library-component="StudioTextArea" />
+  }
   if (name === "Text Input") {
-    return <SubToolboxInput level={level} type="text" defaultValue="TEXT INPUT" />
+    return <StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue="TEXT INPUT" aria-label="Text input primitive" />
   }
   if (name === "Textarea") {
-    return <SubToolboxTextArea level={level} defaultValue="DESCRIPTION" />
+    return <StudioTextArea sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue="DESCRIPTION" aria-label="Textarea primitive" />
   }
   if (name === "Stepper") {
-    return <SubToolboxStepper level={level} value={stepperValue} decreaseIcon={<Minus />} increaseIcon={<Plus />} onDecrease={() => setStepperValue((value) => value - 1)} onIncrease={() => setStepperValue((value) => value + 1)} />
+    return <StudioCounter layout="right" size={level === "l2" ? "compact" : "standard"} value={stepperValue} onValueChange={setStepperValue} ariaLabel="Demo value" />
+  }
+  if (name === "Studio Left Word Counter") {
+    return (
+      <div className="vt-catalog-word-counter-family">
+        <StudioLeftWordCounter size="standard" value={wordCounterValue} onValueChange={setWordCounterValue} ariaLabel="Word counter" />
+        <details className="vt-catalog-variants">
+          <summary>VARIANTS</summary>
+          <p>Secondary value fill: add the <code>is-reversed</code> class. The representative above stays primary-filled with black text.</p>
+        </details>
+      </div>
+    )
   }
   if (name === "Toggle") {
     return <SubToolboxToggleSwitch level={level} pressed={toggleOn} aria-label="Toggle" onClick={() => setToggleOn((value) => !value)} />
+  }
+  if (name === "Vertical Word Toggle") {
+    return <SubToolboxSegmentedToggle className="vt-catalog-vertical-word-toggle" level={level} options={[{ value: "show", label: "SHOW" }, { value: "hide", label: "HIDE" }]} value={toggleOn ? "show" : "hide"} onValueChange={(value) => setToggleOn(value === "show")} ariaLabel="Vertical word toggle" />
   }
   if (name === "Checkbox") {
     return <SubToolboxCheckControl level={level} checked={checkboxOn} aria-label="Checkbox" onClick={() => setCheckboxOn((value) => !value)} />
@@ -451,10 +560,16 @@ const PrimitiveMigrationControl: React.FC<{
     return <SubToolboxBadge level={level}>BADGE</SubToolboxBadge>
   }
   if (name === "Status Badge") {
-    return <SubToolboxStatusBadge level={level}>READY</SubToolboxStatusBadge>
+    return (
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, minWidth: 0 }}>
+        <SubToolboxStatusBadge level={level} variant="outlined" tone="blue" dense>STATUS: NEVER</SubToolboxStatusBadge>
+        <SubToolboxStatusBadge level={level} variant="outlined" tone="cyan" dense>RESULT: 0 RECORDS</SubToolboxStatusBadge>
+        <SubToolboxStatusBadge level={level} variant="outlined" tone="green" dense>OPTIONS: METADATA</SubToolboxStatusBadge>
+      </div>
+    )
   }
   if (name === "Split Left Button" || name === "Head Tail Action") {
-    return <SubToolboxSplitButton level={level} icon={name === "Head Tail Action" ? <ChevronRight /> : <Settings2 />}>{name === "Head Tail Action" ? "Action" : "Settings"}</SubToolboxSplitButton>
+    return <StudioSplitLeftButton heightVariant={level === "l2" ? "28" : "44"} tone={name === "Head Tail Action" ? "neutral" : "accent"} icon={name === "Head Tail Action" ? <ChevronRight /> : <Settings2 />}>{name === "Head Tail Action" ? "Action" : "Settings"}</StudioSplitLeftButton>
   }
   if (name === "Split Menu") {
     return <SubToolboxSplitDropdown
@@ -474,6 +589,59 @@ const PrimitiveMigrationControl: React.FC<{
   if (name === "Dropdown" || name === "Select Menu" || name === "Context Menu") {
     return <SubToolboxMenu level={level} variant={name === "Context Menu" ? "context" : name === "Select Menu" ? "select" : "dropdown"} value={menuChoice} options={["OPTION 1","OPTION 2","OPTION 3"].map((option) => ({ value: option, label: option }))} onValueChange={setMenuChoice} triggerLabel={name === "Dropdown" ? "MENU" : menuChoice} triggerIcon={<MoreHorizontal />} chevronIcon={<ChevronDown />} ariaLabel={name} />
   }
+  if (name === "Tone / Tension / Cinematic Dropdown") {
+    return <SubToolboxDropdownControl
+      label="TONE / TENSION / STYLE"
+      value={toneChoice}
+      options={["TONE", "TENSION", "CINEMATIC"]}
+      onChange={setToneChoice}
+      tone="pink"
+      className="w-full"
+    />
+  }
+  if (name === "Nested Square Choice") {
+    return <SubToolboxNestedSquareChoice
+      level={level}
+      ariaLabel="Refinement target"
+      value={nestedChoice}
+      onChange={setNestedChoice}
+      options={[
+        { value: "HOOK", label: "Hook", description: "Opening / first seconds" },
+        { value: "PROOF", label: "Proof", description: "Evidence / detail" },
+        { value: "CTA", label: "CTA", description: "Next action" },
+      ]}
+    />
+  }
+  if (name === "Tag-Adjacent Split Action Row") {
+    return <SubToolboxTagActionRow
+      level={level}
+      tags={editorTags}
+      onTagsChange={setEditorTags}
+      actionStatus={tagActionStatus}
+      onAction={(action) => setTagActionStatus(`${action.toUpperCase()} ACTION SELECTED`)}
+    />
+  }
+  if (name === "Multi-Section Script Bar") {
+    return <SubToolboxScriptBar
+      level={level}
+      aria-label="Example script section timeline"
+      segments={[
+        { id: "hook", label: "HOOK", minutes: 0.5, words: 65, durationLabel: "0:30", color: "var(--pair-a)" },
+        { id: "proof", label: "PROOF", minutes: 1.2, words: 160, durationLabel: "1:12", color: "var(--pair-b)" },
+        { id: "story", label: "STORY", minutes: 1.8, words: 240, durationLabel: "1:48", color: "#CCFF00" },
+        { id: "cta", label: "CTA", minutes: 0.5, words: 60, durationLabel: "0:30", color: "#FF77D6" },
+      ]}
+    />
+  }
+  if (name === "Ranked Metadata Tag") {
+    return <div className="flex flex-wrap items-center gap-1">
+      <TagRankTag tag="NAPOLEON" analysis={{ tag: "NAPOLEON", score: 92, searchVolume: 18400, competition: 4100, rank: 4, tripleKeyword: false }} componentLevel={level === "l0" ? "l1" : level} />
+      <TagRankTag tag="CAMPAIGN" analysis={{ tag: "CAMPAIGN", score: 74, searchVolume: 8200, competition: 3900, rank: 18, tripleKeyword: true }} componentLevel={level === "l0" ? "l1" : level} />
+    </div>
+  }
+  if (name === "Education Timestamp Notes") {
+    return <EducationTimestampNotes embedded value={educationNotes} onChange={setEducationNotes} />
+  }
   if (name === "Top Title Dropdown") {
     return <SubToolboxTopTitleDropdown
       level={level}
@@ -485,11 +653,28 @@ const PrimitiveMigrationControl: React.FC<{
      
     />
   }
-  if (name === "Split Search") {
-    return <SubToolboxSplitField level={level} variant="search" icon={<Search />} actionIcon={<X />} actionLabel="Clear search" onAction={() => setSearchQuery("")} inputProps={{ "aria-label": "Search", placeholder: "SEARCH", value: searchQuery, onChange: (event) => setSearchQuery(event.target.value) }} />
+  if (name === "Legend Multi Dropdown") {
+    const options = ["VIDEOS", "SHORTS", "LIVE", "PLAYLISTS", "PODCASTS", "MUSIC"].map((option) => ({ value: option, label: option }))
+    return <StudioLegendMultiDropdown
+      level={level}
+      label="FILTERS"
+      options={options}
+      value={legendFilters}
+      onChange={setLegendFilters}
+      sizeVariant={level === "l0" ? "standard" : "compact"}
+      placeholder="ANY"
+      clearLabel="CLEAR ALL"
+    />
   }
+  if (name === "Split Search") {
+    return <div className="flex min-w-0 items-center gap-1"><StudioTextInput sizeVariant={level === "l2" ? "compact" : "standard"} aria-label="Search" placeholder="SEARCH" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} /><StudioSquareIconButton sizeVariant={level === "l2" ? "compact" : "standard"} icon={<X aria-hidden="true" />} label="Clear search" onClick={() => setSearchQuery("")} /></div>
+  }
+  if (name === "20 Plain Input") return <StudioTextInput sizeVariant="standard" defaultValue="TEXT INPUT" />
+  if (name === "21 Plain Text Area") return <StudioTextArea sizeVariant="compact" defaultValue="TEXT AREA" />
+  if (name === "137 Floating Label Input") return <StudioTextInput variant="floating-label" sizeVariant="standard" label="TITLE" aria-label="Title" />
+  if (name === "138 Floating Label Text Area") return <StudioTextArea variant="floating-label" sizeVariant="compact" label="DESCRIPTION" aria-label="Description" />
   if (name === "Number Field") {
-    return <SubToolboxInput level={level} type="number" defaultValue="25" />
+    return <StudioNumberInput sizeVariant={level === "l2" ? "compact" : "standard"} defaultValue={25} aria-label="Number field primitive" />
   }
   if (name === "Input Action") {
     return <SubToolboxSplitField level={level} variant="action" actionIcon={<Plus />} actionLabel="Add item" onAction={() => setActionDraft("")} inputProps={{ "aria-label": "Add item", placeholder: "ADD ITEM", value: actionDraft, onChange: (event) => setActionDraft(event.target.value) }} />
@@ -513,7 +698,7 @@ const PrimitiveMigrationControl: React.FC<{
     return <SubToolboxSelectableTag level={level} selected={selectableTagOn} selectedIcon={<Check />} unselectedIcon={<Plus />} onClick={() => setSelectableTagOn((value) => !value)}>{selectableTagOn ? "SELECTED" : "SELECT"}</SubToolboxSelectableTag>
   }
   if (name === "Tag Editor") {
-    return <SubToolboxTagEditor level={level} tags={editorTags} onTagsChange={setEditorTags} addIcon={<Plus />} saveIcon={<Check />} removeIcon={<X />} />
+    return <SubToolboxTagEditor level={level} label="TAGS" tags={editorTags} onTagsChange={setEditorTags} spectrum tagLevel={level} addIcon={<Plus />} saveIcon={<Check />} removeIcon={<X />} />
   }
   if (name === "Progress Bar") {
     return <SubToolboxProgressBar level={level} value={68} />
@@ -660,7 +845,7 @@ const PrimitiveMigrationControl: React.FC<{
   if (name === "Toast") {
     return toastVisible
       ? <SubToolboxToast level={level} tone="success" title="SAVED" detail="Changes are ready." onDismiss={() => setToastVisible(false)} />
-      : <SubToolboxButton level={level} onClick={() => setToastVisible(true)}>SHOW TOAST</SubToolboxButton>
+      : <PrimaryButton level={level} onClick={() => setToastVisible(true)}>SHOW TOAST</PrimaryButton>
   }
   if (name === "Popover") {
     return <SubToolboxPopover level={level} trigger="OPTIONS" title="OPTIONS"><strong>Popover content</strong></SubToolboxPopover>
@@ -722,7 +907,7 @@ const PrimitiveMigrationControl: React.FC<{
     return <SubToolboxDataStats level={level} label="TOTAL VIEWS" value="128,442" delta="+12.4%" variant="standard" />
   }
   if (name === "Upload Frame") {
-    return <SubToolboxFileTarget level={level} label="DROP OR CHOOSE FILE" icon={<Upload />} minHeight={level === "l0" ? 176 : level === "l1" ? 144 : 112} />
+    return <StudioUploadFrame sizeVariant={level === "l2" ? "compact" : "standard"} accept="image/*,video/*" aria-label="Studio Hub upload frame example" />
   }
   if (name.startsWith("Vault ")) {
     const moduleKind: VaultAssetModuleKind = name.includes("Audio")
@@ -756,12 +941,10 @@ const PrimitiveMigrationControl: React.FC<{
         selected={vaultSelected}
         tags={vaultTags}
         sharedTags={["APPLE", "BATTLE", "CAMERA", "HISTORY", "NAPOLEON", "THUMBNAIL", "VIDEO", "YOUTUBE"]}
-        notes={vaultNotes}
         paletteIndex={7}
         onSelectedChange={setVaultSelected}
         onTitleChange={setVaultTitle}
         onTagsChange={setVaultTags}
-        onNotesChange={setVaultNotes}
       />
     )
   }
@@ -909,38 +1092,25 @@ const PrimitiveMigrationControl: React.FC<{
     />
   }
   if (name === "Labeled Input") {
-    return <SubToolboxLabeledInput level={level} overlayLabel="TITLE" defaultValue="EGYPT PART CLASH COPY" placeholder=" " aria-label="Labeled title input" />
+    return <StudioTextInput variant="floating-label" level={level} sizeVariant="standard" label="TITLE" aria-label="Title" autoComplete="off" />
   }
   if (name === "Labeled Textarea") {
-    return <SubToolboxLabeledTextArea level={level} overlayLabel="DESCRIPTION" defaultValue="A long-form video description fills the field while its contextual label remains behind the text until focus." placeholder=" " aria-label="Labeled description textarea" />
-  }
-  if (name === "Video Selector") {
-    return <SubToolboxVideoSelector
-      level={level}
-      value="a"
-      options={[
-        { value: "a", title: "EGYPT PART CLASH COPY", dateLabel: "SEP 24 26", durationLabel: "0:35" },
-        { value: "b", title: "THE ENTIRE NAPOLEONIC CAMPAIGN EXPLAINED IN ONE VERY LONG VIDEO TITLE", dateLabel: "SEP 20 26", durationLabel: "12:44" },
-      ]}
-      searchValue=""
-      onSearchValueChange={() => undefined}
-      searchIcon={<Search size={18} strokeWidth={3} />}
-    />
+    return <StudioTextArea variant="floating-label" level={level} sizeVariant="standard" label="DESCRIPTION" defaultValue="A long-form video description demonstrates the raised label while preserving the larger writing area." aria-label="Description" />
   }
   if (name === "Mini SubToolbox") {
     return <MiniSubToolbox
       title="Thumbnail"
       icon={<Image size={18} strokeWidth={3} />}
-      actions={<><SubToolboxButton level="l2">Upload</SubToolboxButton><SubToolboxButton level="l2">Generate</SubToolboxButton></>}
+      actions={<><PrimaryButton level="l2">Upload</PrimaryButton><PrimaryButton level="l2">Generate</PrimaryButton></>}
     >
       <SubToolboxAspectRatioFrame level={level} ratio="16:9"><Image /></SubToolboxAspectRatioFrame>
     </MiniSubToolbox>
   }
   if (name === "Disabled Button") {
-    return <SubToolboxButton level={level} disabled>DISABLED</SubToolboxButton>
+    return <PrimaryButton level={level} disabled>DISABLED</PrimaryButton>
   }
   if (name === "Disabled Split Button") {
-    return <SubToolboxSplitButton level={level} icon={<Settings2 />} disabled>DISABLED</SubToolboxSplitButton>
+    return <StudioSplitLeftButton heightVariant={level === "l2" ? "28" : "44"} icon={<Settings2 />} disabled>DISABLED</StudioSplitLeftButton>
   }
   if (name === "Two Color Data Stats") {
     return <SubToolboxDataStats level={level} label="VIEWS" value="128K" delta="+12%" variant="two-color" />
@@ -964,7 +1134,7 @@ const PrimitiveMigrationControl: React.FC<{
     return <SubToolboxAspectRatioFrame level={level} ratio="16:9" label="16:9"><Image /></SubToolboxAspectRatioFrame>
   }
   if (name === "Toolbar") {
-    return <SubToolboxToolbar level={level} leading={<strong>TOOLS</strong>} trailing={<SubToolboxIconButton level={level} icon={<Settings2 />} ariaLabel="Toolbar settings" />}><SubToolboxButton level={level}>EDIT</SubToolboxButton><SubToolboxButton level={level}>SAVE</SubToolboxButton></SubToolboxToolbar>
+    return <SubToolboxToolbar level={level} leading={<strong>TOOLS</strong>} trailing={<SubToolboxIconButton level={level} icon={<Settings2 />} ariaLabel="Toolbar settings" />}><PrimaryButton level={level}>EDIT</PrimaryButton><PrimaryButton level={level}>SAVE</PrimaryButton></SubToolboxToolbar>
   }
   if (name === "Toolbox Header Icon Rail") {
     return <div style={{ height: 80, display: "flex" }}><ToolboxHeaderIconRail level="toolbox" backgroundColor="var(--pair-b)"><Settings2 /></ToolboxHeaderIconRail></div>
@@ -997,6 +1167,85 @@ const PrimitiveMigrationControl: React.FC<{
     return <ToolboxHeaderToggle level="subtoolbox" value={headerMode} onValueChange={setHeaderMode} options={[{ value: "A", label: "A" }, { value: "B", label: "B" }]} />
   }
 
+  if (name === "Loader Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Loader variants">
+        <div className="vt-catalog-family-variant"><span>SPINNER</span><SubToolboxLoader level={level} variant="spinner" label="LOADING" /></div>
+        <div className="vt-catalog-family-variant"><span>PROGRESS</span><SubToolboxLoader level={level} variant="progress" label="LOADING" /></div>
+        <div className="vt-catalog-family-variant"><span>SPLIT</span><SubToolboxLoader level={level} variant="split" label="LOADING" /></div>
+        <div className="vt-catalog-family-variant"><span>ORBIT</span><SubToolboxLoader level={level} variant="orbit" label="LOADING" /></div>
+        <div className="vt-catalog-family-variant"><span>BARS</span><SubToolboxLoader level={level} variant="bars" label="LOADING" /></div>
+      </div>
+    )
+  }
+
+  if (name === "Tooltip Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Tooltip variants">
+        <div className="vt-catalog-family-variant"><span>STANDARD</span><SubToolboxTooltip level={level} content="TOOLTIP" /></div>
+        <div className="vt-catalog-family-variant"><span>DARK</span><SubToolboxTooltip level={level} variant="dark" content="TOOLTIP" /></div>
+        <div className="vt-catalog-family-variant"><span>COLOR</span><SubToolboxTooltip level={level} variant="color" content="TOOLTIP" /></div>
+        <div className="vt-catalog-family-variant"><span>VISUAL KEY</span><SubToolboxLegendTooltip level={level} title="VISUAL KEY" triggerLabel="KEY" items={[{ label: "READY", detail: "Complete and available", color: "#3FEE56", icon: <Check /> }, { label: "IN REVIEW", detail: "Needs creator attention", color: "#FFDA47", icon: <Lightbulb /> }, { label: "MEDIA", detail: "Visual or asset reference", color: "#36E0F6", icon: <Image /> }]} /></div>
+      </div>
+    )
+  }
+
+  if (name === "Skeleton Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Skeleton loading variants">
+        <div className="vt-catalog-family-variant"><span>LINES</span><SubToolboxSkeleton level={level} lines={3} /></div>
+        <div className="vt-catalog-family-variant"><span>COMPACT</span><SubToolboxSkeleton level={level} variant="compact" /></div>
+        <div className="vt-catalog-family-variant"><span>MEDIA 16:9</span><SubToolboxSkeleton level={level} variant="media" ratio="16:9" /></div>
+      </div>
+    )
+  }
+
+  if (name === "Data Stats Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Data stats variants">
+        <div className="vt-catalog-family-variant"><span>STANDARD</span><SubToolboxDataStats level={level} label="TOTAL VIEWS" value="128,442" delta="+12.4%" variant="standard" /></div>
+        <div className="vt-catalog-family-variant"><span>TWO COLOR</span><SubToolboxDataStats level={level} label="VIEWS" value="128K" delta="+12%" variant="two-color" /></div>
+        <div className="vt-catalog-family-variant"><span>MONOCHROME</span><SubToolboxDataStats level={level} label="WATCH TIME" value="4.8K" delta="+8%" variant="monochrome" /></div>
+        <div className="vt-catalog-family-variant"><span>TINY</span><SubToolboxDataStats level={level} label="CTR" value="5.8%" variant="tiny" /></div>
+      </div>
+    )
+  }
+
+  if (name === "Scrollbar Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Scrollbar orientations">
+        <div className="vt-catalog-family-variant"><span>HORIZONTAL</span><SubToolboxScrollbar level={level} orientation="horizontal" value={scrollPos} onValueChange={setScrollPos} /></div>
+        <div className="vt-catalog-family-variant"><span>VERTICAL</span><SubToolboxScrollbar level={level} orientation="vertical" value={scrollPos} onValueChange={setScrollPos} /></div>
+      </div>
+    )
+  }
+
+  if (name === "LED Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="LED indicator variants">
+        <div className="vt-catalog-family-variant"><span>STATUS LED</span><SubToolboxLed level={level} active label="ACTIVE" /></div>
+        <div className="vt-catalog-family-variant"><span>LED DOT</span><SubToolboxLedDot level={level} active label="Active status light" /></div>
+      </div>
+    )
+  }
+
+  if (name === "Toolbox Header Family") {
+    return (
+      <div className="vt-catalog-family-variants" role="group" aria-label="Toolbox and SubToolbox header variants">
+        <div className="vt-catalog-family-variant"><span>TOOLBOX RAIL</span><div style={{height:80,display:"flex"}}><ToolboxHeaderIconRail level="toolbox" backgroundColor="var(--pair-b)"><Settings2 /></ToolboxHeaderIconRail></div></div>
+        <div className="vt-catalog-family-variant"><span>SUBTOOLBOX RAIL</span><div style={{height:56,display:"flex"}}><ToolboxHeaderIconRail level="subtoolbox" backgroundColor="var(--pair-b)"><Settings2 /></ToolboxHeaderIconRail></div></div>
+        <div className="vt-catalog-family-variant"><span>TOOLBOX TITLE</span><ToolboxHeaderTitle level="toolbox">VIDEO MANAGER</ToolboxHeaderTitle></div>
+        <div className="vt-catalog-family-variant"><span>SUBTOOLBOX TITLE</span><ToolboxHeaderTitle level="subtoolbox">VIDEO DETAILS</ToolboxHeaderTitle></div>
+        <div className="vt-catalog-family-variant"><span>TOOLBOX HELP</span><div style={{height:80}}><ToolboxHeaderHelpButton level="toolbox" aria-label="Toolbox help" /></div></div>
+        <div className="vt-catalog-family-variant"><span>SUBTOOLBOX HELP</span><div style={{height:56}}><ToolboxHeaderHelpButton level="subtoolbox" aria-label="Subtoolbox help" /></div></div>
+        <div className="vt-catalog-family-variant"><span>TOOLBOX COLLAPSE</span><div style={{height:80}}><ToolboxHeaderCollapseButton level="toolbox" open icon={<X />} aria-label="Collapse toolbox" /></div></div>
+        <div className="vt-catalog-family-variant"><span>SUBTOOLBOX COLLAPSE</span><div style={{height:56}}><ToolboxHeaderCollapseButton level="subtoolbox" open icon={<X />} aria-label="Collapse subtoolbox" /></div></div>
+        <div className="vt-catalog-family-variant"><span>TOOLBOX TOGGLE</span><ToolboxHeaderToggle value={headerMode} onValueChange={setHeaderMode} options={[{value:"A",label:"ON"},{value:"B",label:"OFF"}]} /></div>
+        <div className="vt-catalog-family-variant"><span>SUBTOOLBOX TOGGLE</span><ToolboxHeaderToggle level="subtoolbox" value={headerMode} onValueChange={setHeaderMode} options={[{value:"A",label:"A"},{value:"B",label:"B"}]} /></div>
+      </div>
+    )
+  }
+
   return null
 }
 
@@ -1011,18 +1260,27 @@ export const StudioHubPrimitiveMigrationCatalog: React.FC<StudioHubPrimitiveMigr
     className="vt-primitive-migration-catalog"
     aria-labelledby="studio-hub-primitive-migration-catalog-title"
     data-palette-index={paletteIndex}
-    data-vt-catalog-track="primitive-migration"
+    data-vt-catalog-track="definitive-component-library"
   >
     <header className="vt-complete-catalog-heading">
       <div>
         <Lightbulb />
         <div>
-          <h2 id="studio-hub-primitive-migration-catalog-title">Complete Component + Primitive Catalog</h2>
-          <p>Only production primitives are rendered here. Unmigrated hardcoded families stay exclusively in the baseline toolbox.</p>
+          <h2 id="studio-hub-primitive-migration-catalog-title">Definitive Component Library</h2>
+          <p>Confirmed canonical production primitives only. Each family is shown once at the standard component size; shared tokens define the uniform default style, while compound components retain their intrinsic geometry.</p>
         </div>
       </div>
-      <strong>{STUDIO_HUB_MIGRATED_FAMILIES.length} PRIMITIVE FAMILIES · {STUDIO_HUB_MIGRATED_FAMILIES.reduce((total, family) => total + (family === "Calendar" ? 1 : LEVELS.length), 0)} EXAMPLES</strong>
+      <strong>{STUDIO_HUB_MIGRATED_FAMILIES.length} COMPONENT FAMILIES · ONE STANDARD SIZE EACH</strong>
     </header>
+
+    <div className="vt-definitive-token-strip" aria-label="Confirmed default component tokens">
+      <span><b>HEIGHT</b> 44px</span>
+      <span><b>STROKE</b> 3px</span>
+      <span><b>RADIUS</b> 8px</span>
+      <span><b>SHADOW</b> 4px</span>
+      <span><b>TYPE</b> Inter · 1000</span>
+      <span><b>TEXT</b> Uppercase · −0.035em · 0.86 line</span>
+    </div>
 
     <div className="vt-complete-catalog-grid">
       {STUDIO_HUB_MIGRATED_FAMILIES.map((name, index) => (
@@ -1044,7 +1302,7 @@ export const StudioHubPrimitiveMigrationCatalog: React.FC<StudioHubPrimitiveMigr
             contentClassName="p-3"
           >
             <div className="vt-catalog-levels">
-              {(name === "Calendar" ? (["l0"] as StudioHubComponentLevel[]) : LEVELS).map((level) => (
+              {[STANDARD_LEVEL].map((level) => (
                 <DemoShell level={level} geometry={getCatalogPreviewGeometry(name)} key={level}>
                   <PrimitiveMigrationControl name={name} level={level} />
                 </DemoShell>

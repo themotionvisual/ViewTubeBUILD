@@ -250,7 +250,6 @@
   background: var(--widget-color, #34cdea) !important;
   border-color: var(--widget-color, #34cdea) !important;
   color: #fff !important;
-  caret-color: #fff !important;
 }
 .widget-text-input.vt-sized-control.is-tone-secondary::placeholder {
   color: #fff !important;
@@ -261,7 +260,6 @@
   background: var(--widget-field-focus-fill) !important;
   border-color: var(--widget-field-focus-border) !important;
   color: var(--widget-ink, var(--widget-border, #243247)) !important;
-  caret-color: var(--widget-color, #34cdea) !important;
 }
 
 /* Standard select: saturated closed trigger with white label/chevron. */

@@ -1,0 +1,195 @@
+/* Project Planner calendar ─ Projects page publishing schedule.
+   Layout responds to its own container width (the Project Board panel can be
+   docked, split, or full-width), with viewport media queries as fallbacks. */
+
+.vt-project-planner-calendar { display:block; width:100%; min-width:0; max-width:none; margin:0; padding:0; align-self:stretch; color:var(--vt-ink,var(--vt-text,#000)); }
+.vt-project-planner-calendar__shell {
+  container-type:inline-size; container-name:vt-planner;
+  display:flex; flex-direction:column; width:100%; min-width:0; max-width:none; margin:0; padding:0; overflow:hidden;
+  border:0; border-radius:0; background:var(--vt-surface,#fff); box-shadow:none;
+}
+
+/* Toolbar */
+.vt-project-planner-calendar__toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+  padding:10px; border-bottom:2px solid #000;
+  background:color-mix(in srgb, var(--pair-a, #FF4FD8) 22%, #fff);
+}
+.vt-project-planner-calendar__month-nav { display:flex; align-items:center; gap:8px; min-width:0; }
+.vt-project-planner-calendar__month-title { margin:0; min-width:9ch; font:900 16px/1.15 var(--vt-font,inherit); text-align:center; text-transform:uppercase; white-space:nowrap; }
+.vt-project-planner-calendar__toolbar-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.vt-project-planner-calendar__toolbar-actions > *,
+.vt-project-planner-calendar__view-switch > * { flex:0 0 auto; width:auto; }
+.vt-project-planner-calendar__view-switch { display:inline-flex; gap:4px; }
+.vt-project-planner-calendar__view-switch svg { flex:0 0 auto; }
+
+/* Body: grid first, detail rail beside it when there is room */
+.vt-project-planner-calendar__body { display:grid; grid-template-columns:minmax(0,1fr); min-width:0; }
+.vt-project-planner-calendar__main { display:flex; flex-direction:column; min-width:0; }
+.vt-project-planner-calendar__month { display:flex; flex:1 1 auto; flex-direction:column; min-width:0; }
+
+/* Month grid */
+.vt-project-planner-calendar__weekdays, .vt-project-planner-calendar__week {
+  display:grid; box-sizing:border-box; width:100%; min-width:0;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:0; margin:0; padding:0;
+}
+.vt-project-planner-calendar__days { display:grid; flex:1 1 auto; grid-auto-rows:minmax(0,1fr); min-width:0; }
+.vt-project-planner-calendar__weekdays { background:#000; color:#fff; }
+.vt-project-planner-calendar__weekday { padding:7px 1px; overflow:hidden; text-align:center; font:900 10px/1 var(--vt-font,inherit); text-transform:uppercase; white-space:nowrap; }
+.vt-project-planner-calendar__day-wrap { display:flex; box-sizing:border-box; min-width:0; margin:0; padding:0; border-right:1px solid var(--vt-border,#000); border-bottom:1px solid var(--vt-border,#000); }
+.vt-project-planner-calendar__day-wrap:nth-child(7n) { border-right:0; }
+.vt-project-planner-calendar__day {
+  display:flex; flex-direction:column; gap:4px; flex:1 1 0; box-sizing:border-box; width:100%; min-width:0; min-height:104px;
+  margin:0; padding:4px; border:0; background:var(--vt-surface,#fff); color:inherit; text-align:left; cursor:pointer;
+  transition:background-color .12s ease, box-shadow .12s ease;
+}
+.vt-project-planner-calendar__day:hover { background:color-mix(in srgb, var(--pair-a, #FF4FD8) 8%, #fff); }
+.vt-project-planner-calendar__day:focus-visible { outline:3px solid #000; outline-offset:-3px; }
+.vt-project-planner-calendar__day.is-muted { background:#f3f3f3; color:#6b6b6b; }
+.vt-project-planner-calendar__day.is-muted .vt-project-planner-calendar__day-number { opacity:.6; }
+.vt-project-planner-calendar__day.is-selected { background:color-mix(in srgb, var(--pair-a, #FF4FD8) 16%, #fff); box-shadow:inset 0 0 0 2px var(--pair-a, #FF4FD8); }
+.vt-project-planner-calendar__day.is-drop-target { background:color-mix(in srgb, var(--pair-b, #36E0F6) 30%, #fff); box-shadow:inset 0 0 0 3px #000; }
+.vt-project-planner-calendar__day-head { display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0; }
+.vt-project-planner-calendar__day-number[data-vt-studio-control="true"] {
+  display:inline-flex; flex:0 0 auto; width:auto; box-sizing:border-box; align-items:center; justify-content:center;
+  min-width:24px; height:var(--vt-studio-control-height, 20px); padding:0 3px;
+  border:var(--vt-studio-control-stroke, 1.5px) solid #000; border-radius:var(--vt-studio-control-radius, 3px);
+  background:color-mix(in srgb, white 50%, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))); color:#000;
+  font-family:var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  /* Mini tier geometry; numerals use a legible fixed size so two digits never clip. */
+  font-size:12px; font-weight:var(--vt-studio-control-font-weight, 1000); line-height:1; font-variant-numeric:tabular-nums;
+}
+.vt-project-planner-calendar__day-number[data-vt-studio-control="true"].is-today { background:#000; color:#fff; border-color:#000; }
+.vt-project-planner-calendar__overdue-flag {
+  display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; box-sizing:border-box;
+  border:1.5px solid #000; border-radius:999px; background:#ff5a4f; color:#000; font:900 9px/1 var(--vt-font,inherit);
+}
+
+/* Day markers: chips on roomy layouts, dots on narrow ones */
+.vt-project-planner-calendar__markers { display:grid; gap:3px; min-width:0; }
+.vt-project-planner-calendar__marker { width:100%; max-width:100%; min-width:0; overflow:hidden; }
+.vt-project-planner-calendar__markers .vt-studio-calendar-event-chip[data-calendar-size="mini"],
+.vt-project-planner-calendar__markers .vt-studio-calendar-thumbnail-event-chip,
+.vt-project-planner-calendar__markers .vt-studio-calendar-multi-day-bar {
+  --vt-studio-control-font-size: 10px;
+  -webkit-text-stroke:0; text-transform:none; letter-spacing:0;
+}
+.vt-project-planner-calendar__markers .vt-studio-calendar-event-chip__mini-label,
+.vt-project-planner-calendar__markers .vt-studio-calendar-thumbnail-event-chip__label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vt-project-planner-calendar__markers .vt-studio-calendar-thumbnail-event-chip__status,
+.vt-project-planner-calendar__markers .vt-studio-calendar-event-chip__status { display:none; }
+.vt-project-planner-calendar__marker-wrap { display:flex; min-width:0; }
+.vt-project-planner-calendar__marker-wrap[data-state="done"] { opacity:.6; }
+.vt-project-planner-calendar__marker-wrap[data-state="done"] .vt-studio-calendar-event-chip__mini-label { text-decoration:line-through; }
+.vt-project-planner-calendar__marker-wrap[data-state="overdue"] .vt-studio-calendar-event-chip { background:color-mix(in srgb, #ff5a4f 45%, #fff); }
+.vt-project-planner-calendar__more { font:900 10px/1.2 var(--vt-font,inherit); text-transform:uppercase; white-space:nowrap; }
+.vt-project-planner-calendar__dots { display:none; flex-wrap:wrap; align-items:center; gap:3px; }
+.vt-project-planner-calendar__dot { width:8px; height:8px; border:1.5px solid #000; border-radius:999px; background:var(--pair-a, #36e0f6); }
+.vt-project-planner-calendar__dot[data-kind="task"] { background:#fff; }
+.vt-project-planner-calendar__dot[data-kind="done"] { background:#bdbdbd; }
+.vt-project-planner-calendar__dot[data-kind="overdue"] { background:#ff5a4f; }
+.vt-project-planner-calendar__dot-more { font:900 9px/1 var(--vt-font,inherit); }
+
+/* Agenda */
+.vt-project-planner-calendar__agenda { display:grid; align-content:start; min-height:240px; }
+.vt-project-planner-calendar__agenda-group { border-bottom:1px solid #000; }
+.vt-project-planner-calendar__agenda-group[data-state="overdue"] { background:color-mix(in srgb, #ff5a4f 14%, #fff); }
+.vt-project-planner-calendar__agenda-group[data-selected="true"] { box-shadow:inset 4px 0 0 var(--pair-a, #FF4FD8); }
+.vt-project-planner-calendar__agenda-date { display:flex; align-items:center; gap:6px; margin:0; padding:8px 10px 4px; font:900 11px/1.2 var(--vt-font,inherit); text-transform:uppercase; }
+.vt-project-planner-calendar__agenda-date button { padding:4px 0; border:0; background:none; color:inherit; font:inherit; text-transform:inherit; cursor:pointer; min-height:24px; }
+.vt-project-planner-calendar__agenda-date button:hover { text-decoration:underline; }
+.vt-project-planner-calendar__agenda-list { display:grid; gap:2px; margin:0; padding:0 10px 8px; list-style:none; }
+.vt-project-planner-calendar__agenda-item { display:flex; align-items:center; gap:8px; min-width:0; min-height:28px; }
+.vt-project-planner-calendar__agenda-item[draggable="true"] { cursor:grab; }
+.vt-project-planner-calendar__agenda-item[data-state="done"] .vt-project-planner-calendar__task-text { text-decoration:line-through; opacity:.6; }
+.vt-project-planner-calendar__agenda-title { display:grid; flex:1 1 auto; min-width:0; padding:2px 0; border:0; background:none; color:inherit; font:800 13px/1.25 var(--vt-font,inherit); text-align:left; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+span.vt-project-planner-calendar__agenda-title { cursor:inherit; }
+
+/* Detail panel */
+.vt-project-planner-calendar__detail { display:flex; flex-direction:column; min-width:0; border-top:var(--vt-subtoolbox-inner-stroke,3px) solid var(--vt-border,#000); background:var(--vt-surface,#fff); }
+.vt-project-planner-calendar__detail-head { padding:12px; border-bottom:1px solid var(--vt-border,#000); background:var(--pair-b,#36E0F6); }
+.vt-project-planner-calendar__selected-label { display:flex; align-items:center; gap:6px; margin-bottom:4px; font-size:11px; font-weight:900; letter-spacing:.035em; text-transform:uppercase; }
+.vt-project-planner-calendar__selected-date { margin:0; font-size:clamp(17px, 2.4vw, 22px); font-weight:1000; line-height:1.15; text-transform:uppercase; overflow-wrap:anywhere; }
+.vt-project-planner-calendar__selected-count { margin-top:5px; font-size:11px; font-weight:800; text-transform:uppercase; }
+.vt-project-planner-calendar__detail-list { display:grid; min-width:0; }
+.vt-project-planner-calendar__project-row,
+.vt-project-planner-calendar__task-row { display:flex; align-items:flex-start; gap:8px; min-width:0; padding:10px; border-bottom:1px solid #000; background:#fff; }
+.vt-project-planner-calendar__task-row { align-items:center; }
+.vt-project-planner-calendar__project-row[draggable="true"], .vt-project-planner-calendar__task-row[draggable="true"] { cursor:grab; }
+.vt-project-planner-calendar__project-row[draggable="true"]:active, .vt-project-planner-calendar__task-row[draggable="true"]:active { cursor:grabbing; }
+.vt-project-planner-calendar__task-row[data-state="done"] .vt-project-planner-calendar__task-text { text-decoration:line-through; opacity:.6; }
+.vt-project-planner-calendar__task-row[data-state="overdue"] { background:color-mix(in srgb, #ff5a4f 12%, #fff); }
+.vt-project-planner-calendar__grip { flex:0 0 auto; align-self:center; opacity:.5; }
+.vt-project-planner-calendar__media-rail { flex:0 0 96px; width:96px; align-self:flex-start; }
+.vt-project-planner-calendar__media-rail[data-aspect-ratio="9:16"] { flex-basis:44px; width:44px; }
+.vt-project-planner-calendar__media-rail .vt-studio-calendar-media-rail__rail { font-size:8px; }
+.vt-project-planner-calendar__row-body { display:grid; flex:1 1 auto; gap:5px; min-width:0; justify-items:start; }
+.vt-project-planner-calendar__row-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.vt-project-planner-calendar__row-actions > * { width:auto; flex:0 0 auto; }
+.vt-project-planner-calendar__date-input { width:auto; min-width:0; max-width:150px; flex:0 0 auto; }
+.vt-project-planner-calendar__project-open { display:grid; min-width:0; max-width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; }
+.vt-project-planner-calendar__project-open:hover .vt-project-planner-calendar__project-title { text-decoration:underline; }
+.vt-project-planner-calendar__project-title, .vt-project-planner-calendar__task-text { display:block; max-width:100%; overflow:hidden; font-size:13px; font-weight:900; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }
+.vt-project-planner-calendar__project-meta { display:block; max-width:100%; overflow:hidden; color:var(--vt-text-muted,#4d4d4d); font-size:10px; font-weight:800; line-height:1.3; text-overflow:ellipsis; text-transform:uppercase; white-space:nowrap; }
+.vt-project-planner-calendar__link { padding:0; border:0; background:none; text-align:left; cursor:pointer; min-height:20px; }
+.vt-project-planner-calendar__link:hover { text-decoration:underline; color:#000; }
+.vt-project-planner-calendar__quick-add { display:grid; gap:7px; padding:10px; border-top:2px solid #000; min-width:0; }
+.vt-project-planner-calendar__field-stack { display:grid; gap:6px; min-width:0; }
+.vt-project-planner-calendar__field-stack > * { min-width:0; max-width:100%; }
+.vt-project-planner-calendar__tray { padding:10px; border-top:2px solid #000; background:#fafafa; }
+.vt-project-planner-calendar__tray-list { display:grid; gap:4px; max-height:220px; margin:0; padding:0; overflow:auto; list-style:none; }
+.vt-project-planner-calendar__tray-list > li { display:flex; align-items:center; gap:6px; min-width:0; padding:4px 6px; border:1.5px solid #000; border-radius:4px; background:#fff; cursor:grab; }
+.vt-project-planner-calendar__tray-list > li > button { flex:0 0 auto; width:auto; }
+.vt-project-planner-calendar__tray-title { flex:1 1 auto; min-width:0; overflow:hidden; font:800 12px/1.25 var(--vt-font,inherit); text-overflow:ellipsis; white-space:nowrap; }
+.vt-project-planner-calendar__empty { padding:18px 12px; color:#555; font:800 11px/1.45 var(--vt-font,inherit); text-align:center; text-transform:uppercase; }
+
+/* Footer */
+.vt-project-planner-calendar__footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:8px 10px; border-top:2px solid #000; background:#fff; font:900 10px/1.3 var(--vt-font,inherit); text-transform:uppercase; }
+.vt-project-planner-calendar__stats { display:flex; flex-wrap:wrap; gap:6px 14px; }
+.vt-project-planner-calendar__stats [data-state="overdue"] { color:#b3261e; }
+.vt-project-planner-calendar__feedback { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; overflow-wrap:anywhere; }
+.vt-project-planner-calendar__feedback[data-empty="true"] { color:#555; font-weight:700; text-transform:none; }
+.vt-project-planner-calendar__feedback > button { width:auto; flex:0 0 auto; }
+
+/* Wide container: grid + 340px detail rail side-by-side */
+@container vt-planner (min-width: 900px) {
+  .vt-project-planner-calendar__body { grid-template-columns:minmax(0,1fr) minmax(300px,360px); }
+  .vt-project-planner-calendar__detail { border-top:0; border-left:var(--vt-subtoolbox-inner-stroke,3px) solid var(--vt-border,#000); }
+  .vt-project-planner-calendar__day { min-height:112px; }
+}
+/* Narrow container: dots replace chips so every cell stays legible */
+@container vt-planner (max-width: 560px) {
+  .vt-project-planner-calendar__day { min-height:64px; padding:3px; }
+  .vt-project-planner-calendar__markers { display:none; }
+  .vt-project-planner-calendar__dots { display:flex; }
+  .vt-project-planner-calendar__weekday { font-size:9px; }
+  .vt-project-planner-calendar__month-title { font-size:14px; }
+  .vt-project-planner-calendar__toolbar { justify-content:center; }
+}
+
+/* Viewport fallbacks for engines without container queries */
+@media (max-width: 760px) {
+  .vt-project-planner-calendar__day { min-height:72px; padding:3px; }
+}
+@media (max-width: 420px) {
+  .vt-project-planner-calendar__weekday { font-size:8px; }
+  .vt-project-planner-calendar__day { min-height:58px; }
+  .vt-project-planner-calendar__day-number { min-width:20px; font-size:11px; }
+  .vt-project-planner-calendar__media-rail { flex-basis:72px; width:72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-project-planner-calendar__day { transition:none; }
+}
+
+/* Calendar actions size to their label instead of filling the row. */
+.vt-project-planner-calendar button[data-vt-studio-button="true"][data-vt-studio-width="content"]:not([data-split-left="true"]) {
+  width:max-content !important; max-width:100%; flex:0 0 auto !important;
+}
+/* Date fields show the actual date in ink, not the placeholder accent. */
+.vt-project-planner-calendar input.vt-project-planner-calendar__date-input[data-vt-studio-control="true"] {
+  width:auto !important; max-width:150px; color:#000; -webkit-text-stroke:0; font-variant-numeric:tabular-nums;
+}
+html body .vt-project-planner-calendar input.vt-project-planner-calendar__date-input[data-vt-studio-control="true"] {
+  color:#000 !important; -webkit-text-fill-color:#000 !important; -webkit-text-stroke:0 !important;
+}

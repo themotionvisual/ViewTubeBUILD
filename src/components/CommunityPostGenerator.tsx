@@ -8,7 +8,7 @@ import {
  SubToolboxStatePanel,
  SubToolboxSurface,
 } from "./subtoolbox/SubToolboxPrimitives"
-import { StudioButton, StudioInput, StudioSearchInput, StudioSplitLeftButton, StudioTextArea } from "../studio-ui"
+import { StudioSplitLeftButton, StudioButton, StudioTextInput, StudioTextArea } from "../studio-ui"
 import { useCommunityPostController, useCreatorEngagementContext, type CommunityPostType } from "../features/creator-engagement"
 
 const POST_WORKSPACE_PALETTE_INDEX = 4
@@ -59,7 +59,7 @@ export const CommunityPostGenerator: React.FC = () => {
 
    {post.postType.includes("poll") && <SubToolbox title="Poll Options" icon={<CheckSquare />} collapsible isOpenInitial>
     <SubToolboxGrid minItemWidth="wide">{post.pollOptions.map((option, index) => <SubToolboxSection key={index} label={<SubToolboxFieldLabel htmlFor={`community-poll-${index}`}>Option {index + 1}</SubToolboxFieldLabel>}>
-     <StudioInput id={`community-poll-${index}`} name={`communityPollOption${index + 1}`} value={option} onChange={(event) => post.setPollOption(index, event.target.value)} placeholder={`Option ${index + 1}…`} />
+     <StudioTextInput id={`community-poll-${index}`} name={`communityPollOption${index + 1}`} value={option} onChange={(event) => post.setPollOption(index, event.target.value)} placeholder={`Option ${index + 1}…`} />
      {post.postType === "image-poll" && <><input ref={(node) => { pollInputs.current[index] = node }} className="hidden" type="file" accept="image/*" onChange={(event) => post.applyImageFile(event.target.files?.[0], index)} /><StudioButton sizeVariant="compact" onClick={() => pollInputs.current[index]?.click()}><Upload size={14} aria-hidden="true" />{post.imagePollUrls[index] ? "Replace Image" : "Add Image"}</StudioButton></>}
     </SubToolboxSection>)}</SubToolboxGrid>
    </SubToolbox>}
@@ -70,7 +70,7 @@ export const CommunityPostGenerator: React.FC = () => {
     <SubToolboxStack>
     <input ref={imageInput} className="hidden" type="file" accept="image/*" onChange={(event) => post.applyImageFile(event.target.files?.[0])} />
     <SubToolboxFieldLabel htmlFor="community-image-url">Image URL</SubToolboxFieldLabel>
-    <StudioInput id="community-image-url" name="communityImageUrl" type="url" value={post.imageUrl} onChange={(event) => post.setImageUrl(event.target.value)} placeholder="https://example.com/image.jpg…" />
+    <StudioTextInput id="community-image-url" name="communityImageUrl" type="url" value={post.imageUrl} onChange={(event) => post.setImageUrl(event.target.value)} placeholder="https://example.com/image.jpg…" />
     <StudioButton onClick={() => imageInput.current?.click()}><Upload size={17} aria-hidden="true" />Browse Files</StudioButton>
     {post.imageUrl && <img src={post.imageUrl} alt="Community post preview" width={640} height={360} className="mt-4 w-full aspect-video object-cover border-[3px] border-black rounded-[8px]" />}
     </SubToolboxStack>
@@ -79,7 +79,7 @@ export const CommunityPostGenerator: React.FC = () => {
    {post.postType === "video" && <SubToolbox title="Linked Video" icon={<Video />} collapsible isOpenInitial>
     <SubToolboxStack>
     <SubToolboxFieldLabel htmlFor="community-video-search">Search Videos</SubToolboxFieldLabel>
-    <StudioSearchInput id="community-video-search" name="communityVideoSearch" autoComplete="off" value={post.videoSearch} onChange={(event) => post.setVideoSearch(event.target.value)} placeholder="Search titles or video IDs…" />
+    <StudioTextInput type="search" id="community-video-search" name="communityVideoSearch" autoComplete="off" value={post.videoSearch} onChange={(event) => post.setVideoSearch(event.target.value)} placeholder="Search titles or video IDs…" />
     <SubToolboxSurface scroll><SubToolboxSection>{post.filteredVideos.map((video) => <StudioButton type="button" key={video.videoId} sizeVariant="compact" tone="neutral" aria-pressed={post.selectedVideoId === video.videoId} onClick={() => post.setSelectedVideoId(video.videoId)}>{video.title || video.videoId}</StudioButton>)}{!post.filteredVideos.length && <SubToolboxStatePanel state="empty" message="No videos found." />}</SubToolboxSection></SubToolboxSurface>
     </SubToolboxStack>
    </SubToolbox>}
@@ -97,9 +97,9 @@ export const CommunityPostGenerator: React.FC = () => {
    </SubToolbox>
 
    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <SubToolboxGridActionButton label="Save Draft" iconName="archive" tone="yellow" disabled={!post.content.trim()} onClick={post.saveToVault} />
+    <StudioSplitLeftButton icon={<Archive size={20} aria-hidden="true" />} tone="warning" disabled={!post.content.trim()} onClick={post.saveToVault}>Save Draft</StudioSplitLeftButton>
     <SubToolboxGridActionButton label={post.clipboardStatus === "copied" ? "Copied" : "Copy Post"} iconName={post.clipboardStatus === "copied" ? "check" : "copy"} tone="green" disabled={!post.content.trim()} onClick={post.copyPost} />
-    {post.channelCommunityUrl ? <SubToolboxLinkButton href={post.channelCommunityUrl} target="_blank" rel="noreferrer" icon={<ExternalLink size={19} />}>Go to Channel</SubToolboxLinkButton> : <SubToolboxGridActionButton label="Connect Channel" iconName="link" tone="blue" onClick={context.reconnect} />}
+    {post.channelCommunityUrl ? <SubToolboxLinkButton href={post.channelCommunityUrl} target="_blank" rel="noreferrer" icon={<ExternalLink size={19} />}>Go to Channel</SubToolboxLinkButton> : <StudioSplitLeftButton icon={<ExternalLink size={20} aria-hidden="true" />} tone="success" onClick={context.reconnect}>Connect Channel</StudioSplitLeftButton>}
    </div>
   </div>
  </div>

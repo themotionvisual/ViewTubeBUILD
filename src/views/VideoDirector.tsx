@@ -6,6 +6,7 @@ import {
   BookmarkPlus,
   Camera,
   CheckCircle2,
+  CheckSquare,
   CircleGauge,
   Clapperboard,
   Eye,
@@ -56,9 +57,7 @@ import {
 } from "../components/subtoolbox/SubToolboxPrimitives"
 import {
   StudioButton,
-  StudioInput,
-  StudioNumberInput,
-  StudioSelect,
+  StudioTextInput,
   StudioSplitLeftButton,
   StudioTextArea,
 } from "../studio-ui"
@@ -235,7 +234,7 @@ const NumberField: React.FC<{
 }> = ({ label, value, min, max, step, unit, onChange }) => (
   <Field label={label}>
     <div className="grid grid-cols-[1fr_auto] gap-2 items-center">
-      <StudioNumberInput
+      <StudioTextInput type="number"
         value={value}
         min={min}
         max={max}
@@ -265,7 +264,7 @@ const TextField: React.FC<{
         style={{ minHeight: 100, textTransform: "none", fontWeight: 700 }}
       />
     ) : (
-      <StudioInput
+      <StudioTextInput
         value={value}
         onChange={(event) => onChange(event.currentTarget.value)}
         placeholder={placeholder}
@@ -283,9 +282,9 @@ const SelectField: React.FC<{
   onChange: (value: string) => void
 }> = ({ label, value, options, onChange }) => (
   <Field label={label}>
-    <StudioSelect value={value} onChange={(event) => onChange(event.currentTarget.value)} aria-label={label}>
+    <select data-vt-studio-control="true" data-size="standard" value={value} onChange={(event) => onChange(event.currentTarget.value)} aria-label={label}>
       {options.map((option) => <option value={option} key={option}>{option}</option>)}
-    </StudioSelect>
+    </select>
   </Field>
 )
 
@@ -603,7 +602,7 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
         return <SubToolboxStack>
           <StudioDirectorPaletteBoard colors={activePayload.colors} exactLock={activePayload.exactLock} />
           <SubToolboxGrid minItemWidth="compact">
-            {activePayload.colors.map((color: string, index: number) => <StudioInput key={index} type="color" value={color} aria-label={`Palette color ${index + 1}`} onChange={(event) => {
+            {activePayload.colors.map((color: string, index: number) => <StudioTextInput key={index} type="color" value={color} aria-label={`Palette color ${index + 1}`} onChange={(event) => {
               const next = [...activePayload.colors]
               next[index] = event.currentTarget.value.toUpperCase()
               setCategoryField(activeCategoryId, "colors", next)
@@ -875,7 +874,7 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                   {MODE_OPTIONS.map(({ id, label, icon: Icon }) => (
                     <StudioSplitLeftButton
                       key={id}
-                      sizeVariant="standard"
+                      data-vt-control-level="l1"
                       selected={project.mode === id}
                       aria-pressed={project.mode === id}
                       icon={<Icon size={17} />}
@@ -887,7 +886,6 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                 </SubToolboxGrid>
                 <SubToolboxActions columns={2}>
                   <StudioButton
-                    sizeVariant="action"
                     tone="accent"
                     loading={autoFillLoading}
                     disabled={!project.categories["concept-direction"].payload.brief.trim()}
@@ -922,7 +920,6 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                     Auto-Fill Director
                   </StudioButton>
                   <StudioButton
-                    sizeVariant="action"
                     tone="neutral"
                     onClick={() => {
                       setScopeKey("project")
@@ -1581,10 +1578,9 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                       setNotice("Video Director draft saved to its ContentBuild.")
                     }}
                   />
-                  <SubToolboxGridActionButton
-                    label={conflictCount ? "Resolve Conflicts" : "Preview Plan"}
-                    iconName={conflictCount ? "checklist" : "eye"}
-                    tone={conflictCount ? "orange" : "green"}
+                  <StudioSplitLeftButton
+                    icon={conflictCount ? <CheckSquare size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+                    tone={conflictCount ? "warning" : "success"}
                     onClick={() => {
                       const valid = VideoDirectorProjectSchema.safeParse(project)
                       setNotice(
@@ -1593,9 +1589,9 @@ const VideoDirector: React.FC<VideoDirectorProps> = ({
                           : `Resolve ${conflictCount} conflict${conflictCount === 1 ? "" : "s"} before provider preflight.`,
                       )
                     }}
-                  />
+                  >{conflictCount ? "Resolve Conflicts" : "Preview Plan"}</StudioSplitLeftButton>
                 </SubToolboxActions>
-                <StudioButton sizeVariant="action" tone="accent" disabled title="Provider adapters, cost reservation and persistent generation queue are the next execution layer.">
+                <StudioButton tone="accent" disabled title="Provider adapters, cost reservation and persistent generation queue are the next execution layer.">
                   <Sparkles size={19} />Generate — Provider Layer Next
                 </StudioButton>
               </SubToolboxStack>

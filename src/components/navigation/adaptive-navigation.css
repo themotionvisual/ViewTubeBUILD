@@ -119,10 +119,33 @@
 
 .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav {
   grid-area: 1 / 1;
-  grid-template-columns: var(--vt-nav-brand-width) minmax(0, 1fr) auto;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   height: var(--vt-nav-top-height);
   background: var(--vt-nav-paper);
 }
+
+/* Compact stacked wordmark: preserve nav width for the actual destinations. */
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand {
+  width: 92px;
+  min-width: 92px;
+  padding: 2px 4px;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span {
+  display: block;
+  margin: 0 !important;
+  font-size: 23px;
+  line-height: .86;
+  transform: none;
+}
+.vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span:first-child { margin-right: 0; }
 
 .vt-adaptive-shell[data-layout="wide"] > .vt-adaptive-nav,
 .vt-adaptive-shell[data-layout="thin"] > .vt-adaptive-nav {
@@ -1073,13 +1096,13 @@
 }
 
 @media (max-width: 1080px) and (min-width: 761px) {
-  .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav { grid-template-columns: 176px minmax(0, 1fr) auto; }
+  .vt-adaptive-shell[data-layout="top"] > .vt-adaptive-nav { grid-template-columns: 92px minmax(0, 1fr) auto; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand {
-    width: 176px;
-    min-width: 176px;
+    width: 92px;
+    min-width: 92px;
+    padding-inline: 4px;
   }
-  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__brand { padding-inline: 8px; }
-  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span { font-size: 29px; }
+  .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__logo span { font-size: 23px; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-trigger { grid-template-columns: 38px; width: 52px; padding: 4px; }
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-copy,
   .vt-adaptive-shell[data-layout="top"] .vt-adaptive-nav__account-chevron { display: none; }
@@ -1669,3 +1692,23 @@
     max-height: min(62dvh, 520px) !important;
   }
 }
+
+/* The minimized global Brain launcher otherwise sits over Vault's lower-right
+   library state panel on short landscape viewports. Keep the launcher available
+   but move it above the page content only on the Vault route. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .vault-landscape-safe-trigger {
+    top: calc(var(--vt-nav-top-height, 85px) + 8px);
+    right: 8px;
+    bottom: auto;
+  }
+}
+
+
+/* Developer workbench shortcut — grouped beside Quick Switcher utilities. */
+.vt-adaptive-nav__developer-trigger { display:inline-flex; min-width:0; height:44px; align-items:center; justify-content:center; gap:7px; padding:0 10px; border:var(--vt-nav-control-stroke) solid #000; border-radius:var(--vt-nav-radius); background:#ccff00; color:#000; box-shadow:2px 2px 0 #000; font-size:10px; font-weight:1000; text-transform:uppercase; cursor:pointer; }
+.vt-adaptive-nav__developer-trigger svg { width:18px; height:18px; stroke-width:3; }
+.vt-adaptive-nav__developer-trigger:hover { transform:translate(1px,1px); box-shadow:1px 1px 0 #000; }
+.vt-adaptive-shell[data-layout="wide"] .vt-adaptive-nav__developer-trigger,.vt-adaptive-shell[data-layout="thin"] .vt-adaptive-nav__developer-trigger { width:100%; }
+.vt-adaptive-shell[data-layout="thin"] .vt-adaptive-nav__developer-trigger,.vt-adaptive-shell[data-layout="rail"] .vt-adaptive-nav__developer-trigger { width:44px; padding:0; }
+.vt-adaptive-shell[data-layout="thin"] .vt-adaptive-nav__developer-trigger span,.vt-adaptive-shell[data-layout="rail"] .vt-adaptive-nav__developer-trigger span { display:none; }

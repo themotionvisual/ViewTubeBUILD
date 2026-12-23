@@ -48,17 +48,16 @@ describe("Video Manager canonical Studio Hub contract", () => {
   expect(toolboxCss).toContain("--vt-toolbox-shell-gutter:5px")
  })
 
- it("uses Studio Hub primitives for all visible buttons, fields, tags, and publishing controls", () => {
-  expect(source).toContain("SubToolboxTopTitleDropdown")
-  expect(source.match(/<SubToolboxTopTitleDropdown/g)).toHaveLength(3)
-  expect(source).toContain("SubToolboxRemovableTag")
-  expect(source).toContain("SubToolboxSelectableTag")
-  expect(source).toContain("SubToolboxTagEditor")
-  expect(source).toContain("SubToolboxLabeledInput")
-  expect(source).toContain("SubToolboxLabeledTextArea")
-  expect(source).toContain("SubToolboxVideoSelector")
-  expect(source).toContain("SubToolboxIconButton")
-  expect(source).toContain("SubToolboxLinkButton")
+ it("delegates visible metadata controls to the canonical shared primitive component", () => {
+  const metadata = readFileSync(resolve(process.cwd(), "src/components/metadata/CanonicalMetadataSections.tsx"), "utf8")
+  expect(source).toContain("<CanonicalMetadataSections")
+  expect(source).toContain("playlistOptions=")
+  expect(source).toContain("onPlaylistToggle=")
+  expect(metadata).toContain("SubToolboxTopTitleDropdown")
+  expect(metadata).toContain("SubToolboxTagEditor")
+  expect(metadata).toContain("StudioLabeledInput")
+  expect(metadata).toContain("StudioLabeledTextArea")
+  expect(metadata).toContain("SubToolboxFileTarget")
   expect(source).not.toContain("<button")
   expect(source).not.toContain("<textarea")
   expect(source).not.toContain("SubToolboxDropdownTopTitleControl")
@@ -78,8 +77,8 @@ describe("Video Manager canonical Studio Hub contract", () => {
   expect(source).not.toContain('bg-[#00ff99]/20 border-[4px]')
  })
 
- it("uses the canonical rich L0 video selector family", () => {
-  expect(source).toContain("SubToolboxVideoSelector")
+ it("uses the canonical catalog video dropdown", () => {
+  expect(source).toContain("StudioVideoCatalogDropdown")
   expect(source).toContain('level="l0"')
   expect(source).toContain('searchIcon={<Search')
   expect(source).not.toContain('title="Choose Video"')

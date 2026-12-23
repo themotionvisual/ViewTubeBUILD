@@ -90,7 +90,7 @@ describe("Subtoolbox Primitive System", () => {
 
   it("keeps the corrected split/tag/field/knob visual contracts in canonical CSS", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
-    const splitCss = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-split-primitives.css"), "utf8")
+    const splitCss = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
 
     expect(splitCss).toContain("split-left square parity")
     expect(splitCss).toContain("aspect-ratio:1/1")
@@ -145,6 +145,19 @@ describe("Subtoolbox Primitive System", () => {
     expect(css).toContain("background:#000;overflow:visible")
     expect(css).toContain(".vt-subtoolbox-tree-row[data-depth=\"1\"]")
     expect(css).toContain("--vt-tree-row-opacity")
+  })
+
+  it("keeps multiselect menus primary-filled with white rows, secondary selected rows, and an animated solid checkmark", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/subtoolbox-system.css"), "utf8")
+    const source = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/SubToolboxPrimitives.tsx"), "utf8")
+
+    expect(css).toContain("background:var(--vt-top-title-title)")
+    expect(css).toContain(".vt-subtoolbox-top-title-dropdown-panel>button.is-selected")
+    expect(css).toContain("background:var(--vt-top-title-body)")
+    expect(css).toContain(".vt-subtoolbox-top-title-dropdown-check.is-checked")
+    expect(css).toContain("@keyframes vt-multiselect-check-in")
+    expect(source).toContain('selected ? "✓" : ""')
+    expect(source).toContain('selected && "is-checked"')
   })
 
   it("gives every declared subtoolbox state default copy", () => {
@@ -294,4 +307,21 @@ describe("Subtoolbox Primitive System", () => {
     expect(html).toContain("vt-subtoolbox-aspect-frame")
     expect(html).toContain("vt-subtoolbox-toolbar")
   })
+  it("renders the canonical upload frame with a media preview and accessible change hint", () => {
+    const markup = renderToStaticMarkup(
+      <SubToolboxFileTarget
+        label="Click or drop an image"
+        accept="image/*"
+        preview="data:image/png;base64,AA=="
+        tooltip="Click or drop an image to upload or change the thumbnail."
+      />,
+    )
+    expect(markup).toContain("vt-upload-tight-reveal")
+    expect(markup).toContain("vt-upload-preview-frame")
+    expect(markup).toContain("<img")
+    expect(markup).toContain("vt-subtoolbox-file-target-icon")
+    expect(markup).toContain("Click or drop an image to upload or change the thumbnail.")
+    expect(markup).toContain('role="tooltip"')
+  })
+
 })

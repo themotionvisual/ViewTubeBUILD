@@ -1,0 +1,83 @@
+/* Canonical Studio control defaults. Kept separate from legacy widget styling. */
+[data-vt-studio-control="true"] {
+  box-sizing: border-box;
+  box-shadow: none;
+  transition-property: color, background-color, border-color, outline-color;
+  transition-duration: 0ms;
+  /* No internal gap: split shells are flush (rails and faces touch) and the
+     4px spacing unit is reserved for external gaps between whole controls. */
+  gap: 0;
+}
+[data-vt-studio-control="true"]:hover,
+[data-vt-studio-control="true"]:active {
+  transform: none;
+  box-shadow: none;
+}
+[data-vt-studio-control="true"] {
+  min-width: 0;
+  width: 100%;
+}
+[data-vt-studio-control="true"][data-vt-studio-width="content"] {
+  width: fit-content;
+}
+[data-vt-studio-control="true"] [data-vt-studio-split-face] {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Fixed square geometry for single-icon faces and rails (idea #10). */
+[data-vt-studio-control="true"] [data-vt-studio-split-rail],
+[data-vt-studio-control="true"] [data-vt-studio-split-face] [data-vt-studio-split-rail] {
+  position: relative;
+  z-index: 1;
+}
+.vt-studio-split-face[data-vt-studio-split] {
+  display: grid;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  gap: 0;
+}
+.vt-studio-split-face[data-vt-studio-split="left"] { grid-template-columns: auto minmax(0, 1fr); }
+.vt-studio-split-face[data-vt-studio-split="right"] { grid-template-columns: minmax(0, 1fr) auto; }
+.vt-studio-split-face[data-vt-studio-split="double"] { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+/* The face wrapper is a single full-width grid child inside StudioButton. */
+.vt-studio-split-face[data-vt-studio-split] {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+/* Global single-panel text policy: center on the outer control box and allow
+   long labels to wrap naturally to a maximum of two lines. Keep clipping at the
+   control boundary; never ellipsize or let text overlap adjacent controls. */
+[data-vt-studio-control="true"] :is(
+  [data-vt-studio-button-face], [data-vt-studio-action-face],
+  [data-vt-studio-button-label], [data-vt-studio-split-label],
+  .vt-studio-value-toggle__face, .vt-studio-badge__label,
+  .vt-studio-legend-trigger-text, .vt-studio-control-label,
+  [data-vt-studio-control-face], [data-vt-studio-dropdown-trigger]
+),
+[data-vt-studio-control="true"]:is(
+  [data-vt-studio-button-face], [data-vt-studio-action-face],
+  [data-vt-studio-button-label], [data-vt-studio-split-label],
+  .vt-studio-value-toggle__face, .vt-studio-badge__label,
+  .vt-studio-legend-trigger-text, .vt-studio-control-label,
+  [data-vt-studio-control-face], [data-vt-studio-dropdown-trigger]
+) {
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-block: 0;
+  line-height: var(--vt-studio-control-line-height, 1);
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-block-size: 2lh;
+  text-overflow: clip;
+}

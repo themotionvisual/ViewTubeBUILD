@@ -1,0 +1,181 @@
+/* Shared split-shell grid, perimeter, rail dividers and labels live in studio-split-foundation.css. */
+
+/* The only fieldSlot consumer is the controlled double-split slider. */
+.vt-studio-double-split-slider > [data-vt-studio-split-field] {
+  box-sizing: border-box;
+  display: grid;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-items: stretch;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding-inline: max(var(--vt-studio-control-stroke, 3px), calc(var(--vt-studio-control-height, 44px) * .12));
+  padding-block: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--vt-studio-control-primary, var(--pair-a, #36e0f6));
+}
+
+/* Canonical split correction: one face perimeter, rail owns only its divider. */
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) > [data-vt-studio-button-face] {
+  display: grid;
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr);
+  align-items: stretch;
+  padding: 0;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  overflow: hidden;
+  box-shadow: none;
+  background: transparent;
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split],
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split-face] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split-rail] {
+  border: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  color: #000;
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"])[data-selected="true"] [data-vt-studio-split-rail],
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"])[aria-pressed="true"] [data-vt-studio-split-rail] {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split-rail] svg,
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split-rail] svg * {
+  color: #000;
+  stroke: #000;
+}
+button[data-vt-studio-button="true"]:is([data-split-left="true"], [data-vt-studio-split="left"]) [data-vt-studio-split-label] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  line-height: var(--vt-studio-control-line-height, 0.86);
+  color: #000;
+}
+
+/* All double-split rails retain the secondary role, including both sides. */
+.vt-studio-split-shell[data-vt-studio-split="double"] > [data-vt-studio-split-rail],
+.vt-studio-double-split-badge__rail {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-split-left-badge__rail,
+.vt-studio-split-right-badge__rail,
+.vt-studio-double-split-badge__rail,
+[data-vt-studio-split-rail] {
+  border-radius: 0;
+}
+.vt-studio-split-left-badge__rail > svg,
+.vt-studio-split-right-badge__rail > svg,
+.vt-studio-double-split-badge__rail > svg {
+  color: #000;
+  stroke: #000;
+}
+.vt-studio-split-left-badge__rail > svg *,
+.vt-studio-split-right-badge__rail > svg *,
+.vt-studio-double-split-badge__rail > svg * {
+  stroke: #000;
+}
+.vt-studio-split-left-badge__rail > svg,
+.vt-studio-split-right-badge__rail > svg,
+.vt-studio-double-split-badge__rail > svg,
+[data-vt-studio-split-rail] > svg,
+[data-vt-studio-split-rail] > svg * {
+  color: #000;
+  stroke: #000;
+}
+
+
+/* Play/pause split buttons share the same single-perimeter anatomy. */
+button[data-vt-studio-play-pause="true"] > [data-vt-studio-button-face] {
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  overflow: hidden;
+  box-shadow: none;
+}
+button[data-vt-studio-play-pause="true"] [data-vt-studio-split-rail] {
+  border: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: 0;
+}
+
+/* Split badge perimeter and radius are owned by StudioSplitShell. */
+.vt-studio-split-left-badge__rail,
+.vt-studio-split-right-badge__rail,
+.vt-studio-double-split-badge__rail,
+[data-vt-studio-split-rail] {
+  border-radius: 0;
+  color: #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+
+
+/* Top split-module rails follow the shared full-size rail geometry. */
+.vt-studio-top-split-module__head[data-split="left"] {
+  grid-template-columns: var(--vt-top-split-size, 44px) minmax(0, 1fr);
+}
+.vt-studio-top-split-module__head[data-split="right"] {
+  grid-template-columns: minmax(0, 1fr) var(--vt-top-split-size, 44px);
+}
+.vt-studio-top-split-module__head[data-split="double"] {
+  grid-template-columns: var(--vt-top-split-size, 44px) minmax(0, 1fr) var(--vt-top-split-size, 44px);
+}
+.vt-studio-top-split-module__rail {
+  box-sizing: border-box;
+  width: var(--vt-top-split-size, 44px);
+  min-width: var(--vt-top-split-size, 44px);
+  max-width: var(--vt-top-split-size, 44px);
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+}
+
+/* Intermodules must consume the full available row; do not cap their width to a sidebar column. */
+.vt-studio-inter-module,
+.vt-studio-intermodule,
+[data-vt-studio-intermodule="true"],
+[data-vt-studio-inter-module="true"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  grid-column: 1 / -1;
+}
+
+/* Double-split sliders inherit the global full-row width; their rails remain square. */
+.vt-studio-double-split-slider {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+}
+
+
+/* Double-split slider: preserve global pair roles and keep the range track clear
+   of both vertical rail dividers. */
+.vt-studio-double-split-slider > [data-vt-studio-split-field] {
+  padding-inline: max(
+    calc(var(--vt-studio-control-stroke, 3px) * 2),
+    calc(var(--vt-studio-control-height, 44px) * .12)
+  );
+}

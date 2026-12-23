@@ -1,17 +1,26 @@
-import React from "react"
+import React, { act } from "react"
+import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
+import { buildBrainEvidenceRecordQuality } from "../../services/brain/BrainEvidenceQuality"
+import type { EvidenceRecord } from "../../services/brain/EvidenceRecord"
 import { MemoryRouter } from "react-router-dom"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GlobalDataContext, fallbackContext } from "../../context/GlobalDataContextTypes"
 import { buildCreatorBrainPromptCards } from "../../services/aiBrainCommandInterface"
+import { BrainCapabilityBrowser, capabilityPromptFor } from "../../components/brain/BrainCapabilityBrowser"
+import type { AIBrainContextSnapshot } from "../../services/aiBrainCommandInterface"
+import type { BrainUserControls } from "../../services/brain/BrainUserControls"
+import type { BrainCapabilityDefinition } from "../../types"
 import AIBrainCommandInterface, {
  BrainGenerationBadge,
  BrainFeedbackControls,
  BrainPromptLibrary,
  promptCardSummary,
  shouldSendBrainComposerKey,
+ shouldFollowBrainConversation,
  UserMessage,
 } from "../AIBrainCommandInterface"
+import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords } from "../../services/brain/PromptEvidenceIntegrity"
 
 const createStorage = () => {
  const store = new Map<string, string>()
@@ -51,17 +60,43 @@ describe("AIBrainCommandInterface", () => {
   vi.unstubAllGlobals()
  })
 
- it("renders one autonomous surface with no tab or mode selector", () => {
+
+ it("distinguishes missing legacy prompt manifests from mismatched evidence records", () => {
+  const record: EvidenceRecord = {
+   id: "analytics:snapshot-1:channel_summary:views",
+   owner: "analytics-canon",
+   sourceRef: "channel_summary",
+   sourceSnapshotId: "snapshot-1",
+   metric: "views",
+   value: 2800,
+   freshness: "fresh",
+   epistemicState: "OBSERVED",
+   provenance: { evidenceIds: ["source-1"], sourceRoute: "/analytics" },
+  }
+  expect(getPromptEvidenceIntegrityStatus(undefined)).toBe("unavailable")
+  expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [record] })).toBe("unavailable")
+  expect(getPromptEvidenceIntegrityStatus({
+   evidenceRecords: [record],
+   promptEvidenceRecordIds: [record.id],
+   evidenceRecordQuality: buildBrainEvidenceRecordQuality([record]),
+  })).toBe("verified")
+  expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [record], promptEvidenceRecordIds: ["different-id"] })).toBe("mismatch")
+  expect(getPromptEvidenceIntegrityStatus({ evidenceRecords: [], promptEvidenceRecordIds: [record.id] })).toBe("mismatch")
+ })
+
+ it("renders the Studio workspace with clear local destinations", () => {
   const html = renderHub()
 
-  expect(html).toContain("ViewTube Brain Hub")
-  expect(html).toContain("Prompt Library")
+  expect(html).toContain("AI Brain")
+  expect(html).toContain('role="tablist" aria-label="Brain pages"')
+  expect(html).toContain('role="tab"')
+  expect(html).toContain("Chat")
+  expect(html).toContain("My Brain")
+  expect(html).toContain("Review")
+  expect(html).toContain("Controls")
+  expect(html).toContain('aria-label="Open prompt library"')
   expect(html).not.toContain("Ask ViewTube Copilot Anything")
   expect(html).not.toContain("views pending sign-in")
-
-  // The creator never picks a mode: no tab controls of any kind.
-  expect(html).not.toContain('role="tab"')
-  expect(html).not.toContain(">Ask Copilot<")
   expect(html).not.toContain(">Growth Prompts<")
   expect(html).not.toContain(">Daily Oracle<")
   expect(html).not.toContain(">Analytics Signals<")
@@ -69,6 +104,53 @@ describe("AIBrainCommandInterface", () => {
   expect(html).not.toContain(">Brain Learning Lab<")
   expect(html).not.toContain(">Tool Handoffs<")
   expect(html).not.toContain(">Advanced Health<")
+ })
+
+ it("renders the prompt library as a standard Studio intermodule with nested category modules", () => {
+  const html = renderToStaticMarkup(
+   <BrainPromptLibrary
+    cards={buildCreatorBrainPromptCards().slice(0, 1)}
+    summarize={promptCardSummary}
+    onPrompt={vi.fn()}
+    onEdit={vi.fn()}
+   />,
+  )
+
+  expect(html).toContain('data-vt-studio-inter-module="true"')
+  expect(html).toContain("brain-prompt-library-shell")
+  expect(html).toContain('data-vt-brain-part="prompt-library-title"')
+  expect(html).toContain('data-vt-brain-part="prompt-category-module"')
+  expect(html).toContain('data-prompt-category="strategy"')
+  expect(html).toContain('data-vt-brain-part="prompt-collapsible-module"')
+ })
+
+ it("restores only typed prompt evidence whose ordered IDs match the saved turn contract", () => {
+  const record: EvidenceRecord = {
+   id: "analytics:snapshot-1:channel_summary:views",
+   owner: "analytics-canon",
+   sourceRef: "channel_summary",
+   sourceSnapshotId: "snapshot-1",
+   metric: "views",
+   value: 2800,
+   freshness: "fresh",
+   epistemicState: "OBSERVED",
+   provenance: { evidenceIds: ["source-1"], sourceRoute: "/analytics" },
+  }
+
+  expect(readPromptEvidenceRecords({
+   evidenceRecords: [record],
+   promptEvidenceRecordIds: [record.id],
+   evidenceRecordQuality: buildBrainEvidenceRecordQuality([record]),
+  })).toEqual([record])
+  expect(readPromptEvidenceRecords({
+   evidenceRecords: [record],
+   promptEvidenceRecordIds: ["different-record"],
+  })).toBeUndefined()
+  expect(readPromptEvidenceRecords({
+   evidenceRecords: [{ ...record, owner: "not-canonical" }],
+   promptEvidenceRecordIds: [record.id],
+  })).toBeUndefined()
+  expect(readPromptEvidenceRecords({})).toBeUndefined()
  })
 
  it("shows the ambient context rail without requiring any selection", () => {
@@ -111,14 +193,63 @@ describe("AIBrainCommandInterface", () => {
   expect(html).toContain("AI Journal")
  })
 
- it("keeps every guided prompt available independently of chat history", () => {
+ it("presents capability launches with the same Send to Chat and Edit First actions as prompts", async () => {
+  const capability = {
+   id: "audience-promise",
+   label: "Audience promise",
+   description: "Connects topics and formats to a clear viewer payoff.",
+   intents: ["audience", "strategy", "publishing"],
+   maximumInvocationsPerTurn: 1,
+  } as BrainCapabilityDefinition
+  const snapshot = {
+   inferredProfile: { videoCount: 4 },
+   brain: { activeProjects: 1 },
+  } as unknown as AIBrainContextSnapshot
+  const controls = {
+   enabled: true,
+   allowAnalytics: true,
+   personalization: true,
+   allowProjects: true,
+  } as BrainUserControls
+  const host = document.createElement("div")
+  document.body.appendChild(host)
+  const root = createRoot(host)
+
+  try {
+   await act(async () => {
+    root.render(
+     <BrainCapabilityBrowser
+      snapshot={snapshot}
+      controls={controls}
+      onPrompt={() => undefined}
+      onEdit={() => undefined}
+     />,
+    )
+   })
+   const capabilityButton = host.querySelector<HTMLButtonElement>('button[title="Audience promise"]')
+   expect(capabilityButton).not.toBeNull()
+   await act(async () => capabilityButton!.click())
+
+   expect(host.innerHTML).toContain("SEND TO")
+   expect(host.innerHTML).toContain("CHAT")
+   expect(host.innerHTML).toContain("EDIT")
+   expect(host.innerHTML).toContain("FIRST")
+   expect(host.innerHTML).not.toContain(">Ask Brain<")
+   expect(host.innerHTML).not.toContain(">Edit prompt first<")
+   expect(capabilityPromptFor(capability)).toContain("audience promise")
+  } finally {
+   await act(async () => root.unmount())
+   host.remove()
+  }
+ })
+
+ it("keeps every guided prompt available in its expanded category modules", () => {
   const cards = buildCreatorBrainPromptCards()
   const html = renderToStaticMarkup(
-   <BrainPromptLibrary cards={cards} onPrompt={() => undefined} />,
+   <BrainPromptLibrary cards={cards} summarize={promptCardSummary} onPrompt={() => undefined} onEdit={() => undefined} />,
   )
 
   expect(cards.length).toBeGreaterThanOrEqual(12)
-  // Every card renders, whatever the count, and ids are unique.
   expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length)
   cards.forEach((card) => expect(html).toContain(card.label))
   expect(html).toContain('aria-labelledby="brain-prompt-library-title"')
@@ -126,24 +257,13 @@ describe("AIBrainCommandInterface", () => {
   expect(html).toContain("Revenue Levers")
   expect(html).toContain("Best Video Autopsy")
   expect(html).toContain("Run Daily Oracle")
-  // The newly added creator-requested prompts are present.
   expect(html).toContain("Pinned Comments")
   expect(html).toContain("10 Video Ideas")
   expect(html).toContain("Shorts Funnel Plan")
-  expect(html).toContain("sm:grid-cols-2")
-  expect(html).toContain("xl:grid-cols-3")
-  expect(html).toContain("line-clamp-2")
-  expect(html).toContain("border-b-[2px]")
-  // Cards are selectable (aria-pressed) and preview before sending, not instant-send.
-  expect(html).toContain('aria-pressed="false"')
-  expect(html).toContain("Tap a prompt above to preview it before sending.")
-  // Card bodies show the short summary (the full prompt lives in the title tooltip
-  // and the preview panel, not dumped into the card body).
-  expect(html).toContain("A fresh, on-brand thumbnail concept for your next video.")
-  // One button per card (nothing selected, so no preview action buttons yet).
-  expect((html.match(/type="button"/g) || [])).toHaveLength(cards.length)
-  expect(promptCardSummary(cards[0])).toBe("Find your niche and fuzzy edges.")
+  expect(html).toContain('data-vt-brain-part="prompt-collapsible-module"')
+  expect((html.match(/data-vt-brain-part="prompt-collapsible-module"/g) || []).length).toBe(cards.length)
   expect(html).toContain("Find your niche and fuzzy edges.")
+  expect(html).not.toContain("SEND TO")
  })
 
  it("exposes persistent response rating states instead of inert icon buttons", () => {
@@ -158,19 +278,36 @@ describe("AIBrainCommandInterface", () => {
   expect(html).toContain("Rate answer")
  })
 
- it("renders creator prompts as cyan split-row messages", () => {
+ it("renders creator prompts as an accessible cyan message card", () => {
   const html = renderToStaticMarkup(<UserMessage text="Plan my next upload." />)
 
+  expect(html).toContain('data-vt-brain-component="BrainUserChatEntry"')
+  expect(html).toContain("YOU")
+  expect(html).toContain('data-message-role="user"')
+  expect(html).toContain('aria-label="Your message"')
   expect(html).toContain("bg-[#36E0F6]")
-  expect(html).toContain("grid-cols-[84px_minmax(0,1fr)]")
-  expect(html).toContain("text-[14px]")
-  expect(html).toContain("You:")
+  expect(html).toContain("Plan my next upload.")
  })
 
- it("sends the composer with Enter while ignoring IME composition", () => {
-  expect(shouldSendBrainComposerKey({ key: "Enter", isComposing: false })).toBe(true)
-  expect(shouldSendBrainComposerKey({ key: "Enter", isComposing: true })).toBe(false)
-  expect(shouldSendBrainComposerKey({ key: "Escape", isComposing: false })).toBe(false)
+ it("follows new turns at the bottom but preserves scroll when reading history", () => {
+  expect(shouldFollowBrainConversation(1000, 900, 100)).toBe(true)
+  expect(shouldFollowBrainConversation(1000, 500, 100)).toBe(false)
+  expect(shouldFollowBrainConversation(1000, 828, 100)).toBe(true)
+ })
+
+ it("sends with Enter, preserves Shift+Enter newlines, and ignores IME composition", () => {
+  expect(shouldSendBrainComposerKey({ key: "Enter", isComposing: false, shiftKey: false })).toBe(true)
+  expect(shouldSendBrainComposerKey({ key: "Enter", isComposing: false, shiftKey: true })).toBe(false)
+  expect(shouldSendBrainComposerKey({ key: "Enter", isComposing: true, shiftKey: false })).toBe(false)
+  expect(shouldSendBrainComposerKey({ key: "Escape", isComposing: false, shiftKey: false })).toBe(false)
+ })
+
+ it("renders a multiline composer with a documented Shift+Enter newline", () => {
+  const html = renderHub()
+  expect(html).toContain('<textarea')
+  expect(html).toContain('id="brain-composer"')
+  expect(html).toContain("Shift+Enter for a new line")
+  expect(html).toMatch(/max-height:\s*144px/)
  })
 
  it("keeps prompt and channel-context launchers reachable on smaller screens", () => {
@@ -185,35 +322,37 @@ describe("AIBrainCommandInterface", () => {
   const html = renderHub()
 
   expect(html).toContain("brain-chat-scrollbar")
+  expect(html).toContain("touch-pan-y")
   expect(html).toContain('aria-label="Brain conversation"')
-  expect(html).toContain('aria-label="Prompt library"')
-  expect(html).toContain('aria-label="Channel context"')
+  expect(html).toContain('aria-label="Brain message composer"')
+  expect(html).toContain('aria-label="Brain tools"')
   expect(html).not.toContain("custom-scrollbar")
  })
 
- it("mounts the conversation directly against its panel instead of adding a second content mat", () => {
+ it("mounts the conversation directly against the Studio Workspace layout", () => {
   const html = renderHub()
 
   expect(html).not.toContain("grid min-h-0 flex-1 gap-2 bg-white p-2")
-  expect(html).toContain("grid min-h-0 flex-1 bg-white")
-  expect(html).toContain("xl:grid-cols-[minmax(0,1.45fr)_minmax(520px,1fr)]")
+  expect(html).toContain("vt-brain-studio-workspace__conversation")
+  expect(html).toContain("vt-brain-chat-column")
+  expect(html).toContain("xl:grid-cols-[64px_minmax(0,1.45fr)_minmax(320px,1fr)]")
   expect(html).toContain("xl:pt-3")
   expect(html).toContain("brain-chat-scrollbar")
   expect(html).toContain('aria-label="Open AI Journal"')
-  expect(html).not.toContain("shrink-0 border-t-[4px] border-black bg-[#f8f8f4]")
  })
 
- it("keeps the mobile Brain workspace scrollable and removes nested-card chrome", () => {
+ it("bounds the mobile Brain workspace and preserves a flex-sized chat/composer layout", () => {
   const html = renderHub()
 
-  expect(html).toContain("max-xl:!h-auto")
-  expect(html).toContain("max-xl:overflow-visible")
-  expect(html).toContain("max-xl:min-h-[70dvh]")
-  expect(html).toContain("max-xl:min-h-[420px]")
-  expect(html).toContain('data-vt-brain-runtime-shell="merged"')
+  expect(html).toContain('data-keyboard-open="false"')
+  expect(html).toContain("max-xl:h-[100dvh]")
+  expect(html).toContain("max-xl:overflow-hidden")
+  expect(html).toContain("vt-brain-studio-workspace__surface")
+  expect(html).toContain("vt-brain-studio-workspace__composer")
+  expect(html).toContain('aria-label="Brain message composer"')
+  expect(html).toContain('aria-label="Brain conversation"')
   expect(html).toContain("max-xl:rounded-none")
   expect(html).toContain("max-xl:border-x-0")
-  expect(html).not.toContain("max-xl:min-h-[520px]")
   expect(html).not.toContain("LIVE BRAIN RUNTIME")
  })
 

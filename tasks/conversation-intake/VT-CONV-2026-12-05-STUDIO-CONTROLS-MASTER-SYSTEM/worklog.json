@@ -1,0 +1,41 @@
+{
+  "conversationId": "VT-CONV-2026-12-05-STUDIO-CONTROLS-MASTER-SYSTEM",
+  "created": "2026-12-05",
+  "items": [
+    {
+      "id": "WT-STUDIO-001",
+      "summary": "Transcribe five handwritten Studio Controls instruction pages",
+      "status": "DONE",
+      "disposition": "CANONICAL_WORKBOOK",
+      "destination": "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md"
+    },
+    {
+      "id": "WT-STUDIO-002",
+      "summary": "Add master task, code-idea and system-idea lanes",
+      "status": "DONE",
+      "disposition": "EXTEND_EXISTING_AUTHORITY",
+      "destination": "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md"
+    },
+    {
+      "id": "WT-STUDIO-003",
+      "summary": "Consolidate standalone HTML library",
+      "status": "DONE",
+      "disposition": "CONSOLIDATED_ARTIFACT",
+      "destination": "docs/studio/component-library/library.html"
+    },
+    {
+      "id": "WT-STUDIO-004",
+      "summary": "Implement current and future Studio Controls fixes",
+      "status": "PLANNED",
+      "disposition": "TASK_CANDIDATES",
+      "destination": "STUDIO-01 through STUDIO-20"
+    },
+    {
+      "id": "WT-STUDIO-005",
+      "summary": "Consolidate remaining Studio docs, skills, plans and branch donors",
+      "status": "PLANNED",
+      "disposition": "DOCUMENT_CONSOLIDATION",
+      "destination": "Task Authority and document consolidation"
+    }
+  ]
+}

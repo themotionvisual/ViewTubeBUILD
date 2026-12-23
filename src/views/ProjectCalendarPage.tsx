@@ -1,7 +1,7 @@
 import React from "react"
 import { Columns3, PanelsTopLeft } from "lucide-react"
 import ProjectBuilderModule from "../components/projects/ProjectBuilderModule"
-import ProjectBoardWorkspace from "../components/projects/ProjectBoardWorkspace"
+import ProjectBoardWorkspace, { ProjectBoardViewToggle } from "../components/projects/ProjectBoardWorkspace"
 import ProjectsToolboxModule from "../components/projects/ProjectsToolboxModule"
 import StoryboardStudio from "./StoryboardStudio"
 import { ProjectsWorkspaceProvider } from "../components/projects/ProjectsWorkspaceContext"
@@ -22,9 +22,11 @@ const ProjectCalendarPage: React.FC = () => (
   <section id="project-board" className="scroll-mt-[86px]">
    <ProjectsToolboxModule
     title="Project Board"
-    subtitle="Move projects through the production pipeline and schedule publishing"
+    subtitle="Track production stages and schedule publication dates"
     icon={<Columns3 />}
     paletteIndex={7}
+    headerActions={<ProjectBoardViewToggle />}
+    headerActionsPlacement="header"
    >
     <ProjectBoardWorkspace />
    </ProjectsToolboxModule>
@@ -33,7 +35,7 @@ const ProjectCalendarPage: React.FC = () => (
   <section id="storyboard-studio" className="scroll-mt-[86px]">
    <ProjectsToolboxModule
     title="Storyboard Studio"
-    subtitle="Plan scenes, sequences and visual structure"
+    subtitle="Shape scenes, sequences, and the visual story before editing"
     icon={<PanelsTopLeft />}
     paletteIndex={9}
     isOpenInitial={false}

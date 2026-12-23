@@ -29,6 +29,11 @@ import {
  summarizeBrainOutcomes,
  type BrainOutcomeRecord,
 } from "./BrainOutcomeLedger"
+import type { EvidenceRecord } from "./EvidenceRecord"
+import {
+ summarizeMetadataIntelligence,
+ type MetadataIntelligenceSummary,
+} from "../MetadataLearningGovernance"
 
 export interface BrainRuntimeProjectSummary {
  id: string
@@ -41,6 +46,7 @@ export interface BrainRuntimeBuildSummary {
  stage: string
  revision: number
  assetCount: number
+ assetIds: string[]
  versionCount: number
  variantGroupCount: number
  relationCount: number
@@ -97,6 +103,9 @@ export interface BrainRuntimeProvenanceChain {
  requestId: string
  requestedAt: string
  contextManifestId: string
+ operationId: string | null
+ workflowId: string | null
+ operationIdentityMismatch: boolean
  receiptId: string | null
  traceId: string | null
  contentBuildId: string
@@ -108,6 +117,7 @@ export interface BrainRuntimeProvenanceChain {
  modelRequested: string | null
  modelServed: string | null
  evidenceIds: string[]
+ evidenceRecords?: EvidenceRecord[]
  selectedAssetIds: string[]
  sourceAssetIds: string[]
  outputAssetIds: string[]
@@ -133,6 +143,8 @@ export interface BrainRuntimeProvenanceSummary {
  evaluatedChainCount: number
  learningChainCount: number
  latestChain: BrainRuntimeProvenanceChain | null
+ /** Most recent request-attributed chains for the creator-facing work tray. */
+ recentChains: BrainRuntimeProvenanceChain[]
 }
 
 export interface BrainRuntimeLifecycleSummary {
@@ -173,6 +185,7 @@ export interface BrainRuntimeSnapshot {
  outcomes: BrainRuntimeOutcomeSummary
  provenance: BrainRuntimeProvenanceSummary
  lifecycle: BrainRuntimeLifecycleSummary
+ metadataIntelligence: MetadataIntelligenceSummary
 }
 
 export interface BrainRuntimeSnapshotInput {
@@ -309,6 +322,19 @@ const metadataString = (
 const uniqueStrings = (values: Array<string | null | undefined>): string[] =>
  [...new Set(values.filter((value): value is string => Boolean(value)))]
 
+export const resolveBrainOperationIdentity = (input: {
+ operationIds: Array<string | null | undefined>
+ workflowIds: Array<string | null | undefined>
+}) => {
+ const operationIds = uniqueStrings(input.operationIds)
+ const workflowIds = uniqueStrings(input.workflowIds)
+ return {
+  operationId: operationIds[0] || null,
+  workflowId: workflowIds[0] || null,
+  mismatch: operationIds.length > 1 || workflowIds.length > 1,
+ }
+}
+
 const eventExplicitlyMatchesRequest = (
  event: ContentBuildEvent,
  request: GenerationRequest,
@@ -333,22 +359,33 @@ const eventExplicitlyMatchesRequest = (
   || Boolean(receipt && event.entityId === receipt.id)
 }
 
-const descendantAlgorithmEvents = (
+export const collectDescendantAlgorithmEvents = (
  allEvents: AlgorithmIntelligenceEvent[],
  seedIds: Set<string>,
 ): AlgorithmIntelligenceEvent[] => {
- const included = new Set(seedIds)
- let changed = true
- while (changed) {
-  changed = false
-  for (const event of allEvents) {
-   if (included.has(event.id)) continue
-   if (event.parentEventIds?.some(parentId => included.has(parentId))) {
-    included.add(event.id)
-    changed = true
-   }
+ // Build the parent -> children index once, then walk only reachable events.
+ // The former repeated full-ledger scan could take O(depth * events) per
+ // provenance chain when events were stored in reverse chronological order.
+ const childrenByParent = new Map<string, AlgorithmIntelligenceEvent[]>()
+ for (const event of allEvents) {
+  for (const parentId of event.parentEventIds || []) {
+   const children = childrenByParent.get(parentId) || []
+   children.push(event)
+   childrenByParent.set(parentId, children)
   }
  }
+
+ const included = new Set(seedIds)
+ const pending = [...seedIds]
+ while (pending.length) {
+  const parentId = pending.pop()!
+  for (const child of childrenByParent.get(parentId) || []) {
+   if (included.has(child.id)) continue
+   included.add(child.id)
+   pending.push(child.id)
+  }
+ }
+
  return allEvents
   .filter(event => included.has(event.id))
   .sort((a, b) => a.createdAt - b.createdAt)
@@ -398,9 +435,25 @@ const buildProvenanceChain = (input: {
   ...relatedEvents.map(event => event.actionPacketId),
   metadataString(generationRecord?.metadata, "actionPacketId"),
  ])
- let workflowIds = uniqueStrings([
-  metadataString(generationRecord?.metadata, "workflowId"),
+ const operationIds = uniqueStrings([
+  input.request.operationId,
+  receipt?.operationId,
+  trace?.operationId,
+  generationRecord?.operationId,
+  metadataString(generationRecord?.metadata, "operationId"),
+  ...relatedEvents.map(event => metadataString(event.metadata, "operationId")),
  ])
+ const declaredWorkflowIds = uniqueStrings([
+  input.request.workflowId,
+  receipt?.workflowId,
+  trace?.workflowId,
+  generationRecord?.workflowId,
+  metadataString(generationRecord?.metadata, "workflowId"),
+  ...relatedEvents.map(event => metadataString(event.metadata, "workflowId")),
+ ])
+ const operationIdentity = resolveBrainOperationIdentity({ operationIds, workflowIds: declaredWorkflowIds })
+ const operationIdentityMismatch = operationIdentity.mismatch
+ let workflowIds = operationIdentityMismatch ? [] : declaredWorkflowIds
 
  const matchedOutcomes = input.brainOutcomes
   .filter(outcome =>
@@ -418,16 +471,24 @@ const buildProvenanceChain = (input: {
   Boolean(event.actionPacketId && actionPacketIds.includes(event.actionPacketId))
   || Boolean(event.workflowId && workflowIds.includes(event.workflowId))
  )
- const algorithmEvents = descendantAlgorithmEvents(
+ const algorithmEvents = collectDescendantAlgorithmEvents(
   input.algorithmEvents,
   new Set(directAlgorithmEvents.map(event => event.id)),
  )
 
+ const evidenceRecords = (trace?.evidence?.records || []).map(record => ({
+  ...record,
+  ...(record.missingness ? { missingness: [...record.missingness] } : {}),
+  ...(record.limitations ? { limitations: [...record.limitations] } : {}),
+  ...(record.window ? { window: { ...record.window } } : {}),
+  provenance: { ...record.provenance, evidenceIds: [...record.provenance.evidenceIds] },
+ }))
  const evidenceIds = uniqueStrings([
   ...(input.request.evidenceIds || []),
   ...(input.manifest?.evidenceIds || []),
   ...(receipt?.evidenceIds || []),
   ...(trace?.evidence?.returned || []),
+  ...evidenceRecords.flatMap(record => [record.id, ...record.provenance.evidenceIds]),
   ...relatedEvents.flatMap(event => event.evidenceIds || []),
   ...matchedOutcomes.flatMap(outcome => outcome.evidence || []),
   ...algorithmEvents.flatMap(event => event.evidenceIds || []),
@@ -446,6 +507,9 @@ const buildProvenanceChain = (input: {
   requestId: input.request.id,
   requestedAt: input.request.requestedAt,
   contextManifestId: input.request.contextManifestId,
+  operationId: operationIdentity.operationId,
+  workflowId: operationIdentity.workflowId,
+  operationIdentityMismatch,
   receiptId: receipt?.id || null,
   traceId,
   contentBuildId: input.request.contentBuildId,
@@ -454,9 +518,10 @@ const buildProvenanceChain = (input: {
   generationProvider: generationRecord?.provider || null,
   generationModel: generationRecord?.model || null,
   promptVersions: { ...(trace?.promptVersions || {}) },
-  modelRequested: trace?.model?.requested || null,
-  modelServed: trace?.model?.served || null,
+  modelRequested: trace?.modelRequested ?? trace?.model?.requested ?? null,
+  modelServed: trace?.modelIdentityStatus && trace.modelIdentityStatus !== "served_known" ? null : trace?.modelServed ?? trace?.model?.served ?? null,
   evidenceIds,
+  evidenceRecords,
   selectedAssetIds: uniqueStrings(input.manifest?.selectedAssetIds || []),
   sourceAssetIds: uniqueStrings(input.request.sourceAssetIds || []),
   outputAssetIds: uniqueStrings(receipt?.outputAssetIds || []),
@@ -524,6 +589,7 @@ const buildProvenanceSummary = (input: {
    || chain.learningPromotionEventIds.length > 0
   ).length,
   latestChain: chains[0] || null,
+  recentChains: chains.slice(0, 5),
  }
 }
 
@@ -551,7 +617,7 @@ const summarizeTrace = (
   evidenceReturned: trace.evidence?.returned?.length || 0,
   evidenceMissing: trace.evidence?.missing?.length || 0,
   latencyMs: typeof trace.latencyMs === "number" ? trace.latencyMs : null,
-  modelServed: trace.model?.served || null,
+  modelServed: trace.modelIdentityStatus && trace.modelIdentityStatus !== "served_known" ? null : trace.modelServed ?? trace.model?.served ?? null,
   promptVersionCount: Object.keys(trace.promptVersions || {}).length,
   repairAttempts: trace.repairAttempts || 0,
   gradeAverage,
@@ -639,6 +705,7 @@ export const readBrainRuntimeSnapshot = (
       stage: build.stage,
       revision: build.revision,
       assetCount: build.assetIds?.length || 0,
+      assetIds: [...(build.assetIds || [])],
       versionCount: build.versions?.length || 0,
       variantGroupCount: build.variantGroups?.length || 0,
       relationCount: build.relations?.length || 0,
@@ -664,5 +731,6 @@ export const readBrainRuntimeSnapshot = (
   outcomes: sources.summarizeBrainOutcomes(input.channelId),
   provenance,
   lifecycle: summarizeLifecycle(events),
+  metadataIntelligence: summarizeMetadataIntelligence(events),
  }
 }

@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.resolve(process.cwd(), "src/views/CreatorVau
 describe("CreatorVaultOS Brand Kit", () => {
  it("surfaces the Brand Kit as a special curated collection", () => {
   expect(source).toContain("Brand Kit")
-  expect(source).toContain("Set as Brand Kit")
+  expect(source).toContain("Set Target Collection as Brand Kit")
   expect(source).toContain("Add Selection to Brand Kit")
   expect(source).toContain("setVaultCollectionRole")
   expect(source).toContain('collection.role === "brand-kit"')

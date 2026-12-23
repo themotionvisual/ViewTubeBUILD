@@ -1,0 +1,186 @@
+/**
+ * Studio Component Grid: composition only.
+ * The grid is the sole border layer: black background + stroke-sized gaps
+ * create the outer frame and single-stroke dividers between white cells.
+ */
+.vt-studio-component-grid {
+  --scg-height: var(--vt-studio-control-height, 44px);
+  --scg-stroke: var(--vt-studio-control-stroke, 3px);
+  --scg-radius: var(--vt-studio-control-radius, 6px);
+  --scg-gap: var(--scg-stroke);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(var(--scg-cols, 2), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--scg-rows, 2), var(--scg-height));
+  gap: var(--scg-gap);
+  width: 100%;
+  align-items: stretch;
+  justify-items: stretch;
+  background-color: #000;
+  border: var(--scg-stroke) solid #000;
+  border-radius: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.vt-studio-component-grid[data-size="supreme"] {
+  --scg-height: var(--vt-studio-supreme-height, 60px);
+  --scg-stroke: var(--vt-studio-standard-stroke, 3px);
+  --scg-radius: var(--vt-studio-standard-radius, 6px);
+}
+
+.vt-studio-component-grid[data-size="standard"] {
+  --scg-height: var(--vt-studio-standard-height, 44px);
+  --scg-stroke: var(--vt-studio-standard-stroke, 3px);
+  --scg-radius: var(--vt-studio-standard-radius, 6px);
+}
+
+.vt-studio-component-grid[data-size="compact"] {
+  --scg-height: var(--vt-studio-compact-height, 28px);
+  --scg-stroke: var(--vt-studio-compact-stroke, 2px);
+  --scg-radius: var(--vt-studio-compact-radius, 4px);
+}
+
+.vt-studio-component-grid[data-size="mini"] {
+  --scg-height: var(--vt-studio-mini-height, 20px);
+  --scg-stroke: var(--vt-studio-mini-stroke, 1.5px);
+  --scg-radius: var(--vt-studio-mini-radius, 3px);
+}
+
+.vt-studio-component-grid[data-size="micro"] {
+  --scg-height: var(--vt-studio-micro-height, 12px);
+  --scg-stroke: var(--vt-studio-micro-stroke, 1px);
+  --scg-radius: var(--vt-studio-micro-radius, 2px);
+}
+
+.vt-studio-component-grid[data-corners="square"] {
+  --scg-radius: 0px;
+  border-radius: 0;
+}
+
+.vt-studio-component-grid__cell {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  background-color: #fff;
+}
+
+.vt-studio-component-grid__cell > * {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  /* Grid owns the frame and dividers; primitives must not draw competing borders. */
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Composite controls wrap their painted face one level down (button face,
+   dropdown trigger, legend trigger). The grid frame is already the exterior
+   border, so those faces must not draw a second perimeter inside the cell. */
+.vt-studio-component-grid__cell :is(
+  [data-vt-studio-button-face],
+  [data-dropdown-trigger="true"],
+  .vt-studio-legend-trigger
+) {
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Propagate size tokens; component-local borders/radii are intentionally disabled. */
+.vt-studio-component-grid[data-size] [data-vt-studio-control="true"] {
+  --vt-studio-control-height: var(--scg-height);
+  --vt-studio-control-stroke: var(--scg-stroke);
+  --vt-studio-control-radius: 0;
+}
+
+.vt-studio-component-grid[data-corners="square"] [data-vt-studio-control="true"],
+.vt-studio-component-grid[data-corners="square"] [data-vt-studio-control="true"] * {
+  border-radius: 0 !important;
+}
+
+/* Grid composite wrappers */
+.vt-studio-component-grid[data-size] .vt-studio-value-toggle--double {
+  --vt-studio-control-height: var(--scg-height);
+  --vt-studio-control-stroke: var(--scg-stroke);
+  --vt-studio-control-radius: 0;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+/* Keep keyboard focus inside the shared-border geometry. */
+.vt-studio-component-grid [data-vt-studio-control="true"]:focus,
+.vt-studio-component-grid [data-vt-studio-control="true"]:focus-visible {
+  outline: none !important;
+}
+
+.vt-studio-component-grid [data-vt-studio-control="true"]:focus-visible {
+  /* The grid forbids secondary focus rings; the shared face is the focus cue. */
+  box-shadow: none !important;
+}
+
+
+/* -- Studio Component Grid perimeter, focus and overlay contract ----------- */
+/* The grid owns one continuous outer stroke. Focus rings are suppressed by
+   the final ownership layer; child controls stay square. */
+.vt-studio-component-grid {
+  position: relative;
+  border: var(--scg-stroke) solid #000 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  isolation: isolate;
+}
+
+.vt-studio-component-grid__cell,
+.vt-studio-component-grid__cell > *,
+.vt-studio-component-grid [data-vt-studio-control="true"] {
+  border-radius: 0 !important;
+}
+
+/* Raise the whole grid stacking context when one of its dropdowns is open;
+   then raise that cell, trigger and menu within the grid. */
+.vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"]) {
+  z-index: 1000;
+}
+.vt-studio-component-grid__cell:has(.vt-studio-dropdown[data-open="true"]),
+.vt-studio-component-grid__cell:has([aria-expanded="true"]) {
+  position: relative;
+  z-index: 1010;
+}
+.vt-studio-component-grid .vt-studio-dropdown[data-open="true"] {
+  position: relative;
+  z-index: 1100;
+}
+.vt-studio-component-grid .vt-studio-dropdown[data-open="true"] .vt-studio-dropdown-menu {
+  position: absolute;
+  z-index: 2000 !important;
+}
+.vt-studio-component-grid__cell :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu, [role="listbox"]) {
+  z-index: 2000;
+}
+
+/* Focus belongs to the grid perimeter, not each interior tool. */
+.vt-studio-component-grid :is(*):focus,
+.vt-studio-component-grid :is(*):focus-visible,
+.vt-studio-component-grid :is(*):focus-within {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Dropdown triggers keep a stable corner shape in every interaction state.
+   Grid cells intentionally square the trigger face without changing it on click. */
+button[data-dropdown-trigger="true"],
+button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"]) {
+  border-radius: var(--vt-studio-control-radius, 6px) !important;
+}
+.vt-studio-component-grid button[data-dropdown-trigger="true"],
+.vt-studio-component-grid button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"]) {
+  border-radius: 0 !important;
+}

@@ -7,6 +7,8 @@ const repoFile = (relative: string) => readFileSync(join(process.cwd(), relative
 const CANVAS_CSS = repoFile("src/styles/data-visual-canvas.css")
 const PREVIEW_CSS = repoFile("public/data-visual-preview-16x9.css")
 const PREVIEW_JS = repoFile("public/data-visual-preview-16x9.js")
+const shellSource = repoFile("src/components/AnalyticsVisualShell.tsx")
+const explorerSource = repoFile("src/components/TubeExplorerVisualModules.tsx")
 const MOBILE_CSS = repoFile("public/mobile-visual-responsive-system.css")
 const OWNED = "[data-vt-data-visual-canvas-owned]"
 
@@ -68,6 +70,15 @@ describe("Data Visual canvas ownership", () => {
    expect(PREVIEW_JS).toContain("data-vt-data-visual-canvas-owned")
    expect(PREVIEW_JS).toContain("isCanvasOwned")
   })
+ })
+
+ it("retires controllerSpec metadata in favor of module-authored controller rows", () => {
+  expect(shellSource).not.toContain("controllerSpec")
+  expect(shellSource).toContain("controllerRows?: readonly ControllerRow[]")
+  expect(shellSource).toContain("controllerWidth?: number")
+  expect(shellSource).toContain("controllerDensity?: \"normal\" | \"compact\"")
+  expect(explorerSource).not.toContain("controllerSpec")
+  expect(explorerSource).toContain("controllerRows={")
  })
 
  it("marks migrated module bodies so the stand-down can find them", () => {

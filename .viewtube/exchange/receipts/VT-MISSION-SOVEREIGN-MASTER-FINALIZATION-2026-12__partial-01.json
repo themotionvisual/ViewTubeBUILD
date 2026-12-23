@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "viewtube.receipt.v1",
+  "receiptId": "VT-RECEIPT-SOVEREIGN-MASTER-FINALIZATION-2026-12-01",
+  "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+  "worker": "ChatGPT GPT-6 via connected GitHub integration",
+  "createdAt": "2026-12-09",
+  "status": "partial",
+  "summary": "Verified and reconciled the canonical Task Index corpus, aligned lifecycle projection guidance, registered sovereign governance sources, added resumable agent-session schema support, and corrected the read-only steward workflow to audit the canonical Task Index path. Full runtime and agent-simulation certification remains open.",
+  "checks": [
+    {
+      "name": "Default branch and write access",
+      "result": "PASS",
+      "evidence": [
+        "Repository default branch verified as fix/studio-controls-regression-recovery-2026-10-31",
+        "GitHub permission response includes push:true"
+      ]
+    },
+    {
+      "name": "Task Index corpus integrity",
+      "result": "PASS",
+      "evidence": [
+        "Embedded ROADMAP parsed: 36 modules, 1,577 rows, 1,577 unique valid VT IDs, zero duplicates",
+        "44 SOURCE_TASK_ADDITIONS rows overlap existing ROADMAP IDs and are not additive"
+      ]
+    },
+    {
+      "name": "Documentation registry",
+      "result": "PASS",
+      "evidence": [
+        "Seven sovereign source entries added",
+        "npm run audit:documents completed successfully: 80 documents, 13 capabilities, 0 issues"
+      ]
+    },
+    {
+      "name": "Governance tests",
+      "result": "PASS",
+      "evidence": [
+        "Document-system tests: 5 passed",
+        "Handoff contract tests: 7 passed",
+        "AI systems governance tests: 12 passed",
+        "Herald projection tests: 8 passed",
+        "Convergence tests: 11 passed",
+        "Convergence audit: zero issues"
+      ]
+    },
+    {
+      "name": "Crown exchange",
+      "result": "PARTIAL",
+      "evidence": [
+        "Eight missions, 36 records, zero orphan records",
+        "Task Index link report found canonical HTML and 1,584 distinct VT ID strings",
+        "No taskRefs populated in pre-existing mission dossiers"
+      ]
+    },
+    {
+      "name": "Task Authority writer",
+      "result": "NOT_VERIFIED",
+      "evidence": [
+        "Task Authority mutation protocol is documented; receipt-backed HTML projection writer not proven"
+      ]
+    },
+    {
+      "name": "Browser runtime and mobile",
+      "result": "NOT_VERIFIED",
+      "evidence": [
+        "No interactive browser session or screenshot verification performed"
+      ]
+    },
+    {
+      "name": "Release gates",
+      "result": "FAIL_BASELINE",
+      "evidence": [
+        "Run 48242435870 completed with FAILURE.",
+        "Production build, local smoke, Brain quality, calendar contracts and handoff contract passed.",
+        "Typecheck, Gemini governance, confirmed-catalog audit, Studio counter/dropdown regression contract and full suite failed.",
+        "Full-suite, confirmed-catalog and Studio tooltip failures reproduce on starting baseline 00570; the Studio tooltip assertion is identical.",
+        "No deployment occurred."
+      ]
+    }
+  ],
+  "limitations": [
+    "Historical 1,598-task donor remains unrecovered; current canonical branch corpus is 1,577.",
+    "Current browser localStorage state is not observable from repository source.",
+    "Pre-existing mission dossiers currently have zero taskRefs.",
+    "Full agent onboarding, interrupted-work and writer-conflict simulations remain pending.",
+    "No canonical task lifecycle or ID mutations were performed.",
+    "Release-gates run 48242435870 completed with failure; same full-suite, confirmed-catalog and Studio tooltip issues are present on baseline 00570.",
+    "Creator decision VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12 is pending before Task Index VNext writer/storage implementation and donor cutover."
+  ],
+  "relatedTaskIds": [
+    "vt-2940",
+    "vt-2942",
+    "vt-2943",
+    "vt-2944",
+    "vt-2945",
+    "vt-2946",
+    "vt-2947",
+    "vt-2948",
+    "vt-2949",
+    "vt-2950",
+    "vt-2951",
+    "vt-2952",
+    "vt-2953",
+    "vt-2954",
+    "vt-2955",
+    "vt-2956",
+    "vt-2957",
+    "vt-2958",
+    "vt-2959",
+    "vt-2961",
+    "vt-2968",
+    "vt-2969",
+    "vt-2970",
+    "vt-2971",
+    "vt-2973",
+    "vt-2974"
+  ],
+  "evidenceRefs": [
+    "018b6344626638f764ceff9b457841226d4bae8e",
+    "5819d3d1dcbb8e0af5e69a1bab00a4368414e44d",
+    "2c11a121a637d96dc47ce83d7a63d28c18d5386d",
+    "https://github.com/ViewtubeConor/Viewtube/actions/runs/48240195246",
+    "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/.viewtube/exchange/decisions/VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12.json"
+  ]
+}

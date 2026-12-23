@@ -494,7 +494,7 @@ export type SeoResult = {
  niche?: string
  analysis: string
  filenames: { video: string; thumbnail: string }
- titleSets: { title: string; thumbnailPrompt: string; thumbnailText: string }[]
+ titleSets: { title: string; thumbnailPrompt: string; thumbnailText: string; description?: string; tags?: string; category?: string }[]
  description: string
  tags: string
  category: string
@@ -803,6 +803,8 @@ export interface GeneratedScript {
  timeline: TimelineSection[]
  sections: ScriptSectionDraft[]
  fullScript: string
+ /** Imported documents remain a single prose block when edits are stitched together. */
+ preserveSectionHeadings?: boolean
  visualSuggestions: VisualSuggestion[]
  shortsIdeas: ShortIdea[]
  /** Fields the model inferred because the creator left them blank. */
@@ -1327,8 +1329,20 @@ export interface AIBrainEvidenceItem {
  detail?: string
 }
 
+export interface EvidenceRequestSpec {
+ /** Explicit creator-requested cohort size; null means use the intent default. */
+ count: number | null
+ formats: Array<"short" | "long" | "live">
+ since: string | null
+ until: string | null
+ rankBy: "performance" | "views" | "watchTime" | "subscribers" | "revenue" | "ctr" | "retention" | "publishedAt"
+ filters: string[]
+ selectionMode: "top" | "recent" | "both"
+}
+
 export interface AIBrainEvidencePack {
  promptVersion: "brain-chat-v2"
+ requestSpec: EvidenceRequestSpec
  intent: AIBrainEvidenceIntent
  channelId: string | null
  channelName: string | null
@@ -1443,11 +1457,22 @@ export interface BrainQuickAction {
  routeLabel?: string
 }
 
+export interface BrainClaimEvidenceLink {
+ /** Exact, creator-visible claim text copied from the response. */
+ claim: string
+ /** Canonical EvidenceRecord IDs whose stored values directly match numeric tokens in this claim. */
+ evidenceIds: string[]
+ /** Direct numeric match only; does not certify causal or trend wording. */
+ verification: "direct_value_match"
+}
+
 export interface CreatorBrainResponse {
  id: string
  mode: AIBrainConversationDigest["answerMode"]
  body: string
  evidenceIds: string[]
+ /** Optional per-claim evidence mapping; only verified prompt-manifest IDs may survive normalization. */
+ claimEvidence?: BrainClaimEvidenceLink[]
  nextAction?: string
  headline: string
  keyInsight: string
@@ -1471,6 +1496,10 @@ export interface AIBrainQuestionAnswer {
  category: AIBrainLearningCategory
  createdAt: string
  learningEntryId?: string
+ /** Explicit governance state; absent legacy values remain valid unless superseded by newer evidence. */
+ status?: "confirmed" | "outdated" | "superseded" | "rejected"
+ supersededByAnswerId?: string
+ statusReason?: string
 }
 
 export interface AIBrainConversationTurn {
@@ -1480,6 +1509,10 @@ export interface AIBrainConversationTurn {
  createdAt: string
  updatedAt?: string
  status?: AIBrainConversationTurnStatus
+ /** Immutable creator-authored text used for reasoning, evidence matching and learning. */
+ rawUserMessage?: string
+ /** Optional creator-facing display copy; presentation-only and never a reasoning input. */
+ displayUserMessage?: string
  userText: string
  assistantText: string
  response?: CreatorBrainResponse
@@ -1598,6 +1631,12 @@ export interface BrainContextBudget {
  knowledgeCharacters: number
  conversationCharacters: number
  omittedSections: string[]
+ /** Estimated input tokens from the conservative character ratio; not provider-reported usage. */
+ estimatedInputTokens?: number
+ /** Present only when a caller supplied an explicit model context-window contract. */
+ modelContextWindowTokens?: number | null
+ reservedOutputTokens?: number
+ contextBudgetSource?: "explicit_model_window" | "character_fallback"
 }
 
 export interface BrainCapabilityDefinition {
@@ -1624,6 +1663,7 @@ export type BrainFallbackReason =
  | "provider_error"
  | "validation_failed"
  | "repair_failed"
+ | "insufficient_evidence"
 
 export interface BrainRepairOutcome {
  attempted: boolean
@@ -1647,7 +1687,7 @@ export interface BrainOrchestratorResult {
 export type CreatorGrowthCapabilityStatus = "ready" | "partial" | "missing"
 
 export interface CreatorGrowthContext {
- profileConfidenceScore: number
+ profileCoverage: Array<{ id: string; label: string; complete: boolean }>
  currentGoal: string
  inferredNiche: string
  contentPillars: string[]
@@ -1663,7 +1703,7 @@ export interface CreatorGrowthContext {
  recentConversationFacts: string[]
  capabilities: Array<{
   id:
-   | "profile_confidence"
+   | "profile_coverage"
    | "creator_confirmation"
    | "top_performer_patterns"
    | "audience_promise"
@@ -1993,6 +2033,21 @@ export interface SuperToolActionPacket {
  projectId?: string | null
  channelId?: string | null
  videoId?: string | null
+ creatorId?: string | null
+ workflowId?: string | null
+ operationId?: string | null
+ promptRecipeId?: string | null
+ promptRecipeVersion?: string | null
+ contextManifestId?: string | null
+ recommendationId?: string | null
+ experimentId?: string | null
+ intent?: "inspect" | "prepare" | "propose" | "execute"
+ approvalState?: "not-required" | "pending" | "approved" | "rejected"
+ approvedBy?: string | null
+ approvedAt?: string | null
+ approvedSnapshotId?: string | null
+ approvedSnapshotHash?: string | null
+ expectedSnapshotHash?: string | null
  inputs: Record<string, unknown>
  outputs: Record<string, unknown>
  confidence: "low" | "medium" | "high"
@@ -2048,6 +2103,9 @@ export interface GenerationArtifact {
 
 export interface GenerationRecord {
  id: string
+ /** Shared creator-operation identity; optional for legacy records. */
+ operationId?: string | null
+ workflowId?: string | null
  toolId: SuperToolId
  provider: AIProviderId
  model: string
@@ -2124,6 +2182,8 @@ export interface VaultAsset {
  mimeType?: string | null
  tags: string[]
  metadata?: Record<string, unknown>
+ projectIds?: string[]
+ groupId?: string | null
 }
 
 export interface StoryNode {

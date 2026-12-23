@@ -5,6 +5,8 @@ import {
  type ContentBuildAssetVersion,
  type ContentBuildEvent,
  type ContentBuildEventType,
+ type ContentBuildMetadataHistoryEntry,
+ type ContentBuildMetadataOperation,
  type ContentBuildProfile,
  type ContentBuildRelationType,
  type ContentBuildSnapshot,
@@ -16,6 +18,7 @@ import {
 
 const BUILDS_KEY = "viewtube_content_builds_v1"
 const EVENTS_KEY = "viewtube_content_build_events_v1"
+export const CONTENT_BUILD_REPOSITORY_CHANGED = "vt_content_build_repository_changed"
 
 let memoryBuilds: ContentBuildSnapshot[] = []
 let memoryEvents: ContentBuildEvent[] = []
@@ -37,11 +40,17 @@ const canUseStorage = () => {
 
 const readJson = <T,>(key: string, fallback: T): T => {
  if (!canUseStorage()) return fallback
+ let raw: string | null
  try {
-  const raw = localStorage.getItem(key)
-  return raw ? JSON.parse(raw) as T : fallback
+  raw = localStorage.getItem(key)
  } catch {
-  return fallback
+  throw new Error("ContentBuild storage could not be read.")
+ }
+ if (raw === null) return fallback
+ try {
+  return JSON.parse(raw) as T
+ } catch {
+  throw new Error("ContentBuild storage is unreadable; refusing to overwrite it.")
  }
 }
 
@@ -50,29 +59,97 @@ const writeJson = (key: string, value: unknown) => {
  try {
   localStorage.setItem(key, JSON.stringify(value))
  } catch {
-  // Browser compatibility bridge only. A server repository can replace this adapter.
+  throw new Error("ContentBuild state could not be persisted; refusing to report an unrecorded lifecycle change.")
  }
 }
 
-const readBuilds = (): ContentBuildSnapshot[] =>
- canUseStorage() ? readJson<ContentBuildSnapshot[]>(BUILDS_KEY, []) : memoryBuilds
+const readBuilds = (): ContentBuildSnapshot[] => {
+ const builds = canUseStorage() ? readJson<ContentBuildSnapshot[]>(BUILDS_KEY, []) : memoryBuilds
+ if (!Array.isArray(builds) || !builds.every(build =>
+  Boolean(build) && typeof build === "object" &&
+  typeof build.id === "string" && typeof build.revision === "number"
+ )) {
+  throw new Error("ContentBuild storage is malformed; refusing to overwrite it.")
+ }
+ return builds
+}
 
 const writeBuilds = (builds: ContentBuildSnapshot[]) => {
  if (canUseStorage()) writeJson(BUILDS_KEY, builds)
  else memoryBuilds = builds
 }
 
-const readEvents = (): ContentBuildEvent[] =>
- canUseStorage() ? readJson<ContentBuildEvent[]>(EVENTS_KEY, []) : memoryEvents
+const readEvents = (): ContentBuildEvent[] => {
+ if (!canUseStorage()) return memoryEvents
+ let raw: string | null
+ try {
+  raw = localStorage.getItem(EVENTS_KEY)
+ } catch {
+  throw new Error("ContentBuild event storage could not be read.")
+ }
+ if (raw === null) return []
+ let parsed: unknown
+ try {
+  parsed = JSON.parse(raw)
+ } catch {
+  throw new Error("ContentBuild event storage is unreadable; refusing to overwrite it.")
+ }
+ if (!Array.isArray(parsed) || !parsed.every((event) =>
+  Boolean(event) &&
+  typeof event === "object" &&
+  typeof (event as ContentBuildEvent).id === "string" &&
+  typeof (event as ContentBuildEvent).contentBuildId === "string" &&
+  typeof (event as ContentBuildEvent).timestamp === "string" &&
+  typeof (event as ContentBuildEvent).eventType === "string"
+ )) {
+  throw new Error("ContentBuild event storage is malformed; refusing to overwrite it.")
+ }
+ return parsed as ContentBuildEvent[]
+}
 
 const writeEvents = (events: ContentBuildEvent[]) => {
- if (canUseStorage()) writeJson(EVENTS_KEY, events)
- else memoryEvents = events
+ if (!canUseStorage()) {
+  memoryEvents = events
+  return
+ }
+ try {
+  localStorage.setItem(EVENTS_KEY, JSON.stringify(events))
+ } catch {
+  throw new Error("ContentBuild events could not be persisted; refusing to report an unrecorded lifecycle event.")
+ }
+ const latest = events[events.length - 1]
+ if (typeof window !== "undefined" && latest) {
+  window.dispatchEvent(new CustomEvent(CONTENT_BUILD_REPOSITORY_CHANGED, {
+   detail: { contentBuildId: latest.contentBuildId, eventId: latest.id, eventType: latest.eventType },
+  }))
+ }
+}
+
+const contentBuildEventParents = (event: ContentBuildEvent): string[] => {
+ const legacyParents = (event.metadata as Record<string, unknown> | undefined)?.parentEventIds
+ const parents = event.parentEventIds ?? (Array.isArray(legacyParents) ? legacyParents : [])
+ return [...new Set(parents.filter((id): id is string => typeof id === "string" && id.trim().length > 0))]
+}
+
+const wouldCreateContentBuildEventCycle = (
+ candidateId: string,
+ parentIds: string[],
+ events: ContentBuildEvent[],
+): boolean => {
+ const parentsById = new Map(events.map(event => [event.id, contentBuildEventParents(event)]))
+ const reachesCandidate = (currentId: string, visited: Set<string>): boolean => {
+  if (currentId === candidateId) return true
+  if (visited.has(currentId)) return false
+  visited.add(currentId)
+  return (parentsById.get(currentId) || []).some(parentId => reachesCandidate(parentId, visited))
+ }
+ return parentIds.some(parentId => reachesCandidate(parentId, new Set()))
 }
 
 export const appendContentBuildEvent = <T = Record<string, unknown>>(input: {
  contentBuildId: string
  eventType: ContentBuildEventType
+ idempotencyKey?: string | null
  entityType?: string | null
  entityId?: string | null
  actorType?: ContentBuildEvent["actorType"]
@@ -83,14 +160,40 @@ export const appendContentBuildEvent = <T = Record<string, unknown>>(input: {
  inputAssetIds?: string[]
  outputAssetIds?: string[]
  evidenceIds?: string[]
+ parentEventIds?: string[]
  generationRecordId?: string | null
  actionPacketId?: string | null
  traceId?: string | null
  metadata?: T
  timestamp?: string
 }): ContentBuildEvent<T> => {
+ const events = readEvents()
+ const idempotencyKey = input.idempotencyKey?.trim() || null
+ const normalizedParents = [...new Set((input.parentEventIds || []).filter(id => typeof id === "string" && id.trim().length > 0))]
+ if (idempotencyKey) {
+  const existing = events.find(event =>
+   event.idempotencyKey === idempotencyKey ||
+   (event.metadata as Record<string, unknown> | undefined)?.idempotencyKey === idempotencyKey
+  )
+  if (existing) {
+   if (
+    existing.contentBuildId !== input.contentBuildId ||
+    existing.eventType !== input.eventType ||
+    (existing.entityType || null) !== (input.entityType || null) ||
+    (input.entityId !== undefined && (existing.entityId || null) !== (input.entityId || null)) ||
+    (input.parentEventIds !== undefined && contentBuildEventParents(existing).slice().sort().join("\\0") !== normalizedParents.slice().sort().join("\\0"))
+   ) {
+    throw new Error("ContentBuild event idempotency key was reused for a different event.")
+   }
+   return existing as ContentBuildEvent<T>
+  }
+ }
+ const id = idempotencyKey ? `event:${encodeURIComponent(idempotencyKey)}` : uuid()
+ if (normalizedParents.includes(id)) throw new Error("ContentBuild event cannot be its own parent.")
+ if (wouldCreateContentBuildEventCycle(id, normalizedParents, events)) throw new Error("ContentBuild event parent references would create circular provenance.")
  const event: ContentBuildEvent<T> = {
-  id: uuid(),
+  id,
+  idempotencyKey,
   contentBuildId: input.contentBuildId,
   timestamp: input.timestamp || nowIso(),
   eventType: input.eventType,
@@ -104,12 +207,12 @@ export const appendContentBuildEvent = <T = Record<string, unknown>>(input: {
   inputAssetIds: input.inputAssetIds || [],
   outputAssetIds: input.outputAssetIds || [],
   evidenceIds: input.evidenceIds || [],
+  parentEventIds: normalizedParents,
   generationRecordId: input.generationRecordId || null,
   actionPacketId: input.actionPacketId || null,
   traceId: input.traceId || null,
   metadata: input.metadata,
  }
- const events = readEvents()
  events.push(event as ContentBuildEvent)
  writeEvents(events)
  return event
@@ -125,6 +228,155 @@ export const listContentBuildEvents = (contentBuildId: string): ContentBuildEven
  readEvents()
   .filter(event => event.contentBuildId === contentBuildId)
   .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+
+export interface RecordContentBuildMetadataChangeInput {
+ contentBuildId: string
+ metadataVersionId: string
+ operationId: string
+ operation: ContentBuildMetadataOperation
+ fields: ContentBuildMetadataHistoryEntry["fields"]
+ actorType?: ContentBuildEvent["actorType"]
+ actorId?: string | null
+ sourceToolId?: string | null
+ generationRecordId?: string | null
+ promptRecipeId?: string | null
+ promptRecipeVersion?: string | null
+ sourceAssetIds?: string[]
+ resultingAssetIds?: string[]
+ publishTransactionId?: string | null
+ approvedSnapshotId?: string | null
+ approvedSnapshotHash?: string | null
+ publishedVideoId?: string | null
+ analyticsCheckpointIds?: string[]
+ evidenceIds?: string[]
+ occurredAt?: string
+}
+
+/** Append a reconstructable, provenance-carrying metadata version to ContentBuild's canonical event stream. */
+export const recordContentBuildMetadataChange = (
+ input: RecordContentBuildMetadataChangeInput,
+): ContentBuildMetadataHistoryEntry => {
+ const contentBuildId = input.contentBuildId.trim()
+ const metadataVersionId = input.metadataVersionId.trim()
+ const operationId = input.operationId.trim()
+ if (!contentBuildId || !metadataVersionId || !operationId) {
+  throw new Error("Metadata history requires ContentBuild, metadata version, and operation IDs.")
+ }
+ if (!Array.isArray(input.fields) || input.fields.length === 0) {
+  throw new Error("Metadata history requires at least one field-level change.")
+ }
+ const seen = new Set<string>()
+ const fields = input.fields.map(change => {
+  const field = change.field.trim()
+  if (!field || seen.has(field)) throw new Error("Metadata history field names must be non-empty and unique per version.")
+  seen.add(field)
+  return { field, before: change.before, after: change.after }
+ })
+ const existingVersion = listContentBuildMetadataHistory(contentBuildId)
+  .find(existing => existing.metadataVersionId === metadataVersionId)
+ if (existingVersion) {
+  if (JSON.stringify(existingVersion) !== JSON.stringify({
+   schemaVersion: 1,
+   contentBuildId,
+   metadataVersionId,
+   operationId,
+   operation: input.operation,
+   fields,
+   actorType: input.actorType || "system",
+   actorId: input.actorId || null,
+   sourceToolId: input.sourceToolId || null,
+   generationRecordId: input.generationRecordId || null,
+   promptRecipeId: input.promptRecipeId || null,
+   promptRecipeVersion: input.promptRecipeVersion || null,
+   sourceAssetIds: [...new Set(input.sourceAssetIds || [])],
+   resultingAssetIds: [...new Set(input.resultingAssetIds || [])],
+   publishTransactionId: input.publishTransactionId || null,
+   approvedSnapshotId: input.approvedSnapshotId || null,
+   approvedSnapshotHash: input.approvedSnapshotHash || null,
+   publishedVideoId: input.publishedVideoId || null,
+   analyticsCheckpointIds: [...new Set(input.analyticsCheckpointIds || [])],
+   evidenceIds: [...new Set(input.evidenceIds || [])],
+   occurredAt: input.occurredAt || existingVersion.occurredAt,
+  })) {
+   throw new Error("Metadata version ID was reused with different content; metadata history is immutable.")
+  }
+  return existingVersion
+ }
+ const entry: ContentBuildMetadataHistoryEntry = {
+  schemaVersion: 1,
+  contentBuildId,
+  metadataVersionId,
+  operationId,
+  operation: input.operation,
+  fields,
+  actorType: input.actorType || "system",
+  actorId: input.actorId || null,
+  sourceToolId: input.sourceToolId || null,
+  generationRecordId: input.generationRecordId || null,
+  promptRecipeId: input.promptRecipeId || null,
+  promptRecipeVersion: input.promptRecipeVersion || null,
+  sourceAssetIds: [...new Set(input.sourceAssetIds || [])],
+  resultingAssetIds: [...new Set(input.resultingAssetIds || [])],
+  publishTransactionId: input.publishTransactionId || null,
+  approvedSnapshotId: input.approvedSnapshotId || null,
+  approvedSnapshotHash: input.approvedSnapshotHash || null,
+  publishedVideoId: input.publishedVideoId || null,
+  analyticsCheckpointIds: [...new Set(input.analyticsCheckpointIds || [])],
+  evidenceIds: [...new Set(input.evidenceIds || [])],
+  occurredAt: input.occurredAt || nowIso(),
+ }
+ const eventType: ContentBuildEventType = input.operation === "publish"
+  ? "package.published"
+  : input.operation === "select"
+   ? "metadata.selected"
+   : input.operation === "replace"
+    ? "metadata.replaced"
+    : input.operation === "create"
+     ? "metadata.created"
+     : input.operation === "refine"
+      ? "metadata.refined"
+      : input.operation === "edit" && input.publishedVideoId
+       ? "published.metadata.changed"
+       : fields.length === 1 && fields[0].field.toLowerCase() === "title"
+        ? "title.changed"
+        : fields.length === 1 && fields[0].field.toLowerCase() === "description"
+         ? "description.changed"
+         : fields.length === 1 && fields[0].field.toLowerCase() === "tags"
+          ? "tags.changed"
+          : "metadata.refined"
+ const event = appendContentBuildEvent({
+  contentBuildId,
+  idempotencyKey: `metadata-version:${contentBuildId}:${metadataVersionId}`,
+  eventType,
+  entityType: "metadata-version",
+  entityId: metadataVersionId,
+  actorType: entry.actorType,
+  actorId: entry.actorId,
+  toolId: entry.sourceToolId,
+  previousState: Object.fromEntries(fields.map(field => [field.field, field.before])),
+  resultingState: Object.fromEntries(fields.map(field => [field.field, field.after])),
+  inputAssetIds: entry.sourceAssetIds,
+  outputAssetIds: entry.resultingAssetIds,
+  evidenceIds: entry.evidenceIds,
+  generationRecordId: entry.generationRecordId,
+  timestamp: entry.occurredAt,
+  metadata: { metadataHistory: entry, operationId, idempotencyKey: `metadata-version:${contentBuildId}:${metadataVersionId}` },
+ })
+ const recorded = (event.metadata as Record<string, unknown> | undefined)?.metadataHistory
+ if (recorded && typeof recorded === "object") return recorded as ContentBuildMetadataHistoryEntry
+ return entry
+}
+
+export const listContentBuildMetadataHistory = (
+ contentBuildId: string,
+): ContentBuildMetadataHistoryEntry[] => listContentBuildEvents(contentBuildId)
+ .map(event => (event.metadata as Record<string, unknown> | undefined)?.metadataHistory)
+ .filter((entry): entry is ContentBuildMetadataHistoryEntry =>
+  Boolean(entry) && typeof entry === "object" &&
+  (entry as ContentBuildMetadataHistoryEntry).schemaVersion === 1 &&
+  (entry as ContentBuildMetadataHistoryEntry).contentBuildId === contentBuildId
+ )
+ .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt))
 
 export const createContentBuild = (input: CreateContentBuildInput = {}): ContentBuildSnapshot => {
  const createdAt = input.createdAt || nowIso()
@@ -287,6 +539,13 @@ export const setContentBuildSelection = (
  }
  const refreshed = getContentBuild(contentBuildId)!
  const previous = refreshed.selections[slot] || null
+ if (previous === assetId && !input.final) return refreshed
+ if (input.final && previous === assetId && readEvents().some(event =>
+  event.contentBuildId === contentBuildId &&
+  event.eventType === "asset.finalized" &&
+  event.entityId === slot &&
+  event.resultingState === assetId
+ )) return refreshed
  const next = updateContentBuild(contentBuildId, build => ({
   ...build,
   selections: { ...build.selections, [slot]: assetId },
@@ -546,6 +805,22 @@ export const bindYouTubeVideo = (input: BindYouTubeVideoInput): ContentBuildSnap
  const build = getContentBuild(input.contentBuildId)
  if (!build) throw new Error("Unknown ContentBuild: " + input.contentBuildId)
  const previous = build.youtube || null
+ const idempotencyKey = input.idempotencyKey?.trim() || null
+ if (idempotencyKey) {
+  const existingEvent = listContentBuildEvents(input.contentBuildId).find(event =>
+   event.idempotencyKey === idempotencyKey ||
+   (event.metadata as Record<string, unknown> | undefined)?.idempotencyKey === idempotencyKey
+  )
+  if (existingEvent) {
+   if (build.youtube?.videoId !== input.videoId) {
+    throw new Error("YouTube binding idempotency key conflicts with the current ContentBuild video identity.")
+   }
+   return build
+  }
+  if (previous?.videoId && previous.videoId !== input.videoId) {
+   throw new Error("ContentBuild is already bound to a different YouTube video; refusing to overwrite publication lineage.")
+  }
+ }
  const binding = {
   channelId: input.channelId || build.channelId || null,
   videoId: input.videoId,
@@ -564,6 +839,7 @@ export const bindYouTubeVideo = (input: BindYouTubeVideoInput): ContentBuildSnap
  const next = updateContentBuild(input.contentBuildId, current => ({ ...current, youtube: binding }))
  appendContentBuildEvent({
   contentBuildId: input.contentBuildId,
+  idempotencyKey,
   eventType: previous ? "youtube.state.changed" : "youtube.bound",
   entityType: "youtube-video",
   entityId: input.videoId,

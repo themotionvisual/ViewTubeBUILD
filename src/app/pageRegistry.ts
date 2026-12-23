@@ -14,6 +14,10 @@
 //   * navigationVisibility (top-nav / drawer / hidden)
 //   * lifecycle (production / beta / lab / hidden / legacy)
 //
+// Navigation projection is now beta-aware: see `pagesForNavigation` and
+// `src/config/betaMode.ts`. Registry membership is unchanged by beta mode —
+// only what a given viewer is offered changes.
+//
 // The initial stub lists every current route with `navigationVisibility:
 // "hidden"` and `lifecycle: "unclassified"` as safe defaults. As nav/menu
 // contracts adopt this registry, entries get tagged with their real
@@ -22,6 +26,8 @@
 // A governance test in pageRegistry.test.ts asserts every path in
 // AppRoutes.tsx appears here — so a newly-added route MUST be classified,
 // even if only as "hidden/unclassified" for the first PR.
+
+import { isNavigable } from "../config/betaMode"
 
 export type PageSection =
  | "analytics"
@@ -62,10 +68,14 @@ export interface PageRegistryEntry {
  * FIRST (pageRegistry.test.ts fails otherwise) — even if you don't know
  * the section yet, `unclassified` + `hidden` is a valid stub.
  */
+import { CAPABILITY_PAGE_REGISTRY_ENTRIES } from "./pageRegistry.capabilities-snippet"
+
 export const PAGE_REGISTRY: readonly PageRegistryEntry[] = Object.freeze([
+ ...CAPABILITY_PAGE_REGISTRY_ENTRIES,
  { path: "/", title: "Dashboard", section: "studio", navigationVisibility: "top-nav", lifecycle: "production" },
  { path: "/dashboard-legacy", title: "Dashboard (legacy)", section: "studio", navigationVisibility: "hidden", lifecycle: "legacy" },
  { path: "/studio", title: "Studio Hub", section: "studio", navigationVisibility: "top-nav", lifecycle: "production" },
+ { path: "/development", title: "Development", section: "system", navigationVisibility: "hidden", lifecycle: "lab", description: "Developer workbench, component libraries and complete route directory." },
  { path: "/performance", title: "Performance Hub", section: "analytics", navigationVisibility: "top-nav", lifecycle: "production" },
  { path: "/legacy/channelytics", title: "Channelytics (legacy)", section: "analytics", navigationVisibility: "hidden", lifecycle: "legacy" },
  { path: "/legacy/research-lab", title: "Research Lab (legacy)", section: "reference", navigationVisibility: "hidden", lifecycle: "legacy" },
@@ -150,10 +160,30 @@ export const groupPagesBySection = (): Record<PageSection, PageRegistryEntry[]> 
  return out
 }
 
-/** Just the pages visible in the given navigation surface. */
+export interface NavigationContext {
+ /** Whether the current viewer is inside an active beta session. */
+ betaActive?: boolean
+ /** Route paths promoted to beta on top of `lifecycle: "beta"` entries. */
+ routeAllowlist?: readonly string[]
+}
+
+/**
+ * Just the pages visible in the given navigation surface.
+ *
+ * `PAGE_REGISTRY` itself is never filtered: every route stays registered so the
+ * AppRoutes lockstep test keeps working and deep links still resolve. Beta and
+ * lab/lifecycle filtering happens here, at projection time, which is the only
+ * place that decides what a viewer is offered.
+ */
 export const pagesForNavigation = (
  surface: "top-nav" | "drawer",
-): PageRegistryEntry[] =>
- PAGE_REGISTRY.filter((entry) =>
-  entry.navigationVisibility === surface || entry.navigationVisibility === "both",
+ context: NavigationContext = {},
+): PageRegistryEntry[] => {
+ const betaActive = context.betaActive === true
+ const routeAllowlist = context.routeAllowlist ?? []
+ return PAGE_REGISTRY.filter(
+  (entry) =>
+   (entry.navigationVisibility === surface || entry.navigationVisibility === "both") &&
+   isNavigable(entry, { betaActive, routeAllowlist }),
  )
+}

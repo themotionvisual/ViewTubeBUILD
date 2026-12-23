@@ -3,6 +3,9 @@ import { Routes, Route, Navigate, useSearchParams } from "react-router-dom"
 
 import { lazyRoute, RouteSuspense } from "./lazyRoute"
 import { isMountableSuperTool, superToolRoute } from "./superToolViewRegistry"
+import { CAPABILITY_ROUTES } from "./capabilitiesRoutes"
+import { BrainRouteErrorBoundary } from "./BrainRouteErrorBoundary"
+import { BetaRouteGate } from "./BetaRouteGate"
 
 // `lazyRoute` = `React.lazy` + one retry on chunk-load failure + a single
 // hard-reload backstop when the retry also fails (usually a stale
@@ -15,6 +18,9 @@ const lazy = lazyRoute
 // WidgetRenderer (1292 lines), and all widget deps into the entry chunk.
 // Lazy-loading it keeps ~200KB+ out of the critical path on mobile.
 const Dashboard = lazy(() => import("../views/Dashboard"))
+const DevelopmentPage = lazy(() => import("../views/DevelopmentPage"))
+const BrainUserToolbox = lazy(() => import("../views/BrainUserToolbox"))
+const BrainCapabilityWorkspace = lazy(() => import("../views/BrainCapabilityWorkspace"))
 
 // Route-level code splitting: every top-level view is loaded on demand so the
 // initial bundle only contains the shell + the first route the user lands on.
@@ -42,8 +48,10 @@ const MediaAnalyzer = lazy(() => import("../views/MediaAnalyzer"))
 const SeoGenerator = lazy(() => import("../views/SeoGenerator"))
 const VideoPublisher = lazy(() => import("../views/VideoPublisher"))
 const HookGenerator = lazy(() => import("../views/HookGenerator"))
-const ScriptArchitect = lazy(() => import("../views/ScriptArchitect"))
-const PackagingLabPro = lazy(() => import("../views/PackagingLabPro"))
+const ScriptArchitect = lazy(() =>
+ import("../views/ScriptArchitect").then((module) => ({ default: module.ScriptArchitectRoute })),
+)
+const PackagingLabPro = lazy(() => import("../views/PackagingLabPro").then(module => ({ default: module.PackagingLabProRoute })))
 const StoryboardStudio = lazy(() => import("../views/StoryboardStudio"))
 const ComponentGridLab = lazy(() =>
  import("../components/ComponentGridLab").then((m) => ({ default: m.ComponentGridLab })),
@@ -87,10 +95,14 @@ const InternalToolRedirect: React.FC = () => {
 export const AppRoutes: React.FC = () => {
  return (
   <RouteSuspense>
-   <Routes>
+   <BetaRouteGate>
+    <Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/dashboard-legacy" element={<DashboardLegacy />} />
     <Route path="/studio" element={<StudioHub />} />
+    <Route path="/development" element={<DevelopmentPage />} />
+    <Route path="/brain/toolbox" element={<BrainRouteErrorBoundary><BrainUserToolbox /></BrainRouteErrorBoundary>} />
+    <Route path="/brain/toolbox/capabilities" element={<BrainRouteErrorBoundary><BrainCapabilityWorkspace /></BrainRouteErrorBoundary>} />
     <Route path="/performance" element={<PerformanceHub />} />
     <Route path="/legacy/channelytics" element={<Channelytics />} />
     <Route path="/legacy/research-lab" element={<ResearchLab />} />
@@ -109,7 +121,7 @@ export const AppRoutes: React.FC = () => {
     <Route path="/tools" element={<SuperToolIndex />} />
     <Route path="/tools/:toolId" element={<SuperToolRoute />} />
     <Route path="/data-transparency" element={<InternalToolRedirect />} />
-    <Route path="/ai-brain" element={<AIBrainCommandInterface />} />
+    <Route path="/ai-brain" element={<BrainRouteErrorBoundary><AIBrainCommandInterface /></BrainRouteErrorBoundary>} />
     <Route path="/brain-controls" element={<BrainControlsPage />} />
     <Route path="/crown" element={<CrownControlRoom />} />
     <Route path="/local-analytics" element={<VtSyncLocalAnalyticsPage />} />
@@ -199,8 +211,10 @@ export const AppRoutes: React.FC = () => {
     <Route path="/component-grid-lab" element={<ComponentGridLab />} />
     <Route path="/audit" element={<ComponentAudit />} />
 
+    {CAPABILITY_ROUTES}
     <Route path="*" element={<Navigate to="/" replace />} />
-   </Routes>
+    </Routes>
+   </BetaRouteGate>
   </RouteSuspense>
  )
 }

@@ -1,8 +1,9 @@
 /** Shared mobile-editor state. Both layouts mount this reducer. */
 import {useCallback,useMemo,useReducer} from 'react';
 import type {VtE1Clip,VtE1Project,VtE1Transition} from '../../../../shared/vtE1TimelineContract';
-import {rippleDeleteTimelineClips,slideTimelineClip,slipTimelineClip,splitTimelineClip} from '../../../../shared/vtE1TimelineOperations.js';
+import {rippleDeleteTimelineClips,slideTimelineClip,slipTimelineClip,splitTimelineClip,trimTimelineClip} from '../../../../shared/vtE1TimelineOperations.js';
 import {readVtE1ClipVisualTransform,VT_E1_VISUAL_ANIMATED_PROPS} from '../../../../shared/vtE1VisualFrame.js';
+import {resolveCaptionShiftDelta} from './captionTiming';
 
 export type TrackKind='video'|'audio'|'overlay'|'caption';
 export interface Track{id:string;name:string;kind:TrackKind;muted?:boolean;locked?:boolean;hidden?:boolean;color?:string}
@@ -56,6 +57,8 @@ export type EditorAction=
   |{type:'setPanelId';id:Tool}
   |{type:'addClip';clip:VtE1Clip}
   |{type:'addLayerClip';layer:EditorLayer;clip:VtE1Clip}
+  |{type:'importCaptionBatch';track:Track|null;layers:EditorLayer[];clips:VtE1Clip[]}
+  |{type:'shiftCaptionBatch';deltaSec:number}
   |{type:'updateClip';id:string;patch:Partial<VtE1Clip>}
   |{type:'updateLayerPayload';id:string;patch:Record<string,unknown>}
   |{type:'setLayerVisible';id:string;visible:boolean}
@@ -132,12 +135,22 @@ function clampClipMoveStart(clips:VtE1Clip[],clip:VtE1Clip,desiredStart:number,p
   return Math.max(minStart,Math.min(desiredStart,maxStart));
 }
 
-function clampTrimEdge(clips:VtE1Clip[],clip:VtE1Clip,side:'left'|'right',desired:number,projectDuration:number){
+function clampTrimEdge(clips:VtE1Clip[],clip:VtE1Clip,side:'left'|'right',desired:number,projectDuration:number,sourceDurationSec=Number.POSITIVE_INFINITY){
   const{before,after}=orderedNeighbors(clips,clip);
+  const sourceInValue=Number(clip.sourceInSec);
+  const sourceOutValue=Number(clip.sourceOutSec);
+  const hasSourceRange=Number.isFinite(sourceInValue)||Number.isFinite(sourceOutValue);
+  const sourceIn=Number.isFinite(sourceInValue)?sourceInValue:0;
+  const sourceOut=Number.isFinite(sourceOutValue)?sourceOutValue:sourceIn+(clip.end-clip.start);
+  const sourcePerTimelineSecond=clip.end>clip.start&&Number.isFinite(sourceOut-sourceIn)
+    ?Math.max(0,(sourceOut-sourceIn)/(clip.end-clip.start)):1;
   if(side==='left'){
-    return Math.max(before?.end??0,Math.min(desired,clip.end-MIN_CLIP_DURATION));
+    const sourceMinimum=hasSourceRange&&sourcePerTimelineSecond>0?clip.start-sourceIn/sourcePerTimelineSecond:0;
+    return Math.max(before?.end??0,sourceMinimum,Math.min(desired,clip.end-MIN_CLIP_DURATION));
   }
-  return Math.min(after?.start??projectDuration,Math.max(desired,clip.start+MIN_CLIP_DURATION));
+  const sourceMaximum=hasSourceRange&&Number.isFinite(sourceDurationSec)&&sourcePerTimelineSecond>0
+    ?clip.start+(sourceDurationSec-sourceIn)/sourcePerTimelineSecond:projectDuration;
+  return Math.min(after?.start??projectDuration,sourceMaximum,Math.max(desired,clip.start+MIN_CLIP_DURATION));
 }
 
 function placeClipAfterCollisions(clips:VtE1Clip[],clip:VtE1Clip){
@@ -261,6 +274,29 @@ export function editorReducer(state:EditorState,action:EditorAction):EditorState
         },
         selection:{...emptySelection,clipIds:[placed.id]},
       });
+    }
+    case'importCaptionBatch':{
+      const tracks=action.track?[...state.project.tracks,action.track]:state.project.tracks;
+      const clips=[...state.project.clips,...action.clips];
+      const durationSec=action.clips.reduce((maximum,clip)=>Math.max(maximum,clip.end),state.project.durationSec);
+      const lastClip=action.clips.at(-1);
+      return withHistory(state,{
+        ...state,
+        project:{...state.project,tracks,layers:[...state.project.layers,...action.layers],clips,durationSec},
+        selection:lastClip?{...emptySelection,clipIds:[lastClip.id]}:emptySelection,
+      });
+    }
+    case'shiftCaptionBatch':{
+      const captionTrackIds=new Set(state.project.tracks.filter(track=>track.kind==='caption').map(track=>track.id));
+      const captionClips=state.project.clips.filter(clip=>captionTrackIds.has(clip.trackId));
+      const deltaSec=resolveCaptionShiftDelta(captionClips.map(clip=>({startSec:clip.start,endSec:clip.end})),action.deltaSec);
+      if(!captionClips.length||deltaSec===0)return state;
+      const captionClipIds=new Set(captionClips.map(clip=>clip.id));
+      const clips=state.project.clips.map(clip=>captionClipIds.has(clip.id)
+        ?{...clip,start:clip.start+deltaSec,end:clip.end+deltaSec}
+        :clip);
+      const durationSec=clips.reduce((maximum,clip)=>Number.isFinite(clip.end)?Math.max(maximum,clip.end):maximum,state.project.durationSec);
+      return withHistory(state,{...state,project:{...state.project,clips,durationSec}});
     }
     case'updateClip':
       return withHistory(state,{
@@ -441,11 +477,14 @@ export function editorReducer(state:EditorState,action:EditorAction):EditorState
     case'trimClip':{
       const clip=state.project.clips.find(c=>c.id===action.id);
       if(!clip)return state;
-      const edge=clampTrimEdge(state.project.clips,clip,action.side,action.sec,state.project.durationSec);
-      const clips=state.project.clips.map(c=>c.id!==action.id
-        ?c
-        :action.side==='left'?{...c,start:edge}:{...c,end:edge}
-      );
+      const layer=state.project.layers.find(item=>item.id===clip.layerId);
+      const payload=layer?.payload??{};
+      const durationValue=Number(clip.sourceDurationSec??payload.sourceDurationSec??payload.mediaDurationSec??0);
+      const sourceDurationSec=Number.isFinite(durationValue)&&durationValue>0?durationValue:Number.POSITIVE_INFINITY;
+      const edge=clampTrimEdge(state.project.clips,clip,action.side,action.sec,state.project.durationSec,sourceDurationSec);
+      const trimmed=trimTimelineClip(clip,action.side,edge,sourceDurationSec);
+      if(!trimmed)return state;
+      const clips=state.project.clips.map(c=>c.id===action.id?trimmed:c);
       return withHistory(state,{...state,project:{...state.project,clips}});
     }
     case'splitClipAtPlayhead':{

@@ -4,7 +4,6 @@ import { CircleHelp } from "lucide-react";
 import { AdaptiveNavigationShell } from "../components/navigation/AdaptiveNavigationShell";
 import { GlobalBrainSidecar } from "../components/brain/GlobalBrainSidecar";
 import { usePreserveOrientationPosition } from "../hooks/usePreserveOrientationPosition";
-import { useRestoreKeyboardPosition } from "../hooks/useRestoreKeyboardPosition";
 import { useWorkspaceUxPreferences } from "../hooks/useWorkspaceUxPreferences";
 import { DashboardProvider } from "../context/DashboardContext";
 import { EntitlementProvider } from "../context/EntitlementProvider";
@@ -19,6 +18,7 @@ import {
 import type { SubscriptionPlanId } from "../services/subscriptionPlans";
 import { contextHelpForRoute } from "../content/guide-v2";
 import { useUnifiedAccount } from "../context/UnifiedAccountContext";
+import { FirstRunOnboardingHost } from "../components/onboarding/FirstRunOnboardingHost";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -29,7 +29,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   // Global continuity behaviors are user-controlled in Settings → Experience.
   usePreserveOrientationPosition(workspaceUx.preserveOrientationPosition);
-  useRestoreKeyboardPosition(workspaceUx.keyboardPositionRestore);
 
   const location = useLocation();
   const account = useUnifiedAccount();
@@ -104,6 +103,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
        between Analytics, Projects, Studio Hub, Vault, Editor and Publisher.
       */}
       <GlobalBrainSidecar />
+      {/* First-run setup (task 16). Renders nothing unless the signed-in
+          account has never started onboarding. */}
+      <FirstRunOnboardingHost />
      </DashboardProvider>
     </EntitlementProvider>
   );

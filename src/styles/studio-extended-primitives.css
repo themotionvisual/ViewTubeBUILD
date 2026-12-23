@@ -1,0 +1,100 @@
+/* Studio extended primitives — overlays, navigation, inputs, data display, compositions.
+   Everything resolves from the global Studio control tokens (height / stroke / radius / font / pair colours),
+   so all five size tiers work by setting data-size on the root. Prefix: .vt-x-*  */
+.vt-x {
+  --x-h: var(--vt-studio-control-height, 44px);
+  --x-s: var(--vt-studio-control-stroke, 3px);
+  --x-r: var(--vt-studio-control-radius, 6px);
+  --x-fs: var(--vt-studio-control-font-size, 38px);
+  --x-a: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  --x-b: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --x-ring: calc(var(--x-s) * var(--vt-studio-focus-outline-width-ratio, .65));
+  --x-tint: color-mix(in srgb, white 85%, var(--x-a) 15%);
+  --x-body: calc(var(--x-fs) * .42);
+  --x-small: calc(var(--x-fs) * .3);
+  --x-tone: var(--x-a);
+  box-sizing: border-box;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  color: #000;
+  line-height: 1.15;
+}
+.vt-x *, .vt-x *::before, .vt-x *::after { box-sizing: border-box; }
+.vt-x[data-tone="info"], .vt-x [data-tone="info"] { --x-tone: #36e0f6; }
+.vt-x[data-tone="success"], .vt-x [data-tone="success"] { --x-tone: #3fee56; }
+.vt-x[data-tone="warning"], .vt-x [data-tone="warning"] { --x-tone: #ffda47; }
+.vt-x[data-tone="danger"], .vt-x [data-tone="danger"] { --x-tone: #fa618a; }
+.vt-x :focus { outline: none; }
+.vt-x :focus-visible { outline: var(--x-ring) solid var(--x-b); outline-offset: 0; }
+/* :where() keeps these at zero specificity so registered primitives (spectrum tag, badges) keep their own geometry. */
+:where(.vt-x) button { font: inherit; color: inherit; cursor: pointer; }
+:where(.vt-x) button:disabled { opacity: .5; cursor: not-allowed; }
+.vt-x-label { font-size: var(--x-small); letter-spacing: 0; text-transform: uppercase; }
+.vt-x-text { font-size: var(--x-body); text-transform: none; font-weight: 800; }
+/* Split rail: square icon section, tone fill, one black divider. */
+.vt-x-rail { flex: 0 0 var(--x-h); width: var(--x-h); height: var(--x-h); display: grid; place-items: center; background: var(--x-tone); border-right: var(--x-s) solid #000; }
+.vt-x-rail svg { width: 58%; height: 58%; }
+.vt-x-box { border: var(--x-s) solid #000; border-radius: var(--x-r); background: #fff; overflow: hidden; }
+
+/* ── Tooltip ── */
+.vt-x-tooltip { position: relative; display: inline-flex; }
+.vt-x-tooltip__bubble { position: absolute; z-index: 700; left: 50%; bottom: calc(100% + var(--x-s) * 2); transform: translateX(-50%); visibility: hidden; opacity: 0; pointer-events: none; white-space: nowrap; padding: calc(var(--x-s) * .5) calc(var(--x-s) * 2); background: var(--x-b); border: var(--x-s) solid #000; border-radius: var(--x-r); font-size: var(--x-small); text-transform: uppercase; letter-spacing: 0; transition: opacity 150ms ease; }
+.vt-x-tooltip[data-side="bottom"] .vt-x-tooltip__bubble { bottom: auto; top: calc(100% + var(--x-s) * 2); }
+.vt-x-tooltip:hover .vt-x-tooltip__bubble, .vt-x-tooltip:focus-within .vt-x-tooltip__bubble { visibility: visible; opacity: 1; }
+
+/* ── Popover ── */
+.vt-x-popover { position: relative; display: inline-flex; }
+.vt-x-popover__panel { position: absolute; z-index: 650; top: calc(100% + var(--x-s)); left: 0; min-width: 100%; width: max-content; max-width: min(92vw, 420px); padding: calc(var(--x-s) * 2); }
+.vt-x-popover[data-align="end"] .vt-x-popover__panel { left: auto; right: 0; }
+
+/* ── Modal / Drawer ── */
+.vt-x-scrim { position: fixed; inset: 0; z-index: 800; display: grid; background: color-mix(in srgb, #000 45%, transparent); }
+.vt-x-scrim[data-kind="modal"] { place-items: center; padding: 16px; }
+.vt-x-scrim[data-kind="drawer"][data-side="right"] { justify-items: end; }
+.vt-x-scrim[data-kind="drawer"][data-side="left"] { justify-items: start; }
+.vt-x-dialog { display: flex; flex-direction: column; width: min(100%, 520px); max-height: 100%; background: #fff; border: var(--x-s) solid #000; border-radius: var(--x-r); overflow: hidden; }
+.vt-x-scrim[data-kind="drawer"] .vt-x-dialog { width: min(100%, 420px); height: 100%; border-radius: 0; border-top: 0; border-bottom: 0; }
+/* Modal chrome follows the standard Top Split Module split-right anatomy:
+   one 44px header row, a flexible title face and a square 44px trailing rail. */
+.vt-x-dialog__head { display: grid; grid-template-columns: minmax(0, 1fr) var(--x-h); align-items: stretch; height: var(--x-h); min-height: var(--x-h); max-height: var(--x-h); background: var(--x-a); border-bottom: var(--x-s) solid #000; font-size: var(--x-fs); font-weight: 1000; line-height: 1; letter-spacing: 0; text-transform: uppercase; -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor; }
+.vt-x-dialog[data-tone] .vt-x-dialog__head { background: var(--x-tone); }
+.vt-x-dialog__title { display: flex; align-items: center; min-width: 0; width: 100%; height: 100%; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: clip; font-size: var(--x-fs); text-transform: uppercase; }
+/* Overlay rails keep the canonical split-rail geometry but opt out of its shared
+   secondary fill so tone icon rails and their section dividers remain visible. */
+.vt-x .vt-x-dialog__close[data-vt-studio-split-rail] { border: 0; border-left: var(--x-s) solid #000; background: var(--x-b); }
+.vt-x-dialog__body { flex: 1 1 auto; overflow: auto; padding: calc(var(--x-s) * 4); font-size: var(--x-body); font-weight: 700; }
+.vt-x-dialog__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(var(--x-s) * 2); padding: calc(var(--x-s) * 3); border-top: var(--x-s) solid #000; background: var(--x-tint); }
+
+/* ── Toast / Alert ── */
+.vt-x-toasts { position: fixed; z-index: 900; right: 12px; bottom: 12px; display: grid; gap: 8px; width: min(92vw, 380px); }
+.vt-x-toasts[data-inline="true"] { position: static; width: 100%; }
+.vt-x-banner { display: flex; align-items: stretch; min-height: var(--x-h); background: #fff; border: var(--x-s) solid #000; border-radius: var(--x-r); overflow: hidden; }
+.vt-x .vt-x-banner__rail[data-vt-studio-split-rail] { background: var(--x-tone); border-right: var(--x-s) solid #000; }
+.vt-x-banner__copy { flex: 1 1 auto; min-width: 0; display: grid; align-content: center; gap: 2px; padding: calc(var(--x-s) * 1.5) calc(var(--x-s) * 3); background: color-mix(in srgb, white 80%, var(--x-tone) 20%); }
+.vt-x-banner__title { font-size: var(--x-small); letter-spacing: 0; text-transform: uppercase; }
+.vt-x-banner__text { font-size: var(--x-body); font-weight: 700; text-transform: none; }
+.vt-x-banner__actions { display: flex; align-items: center; gap: 6px; padding: 0 calc(var(--x-s) * 2); background: color-mix(in srgb, white 80%, var(--x-tone) 20%); }
+.vt-x .vt-x-banner__x[data-vt-studio-split-rail] { border: 0; border-left: var(--x-s) solid #000; background: var(--x-b); }
+.vt-x-link { background: none; border: 0; padding: 0; text-decoration: underline; font-size: var(--x-small); text-transform: uppercase; }
+
+/* ── Tag input editor: composer row (input + square icon button) over a wrapping tag list ── */
+.vt-x-tag-editor { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--x-s); width: 100%; min-width: 0; }
+.vt-x-tag-editor__composer { display: flex; align-items: stretch; gap: var(--x-s); min-width: 0; }
+.vt-x-tag-editor__composer > input { flex: 1 1 auto; min-width: 0; }
+.vt-x-tag-editor__composer > button { flex: 0 0 auto; }
+.vt-x-tag-editor__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--x-s); margin: 0; padding: 0; list-style: none; }
+.vt-x-tag-editor__list > li { display: inline-flex; }
+/* Spectrum variant: the tag height is the row height; the 16px bracket drives the controls to 16px too. */
+.vt-x-tag-editor[data-tag-size="16px"] .vt-x-tag-editor__composer { --vt-studio-control-height: 16px; }
+.vt-x-tag-editor[data-tag-size="16px"] .vt-x-tag-editor__composer > * { height: 16px; min-height: 16px; max-height: 16px; }
+.vt-x-tag-editor[data-tag-size="16px"] .vt-x-tag-editor__composer > button { width: 16px; min-width: 16px; }
+.vt-x-tag-editor[data-variant="spectrum"] .vt-studio-spectrum-tag { cursor: pointer; }
+
+/* The global `[data-vt-studio-control] button { height: 100% }` rule collapses buttons inside auto-height rows;
+   rail-style close buttons must stretch to the header / banner instead. The modal rail stops at the
+   header content edge so the header's bottom divider stays continuous beneath it. */
+.vt-x .vt-x-dialog__head > .vt-x-dialog__close { height: auto !important; min-height: 0 !important; align-self: stretch; }
+.vt-x .vt-x-banner > .vt-x-banner__x { height: auto !important; min-height: var(--x-h) !important; align-self: stretch; }
+
+/* Footer actions size to their label instead of inheriting the full-width control default. */
+.vt-x .vt-x-dialog__foot > * { flex: 0 1 auto !important; width: auto !important; min-width: calc(var(--x-h) * 2.5); }

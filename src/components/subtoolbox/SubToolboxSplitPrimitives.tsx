@@ -3,43 +3,12 @@ import { createPortal } from "react-dom"
 import { getComponentLevelCssVars } from "./tokens"
 import type { ToolboxControlLevel } from "./tokens"
 import { ChevronDown } from "lucide-react"
+import { StudioSplitLeftButton, type StudioSplitLeftButtonProps } from "../../studio-ui/primitives/StudioControls"
 import "../../styles/toolbox-entry.css"
-import "../../styles/subtoolbox-split-primitives.css"
+import "../../styles/subtoolbox-system.css"
 
 const classes = (...values: Array<string | false | null | undefined>) => values.filter(Boolean).join(" ")
 
-export interface SubToolboxSplitButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  icon: React.ReactNode
-  children: React.ReactNode
-  selected?: boolean
-  level?: ToolboxControlLevel
-}
-
-export const SubToolboxSplitButton: React.FC<SubToolboxSplitButtonProps> = ({
-  icon,
-  children,
-  selected = false,
-  level,
-  className,
-  style,
-  type = "button",
-  ...props
-}) => (
-  <button
-    type={type}
-    data-vt-control-level={level}
-    className={classes("vt-subtoolbox-split-button", level && "has-component-level", selected && "is-selected", className)}
-    aria-pressed={props["aria-pressed"] ?? (selected || undefined)}
-    style={{
-      ...style,
-      ...(level ? getComponentLevelCssVars(level) : {}),
-    }}
-    {...props}
-  >
-    <span className="vt-subtoolbox-split-button-rail" aria-hidden="true">{icon}</span>
-    <span className="vt-subtoolbox-split-button-label">{children}</span>
-  </button>
-)
 
 export interface SubToolboxShellActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   icon: React.ReactNode
@@ -296,3 +265,33 @@ export const SubToolboxKpiCard: React.FC<SubToolboxKpiCardProps> = ({
     </div>
   </article>
 )
+
+/**
+ * Compatibility adapter for older imports. Both public names intentionally
+ * render the canonical StudioSplitLeftButton; this module owns no parallel
+ * split-left markup or styling.
+ */
+
+export interface SplitLeftButtonProps extends StudioSplitLeftButtonProps {
+  level?: ToolboxControlLevel
+}
+
+export type SubToolboxSplitButtonProps = SplitLeftButtonProps
+
+const CanonicalSplitLeftAdapter: React.FC<SplitLeftButtonProps> = ({
+  level,
+  style,
+  ...props
+}) => (
+  <StudioSplitLeftButton
+    {...props}
+    data-vt-control-level={level}
+    style={{
+      ...(level ? getComponentLevelCssVars(level) : {}),
+      ...style,
+    }}
+  />
+)
+
+export const SplitLeftButton = CanonicalSplitLeftAdapter
+export const SubToolboxSplitButton = CanonicalSplitLeftAdapter

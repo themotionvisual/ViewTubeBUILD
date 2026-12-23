@@ -1,4 +1,7 @@
 import React from "react"
+import { Link, useSearchParams } from "react-router-dom"
+import { useBrain } from "../context/useBrain"
+import ProjectPackagingComparison from "../components/projects/ProjectPackagingComparison"
 import { BadgeCheck, Gauge, Images, ScanSearch, TestTube2, Type } from "lucide-react"
 import InternalSuperToolWorkbench, {
  type InternalToolProps,
@@ -251,5 +254,20 @@ const config: InternalWorkbenchConfig = {
 const PackagingLabPro: React.FC<InternalToolProps> = (props) => (
  <InternalSuperToolWorkbench config={config} {...props} />
 )
+
+
+export function PackagingLabProRoute() {
+ const [params] = useSearchParams()
+ const { brain } = useBrain()
+ const id = params.get("projectId")
+ if (id === null) return <PackagingLabPro />
+ const project = brain.projects.find(item => item.id === id)
+ if (!project) return <section className="space-y-3 p-8">
+  <h1>Project unavailable</h1>
+  <p>No other project was opened in its place.</p>
+  <Link className="underline" to="/projects">Back to Projects</Link>
+ </section>
+ return <ProjectPackagingComparison key={project.id} project={project} />
+}
 
 export default PackagingLabPro

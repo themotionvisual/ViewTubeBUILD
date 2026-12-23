@@ -14,6 +14,11 @@ const appRoutesSource = readFileSync(resolve(process.cwd(), "src/app/AppRoutes.t
 const routePaths = new Set([...appRoutesSource.matchAll(/<Route\s+[\s\S]*?path="([^"]+)"/g)].map((match) => match[1]))
 
 describe("route and registry governance", () => {
+  it("does not expose internal developer control rooms in the user-facing menu", () => {
+    expect(APPLICATION_MENU_DESTINATIONS.map((item) => item.id)).not.toContain("crown-control-room")
+    expect(APPLICATION_MENU_DESTINATIONS.map((item) => item.path)).not.toContain("/crown")
+  })
+
   it("keeps every visible destination backed by an application route", () => {
     const visiblePaths = [
       ...PRIMARY_NAV_ITEMS.map((item) => item.path),

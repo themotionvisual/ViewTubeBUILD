@@ -1,20 +1,24 @@
 import type { AIBrainEvidenceIntent, CreatorBrainResponse } from "../../types"
 
-export type BrainTaskProfileId =
- | "creator_asset_draft"
- | "daily_oracle"
- | "first_week_plan"
- | "best_video_autopsy"
- | "channel_revival"
- | "strategy"
- | "analytics"
- | "seo"
- | "audience"
- | "revenue"
- | "publishing"
- | "content_analysis"
- | "journal"
- | "goal_coach"
+/** Canonical runtime-visible identifiers for the resolver's closed task-profile set. */
+export const BRAIN_TASK_PROFILE_IDS = [
+ "creator_asset_draft",
+ "daily_oracle",
+ "first_week_plan",
+ "best_video_autopsy",
+ "channel_revival",
+ "strategy",
+ "analytics",
+ "seo",
+ "audience",
+ "revenue",
+ "publishing",
+ "content_analysis",
+ "journal",
+ "goal_coach",
+] as const
+
+export type BrainTaskProfileId = (typeof BRAIN_TASK_PROFILE_IDS)[number]
 
 export type BrainCreatorAssetKind =
  | "pinned_comment"

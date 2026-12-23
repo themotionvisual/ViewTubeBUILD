@@ -1,4 +1,9 @@
-import React, { useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { useBrain } from "../context/useBrain"
+import { resolveScriptArchitectProject } from "../features/script-architect/scriptProjectHandoff"
+import { writeScriptProjectState } from "../features/script-architect/scriptProjectStore"
+import { projectPackagingPath } from "../features/projects/projectPackaging"
 import {
  AlertTriangle,
  ArrowDown,
@@ -23,7 +28,7 @@ import {
  ToolboxScaffold,
 } from "../components/Toolbox"
 import { PostActionReflection } from "../components/PostActionReflection"
-import { SubToolboxButton, SubToolboxInput, SubToolboxTextArea } from "../components/subtoolbox/SubToolboxPrimitives"
+import { SubToolboxButton, SubToolboxInput, SubToolboxTextArea, SubToolboxScriptBar } from "../components/subtoolbox/SubToolboxPrimitives"
 import { formatClock } from "../services/scriptBudget"
 import {
  FRAGMENT_MODES,
@@ -33,13 +38,16 @@ import {
  useScriptArchitect,
 } from "../features/script-architect/useScriptArchitect"
 import { getToolboxPaletteColors } from "../styles/toolboxPalette"
-import type { FragmentMode } from "../types"
+import type { FragmentMode, Project } from "../types"
+import { StudioSplitLeftButton } from "../studio-ui"
 
 interface ScriptArchitectProps {
  embedded?: boolean
  collapsible?: boolean
  isOpenInitial?: boolean
  paletteIndex?: number
+ sourceProject?: Project
+ draftScope?: string
 }
 
 const FRAGMENT_TONE: Record<FragmentMode, string> = {
@@ -55,10 +63,27 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
  collapsible = false,
  isOpenInitial = true,
  paletteIndex,
+ sourceProject,
+ draftScope,
 }) => {
- const architect = useScriptArchitect()
+ const architect = useScriptArchitect(sourceProject, draftScope)
+ const { updateProject, setActiveProject } = useBrain()
+ const navigate = useNavigate()
+ const importInputRef = useRef<HTMLInputElement>(null)
+ const [importError, setImportError] = useState<string | null>(null)
  const [isOpen, setIsOpen] = useState(isOpenInitial)
  const { project, budget, result } = architect
+ const scriptText = result?.fullScript ?? ""
+ const attached = Boolean(scriptText.trim()) && sourceProject?.script === scriptText
+
+ const attachScript = () => {
+  if (!sourceProject || !scriptText.trim() || attached) return
+  if (
+   sourceProject.script?.trim() &&
+   !window.confirm(`Replace the script attached to ${sourceProject.videoTitle || sourceProject.name}?`)
+  ) return
+  updateProject(sourceProject.id, { script: scriptText, updatedAt: Date.now() })
+ }
 
  const segmentColor = (index: number) => getToolboxPaletteColors(index + 1).header
 
@@ -75,6 +100,39 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
    helpText="Fill in as much or as little as you want — every field is optional. Paste your own script pieces and mark them Lock (used word-for-word), Improve (rewritten), or Inspire (direction only), then hit Assemble Script."
    shellClassName="animate-fade-in"
    contentClassName={embedded ? "p-0" : "p-8"}>
+   {sourceProject && (
+    <section aria-label="Linked video project" className="mb-6 flex flex-wrap items-center gap-3">
+     <div className="min-w-0 flex-1 basis-48 break-words">
+      <p className={fieldLabel}>Linked video project</p>
+      <strong>{sourceProject.videoTitle || sourceProject.name}</strong>
+      <p role="status" className="text-sm">
+       {attached
+        ? "Script attached to the project."
+        : "Edits stay in this tool's draft until you attach the script to the project."}
+      </p>
+     </div>
+     <SubToolboxButton
+      size="compact"
+      disabled={!scriptText.trim() || attached || architect.loading}
+      onClick={attachScript}>
+      Save script to project
+     </SubToolboxButton>
+     <SubToolboxButton
+      size="compact"
+      tone="neutral"
+      onClick={() => {
+       writeScriptProjectState(project, result, draftScope)
+       setActiveProject(sourceProject.id)
+       navigate("/projects#project-builder")
+      }}>
+      Back to project
+     </SubToolboxButton>
+     <SubToolboxButton size="compact" tone="neutral" onClick={() => {
+      writeScriptProjectState(project, result, draftScope)
+      navigate(projectPackagingPath(sourceProject.id))
+     }}>Compare titles and thumbnails</SubToolboxButton>
+    </section>
+   )}
    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start w-full">
     {/* ---------------- INPUTS ---------------- */}
     <div className="flex flex-col gap-6 min-w-0">
@@ -543,18 +601,18 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
       isOpenInitial>
       <div className="space-y-4">
        <div>
-        <div className="flex w-full border-[3px] border-black rounded-xl overflow-hidden shadow-[3px_3px_0_0_black]">
-         {budget.sections.map((section, index) => (
-          <div
-           key={section.id}
-           className="min-w-0 px-2 py-3 border-r-[3px] border-black last:border-r-0 flex flex-col gap-0.5"
-           style={{ flex: Math.max(0.4, section.minutes), backgroundColor: segmentColor(index) }}
-           title={`${section.label} · ${section.words} words`}>
-           <span className="text-[9px] font-black uppercase truncate">{section.label}</span>
-           <span className="text-[10px] font-black">{formatClock(section.minutes)}</span>
-          </div>
-         ))}
-        </div>
+        <SubToolboxScriptBar
+         aria-label="Script section timeline"
+         segments={budget.sections.map((section, index) => ({
+          id: section.id,
+          label: section.label,
+          minutes: section.minutes,
+          words: section.words,
+          color: segmentColor(index),
+          durationLabel: formatClock(section.minutes),
+         }))}
+         className="shadow-[3px_3px_0_0_black]"
+        />
         <div className="flex justify-between mt-2 text-[9px] font-black uppercase tracking-widest text-black/50">
          <span>Allocated · {formatClock(budget.allocatedMinutes)}</span>
          <span>
@@ -576,17 +634,22 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
         </div>
        )}
 
-       <SubToolboxGridActionButton
-        label={architect.loading ? "Assembling…" : "Assemble Script"}
-        iconName="sparkles"
-        tone="pink"
+       <StudioSplitLeftButton
+        icon={<Sparkles size={20} aria-hidden="true" />}
+        tone="accent"
+        loading={architect.loading}
         disabled={architect.loading}
         onClick={architect.assemble}
-       />
+       >{architect.loading ? "Assembling…" : "Assemble Script"}</StudioSplitLeftButton>
 
        {architect.error && (
         <div role="alert" className="border-[3px] border-black bg-[#FF9CD8] rounded-xl p-3 text-[10px] font-black uppercase">
          {architect.error}
+        </div>
+       )}
+       {importError && (
+        <div role="alert" className="border-[3px] border-black bg-[#FF9CD8] rounded-xl p-3 text-[10px] font-black uppercase">
+         {importError}
         </div>
        )}
        <div role="status" aria-live="polite" className="min-h-4 text-[10px] font-black uppercase text-black/60">
@@ -858,12 +921,53 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
           })}
          </div>
          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".txt,.md,.markdown,text/plain,text/markdown"
+            aria-label="Choose a script text file to import"
+            className="hidden"
+            onChange={async (event) => {
+             const input = event.currentTarget
+             const file = input.files?.[0]
+             input.value = ""
+             if (!file) return
+             if (result?.fullScript && !window.confirm("Replace the current assembled script with imported text? Saved drafts remain available.")) return
+             try {
+              const source = await file.text()
+              architect.importScriptText(source, file.name)
+              setImportError(null)
+             } catch {
+              setImportError("Could not read this file. Choose a plain-text .txt or .md document.")
+             }
+            }}
+           />
+           <SubToolboxGridActionButton
+            label="Import TXT/MD"
+            iconName="layers"
+            tone="purple"
+            onClick={() => importInputRef.current?.click()}
+           />
           <SubToolboxGridActionButton
            label="Copy Script"
            iconName="layers"
            tone="green"
            disabled={!result.fullScript}
            onClick={architect.copyScript}
+          />
+          <SubToolboxGridActionButton
+           label="Export TXT"
+           iconName="download"
+           tone="cyan"
+           disabled={!result.fullScript}
+           onClick={architect.downloadScript}
+          />
+          <SubToolboxGridActionButton
+           label="Export MD"
+           iconName="download"
+           tone="pink"
+           disabled={!result.fullScript}
+           onClick={architect.downloadMarkdown}
           />
           <SubToolboxGridActionButton
            label="Save Packet"
@@ -946,6 +1050,37 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
    </div>
   </ToolboxScaffold>
  )
+}
+
+export const ScriptArchitectRoute: React.FC = () => {
+ const [params] = useSearchParams()
+ const { brain, setActiveProject } = useBrain()
+ const id = params.get("projectId")
+ const sourceProject = id === null ? null : resolveScriptArchitectProject(brain.projects, id)
+ const sourceProjectId = sourceProject?.id
+
+ useEffect(() => {
+  if (sourceProjectId && brain.activeProjectId !== sourceProjectId) {
+   setActiveProject(sourceProjectId)
+  }
+ }, [sourceProjectId, brain.activeProjectId, setActiveProject])
+
+ if (id === null) return <ScriptArchitect key="standalone" />
+
+ if (!sourceProject) {
+  return (
+   <section className="space-y-3 p-8">
+    <h1>Project unavailable</h1>
+    <p>This project is not in the current workspace. No other project was opened in its place.</p>
+    <Link className="underline" to="/projects">Back to Projects</Link>
+   </section>
+  )
+ }
+
+ // Project ids are stable in the workspace. Do not include channelIdentity:
+ // asynchronous hydration must not change the key or discard unsaved edits.
+ const draftScope = `project:${sourceProject.id}`
+ return <ScriptArchitect key={draftScope} sourceProject={sourceProject} draftScope={draftScope} />
 }
 
 export default ScriptArchitect

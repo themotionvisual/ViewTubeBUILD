@@ -89,6 +89,12 @@ describe("unified account copy", () => {
     expect(sanitizeInternalReturnTo("/not-a-real-app-route")).toBe("/account")
   })
 
+  it("preserves return destinations for first-release creator pages", () => {
+    for (const path of ["/vault", "/resources", "/graphs", "/research-lab", "/about"]) {
+      expect(sanitizeInternalReturnTo(path), path).toBe(path)
+    }
+  })
+
   it("builds one validated account-gate route for secondary prompts", () => {
     expect(buildAccountRoute("connect_channel", "/local-analytics?tab=sync"))
       .toBe("/account/connect?intent=connect_channel&returnTo=%2Flocal-analytics%3Ftab%3Dsync")

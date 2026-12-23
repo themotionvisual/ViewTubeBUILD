@@ -460,7 +460,7 @@ Use compact list rows. If the number of destinations is high enough, add a singl
    - `SubToolboxSkeleton`
    - `SubToolboxTooltip`
    - `SubToolboxSplitDropdown`
-   - current `StudioInput` / `StudioTextArea` / `StudioButton` wrappers where they are the established public application layer.
+   - current `StudioTextInput` / `StudioTextArea` / `StudioButton` wrappers where they are the established public application layer.
 5. No Settings-specific control family should be added unless the registry demonstrably lacks the job.
 
 ## Color and emphasis

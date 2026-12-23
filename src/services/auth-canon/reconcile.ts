@@ -34,6 +34,12 @@ export interface ReconcileInputs {
  snapshot: UnifiedAccountSnapshot | null
  tokenPresent: boolean
  serverEnabled?: boolean
+ /**
+  * Task 7: a live Google call already proved the stored credential is gone.
+  * That is stronger evidence than any cached snapshot field, so it outranks
+  * them and forces the reconnect prompt. Undefined means "no live evidence".
+  */
+ credentialState?: "connected" | "reconnect_required" | "disconnected"
 }
 
 const pickStatus = (
@@ -61,6 +67,7 @@ export const reconcileAccountStatus = ({
  snapshot,
  tokenPresent,
  serverEnabled = false,
+ credentialState,
 }: ReconcileInputs): AccountStatusPayload => {
  const authStatus = snapshot?.authentication.status ?? "anonymous"
  const googleStatus = snapshot?.google.status ?? "disconnected"
@@ -79,7 +86,14 @@ export const reconcileAccountStatus = ({
 
  const channelId = snapshot?.google.channelId ?? null
  const credentialReady = serverEnabled ? Boolean(channelId) : tokenPresent
- const status = pickStatus(accountAuthenticated, googleConnected, credentialReady, pending, hadAccount)
+ const reconciled = pickStatus(accountAuthenticated, googleConnected, credentialReady, pending, hadAccount)
+ // Live credential evidence outranks everything except "there is no account
+ // here at all": telling an anonymous visitor to reconnect a channel they never
+ // connected would be nonsense.
+ const status: AccountStatus =
+  credentialState === "reconnect_required" && reconciled !== "anonymous"
+   ? "needs_reconnect"
+   : reconciled
  const grantedCapabilities = snapshot?.grantedCapabilities ?? []
  const hasCapability = (capability: UnifiedAccountSnapshot["grantedCapabilities"][number]) =>
   !serverEnabled || grantedCapabilities.includes(capability)

@@ -44,7 +44,10 @@ import {
  subscribeBrainConversationChanges,
 } from "../../../services/brain/BrainConversationController"
 import { runBrainTask } from "../../../services/brain/runtime/BrainRuntime"
+import { readSelectedPublicHandleContext } from "../../../services/publicHandleMode"
+import { recordCreatorCommunicationEvidence } from "../../../services/brain/BrainCommunicationIngestion"
 import {
+ clearBrainUserControlOverride,
  readBrainUserControls,
  setActiveBrainControlChannel,
  writeBrainUserControls,
@@ -52,6 +55,7 @@ import {
 } from "../../../services/brain/BrainUserControls"
 import {
  readBrainEngineControls,
+ resetBrainEngineControls,
  writeBrainEngineControls,
  type BrainEngineControls,
 } from "../../../services/brain/BrainEngineControls"
@@ -163,6 +167,8 @@ export const BrainHubWidget: React.FC<BrainHubWidgetProps> = ({ data: _data, ...
  const [engines, setEngines] = useState<BrainEngineControls>(() => readBrainEngineControls(channelId))
  const [portfolio, setPortfolio] = useState<AlgorithmIntelligencePortfolio | null>(null)
  const [intelStatus, setIntelStatus] = useState("Not loaded")
+ const [controlStatus, setControlStatus] = useState("Changes save automatically for this channel.")
+ const [engineStatus, setEngineStatus] = useState("Engine settings save automatically for this channel.")
 
  const restoreConversation = useCallback(async () => {
   try {
@@ -233,11 +239,24 @@ export const BrainHubWidget: React.FC<BrainHubWidgetProps> = ({ data: _data, ...
  const updateUserControl = <K extends keyof BrainUserControls>(key: K, value: BrainUserControls[K]) => {
   const next = writeBrainUserControls({ ...controls, [key]: value }, channelId)
   setControls(next)
+  setControlStatus("Saved for this channel.")
  }
 
  const updateEngineControl = <K extends keyof BrainEngineControls>(key: K, value: BrainEngineControls[K]) => {
   const next = writeBrainEngineControls({ ...engines, [key]: value }, channelId)
   setEngines(next)
+  setEngineStatus("Saved for this channel.")
+ }
+
+ const resetUserControlOverrides = () => {
+  if (!channelId) return
+  setControls(clearBrainUserControlOverride(channelId))
+  setControlStatus("Channel overrides cleared. Inherited settings are now active.")
+ }
+
+ const resetEngineControlOverrides = () => {
+  setEngines(resetBrainEngineControls(channelId))
+  setEngineStatus("Channel engine overrides cleared. Inherited settings are now active.")
  }
 
  const loadIntelligence = async () => {
@@ -285,10 +304,28 @@ export const BrainHubWidget: React.FC<BrainHubWidgetProps> = ({ data: _data, ...
       || brain.projects.find((project) => project.status === "active")
       || null
     : null
+   if (channelId && controls.enabled && controls.personalization && controls.learnFromInteractions && controls.captureCreatorCommunications) {
+    try {
+     recordCreatorCommunicationEvidence({
+      channelId,
+      communicationId: `brain-hub:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`,
+      text,
+      projectId: activeProject?.id || null,
+     })
+    } catch (error) {
+     if (!(error instanceof Error && error.message.includes("does not match a supported classification"))) {
+      console.warn("[BrainHub] Communication evidence capture skipped:", error)
+     }
+    }
+   }
+
    const result = await runBrainTask({
     surface: "brain-hub-widget",
+    publicHandleContext: !authState.isAuthenticated && !channelConnection.isConnected ? readSelectedPublicHandleContext() : null,
     channelId,
     projectId: activeProject?.id || null,
+    project: activeProject,
+    projects: brain.projects,
     userText: text,
     snapshot,
     systemPrompt,
@@ -518,47 +555,51 @@ export const BrainHubWidget: React.FC<BrainHubWidgetProps> = ({ data: _data, ...
         <WidgetBadge tone="royal">Approval-aware</WidgetBadge>
        </div>
 
-       <section className="brain-hub-control-section">
-        <h3>Access + memory</h3>
+       <section className="brain-hub-control-section" aria-labelledby="brain-hub-access-controls-title">
+        <h3 id="brain-hub-access-controls-title">Access + memory</h3>
+        <p role="status" aria-live="polite">{controlStatus}</p>
+        {channelId ? <button type="button" onClick={resetUserControlOverrides} className="min-h-11 rounded-[7px] border-[2px] border-black bg-white px-3 py-2 text-xs font-black uppercase focus-visible:ring-[3px] focus-visible:ring-black">Use inherited defaults</button> : null}
         <ControlRow label="Brain enabled" detail="Allow creator-facing Brain requests.">
-         <WidgetToggleSwitch checked={controls.enabled} onChange={(value) => updateUserControl("enabled", value)} label="Brain enabled" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.enabled} onChange={(value) => updateUserControl("enabled", value)} label="Brain enabled" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Personalization" detail="Use creator memory and recent conversation context.">
-         <WidgetToggleSwitch checked={controls.personalization} onChange={(value) => updateUserControl("personalization", value)} label="Brain personalization" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.personalization} onChange={(value) => updateUserControl("personalization", value)} label="Brain personalization" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Analytics evidence" detail="Allow canonical channel analytics evidence.">
-         <WidgetToggleSwitch checked={controls.allowAnalytics} onChange={(value) => updateUserControl("allowAnalytics", value)} label="Analytics evidence" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.allowAnalytics} onChange={(value) => updateUserControl("allowAnalytics", value)} label="Analytics evidence" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Projects" detail="Allow project state and planning context.">
-         <WidgetToggleSwitch checked={controls.allowProjects} onChange={(value) => updateUserControl("allowProjects", value)} label="Projects access" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.allowProjects} onChange={(value) => updateUserControl("allowProjects", value)} label="Projects access" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Vault" detail="Allow asset and package context.">
-         <WidgetToggleSwitch checked={controls.allowVault} onChange={(value) => updateUserControl("allowVault", value)} label="Vault access" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.allowVault} onChange={(value) => updateUserControl("allowVault", value)} label="Vault access" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Publisher" detail="Allow publishing handoffs; writes remain approval-aware.">
-         <WidgetToggleSwitch checked={controls.allowPublisher} onChange={(value) => updateUserControl("allowPublisher", value)} label="Publisher access" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.allowPublisher} onChange={(value) => updateUserControl("allowPublisher", value)} label="Publisher access" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
         <ControlRow label="Require approval" detail="Keep external writes and publish actions gated.">
-         <WidgetToggleSwitch checked={controls.externalActionsRequireApproval} onChange={(value) => updateUserControl("externalActionsRequireApproval", value)} label="Require approval for external actions" height={32} tone="primary" />
+         <WidgetToggleSwitch checked={controls.externalActionsRequireApproval} onChange={(value) => updateUserControl("externalActionsRequireApproval", value)} label="Require approval for external actions" height={38} className="min-h-[44px] min-w-[44px]" tone="primary" />
         </ControlRow>
        </section>
 
-       <section className="brain-hub-control-section">
-        <h3>Intelligence engines</h3>
+       <section className="brain-hub-control-section" aria-labelledby="brain-hub-engine-controls-title">
+        <h3 id="brain-hub-engine-controls-title">Intelligence engines</h3>
+        <p role="status" aria-live="polite">{engineStatus}</p>
+        <button type="button" onClick={resetEngineControlOverrides} disabled={!channelId} className="min-h-11 rounded-[7px] border-[2px] border-black bg-white px-3 py-2 text-xs font-black uppercase focus-visible:ring-[3px] focus-visible:ring-black">Use inherited engine defaults</button>
         <ControlRow label="Channel Intelligence" detail="Use durable channel-specific patterns.">
-         <WidgetToggleSwitch checked={engines.channelIntelligence} onChange={(value) => updateEngineControl("channelIntelligence", value)} label="Channel Intelligence" height={32} tone="secondary" />
+         <WidgetToggleSwitch checked={engines.channelIntelligence} onChange={(value) => updateEngineControl("channelIntelligence", value)} label="Channel Intelligence" height={38} className="min-h-[44px] min-w-[44px]" tone="secondary" />
         </ControlRow>
         <ControlRow label="Anomaly Intelligence" detail="Observe unusual changes without collapsing into priming.">
-         <WidgetToggleSwitch checked={engines.anomalyIntelligence} onChange={(value) => updateEngineControl("anomalyIntelligence", value)} label="Anomaly Intelligence" height={32} tone="secondary" />
+         <WidgetToggleSwitch checked={engines.anomalyIntelligence} onChange={(value) => updateEngineControl("anomalyIntelligence", value)} label="Anomaly Intelligence" height={38} className="min-h-[44px] min-w-[44px]" tone="secondary" />
         </ControlRow>
         <ControlRow label="Opportunity Intelligence" detail="Find strategically useful openings.">
-         <WidgetToggleSwitch checked={engines.opportunityIntelligence} onChange={(value) => updateEngineControl("opportunityIntelligence", value)} label="Opportunity Intelligence" height={32} tone="secondary" />
+         <WidgetToggleSwitch checked={engines.opportunityIntelligence} onChange={(value) => updateEngineControl("opportunityIntelligence", value)} label="Opportunity Intelligence" height={38} className="min-h-[44px] min-w-[44px]" tone="secondary" />
         </ControlRow>
         <ControlRow label="Algorithm Priming" detail="Plan proactive pre-launch through sustain actions.">
-         <WidgetToggleSwitch checked={engines.algorithmPriming} onChange={(value) => updateEngineControl("algorithmPriming", value)} label="Algorithm Priming" height={32} tone="secondary" />
+         <WidgetToggleSwitch checked={engines.algorithmPriming} onChange={(value) => updateEngineControl("algorithmPriming", value)} label="Algorithm Priming" height={38} className="min-h-[44px] min-w-[44px]" tone="secondary" />
         </ControlRow>
         <ControlRow label="Video Packages" detail="Allow package and Vault-assisted creator outputs.">
-         <WidgetToggleSwitch checked={engines.videoPackages} onChange={(value) => updateEngineControl("videoPackages", value)} label="Video Packages" height={32} tone="secondary" />
+         <WidgetToggleSwitch checked={engines.videoPackages} onChange={(value) => updateEngineControl("videoPackages", value)} label="Video Packages" height={38} className="min-h-[44px] min-w-[44px]" tone="secondary" />
         </ControlRow>
        </section>
 

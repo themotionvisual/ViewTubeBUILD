@@ -17,6 +17,7 @@
  */
 
 import type { ModelResolution } from "./modelRouting"
+import type { EvidenceRecord } from "./EvidenceRecord"
 
 export type BrainTraceKind = "question" | "asset" | "report" | "analysis"
 
@@ -29,6 +30,8 @@ export interface BrainTraceEvidence {
  returned: string[]
  /** Asked for and unavailable. The most diagnostic field in the trace. */
  missing: string[]
+ /** Typed, source-attributed records used by the operation, when available. */
+ records?: EvidenceRecord[]
 }
 
 export interface BrainTraceContext {
@@ -46,6 +49,9 @@ export interface BrainTraceClaims {
 
 export interface BrainTrace {
  id: string
+ /** Shared creator-operation identity; optional for backward compatibility. */
+ operationId?: string
+ workflowId?: string
  channelId: string | null
  kind: BrainTraceKind
  /** Set for kind === "asset". */
@@ -71,6 +77,11 @@ export interface BrainTrace {
  /** Independently versioned inputs, so an outcome can be attributed to a configuration. */
  promptVersions: Record<string, string>
  model?: ModelResolution
+ /** Explicitly separates the requested model from the provider-served model. */
+ modelRequested?: string | null
+ modelServed?: string | null
+ modelProvider?: string | null
+ modelIdentityStatus?: "served_known" | "requested_known_served_not_exposed" | "generator_identity_unavailable" | "model_disabled"
 
  /** Named grader results, 0-100. */
  grades: Record<string, number>
@@ -143,6 +154,24 @@ const makeTraceId = (): string =>
   ? `trace_${crypto.randomUUID()}`
   : `trace_${Date.now()}_${Math.random().toString(36).slice(2)}`
 
+const cloneTraceEvidence = (evidence: BrainTraceEvidence): BrainTraceEvidence => ({
+ requested: [...evidence.requested],
+ returned: [...evidence.returned],
+ missing: [...evidence.missing],
+ ...(evidence.records ? {
+  records: evidence.records.map(record => ({
+   ...record,
+   ...(record.missingness ? { missingness: [...record.missingness] } : {}),
+   ...(record.limitations ? { limitations: [...record.limitations] } : {}),
+   ...(record.window ? { window: { ...record.window } } : {}),
+   provenance: {
+    ...record.provenance,
+    evidenceIds: [...record.provenance.evidenceIds],
+   },
+  })),
+ } : {}),
+})
+
 export interface BrainTraceRecorder {
  readonly id: string
  /** Current snapshot. Useful in tests and for surfacing a running operation. */
@@ -152,6 +181,7 @@ export interface BrainTraceRecorder {
  recordEvidence: (evidence: Partial<BrainTraceEvidence>) => void
  recordContext: (context: Partial<BrainTraceContext>) => void
  recordModel: (model: ModelResolution) => void
+ recordModelIdentity: (input: { provider?: string | null; requested: string | null; served: string | null; status: NonNullable<BrainTrace["modelIdentityStatus"]> }) => void
  recordPromptVersion: (name: string, version: string) => void
  recordClaims: (claims: Partial<BrainTraceClaims>) => void
  recordStyle: (input: { styleProfileId?: string; styleScore?: number }) => void
@@ -168,11 +198,15 @@ export const beginBrainTrace = (input: {
  kind: BrainTraceKind
  channelId?: string | null
  assetType?: string
+ operationId?: string | null
+ workflowId?: string | null
 }): BrainTraceRecorder => {
  const startedAt = Date.now()
  const trace: BrainTrace = {
   id: makeTraceId(),
   channelId: input.channelId ?? null,
+  ...(input.operationId ? { operationId: input.operationId } : {}),
+  ...(input.workflowId ? { workflowId: input.workflowId } : {}),
   kind: input.kind,
   ...(input.assetType ? { assetType: input.assetType } : {}),
   createdAt: new Date(startedAt).toISOString(),
@@ -188,7 +222,7 @@ export const beginBrainTrace = (input: {
 
  return {
   id: trace.id,
-  snapshot: () => ({ ...trace }),
+  snapshot: () => ({ ...trace, evidence: cloneTraceEvidence(trace.evidence) }),
   setIntent: ({ intent, taskProfileId }) => {
    if (intent) trace.intent = intent
    if (taskProfileId) trace.taskProfileId = taskProfileId
@@ -197,17 +231,24 @@ export const beginBrainTrace = (input: {
    trace.capabilitiesInvoked = [...new Set([...trace.capabilitiesInvoked, ...capabilityIds])]
   },
   recordEvidence: (evidence) => {
-   trace.evidence = {
+   trace.evidence = cloneTraceEvidence({
     requested: evidence.requested ?? trace.evidence.requested,
     returned: evidence.returned ?? trace.evidence.returned,
     missing: evidence.missing ?? trace.evidence.missing,
-   }
+    records: evidence.records ?? trace.evidence.records,
+   })
   },
   recordContext: (context) => {
    trace.context = { ...trace.context, ...context }
   },
   recordModel: (model) => {
    trace.model = model
+  },
+  recordModelIdentity: ({ provider, requested, served, status }) => {
+   trace.modelProvider = provider ?? null
+   trace.modelRequested = requested
+   trace.modelServed = served
+   trace.modelIdentityStatus = status
   },
   recordPromptVersion: (name, version) => {
    trace.promptVersions[name] = version
@@ -235,7 +276,7 @@ export const beginBrainTrace = (input: {
    trace.latencyMs = completedAt - startedAt
    if (completion?.outputRef) trace.outputRef = completion.outputRef
    if (completion?.failureReason) trace.failureReason = completion.failureReason
-   const finished = { ...trace }
+   const finished = { ...trace, evidence: cloneTraceEvidence(trace.evidence) }
    activeSink.write(finished)
    return finished
   },

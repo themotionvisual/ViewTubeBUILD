@@ -1,6 +1,6 @@
 {
   "schemaVersion": "viewtube.workflows.v1",
-  "lastEdited": "2026-09-27",
+  "lastEdited": "2026-12-08",
   "workflows": [
     {
       "id": "WF-FEATURE-BUILD",
@@ -164,6 +164,24 @@
         "Task Authority update"
       ],
       "skillIds": [
+        "viewtube-task-authority",
+        "viewtube-crown"
+      ]
+    },
+    {
+      "id": "WF-GOVERNANCE-STEWARD",
+      "title": "Read-Only Governance Stewardship",
+      "trigger": "Weekly Friday schedule, manual dispatch, and pushes to governance source paths",
+      "steps": [
+        "Run the conversation handoff contract and document registry checks.",
+        "Run AI-systems authority, source-reference and legacy projection checks.",
+        "Run convergence, prompt registry and Crown exchange-link checks.",
+        "Publish machine-readable logs and a job summary.",
+        "Route findings through existing owners; never mutate canonical data or task lifecycle."
+      ],
+      "skillIds": [
+        "viewtube-document-system",
+        "viewtube-conversation-work-reconciliation",
         "viewtube-task-authority",
         "viewtube-crown"
       ]

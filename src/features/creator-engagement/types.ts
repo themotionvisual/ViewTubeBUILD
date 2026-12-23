@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { VideoAsset } from "../../services/videoAssets"
+import type { AudiencePulseSignal } from "./audiencePulse"
+import type { BrainEvidenceClaim } from "../../services/brain/BrainEvidenceContract"
 
 export type CommunityPostType = "text" | "image" | "poll" | "image-poll" | "video"
 export type CommunityPostMode = "write" | "create"
@@ -77,6 +79,10 @@ export interface CommentResponderController {
  loading: boolean
  error: string | null
  threads: any[]
+ audienceSignals: AudiencePulseSignal[]
+ audienceEvidenceClaims: BrainEvidenceClaim[]
+ isAudienceSignalProposed: (signalId: string) => boolean
+ proposeAudienceSignal: (signalId: string) => boolean
  displayThreads: any[]
  currentThread: any | null
  currentIndex: number
@@ -88,7 +94,7 @@ export interface CommentResponderController {
  inboundImageUrl: string | null
  canPostReply: boolean
  refresh: () => Promise<void>
- draftReply: () => Promise<void>
+ draftReply: (mode?: "generate" | "refine") => Promise<void>
  suggestVideo: () => Promise<void>
  postReply: () => Promise<void>
  reconnect: () => Promise<void>

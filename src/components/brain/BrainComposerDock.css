@@ -1,0 +1,202 @@
+/**
+ * Brain composer composition only (layout and placement).
+ *
+ * StudioTextArea, StudioSplitTwoLineButton and StudioSquareIconButton own control
+ * geometry, borders, fill, typography, focus and interaction. The Brain workspace
+ * wrapper owns its top rule and safe-area inset; this file only arranges the controls.
+ *
+ * One grid for every row: a flexible main column and a 44px rail, 4px apart. The tools
+ * row has no rail; its buttons share the full width in equal columns.
+ *
+ *   status    hint | Brain status
+ *   source    [ draft-source badge          | clear source ]   28px row
+ *   field     [ message field (92px+)       | Clear draft   ]   rail = field height
+ *             [                             | Send          ]
+ *   tools     [ Prompts | Tools | Context | AI Journal ]       28px row, equal columns
+ *
+ * The tools row adapts to the dock's own width (container query), not the viewport, so it
+ * is right on a phone and in a narrow desktop column alike: below 388px the AI Journal is
+ * a 28px icon square beside two equal labelled buttons; from 388px it is a third equal
+ * labelled button; from 520px Brain Tools joins as a fourth.
+ *
+ * The rail holds two standard 44px controls and the textarea's 92px minimum is exactly
+ * two of them plus one 4px gap, so the rail and the field are always the same height.
+ * The draft-source row and the tools row are both 28px (compact tier), and every row
+ * starts and ends on the same left and right edge.
+ */
+.vt-brain-composer-dock {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  position: relative;
+  z-index: 5;
+  --brain-composer-muted: #5b6268;
+  --brain-composer-rail: 44px;
+  --brain-composer-gap: 4px;
+  color: #000;
+  container-type: inline-size;
+  container-name: brain-composer;
+}
+
+/* Rhythm: one 4px gap between rows (Studio spacing unit), no extra seams. */
+.vt-brain-composer-dock {
+  gap: var(--brain-composer-gap);
+}
+
+/* Status row: keyboard hint when idle, truthful Brain status while working. */
+.vt-brain-composer-dock .vt-brain-composer-dock__status {
+  min-height: 0;
+  min-width: 0;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-hint {
+  color: var(--brain-composer-muted);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+
+/* Draft source: badge and clear control are both 28px; the clear control sits on the rail's centre line. */
+.vt-brain-composer-dock .vt-brain-composer-source {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--brain-composer-rail);
+  align-items: center;
+  justify-items: center;
+  gap: var(--brain-composer-gap);
+  min-width: 0;
+  width: 100%;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-attachment {
+  box-sizing: border-box;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-attachment .vt-studio-led-badge-tab__label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* The Brain field row reserves a trailing action rail. */
+ .vt-brain-composer-dock .vt-brain-composer-dock__field-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--brain-composer-gap);
+  min-width: 0;
+  width: 100%;
+}
+
+/* Message field and its rail: one row, so the rail is always as tall as the field. */
+.vt-brain-composer-dock .vt-brain-composer-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--brain-composer-rail);
+  align-items: stretch;
+  gap: var(--brain-composer-gap);
+  min-width: 0;
+  width: 100%;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-field > :is(textarea, [data-vt-studio-control="true"]):not(.vt-brain-composer-send-column) {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Clear draft on the field's top edge, Send on its bottom edge. */
+.vt-brain-composer-dock .vt-brain-composer-send-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--brain-composer-gap);
+  min-width: 0;
+}
+
+/* Tools row: one full-width track; the tray divides it into equal columns. */
+.vt-brain-composer-dock .vt-brain-composer-dock__bottom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  min-width: 0;
+  width: 100%;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-dock__tray {
+  display: flex;
+  align-items: stretch;
+  gap: var(--brain-composer-gap);
+  overflow: visible;
+  min-width: 0;
+  width: 100%;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-dock__tray > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Wrappers (not the buttons) show and hide: Studio's button skin owns each button's own display. */
+.vt-brain-composer-dock .vt-brain-composer-wide-only,
+.vt-brain-composer-dock .vt-brain-composer-journal-labelled,
+.vt-brain-composer-dock .vt-brain-composer-journal-icon {
+  display: none;
+  min-width: 0;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-wide-only > *,
+.vt-brain-composer-dock .vt-brain-composer-journal-labelled > *,
+.vt-brain-composer-dock .vt-brain-composer-journal-icon > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vt-brain-composer-dock .vt-brain-composer-dock__tray > .vt-brain-composer-journal-icon {
+  display: flex;
+  flex: 0 0 28px;
+}
+
+@container brain-composer (min-width: 388px) {
+  .vt-brain-composer-dock .vt-brain-composer-dock__tray > .vt-brain-composer-journal-labelled {
+    display: flex;
+  }
+
+  .vt-brain-composer-dock .vt-brain-composer-dock__tray > .vt-brain-composer-journal-icon {
+    display: none;
+  }
+}
+
+@container brain-composer (min-width: 520px) {
+  .vt-brain-composer-dock .vt-brain-composer-dock__tray > .vt-brain-composer-wide-only {
+    display: flex;
+  }
+}
+
+/* The keyboard hint is a desktop affordance; phones have no Shift+Enter. */
+@media (max-width: 639px) {
+  .vt-brain-composer-dock .vt-brain-composer-dock__status:has(> .vt-brain-composer-hint) {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .vt-brain-composer-dock {
+    padding-inline: 6px;
+  }
+}
+
+.vt-brain-composer-dock [data-vt-brain-component="BrainComposerSendAction"]:disabled {
+  cursor: not-allowed;
+}

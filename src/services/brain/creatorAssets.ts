@@ -18,6 +18,11 @@ import {
  type AssetRecord,
 } from "./AssetGenerator"
 import { geminiAssetModelRunner } from "./assetModelRunner"
+import { pinnedCommentStrategy, type PinnedCommentDraft } from "./assetStrategies/commentReply"
+import { videoPublisherSeoStrategy } from "./assetStrategies/videoPublisherSeo"
+import { tagSuggestionsStrategy, type TagSuggestion } from "./assetStrategies/tagSuggestions"
+import { educationalTimestampStrategy } from "./assetStrategies/educationalTimestamps"
+import type { SeoResult } from "../../types"
 import {
  communityPostStrategy,
  communitySinglePostStrategy,
@@ -164,4 +169,187 @@ export const generateCommunityPostPlan = async (input: {
  })
 
  return result.record
+}
+
+
+/**
+ * Draft a pinned comment through the governed creator-asset pipeline.
+ * The selected video and operation identity travel with the trace and prompt receipt;
+ * the widget never talks to the Gemini SDK directly.
+ */
+export const generatePinnedCommentDraft = async (input: {
+ context: CreatorChannelContext
+ videoId: string
+ videoTitle: string
+ publishedAt?: string
+ projectId?: string
+}): Promise<{ body: string; record: AssetRecord<PinnedCommentDraft> }> => {
+ const videoId = input.videoId.trim()
+ const videoTitle = input.videoTitle.trim()
+ if (!input.context.channelId.trim() || !videoId || !videoTitle) {
+  throw new Error("A connected channel and selected video are required to draft a pinned comment.")
+ }
+ const operationId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+  ? `pinned-comment:${crypto.randomUUID()}`
+  : `pinned-comment:${Date.now()}:${Math.random().toString(36).slice(2)}`
+ const evidence = buildChannelAssetEvidence({
+  ...input.context,
+  recentVideoTitles: [videoTitle, ...(input.context.recentVideoTitles || [])],
+ }, pinnedCommentStrategy.evidenceClasses)
+ const result = await generateAsset<PinnedCommentDraft>({
+  request: {
+   channelId: input.context.channelId,
+   assetType: "comment_reply",
+   operationId,
+   workflowId: `workflow:pinned-comment:${input.context.channelId}:${videoId}`,
+   instruction: "Draft one concise pinned top-level comment for the selected video.",
+   ...(input.projectId ? { projectId: input.projectId } : {}),
+   inputs: {
+    videoId,
+    videoTitle,
+    publishedAt: input.publishedAt || "",
+   },
+  },
+  strategy: pinnedCommentStrategy,
+  evidence,
+  runner: geminiAssetModelRunner,
+ })
+ if (result.record.status === "failed" || !result.record.output?.body?.trim()) {
+  throw new Error("ViewTube could not generate a pinned comment. Try again.")
+ }
+ return { body: result.record.output.body.trim(), record: result.record }
+}
+
+
+/** Generate the full Video Publisher SEO package through the shared asset governance path. */
+export const generateVideoPublisherSeoPackage = async (input: {
+ context: CreatorChannelContext
+ instruction: string
+ inputs: {
+  concept: string
+  niche: string
+  audience?: string
+  script: string
+  videoLength: string
+  channelHandle: string
+  resourceLinks?: string
+  stats?: string
+  videoFormat: "Longform" | "Shorts"
+  videoTitle?: string
+ }
+ projectId?: string
+ contentBuildId?: string
+ contextRevision?: number
+ operationId?: string
+ workflowId?: string
+}): Promise<{ output: SeoResult; record: AssetRecord<SeoResult> }> => {
+ if (!input.context.channelId.trim()) {
+  throw new Error("Connect a YouTube channel before generating governed publishing metadata.")
+ }
+ const evidence = buildChannelAssetEvidence({
+  ...input.context,
+  recentVideoTitles: input.inputs.videoTitle
+   ? [input.inputs.videoTitle, ...(input.context.recentVideoTitles || [])]
+   : input.context.recentVideoTitles,
+ }, videoPublisherSeoStrategy.evidenceClasses)
+ const result = await generateAsset<SeoResult>({
+  request: {
+   channelId: input.context.channelId,
+   assetType: "title",
+   instruction: input.instruction,
+   ...(input.projectId ? { projectId: input.projectId } : {}),
+   ...(input.contentBuildId ? { contentBuildId: input.contentBuildId } : {}),
+   ...(input.contextRevision !== undefined ? { contextRevision: input.contextRevision } : {}),
+   ...(input.operationId ? { operationId: input.operationId } : {}),
+   ...(input.workflowId ? { workflowId: input.workflowId } : {}),
+   inputs: input.inputs,
+  },
+  strategy: videoPublisherSeoStrategy,
+  evidence,
+  runner: geminiAssetModelRunner,
+ })
+ if (result.record.status === "failed" || !result.record.output) {
+  throw new Error("ViewTube could not generate a governed SEO package. Review the generation trace and try again.")
+ }
+ return {
+  output: {
+   ...result.record.output,
+   id: result.record.id,
+   timestamp: Date.parse(result.record.createdAt),
+   concept: input.inputs.concept,
+   niche: input.inputs.niche,
+  },
+  record: result.record,
+ }
+}
+
+
+/** Generate or assess tags through the shared specialist asset governance path. */
+export const generateGovernedTagSuggestions = async (input: {
+ context: CreatorChannelContext
+ title: string
+ description: string
+ tags?: string[]
+ mode?: "generate" | "analyze"
+ projectId?: string
+ operationId?: string
+ workflowId?: string
+}): Promise<{ suggestions: TagSuggestion[]; record: AssetRecord<TagSuggestion[]> }> => {
+ if (!input.context.channelId.trim()) {
+  throw new Error("A connected or explicitly identified channel is required for governed tag suggestions.")
+ }
+ const mode = input.mode || "generate"
+ const evidence = buildChannelAssetEvidence(input.context, tagSuggestionsStrategy.evidenceClasses)
+ const result = await generateAsset<TagSuggestion[]>({
+  request: {
+   channelId: input.context.channelId,
+   assetType: "tags",
+   instruction: mode === "analyze"
+    ? "Assess the supplied YouTube tags against the supplied video metadata."
+    : "Suggest relevant YouTube tags for the supplied video metadata.",
+   ...(input.projectId ? { projectId: input.projectId } : {}),
+   ...(input.operationId ? { operationId: input.operationId } : {}),
+   ...(input.workflowId ? { workflowId: input.workflowId } : {}),
+   inputs: { mode, title: input.title, description: input.description, tags: input.tags || [] },
+  },
+  strategy: tagSuggestionsStrategy,
+  evidence,
+  runner: geminiAssetModelRunner,
+ })
+ if (result.record.status === "failed" || result.record.status === "needs_review" || !result.record.output?.length) {
+  throw new Error("ViewTube could not produce verified tag suggestions. Review the generation trace and try again.")
+ }
+ return { suggestions: result.record.output, record: result.record }
+}
+
+
+/** Create educational timestamp questions as explicitly suggested planning markers. */
+export const generateGovernedTimestampQuestions = async (input: {
+ context: CreatorChannelContext
+ title: string
+ description: string
+ tags?: string[]
+ operationId?: string
+ workflowId?: string
+}): Promise<{ questions: string[]; record: AssetRecord<string[]> }> => {
+ if (!input.context.channelId.trim()) {
+  throw new Error("A connected or explicitly identified channel is required for timestamp suggestions.")
+ }
+ const result = await generateAsset<string[]>({
+  request: {
+   channelId: input.context.channelId,
+   assetType: "timestamps",
+   instruction: "Prepare five educational timestamp planning questions for the supplied video.",
+   ...(input.operationId ? { operationId: input.operationId } : {}),
+   ...(input.workflowId ? { workflowId: input.workflowId } : {}),
+   inputs: { title: input.title, description: input.description, tags: input.tags || [] },
+  },
+  strategy: educationalTimestampStrategy,
+  evidence: buildChannelAssetEvidence(input.context, educationalTimestampStrategy.evidenceClasses),
+  runner: geminiAssetModelRunner,
+ })
+ if (result.record.status === "failed" || result.record.status === "needs_review" || !result.record.output?.length) {
+  throw new Error("ViewTube could not produce verified timestamp planning questions. Review the generation trace and try again.")
+ }
+ return { questions: result.record.output, record: result.record }
 }

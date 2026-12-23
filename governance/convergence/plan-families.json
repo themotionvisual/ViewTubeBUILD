@@ -1,7 +1,26 @@
 {
   "schemaVersion": "viewtube.plan-families.v1",
-  "lastEdited": "2026-09-27",
+  "lastEdited": "2026-12-09",
   "families": [
+    {
+      "id": "PLAN-FAMILY-BETA-LAUNCH",
+      "title": "Invite Beta / Release Readiness",
+      "capabilityIds": [
+        "CAP-CREATOR-CONTEXT",
+        "CAP-EVIDENCE-INTELLIGENCE",
+        "CAP-PROJECT-CONTENT-IDENTITY",
+        "CAP-BRAIN-EXPERIENCE",
+        "CAP-VERIFICATION"
+      ],
+      "survivor": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+      "members": [
+        "tasks/VIEWTUBEX_Top_25_Priorities.md",
+        "governance/release-2026-08-22/RELEASE_RUNBOOK.md",
+        "docs/Account.md",
+        "archive/removed/plans/VIEWTUBE_BETA_LAUNCH_DONOR_2026-12-03.md"
+      ],
+      "status": "ACTIVE"
+    },
     {
       "id": "PLAN-FAMILY-BRAIN-AI",
       "title": "Brain / AI Convergence",
@@ -109,7 +128,13 @@
         "docs/VIEWTUBE_UNFINISHED_WORK_MASTER_RESOURCE_2026-09-11.md",
         "docs/VIEWTUBE_100_ITEM_CURRENT_MAIN_UNFINISHED_WORK_AUDIT_2026-09-25.md",
         "docs/architecture/VIEWTUBE_FINISH_PROGRAM_2026-09-24.md",
-        "archive/removed/tasks/viewtube-finish-program-2026-09-24.md"
+        "archive/removed/tasks/viewtube-finish-program-2026-09-24.md",
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/Studio-Controls-Authoring-Guide.md",
+        "docs/studio/component-library/library.html",
+        "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md"
       ],
       "status": "RECONCILING"
     },
@@ -162,6 +187,58 @@
         "archive/removed/tasks/viewtube-finish-program-2026-09-24.md"
       ],
       "status": "RECONCILING"
+    },
+    {
+      "id": "PLAN-FAMILY-P1-CANONICAL-INTEGRATION",
+      "title": "P1 Canonical System Integration",
+      "capabilityIds": [
+        "CAP-BRAIN-EXPERIENCE",
+        "CAP-CREATOR-CONTEXT",
+        "CAP-EVIDENCE-INTELLIGENCE",
+        "CAP-CREATOR-OPERATIONS",
+        "CAP-OUTCOME-LEARNING",
+        "CAP-VERIFICATION",
+        "CAP-WIDGET-SURFACES"
+      ],
+      "survivor": "tasks/p1-canonical-system-integration/plan.md",
+      "members": [
+        "tasks/p1-canonical-system-integration/README.md",
+        "tasks/p1-canonical-system-integration/inventory.md",
+        "tasks/p1-canonical-system-integration/workstreams/brain-continuity/plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/gemini-governance/plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/public-resolver/plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/plan.md",
+        "tasks/p1-canonical-system-integration/identity-map.md",
+        "tasks/p1-canonical-system-integration/task-crosswalk.md",
+        "tasks/p1-canonical-system-integration/skills-and-plugins.md",
+        "tasks/p1-canonical-system-integration/workstreams/brain-continuity/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/brain-continuity/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/brain-continuity/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/brain-continuity/agent-brief.md",
+        "tasks/p1-canonical-system-integration/workstreams/gemini-governance/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/gemini-governance/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/gemini-governance/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/gemini-governance/agent-brief.md",
+        "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/agent-brief.md",
+        "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/agent-brief.md",
+        "tasks/p1-canonical-system-integration/workstreams/public-resolver/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/public-resolver/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/public-resolver/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/public-resolver/agent-brief.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/README.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/audit-checklist.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/test-plan.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/agent-brief.md"
+      ],
+      "status": "ACTIVE"
     }
   ]
 }

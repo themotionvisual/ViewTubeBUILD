@@ -1,0 +1,74 @@
+@layer studio-dashboard-primitives {
+  :root {
+    --studio-spectrum-rose: #FA618A;
+    --studio-spectrum-coral: #FF7F6B;
+    --studio-spectrum-orange: #FFA85C;
+    --studio-spectrum-yellow: #FFDA47;
+    --studio-spectrum-lime: #C0F240;
+    --studio-spectrum-green: #3FEE56;
+    --studio-spectrum-teal: #4EE4BE;
+    --studio-spectrum-cyan: #36E0F6;
+    --studio-spectrum-royal: #528FFA;
+    --studio-spectrum-purple: #A467F4;
+    --studio-spectrum-magenta: #F55EFC;
+    --studio-spectrum-pink: #FF7AC8;
+  }
+
+  .vt-studio-spectrum-icon {
+    --studio-icon-accent: var(--studio-spectrum-cyan);
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--studio-icon-dimension, 44px);
+    height: var(--studio-icon-dimension, 44px);
+    padding: 0;
+    color: #000;
+    background: var(--studio-icon-accent);
+    border: var(--studio-icon-stroke, 3px) solid #000;
+    border-radius: var(--studio-icon-radius, 6px);
+  }
+  .vt-studio-spectrum-icon[data-spectrum="rose"] { --studio-icon-accent: var(--studio-spectrum-rose); }
+  .vt-studio-spectrum-icon[data-spectrum="coral"] { --studio-icon-accent: var(--studio-spectrum-coral); }
+  .vt-studio-spectrum-icon[data-spectrum="orange"] { --studio-icon-accent: var(--studio-spectrum-orange); }
+  .vt-studio-spectrum-icon[data-spectrum="yellow"] { --studio-icon-accent: var(--studio-spectrum-yellow); }
+  .vt-studio-spectrum-icon[data-spectrum="lime"] { --studio-icon-accent: var(--studio-spectrum-lime); }
+  .vt-studio-spectrum-icon[data-spectrum="green"] { --studio-icon-accent: var(--studio-spectrum-green); }
+  .vt-studio-spectrum-icon[data-spectrum="teal"] { --studio-icon-accent: var(--studio-spectrum-teal); }
+  .vt-studio-spectrum-icon[data-spectrum="cyan"] { --studio-icon-accent: var(--studio-spectrum-cyan); }
+  .vt-studio-spectrum-icon[data-spectrum="royal"] { --studio-icon-accent: var(--studio-spectrum-royal); }
+  .vt-studio-spectrum-icon[data-spectrum="purple"] { --studio-icon-accent: var(--studio-spectrum-purple); }
+  .vt-studio-spectrum-icon[data-spectrum="magenta"] { --studio-icon-accent: var(--studio-spectrum-magenta); }
+  .vt-studio-spectrum-icon[data-spectrum="pink"] { --studio-icon-accent: var(--studio-spectrum-pink); }
+  .vt-studio-spectrum-icon[data-shape="circle"] { border-radius: 50%; }
+  .vt-studio-spectrum-icon[data-shape="plain"] { border: 0; background: transparent; }
+
+  /* Glyph box dimensions and stroke are supplied from STUDIO_CONTROL_SIZE_BASE
+     by the component; never use percentage sizing that drifts between tiers. */
+  .vt-studio-spectrum-icon > span {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: var(--studio-icon-glyph-size, 38px);
+    height: var(--studio-icon-glyph-size, 38px);
+    min-width: 0;
+    min-height: 0;
+    line-height: 0;
+  }
+  .vt-studio-spectrum-icon svg {
+    display: block;
+    box-sizing: border-box;
+    flex: none;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    padding: 0;
+    margin: 0;
+    stroke-width: var(--studio-icon-glyph-stroke, 1.9);
+  }
+
+  .vt-studio-icon-badge { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+  .vt-studio-icon-badge__label { min-width: 0; overflow-wrap: anywhere; }
+}

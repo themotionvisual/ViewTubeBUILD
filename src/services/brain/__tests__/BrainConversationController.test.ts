@@ -47,7 +47,6 @@ const thread: AIBrainConversationThread = {
  id: "thread-1",
  channelId: "channel-1",
  title: "Test",
- summary: "",
  turnIds: [],
  createdAt: "2026-09-12T00:00:00.000Z",
  updatedAt: "2026-09-12T00:00:00.000Z",
@@ -73,6 +72,28 @@ describe("BrainConversationController", () => {
   expect(state.turns.map((item) => item.id)).toEqual(["2", "1"])
   expect(state.latestVisibleTurn?.id).toBe("2")
  })
+
+ it("uses the visible-turn source filter for model history and prefers raw user text", () => {
+  const hiddenSources = [
+   turn("8", "feedback", "feedback event", "feedback answer"),
+   turn("7", "journal", "journal event", "journal answer"),
+   turn("6", "quick_action", "quick action event", "quick action answer"),
+   turn("5", "creator_intake", "intake event", "intake answer"),
+   turn("4", "question_module", "question module event", "question module answer"),
+  ];
+  const ordinary = turn("9", undefined, "display-safe text", "ordinary answer");
+  const raw = { ...ordinary, rawUserMessage: "The API failed with an error", displayUserMessage: "The channel data is incomplete" }
+
+  const history = buildBrainConversationHistory([...hiddenSources, raw, turn("3", undefined, "older question", "older answer")])
+
+  expect(history.map((item) => item.parts[0].text)).toEqual([
+   "older question",
+   "older answer",
+   "The API failed with an error",
+   "ordinary answer",
+  ]);
+ })
+
 
  it("builds model history oldest-to-newest from a newest-first controller state", () => {
   const history = buildBrainConversationHistory([

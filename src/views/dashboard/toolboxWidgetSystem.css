@@ -1794,7 +1794,6 @@
   text-transform: uppercase;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.65s ease, background-color 0.25s;
-  caret-color: var(--widget-color, #000);
 }
 :where(.dashboard-barrier) .vt-textarea {
   height: auto;

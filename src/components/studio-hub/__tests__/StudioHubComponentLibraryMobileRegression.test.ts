@@ -5,12 +5,32 @@ import { describe, expect, it } from "vitest"
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8")
 
 describe("Studio Hub Component Library mobile regression", () => {
+  it("shows the live canonical primitive grid before the representative inventory", () => {
+    const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+    const grid = read("src/studio-ui/primitives/StudioComponentGrid.tsx")
+    const styles = read("src/components/studio-hub/studio-hub-primitive-catalogs.css")
+
+    expect(catalog).toContain('import { StudioComponentGrid, StudioComponentGridCell } from "../../studio-ui/primitives/StudioComponentGrid"')
+    expect(catalog).toContain('data-vt-confirmed-primitive-grid="true"')
+    expect(catalog).toContain('aria-label="Confirmed Studio primitive grid"')
+    expect(catalog).toContain('data-vt-library-component="StudioButton"')
+    expect(catalog).toContain('data-vt-library-component="StudioDropdown"')
+    expect(catalog).toContain('data-vt-library-component="StudioCounter"')
+    expect(catalog).toContain('data-vt-library-component="StudioSlider"')
+    expect(catalog.indexOf("<ConfirmedPrimitiveGridOverview />")).toBeLessThan(catalog.indexOf("<ConfirmedDirectPrimitiveRows />"))
+    expect(grid).toContain('data-vt-studio-component-grid="true"')
+    expect(styles).toContain(".vt-confirmed-primitive-grid-overview")
+    expect(styles).toContain(".vt-confirmed-primitive-grid-cell")
+  })
+
   it("mounts frozen and primitive-migration catalogs from the production library wrapper", () => {
     const library = read("src/components/ToolboxUIReferenceLibrary.tsx")
     expect(library).toContain('import { StudioHubCompletePrimitiveCatalog }')
     expect(library).toContain('import { StudioHubPrimitiveMigrationCatalog }')
+    expect(library).toContain('import { StudioHubProductionButtonCatalog }')
     expect(library).toContain("<StudioHubCompletePrimitiveCatalog paletteIndex={paletteIndex} />")
     expect(library).toContain("<StudioHubPrimitiveMigrationCatalog paletteIndex={paletteIndex} />")
+    expect(library).toContain("<StudioHubProductionButtonCatalog paletteIndex={paletteIndex} />")
     expect(library).toContain('data-vt-library-track={track}')
   })
 
@@ -75,7 +95,7 @@ describe("Studio Hub Component Library mobile regression", () => {
     const migration = read("src/components/studio-hub/StudioHubPrimitiveMigrationCatalog.tsx")
     const css = read("src/components/studio-hub/studio-hub-primitive-migration-catalog.css")
     const primitiveCss = read("src/styles/subtoolbox-system.css")
-    const splitCss = read("src/styles/subtoolbox-split-primitives.css")
+    const splitCss = read("src/styles/subtoolbox-system.css")
 
     expect(css).toContain('[data-vt-subtoolbox="true"] > div:first-child')
     expect(css).toContain("border:0!important")
@@ -124,7 +144,7 @@ describe("Studio Hub Component Library mobile regression", () => {
       "Media Timecode", "Media Duration Badge", "Media Caption Toggle", "Media Speed Control",
       "Media Poster Frame", "Media Status", "Media Player", "Media Transport Bar",
       "Media Queue", "Media Inspector", "Media Review Panel",
-      "Labeled Input", "Labeled Textarea", "Video Selector", "Mini SubToolbox",
+      "Labeled Input", "Labeled Textarea", "Mini SubToolbox",
     ]) expect(migration).toContain(`"${family}"`)
 
     expect(media).toContain("SubToolboxMediaPlayer")
@@ -144,15 +164,13 @@ describe("Studio Hub Component Library mobile regression", () => {
     const css = read("src/styles/subtoolbox-system.css")
     const toolboxCss = read("src/styles/toolbox-system.css")
 
-    for (const family of ["Labeled Input", "Labeled Textarea", "Video Selector", "Mini SubToolbox"]) {
+    for (const family of ["Labeled Input", "Labeled Textarea", "Mini SubToolbox"]) {
       expect(migration).toContain(`"${family}"`)
     }
-    expect(primitives).toContain("SubToolboxLabeledInput")
-    expect(primitives).toContain("SubToolboxLabeledTextArea")
-    expect(primitives).toContain("SubToolboxVideoSelector")
+    expect(migration).toContain("StudioTextInput")
+    expect(migration).toContain("StudioTextArea")
     expect(toolbox).toContain("MiniSubToolbox")
-    expect(css).toContain(".vt-subtoolbox-video-selector")
-    expect(css).toContain(".vt-subtoolbox-labeled-field")
+    expect(css).toContain(".vt-studio-floating-field")
     expect(toolboxCss).toContain(".vt-mini-subtoolbox")
   })
 
@@ -191,4 +209,118 @@ describe("Studio Hub Component Library mobile regression", () => {
       "Vault Portrait Asset", "Vault Audio Asset", "Vault Document Asset",
     ]) expect(catalog).toContain(`\"${family}\"`)
   })
+
+  it("registers the missing Script Architect and metadata compound patterns in the production library", () => {
+    const primitives = read("src/components/subtoolbox/SubToolboxPrimitives.tsx")
+    const scriptArchitect = read("src/views/ScriptArchitect.tsx")
+    const migration = read("src/components/studio-hub/StudioHubPrimitiveMigrationCatalog.tsx")
+    for (const family of [
+      "Tone / Tension / Cinematic Dropdown",
+      "Nested Square Choice",
+      "Tag-Adjacent Split Action Row",
+      "Multi-Section Script Bar",
+      "Ranked Metadata Tag",
+      "Education Timestamp Notes",
+    ]) {
+      expect(migration).toContain(`"${family}"`)
+    }
+    expect(primitives).toContain("export const SubToolboxScriptBar")
+    expect(scriptArchitect).toContain("<SubToolboxScriptBar")
+    expect(scriptArchitect).not.toContain("budget.sections.map((section, index) => (")
+    expect(migration).toContain("SubToolboxDropdownControl")
+    expect(migration).toContain("TagRankTag")
+    expect(migration).toContain("EducationTimestampNotes")
+    const compound = read("src/components/subtoolbox/SubToolboxCompoundPrimitives.tsx")
+    expect(compound).toContain("export const SubToolboxNestedSquareChoice")
+    expect(compound).toContain("export const SubToolboxTagActionRow")
+  })
+
+  it("registers the requested production button families as live component-library examples", () => {
+    const catalog = read("src/components/studio-hub/StudioHubProductionButtonCatalog.tsx")
+    const primitives = read("src/components/subtoolbox/SubToolboxPrimitives.tsx")
+    const toolbox = read("src/components/Toolbox.tsx")
+    for (const family of [
+      "SubToolboxButton", "SubToolboxIconButton", "SubToolboxIconTextButton",
+      "SubToolboxSplitButton", "StudioSplitLeftButton", "StudioButton",
+      "SubToolboxSelectableTag", "SubToolboxInnerActionButton", "SubToolboxActions",
+      "SubToolboxRefineButtonBase", "SubToolboxGridActionButton",
+    ]) expect(catalog).toContain(family)
+    expect(primitives).toContain("export const SubToolboxIconTextButton")
+    expect(toolbox).toContain("export const SubToolboxRefineButtonBase")
+    expect(catalog).toContain('data-vt-production-button-catalog="true"')
+  })
+
+  it("uses a menu dropdown and full-width responsive action rows in Project Manifestation", () => {
+    const manifestation = read("src/components/projects/ProjectManifestation.tsx")
+    const projectCss = read("src/styles/project-manifestation.css")
+    const metadataCss = read("src/styles/subtoolbox-system.css")
+    expect(manifestation).toContain("<LegendMultiDropdown")
+    expect(manifestation).not.toContain("<SubToolboxSelect")
+    expect(manifestation).toContain('className="vt-project-manifestation-actions"')
+    expect(read("src/components/metadata/CanonicalMetadataSections.tsx")).toContain('<SubToolboxActions columns={3} forceRow className="vt-metadata-field-actions mt-2">')
+    expect(projectCss).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))")
+    expect(projectCss).toContain("width: 100% !important")
+    expect(metadataCss).toContain(".vt-metadata-field-actions")
+    expect(metadataCss).toContain("grid-template-columns: repeat(3, minmax(0, 1fr))")
+  })
+
+
+  it("enforces one authoritative 4px spacing grid across the Confirmed Primitive Library", () => {
+    const css = read("src/components/studio-hub/studio-hub-primitive-catalogs.css")
+    const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+    const gridContract = css.slice(css.lastIndexOf("/* Confirmed Primitive Library — authoritative 4px grid system"))
+    expect(gridContract).toContain("--vt-confirmed-grid-unit: 4px")
+    expect(gridContract).toContain("--vt-confirmed-space-1: calc(var(--vt-confirmed-grid-unit) * 1)")
+    expect(gridContract).toContain("--vt-confirmed-space-2: calc(var(--vt-confirmed-grid-unit) * 2)")
+    expect(gridContract).toContain("--vt-confirmed-space-3: calc(var(--vt-confirmed-grid-unit) * 3)")
+    expect(gridContract).toContain("grid-template-columns: repeat(2, minmax(0, 1fr))")
+    expect(gridContract).toContain("grid-template-columns: minmax(0, 1fr)")
+    expect(gridContract).toContain("@media (max-width: 560px)")
+    expect(gridContract).toContain("min-width: 0")
+    expect(gridContract).toContain("overflow-wrap: anywhere")
+    expect(catalog).toContain('className="vt-confirmed-catalog"')
+    expect(catalog).toContain('className="vt-confirmed-variants"')
+    expect(gridContract).not.toContain("gap: 5px")
+    expect(gridContract).not.toContain("gap: 6px")
+    expect(gridContract).not.toContain("gap: 7px")
+    expect(gridContract).not.toContain("gap: 10px")
+  })
+
+  it("lists one standard-size live production primitive per confirmed-catalog row", () => {
+    const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+    const controls = read("src/studio-ui/primitives/StudioControls.tsx")
+    const publicIndex = read("src/studio-ui/index.ts")
+    const expectedRows = [
+      "StudioButton", "StudioSplitLeftButton", "StudioDoubleSplitButton",
+      "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioDropdown",
+      "StudioLegendMultiDropdown", "StudioSplitLeftDropdown", "StudioArrowToggle",
+      "StudioBarToggle", "StudioWordToggle", "StudioTextInput", "StudioTextArea",
+      "StudioTextBox", "StudioSideToggle", "StudioDoubleSideToggle", "StudioCounter",
+      "StudioCounter", "StudioSlider", "StudioSplitAccordion",
+    ]
+    expect(catalog).toContain('title="Direct Imported Primitive Representatives · Standard"')
+    for (const primitive of expectedRows) {
+      expect(catalog).toContain(`data-vt-library-component="${primitive}"`)
+    }
+    expect(controls).toContain("export const StudioDoubleSplitButton")
+    expect(controls).toContain('data-vt-library-component="StudioDoubleSplitButton"')
+    expect(publicIndex).toContain("  StudioDoubleSplitButton,")
+    expect(publicIndex).toContain("  StudioDoubleSplitButtonProps,")
+    expect(catalog).toContain('accessibleLabel="Three section split accordion standard specimen"')
+    expect(catalog).toContain('id: "overview"')
+    expect(catalog).toContain('id: "settings"')
+    expect(catalog).toContain('id: "details"')
+  })
+
+
+  it("groups switch, toggle, radio, and checkbox variant modules under one Controls family module", () => {
+    const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx")
+    expect(catalog).toContain('title="Switches / Toggles / Radio / Checkbox"')
+    expect(catalog).toContain("const switchToggleFamilies: React.ReactNode[] = []")
+    expect(catalog).toContain("if (isSwitchToggleChoiceFamily(title))")
+    expect(catalog).toContain("switchToggleFamilies.push(node)")
+    expect(catalog).toContain('const controls = grouped.get("Controls") ?? []')
+    expect(catalog).toContain("controls.unshift(")
+  })
+
 })

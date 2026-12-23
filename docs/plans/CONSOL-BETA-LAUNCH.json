@@ -1,0 +1,104 @@
+{
+  "familyId": "CONSOL-BETA-LAUNCH",
+  "title": "ViewTube Beta Launch Plan Consolidation",
+  "created": "2026-12-04",
+  "target": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+  "sources": [
+    {
+      "path": "Pasted text #1 attachment",
+      "hash": "sha256:2f3d8949f5d21691e9853c0029210d1db7d30429ddf8e7ded507b1144afcb6b8",
+      "classification": "DONOR",
+      "sourceCommit": null,
+      "sourcePr": null,
+      "archivedPath": "archive/removed/plans/VIEWTUBE_BETA_LAUNCH_DONOR_2026-12-03.md"
+    },
+    {
+      "path": "tasks/VIEWTUBEX_Top_25_Priorities.md",
+      "hash": "sha256:unknown-unrecorded-working-tree-source",
+      "classification": "DURABLE",
+      "sourceCommit": null,
+      "sourcePr": null,
+      "archivedPath": null
+    },
+    {
+      "path": "governance/release-2026-08-22/RELEASE_RUNBOOK.md",
+      "hash": "sha256:unknown-unrecorded-working-tree-source",
+      "classification": "CURRENT",
+      "sourceCommit": null,
+      "sourcePr": null,
+      "archivedPath": null
+    },
+    {
+      "path": "docs/Account.md",
+      "hash": "sha256:unknown-unrecorded-working-tree-source",
+      "classification": "CURRENT",
+      "sourceCommit": null,
+      "sourcePr": null,
+      "archivedPath": null
+    }
+  ],
+  "accounting": [
+    {
+      "source": "Pasted text #1 attachment",
+      "kind": "TEXT",
+      "summary": "Beta scope, module trim, 8-click demo, 20 ideas and work sequencing",
+      "disposition": "INCORPORATED",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "Pasted text #1 attachment",
+      "kind": "TEXT",
+      "summary": "Hosted Gemini gateway, Stripe, credits, top-ups and reconciliation work",
+      "disposition": "INCORPORATED",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "Pasted text #1 attachment",
+      "kind": "TEXT",
+      "summary": "Static readiness estimates and model/price claims",
+      "disposition": "CONFLICT_REQUIRES_DECISION",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "Pasted text #1 attachment",
+      "kind": "TASK",
+      "summary": "Critical path, parallel lanes and fallback scope",
+      "disposition": "TASK_INDEX",
+      "destination": "Task Authority candidate routing only"
+    },
+    {
+      "source": "Pasted text #1 attachment",
+      "kind": "REFERENCE",
+      "summary": "Google OAuth, YouTube, Gemini, Stripe and Vercel resource recommendations",
+      "disposition": "REFERENCE",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "tasks/VIEWTUBEX_Top_25_Priorities.md",
+      "kind": "OTHER",
+      "summary": "Measured historical blocker ranking, security, billing and branch/CI gaps",
+      "disposition": "INCORPORATED",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "governance/release-2026-08-22/RELEASE_RUNBOOK.md",
+      "kind": "BEHAVIOR",
+      "summary": "Canonical branch/preview/merge/deployment/rollback behavior",
+      "disposition": "INCORPORATED",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "source": "docs/Account.md",
+      "kind": "TEXT",
+      "summary": "Account identity/channel boundary target",
+      "disposition": "INCORPORATED",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    }
+  ],
+  "verification": {
+    "allSourcesArchived": true,
+    "allUniqueMaterialAccounted": true,
+    "inboundReferencesChecked": true,
+    "notes": "The donor original is preserved byte-for-byte. Existing active beta names cited by historical sources were searched and were not found in current main. Readiness claims remain unverified until candidate-SHA runtime evidence exists."
+  }
+}

@@ -1,0 +1,101 @@
+/* Closeable badge unification (2026-12-17 notebook item 2). One design, one size ladder (supreme 60 / standard 44 /
+   compact 28 / mini 20 / micro 12): there is no separate "compact" version outside the compact tier.
+   Applies to StudioCloseableBadge and StudioEditableCloseableBadge in every size.
+
+   1. Content width: the badge is as wide as its text + button, never auto / full width.
+   2. Spacing between the text and the close button = 2 x the size bracket's stroke width
+      (supreme 6, standard 6, compact 4, mini 3, micro 2).
+   3. Icons (X, pencil, check) are 30% heavier: stroke 1.8 -> 2.34 viewBox units.
+   4. Editable badge in edit mode: the whole badge becomes a pill text input (text input recipe: 50% white / 50%
+      primary fill, primary text, black stroke, primary inset stroke; focus = 15% primary fill, black text,
+      secondary outline at 65% of the stroke) at the badge height with a full radius. */
+
+html body .vt-studio-closeable-badge[data-size] {
+  --vt-badge-gap: calc(var(--vt-studio-control-stroke, 3px) * 2);
+  --vt-badge-icon-stroke: 2.34;
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-self: start;
+  gap: var(--vt-badge-gap);
+  box-sizing: border-box;
+  width: max-content !important;
+  min-width: 0;
+  max-width: 100%;
+}
+html body .vt-studio-closeable-badge[data-size] .vt-studio-closeable-badge__label {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Icon weight +30% */
+html body .vt-studio-closeable-badge[data-size] :is(.vt-studio-closeable-badge__close, .vt-studio-closeable-badge__action) svg :is(line, path, polyline) {
+  stroke-width: var(--vt-badge-icon-stroke);
+}
+
+/* Editing: the full badge is the text input. */
+html body .vt-studio-editable-closeable-badge[data-editing="true"][data-size] {
+  --vt-badge-edit-fill: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%, white);
+  --vt-badge-edit-text: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  --vt-badge-edit-button: calc(var(--vt-badge-h) - 4 * var(--vt-studio-control-stroke, 3px));
+  gap: calc(var(--vt-badge-gap) / 2);
+  padding-inline: var(--vt-studio-control-stroke, 3px);
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: 999px;
+  background: var(--vt-badge-edit-fill);
+  color: var(--vt-badge-edit-text);
+  overflow: hidden;
+}
+/* Persistent primary inset stroke, same width as the border. */
+html body .vt-studio-editable-closeable-badge[data-editing="true"][data-size]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: var(--vt-studio-control-stroke, 3px) solid var(--vt-badge-edit-text);
+  border-radius: inherit;
+  pointer-events: none;
+}
+html body .vt-studio-editable-closeable-badge[data-editing="true"][data-size]:focus-within {
+  --vt-badge-edit-fill: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 15%, white);
+  --vt-badge-edit-text: #000;
+  outline: calc(var(--vt-studio-control-stroke, 3px) * .65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+}
+html body .vt-studio-editable-closeable-badge[data-editing="true"] .vt-studio-closeable-badge__input {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 6ch;
+  field-sizing: content;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--vt-badge-gap);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: 0;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+  caret-color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  font-family: inherit;
+  font-size: var(--vt-studio-control-font-size);
+  font-weight: var(--vt-studio-control-font-weight, 1000);
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: uppercase;
+}
+html body .vt-studio-editable-closeable-badge[data-editing="true"] :is(.vt-studio-closeable-badge__action, .vt-studio-closeable-badge__close) {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: var(--vt-badge-edit-button);
+  height: var(--vt-badge-edit-button);
+  min-width: 0;
+  min-height: 0;
+}

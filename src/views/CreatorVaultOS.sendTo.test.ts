@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.resolve(process.cwd(), "src/views/CreatorVau
 
 describe("CreatorVaultOS Send To launcher", () => {
  it("renders asset-aware canonical handoff targets for the selected asset", () => {
-  expect(source).toContain("Send To")
+  expect(source).toContain("Send to ViewTube")
   expect(source).toContain("getVaultAssetToolTargets")
   expect(source).toContain("createVaultAssetHandoff")
  })

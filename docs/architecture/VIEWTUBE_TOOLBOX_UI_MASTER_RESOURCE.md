@@ -16,6 +16,7 @@ Append one concise row for every system-level update. Use Notes for conflicts, v
 
 | Date / time | Conversation | AI / tool | Change | Repo evidence | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-10-30 | Conversation handoff process migration | ChatGPT + GitHub | Clarified that this living log records Toolbox-domain system changes only; conversation instructions, all-domain work and resumption live in the global handoff package | `docs/governance/CONVERSATION_HANDOFFS.md`; `docs/architecture/toolbox-ui-master-resource/HANDOFF_UPDATE_PROTOCOL.md` | GOVERNANCE ALIGNED | Keep this log append-only; do not create a second conversation handoff. |
 | 2026-09-27 | Toolbox promotion + workflow convergence | GPT-5.6 Sol + GitHub | Connected the Toolbox authority to the compact Dashboard-instrument → full Toolbox-workstation boundary and shared workflow-chain specification | `docs/specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md`; `tasks/toolbox-workflow-convergence/` | PLANNING / AUTHORITY LINKED | Promotion changes presentation scale only; it must not create duplicate persistence or embed WidgetShell as a Toolbox shortcut. |
 | 2026-09-27 | Toolbox UI + CSS continuation | Codex | Portaled the canonical split-left dropdown menu outside bounded panels, bridged its inherited palette, added viewport placement and keyboard focus/selection behavior | `fix/toolbox-split-dropdown-interaction-2026-09-27`; `SubToolboxSplitPrimitives.tsx`, CSS and interaction test | IMPLEMENTED / FOCUSED TEST + BUILD GREEN / VISUAL CERTIFICATION OPEN | VT-032 continuation. Browser screenshot certification remains open in this environment; do not generalize this receipt to other dropdown families. |
 | 2026-09-27 | Toolbox UI + CSS conversation continuation handoff | GPT-5.6 Sol + GitHub | Added a conversation-derived continuation handoff preserving the responsive audit baseline, 3 P1 + 4 P2 root causes, header allocation law, intrinsic mobile sizing contract, CSS ownership boundaries, PR #468/#470/#474 receipts, visual certification matrix and next migration waves | `docs/handoffs/VIEWTUBE_TOOLBOX_UI_CSS_CONVERSATION_HANDOFF.md` | HANDOFF CREATED | Subordinate to current code/tests, this master resource and the existing master handoff; intended to preserve reasoning and implementation continuity without creating parallel authority. |
@@ -204,7 +205,7 @@ Use canonical layout recipes before page-local grid templates. Preferred spacing
 | `src/components/subtoolbox/tokens.ts` | geometry/type/spacing/motion authority |
 | `src/components/subtoolbox/SubToolboxPrimitives.tsx` | reusable controls/surfaces/states |
 | `src/components/subtoolbox/SubToolboxSplitPrimitives.tsx` | split-left button/dropdown and KPI anatomy |
-| `src/styles/subtoolbox-split-primitives.css` | split-left/KPI visual implementation |
+| `src/styles/subtoolbox-system.css` | canonical SubToolbox styles, including split dropdowns, split-button compatibility, KPI, and workflow primitives |
 | `src/components/subtoolbox/SubToolboxLayouts.tsx` | reusable composition recipes |
 | `src/components/subtoolbox/registry.ts` | recipe/migration mapping |
 | `src/components/ToolboxUIReferenceLibrary.tsx` | visual certification surface |
@@ -225,6 +226,7 @@ Use status vocabulary: `CANONICAL`, `IMPLEMENTED`, `VERIFIED`, `MIGRATE`, `LEGAC
 | --- | --- | --- | --- | --- |
 | Toolbox/Subtoolbox shells | yes | yes | visual required | 80/56 authority implemented on `fix/toolbox-geometry-authority-2026-09-22`; visual certification required before VERIFIED |
 | Standard buttons | yes | yes | required | IMPLEMENTED |
+| Square icon buttons (`StudioSquareIconButton`, v1–v4) | yes | yes — Confirmed Primitives gallery, standard 44×44 and compact 28×28, all four variants + disabled specimen | source regression + visual required | IMPLEMENTED / REFERENCE LIBRARY UPDATED; browser visual certification open |
 | Split-left actions | yes | yes | partial | IMPLEMENTED |
 | Analytics split-left dropdown | yes | yes | static render + controlled interaction/portal test | IMPLEMENTED / TEST-CERTIFIED; visual certification open |
 | Inputs/Textareas | yes | yes | required | IMPLEMENTED |

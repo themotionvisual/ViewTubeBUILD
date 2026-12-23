@@ -1,0 +1,108 @@
+name: Governance Steward (Read Only)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 14 * * 5"
+  push:
+    branches:
+      - fix/studio-controls-regression-recovery-2026-10-31
+      - "agent/**"
+    paths:
+      - "docs/registry.json"
+      - "docs/governance/**"
+      - "docs/recovery/task-index/**"
+      - "tasks/conversation-intake/**"
+      - "governance/convergence/**"
+      - "governance/ai-systems/**"
+      - "ideas/registry.json"
+      - "agent/contracts/**"
+      - ".viewtube/exchange/**"
+      - "scripts/audit/**"
+      - "scripts/governance/**"
+      - "scripts/report-crown-links.mjs"
+      - "scripts/validate-crown-exchange.mjs"
+      - "scripts/validate-crown-exchange.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/governance-steward.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-steward-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Read-only governance checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run all governance checks and summarize
+        shell: bash
+        run: |
+          set -u
+          failures=0
+          run_check() {
+            local label="$1"
+            shift
+            local log="/tmp/governance-${label}.log"
+            printf '### %s\n' "$label" >> "$GITHUB_STEP_SUMMARY"
+            "$@" > "$log" 2>&1
+            status=$?
+            if [ "$status" -eq 0 ]; then
+              printf '**PASS**\n\n' >> "$GITHUB_STEP_SUMMARY"
+            else
+              printf '**FAIL** (exit %s)\n\n' "$status" >> "$GITHUB_STEP_SUMMARY"
+              failures=1
+            fi
+            printf '<details><summary>Output</summary>\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
+            cat "$log" >> "$GITHUB_STEP_SUMMARY"
+            printf '\n```\n</details>\n\n' >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          run_check handoff-contract npm run test:conversation-handoff-contract
+          run_check document-system-test npm run test:document-system
+          run_check document-system-audit npm run audit:documents
+          run_check ai-systems-test npm run test:ai-systems-governance
+          run_check herald-projection-test npm run test:ai-systems-herald
+          run_check ai-systems-audit npm run audit:ai-systems
+          run_check convergence-test npm run test:convergence-governance
+          run_check convergence-audit npm run audit:convergence
+          run_check prompt-registry-test node --test scripts/audit/prompt-registry-governance.test.mjs
+          run_check crown-exchange-report node scripts/report-crown-links.mjs
+          run_check crown-exchange-validation-test node --test scripts/validate-crown-exchange.test.mjs
+          run_check sovereign-agent-simulations node --test scripts/audit/sovereign-agent-simulations.test.mjs
+          run_check crown-exchange-validation node scripts/validate-crown-exchange.mjs
+
+          if [ -f docs/recovery/task-index/ViewTube-Task-Index.html ]; then
+            run_check crown-task-index-links node scripts/report-crown-links.mjs --task-index=docs/recovery/task-index/ViewTube-Task-Index.html
+          else
+            printf '### Task Index cross-link coverage\nFAIL: canonical Task Index HTML is missing from docs/recovery/task-index/.\n\n' >> "$GITHUB_STEP_SUMMARY"
+            failures=1
+          fi
+
+          exit "$failures"
+
+      - name: Upload audit logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: governance-steward-${{ github.run_id }}
+          path: /tmp/governance-*.log
+          if-no-files-found: ignore
+          retention-days: 30

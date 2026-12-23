@@ -1,4 +1,6 @@
 import type { SubscriptionPlanId } from "./subscriptionPlans"
+import { reportDiagnostic } from "./diagnostics"
+import { getGeminiModel, normalizeGeminiModelId } from "./geminiModelGovernance"
 
 export type LaunchTier = "free" | "medium" | "large"
 export type CreditLedgerEntryType =
@@ -76,6 +78,8 @@ export interface MeterQuoteResponse {
  creditDebitEstimate: number
  canRun: boolean
  availableCredits: number
+ pricingKnown: boolean
+ pricingVerified?: boolean
 }
 
 export interface MeterChargeEvent {
@@ -128,7 +132,40 @@ export const createBillingPortalSession = async (returnUrl: string): Promise<{ p
   body: JSON.stringify({ returnUrl }),
  })
  const payload = (await response.json().catch(() => ({}))) as { portalUrl?: string; error?: string }
- if (!response.ok || !payload.portalUrl) throw new Error(payload.error || `Billing portal failed (${response.status}).`)
+ if (!response.ok || !payload.portalUrl) {
+  const actual = !response.ok
+   ? `Billing portal request failed (HTTP ${response.status})`
+   : "Billing portal response omitted the portal URL"
+  reportDiagnostic({
+   area: "account-billing",
+   event: "billing_portal_failed",
+   level: "error",
+   whatHappened: actual,
+   whatItMeans: "The billing portal session could not be created.",
+   whatToCheck: [
+    "Confirm the account session is valid",
+    "Check billing API availability and configuration",
+    "Review the provider response status without logging payment data",
+   ],
+   details: {
+    source: "billing-entitlement",
+    subsystem: "account",
+    kind: "billing_portal",
+    status: "failed",
+    expected: "Billing portal session is created",
+    actual,
+    recommendedActions: [
+     "Confirm the account session is valid",
+     "Check billing API availability and configuration",
+     "Review the provider response status without logging payment data",
+    ],
+    confidence: "confirmed",
+    privacy: "sanitized",
+    metadata: { httpStatus: response.status, responseHasPortalUrl: Boolean(payload.portalUrl) },
+   },
+  })
+  throw new Error(payload.error || `Billing portal failed (${response.status}).`)
+ }
  return { portalUrl: payload.portalUrl }
 }
 
@@ -176,28 +213,17 @@ const PLAN_DEFINITIONS: PlanDefinition[] = [
 ]
 
 export const TOPUP_DEFINITIONS: TopupDefinition[] = [
- { sku: "topup_5", priceUsd: 5, creditAmount: 8_000 },
- { sku: "topup_10", priceUsd: 10, creditAmount: 18_000 },
- { sku: "topup_25", priceUsd: 25, creditAmount: 50_000 },
+ { sku: "pack_10", priceUsd: 10, creditAmount: 1_000 },
+ { sku: "pack_25", priceUsd: 25, creditAmount: 2_750 },
+ { sku: "pack_50", priceUsd: 50, creditAmount: 5_500 },
+ { sku: "pack_100", priceUsd: 100, creditAmount: 12_500 },
 ]
-
-const GEMINI_MODEL_RATES_USD_PER_1K: Record<string, { input: number; output: number }> = {
- "gemini-3.1-pro-preview": { input: 0.0035, output: 0.0105 },
- "gemini-3.1-flash-lite": { input: 0.0001, output: 0.0003 },
- "gemini-3.1-flash-image-preview": { input: 0.001, output: 0.005 },
- "gemini-3-flash-preview": { input: 0.0004, output: 0.0012 },
- "gemini-3.1-pro": { input: 0.0035, output: 0.0105 },
- "gemini-3.1-flash": { input: 0.00035, output: 0.00105 },
- "gemini-3.0-pro": { input: 0.003, output: 0.009 },
- "gemini-3.0-flash": { input: 0.0003, output: 0.0009 },
-}
-
 
 const TIER_RANK: Record<LaunchTier, number> = { free: 0, medium: 1, large: 2 }
 const DEFAULT_AUTO_RECHARGE: AutoRechargeConfig = {
  enabled: false,
  thresholdCredits: 2_500,
- topupSku: "topup_10",
+ topupSku: "pack_10",
  cooldownHours: 24,
  lastTriggeredIso: null,
 }
@@ -252,8 +278,10 @@ const getPlanDefinition = (planId: SubscriptionPlanId): PlanDefinition =>
  PLAN_DEFINITIONS.find((plan) => plan.id === planId) || PLAN_DEFINITIONS[0]
 
 const modelRatesFor = (modelId: string) => {
- const rates = GEMINI_MODEL_RATES_USD_PER_1K[modelId] || GEMINI_MODEL_RATES_USD_PER_1K["gemini-3.1-flash"]
- return rates
+ const pricing = getGeminiModel(normalizeGeminiModelId(modelId))?.pricing
+ return pricing
+  ? { input: pricing.inputUsdPer1k, output: pricing.outputUsdPer1k, known: true, verified: pricing.verified }
+  : { input: 0, output: 0, known: false, verified: false }
 }
 
 const ensureCompatibilityFields = (state: EntitlementState): EntitlementState => ({
@@ -508,10 +536,12 @@ export const estimateMeterQuote = (
   markupMultiplier: MARKUP_MULTIPLIER,
   creditDebitEstimate,
   canRun:
-   isOwnerMode() ||
+   rates.known && (isOwnerMode() ||
    state.tier === "large" ||
-   (state.tier !== "free" && state.creditBalance >= Math.max(1, creditDebitEstimate)),
+   (state.tier !== "free" && state.creditBalance >= Math.max(1, creditDebitEstimate))),
   availableCredits: state.creditBalance,
+  pricingKnown: rates.known,
+  pricingVerified: rates.verified,
  }
 }
 
@@ -807,6 +837,35 @@ export const createCheckoutSession = async (
   } catch {
    // Ignore malformed error body.
   }
+  const actual = `Checkout request failed (HTTP ${response.status})`
+  reportDiagnostic({
+   area: "account-billing",
+   event: "checkout_session_failed",
+   level: "error",
+   whatHappened: actual,
+   whatItMeans: "The billing checkout session could not be created.",
+   whatToCheck: [
+    "Confirm the account session is valid",
+    "Check billing API availability and configuration",
+    "Confirm the selected plan or top-up is supported",
+   ],
+   details: {
+    source: "billing-entitlement",
+    subsystem: "account",
+    kind: "checkout_session",
+    status: "failed",
+    expected: "Billing checkout session is created",
+    actual,
+    recommendedActions: [
+     "Confirm the account session is valid",
+     "Check billing API availability and configuration",
+     "Confirm the selected plan or top-up is supported",
+    ],
+    confidence: "confirmed",
+    privacy: "sanitized",
+    metadata: { httpStatus: response.status },
+   },
+  })
   if (response.status === 404 || response.status >= 500) {
    throw new Error(
     `Billing server unavailable at ${apiBase}. Start the billing server or update VITE_BILLING_API_BASE.`,
@@ -874,6 +933,35 @@ export async function fetchEntitlementFromServer(_legacyEmail?: string): Promise
   { credentials: "include", headers: { Accept: "application/json" } },
  )
  if (!response.ok) {
+  const actual = `Entitlement request failed (HTTP ${response.status})`
+  reportDiagnostic({
+   area: "account-billing",
+   event: "entitlement_fetch_failed",
+   level: "error",
+   whatHappened: actual,
+   whatItMeans: "The latest server-side entitlement could not be loaded; the cached local state was not replaced.",
+   whatToCheck: [
+    "Confirm the account session is valid",
+    "Check billing API availability",
+    "Retry the entitlement refresh",
+   ],
+   details: {
+    source: "billing-entitlement",
+    subsystem: "account",
+    kind: "entitlement_fetch",
+    status: "failed",
+    expected: "Server returns the current entitlement",
+    actual,
+    recommendedActions: [
+     "Confirm the account session is valid",
+     "Check billing API availability",
+     "Retry the entitlement refresh",
+    ],
+    confidence: "confirmed",
+    privacy: "sanitized",
+    metadata: { httpStatus: response.status },
+   },
+  })
   throw new Error(`Failed to fetch entitlement (${response.status})`)
  }
  const data = (await response.json()) as { userId: string; entitlement: EntitlementState | null }

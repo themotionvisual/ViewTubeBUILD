@@ -1,3 +1,6 @@
+import type { ChannelContextProfile } from "../context/ChannelContextProfile"
+import type { PublicChannelSnapshot } from "./publicHandleMode"
+import { resolveChannelContextForActiveChannel } from "../context/channelContextScope"
 import type {
  AuthState,
  AIBrainConversationTurn,
@@ -5,6 +8,7 @@ import type {
  AIBrainEvidenceSignal,
  AIBrainEvidenceItem,
  AIBrainEvidenceVideo,
+ EvidenceRequestSpec,
  AIBrainAnswerModule,
  BrainMemorySchema,
  BrainOnboardingBootstrapRun,
@@ -200,6 +204,25 @@ export type AIBrainContextSnapshot = {
  }
 }
 
+const readStoredPublicChannelSnapshot = (): PublicChannelSnapshot | null => {
+ try {
+  if (typeof localStorage === "undefined") return null
+  const raw = localStorage.getItem("vt_public_channel_snapshot")
+  if (!raw) return null
+  const value = JSON.parse(raw) as Partial<PublicChannelSnapshot>
+  if (value.mode !== "public_handle" || typeof value.channelId !== "string" || !value.channelId.trim() || !Array.isArray(value.topVideos)) return null
+  return { mode: "public_handle", fetchedAt: typeof value.fetchedAt === "string" ? value.fetchedAt : "", channelId: value.channelId, handle: typeof value.handle === "string" ? value.handle : null, title: typeof value.title === "string" ? value.title : null, subscriberCount: null, videoCount: null, viewCount: null, source: value.source === "public_page" ? "public_page" : value.source === "fixture" ? "fixture" : undefined,
+   topVideos: value.topVideos.filter((video) => Boolean(video && typeof video.videoId === "string" && typeof video.title === "string")).map((video) => ({ videoId: video.videoId, title: video.title, publishedAt: typeof video.publishedAt === "string" ? video.publishedAt : "", viewCount: null, likeCount: null, commentCount: null })) }
+ } catch { return null }
+}
+const publicSnapshotMatchesActiveChannel = (p: PublicChannelSnapshot | null, id: string | null, handle: string | null, name: string | null): p is PublicChannelSnapshot => {
+ if (!p || (id && id !== p.channelId)) return false
+ const norm = (v: string | null) => { const t = String(v || "").trim(); return (t.startsWith("@") ? t.slice(1) : t).toLowerCase() }
+ if (norm(p.handle) && norm(handle) && norm(p.handle) !== norm(handle)) return false
+ if (!id && !p.handle && norm(p.title) && norm(name) && norm(p.title) !== norm(name)) return false
+ return true
+}
+const publicChannelEvidenceVideo = (v: PublicChannelSnapshot["topVideos"][number]): AIBrainEvidenceVideo => ({ id: "public:" + v.videoId, evidenceId: "public-video:" + v.videoId, title: cleanProfileText(v.title) || "Untitled public video", publishedAt: cleanProfileText(v.publishedAt) || null, format: null, descriptionSnippet: null, tags: [], metrics: { views: null, watchTime: null, subscribers: null, revenue: null, ctr: null, averagePercentageViewed: null, likes: null, comments: null } })
 export type AIBrainContextInput = {
  brain: WorkspaceBrain
  authState: AuthState
@@ -215,7 +238,9 @@ export type AIBrainContextInput = {
  } | null
  recentConversationTurns?: AIBrainConversationTurn[]
  creatorGrowthContext?: CreatorGrowthContext | null
+ channelContext?: ChannelContextProfile | null
  requestText?: string
+ evidencePackOverride?: AIBrainEvidencePack
  now?: Date
 }
 
@@ -586,6 +611,128 @@ const optionalVideoMetric = (
  return typeof value === "number" && Number.isFinite(value) ? value : null
 }
 
+const dateOnly = (date: Date): string => date.toISOString().slice(0, 10)
+
+const subtractPeriod = (date: Date, amount: number, unit: string): Date => {
+ const result = new Date(date)
+ if (unit.startsWith("day")) result.setUTCDate(result.getUTCDate() - amount)
+ else if (unit.startsWith("week")) result.setUTCDate(result.getUTCDate() - amount * 7)
+ else if (unit.startsWith("month")) result.setUTCMonth(result.getUTCMonth() - amount)
+ else if (unit.startsWith("year")) result.setUTCFullYear(result.getUTCFullYear() - amount)
+ return result
+}
+
+export const parseEvidenceRequestSpec = (
+ requestText: string,
+ referenceDate = new Date(),
+): EvidenceRequestSpec => {
+ const text = cleanProfileText(requestText).toLowerCase()
+ const anchor = Number.isNaN(referenceDate.getTime()) ? new Date() : new Date(referenceDate)
+ const anchorDate = dateOnly(anchor)
+ const countMatch = text.match(/\b(?:top|best|latest|recent|last|show|find|give me|compare|analyze|analyse)\s+(\d{1,2})\b/)
+  || text.match(/\b(\d{1,2})\s+(?:long[- ]form|short[- ]form|shorts?|videos?)\b/)
+ const count = countMatch ? Math.max(1, Number(countMatch[1])) : null
+ const formats: EvidenceRequestSpec["formats"] = []
+ if (/\bshorts?\b|\bshort[- ]form\b/.test(text)) formats.push("short")
+ if (/\blong[- ]form\b|\blongform\b/.test(text)) formats.push("long")
+ if (/\blive streams?\b|\blive videos?\b|\blivestreams?\b/.test(text)) formats.push("live")
+
+ let since: string | null = null
+ let until: string | null = null
+ const explicitSince = text.match(/\b(?:since|after|from)\s+(\d{4}-\d{2}-\d{2})\b/)
+ const explicitUntil = text.match(/\b(?:until|before|through)\s+(\d{4}-\d{2}-\d{2})\b/)
+ const calendarYear = text.match(/\b(?:in|during|from)\s+(20\d{2})\b/)
+ const relativeRange = text.match(/\b(?:past|last|previous)\s+(\d{1,2})\s+(days?|weeks?|months?|years?)\b/)
+ const relativeSingle = text.match(/\b(?:past|last|previous)\s+(year|month|week)\b/)
+ if (explicitSince) since = explicitSince[1]
+ if (explicitUntil) until = explicitUntil[1]
+ if (calendarYear && !explicitSince && !explicitUntil) {
+  since = calendarYear[1] + "-01-01"
+  until = calendarYear[1] + "-12-31"
+ } else if (relativeRange && !explicitSince && !explicitUntil) {
+  since = dateOnly(subtractPeriod(anchor, Number(relativeRange[1]), relativeRange[2]))
+  until = anchorDate
+ } else if (relativeSingle && !explicitSince && !explicitUntil) {
+  const unit = relativeSingle[1] === "year" ? "years" : relativeSingle[1] === "month" ? "months" : "weeks"
+  since = dateOnly(subtractPeriod(anchor, 1, unit))
+  until = anchorDate
+ }
+
+ const rankingCue = /\b(top|best|highest|lowest|most|least|rank(?:ed)?|sort(?:ed)?|by)\b/.test(text)
+ let rankBy: EvidenceRequestSpec["rankBy"] = "performance"
+ if (rankingCue && /\b(watch time|watch hours?|hours watched)\b/.test(text)) rankBy = "watchTime"
+ else if (rankingCue && /\b(revenue|earnings|income)\b/.test(text)) rankBy = "revenue"
+ else if (rankingCue && /\b(subscribers?|subs gained)\b/.test(text)) rankBy = "subscribers"
+ else if (rankingCue && /\b(ctr|click[- ]through rate)\b/.test(text)) rankBy = "ctr"
+ else if (rankingCue && /\b(retention|average percentage viewed|percentage viewed)\b/.test(text)) rankBy = "retention"
+ else if (rankingCue && /\b(views?|view count|most viewed)\b/.test(text)) rankBy = "views"
+
+ const recentCue = /\b(recent|latest|newest|most recent|last uploads?|last\s+\d+\s+(?:videos?|uploads?))\b/.test(text)
+ const explicitMetricRanking = rankBy !== "performance"
+ const hasTopCue = /\b(top|best|highest|lowest|rank(?:ed)?|sort(?:ed)?)\b/.test(text)
+ const selectionMode: EvidenceRequestSpec["selectionMode"] = recentCue && !explicitMetricRanking
+  ? "recent"
+  : hasTopCue || explicitMetricRanking || count !== null
+   ? "top"
+   : "both"
+ if (selectionMode === "recent" && rankBy === "performance") rankBy = "publishedAt"
+
+ const topicMatch = text.match(/\b(?:about|on)\s+(.+?)(?=\s+\b(?:from|in|over|during|past|last|ranked|sorted|by|with|published|after|before)\b|[?.!]|$)/i)
+ const filters = topicMatch ? [topicMatch[1].trim()].filter(Boolean) : []
+
+ return { count, formats, since, until, rankBy, filters, selectionMode }
+}
+
+const normalizedEvidenceVideoFormat = (video: VtSyncVideoItem): "short" | "long" | "live" | null => {
+ const format = cleanProfileText(video.format).toLowerCase()
+ if (/\bshorts?\b|short[- ]form/.test(format)) return "short"
+ if (/\blong[- ]form\b|\blongform\b|^long$/.test(format)) return "long"
+ if (/\blive\b|livestream/.test(format)) return "live"
+ return null
+}
+
+const videoMatchesEvidenceRequest = (video: VtSyncVideoItem, spec: EvidenceRequestSpec): boolean => {
+ if (spec.formats.length) {
+  const format = normalizedEvidenceVideoFormat(video)
+  if (!format || !spec.formats.includes(format)) return false
+ }
+ if (spec.since || spec.until) {
+  const publishedAt = cleanProfileText(video.publishedAt).slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) return false
+  if (spec.since && publishedAt < spec.since) return false
+  if (spec.until && publishedAt > spec.until) return false
+ }
+ if (spec.filters.length) {
+  const searchable = [
+   video.title,
+   video.category,
+   video.descriptionSnippet,
+   ...(video.tags || []),
+   ...(video.topics || []),
+  ].map(cleanProfileText).join(" ").toLowerCase()
+  if (!spec.filters.every((term) => searchable.includes(term))) return false
+ }
+ return true
+}
+
+const evidenceVideoRankValue = (
+ video: VtSyncVideoItem,
+ rankBy: EvidenceRequestSpec["rankBy"],
+): number => {
+ if (rankBy === "publishedAt") {
+  const timestamp = Date.parse(video.publishedAt || "")
+  return Number.isFinite(timestamp) ? timestamp : -1
+ }
+ if (rankBy === "performance") return profileVideoScore(video)
+ if (rankBy === "subscribers") {
+  return optionalVideoMetric(video, "subscribersGained") ?? optionalVideoMetric(video, "subscribers") ?? -1
+ }
+ const metricKey = rankBy === "watchTime" ? "watchTime"
+  : rankBy === "retention" ? "averagePercentageViewed"
+   : rankBy
+ return optionalVideoMetric(video, metricKey as keyof NonNullable<VtSyncVideoItem["metrics"]>) ?? -1
+}
+
 const evidenceVideo = (video: VtSyncVideoItem): AIBrainEvidenceVideo => ({
  id: video.id,
  evidenceId: `video:${video.id}`,
@@ -632,16 +779,26 @@ export const buildAIBrainEvidencePack = (
  snapshot = applyVtSyncPrivacyFilters(snapshot)
  const intent = evidenceIntentForText(requestText)
  const videos = snapshot.videos || []
- const topVideos = [...videos]
-  .sort((left, right) => profileVideoScore(right) - profileVideoScore(left))
-  .slice(0, 5)
+ const requestSpec = parseEvidenceRequestSpec(requestText, new Date(snapshot.capturedAt || Date.now()))
+ const matchingVideos = videos.filter((video) => videoMatchesEvidenceRequest(video, requestSpec))
+ const selectionCount = Math.min(requestSpec.count ?? 5, 25)
+ const topVideos = requestSpec.selectionMode === "recent" ? [] : [...matchingVideos]
+  .sort((left, right) => evidenceVideoRankValue(right, requestSpec.rankBy) - evidenceVideoRankValue(left, requestSpec.rankBy))
+  .slice(0, selectionCount)
   .map(evidenceVideo)
- const recentVideos = [...videos]
+ const recentVideos = requestSpec.selectionMode === "top" ? [] : [...matchingVideos]
   .sort((left, right) => cleanProfileText(right.publishedAt).localeCompare(cleanProfileText(left.publishedAt)))
-  .slice(0, 5)
+  .slice(0, selectionCount)
   .map(evidenceVideo)
- const includeSearch = intent === "seo" || intent === "strategy"
- const includeTraffic = intent === "analytics" || intent === "audience" || intent === "strategy"
+ const requestTextLower = cleanProfileText(requestText).toLowerCase()
+ const explicitlyRequestsSearch = /\b(search terms?|keywords?|search opportunit(?:y|ies)|queries)\b/.test(requestTextLower)
+ const explicitlyRequestsTraffic = /\b(traffic sources?|source of traffic|where (?:views|viewers|traffic) come from|external traffic|browse features|suggested videos)\b/.test(requestTextLower)
+ const explicitVideoCohortRequest = requestSpec.count !== null || requestSpec.formats.length > 0
+  || Boolean(requestSpec.since || requestSpec.until) || requestSpec.filters.length > 0 || requestSpec.selectionMode !== "both"
+ const expectsSearchEvidence = intent === "seo" || explicitlyRequestsSearch || (intent === "strategy" && !explicitVideoCohortRequest)
+ const expectsTrafficEvidence = explicitlyRequestsTraffic || (intent === "strategy" && !explicitVideoCohortRequest)
+ const includeSearch = expectsSearchEvidence
+ const includeTraffic = expectsTrafficEvidence
  const searchTerms = includeSearch ? signalEvidence(snapshot.searchTerms || [], "search") : []
  const trafficSources = includeTraffic ? signalEvidence(snapshot.trafficSources || [], "traffic") : []
  const metricKeys: Array<keyof NonNullable<VtSyncVideoItem["metrics"]>> = [
@@ -653,16 +810,25 @@ export const buildAIBrainEvidencePack = (
   "averagePercentageViewed",
  ]
  const availableMetrics = metricKeys.filter((key) =>
-  videos.some((video) => optionalVideoMetric(video, key) !== null),
+  matchingVideos.some((video) => optionalVideoMetric(video, key) !== null),
  )
  const transcriptRouteRequired = intent === "content_analysis"
  const missingInputs = [
   cleanProfileText(snapshot.channelDescription) ? "" : "channel description",
   videos.length ? "" : "synced video inventory",
+  (requestSpec.formats.length || requestSpec.since || requestSpec.until || requestSpec.filters.length) && matchingVideos.length === 0
+   ? "No videos matched the requested format, time range, and filters"
+   : "",
   availableMetrics.length ? "" : "video-level performance metrics",
-  intent === "seo" && searchTerms.length === 0 ? "YouTube search terms" : "",
-  (intent === "analytics" || intent === "audience") && trafficSources.length === 0 ? "traffic-source evidence" : "",
+  expectsSearchEvidence && searchTerms.length === 0 ? "YouTube search terms" : "",
+  expectsTrafficEvidence && trafficSources.length === 0 ? "traffic-source evidence" : "",
+  /\b(revenue|income|rpm|cpm|earnings)\b/.test(requestTextLower) && !availableMetrics.includes("revenue") ? "revenue data" : "",
   transcriptRouteRequired ? "video transcript in chat; use Content Analysis for transcript-backed claims" : "",
+  requestSpec.count !== null && matchingVideos.length < requestSpec.count
+   ? "Requested " + requestSpec.count + " matching videos; found " + matchingVideos.length
+   : requestSpec.count !== null && requestSpec.count > selectionCount
+    ? "Requested " + requestSpec.count + " videos; evidence context is limited to " + selectionCount + " videos per cohort"
+    : "",
  ].filter(Boolean)
  const evidenceIds = Array.from(new Set([
   cleanProfileText(snapshot.channelDescription) ? "channel:description" : "",
@@ -707,6 +873,7 @@ export const buildAIBrainEvidencePack = (
 
  return {
   promptVersion: BRAIN_CHAT_PROMPT_VERSION,
+  requestSpec,
   intent,
   channelId: snapshot.channelId || null,
   channelName: snapshot.channelName || null,
@@ -910,8 +1077,25 @@ export const buildAIBrainContextSnapshot = ({
  now = new Date(),
 }: AIBrainContextInput): AIBrainContextSnapshot => {
  const snapshot = applyVtSyncPrivacyFilters(vtSyncSnapshot || getVtSyncSnapshot())
+ const activeChannelId = snapshot.channelId || null
+ const activeChannelHandle = authState.channelHandle || brain.channelProfile?.channelHandle || null
+ const activeChannelName = authState.channelName || brain.channelProfile?.name || null
+ const storedPublicSnapshot = readStoredPublicChannelSnapshot()
+ const publicChannelSnapshot = publicSnapshotMatchesActiveChannel(storedPublicSnapshot, activeChannelId, activeChannelHandle, activeChannelName) ? storedPublicSnapshot : null
+ const publicVideos = (publicChannelSnapshot?.topVideos || []).filter((v) => v.videoId && v.title.trim()).map(publicChannelEvidenceVideo)
  const vtSyncBrainContext = buildVtSyncBrainContext(snapshot)
  const evidencePack = buildAIBrainEvidencePack(requestText, snapshot)
+ if (publicChannelSnapshot && publicVideos.length) {
+  const existingIds = new Set([...evidencePack.topVideos, ...evidencePack.recentVideos].map((v) => v.evidenceId))
+  const newPublicVideos = publicVideos.filter((v) => !existingIds.has(v.evidenceId))
+  if (!snapshot.videos.length) { evidencePack.topVideos = publicVideos.slice(0, 10); evidencePack.recentVideos = publicVideos.slice(0, 10) }
+  else evidencePack.recentVideos = [...evidencePack.recentVideos, ...newPublicVideos].slice(0, 25)
+  evidencePack.items = Array.from(new Map([...evidencePack.items, ...newPublicVideos.map((v) => ({ id: v.evidenceId, label: v.title, source: "public YouTube metadata", detail: v.publishedAt ? "published " + v.publishedAt + "; performance metrics unavailable" : "performance metrics unavailable" }))].map((item) => [item.id, item])).values()).slice(0, 50)
+  evidencePack.evidenceIds = Array.from(new Set([...evidencePack.evidenceIds, ...newPublicVideos.map((v) => v.evidenceId)]))
+  evidencePack.channelId = publicChannelSnapshot.channelId; evidencePack.channelName = publicChannelSnapshot.title || publicChannelSnapshot.handle || evidencePack.channelName; evidencePack.capturedAt = publicChannelSnapshot.fetchedAt || evidencePack.capturedAt
+  evidencePack.dataStatus = snapshot.videos.length ? evidencePack.dataStatus : "partial"
+  evidencePack.missingInputs = Array.from(new Set([...evidencePack.missingInputs.filter((v) => v !== "synced video inventory"), ...(snapshot.videos.length ? [] : ["public video metadata only; performance metrics unavailable"])]))
+ }
  const inferredProfile = buildInferredProfileSnapshot({
   brain,
   authState,
@@ -921,6 +1105,14 @@ export const buildAIBrainContextSnapshot = ({
   brainOnboardingSnapshot,
   now,
  }, snapshot)
+ if (publicChannelSnapshot && publicVideos.length) {
+  const titles = new Set(inferredProfile.topEvidenceVideos.map((v) => v.title.toLowerCase()))
+  inferredProfile.topEvidenceVideos = [...inferredProfile.topEvidenceVideos, ...publicVideos.filter((v) => !titles.has(v.title.toLowerCase())).slice(0, 10).map((v) => ({ title: v.title, views: null, publishedAt: v.publishedAt }))].slice(0, 10)
+  inferredProfile.videoCount = Math.max(inferredProfile.videoCount, publicChannelSnapshot.topVideos.length)
+  if (inferredProfile.status === "missing") inferredProfile.status = "partial"
+  if (inferredProfile.summary === "No inferred channel profile is available yet.") inferredProfile.summary = "Public channel titles are available for creative context; channel performance metrics and a verified niche profile are not available."
+  inferredProfile.contextBlock = [inferredProfile.contextBlock || "", "Public channel metadata: titles and publish dates only. Not verified ownership signals; no performance analytics."].filter(Boolean).join(" ")
+ }
  const commands = listBrainCommandActions()
  const generations = listGenerationRecords()
  const workflows = listWorkflowChains()
@@ -976,6 +1168,7 @@ export const buildAIBrainContextSnapshot = ({
    sourceStatus("ai-journal", "AI Journal", journalEntries, `${journalEntries} journal entries.`),
    sourceStatus("goals", "Goals", safeArrayLength((brain as unknown as { goalTargets?: unknown[] }).goalTargets), "Dashboard goals and creator targets."),
    sourceStatus("daily-tasks", "Daily Tasks", dayTasks, `${dayTasks} calendar task buckets with entries.`),
+   ...(publicChannelSnapshot ? [{ id: "public-channel", label: "Public Channel Metadata", status: publicVideos.length ? "partial" as const : "missing" as const, detail: publicVideos.length ? publicVideos.length + " public video titles available; performance metrics are not included." : "A public channel is selected, but no public video titles were ingested." }] : []),
    {
     id: "vt-sync",
     label: "Channel Data",
@@ -1161,7 +1354,9 @@ export const buildEvidenceRankingModule = (
  evidencePack: AIBrainEvidencePack,
 ): AIBrainAnswerModule | null => {
  const videos = evidencePack.topVideos.slice(0, 3)
- if (!videos.length) return null
+ // Public-page metadata can ground topic and title suggestions, but cannot establish
+ // a performance ranking. Do not render an analytics ranking without actual metrics.
+ if (!videos.length || !videos.some((video) => Object.values(video.metrics).some((value) => value !== null))) return null
  return {
   id: "video-evidence-ranking",
   title: "What I ranked this on",
@@ -1192,6 +1387,7 @@ const formatIntentModules = (input: {
  const clusters = snapshot.inferredProfile.topicClusters.slice(0, 3)
  const pillars = snapshot.inferredProfile.contentPillars.slice(0, 3)
  const topVideo = evidencePack.topVideos[0]
+ const hasPerformanceEvidence = evidencePack.topVideos.some((video) => Object.values(video.metrics).some((value) => value !== null))
  const strongestLane = clusters[0] || pillars[0] || snapshot.inferredProfile.niche || "the clearest viewer promise in your channel data"
  const titleExample = topVideo?.title ? `"${topVideo.title}"` : "your strongest comparable upload"
  const asksProjection = /\b(project|projection|pace|forecast|goal path|30[- ]day)\b/i.test(requestText)
@@ -1291,7 +1487,7 @@ const formatIntentModules = (input: {
    moduleFor(
     "audience-signal",
     "Audience Signal",
-    topVideo?.title
+    topVideo?.title && hasPerformanceEvidence
      ? `${titleExample} and the recurring ${strongestLane} lane show the clearest available viewer-interest signal. This identifies the payoff they choose, not yet the exact words they use in comments.`
      : `The recurring ${strongestLane} lane is the best available viewer-interest signal, but direct audience behavior is still limited.`,
     "green",
@@ -1322,9 +1518,11 @@ const formatIntentModules = (input: {
    moduleFor(
     "best-video-autopsy",
     "Best Video Autopsy",
-    topVideo?.title
+    topVideo?.title && hasPerformanceEvidence
      ? `${titleExample}${topVideo.metrics.views !== null ? ` is the strongest available video signal here with ${topVideo.metrics.views.toLocaleString()} views.` : " is the strongest available video signal here."} Treat it as the control sample for topic, promise, pacing, and packaging.`
-     : "I need more complete video performance evidence before naming a true winner, but the right analysis is still the same: compare topic, promise, title clarity, thumbnail, hook, retention, and subscriber conversion.",
+     : topVideo?.title
+      ? `Public metadata includes ${titleExample}, but titles and publish dates alone cannot identify a best-performing video. Sync performance metrics to compare winners.`
+      : "I need video performance evidence before naming a true winner. Compare topic, promise, title clarity, thumbnail, hook, retention, and subscriber conversion once those metrics are available.",
     "blue",
     "analytics",
    ),
@@ -1777,8 +1975,59 @@ export const buildCreatorBrainLocalFallback = (
  ].join(" ")
 }
 
+export const buildChannelContextInstruction = (profile?: ChannelContextProfile | null): string => {
+ if (!profile) return ""
+ const sections: string[] = []
+ const add = (label: string, value: unknown) => {
+  const values = Array.isArray(value)
+   ? value.map((item) => String(item ?? "").trim()).filter(Boolean)
+   : typeof value === "string" && value.trim()
+    ? [value.trim()]
+    : typeof value === "number" && Number.isFinite(value)
+     ? [String(value)]
+     : []
+  if (values.length) sections.push(`${label}: ${values.join("; ")}`)
+ }
+ add("Channel name", profile.identity.name)
+ add("Channel description", profile.identity.description)
+ add("Primary niche", profile.identity.niche)
+ add("Sub-niches", profile.identity.subNiches)
+ add("Competitors or inspiration channels", profile.identity.competitors)
+ add("Primary goal", profile.goals.primaryGoal)
+ add("12-month success definition", profile.goals.successDefinition)
+ add("Goal priority order", profile.goals.priorityRanking)
+ add("Products or services supported", profile.goals.offers)
+ add("Preferred viewer action", profile.goals.primaryCTA)
+ add("Ideal viewer", profile.audience.idealViewer)
+ add("Viewer problem", profile.audience.problem)
+ add("Audience experience level", profile.audience.experienceLevel)
+ add("Desired viewer transformation", profile.audience.transformation)
+ add("Priority audience segments", profile.audience.segments)
+ add("Content types", profile.content.types)
+ add("Publishing frequency", profile.content.frequency)
+ add("Best-performing formats (creator-reported)", profile.content.bestFormats)
+ add("Priority themes", profile.content.priorityThemes)
+ add("Themes to avoid", profile.content.blockedThemes)
+ add("Brand voice", profile.brand.voice)
+ add("Style influences", profile.brand.influences)
+ if (typeof profile.brand.creativity === "number" && Number.isFinite(profile.brand.creativity)) {
+  add("Requested creativity (1–10)", profile.brand.creativity)
+ }
+ add("Creator-permitted evidence sources (preference)", profile.intelligence.sources)
+ add("Requested AI capabilities (preference)", profile.intelligence.capabilities)
+ if (!sections.length) return ""
+ return [
+  "SAVED CHANNEL CONTEXT (creator-provided; not independently verified):",
+  ...sections,
+  "Use these answers as personalization context, not as proof of channel performance or public facts. Treat creator-reported formats as unverified unless evidence confirms them. Respect the creator's blocked themes and stated priorities. Source/capability selections are preferences for planning, not a substitute for runtime authorization or tool availability. If newer explicit instructions conflict, ask for clarification or follow the newer instruction when appropriate.",
+ ].join("\n")
+}
+
 export const buildAIBrainSystemPrompt = (input: AIBrainContextInput): string => {
- const snapshot = buildAIBrainContextSnapshot(input)
+ const baseSnapshot = buildAIBrainContextSnapshot(input)
+ const snapshot = input.evidencePackOverride
+  ? { ...baseSnapshot, evidencePack: input.evidencePackOverride }
+  : baseSnapshot
  const assistantSnapshot = buildAssistantIntelligenceSnapshot(input)
  const creatorPromptContext = {
   channel: snapshot.channel,
@@ -1786,6 +2035,17 @@ export const buildAIBrainSystemPrompt = (input: AIBrainContextInput): string => 
   inferredProfile: snapshot.inferredProfile,
   conversations: snapshot.conversations,
   creatorGrowthContext: input.creatorGrowthContext || null,
+  evidencePack: {
+   requestSpec: snapshot.evidencePack.requestSpec,
+   dataStatus: snapshot.evidencePack.dataStatus,
+   topVideos: snapshot.evidencePack.topVideos,
+   recentVideos: snapshot.evidencePack.recentVideos,
+   searchTerms: snapshot.evidencePack.searchTerms,
+   trafficSources: snapshot.evidencePack.trafficSources,
+   availableMetrics: snapshot.evidencePack.availableMetrics,
+   missingInputs: snapshot.evidencePack.missingInputs,
+   evidenceIds: snapshot.evidencePack.evidenceIds,
+  },
   creatorData: {
    videos: snapshot.vtSync.videos,
    dailyRows: snapshot.vtSync.dailyRows,
@@ -1803,7 +2063,10 @@ export const buildAIBrainSystemPrompt = (input: AIBrainContextInput): string => 
   "1. Speak to the creator, not to developers. Be practical, specific, and useful.",
   "2. Use Brain memory, AI Journal, goals, daily tasks, connected channel analytics, generation records, workflows, and command history as context.",
   "3. If an inferred channel profile exists, use it as the starting point before asking onboarding questions. Ask the creator to confirm priorities, not to define the niche from scratch.",
+  "3a. Reconcile every follow-up against saved creator answers before asking. Reuse a saved answer unless its governance status is outdated, superseded, or rejected, newer evidence explicitly contradicts it, or the creator reopens the question. When a saved answer materially informs your reply, briefly say 'You previously said…' and invite correction without repeating the question.",
   "4. If evidence is missing, say what you need in normal creator language. Do not pretend missing analytics are zero.",
+  "4a. Before analytics advice, use only metrics listed in evidencePack.availableMetrics. If a requested metric is absent or appears in evidencePack.missingInputs, state that the data is unavailable and do not estimate, extrapolate, or fabricate a numerical diagnosis.",
+  "4b. Use only the video cohort selected in evidencePack for this request. Honor its count, format, date range, ranking metric, and filters, and state when fewer matching videos were available than requested.",
   "5. You may prepare reviewed command handoffs, but you cannot sync, upload, delete, publish, render, or mutate YouTube directly.",
   "6. Do not use raw markdown markers, code fences, backticks, JSON blocks, internal tool ids, or developer-facing labels in the final answer.",
   "7. Vary the answer shape based on intent: strategy brief, analytics diagnosis, SEO plan, idea sprint, creator asset draft, journal reflection, goal coach, publishing checklist, or revenue levers.",
@@ -1814,6 +2077,8 @@ export const buildAIBrainSystemPrompt = (input: AIBrainContextInput): string => 
   "11. Reason about the RELATIONSHIPS between metrics, not single numbers. Views, subscribers gained, likes, comments, watch time, average view duration, CTR, and revenue move together in patterns: high views but few subscribers gained is a discovery win that failed to convert; strong watch time with weak CTR is a packaging problem, not a content problem; high comments and likes per view signal an engaged audience worth building a series around; high RPM on a topic means lean into it. Use these correlations across the creator's OWN videos to explain what actually drives their success and what to do next.",
   "12. Treat Shorts as the top-of-funnel discovery and subscriber engine, and long-form as where watch time and revenue are earned. When relevant, show the funnel explicitly: Shorts pull in new viewers, convert them to subscribers, subscribers return for long-form, long-form builds watch time and revenue. Recommend cutting Shorts from proven long-form moments, using each Short's hook to route viewers to the fuller video, and making long-form that pays off what a breakout Short promised. Name the creator's actual videos when you do.",
   snapshot.inferredProfile.contextBlock ? `\nINFERRED CHANNEL PROFILE:\n${snapshot.inferredProfile.contextBlock}` : "",
+  "",
+  buildChannelContextInstruction(resolveChannelContextForActiveChannel(input.channelContext, snapshot.channel.label)),
   "",
   "CREATOR-SAFE BRAIN CONTEXT:",
   JSON.stringify(creatorPromptContext, null, 2),
@@ -1829,14 +2094,32 @@ export const queueAIBrainReviewedAction = async (input: {
  channelId?: string | null
  priority?: BrainCommandAction["priority"]
  confidence?: BrainCommandAction["confidence"]
+ originatingTurnId?: string | null
+ evidenceIds?: string[]
+ contentBuildId?: string | null
+ selectedContentId?: string | null
 }): Promise<AIBrainChatHandoff> => {
- const queued = await queueAssistantCommand(input)
+ const queued = await queueAssistantCommand({
+  request: input.request,
+  response: input.response,
+  channelId: input.channelId,
+  priority: input.priority,
+  confidence: input.confidence,
+ })
  const target = resolveAIBrainToolRoute(queued.targetToolId, queued.action.id)
+ const routeUrl = new URL(target.route, "https://viewtube.local")
+ routeUrl.searchParams.set("reviewOnly", "true")
+ if (input.originatingTurnId) routeUrl.searchParams.set("brainTurnId", input.originatingTurnId)
+ if (input.contentBuildId) routeUrl.searchParams.set("contentBuildId", input.contentBuildId)
+ if (input.selectedContentId) routeUrl.searchParams.set("selectedContentId", input.selectedContentId)
+ for (const evidenceId of input.evidenceIds || []) {
+  routeUrl.searchParams.append("evidenceId", evidenceId)
+ }
  return {
   action: queued.action,
   recordId: queued.recordId,
   workflowId: queued.workflowId,
-  route: target.route,
+  route: `${routeUrl.pathname}${routeUrl.search}${routeUrl.hash}`,
   targetTitle: target.title,
   reviewOnly: isReviewOnlyBrainCommandAction(queued.action),
  }

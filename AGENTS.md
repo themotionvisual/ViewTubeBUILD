@@ -22,7 +22,7 @@ For any work that creates, edits, consolidates, renames, archives, audits, or ma
 5. Living documents use brief names without dates and carry Production Date + Last Edited metadata.
 6. Preserve superseded sources through lossless consolidation and `archive/removed/`; never discard unique content.
 7. For code changes, follow `docs/governance/VERIFICATION.md`: tests/build are not enough when runtime/interaction/visual proof is relevant. Visible UI work requires screenshot capture and analysis, correction, and reverification.
-8. Exact work status belongs in the Task Index; conversations/PRs/skills/docs do not create competing status ledgers.
+8. Task Authority owns canonical task identity and lifecycle mutation; the Task Index is the human-facing projection/continuity cache mapped by `docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md`. Conversations/PRs/skills/docs do not create competing status ledgers.
 
 For substantial work, use the Conversation & Improvement OS. Create a Crown Mission when the work crosses the mission threshold. Propose canonical task changes to Task Authority; never maintain a private status ledger.
 
@@ -34,10 +34,10 @@ For any work touching the desktop or mobile video editor, timeline, preview, edi
 2. Read docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md before planning or implementation.
 3. Preserve one shared desktop/mobile project model and stable capability IDs.
 4. Route creator AI through BrainRuntime, media-generation jobs through Video Director, generated assets through Asset Engine/Vault, and deterministic final output through Remotion.
-5. Before ending the turn, update Current Work and append the Update Log in the master resource, including branch/PR/commit, paths, verification, references and next action.
+5. For material Editor changes, update Current Work and append the Update Log as an Editor-domain projection, including branch/PR/commit, paths, verification, references and next action.
 6. Register new editor plans, skills, standalone HTML/prototypes, branch donors and important external sources in the master resource.
 
-If the master resource was not updated, editor work is not fully handed off.
+If the master resource was not updated after a material Editor change, the Editor-domain record is incomplete. This is separate from the global conversation handoff package.
 
 ## Repository workflow
 
@@ -79,3 +79,8 @@ For substantial new plans, features, tools, systems, workflows, pages, stores or
 Use `.claude/skills/viewtube-convergence-governance/SKILL.md`.
 
 Do not create parallel systems merely because a new conversation uses a new name.
+
+
+## Global conversation handoff authority
+
+For long-thread continuity, complete user-instruction capture, all-domain work logging and reconciliation, use `docs/governance/CONVERSATION_HANDOFFS.md` and one `tasks/conversation-intake/<conversation-id>/` package (`handoff.md`, `worklog.json`, `review.md`). Trigger it for context pressure, owner/phase changes, substantial unfinished work or explicit user request. Update an existing package in place when the user says “Update the unfinished work log.” Do not create domain-specific conversation logs. Domain masters may retain append-only technical change histories and certification evidence as narrow projections; they do not replace the global package.

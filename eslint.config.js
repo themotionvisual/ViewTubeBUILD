@@ -34,4 +34,23 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Brain-core modules must not import the provider module directly: model
+    // calls go through brain/runtime (BrainModelGateway) or services/ai
+    // adapters so gateway metering, spend guards and provider substitution
+    // cannot be bypassed.
+    files: ['src/services/brain/**/*.ts', 'src/services/brain/**/*.tsx'],
+    ignores: ['src/services/brain/runtime/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['**/gemini', '**/gemini.*'], message: 'Use services/ai adapters or brain/runtime (BrainModelGateway) instead of the provider module.' },
+            { group: ['**/_quarantine/*'], message: 'Quarantined code is out of the runtime surface.' },
+          ],
+        },
+      ],
+    },
+  },
 ])

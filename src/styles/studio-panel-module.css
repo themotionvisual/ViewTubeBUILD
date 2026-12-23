@@ -1,0 +1,184 @@
+/* StudioPanelModule: one square split-rail selector stack and one flexible active panel.
+   Rails follow the split-rail contract from the global defaults: 1:1 icon cells, no text.
+   The label is a speech-bubble tooltip that is allowed to overflow the component border. */
+.vt-studio-panel-module {
+  --vt-studio-panel-size: var(--vt-studio-control-height, 44px);
+  --vt-studio-panel-stroke: var(--vt-studio-control-stroke, 3px);
+  --vt-studio-panel-radius: var(--vt-studio-control-radius, 6px);
+  --vt-studio-panel-rail: var(--vt-studio-panel-size);
+  /* Contents sit inside the black border, so their outer corners use the INNER radius. */
+  --vt-studio-panel-inner-radius: max(0px, calc(var(--vt-studio-panel-radius) - var(--vt-studio-panel-stroke)));
+  /* Width of the text box's secondary outline (global focus-ratio default). */
+  --vt-studio-panel-ring: calc(var(--vt-studio-panel-stroke) * var(--vt-studio-focus-outline-width-ratio, .65));
+  --vt-tooltip-spout: 7px;
+  --vt-tooltip-gap: 5px;
+  display: grid;
+  grid-template-columns: var(--vt-studio-panel-rail) minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  border: var(--vt-studio-panel-stroke) solid #000;
+  border-radius: var(--vt-studio-panel-radius);
+  /* Tooltips must escape the shell, so the shell cannot clip. */
+  overflow: visible;
+  isolation: isolate;
+  background: color-mix(in srgb, white 50%, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%);
+}
+.vt-studio-panel-module[data-size="compact"] {
+  --vt-studio-panel-size: var(--vt-studio-compact-height, 28px);
+  --vt-studio-panel-stroke: var(--vt-studio-compact-stroke, 2px);
+  --vt-studio-panel-radius: var(--vt-studio-compact-radius, 4px);
+  --vt-studio-panel-rail: var(--vt-studio-panel-size);
+}
+/* Left button stack; the adjacent canonical text-box border owns the divider. */
+.vt-studio-panel-module__rails {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-inline-end: var(--vt-studio-panel-stroke) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  overflow: visible;
+  border-top-left-radius: var(--vt-studio-panel-inner-radius);
+  border-bottom-left-radius: var(--vt-studio-panel-inner-radius);
+}
+/* Split-rail icon section: 1:1 from the global size defaults, exactly like the rail face. */
+.vt-studio-panel-module__rail {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--vt-studio-panel-rail);
+  min-width: var(--vt-studio-panel-rail);
+  height: var(--vt-studio-panel-rail);
+  min-height: var(--vt-studio-panel-rail);
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--vt-studio-panel-stroke) solid #000;
+  border-radius: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  color: #000;
+  cursor: pointer;
+  overflow: visible;
+}
+.vt-studio-panel-module__rail:first-child {
+  border-top-left-radius: var(--vt-studio-panel-inner-radius);
+}
+.vt-studio-panel-module__rail:last-child {
+  border-bottom: 0;
+  border-bottom-left-radius: var(--vt-studio-panel-inner-radius);
+}
+.vt-studio-panel-module__rail[data-active="true"] {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-panel-module__rail:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: calc(var(--vt-studio-panel-stroke) * .65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: calc(var(--vt-studio-panel-stroke) * -1);
+}
+.vt-studio-panel-module__icon,
+.vt-studio-panel-module__icon svg {
+  display: block;
+  width: min(62%, var(--vt-studio-control-icon-size, 28px));
+  height: min(62%, var(--vt-studio-control-icon-size, 28px));
+}
+
+/* Shared speech-bubble tooltip: same shape and tokens as the bar toggle's value bubble.
+   Positioned outside the rail so it overflows the component's black border. */
+.vt-studio-panel-module__tooltip {
+  position: absolute;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(100% + var(--vt-tooltip-gap, 5px) + var(--vt-tooltip-spout, 7px));
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding: 5px 9px;
+  border: 2px solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  color: #000;
+  font: 1000 13px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  transform-origin: bottom center;
+  transition: opacity 120ms ease-out;
+  pointer-events: none;
+}
+.vt-studio-panel-module__tooltip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--vt-tooltip-spout, 7px);
+  height: var(--vt-tooltip-spout, 7px);
+  box-sizing: border-box;
+  background: inherit;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  border-end-end-radius: 2px;
+  transform: translate(-50%, calc(var(--vt-tooltip-spout, 7px) * -0.5 - 1px)) rotate(45deg);
+  pointer-events: none;
+}
+.vt-studio-panel-module__rail:hover .vt-studio-panel-module__tooltip,
+.vt-studio-panel-module__rail:focus-visible .vt-studio-panel-module__tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.vt-studio-panel-module__panel {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  min-height: var(--vt-studio-panel-rail);
+  /* The text box paints a secondary outline just outside its border. Inset the box by exactly that
+     width on the top, right and bottom so the outline's top edge lines up with the top of the
+     selected button (and the bottom/right with the shell's inner edge) instead of overlapping the
+     shell's black border. The left side stays flush with the rails. */
+  padding: var(--vt-studio-panel-ring) var(--vt-studio-panel-ring) var(--vt-studio-panel-ring) 0;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border-top-right-radius: var(--vt-studio-panel-inner-radius);
+  border-bottom-right-radius: var(--vt-studio-panel-inner-radius);
+}
+/* The canonical text box owns the black perimeter and primary inset. Its left
+   edge is the single vertical separator beside the icon-button rail. */
+.vt-studio-panel-module__textbox {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--vt-studio-panel-rail) - 2 * var(--vt-studio-panel-ring));
+  border-radius: 0 max(0px, calc(var(--vt-studio-panel-inner-radius) - var(--vt-studio-panel-ring))) max(0px, calc(var(--vt-studio-panel-inner-radius) - var(--vt-studio-panel-ring))) 0;
+  overflow: hidden;
+}
+
+/* ── Regression fix (2026-12-01): the text-box section of the panel accordion
+   keeps RIGHT ANGLES on its top-left and bottom-left corners — no corner radius
+   on the rail side. The inner canonical text box re-rounds every corner via
+   .vt-studio-text-box[data-vt-studio-control="true"] (specificity 0,2,0), and its
+   ::after inset border repeats that radius, so both are squared here at 0,3,0. */
+.vt-studio-panel-module .vt-studio-panel-module__textbox[data-vt-studio-control="true"] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.vt-studio-panel-module .vt-studio-text-box[data-vt-studio-control="true"] {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.vt-studio-panel-module .vt-studio-text-box[data-vt-studio-control="true"]::after {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* Text-box right corners follow the shell's inner curve (specificity 0,3,0 beats the canonical
+   text-box radius), so the secondary outline never pokes past the rounded corner. */
+.vt-studio-panel-module .vt-studio-panel-module__textbox[data-vt-studio-control="true"] {
+  border-top-right-radius: max(0px, calc(var(--vt-studio-panel-inner-radius) - var(--vt-studio-panel-ring)));
+  border-bottom-right-radius: max(0px, calc(var(--vt-studio-panel-inner-radius) - var(--vt-studio-panel-ring)));
+}

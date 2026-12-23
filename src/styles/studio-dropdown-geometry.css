@@ -1,0 +1,136 @@
+/* Custom dropdown authority. Native select popups are browser-owned. */
+html body .vt-studio-dropdown:not(.vt-studio-chevron-dropdown) button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
+  --vt-dropdown-inner-height: calc(var(--vt-studio-control-height) - 2 * var(--vt-studio-control-stroke));
+  --vt-dropdown-segment-track: calc(var(--vt-studio-control-height) - var(--vt-studio-control-stroke));
+  box-sizing: border-box; display: grid;
+  height: var(--vt-studio-control-height); min-height: var(--vt-studio-control-height);
+  padding: 0; gap: 0;
+  grid-template-columns: minmax(0, 1fr) var(--vt-dropdown-segment-track);
+  background: var(--vt-studio-control-accent, var(--pair-a));
+}
+/* Same specificity as the common trigger rule, plus the variant class. */
+html body .vt-studio-dropdown.is-split-left:not(.vt-studio-chevron-dropdown) button[data-vt-studio-control="true"][data-dropdown-trigger="true"][data-size]:not(.vt-studio-legend-trigger):not(.vt-studio-44-switch):not(.vt-studio-44-choice):not([data-vt-studio-button="true"]) {
+  grid-template-columns: var(--vt-dropdown-segment-track) minmax(0, 1fr) var(--vt-dropdown-segment-track);
+}
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] [data-vt-studio-split-face] { display: contents; }
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron {
+  box-sizing: border-box; width: var(--vt-dropdown-segment-track);
+  min-width: 0; max-width: var(--vt-dropdown-segment-track);
+  height: var(--vt-dropdown-inner-height); min-height: 0;
+  margin: 0; padding: 0; align-self: stretch; display: grid; place-items: center;
+}
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-split-rail[data-rail="start"] {
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+}
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] :is(.vt-studio-dropdown-chevron.is-trailing, .vt-studio-dropdown-split-rail[data-rail="end"]) {
+  background: var(--vt-studio-control-accent, var(--pair-a));
+}
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] :is([data-vt-studio-dropdown-value], [data-vt-studio-split-label]) {
+  min-width: 0; display: grid; align-items: center; justify-content: stretch;
+  padding: 0 8px; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron svg {
+  flex: none; transform-origin: center; transform: rotate(0deg);
+}
+/* Panels share a 4px trigger gap, black perimeter, rounded corners and primary fill. */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
+  box-sizing: border-box; position: absolute; z-index: 610;
+  top: calc(100% + 4px); left: 0; width: 100%; margin: 0;
+  border: var(--vt-studio-control-stroke, var(--vt-legend-stroke, 3px)) solid #000;
+  border-radius: var(--vt-studio-control-radius, var(--vt-legend-radius, 6px));
+  background: var(--vt-studio-control-accent, var(--vt-legend-a, var(--pair-a)));
+  padding: 4px; overflow-x: hidden; overflow-y: auto;
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-dropdown-option, .vt-studio-legend-option) {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: var(--vt-studio-control-height, var(--vt-legend-height, 44px));
+  margin: 0; padding: 0 8px;
+  border: var(--vt-studio-control-stroke, var(--vt-legend-stroke, 3px)) solid #000;
+  border-radius: var(--vt-studio-control-radius, var(--vt-legend-radius, 6px));
+  text-align: center; background: #fff; color: #000;
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-dropdown-option, .vt-studio-legend-option) + :is(.vt-studio-dropdown-option, .vt-studio-legend-option) { margin-top: 4px; }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-dropdown-option, .vt-studio-legend-option):is([data-selected="true"], [aria-selected="true"]) {
+  background: var(--vt-studio-control-secondary, var(--vt-legend-b, var(--pair-b)));
+}
+html body .vt-studio-dropdown:has(> button[aria-expanded="true"]) { z-index: 600; }
+
+
+/* Menu option glyphs follow the same size tier as the dropdown trigger. */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
+  --vt-dropdown-option-icon-size: var(--vt-studio-control-icon-size, 38px);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="supreme"] { --vt-dropdown-option-icon-size: var(--vt-studio-supreme-icon-size, 52px); }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="standard"] { --vt-dropdown-option-icon-size: var(--vt-studio-standard-icon-size, 38px); }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="compact"] { --vt-dropdown-option-icon-size: var(--vt-studio-compact-icon-size, 24px); }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="mini"] { --vt-dropdown-option-icon-size: var(--vt-studio-mini-icon-size, 17.5px); }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="micro"] { --vt-dropdown-option-icon-size: var(--vt-studio-micro-icon-size, 10px); }
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)
+  :is(.vt-studio-dropdown-option, .vt-studio-legend-option)
+  :is(svg, [data-option-icon]) {
+  box-sizing: border-box;
+  flex: 0 0 var(--vt-dropdown-option-icon-size);
+  width: var(--vt-dropdown-option-icon-size);
+  height: var(--vt-dropdown-option-icon-size);
+  max-width: none;
+  max-height: none;
+}
+html body .vt-studio-dropdown-option-rail svg {
+  width: var(--vt-dropdown-option-icon-size);
+  height: var(--vt-dropdown-option-icon-size);
+  max-width: none;
+  max-height: none;
+}
+
+/* Open-menu rows follow their size tier exactly: tier height, stroke, radius and font, no extra row margin.
+   Scoped !important: option buttons carry data-vt-studio-control, whose generic button rules otherwise keep a 3px stroke and margin on every tier (superseded legacy rows in studio-control-system.css). */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size] :is(.vt-studio-dropdown-option, .vt-studio-legend-option, .vt-studio-legend-clear) {
+  height: var(--vt-menu-row-h); min-height: var(--vt-menu-row-h); margin-bottom: 0 !important;
+  border-width: var(--vt-menu-row-stroke) !important; border-radius: var(--vt-menu-row-radius);
+  font-size: var(--vt-menu-row-font); line-height: 1; padding-block: 0;
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="supreme"] {
+  --vt-menu-row-h: var(--vt-studio-supreme-height); --vt-menu-row-stroke: var(--vt-studio-supreme-stroke);
+  --vt-menu-row-radius: var(--vt-studio-supreme-radius); --vt-menu-row-font: var(--vt-studio-supreme-font-size);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="standard"] {
+  --vt-menu-row-h: var(--vt-studio-standard-height); --vt-menu-row-stroke: var(--vt-studio-standard-stroke);
+  --vt-menu-row-radius: var(--vt-studio-standard-radius); --vt-menu-row-font: var(--vt-studio-standard-font-size);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="compact"] {
+  --vt-menu-row-h: var(--vt-studio-compact-height); --vt-menu-row-stroke: var(--vt-studio-compact-stroke);
+  --vt-menu-row-radius: var(--vt-studio-compact-radius); --vt-menu-row-font: var(--vt-studio-compact-font-size);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="mini"] {
+  --vt-menu-row-h: var(--vt-studio-mini-height); --vt-menu-row-stroke: var(--vt-studio-mini-stroke);
+  --vt-menu-row-radius: var(--vt-studio-mini-radius); --vt-menu-row-font: var(--vt-studio-mini-font-size);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu)[data-size="micro"] {
+  --vt-menu-row-h: var(--vt-studio-micro-height); --vt-menu-row-stroke: var(--vt-studio-micro-stroke);
+  --vt-menu-row-radius: var(--vt-studio-micro-radius); --vt-menu-row-font: var(--vt-studio-micro-font-size);
+}
+
+/* Global default: menu rows sit in one flex column with a fixed 3px gap (the legend multi spacing), so
+   no sibling-margin or margin override can collapse the spacing between rows. */
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) {
+  display: flex !important; flex-direction: column; gap: var(--vt-studio-dropdown-menu-row-gap, 3px);
+}
+html body :is(.vt-studio-dropdown-menu, .vt-studio-legend-menu) :is(.vt-studio-dropdown-option, .vt-studio-legend-option, .vt-studio-legend-clear) {
+  margin: 0 !important; flex: 0 0 auto;
+}
+
+/* Legend multi wraps its rows in an inner options group, so the panel's flex gap cannot reach the rows.
+   Give that group the same global row gap, keeping legend row spacing identical to every other menu. */
+html body .vt-studio-legend-menu .vt-studio-legend-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vt-studio-dropdown-menu-row-gap, 3px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Legend multi chevron imports the default dropdown chevron size (same token the other dropdowns use). */
+html body .vt-studio-legend-trigger {
+  --vt-legend-chevron-size: var(--vt-studio-dropdown-chevron-size, 28px);
+}

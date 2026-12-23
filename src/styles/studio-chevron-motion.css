@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Studio chevron design + motion — SINGLE SOURCE OF TRUTH
+   --------------------------------------------------------------------------
+   The collapsing split module's rotating chevron is the motion reference.
+   Collapsing modules and every dropdown menu (simple, split, chevron,
+   legend multi and video catalog) take their chevron size, stroke, easing
+   and rotation from this one sheet. Imported once by studio-control-entry.
+
+   Size + weight (2026-12-16 notebook): every spinning chevron uses the same
+   glyph box (82% of the control height) and stroke (2.5) as the left/right
+   bar-toggle chevron button owned by studio-chevron-button.css.
+
+   Motion: on open the chevron starts pointing straight down, drops slightly,
+   then rises back to its resting position while the rotation runs, so the
+   drop finishes exactly as the rise and the 180deg turn begin together.
+   Closing simply rotates back through the shared transition. Every chevron
+   also pops (scale 1 -> 1.24 -> 1) on press, matching vt-studio-counter-pop.
+   ========================================================================== */
+
+:root {
+  /* One motion contract for every rotating chevron. */
+  --vt-chevron-motion-duration: 180ms;
+  --vt-chevron-motion-ease: ease;
+  --vt-chevron-drop-distance: 2px;
+  --vt-chevron-drop-phase: 30ms;
+  --vt-chevron-rotate-duration: 150ms;
+  /* One size + weight contract shared with the left/right chevron button. */
+  --vt-chevron-glyph-ratio: .82;
+  --vt-chevron-stroke: 2.5;
+  --vt-chevron-pop-duration: 180ms;
+  --vt-chevron-pop-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Shared glyph box and weight for every dropdown chevron, whether or not it sits
+   in a split icon rail. The box is 82% of the control height and the stroke is
+   2.5, identical to the left/right chevron button, instead of inheriting each
+   container's own size. The scale reset keeps them identical to the collapsing
+   module reference instead of the optical split-arrow enlargement. */
+html body :is(
+  .vt-studio-collapsing-split-module__head [data-rail="end"],
+  .vt-studio-chevron-dropdown .vt-studio-chevron-dropdown__rail--chevron,
+  .vt-studio-dropdown .vt-studio-dropdown-chevron
+) > svg {
+  --vt-chevron-glyph-size: calc(var(--vt-studio-control-height, var(--vt-top-split-size, 44px)) * var(--vt-chevron-glyph-ratio, .82));
+  display: block;
+  width: var(--vt-chevron-glyph-size);
+  height: var(--vt-chevron-glyph-size);
+  stroke: currentColor;
+  stroke-width: var(--vt-chevron-stroke, 2.5);
+  scale: 1;
+  transform-origin: 50% 50%;
+  rotate: 0deg;
+  transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);
+}
+
+/* Compact disclosure variant used when the collapsing module has no split rails:
+   same motion and weight, 58% glyph of the module section. */
+html body .vt-studio-collapsing-split-module__disclosure > svg {
+  display: block;
+  width: calc(var(--vt-top-split-size, 44px) * .58);
+  height: calc(var(--vt-top-split-size, 44px) * .58);
+  stroke: currentColor;
+  stroke-width: var(--vt-chevron-stroke, 2.5);
+  transform-origin: 50% 50%;
+  rotate: 0deg;
+  transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);
+}
+
+/* Inline chevron sections sit in a taller stretch box than the trigger content
+   row, which pushed the glyph a few pixels low. Centre the section on the
+   trigger so every dropdown chevron shares one vertical placement. */
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron {
+  align-self: center;
+  min-height: 0;
+}
+
+/* The tall video catalog shell pins its chevron box to the old 28px token, which
+   start-aligns the larger shared glyph. Size the box to the shared glyph so the
+   chevron stays centred like every other dropdown. */
+html body .vt-studio-video-catalog-dropdown button[data-dropdown-trigger="true"] .vt-studio-dropdown-chevron {
+  height: calc(var(--vt-studio-control-height, 44px) * var(--vt-chevron-glyph-ratio, .82));
+  max-height: none;
+}
+
+/* Legend multi: the same glyph box, weight and centring as every other dropdown.
+   The span box is retokenised so its reserved padding and the glyph agree. */
+html body .vt-studio-legend-multi .vt-studio-legend-trigger {
+  --vt-legend-chevron-size: calc(var(--vt-studio-control-height, 44px) * var(--vt-chevron-glyph-ratio, .82));
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  margin-block: 0;
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron > svg {
+  --vt-chevron-glyph-size: calc(var(--vt-studio-control-height, 44px) * var(--vt-chevron-glyph-ratio, .82));
+  display: block;
+  width: var(--vt-chevron-glyph-size);
+  height: var(--vt-chevron-glyph-size);
+  stroke: currentColor;
+  stroke-width: var(--vt-chevron-stroke, 2.5);
+  transform-origin: 50% 50%;
+  rotate: 0deg;
+  transition: rotate var(--vt-chevron-rotate-duration) var(--vt-chevron-motion-ease);
+}
+
+html body .vt-studio-legend-multi .vt-studio-legend-trigger .vt-studio-legend-chevron > svg * {
+  stroke-width: var(--vt-chevron-stroke, 2.5);
+}
+
+/* Opening: a slight drop while still pointing straight down, then the glyph rises
+   back to rest as the 180deg rotation runs. Only translate is keyframed so the
+   rotation stays a transition (and therefore reverses cleanly on close). */
+@keyframes vt-studio-chevron-drop-rise {
+  0% { translate: 0 0; }
+  16.67% { translate: 0 var(--vt-chevron-drop-distance, 2px); }
+  100% { translate: 0 0; }
+}
+
+html body .vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head .vt-studio-collapsing-split-module__disclosure > svg,
+html body .vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head [data-rail="end"] > svg,
+html body .vt-studio-chevron-dropdown[data-open="true"] .vt-studio-chevron-dropdown__rail--chevron > svg,
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"][aria-expanded="true"] .vt-studio-dropdown-chevron > svg,
+html body .vt-studio-legend-multi[data-open="true"] .vt-studio-legend-chevron > svg {
+  rotate: 180deg;
+  transition-delay: var(--vt-chevron-drop-phase);
+  animation: vt-studio-chevron-drop-rise var(--vt-chevron-motion-duration) var(--vt-chevron-motion-ease);
+}
+
+/* Press pop: the same grow-and-settle as vt-studio-counter-pop on the counter,
+   toggle and bar chevron buttons. Uses the individual `scale` property so it
+   composes with the rotation transition and the drop-rise translate. Each
+   selector carries enough specificity to replace the open-state animation while
+   the button is pressed. */
+@keyframes vt-studio-chevron-pop {
+  0% { scale: 1; }
+  45% { scale: 1.24; }
+  100% { scale: 1; }
+}
+
+html body .vt-studio-collapsing-split-module > .vt-studio-collapsing-split-module__head:active [data-rail="end"] > svg,
+html body .vt-studio-collapsing-split-module > .vt-studio-collapsing-split-module__head:active .vt-studio-collapsing-split-module__disclosure > svg,
+html body .vt-studio-chevron-dropdown button[data-dropdown-trigger="true"]:active:not(:disabled) .vt-studio-chevron-dropdown__rail--chevron > svg,
+html body .vt-studio-dropdown button[data-dropdown-trigger="true"]:active:not(:disabled) .vt-studio-dropdown-chevron > svg,
+html body .vt-studio-legend-multi .vt-studio-legend-trigger:active:not(:disabled) .vt-studio-legend-chevron > svg {
+  animation: vt-studio-chevron-pop var(--vt-chevron-pop-duration, 180ms) var(--vt-chevron-pop-ease, ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head .vt-studio-collapsing-split-module__disclosure > svg,
+  html body .vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head [data-rail="end"] > svg,
+  html body .vt-studio-chevron-dropdown[data-open="true"] .vt-studio-chevron-dropdown__rail--chevron > svg,
+  html body .vt-studio-dropdown button[data-dropdown-trigger="true"][aria-expanded="true"] .vt-studio-dropdown-chevron > svg,
+  html body .vt-studio-legend-multi[data-open="true"] .vt-studio-legend-chevron > svg {
+    animation: none;
+    transition-duration: .01ms;
+    transition-delay: 0ms;
+  }
+
+  html body .vt-studio-collapsing-split-module > .vt-studio-collapsing-split-module__head:active [data-rail="end"] > svg,
+  html body .vt-studio-collapsing-split-module > .vt-studio-collapsing-split-module__head:active .vt-studio-collapsing-split-module__disclosure > svg,
+  html body .vt-studio-chevron-dropdown button[data-dropdown-trigger="true"]:active:not(:disabled) .vt-studio-chevron-dropdown__rail--chevron > svg,
+  html body .vt-studio-dropdown button[data-dropdown-trigger="true"]:active:not(:disabled) .vt-studio-dropdown-chevron > svg,
+  html body .vt-studio-legend-multi .vt-studio-legend-trigger:active:not(:disabled) .vt-studio-legend-chevron > svg {
+    animation: none;
+  }
+}

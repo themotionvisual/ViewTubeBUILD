@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import {
   Activity,
+  Code2,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
@@ -13,6 +14,7 @@ import {
   X,
 } from "lucide-react"
 import { NavIcon } from "./navIcons"
+import { MobileSnapNavigation, type MobileSnapNavigationView } from "./MobileSnapNavigation"
 import {
   isDiagnosticOverlayEnabled,
   setDiagnosticOverlayEnabled,
@@ -22,11 +24,12 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom"
 import { useUnifiedAccount } from "../../context/UnifiedAccountContext"
 import { useBrain } from "../../context/useBrain"
 import { useWorkspaceUxPreferences } from "../../hooks/useWorkspaceUxPreferences"
+import { setWorkspaceUxToggle } from "../../services/workspaceUxPreferences"
 // Direct import — the feature barrel would drag in the entire VT-SYNC engine
 // (tableRegistry, localSyncEngine, adapters) on every first paint even though
 // the shell only needs the lightweight snapshot reader.
 import { getVtSyncSnapshot } from "../../features/vt-sync-local/adapters/snapshot"
-import { isOwnerEmail, type EntitlementState } from "../../services/billingEntitlement"
+import { type EntitlementState } from "../../services/billingEntitlement"
 import { resolveAccountChipLabel } from "../../services/account/accountContracts"
 import { listGenerationRecords } from "../../services/generationStore"
 import { formatSyncLabel, getSyncTimestamp } from "../../services/onboardingState"
@@ -192,13 +195,6 @@ const planLabel = (planId: string): string => {
   return "Basic"
 }
 
-const knownEmail = (): string => {
-  if (typeof window === "undefined") return ""
-  const remembered = String(localStorage.getItem("vt_known_user_email") || "").trim().toLowerCase()
-  if (remembered) return remembered
-  return String(localStorage.getItem("vt_signup_email") || "").trim().toLowerCase()
-}
-
 const isMobileViewport = (): boolean =>
   typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches
 
@@ -291,6 +287,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     () => false,
   )
   const [accountOpen, setAccountOpen] = useState(false)
+  const [mobileBarView, setMobileBarView] = useState<MobileSnapNavigationView>("primary")
   const [quickSwitcherOpen, setQuickSwitcherOpen] = useState(false)
   const [geminiSettingsOpen, setGeminiSettingsOpen] = useState(false)
   const [announcement, setAnnouncement] = useState("")
@@ -364,7 +361,6 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
   const creditPercent = unlimited
     ? 100
     : Math.max(0, Math.min(100, Math.round((Math.max(0, entitlement.creditBalance) / creditCap) * 100)))
-  const canSeeApiKeys = entitlement.subscriptionPlanId === "executive" || isOwnerEmail(knownEmail())
   const applicationMenuRecentItems = useMemo<ApplicationMenuRecentItem[]>(() => {
     if (!accountOpen && !quickSwitcherOpen) return []
 
@@ -520,7 +516,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
       const previous = lastMobileScrollTopRef.current
       const delta = current - previous
 
-      if (drawerOpen || accountOpen || current < 16) {
+      if (drawerOpen || accountOpen || mobileBarView === "account" || current < 16) {
         setMobileNavHidden(false)
       } else if (delta > 8 && current > 32) {
         setMobileNavHidden(true)
@@ -538,12 +534,13 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     drawerOpen,
     hideMobileEditorChrome,
     mobile,
+    mobileBarView,
     workspaceUx.mobileNavigationAutoHide,
   ])
 
   useEffect(() => {
-    if (drawerOpen || accountOpen) setMobileNavHidden(false)
-  }, [accountOpen, drawerOpen])
+    if (drawerOpen || accountOpen || mobileBarView === "account") setMobileNavHidden(false)
+  }, [accountOpen, drawerOpen, mobileBarView])
 
   useEffect(() => {
     if (!mobile || !workspaceUx.edgeSwipeNavigation || hideMobileEditorChrome) return
@@ -803,7 +800,6 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
       creditPercent={creditPercent}
       channelSyncing={channelConnection.state === "syncing"}
       recentItems={applicationMenuRecentItems}
-      canSeeApiKeys={canSeeApiKeys}
       onConnected={() => go("/account#workspace-data")}
       onLegacyAccountAction={onLegacyAccountAction}
       onOpenGeminiSettings={() => {
@@ -817,13 +813,14 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
   ) : null
 
   const logo = (
-    <button type="button" className="vt-adaptive-nav__logo" onClick={() => navigate("/")} aria-label="Go to Dashboard">
+    <button type="button" data-vt-app-part="brand" className="vt-adaptive-nav__logo" onClick={() => navigate("/")} aria-label="Go to Dashboard">
       <span>View</span><span>Tube</span>
     </button>
   )
 
   return (
     <div
+      data-vt-app-component="AdaptiveNavigationShell"
       className="vt-adaptive-shell"
       data-layout={shellLayout}
       data-editor-chromeless={hideMobileEditorChrome ? "true" : "false"}
@@ -834,6 +831,27 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
     >
       {mobile && !hideMobileEditorChrome ? (
         <>
+          {workspaceUx.mobileCompactTopBar ? (
+            <MobileSnapNavigation
+              pathname={location.pathname}
+              onNavigate={go}
+              onOpenMenu={() => setDrawerOpen((value) => !value)}
+              menuOpen={drawerOpen}
+              logo={(
+                <button type="button" onClick={() => navigate("/")} aria-label="Go to Dashboard">
+                  <span>View</span>
+                  <span>Tube</span>
+                </button>
+              )}
+              profile={channelAvatar ? (
+                <img src={channelAvatar} alt="" width={18} height={18} referrerPolicy="no-referrer" />
+              ) : undefined}
+              onOpenGeminiSettings={() => setGeminiSettingsOpen(true)}
+              onSignOut={accountAuthenticated ? onSignOut : undefined}
+              onPrefetch={prefetchRoute}
+              onViewChange={setMobileBarView}
+            />
+          ) : (
           <header className="vt-adaptive-nav vt-adaptive-nav--mobile">
             <button
               type="button"
@@ -849,6 +867,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
             {accountTrigger}
             {accountMenu}
           </header>
+          )}
           {drawerOpen ? (
             <div className="vt-adaptive-nav__drawer-backdrop" role="presentation" onMouseDown={() => setDrawerOpen(false)}>
               <div
@@ -867,6 +886,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                   {workspaceUx.globalQuickSwitcher ? (
                     <button
                       type="button"
+                      data-vt-app-part="global-search-shortcut"
                       className="vt-adaptive-nav__quick-switcher-drawer"
                       onClick={openQuickSwitcher}
                     >
@@ -875,6 +895,29 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                       <kbd>⌘K</kbd>
                     </button>
                   ) : null}
+                  {/* Testing switch between the shipped mobile header and the snap-accordion top bar, so both can be
+                      compared on a real device without leaving the drawer. */}
+                  <button
+                    type="button"
+                    className="vt-adaptive-nav__diagnostics-toggle"
+                    role="switch"
+                    aria-checked={workspaceUx.mobileCompactTopBar}
+                    data-vt-app-part="mobile-snap-top-bar-toggle"
+                    onClick={() => setWorkspaceUxToggle("mobileCompactTopBar", !workspaceUx.mobileCompactTopBar)}
+                  >
+                    <PanelTop aria-hidden="true" />
+                    <span className="vt-adaptive-nav__diagnostics-label">Experimental top bar</span>
+                    <span className="vt-adaptive-nav__diagnostics-state" aria-hidden="true">{workspaceUx.mobileCompactTopBar ? "On" : "Off"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="vt-adaptive-nav__diagnostics-toggle"
+                    onClick={() => { setDrawerOpen(false); navigate("/development") }}
+                    aria-label="Open Development page"
+                  >
+                    <Code2 aria-hidden="true" />
+                    <span className="vt-adaptive-nav__diagnostics-label">Development</span>
+                  </button>
                   <button
                     type="button"
                     className="vt-adaptive-nav__diagnostics-toggle"
@@ -909,6 +952,7 @@ export const AdaptiveNavigationShell: React.FC<AdaptiveNavigationShellProps> = (
                 <kbd>⌘K</kbd>
               </button>
             ) : null}
+            <button type="button" className="vt-adaptive-nav__developer-trigger" onClick={() => navigate("/development")} aria-label="Open Development page" title="Development"><Code2 aria-hidden="true" /><span>Development</span></button>
             {layout === "top" ? (
               <button ref={registerControl} type="button" className="vt-adaptive-nav__enter-sidebar" onClick={animateToSidebar} aria-label="Use wide sidebar" title="Wide sidebar">
                 <PanelLeft aria-hidden="true" />

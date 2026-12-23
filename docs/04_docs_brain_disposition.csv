@@ -1,0 +1,33 @@
+file,code_json_refs,doc_refs,disposition,reason
+AI_BRAIN_CHAT_COMPOSER_REDESIGN_2026-10-26.md,0,0,KEEP,"Newest plan, unverified"
+AI_BRAIN_CHAT_STUDIO_PRIMITIVES_BUILD_PLAN_2026-10-23.md,0,5,KEEP,Active verification target
+AI_BRAIN_FEATURE_MASTER_AND_IMPLEMENTATION_READINESS.md,0,5,MERGE,Duplicate of docs/architecture/VIEWTUBE_AI_BRAIN_CONSOLIDATED_FEATURE_MASTER_AND_IMPLEMENTATION_READINESS.md; keep one
+AI_BRAIN_HIDDEN_CAPABILITIES_1_TO_4_BUILD_PLAN.md,0,1,KEEP,Open plan
+AI_BRAIN_MASTER_RESOURCE.md,0,2,KEEP,Quick-wins brief; fold into BRAIN.md later
+AI_BRAIN_QUICK_WINS_MASTER_IMPLEMENTATION_PLAN.md,0,7,MERGE,Same 19 quick wins as master resource
+AI_BRAIN_STUDIO_CONTROLS_MIGRATION_STATUS_2026-10-23.md,0,0,KEEP,"Status, unverified"
+AI_BRAIN_STUDIO_WORKSPACE_REBUILD_PLAN_2026-10-27.md,0,0,KEEP,"Newest plan, unverified"
+AI_BRAIN_TOOLBOX_CHAT_REDESIGN_AND_IMPLEMENTATION_PLAN_2026-10-19.md,0,6,KEEP,Canonical chat plan
+AI_BRAIN_WORKSPACE_PHASE2_DISCOVERY.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+AI_BRAIN_WORKSPACE_PHASE3_COMPOSER_DRAFT_RECOVERY.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+AI_BRAIN_WORKSPACE_PHASE3_COMPOSER_HANDOFF.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+AI_BRAIN_WORKSPACE_PHASE3_CONVERSATION_COMPOSER.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+AI_BRAIN_WORKSPACE_PHASE4_LOCAL_DRAFT_RECOVERY.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+AI_CROSS_BRANCH_HARVEST_PASS1_2026-09-18.md,1,3,KEEP,Registry-linked: governance/ai-systems/registry/donors.json
+ASSET_ENGINE_CANONICAL_BACKBONE.md,0,8,KEEP,Asset Engine reference; 8 doc refs
+BRAIN_GEMINI_CONTEXT_GROUNDING_AUDIT_AND_FIX_PLAN.md,0,1,REVIEW,Status ACTIVE
+BRAIN_HUB_FRONTEND_CLARITY_PLAN.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+BRAIN_HUB_UI_REDESIGN.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+BRAIN_SHARED_CONVERSATION_CONTROLLER_PHASE_2_2026-09-12.md,0,1,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+CHANNEL_CONTEXT_SYSTEM.md,0,0,REVIEW,Implementation unverified
+EVIDENCE_UNIFICATION_PLAN.md,0,1,KEEP,"P0 evidence gate; part marked implemented, verify"
+PR241_DONOR_HARVEST_AUDIT_2026-09-24.md,1,9,KEEP,Registry-linked: governance/ai-systems/registry/donors.json
+PR241_DONOR_HARVEST_IMPLEMENTATION_PLAN_2026-09-24.md,1,3,KEEP,Registry-linked: governance/ai-systems/registry/donors.json
+PUBLIC_PAGE_RESOLVER_COMPLETION.md,0,0,ARCHIVE-CANDIDATE,No code/JSON refs; historical or phase doc
+SKILL.md,6,52,KEEP,Agent entry; skills-lock.json and 52 docs reference it
+UNIFIED_AI_SYSTEM_CANONICAL_CONSOLIDATION_CONTRACT_2026-09-17.md,3,25,ARCHIVE-LATER,Superseded by docs/domains/BRAIN.md; update governance/convergence/*.json refs first
+UNIVERSAL_TOOL_HANDOFFS_AND_SUGGESTED_CHAINS.md,0,9,KEEP,Production-linked reference; 9 doc refs
+VIEWTUBE_AI_SYSTEMS_MASTER_RESOURCE.md,2,22,ARCHIVE-LATER,Superseded by BRAIN.md/Conversation OS; update donors.json and plan-merges.json refs first
+VIEWTUBE_PROMPT_IMPROVEMENT_PROGRAM_2026-09-24.md,1,8,KEEP,Registry-linked: governance/ai-systems/registry/plans.json
+VIEWTUBE_PROMPT_REGISTRY_2026-09-24.json,1,6,KEEP,Registry-linked: docs/specifications/prompt-registry.json
+VIEWTUBE_PROMPT_SYSTEM_AUTHORITY_2026-09-24.md,2,9,KEEP,Registry-linked: docs/brain/VIEWTUBE_PROMPT_REGISTRY_2026-09-24.json

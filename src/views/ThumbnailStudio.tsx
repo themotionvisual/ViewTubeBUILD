@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState, useRef } from "react"
 import { useLocation } from "react-router-dom"
+import { Image, ScanSearch } from "lucide-react"
 import {
  generateThumbnail,
  rateThumbnail,
@@ -24,6 +25,8 @@ import {
  SubToolboxGridActionButton,
  SubToolboxDropdownControl,
 } from "../components/Toolbox"
+import { SubToolboxSegmentedToggle } from "../components/subtoolbox/SubToolboxPrimitives"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import { PostActionReflection } from "../components/PostActionReflection"
 import { ViewTubeHandoffReceiver } from "../components/ViewTubeHandoffReceiver"
 import type { ViewTubeActionPacket } from "../services/viewTubeToolChains"
@@ -32,7 +35,6 @@ import {
  SubToolboxButton,
  SubToolboxFileTarget,
  SubToolboxIconButton,
- SubToolboxSegmentedToggle,
  SubToolboxSelect,
  SubToolboxSelectableListRow,
  SubToolboxSelectableTag,
@@ -101,6 +103,18 @@ const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
   ].filter(Boolean)
   setHookText(metadata?.title || "")
   setPrompt(promptAdditions.join("\n\n"))
+  setActiveTab("generate")
+  setIsOpen(true)
+ }, [])
+
+ const handleMetadataMasterHandoff = useCallback((packet: ViewTubeActionPacket) => {
+  if (packet.sourceToolId !== "metadata-master") return
+  const payload = packet.payload as { title?: string; thumbnail?: { prompt?: string; text?: string } }
+  const title = payload.title || packet.title
+  const direction = payload.thumbnail?.prompt || ""
+  const text = payload.thumbnail?.text || ""
+  setHookText(title)
+  setPrompt([direction, text ? `Thumbnail text: ${text}` : ""].filter(Boolean).join("\n\n"))
   setActiveTab("generate")
   setIsOpen(true)
  }, [])
@@ -419,22 +433,18 @@ const ThumbnailStudio: React.FC<ThumbnailStudioProps> = ({
   embedded={embedded}
   helpText="Build strong thumbnail ideas fast. Get overlay text, visual direction, and composition prompts in one place."
   shellClassName="animate-fade-in"
-   contentClassName={embedded ? "p-0" : "p-2 sm:p-4 lg:p-8 min-h-0 lg:min-h-[600px] relative bg-white"}
-   headerActions={
-    <div className="mr-2 my-auto" onClick={(event) => event.stopPropagation()}>
-     <SubToolboxSegmentedToggle
-      level="l1"
-      ariaLabel="Thumbnail Studio mode"
-      value={activeTab}
-      options={[
-       { value: "generate", label: "Studio" },
-       { value: "analyze", label: "Analyzer" },
-      ]}
-      onValueChange={(value) => setActiveTab(value as "generate" | "analyze")}
-     />
-    </div>
-   }>
+   contentClassName={embedded ? "p-0" : "p-2 sm:p-4 lg:p-8 min-h-0 lg:min-h-[600px] relative bg-white"}>
+   <ToolboxBodyModeSwitch
+    value={activeTab}
+    ariaLabel="Thumbnail Studio mode"
+    options={[
+     { value: "generate", label: "Studio", icon: <Image aria-hidden="true" /> },
+     { value: "analyze", label: "Analyzer", icon: <ScanSearch aria-hidden="true" /> },
+    ]}
+    onValueChange={(value) => setActiveTab(value as "generate" | "analyze")}
+   />
    <ViewTubeHandoffReceiver targetToolId="thumbnail-studio" onPacket={handleLongformOptimizerHandoff} />
+   <ViewTubeHandoffReceiver targetToolId="thumbnail-studio" onPacket={handleMetadataMasterHandoff} />
    {/* Generated History Bar */}
    {activeTab === "generate" && history.length > 0 && (
     <div className="w-full mb-2 sm:mb-4 lg:mb-8 flex gap-2 sm:gap-4 lg:gap-6 overflow-x-auto pb-2 sm:pb-4 custom-scrollbar">

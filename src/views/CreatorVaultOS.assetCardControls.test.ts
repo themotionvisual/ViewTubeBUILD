@@ -11,7 +11,10 @@ describe("CreatorVaultOS asset card organization controls", () => {
  })
 
  it("exposes per-card favorite and archive actions", () => {
-  expect(source).toContain("Toggle asset favorite")
-  expect(source).toContain("Archive asset")
+  /* Card chrome is media-first; per-asset favorite/archive live in the selection-contextual Inspector. */
+  expect(source).toContain('aria-label="Toggle asset favorite"')
+  expect(source).toContain("onClick={() => toggleAssetFavorite(selectedAsset)}")
+  expect(source).toContain('label="Archive Asset"')
+  expect(source).toContain('disabled={!canMutateVaultAsset(selectedAsset, "archive")}')
  })
 })

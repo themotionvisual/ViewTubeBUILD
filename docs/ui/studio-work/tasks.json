@@ -1,0 +1,654 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-13",
+  "statuses": [
+    "open",
+    "in-progress",
+    "needs-verification",
+    "blocked",
+    "done",
+    "superseded"
+  ],
+  "note": "Workbook task IDs, not canonical Task Index IDs. done requires a receipt or commits; needs-verification when unconfirmed.",
+  "tasks": [
+    {
+      "id": "STUDIO-01",
+      "title": "Re-audit all Studio Controls TSX/CSS/primitive/component/frontend code and record current source/API behavior",
+      "status": "done",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Full source re-audit recorded in the receipt: barrel export inventory, taxonomy families, stale duplicate catalogs, retired primitives, and the red-test baseline (104 failures at base commit)."
+    },
+    {
+      "id": "STUDIO-02",
+      "title": "Consolidate duplicate, contradictory, outdated and low-value Studio Controls docs, skills, plans, reports and handoffs with a no-loss receipt",
+      "status": "in-progress",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-12-studio-controls-register-reconciliation.md",
+      "notes": "Default-branch outstanding-work register crosswalk ported and reconciled; executive count corrected to 21 non-done tasks and domain authority linked. Broader docs/plans consolidation remains open."
+    },
+    {
+      "id": "STUDIO-03",
+      "title": "Agent-safe checklist + commit-code log: each entry carries branch/commit, files, tests, evidence, next action",
+      "status": "done",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "tasks.json + receipts + validator."
+    },
+    {
+      "id": "STUDIO-04",
+      "title": "One workflow/handoff/report/bug-analysis/task-planning spine; domain logs stay projections",
+      "status": "done",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "README + AGENT_PROMPT; global conversation handoff still used when applicable."
+    },
+    {
+      "id": "STUDIO-05",
+      "title": "Keep docs/studio/component-library/ as standalone HTML evidence area",
+      "status": "done",
+      "lane": "workflow",
+      "source": "workbook",
+      "commits": [
+        "9adbf14"
+      ],
+      "receipt": null,
+      "notes": "library.html survivor + archive."
+    },
+    {
+      "id": "STUDIO-06",
+      "title": "Define code-change ideas and system/workflow ideas separately, macro and micro",
+      "status": "done",
+      "lane": "workflow",
+      "source": "workbook",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "ideas.json."
+    },
+    {
+      "id": "STUDIO-07",
+      "title": "Why Confirmed Primitive Library representatives differ from individual modules; correct the narrowest owner",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "db81e1d"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-08",
+      "title": "Organize unclassified/unsorted module specimens by family, type, variant, support tier",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "db81e1d"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": "62 families one-to-one, 93 representatives, nothing unsorted."
+    },
+    {
+      "id": "STUDIO-09",
+      "title": "Add every confirmed design (incl. side/arrow toggle buttons) to Layout Builder options",
+      "status": "in-progress",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "d2fc10b",
+        "6132c37"
+      ],
+      "receipt": "receipts/2026-12-06-floating-label-selected-dropdown-layout-library.md",
+      "notes": "Dropdown lists every confirmed component; toggle/arrow variants not individually confirmed."
+    },
+    {
+      "id": "STUDIO-10",
+      "title": "Stop icon shift while collapsing modules",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-01",
+      "commits": [
+        "8928adc"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-11",
+      "title": "Missing border under multi-collapsing module icons / double border / group border",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-01",
+      "commits": [
+        "8928adc",
+        "cad73da"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-12",
+      "title": "Fix the 'Rvs-' inner-section text/label leak in collapsed body states",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [],
+      "receipt": null,
+      "notes": "Collapsed empty sections hide the body; 'Rvs-' string not found in source and never reproduced."
+    },
+    {
+      "id": "STUDIO-13",
+      "title": "TextArea/TextBox focus background and color behavior",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "bdb1b4d"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-14",
+      "title": "Controlled beta button hover/pressed drop-shadow and transition test without changing canonical defaults",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "Delivered as the scoped StudioBetaButtonDesignModule: rest 3px up/left with a 3px 50% secondary cast in the standard location, hover 1.5px, press seated at 0 with no cast, 120ms translate/box-shadow transition, reduced-motion off. Scope .vt-studio-beta-button-design covers Button, Split Button, Square Icon Button and Circle Icon Button at standard size. Canonical defaults unchanged; a scope audit blocks any shadow or travel outside the beta class."
+    },
+    {
+      "id": "STUDIO-15",
+      "title": "Fix floating-label animation stutter",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "145beaa"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": "380ms smooth rise, 18px risen label, flush on field stroke."
+    },
+    {
+      "id": "STUDIO-16",
+      "title": "Render dropdown menus above all shell and page stacking contexts",
+      "status": "in-progress",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-floating-label-selected-dropdown-layout-library.md",
+      "notes": "Not verified in runtime."
+    },
+    {
+      "id": "STUDIO-17",
+      "title": "16:9 video dropdown primitive",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: TASKS",
+      "commits": [
+        "0f57698",
+        "0c449e0",
+        "46dd01f"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": "StudioVideoCatalogDropdown."
+    },
+    {
+      "id": "STUDIO-18",
+      "title": "Audit size brackets; migrate Mini text/icon/floating-label values to 17.5px",
+      "status": "done",
+      "lane": "code",
+      "source": "workbook",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Verified in src/studio-ui/tokens.ts: mini tier is height 20 / stroke 1.5 / radius 3 / fontSize 17.5 / icon 17.5, surfaced through STUDIO_COMPONENT_SIZE_DEFAULTS."
+    },
+    {
+      "id": "STUDIO-19",
+      "title": "Pre-work and post-work receipts for every implementation pass",
+      "status": "done",
+      "lane": "workflow",
+      "source": "workbook",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "Template + gate."
+    },
+    {
+      "id": "STUDIO-20",
+      "title": "Standing gate: source, focused test, build, desktop/mobile, state and screenshot verification",
+      "status": "in-progress",
+      "lane": "workflow",
+      "source": "workbook",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "Enforced by AGENT_PROMPT; not a one-time task."
+    },
+    {
+      "id": "STUDIO-21",
+      "title": "Build new designs from building blocks (closeable tag editor, text inputs, square icon button)",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "notebook: building blocks",
+      "commits": [
+        "3aeb928"
+      ],
+      "receipt": null,
+      "notes": "StudioTagInputEditor added; use of the square icon button not confirmed."
+    },
+    {
+      "id": "STUDIO-22",
+      "title": "Remove redundant, contradicting, duplicate, flimsy or unnecessary override code; prefer removing over adding",
+      "status": "in-progress",
+      "lane": "code",
+      "source": "notebook: PRIORITIES",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Archived 25 byte-different root-level duplicates (AIBrainCommandInterface, StudioControls, tokens, studio-control-*.css, stale .mjs audits) into archive/stale-studio-root-duplicates-2026-12-09. Cascade still layers !important rules in src/styles."
+    },
+    {
+      "id": "STUDIO-23",
+      "title": "Resource Library rows: unstroked colored category, two spectrum badges, selected state, spectrum-ordered pairs",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-03",
+      "commits": [
+        "b3695d9"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": "Selected-state double-outline still to be replaced (see ideas)."
+    },
+    {
+      "id": "STUDIO-24",
+      "title": "Floating label box: 150% size, flush bottom, square bottom corners, 0 letter-spacing, slower rise",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-05",
+      "commits": [
+        "145beaa"
+      ],
+      "receipt": "receipts/2026-12-06-backfill-studio-controls-2026-11-30-to-12-05.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-25",
+      "title": "Selected-row styling without a double outline (lift + black rail)",
+      "status": "in-progress",
+      "lane": "code",
+      "source": "user 2026-12-05",
+      "commits": [
+        "7ec3709"
+      ],
+      "receipt": "receipts/2026-12-06-floating-label-selected-dropdown-layout-library.md",
+      "notes": ""
+    },
+    {
+      "id": "STUDIO-26",
+      "title": "Screenshot confirmation: before/after screenshots analyzed and recorded for every user-visible change",
+      "status": "done",
+      "lane": "workflow",
+      "source": "notebook: image 5",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "Required by AGENT_PROMPT and receipt template."
+    },
+    {
+      "id": "STUDIO-27",
+      "title": "Pre-work log saved before work so usage-limit cutoffs are recoverable",
+      "status": "done",
+      "lane": "workflow",
+      "source": "notebook: image 5",
+      "commits": [],
+      "receipt": "receipts/2026-12-06-docs-system-setup.md",
+      "notes": "Receipt Status: OPEN before code edits."
+    },
+    {
+      "id": "STUDIO-28",
+      "title": "Shared focus contract: black text + secondary outline from one CSS import for arrow/side/double-side toggles, StudioCounter, side/left/word counters",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-05 focus unify",
+      "commits": [
+        "aa0bce8"
+      ],
+      "receipt": "receipts/2026-12-06-STUDIO-28-29-shared-focus-contract.md",
+      "notes": "Shared contract already on branch; residual pair-a counter rings killed in corrections. Screenshots pending."
+    },
+    {
+      "id": "STUDIO-29",
+      "title": "Bar toggle + double-split slider + left-word slider import secondary outline stroke from the same shared focus source",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-05 focus unify",
+      "commits": [
+        "aa0bce8"
+      ],
+      "receipt": "receipts/2026-12-06-STUDIO-28-29-shared-focus-contract.md",
+      "notes": "Selectors in shared focus contract; runtime screenshot verification pending."
+    },
+    {
+      "id": "STUDIO-30",
+      "title": "Unified Data Visual module composition (Design A default; B/C documented alternates) for analytics charts",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-03 data visual module",
+      "commits": [
+        "d385450",
+        "4faa48d"
+      ],
+      "receipt": "receipts/2026-12-06-STUDIO-30-31-data-visual-module.md",
+      "notes": "studio-data-visual-module.css Design A + entry import. Wire one analytics module next."
+    },
+    {
+      "id": "STUDIO-31",
+      "title": "Add Data Visual module representatives to Confirmed Primitive Library (production imports, not impost-only HTML)",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-05 CPL question",
+      "commits": [
+        "ea18935"
+      ],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "StudioDataVisualModule renders 10 tagged specimens (representative row + dedicated family) using the production import."
+    },
+    {
+      "id": "STUDIO-32",
+      "title": "Floating label rise: no overshoot on rise/reverse, flush settle with no black gap",
+      "status": "in-progress",
+      "lane": "code",
+      "source": "user 2026-12-06",
+      "commits": [
+        "7ec3709"
+      ],
+      "receipt": "receipts/2026-12-06-floating-label-selected-dropdown-layout-library.md",
+      "notes": "Follow-up to STUDIO-15/24. Measured per-frame in the real catalog: no overshoot; settled bottom = stroke + 1px overlap."
+    },
+    {
+      "id": "STUDIO-33",
+      "title": "Sliding-accordion top navigation primitive: logo fixed left, account dropdown + 'green lines' icon button (opens large vertical nav) fixed right, connected ~2:1 nav map underneath showing all buttons and highlighting the selected one",
+      "status": "blocked",
+      "lane": "code",
+      "source": "notebook 2026-12-08",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Nav primitive not started. Blocked on the notebook ambiguity in STUDIO-35 and on explicit go-ahead; no design authority to invent the nav map."
+    },
+    {
+      "id": "STUDIO-34",
+      "title": "Mouse-hover design variant of the accordion nav: section opens on icon hover; text/icon turns black when selected; small smooth pop/size-growth on hover and click",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook 2026-12-08",
+      "commits": [
+        "a86b84f"
+      ],
+      "receipt": "receipts/2026-12-08-intake-top-navigation-notebook.md",
+      "notes": "Variant of StudioSplitAccordion (variant=hover + openOnHover); no new primitive."
+    },
+    {
+      "id": "STUDIO-35",
+      "title": "Four size classes (mobile, tablet, screen, big-screen) with defaults, settings and options to change; mobile has no scroll bar",
+      "status": "blocked",
+      "lane": "code",
+      "source": "notebook 2026-12-08",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Notebook breakpoint table is ambiguous (column meanings unconfirmed); needs user clarification before implementation."
+    },
+    {
+      "id": "STUDIO-36",
+      "title": "Wire the new nav into the production top bar (AdaptiveNavigationShell) after the primitive is verified",
+      "status": "blocked",
+      "lane": "code",
+      "source": "notebook 2026-12-08",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Depends on STUDIO-33/34/35 and user approval; production nav must not be swapped before the primitive is verified."
+    },
+    {
+      "id": "STUDIO-37",
+      "title": "Add production primitives missing from the CPL (overlays, VideoStandIn) and fix open-menu row geometry per size tier",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-06/08 'Are there other designs not in the cpl? Go' + 'make dropdown open menus render properly'",
+      "commits": [],
+      "receipt": "receipts/2026-12-08-STUDIO-37-cpl-missing-primitives.md",
+      "notes": "Catalog rows + dropdown row geometry verified in Chrome desktop; Publishing Card clipping open."
+    },
+    {
+      "id": "STUDIO-38",
+      "title": "Toggles in focus mode: drop light 85%-white fill, import counter-identical shared focus",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-08 toggle focus too light",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-toggle-focus-no-light-fill.md",
+      "notes": "Removed toggle-only interaction-focus fill; rest-colour override excludes interaction focus."
+    },
+    {
+      "id": "STUDIO-39",
+      "title": "Remove Accent Rail Module and Icon Title Module (Studio, widget library, catalogs, docs)",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-09",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Retirement is enforced by tests and by the coverage audit: StudioAccentRailModule, spectrum StudioIconTitleModule, WidgetAccentRailModule and WidgetIconTitleModule are absent from the catalog and the barrel."
+    },
+    {
+      "id": "STUDIO-40",
+      "title": "Fix square icon button group black strip, checklist colour pair, icon+title split-left square",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-09",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-remove-accent-rail-icon-title-fix-group-checklist-splitleft.md",
+      "notes": "Group width explicit from section count; checklist rows/bar tinted from secondary; split-left bay square, no vertical padding."
+    },
+    {
+      "id": "STUDIO-41",
+      "title": "Remove StudioInlineStepper, StudioSplitStepper, StudioVideoModule, StudioVideoSelector everywhere",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-09",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Retirement enforced by the rewritten StudioHubConfirmedStepperCatalog.test.ts and the audit retired-primitive check; StudioVideoCatalogDropdown remains the owner of StudioVideoOption."
+    },
+    {
+      "id": "STUDIO-42",
+      "title": "CPL Representatives section contains every required design",
+      "status": "done",
+      "lane": "code",
+      "source": "user 2026-12-09",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "Now mechanically guaranteed: confirmedCatalogCoverage.test.ts plus scripts/audit/confirmed-catalog-coverage.mjs require a tagged specimen for every barrel value export or an explicit exclusion."
+    },
+    {
+      "id": "STUDIO-43",
+      "title": "Reconcile the legacy Confirmed Primitive Library assertion suite (StudioHubConfirmedPrimitiveCatalog.test.tsx) with the current family taxonomy and markup",
+      "status": "open",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "36 of 72 source-text assertions are red at base commit a98e7d64f and still red after this session; they encode the retired six-category grouping, removed titles, and pre-Mini size tiers. Requires per-test reconciliation, not deletion."
+    },
+    {
+      "id": "STUDIO-44",
+      "title": "Reconcile cross-domain catalog/library tests (StudioHubComponentLibraryMobileRegression, SubToolboxDesignGovernance) that assert Toolbox, SubToolbox and Script Architect markup",
+      "status": "open",
+      "lane": "workflow",
+      "source": "notebook: STUDIO CONTROLS",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-cpl-accuracy-and-task-closeout.md",
+      "notes": "49 failures at base commit; outside Studio Controls primitive ownership (Toolbox/SubToolbox/Script Architect). Split per domain before changing assertions."
+    },
+    {
+      "id": "STUDIO-45",
+      "title": "Split-right / double-split icon rail overhang; rename the panel accordion to the panel module and give every module body one shared styling source",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS + user screenshot 2026-12-09",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-split-end-rail-and-shared-module-body.md",
+      "notes": "End split rails occupied the grid end line, so the browser auto-created an implicit column: the primary shell fill showed as a saturated strip and the rail sat past the field. Rails now use -2 / -1. Panel accordion renamed to StudioPanelModule (component, file, CSS, classes, catalog copy). Top split, collapsing, two-line and multi-section module bodies now render StudioTextBox with the shared vt-studio-module-body contract owned by studio-panel-module.css."
+    },
+    {
+      "id": "STUDIO-46",
+      "title": "Remove the right inset so input text runs to the field edge and restore the wide block caret",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p15/p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "studio-text-input.css owns the no-right-inset contract (padding-right 0, last field layer); the split corrections layer now also keeps right at 0. studio-text-caret.css remains the single caret owner with caret-shape: block on the named field families."
+    },
+    {
+      "id": "STUDIO-47",
+      "title": "Spectrum tag border from 50% text + 50% fill, 16px default and 20px size",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "Default tag is 16px tall with 10px type and a 2px border mixed from the tag text and fill; the 20px size is 20px tall with 16px type, a 2px border and a 5px radius. Skin colours derive from one border token instead of a hard-coded colour."
+    },
+    {
+      "id": "STUDIO-48",
+      "title": "Source square icon button icon sizing from the split icon section sheet",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "studio-split-icon-section.css now also owns the square and circle icon svg box and both data-vt-studio-button-icon variants; the recovery sheet keeps only display/margin for that svg."
+    },
+    {
+      "id": "STUDIO-49",
+      "title": "Set all Studio text tracking to zero",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "Every letter-spacing in src/styles/studio-*.css is 0/normal/inherit or the zero tracking token; tokens.ts and StudioControls.tsx letterSpacing values are 0; scripts/audit/studio-text-tracking.test.mjs guards both."
+    },
+    {
+      "id": "STUDIO-50",
+      "title": "Import the double-split word counter chevron design into the Studio counter",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "studio-control-value-toggles.css owns one chevron action design for the word counter and the numeric counter: 82% of the control height, 3.75 stroke, transparent rails. Two earlier counter chevron size generations and the counter rail border were removed; the value panel draws both joins."
+    },
+    {
+      "id": "STUDIO-51",
+      "title": "Derive the secondary outline from size and stroke width instead of the focus value",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "The emitter now writes secondary-outline-width as calc(strokepx * focus-width-ratio) per tier, which reproduces the previous 1.95/1.3/0.975/0.65 numbers from the stroke ladder rather than restating them. A guard asserts the ratio contract."
+    },
+    {
+      "id": "STUDIO-52",
+      "title": "Align the closeable badge to the size system; the 20px pill is compact",
+      "status": "done",
+      "lane": "code",
+      "source": "notebook: STUDIO CONTROLS 2026-12-09 p16",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-field-traits-and-beta-button-design.md",
+      "notes": "The badge now rides a dense ladder of 44/28/20/16/12 (supreme/standard/compact/mini/micro) with tokens, so the 20px pill is Compact and the default variant is compact instead of mini. Rendering is unchanged at the default; every tier is one proportional step."
+    },
+    {
+      "id": "STUDIO-53",
+      "title": "Reflect the 2026-12-09 design changes in the Confirmed Primitive Library modules and representatives",
+      "status": "done",
+      "lane": "code",
+      "source": "follow-up: confirmed primitive library accuracy",
+      "commits": [],
+      "receipt": "receipts/2026-12-09-confirmed-library-reflection.md",
+      "notes": "Spectrum tag module now documents both brackets and renders a 20px grid; the closeable badge module replaced the fixed-20px exception with the 44/28/20/16/12 ladder plus the default compact render; field, counter, icon-button, radio, tag-editor and Global Defaults prose were corrected to match the code; representative rows gained edge-flush/caret labels and the tag/badge bracket rows. Also fixed the spectrum tag provenance line that was appending px to unit-bearing registry values."
+    },
+    {
+      "id": "STUDIO-54",
+      "title": "Fix the eleven-item Studio Controls punch list and record the un-catalogued design audit",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "follow-up: 2026-12-11 punch list",
+      "commits": [],
+      "receipt": "receipts/2026-12-11-studio-controls-punchlist.md",
+      "notes": "Borderless spinning refresh rail, badge typography from shared bracket tokens, borderless closeable badges, square/circle icon decoupling, square icon-group dividers, flat module bodies, shared bar-toggle readout, video catalog row badges and filters, doubled beta travel. Rendered screenshot verification still pending."
+    },
+    {
+      "id": "STUDIO-55",
+      "title": "Complete the comprehensive Studio Controls system audit and reconcile findings with domain governance",
+      "status": "in-progress",
+      "lane": "workflow",
+      "source": "user instruction: comprehensive Studio Controls audit; merge audit documentation to default and continue there",
+      "commits": [
+        "bec3b9c24af9da56e98d9d6b61909fe991628420",
+        "11473390bc1e9d26501f5e6256ff77bb48a266b7",
+        "464323a6f32c972ec46a6c0c4ef599de22230bc4",
+        "ea9fbdc7eb644f14421aa8851729aa3a5d0f0721",
+        "2d71eeef60f07ef2f080d371e6dffbc6a615364d",
+        "fd81b962",
+        "c176d4f3",
+        "3de9b4d0",
+        "aad56d13",
+        "f7800f85",
+        "e8e1ec95",
+        "bd9561da",
+        "4dd409aa",
+        "8abfb97e",
+        "48545254",
+        "fb9db076",
+        "a4e0ff1f",
+        "70232819",
+        "ff0fdc87",
+        "1f0c233d",
+        "5247ba5e",
+        "ecded2f2",
+        "aed08385",
+        "bca5a728",
+        "204417b5"
+      ],
+      "receipt": "receipts/2026-12-12-STUDIO-55-comprehensive-system-audit.md",
+      "notes": "Audit documentation integrated to the default branch via PR #96. Phase 2 source reconciliation confirms 16 active taxonomy families, 65 module inventory records, 100 required specimen exports with 0 missing barrel/marker names, 274 explicit public named bindings, and 105 unique whole-catalog specimen markers. Corrected the mis-scoped dashboard/widget no-black rule: it does not apply to Studio Controls. Remaining: complete AST export/consumer/composition graph, ordered CSS analysis, tests/build, browser/computed-style/CPL verification, and task-index closeout.\n\nAudit-branch evidence retained from PR #81: PR #81. Covers design/export/variant inventory, architecture, catalog/taxonomy ownership, AST/PostCSS source/CSS report, override/conflict candidates, bugs/type/API/state contracts, responsive/accessibility/performance, consolidation and Task Index cross-links. Baseline defects and branch fixes documented; current-head CI and browser verification still pending. CI run #854 exposed and later commits corrected the CSS parser regex, specimen displayName, duplicate split-badge perimeter, and Brain composer toolbar action contract. Current-head verification remains pending. Additional audit fixes: removed duplicate split-badge perimeter, corrected specimen displayName and both CSS parser regexes, added public export-chain resolution/reporting, and aligned StudioChatComposerDock action requirements with its two layouts. Fresh CI on the latest head is still pending."
+    },
+    {
+      "id": "STUDIO-56",
+      "title": "Match intermodule and two-line module geometry and typography to the size bracket defaults and the tone icon title module",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user instruction: intermodule split rail/icon parity and two-line typography parity",
+      "commits": [],
+      "receipt": "receipts/2026-12-13-intermodule-two-line-parity.md",
+      "notes": "Intermodule and inner-section rails now take the bracket width/height with the tier icon (44x38 rail, 38x38 icon at standard), the header band is locked to the bracket height, and the two-line module/intermodule headline and subtitle use the tone icon title scale (0.42/0.32, 1000/600, 0.35px stroke, #222, 12px padding, zero gap). Five duplicated per-tier token blocks and the dead --vt-im-rail-square contract were removed; the stale intermodule rail test now asserts the single-source geometry. Desktop and supreme/micro visual capture still pending."
+    },
+    {
+      "id": "STUDIO-57",
+      "title": "Rebuild standalone library.html from the real catalog (aligns with removals and Representatives)",
+      "status": "needs-verification",
+      "lane": "code",
+      "source": "user 2026-12-09 update the standalone html library to align",
+      "commits": [],
+      "receipt": "receipts/2026-12-14-standalone-library-rebuild-from-real-catalog.md",
+      "notes": "entry.tsx mounts the real catalog; build scripts repo-relative; chrome nav limited to Representatives headings. (Commit message says STUDIO-43; that ID belongs to another task.)"
+    }
+  ]
+}

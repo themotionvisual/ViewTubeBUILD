@@ -1,0 +1,72 @@
+/* Beta button design module chrome.
+   The module is a presentation surface: a black-perimeter panel with a heavy
+   caption row and one wrap-able row of standard 44px representatives. Button
+   appearance and motion are owned by studio-beta-button-design.css. */
+
+.vt-studio-beta-button-design-module {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  border: 3px solid #000;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.vt-studio-beta-button-design-module__head {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 8px 12px;
+  border-bottom: 3px solid #000;
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+}
+
+.vt-studio-beta-button-design-module__title {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.5px currentColor;
+}
+
+.vt-studio-beta-button-design-module__note {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+/* The row leaves room for the 3px lift and its cast so nothing clips. */
+.vt-studio-beta-button-design-module__row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: center;
+  gap: 16px 20px;
+  width: 100%;
+  padding: 16px 16px 22px 22px;
+  background: #fff;
+}
+
+/* Representatives stand at their natural width so the cast is visible on every
+   side of the lift rather than reading as a coloured edge strip. */
+.vt-studio-beta-button-design-module__row > button[data-vt-studio-button="true"] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Icon buttons keep their canonical 1:1 box; only text buttons fill the cell. */
+.vt-studio-beta-button-design-module__row > :is(button.vt-studio-square-icon-button, button.vt-studio-circle-icon-button) {
+  width: var(--vt-studio-control-height, 44px);
+  justify-self: start;
+}

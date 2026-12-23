@@ -1,0 +1,180 @@
+/* Catalog arrangement only. No descendant primitive geometry or visual overrides. */
+.vt-specimen-module {
+  --vt-specimen-gap: var(--vt-studio-space-unit, 4px);
+  display: grid;
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.vt-specimen-toolbar { display: flex; min-width: 0; }
+.vt-specimen-layout,
+.vt-specimen-stack { display: grid; gap: var(--vt-specimen-gap); min-width: 0; align-content: start; }
+.vt-specimen-row { display: grid; gap: var(--vt-specimen-gap); min-width: 0; align-items: start; }
+.vt-specimen-row--1 { grid-template-columns: minmax(0, 1fr); }
+.vt-specimen-row--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vt-specimen-row--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.vt-specimen-row--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vt-specimen-slot { display: grid; min-width: 0; align-content: start; }
+.vt-specimen-documentation { min-width: 0; }
+
+
+/* Optional paired size stacks keep the button-family comparison aligned without
+   changing production primitive geometry. */
+.vt-specimen-size-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-items: start;
+}
+.vt-specimen-comparison-column {
+  display: grid;
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-content: start;
+}
+.vt-specimen-comparison-column > .vt-specimen-row {
+  min-width: 0;
+}
+
+
+/* The canonical Button specimen module compares all four supported sizes in
+   parallel columns. Each column owns its variant rows; size tiers never stack
+   into a single long vertical sequence. Keep the four-column contract at all widths. */
+.vt-specimen-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-items: start;
+}
+.vt-specimen-tier-column {
+  display: grid;
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-content: start;
+}
+.vt-specimen-tier-heading {
+  margin: 0;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 1000;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.vt-specimen-tier-column .vt-specimen-stack {
+  gap: var(--vt-specimen-gap);
+}
+.vt-specimen-tier-column .vt-specimen-row,
+.vt-specimen-tier-column .vt-specimen-slot {
+  min-width: 0;
+  width: 100%;
+}
+.vt-specimen-tier-column .vt-specimen-slot > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* Canonical button module: ordered, proportional rows span the entire module. */
+.vt-specimen-layout-rows {
+  display: grid;
+  gap: var(--vt-specimen-gap);
+  width: 100%;
+  min-width: 0;
+}
+.vt-specimen-layout-row {
+  display: grid;
+  grid-template-columns: repeat(144, minmax(0, 1fr));
+  gap: var(--vt-specimen-gap);
+  align-items: start;
+  min-width: 0;
+  width: 100%;
+}
+.vt-specimen-layout-row--panels {
+  align-items: start;
+}
+.vt-specimen-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-self: stretch;
+}
+.vt-specimen-panel-rows {
+  display: grid;
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-content: start;
+}
+.vt-specimen-panel .vt-specimen-layout-row {
+  width: 100%;
+}
+.vt-specimen-layout-row .vt-specimen-slot {
+  min-width: 0;
+  width: 100%;
+}
+.vt-specimen-layout-row .vt-specimen-slot > * {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.vt-specimen-row--proportional {
+  display: grid;
+  grid-template-columns: repeat(144, minmax(0, 1fr));
+  gap: var(--vt-specimen-gap);
+  min-width: 0;
+  align-items: start;
+}
+.vt-specimen-row--proportional > .vt-specimen-slot {
+  min-width: 0;
+  width: 100%;
+}
+.vt-specimen-row--proportional > .vt-specimen-slot > * {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+
+/* A 144-track proportional row must not insert a 4px gap between every
+   fractional track. Apply the 4px rhythm only at actual specimen boundaries. */
+.vt-specimen-layout-row,
+.vt-specimen-row--proportional {
+  column-gap: 0;
+}
+.vt-specimen-layout-row:not(.vt-specimen-layout-row--panels) > .vt-specimen-slot,
+.vt-specimen-row--proportional > .vt-specimen-slot {
+  box-sizing: border-box;
+  padding-right: var(--vt-specimen-gap);
+}
+.vt-specimen-layout-row:not(.vt-specimen-layout-row--panels) > .vt-specimen-slot:last-child,
+.vt-specimen-row--proportional > .vt-specimen-slot:last-child {
+  padding-right: 0;
+}
+.vt-specimen-layout-row--panels {
+  column-gap: 0;
+}
+.vt-specimen-layout-row--panels > .vt-specimen-panel {
+  box-sizing: border-box;
+  padding-right: var(--vt-specimen-gap);
+}
+.vt-specimen-layout-row--panels > .vt-specimen-panel:last-child {
+  padding-right: 0;
+}
+
+/* Confirmed library: never compact specimens into parallel size columns.
+   Stack every tier/slot full width so modules can expand with the host. */
+.vt-confirmed-catalog .vt-specimen-row--2,
+.vt-confirmed-catalog .vt-specimen-row--3,
+.vt-confirmed-catalog .vt-specimen-row--4,
+.vt-confirmed-catalog .vt-specimen-size-comparison,
+.vt-confirmed-catalog .vt-specimen-tier-grid,
+.vt-confirmed-catalog-root .vt-specimen-row--2,
+.vt-confirmed-catalog-root .vt-specimen-row--3,
+.vt-confirmed-catalog-root .vt-specimen-row--4,
+.vt-confirmed-catalog-root .vt-specimen-size-comparison,
+.vt-confirmed-catalog-root .vt-specimen-tier-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+}

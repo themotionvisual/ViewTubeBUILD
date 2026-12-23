@@ -1,0 +1,53 @@
+/* Default word counter inherits the global field/counter 50% primary treatment. */
+.vt-studio-left-word-counter {
+  --vt-studio-number-background: var(--pair-a);
+}
+.vt-studio-left-word-counter .vt-studio-side-counter__value {
+  background: var(--pair-a);
+  color: var(--vt-studio-number-rest-color);
+  -webkit-text-fill-color: var(--vt-studio-number-rest-color);
+  -webkit-text-stroke-color: var(--vt-studio-number-rest-color);
+}
+.vt-studio-left-word-counter[data-vt-interaction-focus="true"] .vt-studio-side-counter__value,
+.vt-studio-left-word-counter:focus-within .vt-studio-side-counter__value {
+  background: var(--pair-a);
+  color: var(--vt-studio-focus-text-color, var(--vt-studio-number-active-color, #000));
+  -webkit-text-fill-color: var(--vt-studio-focus-text-color, var(--vt-studio-number-active-color, #000));
+  -webkit-text-stroke-color: var(--vt-studio-focus-text-stroke-color, var(--vt-studio-number-active-stroke, #000));
+}
+
+/* Explicit color-cycle variant. Color changes are opt-in and never alter the default primitive. */
+.vt-studio-left-word-counter[data-vt-studio-word-variant="color-cycle"][data-vt-studio-word-index="1"] .vt-studio-side-counter__value {
+  background: var(--pair-a);
+  color: #000;
+  -webkit-text-fill-color: #000;
+  -webkit-text-stroke-color: #000;
+}
+.vt-studio-left-word-counter[data-vt-studio-word-variant="color-cycle"][data-vt-studio-word-index="2"] .vt-studio-side-counter__value {
+  background: var(--pair-b);
+  color: #000;
+  -webkit-text-fill-color: #000;
+  -webkit-text-stroke-color: #000;
+}
+.vt-studio-left-word-counter[data-vt-studio-word-variant="color-cycle"][data-vt-studio-word-index="3"] .vt-studio-side-counter__value {
+  background: #000;
+  color: var(--pair-a);
+  -webkit-text-fill-color: var(--pair-a);
+  -webkit-text-stroke-color: var(--pair-a);
+}
+.vt-studio-left-word-counter[data-vt-studio-word-variant="color-cycle"][data-vt-studio-word-index="4"] .vt-studio-side-counter__value {
+  background: #fff;
+  color: var(--pair-a);
+  -webkit-text-fill-color: var(--pair-a);
+  -webkit-text-stroke-color: var(--pair-a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-left-word-counter,
+  .vt-studio-left-word-counter * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

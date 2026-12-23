@@ -4,7 +4,7 @@
  * AssetGenerator owns contracts, grading, repair, evidence and trace behavior.
  * This module only delegates to the canonical provider service.
  */
-import { generateSchemaJsonObject } from "../gemini"
+import { runStructuredAssetGeneration } from "../ai/providerAdapters"
 import type {
  AssetModelCall,
  AssetModelResponse,
@@ -27,11 +27,12 @@ export const resolveAssetModelResolution = (
 export const geminiAssetModelRunner: AssetModelRunner = async <TOutput>(
  call: AssetModelCall,
 ): Promise<AssetModelResponse<TOutput>> => {
- const result = await generateSchemaJsonObject<TOutput>({
+ const result = await runStructuredAssetGeneration<TOutput>({
   systemInstruction: call.systemInstruction,
   userText: call.userText,
   responseSchema: call.schema,
   capability: "text",
+  ...(call.tools?.length ? { tools: call.tools } : {}),
   ...(call.mediaAttachments?.length
    ? { mediaAttachments: call.mediaAttachments }
    : {}),

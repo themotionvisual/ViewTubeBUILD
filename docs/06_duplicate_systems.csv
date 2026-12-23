@@ -1,0 +1,11 @@
+system,canonical_or_live,duplicate_or_competing,action
+brainHandoffInbox,src/services/brainHandoffInbox.ts (live),src/services/brain/BrainHandoffInbox.ts,Retire the services/brain copy
+resolveActiveBrainProject,src/views/brainProjectContext.ts (live),src/services/brain/resolveActiveBrainProject.ts; BrainProjectContext.ts also exists,Retire dead copy; compare BrainProjectContext with view helper
+Brain chat command interface,src/views/AIBrainCommandInterface.tsx,repo-root AIBrainCommandInterface.tsx (untracked),Diff then discard root copy
+Studio controls files,"src/studio-ui, src/styles, scripts/audit",13 untracked repo-root copies,Diff tokens.ts and studio-control-distill-overrides.css first (root larger)
+workflow recipes,"AlgorithmWorkflowRecipes.ts, brainWorkflowRecommendations.ts",BrainWorkflowRecipes.ts,Retire the unused one
+prompts,"src/services/prompts.ts (1,041 lines, legacy)",src/services/oracle/prompts.ts; docs/specifications/prompt-registry.json vs docs/brain/VIEWTUBE_PROMPT_REGISTRY_2026-09-24.json,Strangle by family; pick one registry JSON
+Brain authority docs,docs/domains/BRAIN.md,"Consolidation Contract, AI Systems Master Resource, Master Resource, Feature Master x2",See disposition CSV
+Task trackers,tasks/viewtube-one-goal-status.md,"WORK_INCOMPLETE_MASTER, Recovery.yaml, Finish Program",Choose one status source; others link to it
+Gemini access,BrainModelGateway (target),35 files import gemini.ts directly,Migrate by capability
+channelIntelligence,src/services/brain/ChannelIntelligence.ts,features/capabilities/channel-intelligence-engine/channelIntelligence.ts,Confirm capability page delegates to Brain owner

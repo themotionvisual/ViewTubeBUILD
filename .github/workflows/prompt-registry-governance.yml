@@ -1,0 +1,38 @@
+name: Prompt Registry Governance
+
+on:
+  pull_request:
+    paths:
+      - "docs/specifications/prompt-registry.json"
+      - "src/services/prompts.ts"
+      - "src/services/gemini.ts"
+      - "src/services/brain/assetStrategies/**"
+      - "scripts/audit/prompt-registry-governance.*"
+      - "package.json"
+      - ".github/workflows/prompt-registry-governance.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/specifications/prompt-registry.json"
+      - "src/services/prompts.ts"
+      - "src/services/gemini.ts"
+      - "src/services/brain/assetStrategies/**"
+      - "scripts/audit/prompt-registry-governance.*"
+      - "package.json"
+      - ".github/workflows/prompt-registry-governance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prompt-registry-governance:
+    name: Prompt registry source and strategy coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate prompt registry and source coverage
+        run: npm run test:prompt-registry-governance

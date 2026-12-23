@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import type { Project } from "../../types"
+import { projectPackagingPath } from "../../features/projects/projectPackaging"
 import { getContentBuild } from "../../services/asset-engine/ContentBuildRepository"
 import type { ContentBuildSnapshot } from "../../services/asset-engine/contracts"
 import { SubToolboxGrid, SubToolboxSection, SubToolboxStack } from "../subtoolbox/SubToolboxLayouts"
@@ -41,7 +42,7 @@ const STAGES: StageCard[] = [
  { id: "research", title: "Research", subtitle: "Evidence, references and source material", route: "/research-lab", icon: Search, ready: p => (p.plan?.references?.length || 0) > 0 },
  { id: "script", title: "Script + Story", subtitle: "Narrative, script and storyboard structure", route: "/script-architect", icon: FileText, ready: p => Boolean(p.script?.trim()) },
  { id: "production", title: "Production", subtitle: "Storyboard, media, audio and editor handoff", route: "/storyboard-studio", icon: Clapperboard, ready: p => (p.storyboard?.length || 0) > 0 },
- { id: "package", title: "Packaging", subtitle: "Title, thumbnail and discovery package", route: "/thumbnail-studio", icon: Boxes, ready: p => Boolean(p.videoTitle && p.thumbnailUrl) },
+ { id: "package", title: "Packaging", subtitle: "Title, thumbnail and discovery package", route: "/packaging-lab-pro", icon: Boxes, ready: p => Boolean(p.videoTitle && p.thumbnailUrl) },
  { id: "publish", title: "Publish", subtitle: "Metadata, schedule, readiness and launch", route: "/video-publisher", icon: Rocket, ready: p => Boolean(p.publishDate && p.description && p.tags) },
  { id: "learn", title: "Performance", subtitle: "Analytics, outcomes and reusable learning", route: "/analytics", icon: BarChart3, ready: p => ["published", "completed"].includes(String(p.status)) },
 ]
@@ -104,7 +105,7 @@ const ProjectAssetEngineSimple: React.FC<{ project: Project }> = ({ project }) =
         size="compact"
         tone={ready ? "neutral" : "accent"}
         icon={ready ? <Sparkles size={14} /> : <Icon size={14} />}
-        onClick={() => navigate(stage.route)}
+        onClick={() => navigate(stage.id === "package" ? projectPackagingPath(project.id) : stage.id === "script" ? `${stage.route}?projectId=${encodeURIComponent(project.id)}` : stage.route)}
        >
         {ready ? "Review / Continue" : "Open Stage"}
        </SubToolboxButton>

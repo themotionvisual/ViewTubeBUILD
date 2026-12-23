@@ -1,14 +1,29 @@
 import crypto from "node:crypto";
 import {
+  authorizeCharge,
+  signQuote,
+  QuoteSecretMissingError,
+} from "./ai-credit-pricing.mjs";
+import { spendGuard } from "./ai-spend-guard.mjs";
+import { createCanonicalAnalyticsStore } from "./analytics-canonical.mjs";
+
+const canonicalAnalytics = createCanonicalAnalyticsStore();
+import {
   consumeOAuthState,
   consumeAiCredits,
   createAccountSession,
   deleteAccountRecord,
   getAccountSnapshotData,
   getGoogleCredentialRecord,
+  findActiveByokGrant,
+  grantByokPermission,
+  revokeByokPermission,
   getSessionUserId,
   markGoogleConnectionExpired,
   markGoogleConnectionRevoked,
+  releaseAiCreditReservation,
+  reserveAiCredits,
+  settleAiCreditReservation,
   resolveGoogleAccount,
   revokeAccountSession,
   saveGoogleConnection,
@@ -652,6 +667,63 @@ export const handleAccountRoute = async ({ req, res, method, pathname, parsedUrl
     return json(res, 200, { activeContentOwnerId: selected }), true;
   }
 
+  if (method === "GET" && pathname === "/api/account/ai-permissions") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "ViewTube sign-in required.", permissions: { byok: false } }), true;
+    const account = await getAccountSnapshotData(userId);
+    const grant = account?.email
+      ? await findActiveByokGrant({ userId, verifiedGoogleEmail: account.email })
+      : null;
+    return json(res, 200, { permissions: { byok: Boolean(grant) }, byok: grant ? {
+      source: grant.source, grantedAt: grant.grantedAt, expiresAt: grant.expiresAt,
+    } : null }), true;
+  }
+
+  if (method === "POST" && pathname === "/api/account/admin/byok-grants") {
+    const actorId = await sessionUserId(req);
+    if (!actorId) return json(res, 401, { error: "ViewTube sign-in required." }), true;
+    const actor = await getAccountSnapshotData(actorId);
+    const ownerEmails = String(process.env.BYOK_OWNER_EMAILS || "").split(",")
+      .map((value) => value.trim().toLowerCase()).filter(Boolean);
+    const actorEmail = String(actor?.email || "").trim().toLowerCase();
+    if (!actorEmail || !ownerEmails.includes(actorEmail)) {
+      return json(res, 403, { error: "Owner permission is required for BYOK grant administration." }), true;
+    }
+    const payload = await readJsonBody(req, readBody);
+    const action = String(payload.action || "").trim().toLowerCase();
+    const targetUserId = plainText(payload.userId, 128);
+    if (!targetUserId || !["grant", "revoke"].includes(action)) {
+      return json(res, 400, { error: "A target account and grant or revoke action are required." }), true;
+    }
+    try {
+      if (action === "grant") {
+        const targetEmail = plainText(payload.email, 320).toLowerCase();
+        const grant = await grantByokPermission({
+          userId: targetUserId,
+          email: targetEmail,
+          grantedBy: actorEmail,
+          source: "owner_allowlist",
+          expiresAt: payload.expiresAt || null,
+        });
+        return json(res, 200, { permission: "byok", grant: {
+          id: grant.id, userId: grant.userId, email: grant.email, source: grant.source,
+          grantedAt: grant.grantedAt, expiresAt: grant.expiresAt,
+        } }), true;
+      }
+      const revoked = await revokeByokPermission({
+        userId: targetUserId,
+        revokedBy: actorEmail,
+        reason: plainText(payload.reason, 240) || "revoked by owner",
+      });
+      return json(res, 200, { revoked: Boolean(revoked), revokedAt: revoked?.revokedAt || null }), true;
+    } catch (error) {
+      const message = error?.message === "BYOK grant email does not match the account identity."
+        ? error.message
+        : "BYOK permission change could not be completed.";
+      return json(res, 400, { error: message }), true;
+    }
+  }
+
   if (method === "GET" && pathname === "/api/plans") {
     return json(res, 200, { plans: PUBLIC_PLANS }), true;
   }
@@ -955,16 +1027,185 @@ export const handleAccountRoute = async ({ req, res, method, pathname, parsedUrl
     return json(res, 200, await buildSnapshot(userId)), true;
   }
 
+  // --- Canonical analytics (task 18) ----------------------------------------
+  //
+  // Ingestion is server-side and provenance is mandatory; reads return the
+  // freshness stamp and the list of metrics the batch did not contain, so the
+  // dashboard can say "not reported" instead of drawing a zero.
+
+  if (method === "POST" && pathname === "/api/account/analytics/ingest") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const payload = await readJsonBody(req, readBody);
+    const snapshot = await getAccountSnapshotData(userId);
+    const connectedChannelId = snapshot?.channelId ?? null;
+    if (!connectedChannelId) return json(res, 409, { error: "Connect a channel before importing analytics." }), true;
+    if (String(payload.channelId ?? "") !== connectedChannelId) {
+      return json(res, 403, { error: "Analytics may only be imported for your connected channel." }), true;
+    }
+    const result = canonicalAnalytics.ingest(payload);
+    if (!result.ok) return json(res, 422, { error: "The import was rejected.", ...result }), true;
+    return json(res, 200, {
+      ok: true,
+      id: result.batch.id,
+      freshness: result.batch.freshness,
+      provenance: result.batch.provenance,
+      missingMetrics: result.batch.missingMetrics,
+      partial: result.batch.partial,
+    }), true;
+  }
+
+  if (method === "GET" && pathname === "/api/account/analytics/canonical") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const snapshot = await getAccountSnapshotData(userId);
+    const channelId = snapshot?.channelId ?? null;
+    if (!channelId) return json(res, 409, { error: "Connect a channel to read analytics." }), true;
+    const windowKey = String(parsedUrl?.searchParams?.get("window") || "last_28_days");
+    const read = canonicalAnalytics.read({ channelId, window: windowKey });
+    return json(res, read.ok ? 200 : 404, read), true;
+  }
+
+  if (method === "GET" && pathname === "/api/account/analytics/inventory") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const snapshot = await getAccountSnapshotData(userId);
+    const channelId = snapshot?.channelId ?? null;
+    if (!channelId) return json(res, 409, { error: "Connect a channel to read analytics." }), true;
+    return json(res, 200, { channelId, batches: canonicalAnalytics.inventory({ channelId }) }), true;
+  }
+
+  // --- AI credits -----------------------------------------------------------
+  //
+  // Task 10: the browser may ask what a call costs and may present a signed
+  // quote back, but it may never state the amount. Every debit below resolves
+  // its credit count through authorizeCharge, which only trusts a quote this
+  // server signed.
+
+  if (method === "POST" && pathname === "/api/account/ai-credits/quote") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+
+    // Browser token estimates are not proof of provider usage. Until generation
+    // executes behind the server-owned provider gateway, this public route must
+    // not mint a signed quote from caller-controlled token counts.
+    return json(res, 503, {
+      error: "Credit quotes are available only after a trusted provider generation.",
+      reason: "trusted_usage_required",
+    }), true;
+  }
+
+  if (method === "POST" && pathname === "/api/account/ai-credits/reserve") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const payload = await readJsonBody(req, readBody);
+    let authorized;
+    try {
+      authorized = authorizeCharge({ payload });
+    } catch (error) {
+      if (error instanceof QuoteSecretMissingError) return json(res, 503, { error: "AI credit quoting is not configured." }), true;
+      throw error;
+    }
+    if (!authorized.ok) return json(res, authorized.status, { error: "A signed credit quote is required.", reason: authorized.reason }), true;
+
+    // Task 14: kill switches and spend limits are enforced here, on the server,
+    // before any credits are held. The browser cannot opt out of either.
+    const clientIp = String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").split(",")[0].trim();
+    const gate = spendGuard.check({
+      accountId: userId,
+      ip: clientIp,
+      credits: authorized.credits,
+      modality: String(authorized.quote?.capability || "text"),
+    });
+    if (!gate.ok) {
+      const status = gate.reason.startsWith("kill_switch") ? 503 : 429;
+      return json(res, status, {
+        error: "AI generation is temporarily unavailable.",
+        reason: gate.reason,
+        retryAfterSeconds: gate.retryAfterSeconds,
+      }), true;
+    }
+    try {
+      const result = await reserveAiCredits(userId, {
+        credits: authorized.credits,
+        idempotencyKey: payload.idempotencyKey,
+        metadata: { ...(payload.metadata || {}), quoteId: authorized.quote.quoteId, modelId: authorized.quote.modelId },
+      });
+      if (!result.allowed) return json(res, 409, { error: "Insufficient AI credits.", ...result }), true;
+      // The hold succeeded, so the spend counts against the rate limits.
+      spendGuard.begin({ accountId: userId, ip: clientIp, credits: authorized.credits });
+      spendGuard.finish();
+      return json(res, 200, { ...result, snapshot: await buildSnapshot(userId) }), true;
+    } catch (error) {
+      return json(res, 400, { error: error instanceof Error ? error.message : "Credit reservation failed." }), true;
+    }
+  }
+
+  if (method === "POST" && pathname === "/api/account/ai-credits/settle") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const payload = await readJsonBody(req, readBody);
+    if (!payload.reservationId) return json(res, 400, { error: "reservationId is required." }), true;
+    let authorized;
+    try {
+      authorized = authorizeCharge({ payload });
+    } catch (error) {
+      if (error instanceof QuoteSecretMissingError) return json(res, 503, { error: "AI credit quoting is not configured." }), true;
+      throw error;
+    }
+    if (!authorized.ok) return json(res, authorized.status, { error: "A signed credit quote is required.", reason: authorized.reason }), true;
+    try {
+      const result = await settleAiCreditReservation(userId, {
+        reservationId: String(payload.reservationId),
+        actualCredits: authorized.credits,
+        idempotencyKey: payload.idempotencyKey,
+        metadata: { ...(payload.metadata || {}), quoteId: authorized.quote.quoteId },
+      });
+      return json(res, 200, { ...result, snapshot: await buildSnapshot(userId) }), true;
+    } catch (error) {
+      return json(res, 400, { error: error instanceof Error ? error.message : "Credit settlement failed." }), true;
+    }
+  }
+
+  if (method === "POST" && pathname === "/api/account/ai-credits/release") {
+    const userId = await sessionUserId(req);
+    if (!userId) return json(res, 401, { error: "Authentication required." }), true;
+    const payload = await readJsonBody(req, readBody);
+    if (!payload.reservationId) return json(res, 400, { error: "reservationId is required." }), true;
+    try {
+      const result = await releaseAiCreditReservation(userId, {
+        reservationId: String(payload.reservationId),
+        idempotencyKey: payload.idempotencyKey,
+      });
+      return json(res, 200, { ...result, snapshot: await buildSnapshot(userId) }), true;
+    } catch (error) {
+      return json(res, 400, { error: error instanceof Error ? error.message : "Credit release failed." }), true;
+    }
+  }
+
   if (method === "POST" && pathname === "/api/account/ai-credits/consume") {
     const userId = await sessionUserId(req);
     if (!userId) return json(res, 401, { error: "Authentication required." }), true;
     const payload = await readJsonBody(req, readBody);
-    const credits = Math.trunc(Number(payload.credits));
-    if (!Number.isFinite(credits) || credits <= 0) return json(res, 400, { error: "credits must be a positive integer." }), true;
+    let authorized;
+    try {
+      authorized = authorizeCharge({ payload });
+    } catch (error) {
+      if (error instanceof QuoteSecretMissingError) return json(res, 503, { error: "AI credit quoting is not configured." }), true;
+      throw error;
+    }
+    if (!authorized.ok) {
+      return json(res, authorized.status, {
+        error: authorized.reason === "client_supplied_amount"
+          ? "Credits are priced by the server. Request a quote first."
+          : "A signed credit quote is required.",
+        reason: authorized.reason,
+      }), true;
+    }
     const result = await consumeAiCredits(userId, {
-      credits,
+      credits: authorized.credits,
       idempotencyKey: payload.idempotencyKey,
-      metadata: payload.metadata || {},
+      metadata: { ...(payload.metadata || {}), quoteId: authorized.quote.quoteId, modelId: authorized.quote.modelId },
     });
     if (!result.allowed) return json(res, 409, { error: "Insufficient AI credits.", ...result }), true;
     return json(res, 200, { ...result, snapshot: await buildSnapshot(userId) }), true;

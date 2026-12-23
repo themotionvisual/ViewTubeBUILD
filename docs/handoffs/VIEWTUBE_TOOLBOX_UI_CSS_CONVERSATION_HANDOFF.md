@@ -1087,3 +1087,126 @@ CURRENT MAIN CODE + TESTS
 ```
 
 That ordering is intentional.
+
+
+---
+
+# 34. Studio Controls consolidation continuation — 2026-10-30
+
+Target branch: `master/consolidated-feature-integration`
+
+Working branch: `studio-controls-system-consolidation-v2`
+
+## Confirmed source contracts
+
+- Five canonical tiers are `supreme`, `standard`, `compact`, `mini`, and `micro`.
+- Mini is 20px high, 1.5px stroke, 3px radius, 17.5px type/icon.
+- Micro retains the simplified 12px / 1px stroke / 2px radius / 10px type geometry.
+- Generated size variables must be emitted from `src/studio-ui/tokens.ts`; hand-edited fallbacks must not become a second authority.
+- Split text input now accepts the shared `StudioControlSize` type rather than a narrowed standard/compact union.
+- Editable input/textarea focus text and glyph stroke must both resolve to black; default text and glyph stroke remain primary.
+- The simple input must not retain a special focused-primary glyph-stroke exception.
+- Text boxes retain black text, a primary inline inset stroke, black outer border, and secondary outline.
+- The Confirmed Library Representatives section is intended to use a single full-width column.
+- Vertical word-toggle handle overrides that forced a fixed 3px inset were removed so the primitive's measured word-bound geometry can own placement.
+- Side-counter and counter number cells retain the 2:1 width/height contract; side-counter remains a separate family rather than nested in the counter family.
+
+## Changes made on the continuation branch
+
+- Added `scripts/audit/studio-controls-system-audit.test.mjs` and wired it into `test:studio-controls`.
+- Corrected the Supreme/Mini size documentation in `StudioControls.tsx`.
+- Corrected focused text stroke color for shared field rules and standalone text inputs.
+- Removed the special simple-input focus rule that held glyph stroke primary while text fill turned black.
+- Added Mini textarea typography coverage.
+- Expanded split text input's size type to the canonical five-tier type.
+- Aligned Micro token values and generated CSS with the 1px / 2px contract; removed a duplicate legacy Micro declaration and corrected remaining fallbacks.
+- Removed competing vertical word-toggle handle inset overrides.
+- Updated representative-module title matching so the full-width layout applies to the Representatives section.
+- Consolidated split text input styling into one canonical stylesheet at `src/styles/studio-split-text-input.css`; the primitive imports it directly, the global entry no longer imports a duplicate, and the duplicate primitive-local stylesheet was deleted.
+- Updated the catalog audit to verify the actual badge-shell + square-rail + primary-inset editable-field contract instead of the stale contradictory primary-border expectation.
+- Corrected the disclosure audit so it tests the actual default state and explicit counter-family expansions rather than mistaking `open={defaultOpen || undefined}` for an always-open panel.
+- Changed catalog family classification to fail closed: unknown items are surfaced in an explicit Unclassified family warning instead of silently falling into Compositions.
+
+Pull request: `https://github.com/viewtube-dev/viewtube/pull/1232` (draft; replaces closed draft PR #1231). The release-gates workflow now runs `npm run test:studio-controls` in the focused-contracts job.
+
+## Required verification still outstanding
+
+The GitHub source-editing workflow did not provide a local checkout or a test runner. Do not report the new tests, generated-token parity, browser behavior, typecheck, or production build as passing until CI executes them.
+
+Next steps:
+1. Run the new audit and the existing Studio Controls suite in CI.
+2. Repair any audit assumptions that do not match actual component exports.
+3. Run browser geometry and interaction tests at all five sizes.
+4. Verify split input typing/focus, field default/focus glyph colors, focus fade timing, counter ratios, toggle handle bounds, bar tooltip visibility, and outer-only double-side focus outline.
+5. Finish the family-module/catalog coverage audit before deleting any obsolete primitive implementation.
+6. Update this handoff with actual test and browser evidence before requesting merge.
+
+
+---
+
+# 35. Studio Controls contract reconciliation and CI follow-up — 2026-10-30
+
+## Additional implementation and contract changes
+
+- Reconciled Micro to the canonical 12px / 1px stroke / 2px radius / 10px type-icon / 0.65px focus-outline bundle. Updated the conflicting parity test and size documentation; Mini remains 20px / 1.5px / 3px / 17.5px.
+- Split-left, split-right, and double-split badge labels now center against the complete outer shell. Rails are explicitly placed in their square grid columns and paint above the full-width label. Split text input is excluded and remains left-aligned/editable.
+- Promoted counter value-area ratio and bar geometry into family tokens: STUDIO_COUNTER_NUMBER_TOKENS.valueAreaAspectRatio and STUDIO_BAR_TOGGLE_TOKENS (height/text 1:1, height/width 2.5:1, 2px radius, 50% white/primary empty fill, black full fill). The emitter generates the variables; system CSS owns the rules.
+- Removed duplicate bar, arrow-stack, and double-side divider/focus geometry from the recovery stylesheet. The canonical system layer now owns those declarations.
+- Counter and Side Counter now have ratio-derived shell widths: value width is 2× the inner control height (outer height minus two border strokes); Counter adds two square rails, Side Counter adds one, and the outer border strokes are added back. The value-area ratio and rail counts are canonical tokens; split-family CSS applies the family width exception after the global row-width default.
+- Confirmed Double Split Word Counter keeps its solid primary face; removed the stale audit expectation for a 50%-white blend. The audit also rejects an arrow-toggle-specific 50% fill override.
+- Removed the duplicate :root size ladder from studio-side-rail-unify.css. Side-counter and side-toggle rails now use the shared inner square rail size (control height minus two border strokes) and the global per-tier icon-stroke token; redundant per-tier SVG/divider overrides were removed.
+- Added static regression checks for measured vertical word-toggle handle bounds, shared horizontal/vertical handle radius and side inset, shared side-arrow implementation, and outer-only double-side focus outline.
+- Updated the three canonical Studio UI documents to remove stale Micro, counter, word-counter, split-input, and catalog-classifier requirements.
+- Audited the requested retired library entries against the current target branch: StudioSearchInput, StudioSelectStandard, StudioChatActionGroup, Chat Action Group, Select Standard, and Designs Compilations are absent from the Confirmed Library and public Studio barrel. No corresponding dedicated implementation files exist to delete. Added a guard test so these entries cannot silently return.
+
+## Latest CI evidence observed
+
+- test:studio-component-grid-css passed.
+- audit:confirmed-catalog passed after the split-input stylesheet and catalog fail-closed repairs.
+- check:src-governance passed in the same run.
+- A production build completed successfully in an earlier run on this branch.
+- The existing focused regression step for counter/dropdown contracts passed after its stale word-counter fill expectation was corrected.
+- test:studio-controls previously exposed a stale Micro parity expectation; the parity audit was updated to 1px / 2px / 0.65px. The latest full release-gates run is required to confirm the complete suite after that change and the additional outer-centering tests.
+- audit:documents remains blocked by pre-existing competing ACTIVE document records for the P1 workstreams (four documents claiming the same execution-packet concern for each of several workstreams). These are outside the Studio Controls change set and need separate document-registry reconciliation.
+
+## Remaining release requirements
+
+1. Confirm the latest test:studio-controls, test:confirmed-library-layout, typecheck, production build, and full suite results.
+2. Run browser measurements at all five sizes for badge label center coordinates, square rails, Counter/Side Counter 2:1 value regions, vertical word-toggle handle bounds, and InterModule full-bleed geometry.
+3. Exercise split text input typing, cursor placement, focus/blur, and text/stroke transitions.
+4. Verify bar tooltip focus visibility, empty/full bar colors, 2.5:1 geometry, and outer-only double-side focus outline.
+5. Complete the public-export-to-family-module coverage check and dependency audit before deleting any retired primitive implementations.
+6. Do not mark this PR merge-ready while release-gates checks remain pending/failing.
+
+## 2026-10-30 follow-up — latest-target field and focus cleanup
+
+- Replayed the remaining work on `studio-controls-system-consolidation-v5`, created directly from the latest `master/consolidated-feature-integration` head after a substantial target update. The new branch preserves the latest primitive-restoration plan, canonical UI docs, and catalog changes.
+- Repaired the malformed textarea selector assertion and aligned audit coverage with the actual TextBox field owner and `StudioValueToggles.tsx` implementation.
+- Removed duplicate editable-field and TextBox declarations from the recovery stylesheet so the recovery layer no longer competes with canonical field styling.
+- Replaced hard-coded Standard and Compact floating-field focus widths with generated tier tokens.
+- Made the Double Side Toggle center divider explicitly outline-free and shadow-free; the outer shell remains the focus owner.
+- Updated vertical word-toggle audit assertions to match the actual multiline CSS declarations while retaining measured-handle and radius checks.
+- Targeted static audit harness: 26 assertions passed across 20 fetched repository fixtures. This is not the repository Node/Vitest runner, a production build, typecheck, or browser verification.
+- Required before merge: `npm run test:studio-controls`, `npm run typecheck`, `npm run build`, and browser/mobile verification.
+
+## 2026-10-30 follow-up — latest-target field and focus cleanup
+
+- Replayed the remaining work on `studio-controls-system-consolidation-v5`, created directly from the latest `master/consolidated-feature-integration` head after the target's primitive-restoration and catalog updates. Those target changes are preserved.
+- Repaired the malformed textarea selector assertion and aligned audit coverage with the actual TextBox field owner and `StudioValueToggles.tsx` implementation.
+- Updated the split-input geometry assertion to check the actual inner-rail width token rather than requiring a grid track that the current implementation no longer uses.
+- Removed duplicate editable-field and TextBox declarations from the recovery stylesheet so the recovery layer no longer competes with canonical field styling.
+- Replaced hard-coded Standard and Compact floating-field focus widths with generated tier tokens.
+- Made the Double Side Toggle center divider explicitly outline-free and shadow-free; the outer shell remains the focus owner.
+- Updated vertical word-toggle audit assertions to match the actual multiline CSS declarations while retaining measured-handle and radius checks.
+- Targeted static audit harness: 26 assertions passed across 20 fetched source fixtures. This is not the repository Node/Vitest runner, a production build, typecheck, or browser verification.
+- Required before merge: `npm run test:studio-controls`, `npm run typecheck`, `npm run build`, and browser/mobile verification.
+
+## 2026-10-30 CI-driven repairs — split input, TextBox, and upload-frame CSS
+
+- The first release-gates run exposed an invalid reduced-motion selector in the Studio Upload Frame block: two hover selectors ended with a comma and no declaration. Replaced it with a valid reduced-motion icon rule that suppresses the hover scale transform. This was the Lightning CSS production-build failure.
+- The Confirmed Catalog audit and split-input geometry test still encoded the older transparent/inset-shadow field model. Updated them to the latest production primitive: badge-owned black perimeter, native input's primary border, 50% resting primary fill, 15% focused primary fill, black focused glyphs, and the shell-owned secondary focus outline.
+- Restored the TextBox's permanent primary inset stroke in the canonical TextBox system rule (not the recovery layer), while retaining black glyphs and its always-present secondary outline.
+- Updated the TextBox text-contract test to inspect the canonical system rule rather than requiring duplicate `!important` recovery declarations.
+- Removed retired StudioSelect and StudioSearchInput from the parity audit's active representative list; corrected the Micro focus expectation to its own 0.65px token rather than Mini's 0.975px.
+- The CI run that exposed the build and catalog failures also reported unrelated existing type errors in Brain/test files and P1 document-registry authority collisions. Those are not represented as Studio Controls fixes.
+- The corrected branch is awaiting the next release-gates run; keep the PR draft until the real Node/Vitest checks and build confirm these repairs.

@@ -1,6 +1,8 @@
 import { upsertAlgorithmIntelligenceEvents, type AlgorithmIntelligenceEvent } from "./AlgorithmIntelligenceEventLedger"
 import { upsertAlgorithmLifecycleObservations } from "./AlgorithmLifecycleObservationStore"
 import type { AlgorithmLifecycleObservation } from "./AlgorithmLifecycleCohorts"
+import { hydrateBrainLearningFromPersistence } from "./BrainLearningPersistence"
+import { redactLegacyCreatorCommunicationText } from "./BrainCommunicationIngestion"
 
 const endpoint = (channelId: string) => `/api/brain-intelligence?channelId=${encodeURIComponent(channelId)}`
 
@@ -73,8 +75,16 @@ export const persistBrainIntelligence = async (input: {
  for (const batch of work) {
   const result = await putBatch(input.channelId, batch.events, batch.observations)
   if (!result) return null
-  eventCount += Number(result.eventCount || 0)
-  observationCount += Number(result.observationCount || 0)
+  const expectedEventCount = batch.events.length
+  const expectedObservationCount = batch.observations.length
+  if (
+   Number(result.eventCount) !== expectedEventCount ||
+   Number(result.observationCount) !== expectedObservationCount
+  ) {
+   throw new Error("Brain intelligence persistence acknowledgement mismatch; batch remains unverified.")
+  }
+  eventCount += expectedEventCount
+  observationCount += expectedObservationCount
   batches += 1
  }
  return { ok: true, channelId: input.channelId, eventCount, observationCount, batches }
@@ -90,5 +100,12 @@ export const hydrateBrainIntelligenceFromPersistence = async (channelId: string)
   .filter((row): row is AlgorithmLifecycleObservation => Boolean(row && typeof row === "object" && String((row as AlgorithmLifecycleObservation).channelId || "") === channelId))
  upsertAlgorithmIntelligenceEvents(events)
  upsertAlgorithmLifecycleObservations(observations)
- return { channelId, events: events.length, observations: observations.length }
+ const redactedLegacyCommunications = redactLegacyCreatorCommunicationText(channelId)
+ let learning = null
+ try {
+  learning = await hydrateBrainLearningFromPersistence(channelId)
+ } catch (error) {
+  console.warn("[BrainIntelligencePersistence] learning-ledger hydration unavailable; retaining local cache:", error)
+ }
+ return { channelId, events: events.length, observations: observations.length, redactedLegacyCommunications, learning }
 }

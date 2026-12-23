@@ -6,7 +6,7 @@ const source = fs.readFileSync(path.resolve(process.cwd(), "src/views/CreatorVau
 
 describe("CreatorVaultOS direct Brand Kit creation", () => {
  it("creates the single Brand Kit directly from the current selection", () => {
-  expect(source).toContain("Create Brand Kit from Selection")
+  expect(source).toContain("Create Brand Kit From Selection")
   expect(source).toContain("createVaultBrandKit")
  })
 })

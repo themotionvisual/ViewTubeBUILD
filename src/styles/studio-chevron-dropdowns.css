@@ -1,0 +1,76 @@
+/* Chevron dropdown variants: chevron split-left, chevron split-right, and double split (icon left + chevron right).
+   Each rail is a canonical split icon section: its width, inner height, divider, secondary fill, glyph size and
+   stroke come from studio-split-icon-section.css and studio-split-foundation.css through the split-rail data
+   attributes the primitive writes onto the rails. This file owns only the trigger grid, the centred label and
+   the open-state rotation. The menu reuses the global .vt-studio-dropdown-menu / .vt-studio-dropdown-option rules. */
+
+html body .vt-studio-chevron-dropdown {
+  /* Split section track: one control-height, exactly like every other split rail. */
+  --vt-chev-rail: var(--vt-studio-control-height, 44px);
+}
+
+html body .vt-studio-chevron-dropdown button[data-dropdown-trigger="true"] {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  max-height: var(--vt-studio-control-height, 44px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: var(--vt-studio-control-font-size, 38px);
+  font-weight: 1000;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+html body .vt-studio-chevron-dropdown.is-chevron-left button[data-dropdown-trigger="true"] {
+  grid-template-columns: var(--vt-chev-rail) minmax(0, 1fr);
+}
+
+html body .vt-studio-chevron-dropdown.is-chevron-right button[data-dropdown-trigger="true"] {
+  grid-template-columns: minmax(0, 1fr) var(--vt-chev-rail);
+}
+
+html body .vt-studio-chevron-dropdown.is-icon-chevron button[data-dropdown-trigger="true"] {
+  grid-template-columns: var(--vt-chev-rail) minmax(0, 1fr) var(--vt-chev-rail);
+}
+
+/* The label spans every track, so it centres on the full component outer border regardless of where the
+   split rails sit. Rails paint above it (z-index 1 from the split foundation), clipping the copy cleanly. */
+.vt-studio-chevron-dropdown__label {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+  text-align: center;
+}
+
+/* Rail width, height, divider, fill and glyph sizing are owned by the canonical split sheets.
+   Pin every rail to the label's row so it can never auto-place into a second implicit track. */
+.vt-studio-chevron-dropdown__rail {
+  grid-row: 1;
+  pointer-events: none;
+}
+
+/* Chevron glyph size, stroke and the drop-then-rise rotation are owned by
+   studio-chevron-motion.css, the single design + motion source. */

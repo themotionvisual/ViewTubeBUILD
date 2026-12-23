@@ -1,0 +1,89 @@
+/* Load generated size-tier variables before global control defaults and family styles. */
+@import "./studio-control-vars.generated.css";
+@import "./studio-control-shared-focus-contract.css";
+
+/* Shared contract and legacy family rules; scoped family sheets below refine final anatomy. */
+@import "./studio-control-system.css";
+@import "./studio-control-core.css";
+
+/* Family behavior and parity, followed by scoped cross-family correction layers. */
+@import "./studio-control-split.css";
+@import "./studio-split-foundation.css";
+@import "./studio-control-fields.css";
+@import "./studio-control-motion.css";
+@import "./studio-field-parity.css";
+@import "./studio-control-distill-overrides.css";
+@import "./studio-control-recovery-overrides.css";
+
+/* Final primitive-level geometry and composition-only grid layout. */
+@import "./studio-side-rail-unify.css";
+@import "./studio-component-grid.css";
+
+/* New counter-family variants must follow the shared production control cascade. */
+@import "./studio-control-word-counter.css";
+
+/* Chevron dropdown anatomy and menu behavior are part of the Studio control entry. */
+@import "./studio-chevron-dropdowns.css";
+
+/* Last field layer: persistent primary inset must survive every family/correction sheet. */
+@import "./studio-text-input.css";
+
+/* Unified reset-slider + editable numeric field composition. */
+@import "./studio-slider-input.css";
+
+/* Numbered interaction fixes (focus text, split-text align, double-side width,
+   circle buttons, bar-toggle track isolation, unified fixed-label, etc.).
+   MUST remain last so it wins over recovery / distill sheets. */
+@import "./studio-control-corrections-10-31.css";
+
+/* Beta button design: opt-in shadows and hover/press travel, scoped to
+   .vt-studio-beta-button-design so canonical buttons stay flat. */
+@import "./studio-beta-button-design.css";
+
+/* STUDIO-30: Data Visual module chrome composition (canvas geometry stays in
+   data-visual-canvas.css). Loaded after controls so controller cells inherit
+   production primitives without this sheet restyling them. */
+@import "./studio-data-visual-module.css";
+
+/* Requested refinements (2026-12-09): menu reveal animation, legend checkbox
+   rows, closed-label centring, video-catalog closed height and tag column,
+   module body stroking, secondary focus outlines, beta shadow doubling,
+   icon-group geometry, two-line spacing, badge/checkbox parity and the new
+   double split counter + bar toggle families. MUST stay last. */
+@import "./studio-control-requested-refinements-2026-12-09.css";
+
+/* Closeable badge text contract (centring, global weight, stroke = text colour). Loaded after the refinements sheet. */
+@import "./studio-closeable-badge-text.css";
+
+/* Canonical shared geometry owners follow the requested refinement layer so
+   no later duplicate sheet can override their sizing or divider treatment. */
+@import "./studio-split-icon-section.css";
+@import "./studio-split-button-geometry.css";
+@import "./studio-text-caret.css";
+
+/* Square icon button glyph alignment: no text-button padding on the icon face. */
+@import "./studio-square-icon-face-alignment.css";
+
+/* Chevron stepper button: ONE design shared by counters, arrow toggles, bar toggles and word counters. */
+@import "./studio-chevron-button.css";
+
+/* Single source for collapsing-module and dropdown chevron design + motion.
+   Loaded last so it owns the chevron glyph size, stroke and drop-then-rise rotation. */
+@import "./studio-chevron-motion.css";
+
+/* Final grid perimeter, focus ownership, dropdown stacking and trigger-state geometry. */
+@import "./studio-component-grid-final-contract.css";
+
+/* Split-left badge switch: primary text area holds label + switch; rail stays secondary. */
+@import "./studio-split-left-badge-switch.css";
+
+/* Notebook 2026-12-16 / 2026-12-17 layers. Imported here (not only from a component) so every consumer of the
+   Studio controls gets them, including the catalog, which imports primitives directly. They follow the sheets
+   they refine: unified closeable badge (after studio-closeable-badge-text.css), click pop (after
+   studio-chevron-motion.css), multi-section header offset. */
+@import "./studio-closeable-badge-unified.css";
+@import "./studio-chevron-pop.css";
+@import "./studio-multi-section-module-header.css";
+
+/* Four-band Script Architect assembly module. */
+@import "./studio-script-assembly-module.css";

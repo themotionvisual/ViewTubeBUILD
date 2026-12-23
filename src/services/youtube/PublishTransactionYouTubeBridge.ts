@@ -1,8 +1,13 @@
 import type { PublishingPackageProjection } from "../asset-engine/PublishingPackageProjection"
 import type { ContentBuildYouTubeBinding } from "../asset-engine/contracts"
+import { getContentBuild } from "../asset-engine/ContentBuildRepository"
+import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabilities"
 import {
  beginPublishTransaction,
  completePublishStep,
+ completePublishTransaction,
+ markPublishStepRunning,
+ markPublishStepAmbiguous,
  failPublishTransaction,
  getPublishTransaction,
  type ContentBuildPublishTransaction,
@@ -26,8 +31,18 @@ const extractVideoId=(value:unknown):string|null=>{
  return null
 }
 
-export const beginYouTubePublishing=(projection:PublishingPackageProjection)=>
- beginPublishTransaction(projection,"video-publisher")
+export const beginYouTubePublishing=(projection:PublishingPackageProjection,identity?:{workflowId?:string|null;operationId?:string|null;actionPacketId?:string|null;recommendationId?:string|null;experimentId?:string|null})=>
+ beginPublishTransaction(projection,"video-publisher",identity)
+
+const assertProviderDispatchAllowed = (transaction: ContentBuildPublishTransaction) => {
+ const build = getContentBuild(transaction.contentBuildId)
+ if (!build) throw new Error("Provider dispatch requires an existing canonical ContentBuild.")
+ assertContentBuildCapability(build, "publish")
+ const blockers = build.workflow?.blockerIds || []
+ if (blockers.length) {
+  throw new Error(`ContentBuild has blockers preventing provider dispatch: ${blockers.join(", ")}`)
+ }
+}
 
 /**
  * Crash-safe upload boundary. If a prior attempt already persisted a YouTube ID,
@@ -42,9 +57,12 @@ export const uploadPublishTransactionVideo=async(input:{
  const transaction=getPublishTransaction(input.transactionId)
  if(!transaction)throw new Error("Unknown publish transaction: "+input.transactionId)
  if(transaction.youtubeVideoId)return transaction
+ if(transaction.steps["upload-video"]?.status==="running"||transaction.steps["upload-video"]?.status==="ambiguous") throw new Error("Upload dispatch has an ambiguous remote result; reconcile YouTube manually before retry to prevent a duplicate upload.")
  if(transaction.steps["upload-video"]?.status==="completed") {
   throw new Error("Upload step completed without a persisted YouTube video ID; manual recovery is required before retry.")
  }
+ assertProviderDispatchAllowed(transaction)
+ markPublishStepRunning({transactionId:transaction.id,step:"upload-video"})
  try{
   const uploaded=await uploadUnifiedVideo(input.file,input.metadata,input.onProgress)
   const videoId=extractVideoId(uploaded)
@@ -52,7 +70,7 @@ export const uploadPublishTransactionVideo=async(input:{
   const uploadedTransaction=completePublishStep({transactionId:transaction.id,step:"upload-video",youtubeVideoId:videoId,receipt:{remoteVideoId:videoId},youtubeBinding:{status:"uploaded",uploadCompletedAt:new Date().toISOString()},toolId:"video-publisher"})
   return completePublishStep({transactionId:uploadedTransaction.id,step:"bind-youtube",youtubeVideoId:videoId,receipt:{boundImmediatelyAfterUpload:true},youtubeBinding:{status:"uploaded"},toolId:"video-publisher"})
  }catch(error){
-  failPublishTransaction(transaction.id,"upload-video",error,"video-publisher")
+  markPublishStepAmbiguous({transactionId:transaction.id,step:"upload-video",error})
   throw error
  }
 }
@@ -67,11 +85,14 @@ export const runPublishTransactionStep=async<T>(input:{
  const transaction=getPublishTransaction(input.transactionId)
  if(!transaction)throw new Error("Unknown publish transaction: "+input.transactionId)
  if(transaction.steps[input.step]?.status==="completed")return transaction
+ if(transaction.steps[input.step]?.status==="running"||transaction.steps[input.step]?.status==="ambiguous")throw new Error("Publish step has an ambiguous remote result; reconcile provider state before retry.")
+ assertProviderDispatchAllowed(transaction)
+ markPublishStepRunning({transactionId:transaction.id,step:input.step})
  try{
   const result=await input.execute(transaction)
   return completePublishStep({transactionId:transaction.id,step:input.step,receipt:input.receipt?.(result),youtubeBinding:input.youtubeBinding?.(result,transaction),toolId:"video-publisher"})
  }catch(error){
-  failPublishTransaction(transaction.id,input.step,error,"video-publisher")
+  markPublishStepAmbiguous({transactionId:transaction.id,step:input.step,error})
   throw error
  }
 }
@@ -80,8 +101,11 @@ export const verifyPublishTransactionRemoteState=async(transactionId:string)=>{
  const transaction=getPublishTransaction(transactionId)
  if(!transaction)throw new Error("Unknown publish transaction: "+transactionId)
  if(transaction.steps["verify-remote-state"]?.status==="completed")return transaction
+ if(transaction.steps["verify-remote-state"]?.status==="running")throw new Error("Remote verification has an ambiguous result; reconcile provider state before retry.")
  if(!transaction.youtubeVideoId)throw new Error("Cannot verify remote state before a YouTube video ID is bound.")
+ assertProviderDispatchAllowed(transaction)
  try{
+  markPublishStepRunning({transactionId,step:"verify-remote-state"})
   const remote=await getUnifiedVideo(transaction.youtubeVideoId)
   return completePublishStep({transactionId,step:"verify-remote-state",youtubeVideoId:transaction.youtubeVideoId,receipt:{verified:true,remote},youtubeBinding:{lastVerifiedAt:new Date().toISOString()},toolId:"video-publisher"})
  }catch(error){
@@ -144,6 +168,41 @@ export const applyPublishSchedulePrivacy=(
   }),
  })
 
+
+/**
+ * One-click publish-and-track: runs every publish step in canonical order,
+ * each of which is individually idempotent, then verifies remote state and
+ * completes the transaction. Optional steps are explicitly skipped when the
+ * caller supplies nothing for them, so the ledger never shows a dangling
+ * pending step after a one-click run.
+ */
+export const publishAndTrackVideo=async(input:{
+ transactionId:string
+ file:Blob
+ metadata:UploadMetadata
+ onProgress?:(progress:number)=>void
+ metadataDetails?:Record<string,unknown>
+ thumbnailFile?:File|null
+ captions?:{file:Blob;language?:string;name?:string}|null
+ playlistIds?:string[]
+ schedule?:{privacyStatus:"public"|"private"|"unlisted";publishAt?:string|null;title:string;description?:string;tags?:string[];categoryId?:string}|null
+}):Promise<ContentBuildPublishTransaction>=>{
+ await uploadPublishTransactionVideo({
+  transactionId:input.transactionId,
+  file:input.file,
+  metadata:input.metadata,
+  onProgress:input.onProgress,
+ })
+ if(input.metadataDetails)await applyPublishMetadata(input.transactionId,input.metadataDetails)
+ if(input.thumbnailFile)await applyPublishThumbnail(input.transactionId,input.thumbnailFile)
+ if(input.captions)await applyPublishCaptions(input.transactionId,input.captions.file,{language:input.captions.language,name:input.captions.name})
+ else await skipOptionalPublishStep(input.transactionId,"apply-captions","No captions selected.")
+ if(input.playlistIds?.length)await applyPublishRouting(input.transactionId,input.playlistIds)
+ else await skipOptionalPublishStep(input.transactionId,"apply-routing","No playlists selected.")
+ if(input.schedule)await applyPublishSchedulePrivacy(input.transactionId,input.schedule)
+ await verifyPublishTransactionRemoteState(input.transactionId)
+ return completePublishTransaction(input.transactionId)
+}
 
 export const skipOptionalPublishStep=(
  transactionId:string,

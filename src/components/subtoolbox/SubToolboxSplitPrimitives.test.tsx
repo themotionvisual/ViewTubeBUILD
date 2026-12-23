@@ -3,25 +3,39 @@ import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { createRoot } from "react-dom/client"
 import { act } from "react"
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+;(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 import { describe, expect, it } from "vitest"
 import { Settings } from "lucide-react"
+import { StudioSplitLeftButton } from "../../studio-ui/primitives/StudioControls"
 import {
+  SplitLeftButton,
   SubToolboxKpiCard,
   SubToolboxSplitButton,
   SubToolboxSplitDropdown,
 } from "./SubToolboxSplitPrimitives"
 
 describe("SubToolbox split-left primitives", () => {
+  it("exports the canonical split-left names consumed by production modules", () => {
+    const html = renderToStaticMarkup(
+      <div>
+        <SplitLeftButton icon={<Settings />}>Generate</SplitLeftButton>
+        <SubToolboxSplitButton icon={<Settings />}>Analyze</SubToolboxSplitButton>
+      </div>,
+    )
+    expect(html.match(/data-vt-studio-split-rail/g)).toHaveLength(2)
+    expect(html).toContain("Generate</span>")
+    expect(html).toContain("Analyze</span>")
+  })
+
   it("renders the split-left button with separate rail and label surfaces", () => {
     const html = renderToStaticMarkup(
-      <SubToolboxSplitButton icon={<Settings />} selected>
+      <StudioSplitLeftButton icon={<Settings />} selected>
         Settings
-      </SubToolboxSplitButton>,
+      </StudioSplitLeftButton>,
     )
-    expect(html).toContain("vt-subtoolbox-split-button-rail")
-    expect(html).toContain("vt-subtoolbox-split-button-label")
-    expect(html).toContain("is-selected")
+    expect(html).toContain("data-vt-studio-split-rail")
+    expect(html).toContain("data-vt-studio-split-label")
+    expect(html).toContain('data-selected="true"')
   })
 
   it("renders the split menu with a square icon rail and full text/chevron side", () => {

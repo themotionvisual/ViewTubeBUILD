@@ -4,6 +4,7 @@ import { getVtSyncSnapshot } from "../../features/vt-sync-local"
 import { buildBrainOnboardingArtifactsForTest } from "../brain/OnboardingBootstrap"
 import {
  buildAIBrainContextSnapshot,
+ buildEvidenceRankingModule,
  buildAIBrainSystemPrompt,
  buildBrainLearningQuestions,
  buildCreatorBrainPromptCards,
@@ -134,6 +135,40 @@ describe("aiBrainCommandInterface", () => {
   expect(snapshot.tools.every((tool) => !tool.route.startsWith("/data-transparency"))).toBe(true)
  })
 
+ it("adds selected public channel titles to Brain context without inventing analytics metrics", () => {
+  storage.setItem("vt_public_channel_snapshot", JSON.stringify({
+   mode: "public_handle", fetchedAt: "2026-10-27T12:00:00.000Z", channelId: "UC_public_demo", handle: "PublicDemo", title: "Public Demo Channel",
+   subscriberCount: null, videoCount: null, viewCount: null, source: "public_page",
+   topVideos: [{ videoId: "pub-video-1", title: "The Hidden History", publishedAt: "2026-10-20T00:00:00.000Z", viewCount: null, likeCount: null, commentCount: null }],
+  }))
+  const snapshot = buildAIBrainContextSnapshot({
+   brain: { ...fallbackContext.brain, channelProfile: { ...fallbackContext.brain.channelProfile, name: "Public Demo Channel", channelHandle: "@PublicDemo" } },
+   authState: { ...fallbackContext.authState, channelName: "Public Demo Channel", channelHandle: "@PublicDemo", subscriberCount: null, totalViews: null },
+   channelConnection: { ...fallbackContext.channelConnection, isConnected: false },
+   brainMemory: fallbackContext.getBrainMemory(),
+   vtSyncSnapshot: getVtSyncSnapshot({ source: "empty", snapshotId: "empty-public-demo", capturedAt: "2026-10-27T12:00:00.000Z", channelName: null, videos: [] }),
+   now: new Date("2026-10-27T12:01:00.000Z"),
+  })
+  expect(snapshot.evidencePack.topVideos[0]?.evidenceId).toBe("public-video:pub-video-1")
+  expect(snapshot.evidencePack.topVideos[0]?.title).toBe("The Hidden History")
+  expect(snapshot.evidencePack.topVideos[0]?.metrics).toEqual({ views: null, watchTime: null, subscribers: null, revenue: null, ctr: null, averagePercentageViewed: null, likes: null, comments: null })
+  expect(snapshot.evidencePack.dataStatus).toBe("partial")
+  expect(buildEvidenceRankingModule(snapshot.evidencePack)).toBeNull()
+  expect(snapshot.evidencePack.missingInputs).toContain("public video metadata only; performance metrics unavailable")
+  expect(snapshot.inferredProfile.topEvidenceVideos).toContainEqual({ title: "The Hidden History", views: null, publishedAt: "2026-10-20T00:00:00.000Z" })
+  expect(snapshot.sourceStatuses.find((source) => source.id === "public-channel")?.status).toBe("partial")
+ })
+
+ it("does not attach a stored public channel snapshot to a different active channel", () => {
+  storage.setItem("vt_public_channel_snapshot", JSON.stringify({ mode: "public_handle", fetchedAt: "2026-10-27T12:00:00.000Z", channelId: "UC_public_demo", handle: "PublicDemo", title: "Public Demo Channel", topVideos: [{ videoId: "pub-video-1", title: "The Hidden History", publishedAt: "", viewCount: null, likeCount: null, commentCount: null }] }))
+  const snapshot = buildAIBrainContextSnapshot({
+   brain: fallbackContext.brain,
+   authState: { ...fallbackContext.authState, channelName: "Different Channel", channelHandle: "@different" },
+   channelConnection: fallbackContext.channelConnection,
+   brainMemory: fallbackContext.getBrainMemory(),
+  })
+  expect(snapshot.evidencePack.evidenceIds).not.toContain("public-video:pub-video-1")
+ })
  it("builds the runtime system prompt through the imported assistant registry", () => {
   const prompt = buildAIBrainSystemPrompt({
    brain: fallbackContext.brain,
@@ -156,9 +191,19 @@ describe("aiBrainCommandInterface", () => {
   const handoff = await queueAIBrainReviewedAction({
    request: "analyze my channel stats and route this",
    response: "Open Cinematic Analytics Lab.",
+   originatingTurnId: "turn-origin-1",
+   evidenceIds: ["video:abc", "search:term-1"],
+   contentBuildId: "content-build-9",
+   selectedContentId: "video:abc",
   })
+  const route = new URL(handoff.route, "https://viewtube.test")
 
   expect(handoff.reviewOnly).toBe(true)
+  expect(route.searchParams.get("reviewOnly")).toBe("true")
+  expect(route.searchParams.get("brainTurnId")).toBe("turn-origin-1")
+  expect(route.searchParams.get("contentBuildId")).toBe("content-build-9")
+  expect(route.searchParams.get("selectedContentId")).toBe("video:abc")
+  expect(route.searchParams.getAll("evidenceId")).toEqual(["video:abc", "search:term-1"])
   expect(handoff.action.source).toBe("assistant")
   expect(handoff.action.assistantRequest).toBe("analyze my channel stats and route this")
   expect(handoff.route).toContain("commandActionId=")
@@ -252,11 +297,13 @@ describe("aiBrainCommandInterface", () => {
   })
   const response = formatCreatorBrainResponse("Improve my title and thumbnail for more views.", snapshot)
   const growthContext = buildCreatorGrowthContext(snapshot, [], [])
-  const modules = formatCreatorGrowthModules(response, growthContext)
+  const modules = formatCreatorGrowthModules(response, growthContext, "Improve my title and thumbnail for more views.")
   const capabilityIds = growthContext.capabilities.map((capability) => capability.id)
 
+  expect(growthContext).not.toHaveProperty("profileConfidenceScore")
+  expect(growthContext.profileCoverage.length).toBeGreaterThan(0)
   expect(capabilityIds).toEqual(expect.arrayContaining([
-   "profile_confidence",
+   "profile_coverage",
    "creator_confirmation",
    "top_performer_patterns",
    "audience_promise",
@@ -269,6 +316,66 @@ describe("aiBrainCommandInterface", () => {
   ]))
   expect(modules.map((module) => module.title)).toEqual(expect.arrayContaining(["What To Do Next", "Title/Thumbnail Test"]))
   expect(modules.map((module) => module.title).join(" ")).not.toMatch(/Profile Confidence|SEO Queue|What The Brain Learned|Best Next Action|Growth Read|Content Opportunity/i)
+ })
+
+ it("keeps direct factual answers free of generic growth-plan modules", () => {
+  const snapshot = buildAIBrainContextSnapshot({
+   brain: fallbackContext.brain,
+   authState: fallbackContext.authState,
+   channelConnection: fallbackContext.channelConnection,
+   brainMemory: fallbackContext.getBrainMemory(),
+   now: new Date("2026-07-14T00:02:00.000Z"),
+  })
+  const growthContext = buildCreatorGrowthContext(snapshot, [], [])
+  const base = formatCreatorBrainResponse("Your channel niche appears to be history.", snapshot, { requestText: "What is my channel niche?" })
+  const response = {
+   ...base,
+   mode: "strategy_brief" as const,
+   modules: [{ id: "direct-answer", title: "Direct Answer", body: "Your channel niche appears to be history.", tone: "blue" as const, source: "growth" as const }],
+  }
+
+  const modules = formatCreatorGrowthModules(response, growthContext, "What is my channel niche?")
+  expect(modules.map((module) => module.title)).toEqual(["Direct Answer"])
+ })
+
+ it("keeps analytics diagnoses evidence-focused without adding a 30-day plan", () => {
+  const snapshot = buildAIBrainContextSnapshot({
+   brain: fallbackContext.brain,
+   authState: fallbackContext.authState,
+   channelConnection: fallbackContext.channelConnection,
+   brainMemory: fallbackContext.getBrainMemory(),
+   now: new Date("2026-07-14T00:02:00.000Z"),
+  })
+  const growthContext = buildCreatorGrowthContext(snapshot, [], [])
+  const base = formatCreatorBrainResponse("The available evidence shows a click-through-rate decline.", snapshot, { requestText: "Diagnose why views dropped last week." })
+  const response = {
+   ...base,
+   mode: "analytics_diagnosis" as const,
+   modules: [{ id: "evidence", title: "Evidence", body: "The click-through-rate metric declined.", tone: "blue" as const, source: "analytics" as const }],
+  }
+
+  const modules = formatCreatorGrowthModules(response, growthContext, "Diagnose why views dropped last week.")
+  expect(modules.map((module) => module.title)).toEqual(["Evidence"])
+ })
+
+ it("returns creator assets without appending generic growth sections", () => {
+  const snapshot = buildAIBrainContextSnapshot({
+   brain: fallbackContext.brain,
+   authState: fallbackContext.authState,
+   channelConnection: fallbackContext.channelConnection,
+   brainMemory: fallbackContext.getBrainMemory(),
+   now: new Date("2026-07-14T00:02:00.000Z"),
+  })
+  const growthContext = buildCreatorGrowthContext(snapshot, [], [])
+  const base = formatCreatorBrainResponse("Title option: The Forgotten Battle That Changed Everything.", snapshot, { requestText: "Write a title for my next upload." })
+  const response = {
+   ...base,
+   mode: "creator_asset_draft" as const,
+   modules: [{ id: "title-draft", title: "Title Draft", body: "The Forgotten Battle That Changed Everything.", tone: "yellow" as const, source: "growth" as const }],
+  }
+
+  const modules = formatCreatorGrowthModules(response, growthContext, "Write a title for my next upload.")
+  expect(modules.map((module) => module.title)).toEqual(["Title Draft"])
  })
 
  it("caps Brain learning questions at two creator-facing questions", () => {

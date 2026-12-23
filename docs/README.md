@@ -38,10 +38,13 @@ This directory contains ViewTube architecture, implementation plans, migration r
 | Concern | Current authority |
 | --- | --- |
 | Project / ContentBuild workflow | [Projects / ContentBuild Workflow Master Resource](./architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md) |
+| Top three creator capabilities plan | [Implementation Plan](./plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md) |
 | Asset Engine | [Asset Engine Master Resource](./architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md) |
 | Toolbox / Subtoolbox / Studio UI system | [Toolbox UI Master Resource](./architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md) |
 | Dashboard → Toolbox promotion + workflow chains | [Toolbox Promotion + Workflow Chain Specification](./specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md) |
+| Production handoff spine across Studio, Publisher, Analytics, Prompts and Brain | [Production Handoff Spine](./product/studio-hub/05_PRODUCTION_HANDOFF_SPINE.md) + [Studio Hub Handoff Contracts](./product/studio-hub/04_STUDIO_HUB_INTERACTIONS_WORKFLOWS_HANDOFFS_CONTRACTS.md) |
 | Studio component library / primitive corrections | [Studio Hub Component Library Source of Truth](./ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md) |
+| Studio design intelligence / primitive registry workflow | [Studio Design Intelligence & Primitive Registry](./ui/STUDIO_DESIGN_INTELLIGENCE_AND_PRIMITIVE_REGISTRY.md) |
 | Dashboard widget production metadata | [WidgetRegistry.ts](../src/views/dashboard/WidgetRegistry.ts) (code authority); [Widget Certification Master](./architecture/WIDGET_SYSTEM_CERTIFICATION_MASTER_2026-09-14.md) tracks certification |
 | Analytics / VT-SYNC architecture + migration | [Analytics / VT-SYNC Master Resource](./analytics/VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md) |
 | Analytics Data Visual canvas | [Data Visual Canvas Contract](./migration/data-visual-canvas-contract.md) (scoped canonical contract) |
@@ -169,7 +172,7 @@ The unified desktop/mobile editor program now has a single living integration au
 - editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md
 - editor/EDITOR_BRAIN_HUB_ASSISTANT_PLAN.md
 
-Every editor-related agent/conversation must update the master resource Current Work and append-only Update Log before handoff. Specialized editor/Brain/Asset/Toolbox documents remain authoritative for their bounded concerns as declared by DOCUMENTATION_REGISTRY.md.
+Material Editor changes update the master resource Current Work and append-only Update Log as an Editor-domain projection. Long-thread continuity, the complete user-instruction register, all-domain work capture and reconciliation use the single global process in [Conversation Handoffs](./governance/CONVERSATION_HANDOFFS.md) and `tasks/conversation-intake/`; do not treat the Editor Update Log as a substitute or create a parallel conversation log. Specialized Editor/Brain/Asset/Toolbox documents remain authoritative for their bounded concerns as declared by DOCUMENTATION_REGISTRY.md.
 
 
 ## Auth / Editor / Deployment / Guide boundaries

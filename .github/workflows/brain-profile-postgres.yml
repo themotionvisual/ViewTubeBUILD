@@ -1,0 +1,59 @@
+name: Brain creator profile PostgreSQL durability
+
+on:
+  pull_request:
+    paths:
+      - "server/brain-intelligence-store.mjs"
+      - "server/brain-channel-profile-postgres.integration.test.mjs"
+      - ".github/workflows/brain-profile-postgres.yml"
+      - "package-lock.json"
+      - "src/services/aiBrainContext.ts"
+      - "src/services/aiBrainContext.test.ts"
+      - "src/views/Settings.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.test.tsx"
+  push:
+    branches:
+      - "test/brain-profile-postgres-durability-2026-12-22"
+    paths:
+      - "server/brain-intelligence-store.mjs"
+      - "server/brain-channel-profile-postgres.integration.test.mjs"
+      - ".github/workflows/brain-profile-postgres.yml"
+      - "package-lock.json"
+      - "src/services/aiBrainContext.ts"
+      - "src/services/aiBrainContext.test.ts"
+      - "src/views/Settings.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.tsx"
+      - "src/views/settings/ChannelContextSettingsSection.test.tsx"
+
+jobs:
+  postgres-profile-durability:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: viewtube_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d viewtube_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Verify Creator Brain legacy migration and Settings confirmation
+        run: npx vitest run src/services/aiBrainContext.test.ts src/views/settings/ChannelContextSettingsSection.test.tsx
+      - name: Prove profile durability across fresh processes
+        run: node --test --test-concurrency=1 server/brain-channel-profile-postgres.integration.test.mjs server/brain-channel-profile-api.integration.test.mjs
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/viewtube_test
+          DATABASE_SSL: "false"

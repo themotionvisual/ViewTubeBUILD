@@ -1,0 +1,15 @@
+/* Tag editor box building block. */
+html body .vt-studio-tag-editor-box {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--vt-studio-control-stroke, 3px) * 2);
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--vt-studio-control-height, 44px) + 2 * var(--vt-studio-control-stroke, 3px));
+  padding: calc(var(--vt-studio-control-stroke, 3px) * 2);
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a)) 50%, white);
+}

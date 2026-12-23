@@ -218,9 +218,9 @@
   align-items: stretch;
   overflow: hidden;
   padding: 0 !important;
-  font-size: 20px !important;
-  font-weight: 1000 !important;
-  line-height: .82 !important;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
 }
 [data-vt-split-left] > [data-vt-split-left-rail],
 .vt-split-left-module-action > [data-vt-split-left-rail] {
@@ -310,6 +310,11 @@
   max-width: min(32vw, 220px);
   gap: 4px;
 }
+.vt-toolbox-header-extras.is-header-placement {
+  max-width: none;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+}
 .vt-toolbox-header-secondary-actions {
   display: none;
 }
@@ -376,27 +381,47 @@
    geometry is declared once in the Mobile Density Authority below.
    -------------------------------------------------------------------------- */
 @media (max-width: 767px) {
-  .vt-toolbox-header-actions.is-toolbox .vt-toolbox-header-extras {
-    display: none !important;
+  /* Keep header actions beside the title in the colored header. Do not move
+     them into a second white strip on phones. Compact the controls so the
+     title, actions and structural header buttons share the same header row. */
+  .vt-toolbox-header-actions.is-toolbox {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 3px;
+    padding-right: 4px;
+  }
+
+  .vt-toolbox-header-actions.is-toolbox .vt-toolbox-header-extras,
+  .vt-toolbox-header-extras.is-header-placement {
+    display: flex !important;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: none;
+    flex-wrap: nowrap;
+    gap: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .vt-toolbox-header-extras.is-header-placement::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vt-toolbox-header-toggle {
+    flex: 0 0 auto;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-width: 100%;
+  }
+
+  .vt-toolbox-header-toggle > button {
+    padding-inline: 5px !important;
+    font-size: 9px !important;
+    letter-spacing: -.035em;
   }
 
   .vt-toolbox-header-secondary-actions {
-    display: flex !important;
-    align-items: center;
-    justify-content: flex-end;
-    min-height: 56px;
-    padding: 6px 8px 8px;
-    gap: 8px;
-    background: #fff;
-    border-bottom: var(--vt-toolbox-stroke, 5px) solid #000;
-  }
-
-  .vt-toolbox-header-secondary-actions .vt-toolbox-header-toggle {
-    height: 44px;
-    min-height: 44px;
-    width: max-content;
-    min-width: 0;
-    max-width: 100%;
+    display: none !important;
   }
 
   [data-vt-toolbox-level="sub"] {
@@ -510,7 +535,6 @@
      Thick shell dividers, component strokes and shadows need extra breathing
      room so the first control does not visually collide with a header. */
   --vt-toolbox-header-edge-clearance:10px;
-  --vt-keyboard-occlusion:0px;
 }
 [data-vt-toolbox][data-vt-toolbox-level="main"] .vt-main-toolbox-content{
   padding:var(--vt-toolbox-header-edge-clearance) var(--vt-toolbox-shell-gutter) var(--vt-toolbox-shell-gutter)!important;
@@ -589,6 +613,16 @@
   font-weight:1000!important;
   text-transform:uppercase;
 }
+
+/* Canonical compact StudioButtons carry their own face, stroke and pseudo-shadow.
+   Do not let the legacy mini-action button skin add shell padding/border around that face. */
+.vt-mini-subtoolbox-actions>button[data-vt-studio-button="true"][data-size="compact"]{
+  width:max-content!important;
+  min-width:0!important;
+  padding:0!important;
+  border:0!important;
+  box-shadow:none!important;
+}
 .vt-mini-subtoolbox-content{
   padding:var(--vt-toolbox-header-edge-clearance) var(--vt-toolbox-shell-gutter) var(--vt-toolbox-shell-gutter);
   background:#fff;
@@ -624,6 +658,7 @@
   text-align:center;
 }
 .vt-thumbnail-mini-empty svg{width:32px;height:32px}
+.vt-thumbnail-mini-overlay-label{position:absolute;top:8px;right:8px;z-index:2;max-width:48%;padding:5px 7px;border:3px solid #000;border-radius:6px;background:#fff;color:#000;font-size:10px;font-weight:1000;line-height:.9;letter-spacing:.08em;text-transform:uppercase;box-shadow:3px 3px 0 #000}
 .vt-thumbnail-mini-empty strong{
   max-width:30ch;
   font-size:13px;
@@ -639,4 +674,91 @@
   .vt-mini-subtoolbox-actions{gap:3px;padding:4px}
   .vt-mini-subtoolbox-actions>button{height:calc(var(--vt-mini-height) - 8px)!important;padding-inline:7px!important;font-size:11px!important}
   .vt-thumbnail-mini-empty strong{font-size:11px}
+}
+
+/* Header word toggles (Project/Channel, Thumbnail Studios, Studio Analyze, etc.)
+   White fill inside the colored toolbox header; compact size is selected by
+   ToolboxHeaderToggle for portrait mobile and insufficient header space. */
+[data-vt-toolbox] header .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle,
+[data-vt-toolbox] header .vt-toolbox-header-toggle-replacement.vt-studio-44-word-toggle,
+[data-vt-header-toggle] .vt-studio-44-word-toggle {
+  background: #ffffff !important;
+}
+
+/* Keep both words readable on white; selected-state skin must not recolor text. */
+[data-vt-toolbox] header .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle > button,
+[data-vt-toolbox] header .vt-toolbox-header-toggle-replacement.vt-studio-44-word-toggle > button {
+  color: #000000;
+}
+
+[data-vt-toolbox] header .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle > button.is-active,
+[data-vt-toolbox] header .vt-toolbox-header-toggle-replacement.vt-studio-44-word-toggle > button.is-active {
+  color: #000000;
+}
+
+
+
+/* Header word toggles keep a solid white track regardless of the selected skin.
+   The Studio pair colors remain on the moving handle; this override is header-only. */
+[data-vt-toolbox] header .vt-studio-44-word-toggle,
+[data-vt-toolbox] header .vt-toolbox-header-toggle-replacement,
+[data-vt-header-toggle] .vt-studio-44-word-toggle,
+.vt-toolbox-header-word-toggle.vt-studio-44-word-toggle,
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-color-swap,
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-solid,
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-white-indicator,
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-black-indicator,
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-color-swap:has(.vt-studio-44-word-handle[data-active="true"]),
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-color-swap:has(.vt-studio-44-word-handle[data-active="false"]),
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-solid:has(.vt-studio-44-word-handle[data-active="true"]),
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-white-indicator:has(.vt-studio-44-word-handle[data-active="true"]),
+[data-vt-toolbox] header .vt-studio-44-word-toggle.is-black-indicator:has(.vt-studio-44-word-handle[data-active="true"]) {
+  background: #ffffff !important;
+}
+
+/* The moving handle carries the Studio pair color in headers. Without this the
+   black-indicator skin paints a black handle under black header text, which made
+   the selected word (e.g. "Project", "Board") invisible. */
+html body [data-vt-toolbox] header .vt-toolbox-header-word-toggle.is-black-indicator .vt-studio-44-word-handle,
+html body [data-vt-toolbox] header .vt-toolbox-header-toggle-replacement.is-black-indicator .vt-studio-44-word-handle,
+html body [data-vt-header-toggle].is-black-indicator .vt-studio-44-word-handle,
+html body [data-vt-header-toggle] .vt-studio-44-word-handle {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+}
+
+/* Short ease for header label/indicator colors. Handle geometry remains owned by
+   Studiotoggle's existing animation, avoiding competing CSS and JS motion. */
+[data-vt-toolbox] header .vt-studio-44-word-toggle,
+[data-vt-header-toggle] .vt-studio-44-word-toggle,
+.vt-toolbox-header-word-toggle.vt-studio-44-word-toggle {
+  transition: background-color 180ms ease-out;
+}
+
+[data-vt-toolbox] header .vt-studio-44-word-toggle > button,
+[data-vt-header-toggle] .vt-studio-44-word-toggle > button,
+.vt-toolbox-header-word-toggle.vt-studio-44-word-toggle > button {
+  transition:
+    color 180ms ease-out,
+    -webkit-text-stroke-color 180ms ease-out,
+    background-color 180ms ease-out;
+}
+
+[data-vt-toolbox] header .vt-studio-44-word-handle,
+[data-vt-header-toggle] .vt-studio-44-word-handle,
+.vt-toolbox-header-word-toggle.vt-studio-44-word-toggle .vt-studio-44-word-handle {
+  transition: background-color 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vt-toolbox] header .vt-studio-44-word-toggle,
+  [data-vt-toolbox] header .vt-studio-44-word-toggle > button,
+  [data-vt-toolbox] header .vt-studio-44-word-handle,
+  [data-vt-header-toggle] .vt-studio-44-word-toggle,
+  [data-vt-header-toggle] .vt-studio-44-word-toggle > button,
+  [data-vt-header-toggle] .vt-studio-44-word-handle,
+  .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle,
+  .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle > button,
+  .vt-toolbox-header-word-toggle.vt-studio-44-word-toggle .vt-studio-44-word-handle {
+    transition: none !important;
+  }
 }

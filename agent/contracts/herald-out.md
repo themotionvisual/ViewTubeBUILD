@@ -1,4 +1,6 @@
 > **MIGRATION NOTICE — 2026-09-26:** This source is superseded by `docs/governance/CONVERSATION_OS.md` and `agent/contracts/conversation-os.md`. It remains intact below as donor/provenance material pending lossless Removed Archive consolidation. Do not treat it as current authority.
+>
+> Historical clarification: statements below that call this file the canonical source or require Herald response tiers/blocks are superseded. The current authority map is `agent/contracts/README.md`; Task Authority owns canonical task lifecycle mutation. Preserve the original body as donor history.
 
 # HERALD-OUT — the ViewTube response contract
 

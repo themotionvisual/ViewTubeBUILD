@@ -1,0 +1,1954 @@
+{
+  "schemaVersion": "viewtube.conversation-work-log.v1",
+  "conversationId": "VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION",
+  "created": "2026-12-08",
+  "lastEdited": "2026-12-09",
+  "sourceHost": "ChatGPT",
+  "reviewStatus": "PARTIALLY_RECONCILED",
+  "instructions": [
+    {
+      "instructionId": "REQ-001",
+      "text": "Finalize and operationalize the existing Sovereign Master System using existing authorities; reconcile Task Index, agent identity/logging/continuity, knowledge/docs, supervised stewardship, multi-agent coordination and final certification. Do not create a competing governance framework.",
+      "status": "IN_PROGRESS",
+      "relatedItemIds": [
+        "VT-CWI-SOV-001",
+        "VT-CWI-SOV-002",
+        "VT-CWI-SOV-003",
+        "VT-CWI-SOV-004",
+        "VT-CWI-SOV-005",
+        "VT-CWI-SOV-006",
+        "VT-CWI-SOV-007",
+        "VT-CWI-SOV-008",
+        "VT-CWI-SOV-009"
+      ],
+      "branchRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "pullRequests": [],
+      "commits": [
+        "81b768de0b30efb1385f8b6d483ca743af4b56cb",
+        "426ea81e0778de8162312ba59d229b8eecfe8bc9",
+        "4ce84034c73842ee7445825b5565dd00ef19a7e2",
+        "75cf63891670eb570e74bef8fbf55e949fd66694",
+        "ce04ef1cf662be3947641eb78e6b79db6e149f28",
+        "fdb5cc2aa54f781c4f025400408ded061ba1e142",
+        "fb753b1c27aa61c2dd4879a1fb6f9e2b1838449a",
+        "770fcc670aad534c788c70ef0ab1b92e2e2f052a",
+        "0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5"
+      ],
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "deliveryState": "COMMITTED",
+      "evidenceRefs": [
+        "Current branch package and journal commits; phases C-F remain open"
+      ],
+      "supersedes": null
+    },
+    {
+      "instructionId": "REQ-002",
+      "text": "Use direct writes to the repository default branch rather than creating a feature branch.",
+      "status": "VERIFIED_DELIVERED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-001"
+      ],
+      "branchRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "pullRequests": [],
+      "commits": [
+        "81b768de0b30efb1385f8b6d483ca743af4b56cb"
+      ],
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "deliveryState": "PRESENT_ON_TARGET",
+      "evidenceRefs": [
+        "Verified branch HEAD and package files"
+      ],
+      "supersedes": null
+    },
+    {
+      "instructionId": "REQ-003",
+      "text": "Keep production main untouched; do not deploy, merge unrelated PRs or rewrite history.",
+      "status": "VERIFIED_DELIVERED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-001"
+      ],
+      "branchRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "pullRequests": [],
+      "commits": [],
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "deliveryState": "VERIFIED",
+      "evidenceRefs": [
+        "All mission commits target the recovery default branch; no deployment or production merge performed"
+      ],
+      "supersedes": null
+    },
+    {
+      "instructionId": "REQ-004",
+      "text": "Continue execution when instructed to Go.",
+      "status": "IN_PROGRESS",
+      "relatedItemIds": [
+        "VT-CWI-SOV-002",
+        "VT-CWI-SOV-003",
+        "VT-CWI-SOV-004",
+        "VT-CWI-SOV-005",
+        "VT-CWI-SOV-006"
+      ],
+      "branchRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "pullRequests": [],
+      "commits": [
+        "81b768de0b30efb1385f8b6d483ca743af4b56cb",
+        "426ea81e0778de8162312ba59d229b8eecfe8bc9",
+        "4ce84034c73842ee7445825b5565dd00ef19a7e2",
+        "75cf63891670eb570e74bef8fbf55e949fd66694",
+        "ce04ef1cf662be3947641eb78e6b79db6e149f28",
+        "fdb5cc2aa54f781c4f025400408ded061ba1e142",
+        "fb753b1c27aa61c2dd4879a1fb6f9e2b1838449a",
+        "770fcc670aad534c788c70ef0ab1b92e2e2f052a",
+        "0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5"
+      ],
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "deliveryState": "UNKNOWN",
+      "evidenceRefs": [
+        "Current execution and audit work"
+      ],
+      "supersedes": null
+    }
+  ],
+  "items": [
+    {
+      "itemId": "VT-CWI-SOV-001",
+      "title": "Orient on current branch and governing authorities",
+      "summary": "Re-read repository instructions, Task Authority, Task Index bind/guide, documentation governance, Conversation OS, Crown and verification.",
+      "details": "Branch HEAD and recursive tree were inspected. Main is production and remains untouched. The user authorized direct work on the repository default branch, which is the recovery branch.",
+      "kind": "AUDIT",
+      "conversationState": "VERIFIED_IN_CONVERSATION",
+      "domains": [
+        "governance",
+        "tasks"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md"
+      ],
+      "changedPaths": [],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "11cc6fd6eb460ec1c09c7061ea5f9fddeecf14a1",
+        "GitHub recursive tree at branch HEAD"
+      ],
+      "dependencies": [],
+      "blockers": [],
+      "similarityKeys": [
+        "sovereign finalization",
+        "task index authority",
+        "branch orientation"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "CRITICAL",
+        "urgency": "HIGH",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "SMALL",
+        "implementationRisk": "LOW",
+        "rationale": "Establishes safe execution boundary and current authority before mutations."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Sovereign Master System mission and Conversation Handoffs",
+      "reviewStatus": "RECONCILED",
+      "disposition": "ATTACH_RECEIPT_EVIDENCE",
+      "targetRefs": [
+        "VT-WORK-SOVEREIGN-FINALIZATION-2026-12",
+        "docs/governance/TASK_AUTHORITY.md"
+      ],
+      "harvestedMaterial": [
+        "confirmed branch head",
+        "current governance owners",
+        "production branch boundary"
+      ],
+      "reviewNotes": "Inspection completed; no task-state mutation."
+    },
+    {
+      "itemId": "VT-CWI-SOV-002",
+      "title": "Reconcile Task Index source corpus and canonical writer",
+      "summary": "Determine exact Task Index source records, row counts, ID lineage, status semantics and canonical storage/writer.",
+      "details": "Recovered and parsed VT14 schema14 (1297 rows, 1297 unique) and VT15 schema15 ViewTube-Task-Index(5).html (1542 rows, 1542 unique), both 35 modules. VT14 is a strict subset; VT15 adds 245 IDs. Sovereign JSON contributes 35 contiguous IDs vt-2940..vt-2974, yielding 1577 unique IDs with this exact VT15 donor. A separate historical commit cites ViewTube-Task-Index5.html (without parentheses) as 1598 tasks; its bytes remain missing. The recovered VT15 hidden reference points to themotionvisual/ViewTubeBUILD/main; embedded snapshot savedAt:null and the implementation stores working state in localStorage then exports HTML. Current live state and canonical writer/repository remain unresolved. A third Library file ViewTube-Task-Index-Canonical-VT15-Recovery-UI-Tasks-Added.html has 1297 unique IDs and the same ID set as VT14 (SHA-256 754d81e4f75e7066af8774d123ef5f019316876f3b2b6a6851b764c0c39b4619). The read-only external VNext branch task-index-vnext-phase-e-2026-09-27 has 1542 tasks in 35 shards, nextTaskId vt-2940, null imported lifecycles, empty evidence JSONL and no sovereign shard. It is not the authorized writer.",
+      "kind": "MIGRATION",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "tasks",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [
+        "Task Index"
+      ],
+      "sourceRefs": [
+        "docs/recovery/task-index/PROVENANCE.md",
+        "docs/recovery/task-index/sovereign-module-tasks.json",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "Library: ViewTube-Task-Index(5).html",
+        "Library: ViewTube-Task-Index-Canonical-AI-Efficient-Debug-VT14-2026-08-28(1)(1).html",
+        "Library: ViewTube-Task-Index-Canonical-VT15-Recovery-UI-Tasks-Added.html",
+        "themotionvisual/ViewTubeBUILD@task-index-vnext-phase-e-2026-09-27/tasks/index/index.json"
+      ],
+      "changedPaths": [
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "VT15 SHA-256 8f40d451973bea5679b68b314b6a4d4f9c69fa2bb960a5ea4d397b54c080c47b",
+        "VT14 SHA-256 4424a52137edb2284a6f2d5965c576a61c62e0a08edd211b9235c8fb5cc58f33",
+        "VT14 strict subset: 1297 shared, 245 VT15-only, zero duplicates",
+        "Commit 0c115971d1871b89bf5abc431f7b71ba2ad825cd cites separate 1598-row source",
+        "embedded snapshot savedAt:null; AI_BACKEND_REFERENCE points to themotionvisual/ViewTubeBUILD/main",
+        "Alternate 1297-row copy SHA-256 754d81e4f75e7066af8774d123ef5f019316876f3b2b6a6851b764c0c39b4619",
+        "VNext branch head 9170094afd38d2884512bc8c71b3eaec2efa4d01; manifest taskCount 1542, nextTaskId vt-2940; evidence.jsonl empty; no sovereign shard",
+        "commit fdb5cc2aa54f781c4f025400408ded061ba1e142 updated Task Index guide/bind and Sovereign agent prompt to enforce read-only legacy donor handling"
+      ],
+      "dependencies": [],
+      "blockers": [
+        "Separate ViewTube-Task-Index5.html 1598-row donor bytes not recovered",
+        "Latest live browser localStorage/export state unavailable",
+        "Canonical writer/repository mismatch requires user decision",
+        "Donor status values are not current verified statuses",
+        "External VNext branch is read-only prior art and is not the resolved writer; it lacks vt-2940..vt-2974"
+      ],
+      "similarityKeys": [
+        "task index",
+        "VT14",
+        "VT15",
+        "sovereign module",
+        "task authority"
+      ],
+      "value": {
+        "creatorImpact": "CRITICAL",
+        "systemLeverage": "CRITICAL",
+        "urgency": "HIGH",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "HIGH",
+        "rationale": "This is the prerequisite to safe task identity and lifecycle operations."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Task Authority + Task Index Operating Guide + Task Index recovery provenance",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/recovery/task-index/PROVENANCE.md"
+      ],
+      "harvestedMaterial": [
+        "parsed donor hashes and row counts",
+        "strict subset proof",
+        "separate 1598 source claim",
+        "localStorage/save-file persistence evidence"
+      ],
+      "reviewNotes": "Do not mutate tasks or alter the index until exact canonical source, live state and writer are resolved."
+    },
+    {
+      "itemId": "VT-CWI-SOV-003",
+      "title": "Agent identity, logging and continuity reconciliation",
+      "summary": "Align agent contracts, session context, conversation handoffs, logging and Crown coordination.",
+      "details": "Existing Conversation OS, Conversation Handoffs, Crown and agent contracts are present and registered. Need inspect templates, schemas, journals, identity/privacy requirements and current implementations. Full review confirms Conversation OS, Handoffs, Crown, Work Objects, Verification, host-neutral agent contract, schemas and Claude canonical skills are present; Codex entries are intentional pointers. Agent contract README/status vocabulary were corrected in commit ce04ef1. The Master prompt now says not to invent or expose account identifiers, but the Master journal/plan and docs index still contain an older account-email policy; creator decision remains required before redaction or further replication.",
+      "kind": "INTEGRATION",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "agents",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/CROWN.md"
+      ],
+      "changedPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "agent/contracts/README.md",
+        "agent/contracts/herald-out.md",
+        "agent/contracts/status-vocabulary.md",
+        "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "agent/contracts/conversation-os.md and schema inspected",
+        "Claude full skills and Codex pointer entrypoints inspected",
+        "commit ce04ef1cf662be3947641eb78e6b79db6e149f28 corrected active agent contract map",
+        "commit ce04ef1cf662be3947641eb78e6b79db6e149f28 corrected agent contract index/status vocabulary",
+        "commit fdb5cc2aa54f781c4f025400408ded061ba1e142 removed account-email defaults from the Sovereign agent prompt and preserved UNKNOWN for missing identity"
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-001"
+      ],
+      "blockers": [
+        "Creator-owned account-email logging/redaction policy remains unresolved"
+      ],
+      "similarityKeys": [
+        "agent identity",
+        "session context",
+        "conversation handoff",
+        "Crown"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "CRITICAL",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Continuity and identity are prerequisites for reliable multi-agent stewardship."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Conversation OS and Conversation Handoffs",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md"
+      ],
+      "harvestedMaterial": [],
+      "reviewNotes": "No parallel handoff system to be created."
+    },
+    {
+      "itemId": "VT-CWI-SOV-004",
+      "title": "Knowledge and registry consolidation",
+      "summary": "Reconcile master operating docs, resource index, registry, prompts, skills and archive lineage.",
+      "details": "Registry has 72 entries; target search found no Task Index/sovereign master entry. Full registry/schema/path/lineage audit remains pending. Registry audit: 72 entries and 13 capabilities; no duplicate IDs/paths and all registered/superseded paths exist. The document-system validator logic yields six competing active-concern groups, each with four P1 workstream packet documents. The Task Index guide/bind, Sovereign Master front door and agent prompt are not registered. PLAN-FAMILY-DOCS-AGENTS survivor is docs/programs/INTEGRATED_APPLICATION.md. MASTER_SYSTEM_REBUILD_RESOURCE_INDEX still labels Conversation OS TO RECONCILE despite its active registered authority.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "documentation",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "docs/registry.json",
+        "docs/governance/DOCUMENTATION.md"
+      ],
+      "changedPaths": [],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "72 parsed registry entries",
+        "Registry structural/path audit: 72 entries, 13 capabilities, zero duplicate IDs/paths, zero missing paths",
+        "Document-system validator logic reproduced: six competing_active_authority groups",
+        "PLAN-FAMILY-DOCS-AGENTS survivor docs/programs/INTEGRATED_APPLICATION.md",
+        "Registry lookup confirms no Task Index guide/bind, Sovereign Master or prompt entries"
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-001",
+        "VT-CWI-SOV-002"
+      ],
+      "blockers": [
+        "Six active-concern collisions need classification review",
+        "Sovereign front-door/plan and Task Index guide/bind registration/metadata need Documentation Governance review",
+        "Resource-index stale labels and workspace artifact references require no-loss update"
+      ],
+      "similarityKeys": [
+        "documentation registry",
+        "sovereign master",
+        "resource index",
+        "prompt authority"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Prevents competing master documents and unregistered durable knowledge."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Documentation Governance + docs/registry.json + existing resource index",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/registry.json",
+        "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md"
+      ],
+      "harvestedMaterial": [],
+      "reviewNotes": "No new registry or resource index."
+    },
+    {
+      "itemId": "VT-CWI-SOV-005",
+      "title": "Supervised stewardship automation",
+      "summary": "Inventory existing governance scripts and scheduled workflows; design report-only audits with safe escalation.",
+      "details": "No automation implementation has been inspected yet. Scope must be detection/report/propose only until creator authorization and Task Authority boundaries are explicit. Existing reusable scripts: document-system audit, AI-systems governance audit, read-only Herald projection and convergence audit. Ten convergence workflows include document consolidation, legacy migration and conversation handoff. Package exposes audit:documents, audit:ai-systems, audit:convergence and focused tests. No dedicated scheduled governance-steward GitHub Actions workflow was found.",
+      "kind": "WORKFLOW",
+      "conversationState": "DISCOVERED",
+      "domains": [
+        "automation",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "docs/governance/VERIFICATION.md",
+        "docs/governance/CONVERGENCE.md"
+      ],
+      "changedPaths": [],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "package.json contains audit:documents, audit:ai-systems, audit:convergence and related tests",
+        "No dedicated scheduled governance-steward workflow found in ten inspected GitHub Actions workflows"
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-002",
+        "VT-CWI-SOV-003",
+        "VT-CWI-SOV-004"
+      ],
+      "blockers": [
+        "Full test/audit commands not run in a local checkout",
+        "Known registry conflicts must be classified before scheduled stewardship"
+      ],
+      "similarityKeys": [
+        "steward automation",
+        "governance audits",
+        "safe automation"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "CRITICAL",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "HIGH",
+        "rationale": "Automated detection can reduce drift while report-only boundaries avoid unsafe mutation."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing governance scripts, workflows and verification system",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/VERIFICATION.md",
+        "governance/convergence/workflows.json"
+      ],
+      "harvestedMaterial": [],
+      "reviewNotes": "No new automation framework before inventory."
+    },
+    {
+      "itemId": "VT-CWI-SOV-006",
+      "title": "Multi-agent conflict and continuity certification",
+      "summary": "Verify ownership scopes, leases, conflict routing and resumption through three simulations.",
+      "details": "Required simulations: new agent onboarding; interrupted development resumption; overlapping/conflicting parallel work. Security/privacy and no-loss recovery also require evidence.",
+      "kind": "VERIFICATION",
+      "conversationState": "PLANNED",
+      "domains": [
+        "agents",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE",
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "docs/governance/CROWN.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md"
+      ],
+      "changedPaths": [],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [],
+      "dependencies": [
+        "VT-CWI-SOV-003",
+        "VT-CWI-SOV-004",
+        "VT-CWI-SOV-005"
+      ],
+      "blockers": [
+        "Scenarios and test harness not yet run"
+      ],
+      "similarityKeys": [
+        "agent simulation",
+        "conflict management",
+        "handoff certification"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Proves the operating system can survive real handoffs and competing writers."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Crown + Conversation Handoffs + Verification receipts",
+      "reviewStatus": "UNREVIEWED",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/CROWN.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/VERIFICATION.md"
+      ],
+      "harvestedMaterial": [],
+      "reviewNotes": "Certification not yet performed."
+    },
+    {
+      "itemId": "VT-CWI-SOV-007",
+      "title": "Align active agent contracts and status vocabulary",
+      "summary": "Reconcile contract indexes and status vocabulary with Conversation OS, Crown and Task Authority.",
+      "details": "The Codex files are concise entrypoints to canonical Claude skills, which is a sound shared-skill pattern. However, agent/contracts/README.md still names Herald files as canonical, and status-vocabulary.md assigns task status authority to Task Index/Herald, conflicting with Task Authority. Herald source files carry migration notices and should remain preserved as donors. Completed by commit ce04ef1cf662be3947641eb78e6b79db6e149f28, which updates AGENTS.md, CLAUDE.md, agent/contracts/README.md, agent/contracts/status-vocabulary.md and adds migration clarification to agent/contracts/herald-out.md. Herald source remains preserved as donor history.",
+      "kind": "DOCUMENTATION",
+      "conversationState": "VERIFIED_IN_CONVERSATION",
+      "domains": [
+        "agents",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "agent/contracts/README.md",
+        "agent/contracts/status-vocabulary.md",
+        "agent/contracts/herald-out.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md",
+        ".claude/skills/viewtube-conversation-os/SKILL.md",
+        ".codex/skills/viewtube-conversation-os/SKILL.md"
+      ],
+      "changedPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "agent/contracts/README.md",
+        "agent/contracts/herald-out.md",
+        "agent/contracts/status-vocabulary.md"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "ce04ef1cf662be3947641eb78e6b79db6e149f28"
+      ],
+      "dependencies": [],
+      "blockers": [],
+      "similarityKeys": [
+        "align active agent contracts and status vocabulary",
+        "sovereign finalization"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "COMPLETED_ALREADY",
+      "suggestedDestination": "agent/contracts/README.md",
+      "reviewStatus": "RECONCILED",
+      "disposition": "ATTACH_RECEIPT_EVIDENCE",
+      "targetRefs": [
+        "agent/contracts/README.md",
+        "agent/contracts/status-vocabulary.md",
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "harvestedMaterial": [
+        "Herald is superseded; Codex skills are thin pointers to the canonical Claude skills."
+      ],
+      "reviewNotes": "Current contract index/status vocabulary align with Conversation OS and Task Authority; Herald remains donor/provenance."
+    },
+    {
+      "itemId": "VT-CWI-SOV-008",
+      "title": "Audit existing stewardship and legacy projection scripts",
+      "summary": "Inventory current document, AI-systems and convergence audits before proposing new automation.",
+      "details": "Existing scripts include document-system registry/path checks, AI-systems governance checks, read-only Herald thread/ledger projections, and convergence/idea/capability validators. Their exact output, test coverage, write behavior and CI wiring need a full audit. Reproduced current validator logic over live repository data: AI-systems governance has 41 authority records, zero record issues, zero owner conflicts and zero missing source refs; 12 Herald thread files yield 9 active claims, 12 ledger entries yield 5 receipts, with zero stale claims, claim collisions or missing completion receipts. Convergence audit logic returns zero issues across 12 plan families, 13 code-ownership records, 6 open questions, 10 workflows, 17 improvements, 13 capabilities, 228 idea records (190 masters/38 merged), 7 source lists, 254 source items and 25 merge records. Document-system validator logic returns six active-concern collisions.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "automation",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "scripts/audit/document-system.mjs",
+        "scripts/audit/document-system.test.mjs",
+        "scripts/audit/ai-systems-governance.mjs",
+        "scripts/audit/ai-systems-herald-projection.mjs",
+        "scripts/audit/ai-systems-herald-projection.test.mjs",
+        "scripts/governance/audit-convergence.mjs",
+        "scripts/governance/convergence.mjs",
+        "package.json"
+      ],
+      "changedPaths": [],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "AI-systems audit logic reproduced: 41 authority records, zero schema/owner/source issues; 9 claims, 5 receipts, zero stale/collision/missing-receipt issues",
+        "Convergence audit logic reproduced: 0 issues across 12 plan families, 10 workflows and 228 idea records",
+        "Document-system validator logic reproduced: six competing active-concern groups"
+      ],
+      "dependencies": [],
+      "blockers": [
+        "No local checkout to run the actual npm audit/test commands",
+        "Full CI wiring and runtime behavior audit remains pending"
+      ],
+      "similarityKeys": [
+        "audit existing stewardship and legacy projection scripts",
+        "sovereign finalization"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "docs/governance/VERIFICATION.md",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/VERIFICATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "existing scripts/audit/**",
+        "existing scripts/governance/**"
+      ],
+      "harvestedMaterial": [
+        "Existing audits already cover parts of registry/path validation, stale claims, writer collisions, receipts and convergence."
+      ],
+      "reviewNotes": "Do not create a new steward until existing checks and their side effects are mapped."
+    },
+    {
+      "itemId": "VT-CWI-SOV-009",
+      "title": "Conform finalization package to canonical handoff schema",
+      "summary": "Bring this handoff package into line with the existing conversation-work-log schema and complete template sections.",
+      "details": "The canonical schema is docs/governance/conversation-work-log.schema.json; template requires schemaVersion viewtube.conversation-work-log.v1, executiveSummary, documents, instructions, branchPrReconciliation and integrationGaps. The initial package omitted several fields and used an invalid numeric schemaVersion. A custom preflight checked canonical schemaVersion, required top-level fields, required item/instruction/branch/gap fields and enumerated kinds/states/review statuses/dispositions/maturity values; it returned zero issues. Full JSON Schema validation and the focused contract test were not executed.",
+      "kind": "DOCUMENTATION",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "documentation",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [],
+      "sourceRefs": [
+        "docs/governance/conversation-work-log.schema.json",
+        ".claude/skills/viewtube-conversation-handoff/templates/worklog-template.json",
+        ".claude/skills/viewtube-conversation-handoff/templates/handoff-template.md",
+        "scripts/audit/conversation-handoff-contract.test.mjs"
+      ],
+      "changedPaths": [
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/review.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "Custom worklog required-field/enum preflight: zero issues",
+        "Commit 75cf63891670eb570e74bef8fbf55e949fd66694 introduced schema-valid worklog shape",
+        "Commit fb753b1c27aa61c2dd4879a1fb6f9e2b1838449a updated worklog with reproduced audit evidence",
+        "Commit 770fcc670aad534c788c70ef0ab1b92e2e2f052a updated review",
+        "Commit 0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5 updated handoff"
+      ],
+      "dependencies": [],
+      "blockers": [
+        "Full JSON Schema validation and focused handoff contract test remain unexecuted"
+      ],
+      "similarityKeys": [
+        "conform finalization package to canonical handoff schema",
+        "sovereign finalization"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+      "reviewStatus": "REVIEWING",
+      "disposition": "ATTACH_RECEIPT_EVIDENCE",
+      "targetRefs": [
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/review.md"
+      ],
+      "harvestedMaterial": [
+        "Schema and template contract inspected; package conformance correction in progress."
+      ],
+      "reviewNotes": "Custom required-field/enum preflight passed with zero issues; full schema validator and focused contract test remain unexecuted."
+    },
+    {
+      "itemId": "VT-CWI-SOV-010",
+      "title": "Register Studio Controls and Beta Branch as independent Master domains",
+      "summary": "Initial 12-branch inventory is complete; unique code donors and stale/ancestor branches are classified for selective review.",
+      "details": "Created separate domain authorities, aligned existing Studio Controls skills/plans/docs, preserved the Beta 40-initiative readiness reference, and added a permanent rule that domains remain independent siblings. No pairwise cross-domain system or runtime-code merge was created. PR #4 is open and unmerged.",
+      "kind": "INTEGRATION",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "studio-controls",
+        "beta-branch-collection",
+        "governance"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE",
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [
+        "Studio Controls",
+        "Beta Branch Collection"
+      ],
+      "sourceRefs": [
+        "User instruction: domains must remain independent and cross integration only when necessary",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/CONVERGENCE.md",
+        "PR #1",
+        "Beta launch readiness reference"
+      ],
+      "changedPaths": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/registry.json",
+        "docs/Index.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md",
+        "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md",
+        "docs/plugins/viewtube-studio-design/README.md"
+      ],
+      "branchPrRefs": [
+        "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+        "PR #4"
+      ],
+      "evidenceRefs": [
+        "Studio Controls and Beta Branch are distinct sibling domain authorities",
+        "No combined cross-domain subsystem created",
+        "PR #4 contains documentation/governance tranche only; no runtime code imported",
+        "Beta branch current divergence: 121 ahead / 806 behind recovery branch",
+        "Fully paginated GitHub branch-name search query studio returned 563 unique candidate branches; broad discovery pool only, not verified domain membership.",
+        "PR #4 latest head 3aecc72cdebc5fd612428e3cbc72117c8c869420; 31 changed files; 59 commits in PR history; latest compare 59 ahead / 0 behind base.",
+        "Release-gates run 48223823755: production build, local smoke, calendar contracts, Brain quality loop, conversation/document tests passed; Studio/source governance, typecheck, Gemini contract and full suite failed.",
+        "Initial 12-candidate Studio branch matrix created at docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md and registered as DOC-AUDIT-STUDIO-BRANCH-MATRIX.",
+        "Fully paginated studio search returned 563 unique candidate names; 12 high-signal candidates compared against current recovery base.",
+        "Ten-commit full-row selection/toggle catalog repair donor; 96-commit calendar/global primitive donor; 53-commit stroke/consumer migration donor; five-commit Vault migration donor inspected at commit-message and changed-path level.",
+        "Calendar/global primitive donor includes black TextBox/textarea focus/stroke changes that conflict with current palette-driven no-black widget rule; exclude or rework those changes.",
+        "Current base already contains canonical StudioResourceSplitButton and StudioPanelAccordion files; do not reintroduce old donor copies.",
+        "Current-base source review confirms full-width toggle row contract already exists in current Studio catalog test; Vault migration import and CreatorVaultOS.studioControlsMigration.test.ts also exist.",
+        "Calendar donor MiniCalendarWidget.tsx is byte-identical to current base; current base already owns StudioResourceSplitButton and StudioPanelAccordion; donor ProjectPlannerCalendar is an older implementation.",
+        "User-confirmed no-black VT12 visual contract is not yet satisfied by current source: studio-control-fields.css and related styles still contain black border/text/glyph rules. P1 palette/field-state reconciliation workstream added.",
+        "Preserved 10 historical Master–Studio audit/handoff documents plus the existing historical Calendar plan from integration/reconciled-master-studio-2026-11-15 as registered NEEDS_REVIEW references; created docs/domains/studio-controls/DONOR_RESOURCE_INDEX.md. No source/runtime code was imported."
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-001",
+        "VT-CWI-SOV-004"
+      ],
+      "blockers": [
+        "Only 12 of 563 broad candidate names have been compared; remaining candidates require duplicate-head/ancestry clustering and targeted review.",
+        "Patch-level comparison against current canonical primitives and CI remains incomplete for the four unique donor branches.",
+        "Master Studio audit/handoff donor documents and the 113-path preservation ledger need reconciliation with current owners.",
+        "Current source implementation still contains black widget/field styling contrary to user-confirmed VT12 palette contract; bounded source/CSS migration and browser proof remain open.",
+        "Historical donor audit recommendations and their 113-path ledger require current-base and owner revalidation before selective implementation."
+      ],
+      "similarityKeys": [
+        "studio controls domain",
+        "beta branch collection",
+        "master sovereign domains"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Master Sovereign System + docs/domains/",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/registry.json"
+      ],
+      "harvestedMaterial": [
+        "Schema and template contract inspected; package conformance correction in progress."
+      ],
+      "reviewNotes": "Domain independence is a permanent Master architecture rule; cross-domain work only when a demonstrated dependency exists. Historical source-branch snapshot preserved for provenance; branch metrics and CI run references in this record are time-bound and superseded by the current reconciliation handoff/review. Do not use them as current PR/base status."
+    },
+    {
+      "itemId": "VT-CWI-SOV-011",
+      "title": "Reconcile PR #1 and Beta Branch Collection without losing features",
+      "summary": "Inventory PR #1 and divergent Beta Branch commits, preserve unique features, and plan selective integration.",
+      "details": "PR #1 remains open and non-mergeable; latest snapshot is 1,661 files / 8,940 commits / 399,550 additions / 7,710 deletions. The Beta Branch is 121 commits ahead and 806 behind the current recovery branch. No code from the Beta branch was imported. Full commit-level feature provenance and merge/rework dispositions remain outstanding.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "beta-branch-collection",
+        "studio-controls",
+        "integration"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE",
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [
+        "PR #1",
+        "Beta Branch Collection"
+      ],
+      "sourceRefs": [
+        "PR #1",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+      ],
+      "changedPaths": [
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31",
+        "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+        "PR #1",
+        "PR #4"
+      ],
+      "evidenceRefs": [
+        "PR #1 latest snapshot: 1,661 files, 8,940 commits, mergeable=false",
+        "Beta branch compare: 121 ahead / 806 behind",
+        "No runtime code imported; no branch deleted; no force-push",
+        "Beta readiness branch fresh compare: 121 commits ahead / 806 behind recovery branch; compare response returned 50 file records and is not a complete feature map.",
+        "PR #1 latest metadata: open, unmerged, mergeable=false; 1,661 changed files, 8,940 commits, +399550 / -7710.",
+        "Current PR #4 release-gate run confirms existing integration-base test/typecheck failures; no PR #1 or Beta runtime changes imported.",
+        "Beta feature-preservation matrix created at docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md and registered as DOC-AUDIT-BETA-FEATURE-MATRIX.",
+        "Full compare commit inventory: 121 commits = 10 merge/import commits + 111 non-merge; subject clusters: 35 account/billing/AI-credit, 30 Studio Controls, 25 Brain/AI-evidence, 15 docs/governance, 6 product research/partnerships.",
+        "50 changed-path records captured; representative diffs inspected for AI credit reservation lifecycle, provider usage telemetry, shared subscription-plan matrix, five-tier Studio value toggles and Studio accordion/tooltip styling.",
+        "Current-base blob comparison confirms shared subscriptionPlanBilling files are absent; current account coordinator is consume-only while Beta exposes reservation/settlement; Beta store adds aiReservations/aiUsageEvents; Brain candidate evidence-completeness gate is absent from current base.",
+        "Representative source/base blob SHAs and feature commit IDs recorded in docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md."
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-010"
+      ],
+      "blockers": [
+        "Patch-by-patch review and final disposition of Beta source feature families remain incomplete.",
+        "Account/auth/billing/credit reservation and provider-usage work requires owning-domain review before selective port.",
+        "Studio and Brain feature groups must be compared against their current canonical implementations before marking integrated or unique.",
+        "PR #1 conflict and feature-preservation review remains incomplete; no wholesale merge authorized.",
+        "Unique billing-plan, credit reservation, BYOK telemetry and Brain evidence features require owner review and bounded selective integration; no runtime port yet."
+      ],
+      "similarityKeys": [
+        "PR1 feature preservation",
+        "Beta Branch Collection",
+        "selective integration"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Beta Branch domain authority and PR #1 review",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+      ],
+      "harvestedMaterial": [
+        "Schema and template contract inspected; package conformance correction in progress."
+      ],
+      "reviewNotes": "Do not merge PR #1 or the Beta branch wholesale; preserve provenance and request approval for merge decisions. Historical source-branch snapshot preserved for provenance; branch metrics and CI run references in this record are time-bound and superseded by the current reconciliation handoff/review. Do not use them as current PR/base status."
+    },
+    {
+      "itemId": "VT-CWI-SOV-012",
+      "title": "Reconcile branch and PR history after concurrent base updates",
+      "summary": "Preserve the current integration branch's new commits while resolving the feature PR's overlapping documentation changes.",
+      "details": "PR #4's recovery base advanced after the PR snapshot. The Task Index agent prompt and operating guide, update plan, registry, handoff/review, and read-only governance-steward Task Index check were reconciled. A two-parent merge commit fd8971feb855ed95bee2c01788a1be9252add499 was created with feature head 41b741fa3dfc503d51310db65babf368b02a8d0e as first parent and recovery base 5819d3d1dcbb8e0af5e69a1bab00a4368414e44d as second parent. The branch ref advanced by fast-forward, preserving the manually reconciled tree.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "governance",
+        "branch-management"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE",
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [
+        "PR #4"
+      ],
+      "sourceRefs": [
+        "PR #4",
+        "GitHub compare 0d294572...fix",
+        "docs/Index.md",
+        "worklog.json"
+      ],
+      "changedPaths": [
+        "docs/Index.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json",
+        ".github/workflows/governance-steward.yml",
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/VERIFICATION.md",
+        "scripts/audit/document-system.mjs",
+        "scripts/audit/document-system.test.mjs",
+        "governance/convergence/skill-workflow-map.json",
+        "governance/convergence/workflows.json"
+      ],
+      "branchPrRefs": [
+        "fix/studio-controls-regression-recovery-2026-10-31",
+        "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+        "PR #4"
+      ],
+      "evidenceRefs": [
+        "PR #4 base SHA at creation: 0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5",
+        "Current fix branch is 7 commits ahead of PR base",
+        "Compare identifies docs/Index.md and worklog.json as overlapping changed paths",
+        "docs/Index.md reconciled with latest base and new links",
+        "Current base-only audit/workflow files synchronized into feature branch",
+        "PR #4 head synchronized with recovery base: 59 ahead / 0 behind; GitHub reports mergeable=true.",
+        "PR #4 release-gates run 48223823755 failed on source governance, focused Studio regression, TypeScript, Gemini governance and full suite; successful build/smoke do not constitute overall certification.",
+        "Two-parent merge commit fd8971feb855ed95bee2c01788a1be9252add499; feature head first parent; recovery base second parent; fast-forward ref update; no force-push."
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-009"
+      ],
+      "blockers": [
+        "Latest release-gate run pending; inherited release-gate failures remain owner-routed.",
+        "PR review remains open; no merge authorized."
+      ],
+      "similarityKeys": [
+        "PR4 base drift",
+        "branch reconciliation",
+        "worklog merge"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "MEDIUM",
+        "estimatedEffort": "MEDIUM",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Contributes to the existing governed Sovereign Master System without creating a parallel authority."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Current PR #4 and existing conversation handoff",
+      "reviewStatus": "REVIEWING",
+      "disposition": "ATTACH_RECEIPT_EVIDENCE",
+      "targetRefs": [
+        "PR #4",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json"
+      ],
+      "harvestedMaterial": [
+        "Schema and template contract inspected; package conformance correction in progress."
+      ],
+      "reviewNotes": "Do not overwrite concurrent base changes; merge by starting from latest base content and preserving mission additions. Historical source-branch snapshot preserved for provenance; branch metrics and CI run references in this record are time-bound and superseded by the current reconciliation handoff/review. Do not use them as current PR/base status."
+    },
+    {
+      "itemId": "VT-CWI-SOV-013",
+      "title": "Triage current integration release-gate failures by owning domain",
+      "summary": "Inspect exact PR #4 GitHub Actions failures, distinguish the documentation-only delta from untouched application failures, and route repairs without expanding the governance PR into unrelated runtime work.",
+      "details": "Inspected individual Actions job logs for the earlier PR-head run. Focused Studio failure is a missing bar-toggle tooltip CSS contract; source-governance fails eight catalog assertions; typecheck contains widespread existing Studio/Brain/test issues including missing @testing-library/react; Gemini governance has one source-shape expectation failure; full-suite has broad failures. The recovery-base release-gate run reports the same five failing job families and same failed step names, establishing inherited integration debt. The PR delta is documentation/governance only; no unrelated runtime repairs were added. Newer run 48240616593 is pending on the reconciled head.",
+      "kind": "VERIFICATION",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "governance",
+        "studio-controls",
+        "brain",
+        "testing"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE"
+      ],
+      "surfaces": [
+        "GitHub Actions release gates"
+      ],
+      "sourceRefs": [
+        ".github/workflows/release-gates.yml",
+        "https://github.com/ViewtubeConor/Viewtube/actions/runs/48223823755",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/VERIFICATION.md"
+      ],
+      "changedPaths": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md"
+      ],
+      "branchPrRefs": [
+        "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+        "PR #4",
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "evidenceRefs": [
+        "PR #4 run 48223823755",
+        "Job logs 148030434990, 148030435525, 148030435500, 148030435336, 148030435312",
+        "Production build and local smoke passed; overall workflow failed",
+        "Latest Beta compare source head 9447dcec06900940f2721c18f13c8c810868440d; merge base 9fda11d2bf49f25158fa9bdb6652f7690d7dca51.",
+        "Baseline run 48236864991 on recovery-base commit 00570fcb5689ba9323de5d8ee8055fbb1753e170 has the same five failing jobs and same failing step names as PR-head run 48238006052: source-governance confirmed-catalog audit, Gemini governance test suite, typecheck, full suite, and focused Studio counter/dropdown regression.",
+        "PR-head run 48238006052 passes production-build, local-smoke, calendar-contracts, Brain-quality-loop and conversation-handoff/document checks; failure set matches baseline run, so these are inherited integration-base failures, not introduced by the documentation-only PR delta.",
+        "Read-only governance steward run 48237999624 succeeded on PR head e5dcfc34c3dcaf2a347860644decb9047e0b23e4.",
+        "Run 48240604234 on head 4395ab89a858b64f2c4639eca75c9e8d44e305f1 reproduced the same five inherited failure families.",
+        "Run 48240616593 on reconciled head fd8971feb855ed95bee2c01788a1be9252add499 was pending at the latest check."
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011"
+      ],
+      "blockers": [
+        "Five release-gate jobs fail on both the recovery base and PR head; owner-specific fixes and separate repair PRs remain open.",
+        "Current PR does not change the failing runtime paths; do not expand this governance PR into unrelated runtime repairs."
+      ],
+      "similarityKeys": [
+        "release gates",
+        "CI failures",
+        "typecheck",
+        "studio regression",
+        "test triage"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "HIGH",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "MEDIUM",
+        "rationale": "Prevents documentation governance work from being incorrectly certified while unrelated product/runtime regressions remain in the integration base."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Verification authority + owning Studio/Brain/source workstreams",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/governance/VERIFICATION.md",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "VT-CWI-SOV-010"
+      ],
+      "harvestedMaterial": [
+        "exact workflow job results",
+        "failure families",
+        "passing verification scope",
+        "bounded repair routing"
+      ],
+      "reviewNotes": "No runtime code was changed. Full-suite failure details and test owners still require follow-up. Historical source-branch snapshot preserved for provenance; branch metrics and CI run references in this record are time-bound and superseded by the current reconciliation handoff/review. Do not use them as current PR/base status."
+    },
+    {
+      "itemId": "VT-CWI-SOV-014",
+      "title": "Deduplicate Studio and Beta donor lineage and classify additional Studio branches",
+      "summary": "Expand the initial branch sample with concrete lineage and patch-level checks while preserving independent domain ownership.",
+      "details": "Revalidated the Beta source against recovery base: 121 ahead / 807 behind, 10 merge commits and 111 non-merge commits. Inspected concrete patches for the shared subscription plan matrix, credit reserve/settle/release lifecycle, BYOK usage telemetry and Brain evidence completeness. Inspected reservation tests covering idempotency, balance, release, concurrency and BYOK no-credit-debit. Studio discovery returned 563 candidate names; four additional targeted branches were compared and final CSS checked. Several stale donor lines contain literal black text/borders and are unsuitable as direct imports. The Studio-named 114-commit branch is an ancestor of the Beta source; the Beta source adds seven documentation-only commits, so the shared history is counted once and capabilities remain routed to their owning domains.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "studio-controls",
+        "beta-branch-collection",
+        "account-billing",
+        "brain"
+      ],
+      "capabilityIds": [
+        "DOMAIN-STUDIO-CONTROLS",
+        "DOMAIN-BETA-BRANCH-COLLECTION"
+      ],
+      "surfaces": [
+        "PR #4",
+        "Studio branch collection",
+        "Beta launch-readiness source"
+      ],
+      "sourceRefs": [
+        "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+        "commit b3b2281accc1275d9e1e8a32dc97dd53c61cf71c",
+        "commit 7fff69040d48998420edd6f01fe083233f339f54",
+        "commit 5abed38e045bb76a61f8dac84cbd13f3b77b52fc",
+        "commit cb5d73c47032e24e99ae376b8eb3500c7a9605fb"
+      ],
+      "changedPaths": [
+        "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md"
+      ],
+      "branchPrRefs": [
+        "studio/confirmed-value-toggle-five-tier-modules-2026-11-15",
+        "docs/beta-launch-readiness-master-resource-2026-11-16",
+        "fix/studio-input-defaults-primary-strokes-2026-10-14",
+        "codex/studio-controls-regression-recovery",
+        "fix/studio-controls-typecheck-and-followup-2026-10-15",
+        "fix/studio-controls-visual-audit-2026-10-15",
+        "PR #4"
+      ],
+      "evidenceRefs": [
+        "Beta source 121 ahead / 807 behind current recovery base; 10 merge + 111 non-merge commits.",
+        "Studio-named 114-commit branch is an ancestor of Beta source; Beta source is seven documentation-only commits ahead.",
+        "Four additional Studio donor branches compared; black-style conflicts and stale ancestry recorded.",
+        "No runtime code imported; no pairwise cross-domain architecture created."
+      ],
+      "dependencies": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011"
+      ],
+      "blockers": [
+        "Account/Billing and Brain owner review is still required before any runtime port.",
+        "Studio candidate pool remains partially reviewed; 563 names are discovery, not 563 verified unique feature branches."
+      ],
+      "similarityKeys": [
+        "studio beta branch lineage",
+        "feature preservation",
+        "branch deduplication",
+        "VT12 style conflicts"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "HIGH",
+        "rationale": "Prevents duplicate donor work and protects feature ownership while retaining useful unique contributions."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "Existing Studio Controls, Beta Branch Collection, Account/Billing and Brain domain authorities",
+      "reviewStatus": "REVIEWING",
+      "disposition": "UPDATE_EXISTING_PLAN",
+      "targetRefs": [
+        "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md"
+      ],
+      "harvestedMaterial": [
+        "source-level diffs for billing plan metadata, credit reservations, provider usage and evidence completeness",
+        "Studio branch lineage and stale black-style donor classifications"
+      ],
+      "reviewNotes": "No runtime code was imported. Cross-domain ownership remains limited to real feature interfaces; no domain-pair integration system. Historical source-branch snapshot preserved for provenance; branch metrics and CI run references in this record are time-bound and superseded by the current reconciliation handoff/review. Do not use them as current PR/base status."
+    },
+    {
+      "itemId": "VT-CWI-SOV-015",
+      "title": "Reconcile PR #4 into the repository default branch in bounded sections",
+      "summary": "Domain, governance, Studio authoring, historical source, and workstream sections have been selectively reconciled to the current default branch; remaining files and verification are still under review.",
+      "details": "Repository metadata confirmed fix/studio-controls-regression-recovery-2026-10-31 as the default branch and PR #4's base. Under the user's direction, the assistant applied bounded changes directly to that default branch rather than merging the heavily diverged PR wholesale. The work includes two sibling domain authorities; Studio and Beta source-preservation matrices and triage; Master/Convergence domain-autonomy rules; registry and navigation updates; Studio authoring, VT12 visual-contract documentation, specialist skills and work instructions; nine historical audits, one historical handoff and the Beta readiness reference; Beta launch plan linkage; historical Calendar plan labeling; Studio P1 plan and plan-family updates; read-only governance workflow branch trigger; and updated reconciliation handoff/review. Runtime code was not imported or modified. PR #4 remains open/unmerged and is now 97 ahead / 65 behind the default branch, diverged; a full refresh/conflict review and remaining changed-file disposition are required. Latest release-gates run 48257334609 and read-only Governance Steward run 48257334610 were pending at the final checkpoint.",
+      "kind": "AUDIT",
+      "conversationState": "PARTIAL",
+      "domains": [
+        "governance",
+        "studio-controls",
+        "beta-branch-collection",
+        "documentation"
+      ],
+      "capabilityIds": [
+        "CAP-DOCUMENT-GOVERNANCE",
+        "CAP-WIDGET-SURFACES",
+        "CAP-VERIFICATION"
+      ],
+      "surfaces": [
+        "PR #4",
+        "Studio branch collection",
+        "Beta launch-readiness source"
+      ],
+      "sourceRefs": [
+        "PR #4",
+        "fix/studio-controls-regression-recovery-2026-10-31",
+        "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/registry.json"
+      ],
+      "changedPaths": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+        "docs/domains/studio-controls/DONOR_RESOURCE_INDEX.md",
+        "docs/domains/studio-controls/PR1_STUDIO_SOURCE_DISPOSITION.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+        "docs/domains/beta-branch-collection/PR1_BETA_SOURCE_DISPOSITION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md",
+        "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+        "docs/Index.md",
+        "docs/registry.json",
+        "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "docs/ui/studio-work/README.md",
+        "docs/ui/studio-work/AGENT_PROMPT.md",
+        ".claude/skills/viewtube-studio-design/SKILL.md",
+        ".grok/skills/css-ui-system-organizer/SKILL.md",
+        "docs/audits/",
+        "docs/handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md",
+        "docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/plans/VIEWTUBE_STUDIO_CALENDAR_INTEGRATION_PLAN_2026-10-29.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/plan.md",
+        "governance/convergence/plan-families.json",
+        ".github/workflows/governance-steward.yml",
+        "tasks/conversation-intake/INDEX.md"
+      ],
+      "branchPrRefs": [
+        "studio/confirmed-value-toggle-five-tier-modules-2026-11-15",
+        "docs/beta-launch-readiness-master-resource-2026-11-16",
+        "fix/studio-input-defaults-primary-strokes-2026-10-14",
+        "codex/studio-controls-regression-recovery",
+        "fix/studio-controls-typecheck-and-followup-2026-10-15",
+        "fix/studio-controls-visual-audit-2026-10-15",
+        "PR #4"
+      ],
+      "evidenceRefs": [
+        "Default branch confirmed: fix/studio-controls-regression-recovery-2026-10-31.",
+        "PR #4 head 2d168c69a9ddebf2491b34a2c35d5028a150941f; default branch head at comparison 70d2970fb87d2233f2c6b5490b4f585b03d30838; compare 97 ahead / 65 behind, diverged.",
+        "Registry JSON parses at 103 entries after domain, source-audit and historical-reference registration.",
+        "No runtime code imported or changed; no production main write; no PR merge or deployment.",
+        "Current CI on resulting default-branch head has not yet been observed; verification is pending.",
+        "Final default-branch head f4a8afd0b58035ae1972eed9f3c990308e265d7f; PR #4 comparison 97 ahead / 75 behind; diverged; mergeable=false.",
+        "Latest CI checkpoint: release-gates 48257334609 pending; read-only Governance Steward 48257334610 pending."
+      ],
+      "dependencies": [
+        "PR #1 feature preservation and conflict review",
+        "Studio runtime VT12 migration and visual verification",
+        "Beta Account/Billing and Brain owner review"
+      ],
+      "blockers": [
+        "PR #4 still contains unreconciled changes and is non-mergeable against the advanced default branch.",
+        "Full governance/document-system CI on final default-branch head is not yet verified.",
+        "Runtime visual contract remains documentation/plan only; production CSS/token implementation is outstanding."
+      ],
+      "similarityKeys": [
+        "studio beta branch lineage",
+        "feature preservation",
+        "branch deduplication",
+        "VT12 style conflicts"
+      ],
+      "value": {
+        "creatorImpact": "HIGH",
+        "systemLeverage": "HIGH",
+        "urgency": "MEDIUM",
+        "reusePotential": "HIGH",
+        "confidence": "HIGH",
+        "estimatedEffort": "LARGE",
+        "implementationRisk": "HIGH",
+        "rationale": "Prevents duplicate donor work and protects feature ownership while retaining useful unique contributions."
+      },
+      "relationship": "CONTINUATION",
+      "suggestedDestination": "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+      "reviewStatus": "REVIEWING",
+      "disposition": "CONTINUE_SELECTIVE_RECONCILIATION",
+      "targetRefs": [
+        "https://github.com/ViewtubeConor/viewtube/pull/4",
+        "fix/studio-controls-regression-recovery-2026-10-31"
+      ],
+      "harvestedMaterial": [
+        "Seven domain/preservation documents created and registered.",
+        "Master domain-autonomy gate and documentation navigation updated.",
+        "Studio authoring and VT12 visual-contract docs/skills aligned.",
+        "Nine historical audits, one handoff, and Beta readiness reference preserved as NEEDS_REVIEW.",
+        "P1 Studio workstream and read-only governance workflow updated."
+      ],
+      "reviewNotes": "Section-by-section selective reconciliation only. The source PR is not merged; branch history is retained. Historical branch/CI metrics from older worklog entries remain time-bound."
+    }
+  ],
+  "branchPrReconciliation": [
+    {
+      "branch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "pullRequest": null,
+      "openedHeadSha": null,
+      "currentHeadSha": "0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5",
+      "commitsAfterPrOpen": [
+        "81b768de0b30efb1385f8b6d483ca743af4b56cb",
+        "426ea81e0778de8162312ba59d229b8eecfe8bc9",
+        "4ce84034c73842ee7445825b5565dd00ef19a7e2",
+        "75cf63891670eb570e74bef8fbf55e949fd66694",
+        "ce04ef1cf662be3947641eb78e6b79db6e149f28",
+        "fdb5cc2aa54f781c4f025400408ded061ba1e142",
+        "fb753b1c27aa61c2dd4879a1fb6f9e2b1838449a",
+        "770fcc670aad534c788c70ef0ab1b92e2e2f052a",
+        "0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5"
+      ],
+      "postPrChangedPaths": [],
+      "mergeCommitSha": null,
+      "targetContainsChanges": "YES",
+      "classification": "UNMERGED_BRANCH",
+      "recoveryDestination": null,
+      "evidenceRefs": [
+        "4ce84034c73842ee7445825b5565dd00ef19a7e2",
+        "81b768de0b30efb1385f8b6d483ca743af4b56cb",
+        "426ea81e0778de8162312ba59d229b8eecfe8bc9",
+        "75cf63891670eb570e74bef8fbf55e949fd66694",
+        "ce04ef1cf662be3947641eb78e6b79db6e149f28",
+        "fdb5cc2aa54f781c4f025400408ded061ba1e142",
+        "fb753b1c27aa61c2dd4879a1fb6f9e2b1838449a",
+        "770fcc670aad534c788c70ef0ab1b92e2e2f052a",
+        "0d294572d54d4a2b6758b0a12a8fc8c4e8f371a5"
+      ],
+      "notes": "No PR exists; direct commits were made to the default target branch by explicit user authorization. This record tracks the branch head before this worklog refresh. Production main and external repositories remain untouched."
+    },
+    {
+      "branch": "agent/sovereign-domain-registration-studio-controls-beta-refresh-2026-12-09",
+      "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+      "pullRequest": 4,
+      "openedHeadSha": "2d168c69a9ddebf2491b34a2c35d5028a150941f",
+      "currentHeadSha": "2d168c69a9ddebf2491b34a2c35d5028a150941f",
+      "commitsAfterPrOpen": [],
+      "postPrChangedPaths": [],
+      "mergeCommitSha": null,
+      "targetContainsChanges": "PARTIAL",
+      "classification": "PARTIALLY_RECONCILED",
+      "recoveryDestination": "fix/studio-controls-regression-recovery-2026-10-31",
+      "evidenceRefs": [
+        "GitHub PR #4 metadata",
+        "GitHub compare: 97 ahead / 65 behind; diverged",
+        "Current reconciliation handoff and review"
+      ],
+      "notes": "Source branch preserved. Bounded docs/governance sections selectively written to default branch; remaining PR files require owner-aware review. No PR merge or force-push. Latest checkpoint: default branch f4a8afd0b58035ae1972eed9f3c990308e265d7f; source head 2d168c69a9ddebf2491b34a2c35d5028a150941f; 97 ahead / 75 behind; diverged; mergeable=false. Latest release and governance runs 48257334609/48257334610 pending."
+    }
+  ],
+  "conversationName": "Sovereign Master System Finalization",
+  "application": "ViewTube",
+  "sourceApplication": "ChatGPT",
+  "sourceConversationUrl": null,
+  "repository": "ViewtubeConor/Viewtube",
+  "targetBranch": "fix/studio-controls-regression-recovery-2026-10-31",
+  "executiveSummary": [
+    "The mission continues the existing Sovereign Master System and must extend current authorities rather than create a competing governance framework.",
+    "The authorized recovery branch is the direct-write target; production main and other repositories remain untouched.",
+    "VT14 has 1,297 unique task IDs and VT15 has 1,542; VT14 is a strict subset and the sovereign JSON adds 35 contiguous IDs for an arithmetic 1,577 union.",
+    "A third 1,297-row Library copy matches VT14 IDs; a separate historical 1,598-row source claim remains unverified.",
+    "A structured 1,542-task VNext candidate exists on a read-only branch in another repository, but it lacks the sovereign shard and is not the resolved canonical writer.",
+    "Conversation OS, Handoffs, Crown and current skills already provide the agent continuity foundation; active contract/status references were corrected in commit ce04ef1.",
+    "The 72-entry documentation registry has six active-concern collisions despite unique IDs/paths and no missing registered paths.",
+    "Convergence and AI-systems governance checks were reproduced with zero issues; the document-system check exposes the six known concern collisions.",
+    "Existing mission/PR work already overlaps the documentation and backlog scope; continue under those owners and do not duplicate them.",
+    "No Task Index lifecycle mutation, production merge, deployment or external-repository write has occurred.",
+    "PR #4 is being reconciled in bounded sections directly to the confirmed default branch; it remains open/unmerged and 97 ahead / 65 behind after the default branch advanced.",
+    "Domain/governance/Studio authoring/historical-source sections are on the default branch; runtime code was not imported, and full CI verification remains pending.",
+    "Final checkpoint: PR #4 remains open/unmerged and diverged 97 ahead / 75 behind the default branch; latest release-gates and Governance Steward runs are pending."
+  ],
+  "documents": [
+    {
+      "title": "Sovereign finalization handoff",
+      "path": "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+      "url": null,
+      "kind": "HANDOFF",
+      "status": "UPDATED"
+    },
+    {
+      "title": "Sovereign finalization worklog",
+      "path": "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/worklog.json",
+      "url": null,
+      "kind": "STRUCTURED_RECORD",
+      "status": "UPDATED"
+    },
+    {
+      "title": "Sovereign finalization review",
+      "path": "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/review.md",
+      "url": null,
+      "kind": "REVIEW",
+      "status": "UPDATED"
+    },
+    {
+      "title": "Conversation OS",
+      "path": "docs/governance/CONVERSATION_OS.md",
+      "url": null,
+      "kind": "AUTHORITY",
+      "status": "CURRENT"
+    },
+    {
+      "title": "Conversation Handoffs",
+      "path": "docs/governance/CONVERSATION_HANDOFFS.md",
+      "url": null,
+      "kind": "SPECIFICATION",
+      "status": "CURRENT"
+    },
+    {
+      "title": "Task Authority",
+      "path": "docs/governance/TASK_AUTHORITY.md",
+      "url": null,
+      "kind": "AUTHORITY",
+      "status": "CURRENT"
+    },
+    {
+      "title": "Task Index Authority Bind",
+      "path": "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+      "url": null,
+      "kind": "SPECIFICATION",
+      "status": "CURRENT"
+    },
+    {
+      "title": "VT15 Library donor",
+      "path": "Library/ViewTube-Task-Index(5).html",
+      "url": null,
+      "kind": "DONOR",
+      "status": "PARSED"
+    },
+    {
+      "title": "VT14 Library donor",
+      "path": "Library/ViewTube-Task-Index-Canonical-AI-Efficient-Debug-VT14-2026-08-28(1)(1).html",
+      "url": null,
+      "kind": "DONOR",
+      "status": "PARSED"
+    },
+    {
+      "title": "Task Index VNext candidate manifest",
+      "path": "tasks/index/index.json",
+      "url": "https://github.com/themotionvisual/ViewTubeBUILD/blob/task-index-vnext-phase-e-2026-09-27/tasks/index/index.json",
+      "kind": "DONOR",
+      "status": "READ_ONLY_CANDIDATE",
+      "relatedItemIds": [
+        "VT-CWI-SOV-002"
+      ]
+    },
+    {
+      "title": "Document registry",
+      "path": "docs/registry.json",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/registry.json",
+      "kind": "REGISTRY",
+      "status": "ACTIVE",
+      "relatedItemIds": [
+        "VT-CWI-SOV-004"
+      ]
+    },
+    {
+      "title": "Integrated Application Program",
+      "path": "docs/programs/INTEGRATED_APPLICATION.md",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/programs/INTEGRATED_APPLICATION.md",
+      "kind": "PROGRAM",
+      "status": "ACTIVE",
+      "relatedItemIds": [
+        "VT-CWI-SOV-004"
+      ]
+    },
+    {
+      "title": "Document-system audit",
+      "path": "scripts/audit/document-system.mjs",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/scripts/audit/document-system.mjs",
+      "kind": "SCRIPT",
+      "status": "EXISTING",
+      "relatedItemIds": [
+        "VT-CWI-SOV-005",
+        "VT-CWI-SOV-008"
+      ]
+    },
+    {
+      "title": "Convergence audit",
+      "path": "scripts/governance/audit-convergence.mjs",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/scripts/governance/audit-convergence.mjs",
+      "kind": "SCRIPT",
+      "status": "EXISTING",
+      "relatedItemIds": [
+        "VT-CWI-SOV-005",
+        "VT-CWI-SOV-008"
+      ]
+    },
+    {
+      "title": "Active agent contract alignment",
+      "path": "agent/contracts/README.md",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/agent/contracts/README.md",
+      "kind": "CONTRACT",
+      "status": "COMMITTED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-007"
+      ]
+    },
+    {
+      "title": "Task Index operating guide",
+      "path": "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+      "kind": "SPECIFICATION",
+      "status": "COMMITTED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-002"
+      ]
+    },
+    {
+      "title": "Sovereign agent prompt",
+      "path": "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+      "kind": "PROMPT",
+      "status": "UPDATED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-002",
+        "VT-CWI-SOV-003"
+      ]
+    },
+    {
+      "title": "Agent contract status vocabulary",
+      "path": "agent/contracts/status-vocabulary.md",
+      "url": "https://github.com/ViewtubeConor/Viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/agent/contracts/status-vocabulary.md",
+      "kind": "CONTRACT",
+      "status": "UPDATED",
+      "relatedItemIds": [
+        "VT-CWI-SOV-007"
+      ]
+    },
+    {
+      "title": "Studio Controls domain authority",
+      "path": "docs/domains/STUDIO_CONTROLS.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/STUDIO_CONTROLS.md",
+      "kind": "DOMAIN_AUTHORITY",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Beta Branch Collection domain authority",
+      "path": "docs/domains/BETA_BRANCH_COLLECTION.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/BETA_BRANCH_COLLECTION.md",
+      "kind": "DOMAIN_AUTHORITY",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Studio branch preservation matrix",
+      "path": "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Studio donor resource index",
+      "path": "docs/domains/studio-controls/DONOR_RESOURCE_INDEX.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/studio-controls/DONOR_RESOURCE_INDEX.md",
+      "kind": "REFERENCE",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "PR #1 Studio path disposition",
+      "path": "docs/domains/studio-controls/PR1_STUDIO_SOURCE_DISPOSITION.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/studio-controls/PR1_STUDIO_SOURCE_DISPOSITION.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Beta feature preservation matrix",
+      "path": "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "PR #1 Beta path disposition",
+      "path": "docs/domains/beta-branch-collection/PR1_BETA_SOURCE_DISPOSITION.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/domains/beta-branch-collection/PR1_BETA_SOURCE_DISPOSITION.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Analytics metric rail historical audit",
+      "path": "docs/audits/VIEWTUBE_ANALYTICS_METRIC_RAIL_RECONCILIATION_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_ANALYTICS_METRIC_RAIL_RECONCILIATION_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Backend and operational historical audit",
+      "path": "docs/audits/VIEWTUBE_BACKEND_AND_OPERATIONAL_RECONCILIATION_AUDIT_2026-11-16.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_BACKEND_AND_OPERATIONAL_RECONCILIATION_AUDIT_2026-11-16.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Brain composer dock historical audit",
+      "path": "docs/audits/VIEWTUBE_BRAIN_COMPOSER_DOCK_RECONCILIATION_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_BRAIN_COMPOSER_DOCK_RECONCILIATION_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Calendar projection historical audit",
+      "path": "docs/audits/VIEWTUBE_CALENDAR_PROJECTION_AND_PRIMITIVE_RECONCILIATION_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_CALENDAR_PROJECTION_AND_PRIMITIVE_RECONCILIATION_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Master–Studio 113-path preservation ledger",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_113_PATH_PRESERVATION_LEDGER_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_MASTER_STUDIO_113_PATH_PRESERVATION_LEDGER_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Master–Studio capability-home audit",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_CAPABILITY_HOME_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_MASTER_STUDIO_CAPABILITY_HOME_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Master–Studio source audit",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_SOURCE_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_SOURCE_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Resource Library Studio row audit",
+      "path": "docs/audits/VIEWTUBE_RESOURCE_LIBRARY_STUDIO_ROW_RECONCILIATION_AUDIT_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_RESOURCE_LIBRARY_STUDIO_ROW_RECONCILIATION_AUDIT_2026-11-15.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Resource Vault Brain post-merge audit",
+      "path": "docs/audits/VIEWTUBE_RESOURCE_VAULT_BRAIN_POST_MERGE_BRANCH_AUDIT_2026-11-16.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/audits/VIEWTUBE_RESOURCE_VAULT_BRAIN_POST_MERGE_BRANCH_AUDIT_2026-11-16.md",
+      "kind": "AUDIT",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Master–Studio reconciliation handoff",
+      "path": "docs/handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md",
+      "kind": "REFERENCE",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    },
+    {
+      "title": "Beta 40-initiative readiness reference",
+      "path": "docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md",
+      "url": "https://github.com/ViewtubeConor/viewtube/blob/fix/studio-controls-regression-recovery-2026-10-31/docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md",
+      "kind": "REFERENCE",
+      "status": "ADDED_TO_DEFAULT",
+      "relatedItemIds": [
+        "VT-CWI-SOV-010",
+        "VT-CWI-SOV-011",
+        "VT-CWI-SOV-015"
+      ]
+    }
+  ],
+  "integrationGaps": [
+    {
+      "featureId": "CAP-DOCUMENT-GOVERNANCE",
+      "title": "Sovereign Master System, Task Index and agent continuity",
+      "maturity": {
+        "architecture": "PARTIAL",
+        "backend": "PARTIAL",
+        "frontend": "PARTIAL",
+        "integration": "PARTIAL",
+        "tests": "PARTIAL",
+        "runtime": "NONE",
+        "responsive": "PARTIAL",
+        "documentation": "PARTIAL",
+        "release": "NONE"
+      },
+      "gaps": [
+        {
+          "category": "IMPLEMENTED_BUT_UNCONNECTED",
+          "description": "The recovered schema-15 Task Index donor is in the user's Library and its hidden reference points to a different repository/branch; the authorized repository has no committed current HTML artifact.",
+          "userImpact": "Task identity and current task state cannot be safely mutated from this checkout.",
+          "dependency": "Recover exact 1,598 donor and latest saved export; confirm canonical repository/writer.",
+          "acceptanceEvidence": []
+        },
+        {
+          "category": "DATA_WITHOUT_PERSISTENCE",
+          "description": "The recovered donor embeds savedAt:null and uses browser localStorage plus an explicit HTML export flow; current live browser state is unavailable.",
+          "userImpact": "The Library donor does not prove the latest user task states or notes are recoverable.",
+          "dependency": "Obtain the latest saved HTML or a creator-authorized export of current browser state.",
+          "acceptanceEvidence": []
+        },
+        {
+          "category": "TESTS_WITHOUT_RUNTIME_PROOF",
+          "description": "Handoff/document-system audit tests exist, but they have not been run against this branch in a local checkout; no browser/runtime evidence is available for Task Index persistence.",
+          "userImpact": "Structural documentation and tests do not prove live continuity behavior.",
+          "dependency": "Run focused repository checks and verify the saved/exported Task Index in a browser after source resolution.",
+          "acceptanceEvidence": []
+        },
+        {
+          "category": "DOCUMENTATION_WITHOUT_IMPLEMENTATION",
+          "description": "Task Authority, Conversation OS, Crown and handoff specs exist, but Task Index VNext structured writer/storage remains explicitly deferred; stale Herald-era agent contract language conflicts with current authorities.",
+          "userImpact": "Different agents may follow inconsistent status ownership and continuity instructions.",
+          "dependency": "Align active contract index and status vocabulary with current Task Authority; preserve Herald as historical projection only.",
+          "acceptanceEvidence": []
+        },
+        "A separate 1598-row donor cited by historical commit 0c115... remains unavailable.",
+        "The external structured VNext candidate has no sovereign task shard and is not the authorized writer.",
+        "The current registry has six active-concern collisions and missing registrations for current Task Index/Sovereign front-door documents."
+      ],
+      "sourceRefs": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/VERIFICATION.md",
+        "Library/ViewTube-Task-Index(5).html",
+        "scripts/audit/conversation-handoff-contract.test.mjs"
+      ]
+    },
+    {
+      "featureId": "GOVERNANCE-REGISTRY-AUTHORITY-COVERAGE",
+      "title": "Documentation registry authority coverage and concern uniqueness",
+      "maturity": {
+        "architecture": "PARTIAL",
+        "backend": "NOT_APPLICABLE",
+        "frontend": "NOT_APPLICABLE",
+        "integration": "PARTIAL",
+        "tests": "PARTIAL",
+        "runtime": "NOT_APPLICABLE",
+        "responsive": "NOT_APPLICABLE",
+        "documentation": "PARTIAL",
+        "release": "NOT_APPLICABLE"
+      },
+      "gaps": [
+        "Six P1 workstream groups have four ACTIVE registry entries sharing one concern.",
+        "Task Index guide/bind and Sovereign Master front-door documents are not registered.",
+        "The resource index still contains stale Conversation OS reconciliation status."
+      ],
+      "sourceRefs": [
+        "docs/registry.json",
+        "scripts/audit/document-system.mjs",
+        "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md",
+        "governance/convergence/plan-families.json"
+      ]
+    },
+    {
+      "featureId": "STUDIO-VT12-FIELD-STATE-RUNTIME-MIGRATION",
+      "title": "VT12 widget/control field-state runtime migration",
+      "maturity": {
+        "architecture": "COMPLETE",
+        "backend": "NOT_APPLICABLE",
+        "frontend": "NOT_STARTED",
+        "integration": "NOT_STARTED",
+        "tests": "NOT_STARTED",
+        "runtime": "NOT_STARTED",
+        "responsive": "NOT_STARTED",
+        "documentation": "PARTIAL",
+        "release": "NOT_APPLICABLE"
+      },
+      "gaps": [
+        "Documentation and skills now record the no-black VT12 contract, but production CSS/tokens still need implementation.",
+        "Computed-style and browser verification across default/focus/disabled states and mobile widths remains outstanding."
+      ],
+      "sourceRefs": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "tasks/p1-canonical-system-integration/workstreams/studio-controls/plan.md"
+      ]
+    }
+  ],
+  "agentSession": {
+    "agentId": "chatgpt-session-2026-12-09-sovereign-finalization",
+    "platform": "ChatGPT",
+    "model": "GPT-6",
+    "integration": "Connected GitHub integration",
+    "repository": "ViewtubeConor/Viewtube",
+    "branch": "fix/studio-controls-regression-recovery-2026-10-31",
+    "startingCommit": "5819d3d1dcbb8e0af5e69a1bab00a4368414e44d",
+    "missionId": "VT-WORK-SOVEREIGN-FINALIZATION-2026-12",
+    "taskIds": [
+      "vt-2940",
+      "vt-2942",
+      "vt-2943",
+      "vt-2944",
+      "vt-2945",
+      "vt-2946"
+    ],
+    "filesInspected": [
+      "docs/recovery/task-index/ViewTube-Task-Index.html",
+      "docs/governance/TASK_AUTHORITY.md",
+      "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+      "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+      "docs/governance/CONVERSATION_OS.md",
+      "docs/governance/CONVERSATION_HANDOFFS.md",
+      "docs/governance/CROWN.md",
+      "docs/governance/WORK_OBJECTS.md",
+      "docs/governance/VERIFICATION.md",
+      "docs/registry.json",
+      ".github/workflows/governance-steward.yml",
+      ".viewtube/exchange/README.md",
+      ".viewtube/exchange/missions/VT-MISSION-current-main-backlog-reconciliation.json",
+      ".viewtube/exchange/work-orders/VT-MISSION-current-main-backlog-reconciliation__archivist.json",
+      ".viewtube/exchange/conflicts/VT-MISSION-OBSERVATORY-dashboard-evidence__main-drift.json",
+      "scripts/validate-crown-exchange.mjs",
+      ".github/workflows/governance-steward.yml"
+    ],
+    "filesModified": [
+      "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+      "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+      "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+      "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md",
+      "docs/registry.json",
+      "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/handoff.md",
+      "tasks/conversation-intake/VT-CONV-2026-12-08-SOVEREIGN-FINALIZATION/review.md",
+      ".github/workflows/governance-steward.yml",
+      ".viewtube/exchange/missions/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12.json",
+      ".viewtube/exchange/work-orders/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12__emperor.json",
+      ".viewtube/exchange/receipts/VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12__partial-01.json",
+      "scripts/validate-crown-exchange.mjs",
+      "scripts/validate-crown-exchange.test.mjs",
+      ".github/workflows/governance-steward.yml",
+      "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+      ".viewtube/exchange/decisions/VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12.json"
+    ],
+    "decisions": [
+      "Preserve default-branch direct-write authorization while leaving production main untouched.",
+      "Use the present 1,577-task/36-module Task Index artifact as the operational corpus; preserve 1,598 as unresolved historical claim.",
+      "Require Task Authority receipt before changing lifecycle/status projection."
+    ],
+    "blockers": [
+      "Task Authority receipt-backed status writer not certified.",
+      "Browser local saved state and interactive Task Index runtime not verified.",
+      "Full agent simulation and final certification remain incomplete.",
+      "Creator decision pending: VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12 must be resolved before Task Index VNext canonical writer/storage implementation or donor cutover."
+    ],
+    "testsRun": [
+      "Parsed embedded ROADMAP JSON: 36 modules, 1,577 rows, 1,577 unique valid IDs, zero duplicates.",
+      "No local npm commands executed in this session; GitHub Actions governance/release workflows triggered and pending at time of this record.",
+      "GitHub Actions Governance Steward on 018b634: document-system 5/5; handoff contract 7/7; AI systems 12/12; Herald projection 8/8; convergence 11/11; document audit 80 docs/13 capabilities/0 issues; convergence audit 0 issues.",
+      "GitHub Actions handoff contract on 2c11a12: 8/8 passed, including agentSession schema/template test.",
+      "GitHub Actions release gates on 2c11a12: production build and local smoke passed; typecheck, full suite, confirmed catalog, Studio regression and Gemini governance failed, with same failure categories on starting baseline 00570.",
+      "Crown validator regression tests added in eca2469; pending CI execution.",
+      "Release gates run 48242435870 completed: production build/local smoke/Brain quality/calendar/handoff passed; typecheck, Gemini governance, confirmed-catalog, Studio tooltip contract and full-suite failed. Full-suite, confirmed-catalog and tooltip failures reproduced on starting baseline 00570."
+    ],
+    "verification": [
+      "Confirmed repository default branch and push permission.",
+      "Confirmed canonical Task Index path exists and is tracked.",
+      "Confirmed docs registry contains unique IDs and all seven newly registered source paths.",
+      "Confirmed governance workflow path corrected to canonical Task Index.",
+      "Crown exchange validation on a5729 exposed legacy mission state, conflict question field and anchored local artifact path; compatibility fixes and tests committed at eca2469; re-run pending."
+    ],
+    "resultingCommit": null,
+    "pullRequest": null,
+    "nextAction": "Await Creator decision VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12 on Task Index VNext design/implementation scope. Continue independent read-only documentation, provenance and stewardship work; do not implement canonical writer/storage or cut over the HTML donor before approval."
+  }
+}

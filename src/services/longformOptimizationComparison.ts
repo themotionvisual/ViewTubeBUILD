@@ -8,6 +8,8 @@ import {
   appendContentBuildEvent,
   listContentBuildEvents,
 } from "./asset-engine/ContentBuildRepository"
+import { listPublishTransactions } from "./asset-engine/PublishTransaction"
+import { recordAnalyticsCheckpointForEvaluation } from "./asset-engine/PostPublishAnalyticsBridge"
 
 export type LongformDailyComparisonPhase = "before" | "change" | "after"
 
@@ -76,6 +78,15 @@ const addDays = (value: Date, days: number) => {
 const minDate = (left: Date, right: Date) =>
   left.getTime() <= right.getTime() ? left : right
 
+const comparisonFingerprint = (value: unknown) => {
+  const input = JSON.stringify(value) ?? "undefined"
+  let hash = 2166136261
+  for (let index = 0; index < input.length; index += 1) {
+    hash = Math.imul(hash ^ input.charCodeAt(index), 16777619)
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0")
+}
+
 const average = (values: Array<number | null>) => {
   const present = values.filter((value): value is number => value != null && Number.isFinite(value))
   if (!present.length) return null
@@ -113,7 +124,9 @@ const metric = (row: Record<string, unknown> | undefined, ...keys: string[]) => 
 const summaryFor = (
   days: LongformOptimizationDailyDay[],
 ): LongformOptimizationDailySummary => {
-  const observed = days.filter((day) => !day.pending)
+  const observed = days.filter((day) => !day.pending && [
+    day.views, day.watchTimeMinutes, day.avp, day.likes, day.comments, day.revenue,
+  ].some(value => value != null && Number.isFinite(value)))
   return {
     daysObserved: observed.length,
     viewsAverage: average(observed.map((day) => day.views)),
@@ -167,7 +180,19 @@ export const buildLongformOptimizationDailyComparison = (input: {
 
   const beforeDays = days.filter((day) => day.phase === "before")
   const afterDays = days.filter((day) => day.phase === "after")
-  const afterComplete = afterDays.every((day) => !day.pending)
+  const beforeComplete = beforeDays.every((day) => !day.pending && byDay.has(day.date))
+  const afterComplete = afterDays.every((day) => !day.pending && byDay.has(day.date))
+  const before = summaryFor(beforeDays)
+  const after = summaryFor(afterDays)
+  const hasAdequateMetricCoverage = before.daysObserved >= 5 && after.daysObserved >= 5 &&
+    [
+      [before.viewsAverage, after.viewsAverage],
+      [before.watchTimeMinutesAverage, after.watchTimeMinutesAverage],
+      [before.avpAverage, after.avpAverage],
+      [before.likesAverage, after.likesAverage],
+      [before.commentsAverage, after.commentsAverage],
+      [before.revenueAverage, after.revenueAverage],
+    ].some(([baseline, observed]) => baseline != null && observed != null)
 
   return {
     version: "longform-daily-comparison-v1",
@@ -177,15 +202,27 @@ export const buildLongformOptimizationDailyComparison = (input: {
     capturedAt: now.toISOString(),
     status: window.queryEndDate < window.startDate
       ? "unavailable"
-      : afterComplete
+      : beforeComplete && afterComplete && hasAdequateMetricCoverage
         ? "ready"
         : "partial",
     days,
-    before: summaryFor(beforeDays),
-    after: summaryFor(afterDays),
+    before,
+    after,
     contentBuildEventId: null,
   }
 }
+
+const listMetadataVersionIdsForComparison = (contentBuildId: string, changeAt: number) =>
+  listContentBuildEvents(contentBuildId)
+    .filter(event => event.entityType === "metadata-version")
+    .filter(event => {
+      const metadata = event.metadata as Record<string, unknown> | undefined
+      const entry = metadata?.metadataHistory as Record<string, unknown> | undefined
+      const occurredAt = typeof entry?.occurredAt === "string" ? Date.parse(entry.occurredAt) : NaN
+      return Number.isFinite(occurredAt) && occurredAt >= changeAt - 7 * 86400000 && occurredAt <= changeAt + 7 * 86400000
+    })
+    .map(event => event.entityId)
+    .filter((id): id is string => Boolean(id))
 
 export const fetchAndRecordLongformOptimizationDailyComparison = async (input: {
   videoId: string
@@ -226,8 +263,19 @@ export const fetchAndRecordLongformOptimizationDailyComparison = async (input: {
     now,
   })
 
+  const metadataVersionIds = listMetadataVersionIdsForComparison(input.contentBuildId, input.changeAt)
+  const comparisonHash = comparisonFingerprint({
+    version: comparison.version,
+    status: comparison.status,
+    before: comparison.before,
+    after: comparison.after,
+    metadataVersionIds,
+    days: comparison.days.map(day => [day.date, day.views, day.watchTimeMinutes, day.avp, day.likes, day.comments, day.revenue]),
+  })
+  const comparisonEventKey = `longform-comparison:${input.contentBuildId}:${input.videoId}:${comparison.changeDate}:${comparison.queryEndDate}:${comparison.status}:${comparisonHash}`
   const event = appendContentBuildEvent({
     contentBuildId: input.contentBuildId,
+    idempotencyKey: comparisonEventKey,
     eventType: "analytics.checkpoint",
     entityType: "longform-optimization-daily-comparison",
     entityId: `longform-daily:${input.videoId}:${comparison.changeDate}`,
@@ -250,8 +298,58 @@ export const fetchAndRecordLongformOptimizationDailyComparison = async (input: {
       afterDaysObserved: comparison.after.daysObserved,
       source: "youtube-analytics-v2",
       comparisonVersion: comparison.version,
+      idempotencyKey: comparisonEventKey,
+      metadataVersionIds,
     },
   })
+
+  // A completed seven-day window is a measurable checkpoint. Bridge it into
+  // the canonical evaluation ledger only when the source ContentBuild has a
+  // completed transaction for this exact published YouTube video.
+  if (comparison.status === "ready") {
+    const transaction = listPublishTransactions(input.contentBuildId).find(candidate =>
+      candidate.status === "completed" && candidate.youtubeVideoId === input.videoId
+    )
+    if (transaction) {
+      const checkpointAt = new Date(`${comparison.targetEndDate}T23:59:59.999Z`).getTime()
+      const evidenceId = `youtube-analytics:video:${input.videoId}:${comparison.startDate}:${comparison.queryEndDate}`
+      const metrics = [
+        ["views", comparison.before.viewsAverage, comparison.after.viewsAverage],
+        ["watchTimeMinutes", comparison.before.watchTimeMinutesAverage, comparison.after.watchTimeMinutesAverage],
+        ["avp", comparison.before.avpAverage, comparison.after.avpAverage],
+        ["likes", comparison.before.likesAverage, comparison.after.likesAverage],
+        ["comments", comparison.before.commentsAverage, comparison.after.commentsAverage],
+        ["revenue", comparison.before.revenueAverage, comparison.after.revenueAverage],
+      ] as const
+      const comparableMetrics = metrics.filter(([, baselineValue, observedValue]) =>
+        baselineValue != null && Number.isFinite(baselineValue) &&
+        observedValue != null && Number.isFinite(observedValue)
+      )
+      if (comparableMetrics.length > 0) {
+        recordAnalyticsCheckpointForEvaluation({
+          transactionId: transaction.id,
+          videoId: input.videoId,
+          checkpointId: `longform-daily:${input.videoId}:${comparison.changeDate}`,
+          checkpointAt,
+          observations: comparableMetrics.map(([metricName, , value]) => ({
+            metric: metricName,
+            value: value as number,
+            observedAt: checkpointAt,
+            evidenceId,
+          })),
+          evaluationTargets: comparableMetrics.map(([metricName, baselineValue]) => ({
+            metric: metricName,
+            direction: "increase" as const,
+            baselineValue: baselineValue as number,
+          })),
+          evidenceIds: [evidenceId],
+          now: now.getTime(),
+          summary: `Completed 7+7-day longform optimization comparison for ${input.videoId}; only metrics with observed baseline and follow-up values were evaluated.`,
+          toolId: "longform-optimizer",
+        })
+      }
+    }
+  }
 
   return {
     ...comparison,

@@ -12,6 +12,8 @@ describe("Toolbox UI Reference Library", () => {
     )
 
     expect(html).toContain("Studio Hub Component Library — Hardcoded")
+    expect(html).toContain('data-vt-library-track="primitive"')
+    expect(html).toContain('style="--pair-a:#36E0F6;--pair-b:#FF7F6B"')
     expect(html).toContain("Studio Hub Component Library — Primitive")
     expect(html.match(/Complete Component \+ Primitive Catalog/g)).toHaveLength(2)
     expect(html).toContain('data-vt-library-track="hardcoded"')
@@ -65,12 +67,12 @@ describe("Toolbox UI Reference Library", () => {
       "Media Timecode", "Media Duration Badge", "Media Caption Toggle", "Media Speed Control",
       "Media Poster Frame", "Media Status", "Media Player", "Media Transport Bar",
       "Media Queue", "Media Inspector", "Media Review Panel",
-      "Labeled Input", "Labeled Textarea", "Video Selector", "Mini SubToolbox",
+      "Labeled Input", "Labeled Textarea", "Mini SubToolbox",
     ]) expect(source).toContain(`"${family}"`)
     expect(source).not.toContain("HardcodedGenericControl")
     expect(source).not.toContain("hardcoded-fallback")
     expect(source).toContain("STUDIO_HUB_MIGRATED_FAMILIES.map")
-    expect(source).toContain("<SubToolboxSplitButton")
+    expect(source).toContain("<StudioSplitLeftButton")
     expect(source).toContain("<SubToolboxSplitDropdown")
     expect(source).toContain("<SubToolboxMenu")
     expect(source).toContain("<SubToolboxTopTitleDropdown")
@@ -97,9 +99,8 @@ describe("Toolbox UI Reference Library", () => {
     expect(source).toContain("<SubToolboxMediaQueue")
     expect(source).toContain("<SubToolboxMediaInspector")
     expect(source).toContain("<SubToolboxMediaReviewPanel")
-    expect(source).toContain("<SubToolboxLabeledInput")
-    expect(source).toContain("<SubToolboxLabeledTextArea")
-    expect(source).toContain("<SubToolboxVideoSelector")
+    expect(source).toContain("<StudioLabeledInput")
+    expect(source).toContain("<StudioLabeledTextArea")
     expect(source).toContain("<MiniSubToolbox")
     expect(source).toContain('variant="compact"')
     expect(source).toContain('variant="media"')
@@ -157,5 +158,26 @@ describe("Toolbox UI Reference Library", () => {
     expect(studioHub).toContain('React.lazy(() => import("../components/ToolboxUIReferenceLibrary"))')
     expect(studioHub).toContain("<ToolboxUIReferenceLibrary collapsible isOpenInitial={false} paletteIndex={7} />")
     expect(studioHub.match(/<ToolboxUIReferenceLibrary/g)).toHaveLength(1)
+  })
+
+  it("exposes independent 44px component-size DNA without changing structural L1", () => {
+    const tokens = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/tokens.ts"), "utf8")
+    expect(tokens).toContain('m: { height: 44, stroke: 3, radius: 8, shadowOffset: 5, fontSize: 16 }')
+    expect(tokens).toContain('l1: { height: 48, stroke: 3, radius: 8, shadowOffset: 5, fontSize: 18 }')
+  })
+
+  it("exposes a right-label variant for both canonical text field primitives", () => {
+    const primitives = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/SubToolboxPrimitives.tsx"), "utf8")
+    expect(primitives.match(/variant\?: "default" \| "right-label"/g)?.length).toBeGreaterThanOrEqual(3)
+    expect(primitives).toContain('variant = "right-label"')
+    expect(primitives).toContain('data-vt-input-variant={variant}')
+  })
+
+  it("supports independently toggling multiple buttons in the canonical button group", () => {
+    const primitives = readFileSync(resolve(process.cwd(), "src/components/subtoolbox/SubToolboxPrimitives.tsx"), "utf8")
+    expect(primitives).toContain('selectionMode?: "single" | "multiple"')
+    expect(primitives).toContain("onValuesChange?: (values: string[]) => void")
+    expect(primitives).toContain('selectionMode === "multiple"')
+    expect(primitives).toContain("values.filter(selected => selected !== item.value)")
   })
 })
