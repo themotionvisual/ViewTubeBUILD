@@ -6,6 +6,7 @@ import type { BrainEvidenceItem } from "./phaseOneIntegration"
 export interface BrainVaultSearchInput {
  query?: string
  projectId?: string | null
+ channelId?: string | null
  toolId?: SuperToolId | null
  kind?: VaultAssetKind | null
  tags?: string[]
@@ -35,7 +36,7 @@ export interface BrainVaultSearchResult {
 export const searchVaultForBrain = (
  input: BrainVaultSearchInput = {},
 ): BrainVaultSearchResult => {
- const controls = readBrainUserControls()
+ const controls = readBrainUserControls(input.channelId ?? null)
  if (!controls.enabled || !controls.allowVault) {
   return { assets: [], evidence: [] }
  }

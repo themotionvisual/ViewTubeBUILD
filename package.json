@@ -7,6 +7,7 @@
     "studio:tokens": "node scripts/emit-studio-control-vars.mjs",
     "audit:reach": "node scripts/audit/reach.mjs",
     "audit:ai-systems": "node scripts/audit/ai-systems-governance.mjs",
+    "verify:evidence": "vitest run src/services/brain/__tests__/BrainEvidenceIntake.test.ts src/services/brain/__tests__/BrainEvidenceAssessment.test.ts src/services/brain/__tests__/BrainEvidenceQuestions.test.ts src/services/brain/__tests__/BrainEvidenceActionBridge.test.ts src/services/brain/__tests__/ResearchEvidence.test.ts src/services/brain/__tests__/EvidencePipelineIntegration.test.ts src/services/brain/__tests__/EvidenceProducerRegistry.test.ts src/services/brain/__tests__/PromptEvidenceReadiness.test.ts && node scripts/audit/evidence-registry-governance.mjs",
     "test:ai-systems-governance": "node --test scripts/audit/ai-systems-governance.test.mjs",
     "test:ai-systems-herald": "node --test scripts/audit/ai-systems-herald-projection.test.mjs",
     "test:brain-runtime-snapshot": "vitest run src/services/brain/BrainRuntimeSnapshot.test.ts",

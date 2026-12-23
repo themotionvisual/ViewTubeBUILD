@@ -71,7 +71,7 @@ describe("EVIDENCE_OWNER_COVERAGE", () => {
  it("splits owners into producible and deferred without overlap", () => {
   const producible = getProducibleEvidenceOwners()
   const deferred = getDeferredEvidenceOwners()
-  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes", "publishing", "vault"])
+  expect(producible).toEqual(["analytics-canon", "creator-confirmed", "project", "outcomes", "publishing", "vault", "research"])
   expect(producible.filter((owner) => deferred.includes(owner))).toEqual([])
   expect(producible.length + deferred.length).toBe(11)
  })

@@ -1663,6 +1663,7 @@ export type BrainFallbackReason =
  | "provider_error"
  | "validation_failed"
  | "repair_failed"
+ | "insufficient_evidence"
 
 export interface BrainRepairOutcome {
  attempted: boolean

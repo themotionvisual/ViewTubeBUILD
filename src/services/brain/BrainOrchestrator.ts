@@ -50,9 +50,16 @@ import { collectKnownNumbers, parseNumericToken } from "./numericClaims"
 import { readAlgorithmIntelligenceForBrain } from "./AlgorithmIntelligenceAccess"
 import { readBrainEngineControls } from "./BrainEngineControls"
 import { resolveCreatorContext } from "./CreatorContextResolver"
-import { loadAiBrainContext } from "../aiBrainContext"
+import { AI_BRAIN_INTAKE_QUESTIONS, loadAiBrainContext } from "../aiBrainContext"
 import { buildCreatorAnswerEvidenceRecords, isCreatorAnswerProfileEligible } from "./CreatorAnswerEvidence"
 import type { BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
+import { resolveBrainEvidenceIntake } from "./BrainEvidenceIntake"
+import { assessBrainEvidence } from "./BrainEvidenceAssessment"
+import { evaluateTaskEvidenceReadiness, registerTaskEvidenceRequirements } from "./BrainTaskEvidenceRequirements"
+import { describeEvidenceGap } from "./PromptEvidenceReadiness"
+import { planBrainEvidenceQuestions } from "./BrainEvidenceQuestions"
+import { buildResearchEvidenceRecords } from "./ResearchEvidence"
+import { readBrainUserControls } from "./BrainUserControls"
 import { readBrainSurfaceSelection } from "./BrainSurfaceSelection"
 import { resolveBrainRetryInput, resolveBrainModelInputSnapshot, type BrainGenerationInputSnapshot, type BrainModelInputSnapshot, type BrainRetryContextContinuity } from "./BrainRetryContinuity"
 import {
@@ -574,12 +581,20 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   selection: surfaceSelection,
   artifactRefs: [...(input.artifactRefs || []), ...(surfaceSelection?.evidenceIds || [])],
  }).catch(() => null)
- // Resolve producer inputs once. Both context builds share this exact immutable
- // snapshot so niche research cannot cause evidence to drift within one turn.
- const producerEvidenceInputs: BrainProducerEvidenceInputs | null = creatorContext?.project
-  ? Object.freeze({ project: creatorContext.project })
+ // Resolve every recorded-state evidence source exactly once per turn. The intake reads
+ // each source one time and returns a frozen packet, and both context builds share that
+ // exact snapshot so niche research cannot cause evidence to drift within one turn.
+ const evidenceIntake = resolveBrainEvidenceIntake({
+  channelId: String(input.channelId || ""),
+  projectId: creatorContext?.project?.projectId || null,
+  contentBuildId: creatorContext?.project?.contentBuildId || null,
+  project: creatorContext?.project || null,
+  controls: readBrainUserControls(input.channelId),
+ })
+ const producerEvidenceInputs: BrainProducerEvidenceInputs | null = Object.keys(evidenceIntake.inputs).length
+  ? evidenceIntake.inputs
   : null
- const producerProjectId = creatorContext?.project?.projectId || null
+ const producerProjectId = evidenceIntake.projectId
  const creatorContextMetadata = () => ({
   creatorContextVersion: creatorContext?.version || null,
   creatorProfileLoadedAt: creatorContext?.provenance.profileLoadedAt || null,
@@ -792,10 +807,36 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   modelHistory = restoreOriginalModelInput && restoredHistory !== undefined
    ? restoredHistory
    : (input.history || []).slice(-8)
+  // One array feeds the trace, the assessment and the readiness gate, so all three describe
+  // exactly the records the model was shown.
+  // External research is evidence with citation ownership, but it is not prompt evidence:
+  // it reaches the model through its own research section, so it is kept out of the
+  // analytics/creator-answer parity array and only assessed and recorded.
+  const researchEvidenceRecords = buildResearchEvidenceRecords({ text: currentResearch, citations })
+  const assessedEvidenceRecords = [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords, ...renderedProducerEvidenceRecords, ...researchEvidenceRecords]
+  const evidenceAssessment = assessBrainEvidence({
+   records: assessedEvidenceRecords,
+   expectedChannelId: input.channelId,
+  })
+  // A task profile with declared requirements that the model cannot see usable evidence for
+  // is answered from the gap itself instead of inferred. Degraded evidence still answers.
+  registerTaskEvidenceRequirements()
+  const evidenceReadiness = evaluateTaskEvidenceReadiness(taskProfile.id, assessedEvidenceRecords)
+  const evidenceGapText = evidenceReadiness.status === "blocked" ? describeEvidenceGap(evidenceReadiness) : null
+  // Questions come from the same readiness result and the already-loaded context: no second
+  // storage read, and only fields the creator actually answered count as answered.
+  const answeredIntakeFields = AI_BRAIN_INTAKE_QUESTIONS
+   .filter((entry) => String(savedAiBrainContext?.[entry.id] || "").trim().length > 0)
+   .map((entry) => entry.id)
+  const evidenceQuestionPlan = planBrainEvidenceQuestions({
+   channelId: String(input.channelId || ""),
+   readiness: evidenceReadiness,
+   answeredIntakeFields,
+  })
   questionTrace.recordEvidence({
-   returned: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords, ...renderedProducerEvidenceRecords].map((record) => record.id),
-   missing: [],
-   records: [...renderedEvidenceRecords, ...renderedCreatorAnswerEvidenceRecords, ...renderedProducerEvidenceRecords],
+   returned: assessedEvidenceRecords.map((record) => record.id),
+   missing: evidenceReadiness.missing,
+   records: assessedEvidenceRecords,
   })
   questionTrace.recordContext({
    tokensEstimated: context.budget.estimatedInputTokens,
@@ -815,7 +856,11 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
       evidenceRecords: renderedEvidenceRecords,
       creatorAnswerEvidenceRecords: renderedCreatorAnswerEvidenceRecords,
       producerEvidenceRecords: renderedProducerEvidenceRecords,
+      evidenceSourceReads: evidenceIntake.sources,
      },
+     evidenceAssessment,
+     evidenceQuestionPlan,
+     researchEvidenceRecords,
      retryEvidenceMode: input.retryTurnId ? input.retryEvidenceMode || "saved" : undefined,
      retryContextContinuity,
     },
@@ -828,8 +873,13 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
   let status: "complete" | "fallback" = "fallback"
   let generationPath: BrainGenerationPath = "basic_guidance"
   let fallbackReason: BrainFallbackReason | undefined = input.allowModel ? undefined : "model_disabled"
+  if (evidenceGapText) {
+   const gapped = formatCreatorBrainResponse(evidenceGapText, input.snapshot, { requestText: input.userText })
+   response = { ...gapped, modules: formatCreatorGrowthModules(gapped, input.growthContext, input.userText) }
+   fallbackReason = "insufficient_evidence"
+  }
   let repairOutcome: BrainRepairOutcome = { attempted: false, succeeded: false, reasons: [] }
-  if (input.allowModel) {
+  if (input.allowModel && !evidenceGapText) {
    const output = await withTimeout((input.modelGenerator || defaultBrainModelGateway.generateStructuredResponse)({
     history: modelHistory || (input.history || []).slice(-8),
     userText: input.userText,
