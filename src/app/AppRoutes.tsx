@@ -20,6 +20,7 @@ const lazy = lazyRoute
 const Dashboard = lazy(() => import("../views/Dashboard"))
 const DevelopmentPage = lazy(() => import("../views/DevelopmentPage"))
 const BrainUserToolbox = lazy(() => import("../views/BrainUserToolbox"))
+const BrainCapabilityWorkspace = lazy(() => import("../views/BrainCapabilityWorkspace"))
 
 // Route-level code splitting: every top-level view is loaded on demand so the
 // initial bundle only contains the shell + the first route the user lands on.
@@ -101,6 +102,7 @@ export const AppRoutes: React.FC = () => {
     <Route path="/studio" element={<StudioHub />} />
     <Route path="/development" element={<DevelopmentPage />} />
     <Route path="/brain/toolbox" element={<BrainRouteErrorBoundary><BrainUserToolbox /></BrainRouteErrorBoundary>} />
+    <Route path="/brain/toolbox/capabilities" element={<BrainRouteErrorBoundary><BrainCapabilityWorkspace /></BrainRouteErrorBoundary>} />
     <Route path="/performance" element={<PerformanceHub />} />
     <Route path="/legacy/channelytics" element={<Channelytics />} />
     <Route path="/legacy/research-lab" element={<ResearchLab />} />
