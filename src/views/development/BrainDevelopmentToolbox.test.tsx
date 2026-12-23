@@ -15,7 +15,7 @@ import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityReg
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
-import { BrainDevelopmentToolbox } from "./BrainDevelopmentToolbox"
+import { BrainDevelopmentToolbox, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
 
 const renderToolbox = () => renderToStaticMarkup(
   <MemoryRouter>
@@ -85,6 +85,14 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain('kind: "Super Tool"')
     expect(source).toContain('kind: "Oracle agent"')
     expect(source).toContain('kind: "YouTube API"')
+  })
+
+  it("filters the read-only tool directory across Super Tool, Oracle and YouTube API registries", () => {
+    expect(filterBrainToolInventory("Creator Canvas OS").some((entry) => entry.kind === "Super Tool")).toBe(true)
+    expect(filterBrainToolInventory("hook-strategist").some((entry) => entry.kind === "Oracle agent")).toBe(true)
+    expect(filterBrainToolInventory("timeline-sequence-mapper").some((entry) => entry.kind === "Oracle tool")).toBe(true)
+    expect(filterBrainToolInventory("data.comments.manage").some((entry) => entry.kind === "YouTube API")).toBe(true)
+    expect(filterBrainToolInventory("no-such-tool-contract")).toHaveLength(0)
   })
 
   it("discloses simulated Oracle execution, browser-local trace retention and local settings persistence", () => {
