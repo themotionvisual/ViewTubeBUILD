@@ -129,6 +129,116 @@ const MetricCard: React.FC<{ metric: InventoryMetric }> = ({ metric }) => (
   </StudioTopSplitModule>
 )
 
+
+
+type ToolInventoryEntry = {
+  id: string
+  title: string
+  kind: string
+  description: string
+  metadata: string
+}
+
+const TOOL_INVENTORY_ENTRIES: ToolInventoryEntry[] = [
+  ...SUPER_TOOLS.map((tool) => ({
+    id: tool.id,
+    title: tool.title,
+    kind: "Super Tool",
+    description: tool.summary,
+    metadata: `${tool.category} · ${tool.status} · ${tool.visibility} · ${tool.sourceOfTruth}`,
+  })),
+  ...ORACLE_AGENT_PROFILES.map((agent) => ({
+    id: agent.agentId,
+    title: agent.name,
+    kind: "Oracle agent",
+    description: agent.responsibility,
+    metadata: `Allowed tools: ${agent.allowedToolIds.join(", ")} · output: ${agent.outputContractRef}`,
+  })),
+  ...ORACLE_SKILL_SPECS.map((skill) => ({
+    id: skill.skillId,
+    title: skill.skillId,
+    kind: "Oracle skill",
+    description: skill.intent,
+    metadata: `Triggers: ${skill.triggerConditions.join(", ")} · inputs: ${skill.requiredInputs.join(", ")}`,
+  })),
+  ...ORACLE_TOOL_CONTRACTS.map((tool) => ({
+    id: tool.toolId,
+    title: tool.name,
+    kind: "Oracle tool",
+    description: tool.description,
+    metadata: `${tool.category} · permission: ${tool.permission} · ${tool.inputSchemaRef} → ${tool.outputSchemaRef}`,
+  })),
+  ...ORACLE_PROMPT_TEMPLATES.map((prompt) => ({
+    id: prompt.templateId,
+    title: prompt.templateId,
+    kind: "Oracle prompt",
+    description: prompt.domainPack,
+    metadata: `Agent: ${prompt.agentId}`,
+  })),
+  ...API_CAPABILITY_REGISTRY.capabilities.map((capability) => ({
+    id: capability.key,
+    title: capability.key,
+    kind: "YouTube API",
+    description: capability.sampleAction,
+    metadata: `${capability.family} · ${capability.endpointPattern} · scopes: ${capability.requiredScopes.join(", ")} · ${capability.enabled ? "enabled" : "disabled"}`,
+  })),
+]
+
+const BrainToolInventorySearch: React.FC = () => {
+  const [query, setQuery] = React.useState("")
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  const filteredEntries = React.useMemo(() => {
+    if (!normalizedQuery) return []
+    return TOOL_INVENTORY_ENTRIES.filter((entry) =>
+      `${entry.id} ${entry.title} ${entry.kind} ${entry.description} ${entry.metadata}`.toLocaleLowerCase().includes(normalizedQuery),
+    )
+  }, [normalizedQuery])
+
+  return (
+    <div data-vt-brain-tool-inventory="true" className="grid w-full min-w-0 gap-2">
+      <StudioTopSplitModule
+        as="section"
+        sizeVariant="compact"
+        split="none"
+        title={<span>SEARCH ALL TOOL CONTRACTS</span>}
+        className="w-full min-w-0"
+      />
+      <StudioTextInput
+        sizeVariant="compact"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
+        aria-label="Search tools, agents, skills, prompts or API capabilities"
+        className="w-full min-w-0"
+      />
+      <p className="text-[10px] font-bold leading-4 text-black/65">
+        Read-only index across {SUPER_TOOLS.length} Super Tool records, {ORACLE_AGENT_PROFILES.length} Oracle agent profiles, {ORACLE_SKILL_SPECS.length} Oracle skills, {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts, {ORACLE_PROMPT_TEMPLATES.length} Oracle prompts and {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities.
+      </p>
+      {normalizedQuery ? (
+        <div aria-live="polite" className="grid min-w-0 gap-2">
+          <p className="text-[10px] font-[1000] uppercase">{filteredEntries.length} matching contracts</p>
+          {filteredEntries.length ? (
+            <ul className="grid min-w-0 gap-2">
+              {filteredEntries.map((entry) => (
+                <li key={entry.kind + ":" + entry.id} className="grid min-w-0 gap-1 border-2 border-black bg-white p-2">
+                  <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{entry.title}</span>
+                    <span className="text-[9px] font-black uppercase text-black/60">{entry.kind}</span>
+                  </div>
+                  <p className="text-[10px] font-semibold leading-4">{entry.description}</p>
+                  <p className="break-words text-[9px] font-semibold leading-4 text-black/60">{entry.metadata}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="border-2 border-black bg-white p-3 text-[10px] font-bold">No registered tool contracts match this search.</p>
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
 const WorkbenchLink: React.FC<{ to: string; title: string; description: string }> = ({ to, title, description }) => (
   <Link
     to={to}
@@ -203,6 +313,8 @@ export const BrainDevelopmentToolbox: React.FC = () => {
         System discovery · capability radar · tools · prompts · evidence · traces · models · controls
       </p>
     </header>
+
+    <BrainToolInventorySearch />
 
     <div className="grid w-full min-w-0 grid-cols-1 gap-3">
       <SupremeModule
