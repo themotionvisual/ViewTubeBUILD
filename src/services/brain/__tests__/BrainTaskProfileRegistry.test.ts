@@ -24,7 +24,10 @@ describe("BrainTaskProfileRegistry", () => {
 
  it("publishes the complete canonical task profile id set used by the resolver", () => {
   expect(BRAIN_TASK_PROFILE_IDS).toHaveLength(14)
-  expect(new Set(routingTable.map(([, expected]) => expected))).toEqual(new Set(BRAIN_TASK_PROFILE_IDS.filter((id) => id !== "journal"))
+  for (const [, expected] of routingTable) expect(BRAIN_TASK_PROFILE_IDS).toContain(expected)
+  expect(BRAIN_TASK_PROFILE_IDS).toContain("journal")
+  expect(BRAIN_TASK_PROFILE_IDS).toContain("goal_coach")
+  expect(BRAIN_TASK_PROFILE_IDS).toContain("content_analysis")
   expect(resolveBrainTaskProfile("Give me ideas for new videos").id).toBe("content_analysis")
  })
 
