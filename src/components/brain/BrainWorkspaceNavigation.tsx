@@ -1,10 +1,11 @@
 import React from "react"
-import { Activity, Brain, FolderKanban, MessageSquare, SlidersHorizontal, Sparkles } from "lucide-react"
+import { Activity, Brain, FolderKanban, MessageSquare, SlidersHorizontal, Sparkles, LayoutDashboard } from "lucide-react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { StudioSplitLeftButton } from "../../studio-ui"
 
 type WorkspaceLink = { label: string; description: string; to: string; icon: React.ReactNode }
 const WORKSPACE_LINKS: WorkspaceLink[] = [
+  { label: "Brain toolbox", description: "Open your user-facing Brain workspace", to: "/brain/toolbox", icon: <LayoutDashboard aria-hidden="true" /> },
   { label: "Brain chat", description: "Return to the Brain conversation", to: "/ai-brain", icon: <MessageSquare aria-hidden="true" /> },
   { label: "Brain command", description: "Open Brain command center", to: "/tools/brain-command-center", icon: <Brain aria-hidden="true" /> },
   { label: "Analytics", description: "Open channel analytics", to: "/analytics", icon: <Activity aria-hidden="true" /> },
@@ -24,6 +25,7 @@ export const BrainWorkspaceNavigation: React.FC<{ className?: string }> = ({ cla
       </div>
       {WORKSPACE_LINKS.map((item) => {
         const active = location.pathname === item.to ||
+          (item.to === "/brain/toolbox" && location.pathname.startsWith("/brain/toolbox")) ||
           (item.to === "/tools/brain-command-center" && location.pathname.startsWith("/tools/brain-command-center"))
         return <StudioSplitLeftButton key={item.to} data-vt-brain-part="workspace-route-link" sizeVariant="compact" icon={item.icon} selected={active} aria-current={active ? "page" : undefined} aria-label={item.label} title={item.description} onClick={() => navigate(item.to)} className="w-full min-w-0">{item.label}</StudioSplitLeftButton>
       })}
