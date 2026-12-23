@@ -55,6 +55,16 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("not the canonical runtime capability registry")
   })
 
+  it("links the canonical Studio Controls and component reference libraries", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+    const developmentSource = readFileSync(resolve(process.cwd(), "src/views/DevelopmentPage.tsx"), "utf8")
+
+    expect(source).toContain('title="FRONTEND CONTROL SYSTEM"')
+    expect(source).toContain("/development#development-component-libraries")
+    expect(developmentSource).toContain('id="development-component-libraries"')
+    expect(developmentSource).toContain("StudioControlsReconstructionLibrary")
+  })
+
   it("maps the existing creator chat interface and its reusable controls", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
@@ -178,13 +188,14 @@ describe("BrainDevelopmentToolbox", () => {
     const html = renderToolbox()
 
     expect(html).toContain('data-vt-studio-inter-module="true"')
-    expect(html.match(/data-size="supreme"/g)).toHaveLength(11)
+    expect(html.match(/data-size="supreme"/g)).toHaveLength(12)
     expect(html.match(/data-size="standard"/g)).toHaveLength(2)
-    expect(html.match(/data-vt-studio-inter-module="true"/g)).toHaveLength(13)
+    expect(html.match(/data-vt-studio-inter-module="true"/g)).toHaveLength(14)
     expect(html).toContain('role="button"')
     expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toContain("CHAT INTERFACE")
+    expect(html).toContain("FRONTEND CONTROL SYSTEM")
     expect(html).toContain("BRAIN SYSTEM MAP")
     expect(html).toContain("TOOL LIBRARY")
     expect(html).toContain("PROMPT STUDIO")
