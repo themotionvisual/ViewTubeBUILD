@@ -47,10 +47,10 @@ The GitHub contents API returned these current directory counts:
 
 | Directory | Files | Production/source files | Tests |
 |---|---:|---:|---:|
-| `src/services/brain` | 168 | 138 | 30 |
-| `src/components/brain` | 68 | 43 | 25 |
+| `src/services/brain` | 300 | 163 | 137 |
+| `src/components/brain` | 83 | 51 | 32 |
 
-These are directory entry counts at the audit baseline, not a claim that every file is reachable or operational. Nested runtime and Oracle directories are additional, separately inventoried surfaces.
+These recursive tree counts include nested directories and tests. They are not a claim that every source file is reachable or operational.
 
 The Brain runtime directory contains:
 - `BrainRuntime.ts`
@@ -433,3 +433,171 @@ Observed failure details:
 - Conversation handoff contract fails because the generated resource directory is stale and asks for `npm run generate:resource-directory`.
 
 These are the current repository baseline blockers observed on the default head, not findings caused by the documentation-only audit. The full-suite result must be refreshed after the run completes. Brain-specific focused tests and the Brain quality-loop gate passed in this run, but that does not certify all Brain runtime paths or browser behavior.
+
+
+## 16. Full repository-tree and route-registry reconciliation
+
+The recursive Git tree at the audited SHA returned 4,925 entries (not truncated). This provides a more accurate recursive count than the direct-directory listing in section 2.1. Correct the source-footprint table as follows:
+
+| Directory | Recursive files | Production/source | Tests |
+|---|---:|---:|---:|
+| `src/services/brain` | 300 | 163 | 137 |
+| `src/components/brain` | 83 | 51 | 32 |
+
+The earlier counts in section 2.1 were direct directory entries only and excluded nested files. The recursive counts above supersede them.
+
+### 16.1 Page registry and navigation exposure
+
+`src/app/pageRegistry.ts` contains 72 literal page entries and spreads 25 entries from `src/app/pageRegistry.capabilities-snippet.ts`, for **97 registered page entries**:
+
+| Lifecycle | Count |
+|---|---:|
+| Production | 35 |
+| Legacy | 12 |
+| Lab | 50 |
+| **Total** | **97** |
+
+Only nine literal page entries are `top-nav`. Seven production routes are explicitly hidden from the main navigation, including `/brain-controls`. The Development route and Internal Tools route are hidden/lab. All 25 capability detail routes are hidden/lab.
+
+`src/app/AppRoutes.tsx` has 73 literal `Route` declarations including the wildcard. It also mounts `CAPABILITY_ROUTES`, which adds the `/capabilities` hub and 25 detail routes. Route registration, page-registry metadata and navigation exposure are therefore separate dimensions that must be reconciled in the new explorer.
+
+`src/views/developmentPathCatalog.ts` already combines page-registry entries, a Capability Hub entry, 12 internal tool destinations and 14 API/proxy paths. This is a useful existing route/infrastructure inventory, but it is not yet a Brain-specific capability catalogue.
+
+### 16.2 Capability scaffold registry and route defect
+
+`src/features/capabilities/registry.ts` contains 25 roadmap candidates. Its current classification counts are:
+- 2 classified `C` (partial).
+- 23 classified `unverified`.
+
+`src/flags/featureFlags.ts` defines 25 corresponding capability flags. Only `channel-intelligence-engine` and `evidence-connected-brain` are in the `IMPLEMENTED_PREVIEW` set. Both page implementations explicitly retain review-preview wiring; the Evidence-Connected page starts with an empty supplied evidence pack and recognizes an endpoint-not-wired state. These are partial review previews, not production-certified capabilities.
+
+All 25 page files exist in the recursive tree, but their filenames are PascalCase/camelCase names such as:
+- `ChannelIntelligenceEnginePage.tsx`
+- `EvidenceConnectedBrainPage.tsx`
+- `ChannelContextIntakePage.tsx`
+- `PromptLibraryHandoffPage.tsx`
+
+**Critical route-loader mismatch:** `src/app/capabilitiesRoutes.tsx` uses `import.meta.glob("../features/capabilities/**/*Page.tsx")`, but `pageLoader(slug)` constructs `../features/capabilities/${slug}/${slug}Page.tsx`. None of the 25 actual filenames match that lowercase slug-derived filename. The detail routes are registered, but the lazy loader cannot find their modules and throws. Use the canonical `files.page` metadata or a verified slug-to-module map, and add a route contract test before exposing any of these pages.
+
+The hub route `/capabilities` itself exists and displays the 25 candidates with flags and A/B/C/D-style classification. It is a scaffold index, not a universal live capability registry.
+
+### 16.3 Separate API capability registry
+
+`src/services/youtube/apiCapabilityRegistry.ts` defines nine YouTube API capabilities across Data API v3, Analytics API v2 and Reporting API v1:
+- `data.channel.profile`
+- `data.videos.list`
+- `data.playlistItems.list`
+- `data.comments.manage`
+- `data.uploads.manage`
+- `analytics.reports.video`
+- `analytics.reports.channel`
+- `reporting.jobs.manage`
+- `analytics.reports.monetary`
+
+Each entry contains endpoint family, scopes, supported account contexts, associated tools, fallback behavior and enabled state. This is an API adapter capability registry, distinct from Brain reasoning capabilities and Super Tools. It belongs in the developer API/permission explorer.
+
+## 17. Additional tool and toolbox discoveries
+
+### 17.1 Super Tool mountability correction
+
+The Super Tool registry has 16 definitions. The view registry mounts 12 destinations: 11 mounted internal tools plus the supporting Creator Vault utility. Four editor-bound tools are not separate mounted pages and must remain inside VT_E1's canonical editor boundary:
+- Motion Scene Builder.
+- Timeline Asset Vault Dock.
+- Template and Foley Forge.
+- Caption and FX Pipeline.
+
+The `/tools` index explicitly describes its surfaces as working prototypes and warns that some boards are seeded with example rows. The toolbox must display prototype/sample-data warnings and must not present seeded rows as live creator data.
+
+### 17.2 Oracle is a separate editor agent/tool contract system
+
+Oracle currently defines:
+- 7 agent profiles.
+- 7 skill specifications.
+- 7 tool contracts.
+- A creative-quality rubric and suggestion/result schemas.
+
+However, the current `runManualOracleJob` implementation does not call a model or execute the declared tool handlers. It builds prompts, sleeps for 220ms, generates three deterministic suggestion variants from hard-coded quality formulas, and returns them. Its queue is created in-memory. Therefore the Oracle UI should currently classify this path as a simulated prototype/contract demonstration, not as an operational multi-agent AI executor.
+
+### 17.3 Generic SubToolbox registry
+
+`src/components/subtoolbox/registry.ts` defines 84 component families, seven reusable SubToolbox recipes, explicit interaction-state vocabulary and five migration waves. Recipe states currently include four ready, two prototype and one migrating. Migration waves 1–2 are marked complete, wave 3 migrating, and waves 4–5 planned. This is a reusable UI/workbench composition registry, not an AI tool registry.
+
+### 17.4 Action packets and handoffs
+
+`src/services/superToolActionPackets.ts` creates structured action packets, generation records, ContentBuild tool input/output records, workflow chains and handoff packets. It stores Brain command actions in localStorage. `src/services/brainHandoffInbox.ts` stores handoffs in localStorage with a 500-item cap. These are real orchestration/handoff footholds, but their local persistence and review/approval states must be visible; they are not equivalent to durable server execution receipts.
+
+## 18. Prompt Library and registry distinction
+
+`buildCreatorBrainPromptCards()` currently returns 19 hard-coded creator-facing prompt cards in `src/services/aiBrainCommandInterface.ts`. `BrainPromptLibrary.tsx` receives these cards as props and supports filtering, categories, selection and edit-first callbacks. It is a prompt launcher, not a full prompt source editor or version-management UI.
+
+Other distinct prompt systems:
+- `BrainPromptGovernance.ts` — 11 prompt-family governance definitions.
+- `BrainTaskProfileRegistry.ts` — 14 task profiles and task-specific instruction fragments.
+- `src/services/ai/promptRegistry.ts` — in-memory versioned prompt map; current code search found `registerPrompt` usage in its tests only, with no production registration/caller identified.
+- `docs/specifications/prompt-registry.json` — inventory metadata, not a runtime prompt store.
+- `src/features/video-director/promptCompiler.ts` — separate schema-validated semantic video-director plan compiler.
+- `src/services/oracle/prompts.ts` — Oracle-specific prompt templates.
+- Legacy prompt constants and Gemini exports in the older prompt/generation modules.
+
+The Prompt Studio must expose these as separate source types and identify actual production callsites before describing any prompt as active.
+
+## 19. Settings and persistence gap
+
+The current Brain Controls page exposes 12 creator policy fields and six engine controls (18 total). It reads and writes `BrainUserControls` and `BrainEngineControls` through their existing browser storage mechanisms and requires explicit Save for changes.
+
+A server-side `server/brain-settings-store.mjs` exists with three record kinds (`brain-controls`, `style-profile`, `working-context`), revision checks, tombstones and concurrency protection. Its own source comment says it is **not yet routed**. Do not imply that the current Brain Controls page is using this durable server store.
+
+This gives the Settings workbench a concrete migration/parity task: show the actual active persistence owner and distinguish local draft/settings state from server-persisted state.
+
+## 20. Orphaned and unreachable Brain modules
+
+The current source inventory and `docs/05_unreachable_module_decisions.csv` identify candidates requiring explicit disposition. The CSV is an earlier static reachability audit and must be refreshed against the exact current SHA before any deletion. Its Brain-specific entries include:
+- `BrainAnalyticsEvidence.ts` — no importers; previously designated as an analytics evidence integration point.
+- `BrainAnswerQuality.ts` — test-only golden-answer harness.
+- `BrainAttributionChain.ts` — test-only; candidate for outcome lineage.
+- `BrainAudienceBridge.ts` — test-only; likely superseded by `EvidenceIntelligenceResolver`.
+- `BrainCheckpointPolicy.ts` — no importers; overlaps algorithm monitoring schedule.
+- Duplicate `BrainHandoffInbox.ts` — distinct from the live `src/services/brainHandoffInbox.ts`.
+- `BrainHealthSnapshot.ts` and `BrainHealthPanel.tsx` — currently no production caller found; existing task plan says wiring/certification remains open.
+- `BrainRecommendationDecisionLedger.ts` — test-only; candidate for decision/outcome learning integration.
+- `BrainStatisticsBridge.ts` — test-only; candidate for retirement if parity with deterministic analytics resolver is confirmed.
+- `BrainWorkflowRecipes.ts` — no importers; overlaps other workflow recipe/recommendation owners.
+
+Do not automatically expose or delete these. The Capability Radar should display the evidence for each classification and the chosen disposition.
+
+## 21. Trace durability verification
+
+`BrainTrace.ts` defaults to its browser-local sink, with a 200-record retention cap. Repository code search found `setBrainTraceSink` only in tests; no production installation of a server-backed sink was found. `listBrainTraces` is consumed by `BrainRuntimeSnapshot`, so the runtime panel can show available local trace data, but cross-session/server durability is not established.
+
+The trace inspector should therefore display its actual storage source and retention limits and should not claim a durable audit history.
+
+## 22. Branch-donor reconciliation snapshot
+
+Comparisons were made against the current default head without merging donor branches:
+- `codex/brain-context-gate-and-evidence-explorer-2026-11-14`: 73 commits ahead and 2,884 behind; divergent. Contains historical reconciliation docs and Brain source/test edits. Selective inspection only.
+- `audit/ai-brain-consolidation-2026-11-15`: 99 ahead and 2,884 behind; divergent. Contains detailed historical inventories and PR dispositions, but targets an older `master/consolidated-feature-integration` baseline.
+- `codex/ai-brain-workspace-phase3c`: 27 ahead and 5,007 behind; divergent; small composer/prompt/capability UI changes and contracts.
+- `codex/ai-brain-prompt-library-ux-2026-10-24`: 1 ahead and 5,283 behind; only a test change in the compare result.
+- `codex/brain-f06-f07-accessible-capability-launcher-v2` and `codex/ai-brain-studio-workspace-rebuild`: behind current default with no unique commits in the compare result.
+
+No donor branch is safe to merge wholesale. Historical docs are reference material only; harvest exact behavior and tests after current-source comparison.
+
+## 23. Current default-branch test baseline — Brain-specific failures
+
+GitHub Actions run [51357554846](https://github.com/ViewtubeConor/Viewtube/actions/runs/51357554846), run 1625, completed with failure at the audited default SHA. In addition to the repository-wide failures listed in section 15, the full-suite log reports Brain-related failures including:
+
+- `aiBrainCommandInterface.test.ts`: 1 failed test.
+- `brainOrchestrator.test.ts`: 1 failed test (generic model answer repair/fallback).
+- `AIBrainCommandInterface.test.tsx`: 16 failed tests.
+- `BrainTurnEvidenceRibbon.test.tsx`: 2 failed tests; another duplicate suite has 6 failures.
+- `creatorProfileSync.test.ts`: 11 failed tests.
+- `CreatorAnswerEvidence.scope.test.ts`: 4 failed tests.
+- `CreatorAnswerEvidenceEligibility.test.ts`: 4 failed tests.
+- `EvidenceProducer.test.ts`: 8 failed tests.
+- `BrainComposerDock.test.tsx`: 1 failed test.
+- `BrainChatPrimitives.test.tsx`: 1 failed test.
+- `BrainSettingsControls.test.tsx`: 1 failed test.
+- `BrainWorkspaceNavigation.test.tsx`: 1 failed test.
+
+The same run did pass the Brain quality-loop gate and `PromptEvidenceIntegrity.test.ts`, among other jobs. This is not a contradiction: those are narrower scopes. The full-suite failures must be triaged by root cause (real behavior regression, stale assertion, test-environment API gap or unrelated dependency) before rebuilding the affected surfaces. Do not label all of them as product defects without inspecting the individual assertion and runtime behavior.
+
