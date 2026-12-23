@@ -48,3 +48,26 @@ The first slice establishes the route, workspace navigation, user-facing landing
 - Exposing raw traces or internal provider contracts as user-facing features.
 - Claiming that a registered, planned or connected capability is necessarily available in every user context.
 - Reworking the existing developer toolbox as though it were the product UI.
+
+
+## Capability discovery wave — 2026-12-23
+
+A dedicated creator-facing capability discovery page is now added at /brain/toolbox/capabilities.
+
+- Capabilities are grouped by creator outcomes: understand your channel, plan your next move, create better content, and keep your Brain in context.
+- Labels and descriptions translate internal capability definitions into creator language. Internal IDs, evidence section names, invocation limits and registry status are not shown.
+- Search reuses the canonical capability registry and its existing filter helper; no duplicate catalogue is created.
+- “Prepare request” carries the existing guided prompt into /ai-brain using the existing draft handoff. It does not execute a capability or bypass Brain permissions/evidence checks.
+- The page is reachable from the Brain Toolbox home and the existing Brain workspace navigation.
+- Availability is described honestly: the Brain checks access and available information when the user sends a request; this page does not imply that a capability ran or is universally ready.
+
+### Remaining product waves
+
+1. Dedicated Knowledge & Memory workspace over canonical creator context and governed learning owners.
+2. User-facing research/evidence pages that explain what supports an answer, what is missing and where information came from, without raw trace or registry views.
+3. Prompt and instruction management, but only for prompt owners that support safe editing, versioning and persistence.
+4. User-facing activity and conversation history over canonical saved turns and action receipts.
+5. Consolidated Brain settings/connected-services navigation with clear access and approval boundaries.
+6. Mobile/desktop rendered review and accessibility certification of the complete workspace.
+
+The capability discovery slice adds no runtime, store, registry, evidence engine, tool executor or new permission state.
