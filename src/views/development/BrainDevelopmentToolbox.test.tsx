@@ -54,6 +54,18 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain("not the canonical runtime capability registry")
   })
 
+  it("shows the canonical evidence owner coverage and epistemic state contract", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain("EVIDENCE OWNER COVERAGE")
+    expect(html).toContain("LIVE PRODUCER")
+    expect(html).toContain("DEFERRED OWNER")
+    expect(html).toContain("EPISTEMIC STATES")
+    expect(html).toContain("CONFLICTING")
+    expect(html).toContain("creator-confirmed")
+    expect(html).toContain("youtube-read")
+  })
+
   it("exposes a searchable read-only directory across distinct tool contracts", () => {
     const html = renderToolbox()
 
