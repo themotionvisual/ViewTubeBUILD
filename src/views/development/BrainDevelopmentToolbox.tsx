@@ -197,7 +197,7 @@ const ToolInventorySearch: React.FC<{
       as="section"
       sizeVariant="compact"
       split="none"
-      title={<span>SEARCH ALL TOOL CONTRACTS</span>}
+      title="SEARCH ALL TOOL CONTRACTS"
       className="w-full min-w-0"
     />
     <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
@@ -208,7 +208,7 @@ const ToolInventorySearch: React.FC<{
       sizeVariant="compact"
       value={query}
       onChange={(event) => onQueryChange(event.target.value)}
-      placeholder="SEARCH BY NAME OR ID"
+      placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
       aria-label="Search tools, agents, skills, prompts or API capabilities"
       className="w-full min-w-0"
     />
@@ -607,6 +607,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] font-semibold leading-4 text-black/65">Missing is never zero. Stale, missing and conflicting records cannot be presented as usable current evidence. Inferred, hypothesis and estimate are not measured facts.</p>
+            <p className="text-[9px] font-black uppercase">Example source states: {EVIDENCE_EPISTEMIC_STATES.filter((state) => state === "creator-confirmed" || state === "youtube-read").join(" · ")}</p>
           </StandardModule>
           <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
         </StandardModule>
@@ -672,7 +673,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
                   <p className="break-all text-[9px] font-bold">{model.id}</p>
                   <p className="text-[9px] font-semibold text-black/70">SELECTABLE: {model.selectable ? "YES" : "NO"} · LIFECYCLE: {model.lifecycle} · FAMILY: {model.family} · TIER: {model.tier}</p>
                   <p className="break-words text-[9px] font-semibold text-black/70">CAPABILITIES: {model.capabilities.join(" · ")}</p>
-                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
+                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source === "legacy-app-estimate" ? "legacy-app-estimate" : model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
                 </article>
               ))}
               {candidateModels.map((model) => (
