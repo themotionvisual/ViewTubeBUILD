@@ -111,7 +111,7 @@ const TOOL_INVENTORY: ToolInventoryEntry[] = [
 
 const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "RUNTIME", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
-  { label: "ROADMAP", value: CAPABILITIES.length, detail: `${partialRoadmapCount} partial review previews · ${unverifiedRoadmapCount} unverified candidates.` },
+  { label: "ROADMAP", value: CAPABILITIES.length, detail: `${partialRoadmapCount} PARTIAL PREVIEWS · ${unverifiedRoadmapCount} UNVERIFIED candidates.` },
   { label: "SUPER TOOLS", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
   { label: "ORACLE", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
   { label: "YOUTUBE API", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
