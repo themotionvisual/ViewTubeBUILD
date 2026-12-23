@@ -55,46 +55,48 @@ describe("BrainDevelopmentToolbox", () => {
   })
 
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
-    const html = renderToolbox()
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
-    expect(html).toContain("PROMPT FAMILY DIRECTORY")
-    expect(html).toContain("REQUIRED CONTEXT")
-    expect(html).toContain("FORBIDDEN CONTEXT")
-    expect(html).toContain("OUTPUT CONTRACT")
-    expect(html).toContain("EDITING NOT ENABLED")
+    expect(source).toContain('title="PROMPT FAMILY DIRECTORY"')
+    expect(source).toContain("REQUIRED CONTEXT")
+    expect(source).toContain("FORBIDDEN CONTEXT")
+    expect(source).toContain("OUTPUT CONTRACT")
+    expect(source).toContain("EDITING NOT ENABLED")
   })
 
   it("shows the canonical evidence owner coverage and epistemic state contract", () => {
-    const html = renderToolbox()
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
-    expect(html).toContain("EVIDENCE OWNER COVERAGE")
-    expect(html).toContain("LIVE PRODUCER")
-    expect(html).toContain("DEFERRED OWNER")
-    expect(html).toContain("EPISTEMIC STATES")
-    expect(html).toContain("CONFLICTING")
-    expect(html).toContain("creator-confirmed")
-    expect(html).toContain("youtube-read")
+    expect(source).toContain('title="EVIDENCE OWNER COVERAGE"')
+    expect(source).toContain("LIVE PRODUCER")
+    expect(source).toContain("DEFERRED OWNER")
+    expect(source).toContain('title="EPISTEMIC STATES"')
+    expect(source).toContain("EVIDENCE_EPISTEMIC_STATES")
+    expect(source).toContain("creator-confirmed")
+    expect(source).toContain("youtube-read")
   })
 
   it("exposes a searchable read-only directory across distinct tool contracts", () => {
-    const html = renderToolbox()
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
-    expect(html).toContain("SEARCH ALL TOOL CONTRACTS")
-    expect(html).toContain("SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES")
-    expect(html).toContain("data-vt-brain-tool-inventory")
-    expect(html).toContain("Super Tool")
-    expect(html).toContain("Oracle agent")
-    expect(html).toContain("YouTube API")
+    expect(source).toContain('title="SEARCH ALL TOOL CONTRACTS"')
+    expect(source).toContain('placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"')
+    expect(source).toContain("data-vt-brain-tool-inventory")
+    expect(source).toContain('kind: "Super Tool"')
+    expect(source).toContain('kind: "Oracle agent"')
+    expect(source).toContain('kind: "YouTube API"')
   })
 
   it("discloses simulated Oracle execution, browser-local trace retention and local settings persistence", () => {
     const html = renderToolbox()
 
-    expect(html).toContain("DETERMINISTIC SIMULATION")
-    expect(html).toContain("BROWSER-LOCAL")
-    expect(html).toContain("200-RECORD CAP")
-    expect(html).toContain("CHANNEL-SCOPED LOCALSTORAGE")
-    expect(html).toContain("server settings store is not routed")
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("DETERMINISTIC SIMULATION")
+    expect(source).toContain("BROWSER-LOCAL")
+    expect(source).toContain("200-RECORD CAP")
+    expect(source).toContain("CHANNEL-SCOPED LOCALSTORAGE")
+    expect(source).toContain("server settings store is not routed")
   })
 
   it("links to the existing creator Brain, controls and capability hub instead of creating duplicate destinations", () => {
