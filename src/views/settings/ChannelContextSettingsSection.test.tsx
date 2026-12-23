@@ -337,4 +337,61 @@ describe("ChannelContextSettingsSection server profile synchronization", () => {
       ?.querySelector("input") as HTMLInputElement | null
     expect(nameField?.value).toBe("Channel B Server")
   })
+
+  it("keeps an offline edit queued and durably syncs it after retry", async () => {
+    const request = vi.fn()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockImplementation(async (_input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === "GET") {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ creatorProfile: serverEnvelope("channel-a", "", 0) }),
+          } as Response
+        }
+        const mutation = JSON.parse(String(init?.body || "{}")) as { clientMutationId?: string }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            clientMutationId: mutation.clientMutationId,
+            creatorProfile: serverEnvelope("channel-a", "Recovered local profile", 1),
+          }),
+        } as Response
+      })
+    vi.stubGlobal("fetch", request)
+
+    await act(async () => {
+      root.render(<ChannelContextSettingsSection channelId="channel-a" />)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(host.textContent).toMatch(/offline/i)
+
+    const field = Array.from(host.querySelectorAll("label"))
+      .find((item) => item.textContent?.includes("What is your channel name?"))
+      ?.querySelector("input") as HTMLInputElement | null
+    if (!field) throw new Error("Could not find the channel name field.")
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")?.set
+    setter?.call(field, "Recovered local profile")
+    await act(async () => {
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+      field.dispatchEvent(new Event("change", { bubbles: true }))
+    })
+
+    const queued = JSON.parse(storage.getItem("vt_brain_creator_profile_sync_queue_v1") || "{}")
+    expect(queued["channel-a"]?.profile.identity.name).toBe("Recovered local profile")
+
+    const retry = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Retry sync"))
+    expect(retry).toBeTruthy()
+    await act(async () => {
+      retry?.click()
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+
+    expect(request).toHaveBeenCalledTimes(3)
+    expect(JSON.parse(storage.getItem("vt_brain_creator_profile_sync_queue_v1") || "{}")["channel-a"]).toBeUndefined()
+    expect(host.textContent).toContain("Synced with your Creator Brain profile.")
+  })
+
 })
