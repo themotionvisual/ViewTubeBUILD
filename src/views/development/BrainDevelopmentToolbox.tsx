@@ -152,17 +152,6 @@ export const BRAIN_TOOL_INVENTORY: ToolInventoryEntry[] = [
   })),
 ]
 
-export const filterBrainToolInventory = (query: string): ToolInventoryEntry[] => {
-  const normalizedQuery = query.trim().toLocaleLowerCase()
-  if (!normalizedQuery) return TOOL_INVENTORY
-  return TOOL_INVENTORY.filter((entry) =>
-    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
-      .join(" ")
-      .toLocaleLowerCase()
-      .includes(normalizedQuery),
-  )
-}
-
 export const filterBrainToolInventory = (query: string = ""): ToolInventoryEntry[] => {
   const normalizedQuery = query.trim().toLowerCase()
   if (!normalizedQuery) return BRAIN_TOOL_INVENTORY
@@ -326,8 +315,6 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       window.removeEventListener("vt_brain_active_control_channel_changed", refresh)
     }
   }, [])
-  const filteredToolInventory = filterBrainToolInventory(toolQuery)
-
   return (
   <section
     aria-label="Brain Development Toolbox"
@@ -345,7 +332,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       query={toolQuery}
       onQueryChange={setToolQuery}
       matchCount={filteredToolInventory.length}
-      totalCount={TOOL_INVENTORY.length}
+      totalCount={BRAIN_TOOL_INVENTORY.length}
     />
 
     <div className="grid w-full min-w-0 grid-cols-1 gap-3">
