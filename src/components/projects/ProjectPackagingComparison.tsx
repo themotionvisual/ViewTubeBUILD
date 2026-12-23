@@ -40,19 +40,19 @@ export default function ProjectPackagingComparison({ project }: { project: Proje
    <p className="text-sm">Does each pair make a clear promise that the video delivers?</p>
    {concept && <p className="break-words text-sm">Video concept: {concept}</p>}
    {project.plan?.audience && typeof project.plan.audience === "string" && <p className="break-words text-sm">Audience: {project.plan.audience}</p>}
-   <Link className="text-sm underline" to={\`/script-architect?\${new URLSearchParams({ projectId: project.id })}\`}>Review project script</Link>
+   <Link className="text-sm underline" to={`/script-architect?${new URLSearchParams({ projectId: project.id })}`}>Review project script</Link>
   </div>
   <div className="grid gap-4 md:grid-cols-2">
    {(["a", "b"] as const).map(slot => {
     const option = comparison[slot]
-    const label = \`Option \${slot.toUpperCase()}\`
+    const label = `Option ${slot.toUpperCase()}`
     return <fieldset key={slot} className="min-w-0 space-y-3 rounded-xl border border-black p-3">
      <legend className="px-2 font-bold">{label}</legend>
      <label className="block text-sm font-semibold">Video title
-      <SubToolboxInput aria-label={\`\${label} title\`} value={option.title} onChange={event => edit(slot, { title: event.target.value })} />
+      <SubToolboxInput aria-label={`${label} title`} value={option.title} onChange={event => edit(slot, { title: event.target.value })} />
      </label>
      <label className="block text-sm font-semibold">Thumbnail image URL (HTTPS)
-      <SubToolboxInput aria-label={\`\${label} thumbnail URL\`} value={option.thumbnailUrl} onChange={event => edit(slot, { thumbnailUrl: event.target.value })} />
+      <SubToolboxInput aria-label={`${label} thumbnail URL`} value={option.thumbnailUrl} onChange={event => edit(slot, { thumbnailUrl: event.target.value })} />
      </label>
      <PhonePreview key={option.thumbnailUrl} option={option} />
      <label className="flex items-center gap-2 text-sm">
