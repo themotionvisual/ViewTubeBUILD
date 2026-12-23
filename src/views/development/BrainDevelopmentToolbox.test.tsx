@@ -16,7 +16,7 @@ import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernanc
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
-import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
+import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory, filterLegacyPromptExports } from "./BrainDevelopmentToolbox"
 
 const renderToolbox = () => renderToStaticMarkup(
   <MemoryRouter>
@@ -122,6 +122,11 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("filterLegacyPromptExports")
     expect(source).toContain("legacyPrompt.content")
     expect(source).toContain("LEGACY PROMPT EXPORTS")
+  })
+
+  it("searches legacy prompt exports by source id and full prompt text", () => {
+    expect(filterLegacyPromptExports("SCULPTING_ENGINE").some((entry) => entry.id === "SCULPTING_ENGINE_SYSTEM_PROMPT")).toBe(true)
+    expect(filterLegacyPromptExports("no-such-legacy-prompt")).toHaveLength(0)
   })
 
   it("reports the actual runtime prompt registry population", () => {
