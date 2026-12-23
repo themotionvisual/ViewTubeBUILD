@@ -543,11 +543,35 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       >
         <StandardModule title="MODEL AVAILABILITY" description="Selectable models, candidates and provider verification are different states." defaultOpen>
           <p className="text-xs font-bold leading-5">
-            {selectableModels.length} selectable models · {candidateModels.length} candidate model · {unverifiedModels} unverified availability records.
+            {selectableModels.length} selectable models · {candidateModels.length} candidate models · {unverifiedModels} unverified availability records.
           </p>
           <p className="text-xs font-bold leading-5 text-black/70">
             Legacy application pricing values are estimates, not provider-verified prices. Credential secrets are never rendered in this overview.
           </p>
+          <StandardModule title="MODEL CATALOGUE" description="Read-only model metadata from the canonical model governance registry." defaultOpen>
+            <div className="grid min-w-0 gap-2">
+              {Object.values(GEMINI_MODEL_REGISTRY).map((model) => (
+                <article key={model.id} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{model.displayName}</span>
+                    <span className="text-[9px] font-black">{model.availability.toUpperCase()}</span>
+                  </div>
+                  <p className="break-all text-[9px] font-bold">{model.id}</p>
+                  <p className="text-[9px] font-semibold text-black/70">SELECTABLE: {model.selectable ? "YES" : "NO"} · LIFECYCLE: {model.lifecycle} · FAMILY: {model.family} · TIER: {model.tier}</p>
+                  <p className="break-words text-[9px] font-semibold text-black/70">CAPABILITIES: {model.capabilities.join(" · ")}</p>
+                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
+                </article>
+              ))}
+              {candidateModels.map((model) => (
+                <article key={model.id} className="grid min-w-0 gap-1 border-2 border-dashed border-black p-2">
+                  <span className="text-[10px] font-[1000] uppercase">{model.displayName}</span>
+                  <p className="break-all text-[9px] font-bold">{model.id}</p>
+                  <p className="text-[9px] font-black uppercase">CANDIDATE MODEL · NOT SELECTABLE · AVAILABILITY {model.availability}</p>
+                  <p className="text-[9px] font-semibold text-black/70">CAPABILITIES: {model.capabilities.join(" · ")}</p>
+                </article>
+              ))}
+            </div>
+          </StandardModule>
         </StandardModule>
       </SupremeModule>
 
