@@ -150,13 +150,13 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
          </div>
 
          <div className="grid min-w-0 gap-2 border-t-2 border-black pt-2">
-          <h4 className="text-[10px] font-[1000] uppercase">Canonical assessment of in-scope records</h4>
+          <h4 className="text-[10px] font-[1000] uppercase">CANONICAL EVIDENCE ASSESSMENT · IN-SCOPE RECORDS</h4>
           {records.length === 0 ? <p className="text-[10px] font-bold">NOT ASSESSED: no typed evidence records were captured. A missing typed receipt is not a successful empty source read.</p> : null}
           {foreignRecords.length ? <p className="border-2 border-black bg-[#FFDD00]/25 p-2 text-[10px] font-bold">SCOPE MISMATCH: {foreignRecords.length} record(s) name another channel. They remain visible for diagnosis but are excluded from the active-channel assessment.</p> : null}
           {assessment ? <><p className="text-[10px] font-bold">{assessment.value}</p>{assessment.meaning.map((meaning) => <p key={meaning} className="break-words border border-black/30 p-2 text-[9px] font-bold">{meaning}</p>)}</> : null}
           {assessment?.byOwner.length ? (
            <div className="grid min-w-0 gap-1">
-            {assessment.byOwner.map((dossier) => (
+            {assessment?.byOwner.map((dossier) => (
              <div key={dossier.owner} className="flex min-w-0 flex-wrap items-center justify-between gap-2 border border-black px-2 py-1 text-[9px] font-bold">
               <span>{dossier.owner}</span>
               <span>{dossier.usability.toUpperCase()} · {dossier.usableCount}/{dossier.recordCount} usable</span>
@@ -185,7 +185,7 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
          </div>
 
          {visibleRecords.length ? visibleRecords.map((record) => {
-          const dossier = assessment?.byOwnerRecord[record.owner]
+          const dossier = record.channelId && record.channelId !== activeChannelId ? undefined : assessment?.byOwnerRecord[record.owner]
           return (
            <details key={record.id} className="min-w-0 border-2 border-black bg-white">
             <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2 p-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-black">
@@ -250,7 +250,7 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
        )}
        {selectedTrace && records.length === 0 ? (
         <p role="status" className="border-2 border-black bg-[#FFDD00]/25 p-3 text-[10px] font-bold">
-         {selectedTrace.evidence.records === undefined ? "No typed evidence receipt was captured in this trace. This is not proof that the source was read and returned zero records." : "An explicit typed evidence receipt contains zero records. This does not establish that every requested source was read successfully."}
+         {selectedTrace.evidence.records === undefined ? "No typed evidence receipt was captured in this trace; this does not mean the source was read successfully and returned zero records." : "An explicit typed evidence receipt contains zero records. This does not establish that every requested source was read successfully."}
         </p>
        ) : null}
       </section>
