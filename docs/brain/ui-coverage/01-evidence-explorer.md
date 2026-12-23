@@ -1,6 +1,6 @@
 # Evidence Explorer & Evidence Health
 
-**Status:** Proposed; not implemented  
+**Status:** Consolidated implementation in draft PR #302; not merged or verified  
 **Priority:** P1  
 **Destination:** Existing Brain Hub; exact route to verify
 
