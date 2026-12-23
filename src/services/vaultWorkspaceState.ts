@@ -23,34 +23,34 @@ export type VaultWorkspaceModuleId =
  | "relationship-review"
  | "inspector"
 
-// Library-first: CSS `order` follows this sequence inside each layout column,
-// so the Asset Library must lead and secondary tools (Import & Tags, Text
-// Editor, Workspace Notes) follow it (RH-UX126/127, checkpoint "Asset Library
-// is reachable without scrolling through configuration modules").
+// Organization simplification 2026-12-23: library + specialist workbenches.
+// Retired from default order: import-tags, health-center, relationship-review, inspector, workspace-notes.
 export const DEFAULT_VAULT_MODULE_ORDER: VaultWorkspaceModuleId[] = [
  "asset-library",
  "image-workbench",
  "video-workbench",
  "compare-versions",
- "import-tags",
  "text-editor",
- "workspace-notes",
  "task-center",
+]
+
+/** Modules removed from Vault chrome (typed for migration of saved workspaces). */
+export const RETIRED_VAULT_MODULES: VaultWorkspaceModuleId[] = [
+ "import-tags",
  "health-center",
  "relationship-review",
  "inspector",
+ "workspace-notes",
+ "navigator",
+ "explorer",
+ "asset-operations",
 ]
 
-// The default workspace exposes only the recurring creator workflow.
-// Advanced editors, history, activity and review tools remain available in
-// Workspace Layout and can be enabled without losing their data or services.
 export const DEFAULT_VAULT_VISIBLE_MODULES: VaultWorkspaceModuleId[] = [
  "asset-library",
- "import-tags",
- "inspector",
+ "text-editor",
 ]
 
-// Workspace preferences expose active tools only; legacy scratchpads remain stored for export.
 export const VAULT_WORKSPACE_PICKER_MODULES: VaultWorkspaceModuleId[] = DEFAULT_VAULT_MODULE_ORDER.filter(
  (id) => id !== "workspace-notes",
 )
@@ -69,8 +69,6 @@ const PREVIOUS_DEFAULT_VAULT_VISIBLE_MODULES = [
  "inspector",
 ].join("|")
 
-// Pre-2026-11-24 default order. Saved workspaces that still carry it were never
-// rearranged by the creator, so they adopt the Library-first default.
 const PREVIOUS_DEFAULT_VAULT_MODULE_ORDER = [
  "workspace-notes", "import-tags", "text-editor", "asset-library", "image-workbench", "video-workbench",
  "compare-versions", "task-center", "health-center", "relationship-review", "inspector",
@@ -175,26 +173,29 @@ export const readVaultWorkspaceState = (): VaultWorkspaceState => {
 
   const rawVisible = Array.isArray(parsed.visibleModules) ? parsed.visibleModules : [...DEFAULT_VAULT_VISIBLE_MODULES]
   const rawOrder = Array.isArray(parsed.moduleOrder) ? parsed.moduleOrder : []
-  // A workspace is legacy when it predates the Import & Tags split OR still
-  // references a retired full-page module id. Saved states that already carry
-  // importTagsMode can still contain retired ids (navigator/explorer/
-  // asset-operations/spectrum-tags/import-station/batch-processor); without
-  // this check those users silently lost Import & Tags and Text Editor.
   const RETIRED_MODULE_IDS = new Set(["navigator", "explorer", "asset-operations", "spectrum-tags", "import-station", "batch-processor"])
   const legacyWorkspace = parsed.importTagsMode == null
    || [...rawVisible, ...rawOrder].some((id) => RETIRED_MODULE_IDS.has(String(id)))
   const visibleSeed = legacyWorkspace
-   ? [...rawVisible, "import-tags", "text-editor", "health-center", "image-workbench", "video-workbench"]
+   ? [...rawVisible, "text-editor", "image-workbench", "video-workbench"]
    : rawVisible
   const orderSeed = legacyWorkspace
-   ? [...rawOrder, "import-tags", "text-editor"]
+   ? [...rawOrder, "text-editor"]
    : rawOrder
-  const visibleModules = rawVisible.join("|") === PREVIOUS_DEFAULT_VAULT_VISIBLE_MODULES
-   ? [...DEFAULT_VAULT_VISIBLE_MODULES]
-   : normalizeModules(visibleSeed)
+  const stripRetired = (items: VaultWorkspaceModuleId[]) =>
+   items.filter((id) => !RETIRED_VAULT_MODULES.includes(id) && DEFAULT_VAULT_MODULE_ORDER.includes(id))
+  let visibleModules = stripRetired(
+   rawVisible.join("|") === PREVIOUS_DEFAULT_VAULT_VISIBLE_MODULES
+    ? [...DEFAULT_VAULT_VISIBLE_MODULES]
+    : normalizeModules(visibleSeed),
+  )
+  if (!visibleModules.includes("asset-library")) visibleModules = ["asset-library", ...visibleModules]
   const storedOrder = normalizeModules(orderSeed)
-  const moduleOrder = storedOrder.length > 0 && storedOrder.join("|") !== PREVIOUS_DEFAULT_VAULT_MODULE_ORDER
+  const moduleOrderRaw = storedOrder.length > 0 && storedOrder.join("|") !== PREVIOUS_DEFAULT_VAULT_MODULE_ORDER
    ? storedOrder
+   : [...DEFAULT_VAULT_MODULE_ORDER]
+  const moduleOrder = stripRetired(moduleOrderRaw).length
+   ? stripRetired(moduleOrderRaw)
    : [...DEFAULT_VAULT_MODULE_ORDER]
 
   const rawOperationsMode = String(parsed.assetOperationsMode || "")
