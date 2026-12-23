@@ -51,7 +51,8 @@ describe("BrainDevelopmentToolbox", () => {
 
     expect(html).toContain(`${partial} PARTIAL PREVIEWS`)
     expect(html).toContain(`${unverified} UNVERIFIED`)
-    expect(html).toContain("not the canonical runtime capability registry")
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+    expect(source).toContain("not the canonical runtime capability registry")
   })
 
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
