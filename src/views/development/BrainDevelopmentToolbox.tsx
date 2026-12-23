@@ -203,11 +203,15 @@ const BrainToolInventorySearch: React.FC = () => {
         title={<span>SEARCH ALL TOOL CONTRACTS</span>}
         className="w-full min-w-0"
       />
+      <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
+        SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES
+      </label>
       <StudioTextInput
+        id="brain-tool-inventory-search"
         sizeVariant="compact"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
+        placeholder="SEARCH BY NAME OR ID"
         aria-label="Search tools, agents, skills, prompts or API capabilities"
         className="w-full min-w-0"
       />
