@@ -377,6 +377,31 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       </SupremeModule>
 
       <SupremeModule
+        title="FRONTEND CONTROL SYSTEM"
+        description="The Development page reuses the canonical Studio Controls and component reference libraries."
+        icon={<Settings2 aria-hidden="true" />}
+      >
+        <StandardModule title="STUDIO CONTROL CONTRACT" description="Use the shared size ladder, split geometry and global primitive defaults." defaultOpen>
+          <div className="grid min-w-0 gap-1">
+            {[
+              ["SIZE LADDER", "Supreme 60 · Standard 44 · Compact 28 · Mini 20 · Micro 12"],
+              ["CANONICAL MODULES", "Supreme full-width intermodules · Standard inner collapsible modules"],
+              ["INPUTS", "StudioTextInput · StudioTextArea · StudioNumberInput · StudioSliderInput"],
+              ["ACTIONS", "StudioButton · StudioSquareIconButton · StudioSplitTwoLineButton · StudioWordToggle"],
+              ["BINARY + CHOICE", "Studiotoggle · Studioswitch · StudioChoice · StudioRadio · StudioCheckbox"],
+              ["STATE + FEEDBACK", "StudioBrainStatusBadge · StudioCloseableBadge · StudioSpectrumTag"],
+            ].map(([title, detail]) => (
+              <article key={title} className="grid min-w-0 gap-1 border border-black p-2">
+                <p className="text-[10px] font-[1000] uppercase">{title}</p>
+                <p className="break-words text-[9px] font-semibold leading-4 text-black/65">{detail}</p>
+              </article>
+            ))}
+          </div>
+          <WorkbenchLink to="/development#development-component-libraries" title="OPEN COMPONENT LIBRARIES" description="Jump to the existing Toolbox UI Reference Library and Studio Controls Reconstruction Library below." />
+        </StandardModule>
+      </SupremeModule>
+
+      <SupremeModule
         title="CHAT INTERFACE"
         description="Developer inspection of the existing creator-facing conversation surface; no duplicate chat runtime."
         icon={<MessageSquare aria-hidden="true" />}
