@@ -4,17 +4,11 @@ import { lazyRoute } from "./lazyRoute"
 import { CAPABILITIES } from "../features/capabilities/registry"
 
 /**
- * Drop-in routes for the 25 roadmap capability scaffolds.
+ * Drop-in routes for the 25 roadmap capability pages.
  *
- * 1. In `src/app/AppRoutes.tsx` add:
- *      import { CAPABILITY_ROUTES } from "./capabilitiesRoutes"
- *      ...inside <Routes>: {CAPABILITY_ROUTES}
- * 2. In `src/app/pageRegistry.ts` paste the entries from
- *    `pageRegistry.capabilities-snippet.ts` so the governance test
- *    (`pageRegistry.test.ts` — every route must be classified) passes.
- *
- * Pages are code-split with the repo's own `lazyRoute` helper and a Vite
- * `import.meta.glob`, matching the existing route-level splitting convention.
+ * Page module identity comes from the capability registry's canonical
+ * `files.page` field. Do not derive filenames from slugs: the real page files
+ * intentionally use descriptive PascalCase filenames.
  */
 const hubPages = import.meta.glob("../features/capabilities/**/*Page.tsx")
 
@@ -30,11 +24,33 @@ export const CAPABILITY_ROUTES = (
   </>
 )
 
-function pageLoader(slug: string) {
-  const path = `../features/capabilities/${slug}/${slug}Page.tsx`
+const CAPABILITY_SOURCE_ROOT = "src/features/capabilities/"
+
+/**
+ * Resolve a registered capability to the exact path used by Vite's glob map.
+ * The registry is the source of truth; slugs are route identity, not filenames.
+ */
+export function resolveCapabilityPageModulePath(slug: string): string {
+  const capability = CAPABILITIES.find((candidate) => candidate.slug === slug)
+  if (!capability) {
+    throw new Error(`Unknown capability slug: ${slug}`)
+  }
+
+  const declaredPath = capability.files.page
+  if (!declaredPath.startsWith(CAPABILITY_SOURCE_ROOT)) {
+    throw new Error(
+      `Capability page path for ${slug} must be inside ${CAPABILITY_SOURCE_ROOT} (received ${declaredPath})`,
+    )
+  }
+
+  return `../features/capabilities/${declaredPath.slice(CAPABILITY_SOURCE_ROOT.length)}`
+}
+
+export function pageLoader(slug: string) {
+  const path = resolveCapabilityPageModulePath(slug)
   const loader = hubPages[path]
   if (!loader) {
-    throw new Error(`Capability page module not found for ${slug} (expected ${path})`)
+    throw new Error(`Capability page module not found for ${slug} (declared ${path})`)
   }
   return loader as unknown as () => Promise<{ default: React.ComponentType }>
 }
