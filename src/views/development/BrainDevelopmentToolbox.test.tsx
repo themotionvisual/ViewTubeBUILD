@@ -80,8 +80,9 @@ describe("BrainDevelopmentToolbox", () => {
     const html = renderToolbox()
 
     expect(html).toContain('data-vt-studio-inter-module="true"')
-    expect(html).toContain('data-size="supreme"')
-    expect(html).toContain('data-size="standard"')
+    expect(html.match(/data-size="supreme"/g)).toHaveLength(10)
+    expect(html.match(/data-size="standard"/g)).toHaveLength(12)
+    expect(html.match(/data-vt-studio-inter-module="true"/g)).toHaveLength(22)
     expect(html).toContain('role="button"')
     expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('aria-expanded="false"')
