@@ -55,6 +55,17 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("not the canonical runtime capability registry")
   })
 
+  it("inspects the effective Brain controls without adding a second settings store", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("data-vt-brain-settings-inspector")
+    expect(source).toContain("readBrainUserControls")
+    expect(source).toContain("readBrainEngineControls")
+    expect(source).toContain("vt_brain_user_controls_changed")
+    expect(source).toContain("vt_brain_engine_controls_changed")
+    expect(source).toContain("READ ONLY · CHANGE SETTINGS IN BRAIN CONTROLS")
+  })
+
   it("shows selectable and candidate model metadata without treating registration as availability", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
