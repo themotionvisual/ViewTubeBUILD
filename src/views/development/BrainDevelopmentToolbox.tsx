@@ -59,7 +59,7 @@ type ToolInventoryEntry = {
   details: string
 }
 
-const TOOL_INVENTORY: ToolInventoryEntry[] = [
+export const BRAIN_TOOL_INVENTORY: ToolInventoryEntry[] = [
   ...SUPER_TOOLS.map((entry) => ({
     id: entry.id,
     title: entry.title,
@@ -117,6 +117,17 @@ export const filterBrainToolInventory = (query: string): ToolInventoryEntry[] =>
     [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
       .join(" ")
       .toLocaleLowerCase()
+      .includes(normalizedQuery),
+  )
+}
+
+export const filterBrainToolInventory = (query: string = ""): ToolInventoryEntry[] => {
+  const normalizedQuery = query.trim().toLowerCase()
+  if (!normalizedQuery) return BRAIN_TOOL_INVENTORY
+  return BRAIN_TOOL_INVENTORY.filter((entry) =>
+    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
+      .join(" ")
+      .toLowerCase()
       .includes(normalizedQuery),
   )
 }
@@ -239,6 +250,7 @@ const readControlSnapshot = () => {
 
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
+  const filteredToolInventory = filterBrainToolInventory(toolQuery)
   const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
   const [traces, setTraces] = React.useState<BrainTrace[]>(() => {
     const activeChannel = getActiveBrainControlChannel()
@@ -374,7 +386,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
         </StandardModule>
         <StandardModule title="TOOL CONTRACT RESULTS" description="Filtered read-only records. Search from the global field above." defaultOpen>
           <div data-vt-brain-tool-inventory-results="true" className="grid min-w-0 gap-2">
-            <p className="text-[10px] font-black uppercase tracking-wide">{filteredToolInventory.length} / {TOOL_INVENTORY.length} SOURCE RECORDS</p>
+            <p className="text-[10px] font-black uppercase tracking-wide">{filteredToolInventory.length} / {BRAIN_TOOL_INVENTORY.length} SOURCE RECORDS</p>
             {filteredToolInventory.length === 0 ? (
               <p className="border-2 border-black p-3 text-xs font-bold">No source records match this search.</p>
             ) : filteredToolInventory.map((entry) => (
@@ -497,6 +509,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
           <p className="text-xs font-bold leading-5 text-black/70">
             No production server-backed trace sink installation was found. The inspector must show local retention and unresolved provenance joins rather than claiming a durable audit history.
           </p>
+          <StandardModule title="TRACE HISTORY" description="Recent trace receipts for the active channel only." defaultOpen>
           <div data-vt-brain-trace-inspector="true" className="grid min-w-0 gap-2">
             <p className="text-[9px] font-black uppercase">CHANNEL-SCOPED TRACE VIEW · {traces.length} RECORDS</p>
             {!getActiveBrainControlChannel() ? (
@@ -519,6 +532,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               </article>
             ))}
           </div>
+          </StandardModule>
         </StandardModule>
       </SupremeModule>
 
