@@ -217,7 +217,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
             {INVENTORY_METRICS.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
           </div>
         </StandardModule>
-        <StandardModule title="EXISTING CANONICAL DESTINATIONS" description="Reuse the creator workspace and existing controls instead of creating duplicate destinations.">
+        <StandardModule title="EXISTING CANONICAL DESTINATIONS" description="Reuse the creator workspace and existing controls instead of creating duplicate destinations." defaultOpen>
           <div className="grid min-w-0 grid-cols-1 gap-2">
             <WorkbenchLink to="/ai-brain" title="CREATOR BRAIN" description="Canonical chat, profile, learning and access workspace." />
             <WorkbenchLink to="/brain-controls" title="BRAIN CONTROLS" description="Creator policy, data access and engine settings." />
