@@ -44,18 +44,18 @@ const engineSwitchCount = engineValues.filter((value) => typeof value === "boole
 const engineThresholdCount = engineValues.filter((value) => typeof value === "number").length
 
 const INVENTORY_METRICS: InventoryMetric[] = [
-  { label: "Runtime capabilities", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
-  { label: "Roadmap candidates", value: CAPABILITIES.length, detail: `${partialRoadmapCount} partial review previews · ${unverifiedRoadmapCount} unverified candidates.` },
-  { label: "Super Tools", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
-  { label: "Oracle contracts", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
-  { label: "YouTube API capabilities", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
-  { label: "Prompt families", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
-  { label: "Model catalogue", value: selectableModels.length + candidateModels.length, detail: `${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
-  { label: "UI component families", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
+  { label: "RUNTIME", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
+  { label: "ROADMAP", value: CAPABILITIES.length, detail: `${partialRoadmapCount} partial review previews · ${unverifiedRoadmapCount} unverified candidates.` },
+  { label: "SUPER TOOLS", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
+  { label: "ORACLE", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
+  { label: "YOUTUBE API", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
+  { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
+  { label: "MODELS", value: selectableModels.length + candidateModels.length, detail: `${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
+  { label: "UI FAMILIES", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
 ]
 
 const MetricCard: React.FC<{ metric: InventoryMetric }> = ({ metric }) => (
-  <StudioTopSplitModule as="section" sizeVariant="standard" title={<span>{metric.label}</span>} className="min-w-0">
+  <StudioTopSplitModule as="section" sizeVariant="compact" title={<span>{metric.label}</span>} className="min-w-0">
     <div className="grid min-w-0 gap-1 p-2">
       <p className="text-2xl font-[1000] leading-none tabular-nums">{metric.value}</p>
       <p className="text-[10px] font-bold leading-4 text-black/65">{metric.detail}</p>
