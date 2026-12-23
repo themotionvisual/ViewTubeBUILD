@@ -36,7 +36,7 @@ const DevelopmentPage: React.FC = () => {
       <section aria-labelledby="development-brain-toolbox" className="w-full min-w-0">
         <BrainDevelopmentToolbox />
       </section>
-      <section aria-labelledby="development-component-libraries"><div className="mb-3 flex items-center gap-2"><Layers3 size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-component-libraries" className="text-xl font-[1000] uppercase tracking-tight">Component libraries</h2></div><div className="space-y-5"><ToolboxUIReferenceLibrary collapsible={true} isOpenInitial={true} paletteIndex={8} /><StudioControlsReconstructionLibrary /></div></section>
+      <section id="development-component-libraries" aria-labelledby="development-component-libraries"><div className="mb-3 flex items-center gap-2"><Layers3 size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-component-libraries" className="text-xl font-[1000] uppercase tracking-tight">Component libraries</h2></div><div className="space-y-5"><ToolboxUIReferenceLibrary collapsible={true} isOpenInitial={true} paletteIndex={8} /><StudioControlsReconstructionLibrary /></div></section>
       <section aria-labelledby="development-user-guide-builder">
         <div className="mb-3 flex items-center gap-2"><BookOpen size={22} strokeWidth={3} aria-hidden="true" /><h2 id="development-user-guide-builder" className="text-xl font-[1000] uppercase tracking-tight">User guide</h2></div>
         <UserGuideBuilderToolbox />
