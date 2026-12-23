@@ -42,6 +42,32 @@ test('render proxy reports a clear unavailable state when a worker is not config
   restore();
 });
 
+test('render proxy reconstructs nested paths from Vercel rewrite query params', async () => {
+  const { resolveProxiedRenderTarget } = await import(`./_proxy.mjs?rewrite=${Date.now()}`);
+  assert.deepEqual(
+    resolveProxiedRenderTarget({
+      url: '/api/vt-e1/render?__vt_render_path=jobs/abc&download=1',
+      headers: { host: 'viewtube.live' },
+    }),
+    { pathname: '/api/vt-e1/render/jobs/abc', search: '?download=1' },
+  );
+  assert.deepEqual(
+    resolveProxiedRenderTarget({
+      url: '/api/vt-e1/render-svg-frames?__vt_render_svg_path=frame/12',
+      headers: { host: 'viewtube.live' },
+    }),
+    { pathname: '/api/vt-e1/render-svg-frames/frame/12', search: '' },
+  );
+  assert.deepEqual(
+    resolveProxiedRenderTarget({
+      url: '/api/vt-e1/render/capabilities?foo=bar',
+      headers: { host: 'viewtube.live' },
+    }),
+    { pathname: '/api/vt-e1/render/capabilities', search: '?foo=bar' },
+  );
+  restore();
+});
+
 test('render proxy trims worker URLs and exposes only server-side configuration', async () => {
   process.env.VT_E1_RENDER_SERVICE_URL = 'https://worker.example.com///';
   process.env.VT_E1_RENDER_PROXY_TIMEOUT_MS = '9000';

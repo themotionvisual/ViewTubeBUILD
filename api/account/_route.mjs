@@ -66,7 +66,10 @@ const canonicalizeVerifiedSameOrigin = (req) => {
 export const routeAccountRequest = async (req, res) => {
   const method = String(req.method || "GET").toUpperCase();
   const parsedUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  const pathname = parsedUrl.pathname.replace(/\/$/, "") || "/";
+  const routedPath = String(parsedUrl.searchParams.get("__vt_account_path") || "").replace(/^\/+|\/+$/g, "");
+  const pathname = routedPath
+    ? `/api/account/${routedPath}`
+    : (parsedUrl.pathname.replace(/\/$/, "") || "/");
 
   if (method === "OPTIONS") {
     res.writeHead(204, {

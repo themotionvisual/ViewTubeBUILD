@@ -14,3 +14,6 @@ docs
 .vscode
 .billing
 pnpm-lock.yaml
+# Test files under api/ are otherwise treated as Serverless Functions.
+api/**/*.test.*
+api/**/*.node.test.*

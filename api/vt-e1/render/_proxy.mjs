@@ -40,12 +40,31 @@ const resolveRenderServiceUrl = () => String(
 ).trim().replace(/\/+$/, '');
 
 const RENDER_PROXY_TIMEOUT_MS = Math.max(1000, Number(process.env.VT_E1_RENDER_PROXY_TIMEOUT_MS || 15000));
+const INTERNAL_ROUTE_PARAMS = ['__vt_render_path', '__vt_render_svg_path'];
 
 export const getRenderProxyConfig = () => ({
   serviceUrl: resolveRenderServiceUrl(),
   timeoutMs: RENDER_PROXY_TIMEOUT_MS,
   hasSharedSecret: Boolean(String(process.env.VT_E1_RENDER_SHARED_SECRET || '').trim()),
 });
+
+const normalizeRoutedPath = (value) => String(value || '').replace(/^\/+|\/+$/g, '');
+
+export const resolveProxiedRenderTarget = (req) => {
+  const incomingUrl = new URL(req.url || '/', `https://${req.headers?.host || 'viewtube.live'}`);
+  const renderPath = normalizeRoutedPath(incomingUrl.searchParams.get('__vt_render_path'));
+  const svgPath = normalizeRoutedPath(incomingUrl.searchParams.get('__vt_render_svg_path'));
+  let pathname = incomingUrl.pathname;
+  if (renderPath) pathname = `/api/vt-e1/render/${renderPath}`;
+  else if (svgPath) pathname = `/api/vt-e1/render-svg-frames/${svgPath}`;
+
+  const forwardedUrl = new URL(incomingUrl.toString());
+  for (const key of INTERNAL_ROUTE_PARAMS) forwardedUrl.searchParams.delete(key);
+  return {
+    pathname,
+    search: forwardedUrl.search,
+  };
+};
 
 export const proxyVtE1RenderRequest = async (req, res) => {
   const method = String(req.method || 'GET').toUpperCase();
@@ -77,8 +96,8 @@ export const proxyVtE1RenderRequest = async (req, res) => {
     return;
   }
 
-  const incomingUrl = new URL(req.url || '/', `https://${req.headers.host || 'viewtube.live'}`);
-  const targetUrl = new URL(`${incomingUrl.pathname}${incomingUrl.search}`, `${serviceUrl}/`);
+  const { pathname, search } = resolveProxiedRenderTarget(req);
+  const targetUrl = new URL(`${pathname}${search}`, `${serviceUrl}/`);
   const headers = Object.fromEntries(getHeaderEntries(req.headers));
   const sharedSecret = String(process.env.VT_E1_RENDER_SHARED_SECRET || '').trim();
   if (sharedSecret) headers.Authorization = `Bearer ${sharedSecret}`;
