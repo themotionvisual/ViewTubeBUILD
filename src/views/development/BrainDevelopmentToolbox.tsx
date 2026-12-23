@@ -25,7 +25,7 @@ import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/g
 import { DEFAULT_BRAIN_USER_CONTROLS } from "../../services/brain/BrainUserControls"
 import { DEFAULT_BRAIN_ENGINE_CONTROLS } from "../../services/brain/BrainEngineControls"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
-import { StudioInterModule, StudioTopSplitModule } from "../../studio-ui"
+import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
 
 type InventoryMetric = {
   label: string
@@ -42,6 +42,66 @@ const unverifiedModels = [...Object.values(GEMINI_MODEL_REGISTRY), ...candidateM
 const engineValues = Object.values(DEFAULT_BRAIN_ENGINE_CONTROLS)
 const engineSwitchCount = engineValues.filter((value) => typeof value === "boolean").length
 const engineThresholdCount = engineValues.filter((value) => typeof value === "number").length
+
+type ToolInventoryEntry = {
+  id: string
+  title: string
+  kind: string
+  summary: string
+  status: string
+  details: string
+}
+
+const TOOL_INVENTORY: ToolInventoryEntry[] = [
+  ...SUPER_TOOLS.map((entry) => ({
+    id: entry.id,
+    title: entry.title,
+    kind: "Super Tool",
+    summary: entry.summary,
+    status: `${entry.status} · ${entry.visibility}`,
+    details: `${entry.category} · ${entry.surface} · ${entry.routes.join(" · ")}`,
+  })),
+  ...ORACLE_AGENT_PROFILES.map((entry) => ({
+    id: entry.agentId,
+    title: entry.name,
+    kind: "Oracle agent",
+    summary: entry.responsibility,
+    status: "PROFILE · NOT A LIVE EXECUTION CLAIM",
+    details: `Tools: ${entry.allowedToolIds.join(", ")} · Output: ${entry.outputContractRef}`,
+  })),
+  ...ORACLE_SKILL_SPECS.map((entry) => ({
+    id: entry.skillId,
+    title: entry.skillId,
+    kind: "Oracle skill",
+    summary: entry.intent,
+    status: `SKILL · ${entry.toolPermissions.join(", ")}`,
+    details: `Triggers: ${entry.triggerConditions.join(", ")} · Required: ${entry.requiredInputs.join(", ")}`,
+  })),
+  ...ORACLE_TOOL_CONTRACTS.map((entry) => ({
+    id: entry.toolId,
+    title: entry.name,
+    kind: "Oracle tool contract",
+    summary: entry.description,
+    status: `CONTRACT · ${entry.permission}`,
+    details: `Category: ${entry.category} · Input: ${entry.inputSchemaRef} · Output: ${entry.outputSchemaRef}`,
+  })),
+  ...ORACLE_PROMPT_TEMPLATES.map((entry) => ({
+    id: entry.templateId,
+    title: entry.templateId,
+    kind: "Oracle prompt",
+    summary: entry.systemCore,
+    status: "TEMPLATE · READ ONLY",
+    details: `Agent: ${entry.agentId} · Output contract: ${entry.outputPack}`,
+  })),
+  ...API_CAPABILITY_REGISTRY.capabilities.map((entry) => ({
+    id: entry.key,
+    title: entry.key,
+    kind: "YouTube API",
+    summary: `${entry.sampleAction} · ${entry.endpointPattern}`,
+    status: `${entry.enabled ? "ENABLED IN REGISTRY" : "DISABLED"} · ${entry.family}`,
+    details: `Scopes: ${entry.requiredScopes.join(", ")} · Accounts: ${entry.supportedAccountContexts.join(", ")} · Fallback: ${entry.fallbackBehavior}`,
+  })),
+]
 
 const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "RUNTIME", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
@@ -115,7 +175,17 @@ const SupremeModule: React.FC<{
  * Developer-facing discovery shell. Every count is projected from its owning
  * registry; it intentionally does not execute tools or create a second Brain runtime.
  */
-export const BrainDevelopmentToolbox: React.FC = () => (
+export const BrainDevelopmentToolbox: React.FC = () => {
+  const [toolQuery, setToolQuery] = React.useState("")
+  const normalizedToolQuery = toolQuery.trim().toLowerCase()
+  const filteredToolInventory = TOOL_INVENTORY.filter((entry) =>
+    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalizedToolQuery),
+  )
+
+  return (
   <section
     aria-label="Brain Development Toolbox"
     data-vt-brain-development-toolbox="true"
@@ -207,6 +277,33 @@ export const BrainDevelopmentToolbox: React.FC = () => (
             Oracle's current manual job runner is a DETERMINISTIC SIMULATION, not a live model-backed multi-agent executor. UI composition recipes and component families are not executable Brain tools.
           </p>
           <WorkbenchLink to="/tools" title="OPEN SUPER TOOL INDEX" description="Browse mounted product tools and workbench destinations." />
+        </StandardModule>
+        <StandardModule title="SEARCH ALL TOOL CONTRACTS" description="Read-only source inventory across Super Tools, Oracle contracts and YouTube API capabilities." defaultOpen>
+          <StudioTextInput
+            aria-label="Search tool inventory"
+            placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
+            value={toolQuery}
+            onChange={(event) => setToolQuery(event.target.value)}
+            sizeVariant="standard"
+            className="w-full min-w-0"
+          />
+          <div data-vt-brain-tool-inventory="true" className="grid min-w-0 gap-2">
+            <p className="text-[10px] font-black uppercase tracking-wide">{filteredToolInventory.length} / {TOOL_INVENTORY.length} SOURCE RECORDS</p>
+            {filteredToolInventory.length === 0 ? (
+              <p className="border-2 border-black p-3 text-xs font-bold">No source records match this search.</p>
+            ) : filteredToolInventory.map((entry) => (
+              <article key={`${entry.kind}:${entry.id}`} className="grid min-w-0 gap-1 border-2 border-black p-3">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <h4 className="min-w-0 text-[11px] font-[1000] uppercase">{entry.title}</h4>
+                  <span className="text-[9px] font-black uppercase">{entry.kind}</span>
+                </div>
+                <p className="text-[10px] font-bold leading-4 text-black/70">{entry.summary}</p>
+                <p className="text-[9px] font-black uppercase">{entry.status}</p>
+                <p className="break-words text-[9px] font-semibold leading-4 text-black/60">{entry.details}</p>
+                <p className="break-all text-[8px] font-bold text-black/50">SOURCE ID: {entry.id}</p>
+              </article>
+            ))}
+          </div>
         </StandardModule>
         <StandardModule title="UI COMPOSITION LIBRARY" description="SubToolbox recipes and component families describe interface composition, not AI execution.">
           <p className="text-xs font-bold leading-5">
@@ -311,6 +408,7 @@ export const BrainDevelopmentToolbox: React.FC = () => (
       </SupremeModule>
     </div>
   </section>
-)
+  )
+}
 
 export default BrainDevelopmentToolbox
