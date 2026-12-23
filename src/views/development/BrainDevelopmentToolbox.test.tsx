@@ -55,6 +55,18 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("not the canonical runtime capability registry")
   })
 
+  it("maps the existing creator chat interface and its reusable controls", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain('title="CHAT INTERFACE"')
+    expect(source).toContain("BrainComposerDock")
+    expect(source).toContain("BrainTurnEvidenceRibbon")
+    expect(source).toContain("BrainContextRail")
+    expect(source).toContain("BrainWorkflowRunPanel")
+    expect(source).toContain("BrainJournalDialog")
+    expect(source).toContain("runBrainTask")
+  })
+
   it("filters runtime capabilities separately from roadmap candidates", () => {
     expect(filterBrainCapabilityInventory("channel-profile").some((entry) => entry.kind === "Runtime capability")).toBe(true)
     expect(filterBrainCapabilityInventory("Evidence-Connected AI Brain").some((entry) => entry.kind === "Roadmap candidate")).toBe(true)
