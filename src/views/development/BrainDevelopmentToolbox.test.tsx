@@ -10,10 +10,11 @@ import { SUPER_TOOLS } from "../../services/superToolRegistry"
 import { ORACLE_AGENT_PROFILES } from "../../services/oracle/agents"
 import { ORACLE_SKILL_SPECS } from "../../services/oracle/registry"
 import { ORACLE_TOOL_CONTRACTS } from "../../services/oracle/tools"
+import { ORACLE_PROMPT_TEMPLATES } from "../../services/oracle/prompts"
 import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
-import { TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
+import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { BrainDevelopmentToolbox } from "./BrainDevelopmentToolbox"
 
 const renderToolbox = () => renderToStaticMarkup(
@@ -34,11 +35,13 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain(String(ORACLE_AGENT_PROFILES.length))
     expect(html).toContain(String(ORACLE_SKILL_SPECS.length))
     expect(html).toContain(String(ORACLE_TOOL_CONTRACTS.length))
+    expect(html).toContain(String(ORACLE_PROMPT_TEMPLATES.length))
     expect(html).toContain(String(API_CAPABILITY_REGISTRY.capabilities.length))
     expect(html).toContain(String(Object.keys(BRAIN_PROMPT_FAMILIES).length))
     expect(html).toContain(String(Object.keys(GEMINI_MODEL_REGISTRY).length))
     expect(html).toContain(String(Object.keys(GEMINI_CANDIDATE_MODELS).length))
     expect(html).toContain(String(TOOLBOX_COMPONENT_REGISTRY.length))
+    expect(html).toContain(String(Object.keys(SUBTOOLBOX_RECIPES).length))
   })
 
   it("keeps partial roadmap previews separate from unverified candidates", () => {
@@ -70,6 +73,7 @@ describe("BrainDevelopmentToolbox", () => {
   })
 
   it("is mounted in the existing Development page rather than creating another route", () => {
+    const html = renderToolbox()
     const source = readFileSync(resolve(process.cwd(), "src/views/DevelopmentPage.tsx"), "utf8")
 
     expect(source).toContain('import { BrainDevelopmentToolbox } from "./development/BrainDevelopmentToolbox"')
