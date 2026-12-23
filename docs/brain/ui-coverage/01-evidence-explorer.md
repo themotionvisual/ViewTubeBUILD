@@ -61,3 +61,24 @@ Implement the ViewTube Brain Evidence Explorer in viewtube-dev/viewtube. First i
 - Use existing production Studio primitives, semantic tokens and responsive conventions. Do not create page-local control styles.
 - Define loading, populated, empty, partial/stale, unavailable/permission-blocked and error states. Support keyboard/screen readers, visible focus, reduced motion, zoom, long content, narrow mobile and desktop.
 - Add regression tests before behavior changes. Run focused tests, typecheck/lint/build as applicable, and actual rendered mobile/desktop checks. Report verification honestly; a passing build is not visual certification.
+
+
+## Consolidated implementation reconciliation (2026-12-23)
+
+The prior stacked implementation PRs #295–#297 are historical references only and must not be merged as-is. Their branches diverged from the current default and review identified incorrect receipt parsing, stale async channel reads, incomplete provenance search, channel-handle mismatch, misleading completeness states, and native controls outside the Studio system. The replacement work is being ported to one clean branch from the configured default.
+
+### Shared invariants
+
+- Trace evidence is assessed only when typed records actually exist. An absent typed receipt is **NOT ASSESSED**, never complete.
+- Foreign-channel records captured inside a trace remain visible as scope diagnostics but are excluded from the active-channel assessment.
+- Trace changes and channel changes reset record filters; provenance search includes evidence IDs, source route/version, snapshot, asset/project/content/video IDs and scope.
+- Saved turn events are read using the actual flattened interaction-log shape written by `recordAIBrainTurnInteraction`, with legacy nested-detail fallback.
+- A missing receipt field remains unknown. An explicitly stored empty array is shown as an explicit zero-length receipt.
+- Saved-turn loading failures, loading state, and a successful empty history are distinct. Channel changes invalidate older asynchronous reads; all canonical saved-turn writes trigger a refresh event.
+- Dataset snapshot matching accepts an authenticated channel handle only when it normalizes to the same handle and the bundle channel ID equals the authenticated channel ID.
+- Dataset search includes canonical evidence references and metric keys. Manifest metric summaries and bounded sample rows are labeled as different representations.
+- All interactive search and filtering controls use Studio Controls primitives.
+
+### Architecture boundaries
+
+All three inspectors remain read-only projections of existing owners: BrainTrace, the IndexedDB conversation store, and the canonical VT-SYNC intelligence manifest. No new evidence store, task engine, source poller, health score, refresh action, or permission bypass is introduced. VT-SYNC remains responsible for refreshing its snapshot.
