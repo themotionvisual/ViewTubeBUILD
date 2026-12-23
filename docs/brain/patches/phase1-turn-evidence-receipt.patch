@@ -1,1 +1,78 @@
-PLACEHOLDER
+From 2dd14c2dade5a5c843693b818b30693e690d3181 Mon Sep 17 00:00:00 2001
+From: ViewtubeConor <ViewtubeConor@proton.me>
+Date: Wed, 23 Dec 2026 15:56:01 +0000
+Subject: [PATCH] feat(brain): persist and surface turn evidence receipt in
+ chat
+
+- Persist evidenceSourceReads, evidenceAssessment, evidenceQuestionPlan, researchEvidenceRecords on turn metadata
+- Ribbon shows blocked state, packet assessment, source reads, gap questions
+- Chat maps receipt fields from turn metadata into BrainTurnEvidenceRibbon
+---
+ .../brain/BrainTurnEvidenceRibbon.tsx         | 122 +++++++++++++++++-
+ src/services/brain/BrainOrchestrator.ts       |   4 +
+ src/views/AIBrainCommandInterface.tsx         |  25 +++-
+ 3 files changed, 148 insertions(+), 3 deletions(-)
+
+diff --git a/src/components/brain/BrainTurnEvidenceRibbon.tsx b/src/components/brain/BrainTurnEvidenceRibbon.tsx
+index 86a8d66..445a51c 100644
+--- a/src/components/brain/BrainTurnEvidenceRibbon.tsx
++++ b/src/components/brain/BrainTurnEvidenceRibbon.tsx
+@@ -5,6 +5,13 @@ import type { EvidenceRecord } from "../../services/brain/EvidenceRecord"
+ import { StudioSplitLeftBadge } from "../../studio-ui"
+ import { BrainClaimEvidence } from "./BrainClaimEvidence"
+ import { formatEvidenceRequestSpec } from "../../services/brain/BrainEvidenceRequestPresentation"
++import type { EvidenceAssessment } from "../../services/brain/BrainEvidenceAssessment"
++import type { EvidenceSourceRead } from "../../services/brain/BrainEvidenceIntake"
++import type { BrainEvidenceQuestionPlan } from "../../services/brain/BrainEvidenceQuestions"
++import {
++  assessmentVerdictLabel,
++  sourceReadStatusLabel,
++} from "../../services/brain/BrainTurnEvidenceReceipt"
+ 
+ export type BrainTurnEvidenceRibbonProps = {
+   turnId: string
+@@ -13,6 +20,14 @@ export type BrainTurnEvidenceRibbonProps = {
+   evidenceRecords?: EvidenceRecord[]
+   claimEvidence?: BrainClaimEvidenceLink[]
+   evidenceIntegrityStatus?: "verified" | "unavailable" | "mismatch"
++  /** Intake read status per owner for this turn (from turn metadata). */
++  evidenceSourceReads?: EvidenceSourceRead[] | null
++  /** Whole-packet assessment for this turn (from turn metadata). */
++  evidenceAssessment?: EvidenceAssessment | null
++  /** Gap questions planned when readiness is blocked or degraded. */
++  evidenceQuestionPlan?: BrainEvidenceQuestionPlan | null
++  /** Orchestrator fallback reason, e.g. insufficient_evidence. */
++  fallbackReason?: string | null
+   compact?: boolean
+   className?: string
+ }
+@@ -29,6 +44,10 @@ export const BrainTurnEvidenceRibbon: React.FC<BrainTurnEvidenceRibbonProps> = (
+   evidenceRecords,
+   claimEvidence = [],
+   evidenceIntegrityStatus = "unavailable",
++  evidenceSourceReads = null,
++  evidenceAssessment = null,
++  evidenceQuestionPlan = null,
++  fallbackReason = null,
+   compact = false,
+   className = "",
+ }) => {
+@@ -84,10 +103,17 @@ export const BrainTurnEvidenceRibbon: React.FC<BrainTurnEvidenceRibbonProps> = (
+     )
+   const gapCount = evidencePack.missingInputs.length
+ 
++  const blockedByEvidence = fallbackReason === "insufficient_evidence"
++  const assessmentLabel = evidenceAssessment ? assessmentVerdictLabel(evidenceAssessment.verdict) : null
++  const sourceReadCount = Array.isArray(evidenceSourceReads) ? evidenceSourceReads.length : 0
++  const questionCount = evidenceQuestionPlan?.questions?.length ?? 0
+   const summaryBits = [
+-    statusLabel,
++    blockedByEvidence ? "Blocked: insufficient evidence" : statusLabel,
++    assessmentLabel,
+     preparedCount ? `${preparedCount} prepared` : null,
+     citedCount ? `${citedCount} cited` : null,
++    sourceReadCount ? `${sourceReadCount} source reads` : null,
++    questionCount ? `${questionCount} gap questions` : null,
+     gapCount ? `${gapCount} gaps` : null,
+   ].filter(Boolean)
+ 
