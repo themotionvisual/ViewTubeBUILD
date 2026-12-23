@@ -229,7 +229,6 @@ const SupremeModule: React.FC<{
  */
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
-  const normalizedToolQuery = toolQuery.trim().toLowerCase()
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
 
   return (
