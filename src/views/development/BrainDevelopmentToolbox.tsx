@@ -21,22 +21,11 @@ import { ORACLE_TOOL_CONTRACTS } from "../../services/oracle/tools"
 import { ORACLE_PROMPT_TEMPLATES } from "../../services/oracle/prompts"
 import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
-import {
-  GEMINI_CANDIDATE_MODELS,
-  GEMINI_MODEL_REGISTRY,
-} from "../../services/geminiModelGovernance"
-import {
-  DEFAULT_BRAIN_USER_CONTROLS,
-} from "../../services/brain/BrainUserControls"
+import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
+import { DEFAULT_BRAIN_USER_CONTROLS } from "../../services/brain/BrainUserControls"
 import { DEFAULT_BRAIN_ENGINE_CONTROLS } from "../../services/brain/BrainEngineControls"
-import {
-  SUBTOOLBOX_RECIPES,
-  TOOLBOX_COMPONENT_REGISTRY,
-} from "../../components/subtoolbox/registry"
-import {
-  StudioCollapsingTwoLineModule,
-  StudioTopSplitModule,
-} from "../../studio-ui"
+import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
+import { StudioInterModule, StudioTopSplitModule } from "../../studio-ui"
 
 type InventoryMetric = {
   label: string
@@ -55,55 +44,18 @@ const engineSwitchCount = engineValues.filter((value) => typeof value === "boole
 const engineThresholdCount = engineValues.filter((value) => typeof value === "number").length
 
 const INVENTORY_METRICS: InventoryMetric[] = [
-  {
-    label: "Runtime capabilities",
-    value: BRAIN_CAPABILITY_REGISTRY.length,
-    detail: "Canonical reasoning capabilities selected by Brain turns.",
-  },
-  {
-    label: "Roadmap candidates",
-    value: CAPABILITIES.length,
-    detail: `${partialRoadmapCount} partial review previews · ${unverifiedRoadmapCount} unverified candidates.`,
-  },
-  {
-    label: "Super Tools",
-    value: SUPER_TOOLS.length,
-    detail: "Product/workbench destinations, not reasoning capabilities.",
-  },
-  {
-    label: "Oracle contracts",
-    value: ORACLE_TOOL_CONTRACTS.length,
-    detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.`,
-  },
-  {
-    label: "YouTube API capabilities",
-    value: API_CAPABILITY_REGISTRY.capabilities.length,
-    detail: "Data API, Analytics API and Reporting API adapter contracts.",
-  },
-  {
-    label: "Prompt families",
-    value: Object.keys(BRAIN_PROMPT_FAMILIES).length,
-    detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.`,
-  },
-  {
-    label: "Model catalogue",
-    value: selectableModels.length + candidateModels.length,
-    detail: `${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.`,
-  },
-  {
-    label: "UI component families",
-    value: TOOLBOX_COMPONENT_REGISTRY.length,
-    detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.`,
-  },
+  { label: "Runtime capabilities", value: BRAIN_CAPABILITY_REGISTRY.length, detail: "Canonical reasoning capabilities selected by Brain turns." },
+  { label: "Roadmap candidates", value: CAPABILITIES.length, detail: `${partialRoadmapCount} partial review previews · ${unverifiedRoadmapCount} unverified candidates.` },
+  { label: "Super Tools", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
+  { label: "Oracle contracts", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
+  { label: "YouTube API capabilities", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
+  { label: "Prompt families", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
+  { label: "Model catalogue", value: selectableModels.length + candidateModels.length, detail: `${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
+  { label: "UI component families", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
 ]
 
 const MetricCard: React.FC<{ metric: InventoryMetric }> = ({ metric }) => (
-  <StudioTopSplitModule
-    as="section"
-    sizeVariant="standard"
-    title={<span>{metric.label}</span>}
-    className="min-w-0"
-  >
+  <StudioTopSplitModule as="section" sizeVariant="standard" title={<span>{metric.label}</span>} className="min-w-0">
     <div className="grid min-w-0 gap-1 p-2">
       <p className="text-2xl font-[1000] leading-none tabular-nums">{metric.value}</p>
       <p className="text-[10px] font-bold leading-4 text-black/65">{metric.detail}</p>
@@ -111,11 +63,7 @@ const MetricCard: React.FC<{ metric: InventoryMetric }> = ({ metric }) => (
   </StudioTopSplitModule>
 )
 
-const WorkbenchLink: React.FC<{
-  to: string
-  title: string
-  description: string
-}> = ({ to, title, description }) => (
+const WorkbenchLink: React.FC<{ to: string; title: string; description: string }> = ({ to, title, description }) => (
   <Link
     to={to}
     className="flex min-w-0 flex-col gap-1 border-2 border-black bg-white px-3 py-2 text-black outline-none transition-colors hover:bg-[#EAF5FF] focus-visible:ring-4 focus-visible:ring-black focus-visible:ring-offset-2"
@@ -125,213 +73,244 @@ const WorkbenchLink: React.FC<{
   </Link>
 )
 
-const InnerModule: React.FC<{
+const StandardModule: React.FC<{
+  title: string
+  description: string
+  children: React.ReactNode
+  defaultOpen?: boolean
+}> = ({ title, description, children, defaultOpen = false }) => (
+  <StudioInterModule
+    title={title}
+    description={description}
+    sizeVariant="standard"
+    defaultOpen={defaultOpen}
+    collapsible
+    className="w-full min-w-0"
+  >
+    <div className="grid min-w-0 gap-3 p-3">{children}</div>
+  </StudioInterModule>
+)
+
+const SupremeModule: React.FC<{
   title: string
   description: string
   icon: React.ReactNode
   children: React.ReactNode
-}> = ({ title, description, icon, children }) => (
-  <StudioCollapsingTwoLineModule
+  defaultOpen?: boolean
+}> = ({ title, description, icon, children, defaultOpen = false }) => (
+  <StudioInterModule
     title={title}
     description={description}
     startIcon={icon}
-    sizeVariant="standard"
-    split="double"
-    defaultOpen={false}
+    sizeVariant="supreme"
+    defaultOpen={defaultOpen}
+    collapsible
     className="w-full min-w-0"
   >
-    <div className="grid min-w-0 gap-3 p-3">{children}</div>
-  </StudioCollapsingTwoLineModule>
+    <div className="grid w-full min-w-0 gap-3 p-2 sm:p-3">{children}</div>
+  </StudioInterModule>
 )
 
 /**
  * Developer-facing discovery shell. Every count is projected from its owning
  * registry; it intentionally does not execute tools or create a second Brain runtime.
  */
-export const BrainDevelopmentToolbox: React.FC = () => {
-  return (
-    <section
-      aria-label="Brain Development Toolbox"
-      data-vt-brain-development-toolbox="true"
-      className="w-full min-w-0"
-    >
-      <StudioCollapsingTwoLineModule
-        title="BRAIN DEVELOPMENT TOOLBOX"
-        description="System discovery · capability radar · tools · prompts · evidence · traces · models · controls"
-        startIcon={<Brain aria-hidden="true" />}
-        sizeVariant="supreme"
-        split="double"
+export const BrainDevelopmentToolbox: React.FC = () => (
+  <section
+    aria-label="Brain Development Toolbox"
+    data-vt-brain-development-toolbox="true"
+    className="w-full min-w-0"
+  >
+    <header className="mb-3 grid min-w-0 gap-1">
+      <h2 className="text-xl font-[1000] uppercase tracking-tight">Brain Development Toolbox</h2>
+      <p className="text-[10px] font-black uppercase tracking-[0.12em] text-black/60">
+        System discovery · capability radar · tools · prompts · evidence · traces · models · controls
+      </p>
+    </header>
+
+    <div className="grid w-full min-w-0 grid-cols-1 gap-3">
+      <SupremeModule
+        title="BRAIN OVERVIEW"
+        description="Live registry inventory and current operational limitations."
+        icon={<Brain aria-hidden="true" />}
         defaultOpen
-        className="w-full min-w-0"
       >
-        <div className="grid w-full min-w-0 gap-4 p-2 sm:p-3">
-          <header className="grid min-w-0 gap-1 border-b-2 border-black/20 pb-3">
-            <p className="text-[10px] font-[1000] uppercase tracking-[0.14em]">Brain system inventory</p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              A live projection of existing registries and verified source contracts. A registered item is not automatically an operational feature.
-            </p>
-          </header>
-
+        <StandardModule
+          title="SYSTEM INVENTORY"
+          description="Source-backed counts from the owning registries."
+          defaultOpen
+        >
+          <p className="text-xs font-bold leading-5 text-black/70">
+            A registered item is not automatically an operational feature. Each count below comes from its owning registry.
+          </p>
           <div className="grid min-w-0 grid-cols-1 gap-2 xl:grid-cols-4">
-            {INVENTORY_METRICS.map((metric) => (
-              <MetricCard key={metric.label} metric={metric} />
-            ))}
+            {INVENTORY_METRICS.map((metric) => <MetricCard key={metric.label} metric={metric} />)}
           </div>
+        </StandardModule>
+        <StandardModule title="EXISTING CANONICAL DESTINATIONS" description="Reuse the creator workspace and existing controls instead of creating duplicate destinations.">
+          <div className="grid min-w-0 grid-cols-1 gap-2">
+            <WorkbenchLink to="/ai-brain" title="CREATOR BRAIN" description="Canonical chat, profile, learning and access workspace." />
+            <WorkbenchLink to="/brain-controls" title="BRAIN CONTROLS" description="Creator policy, data access and engine settings." />
+            <WorkbenchLink to="/capabilities" title="CAPABILITY HUB" description="Roadmap capability candidates and hidden lab pages." />
+          </div>
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="BRAIN SYSTEM MAP"
-            description="Follow the canonical request, context, evidence, execution and learning path."
-            icon={<Network aria-hidden="true" />}
-          >
-            <ol className="grid min-w-0 gap-2">
-              {[
-                ["01 / CREATOR INTERFACE", "Chat, profile, learning and access remain in the existing /ai-brain workspace."],
-                ["02 / ORCHESTRATION", "BrainOrchestrator coordinates task profile, capability selection, context and model routing."],
-                ["03 / CONTEXT + EVIDENCE", "BrainContextBroker and CreatorContextResolver assemble scoped context and typed evidence."],
-                ["04 / PROMPT + MODEL", "Prompt family, task instructions and model gateway produce the governed request."],
-                ["05 / TOOLS + HANDOFFS", "Super Tools, Oracle contracts and YouTube API adapters remain distinct tool surfaces."],
-                ["06 / RECEIPTS + LEARNING", "Trace, ToolReceipt, outcomes, evaluation and reviewed learning retain provenance."],
-              ].map(([title, detail]) => (
-                <li key={title} className="grid min-w-0 gap-1 border-l-[3px] border-black pl-3">
-                  <span className="text-[10px] font-[1000] uppercase">{title}</span>
-                  <span className="text-[10px] font-semibold leading-4 text-black/65">{detail}</span>
-                </li>
-              ))}
-            </ol>
-          </InnerModule>
+      <SupremeModule
+        title="BRAIN SYSTEM MAP"
+        description="Follow the canonical request, context, evidence, execution and learning path."
+        icon={<Network aria-hidden="true" />}
+      >
+        <StandardModule title="TURN LIFECYCLE" description="One reasoning runtime, with canonical domain owners and evidence receipts.">
+          <ol className="grid min-w-0 gap-2">
+            {[
+              ["01 / CREATOR INTERFACE", "Chat, profile, learning and access remain in the existing /ai-brain workspace."],
+              ["02 / ORCHESTRATION", "BrainOrchestrator coordinates task profile, capability selection, context and model routing."],
+              ["03 / CONTEXT + EVIDENCE", "BrainContextBroker and CreatorContextResolver assemble scoped context and typed evidence."],
+              ["04 / PROMPT + MODEL", "Prompt family, task instructions and model gateway produce the governed request."],
+              ["05 / TOOLS + HANDOFFS", "Super Tools, Oracle contracts and YouTube API adapters remain distinct tool surfaces."],
+              ["06 / RECEIPTS + LEARNING", "Trace, ToolReceipt, outcomes, evaluation and reviewed learning retain provenance."],
+            ].map(([title, detail]) => (
+              <li key={title} className="grid min-w-0 gap-1 border-l-[3px] border-black pl-3">
+                <span className="text-[10px] font-[1000] uppercase">{title}</span>
+                <span className="text-[10px] font-semibold leading-4 text-black/65">{detail}</span>
+              </li>
+            ))}
+          </ol>
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="CAPABILITY RADAR"
-            description="Runtime reasoning capabilities are not the same thing as roadmap page candidates."
-            icon={<Search aria-hidden="true" />}
-          >
-            <div className="grid min-w-0 gap-2">
-              <p className="text-sm font-[1000] tabular-nums">
-                {BRAIN_CAPABILITY_REGISTRY.length} runtime capabilities
-              </p>
-              <p className="text-xs font-bold leading-5 text-black/70">
-                {CAPABILITIES.length} roadmap candidates: {partialRoadmapCount} partial review previews and {unverifiedRoadmapCount} unverified. The roadmap scaffold is not the canonical runtime capability registry.
-              </p>
-              <WorkbenchLink
-                to="/capabilities"
-                title="OPEN CAPABILITY HUB"
-                description="Inspect the 25 roadmap candidates, their route pages and rollout flags."
-              />
-            </div>
-          </InnerModule>
+      <SupremeModule
+        title="CAPABILITY RADAR"
+        description="Runtime reasoning capabilities are not the same thing as roadmap page candidates."
+        icon={<Search aria-hidden="true" />}
+      >
+        <StandardModule title="RUNTIME VS ROADMAP" description="Two registries with different jobs and different lifecycle states." defaultOpen>
+          <p className="text-sm font-[1000] tabular-nums">{BRAIN_CAPABILITY_REGISTRY.length} runtime capabilities</p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            {CAPABILITIES.length} roadmap candidates: {partialRoadmapCount} partial review previews and {unverifiedRoadmapCount} unverified. The roadmap scaffold is not the canonical runtime capability registry.
+          </p>
+          <WorkbenchLink to="/capabilities" title="OPEN CAPABILITY HUB" description="Inspect the 25 roadmap candidates, their route pages and rollout flags." />
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="TOOL LIBRARY"
-            description="Separate product tools, editor agents, API adapters and UI composition recipes."
-            icon={<Wrench aria-hidden="true" />}
-          >
-            <div className="grid min-w-0 gap-2">
-              <p className="text-xs font-bold leading-5">
-                {SUPER_TOOLS.length} Super Tool definitions · {ORACLE_AGENT_PROFILES.length} Oracle agents · {ORACLE_SKILL_SPECS.length} Oracle skills · {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts · {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities.
-              </p>
-              <p className="text-xs font-bold leading-5 text-black/70">
-                Oracle's current manual job runner is a deterministic simulation, not a live model-backed multi-agent executor. UI composition recipes and component families are not executable Brain tools.
-              </p>
-              <WorkbenchLink to="/tools" title="OPEN SUPER TOOL INDEX" description="Browse mounted product tools and workbench destinations." />
-            </div>
-          </InnerModule>
+      <SupremeModule
+        title="TOOL LIBRARY"
+        description="Separate product tools, editor agents, API adapters and UI composition recipes."
+        icon={<Wrench aria-hidden="true" />}
+      >
+        <StandardModule title="PRODUCT TOOLS + ORACLE" description="Super Tools and Oracle have distinct registries and execution contracts." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            {SUPER_TOOLS.length} Super Tool definitions · {ORACLE_AGENT_PROFILES.length} Oracle agents · {ORACLE_SKILL_SPECS.length} Oracle skills · {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts · {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Oracle's current manual job runner is a deterministic simulation, not a live model-backed multi-agent executor. UI composition recipes and component families are not executable Brain tools.
+          </p>
+          <WorkbenchLink to="/tools" title="OPEN SUPER TOOL INDEX" description="Browse mounted product tools and workbench destinations." />
+        </StandardModule>
+        <StandardModule title="UI COMPOSITION LIBRARY" description="SubToolbox recipes and component families describe interface composition, not AI execution.">
+          <p className="text-xs font-bold leading-5">
+            {TOOLBOX_COMPONENT_REGISTRY.length} component families · {Object.keys(SUBTOOLBOX_RECIPES).length} recipes.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Recipe states currently include ready, prototype and migrating. These entries must not appear as Brain-executable tools.
+          </p>
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="PROMPT STUDIO"
-            description="Source-aware prompt inventory; editing stays disabled until a governed write path exists."
-            icon={<FileText aria-hidden="true" />}
-          >
-            <p className="text-xs font-bold leading-5">
-              {Object.keys(BRAIN_PROMPT_FAMILIES).length} Brain prompt families · {ORACLE_PROMPT_TEMPLATES.length} Oracle templates.
-            </p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              Task profiles, creator prompt cards, legacy Gemini exports and the Video Director compiler are separate sources. This overview does not treat them as one editable prompt database.
-            </p>
-            <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Use the existing prompt launcher and hand off into the canonical Brain conversation." />
-          </InnerModule>
+      <SupremeModule
+        title="PROMPT STUDIO"
+        description="Source-aware prompt inventory; editing stays disabled until a governed write path exists."
+        icon={<FileText aria-hidden="true" />}
+      >
+        <StandardModule title="PROMPT SOURCES" description="Different prompt registries and compilers remain separately identifiable." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            {Object.keys(BRAIN_PROMPT_FAMILIES).length} Brain prompt families · {ORACLE_PROMPT_TEMPLATES.length} Oracle templates.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Task profiles, creator prompt cards, legacy Gemini exports and the Video Director compiler are separate sources. This overview does not treat them as one editable prompt database.
+          </p>
+          <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Use the existing prompt launcher and hand off into the canonical Brain conversation." />
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="EVIDENCE CENTER"
-            description="Inspect source coverage, evidence readiness, provenance and missing inputs."
-            icon={<Database aria-hidden="true" />}
-          >
-            <p className="text-xs font-bold leading-5">
-              The evidence system has 11 inventoried owners: 7 live producers and 4 deferred owners.
-            </p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              Evidence records retain source, scope, canonical IDs and limitations. Missing evidence remains unknown; this toolbox must not synthesize it or promote learning.
-            </p>
-            <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
-          </InnerModule>
+      <SupremeModule
+        title="EVIDENCE CENTER"
+        description="Inspect source coverage, evidence readiness, provenance and missing inputs."
+        icon={<Database aria-hidden="true" />}
+      >
+        <StandardModule title="EVIDENCE COVERAGE" description="The evidence architecture distinguishes live producers from deferred owners." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            The evidence system has 11 inventoried owners: 7 live producers and 4 deferred owners.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Evidence records retain source, scope, canonical IDs and limitations. Missing evidence remains unknown; this toolbox must not synthesize it or promote learning.
+          </p>
+          <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="TRACE INSPECTOR"
-            description="Trace the request, selected capability, prompt, model, evidence and output receipt."
-            icon={<Activity aria-hidden="true" />}
-          >
-            <p className="text-xs font-bold leading-5">
-              Current trace history is BROWSER-LOCAL with a 200-RECORD CAP.
-            </p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              No production server-backed trace sink installation was found. The UI must show local retention and unresolved provenance joins rather than claiming a durable audit history.
-            </p>
-          </InnerModule>
+      <SupremeModule
+        title="TRACE INSPECTOR"
+        description="Trace the request, selected capability, prompt, model, evidence and output receipt."
+        icon={<Activity aria-hidden="true" />}
+      >
+        <StandardModule title="TRACE STORAGE + PROVENANCE" description="Trace durability is limited until a server-backed sink is installed." defaultOpen>
+          <p className="text-xs font-bold leading-5">Current trace history is BROWSER-LOCAL with a 200-RECORD CAP.</p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            No production server-backed trace sink installation was found. The inspector must show local retention and unresolved provenance joins rather than claiming a durable audit history.
+          </p>
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="MODEL & PROVIDER"
-            description="Inspect model catalogue, routing, credential state and requested-versus-served identity."
-            icon={<Gauge aria-hidden="true" />}
-          >
-            <p className="text-xs font-bold leading-5">
-              {selectableModels.length} selectable models · {candidateModels.length} candidate model · {unverifiedModels} unverified availability records.
-            </p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              Legacy application pricing values are estimates, not provider-verified prices. Credential secrets are never rendered in this overview.
-            </p>
-          </InnerModule>
+      <SupremeModule
+        title="MODEL & PROVIDER"
+        description="Inspect model catalogue, routing, credential state and requested-versus-served identity."
+        icon={<Gauge aria-hidden="true" />}
+      >
+        <StandardModule title="MODEL AVAILABILITY" description="Selectable models, candidates and provider verification are different states." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            {selectableModels.length} selectable models · {candidateModels.length} candidate model · {unverifiedModels} unverified availability records.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Legacy application pricing values are estimates, not provider-verified prices. Credential secrets are never rendered in this overview.
+          </p>
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="SETTINGS & PERMISSIONS"
-            description="Expose the current scope, local persistence owner, approvals and unsaved changes."
-            icon={<Settings2 aria-hidden="true" />}
-          >
-            <p className="text-xs font-bold leading-5">
-              {Object.keys(DEFAULT_BRAIN_USER_CONTROLS).length} creator policy fields · {engineSwitchCount} engine switches · {engineThresholdCount} numeric thresholds.
-            </p>
-            <p className="text-xs font-bold leading-5 text-black/70">
-              Current controls use CHANNEL-SCOPED LOCALSTORAGE. The server settings store is not routed; the overview must not imply server persistence.
-            </p>
-            <WorkbenchLink to="/brain-controls" title="OPEN BRAIN CONTROLS" description="Review creator policy, access permissions, engine switches and thresholds." />
-          </InnerModule>
+      <SupremeModule
+        title="SETTINGS & PERMISSIONS"
+        description="Expose current scope, local persistence owner, approvals and unsaved changes."
+        icon={<Settings2 aria-hidden="true" />}
+      >
+        <StandardModule title="CURRENT CONTROL SURFACE" description="Creator policy and engine settings retain their existing persistence owner." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            {Object.keys(DEFAULT_BRAIN_USER_CONTROLS).length} creator policy fields · {engineSwitchCount} engine switches · {engineThresholdCount} numeric thresholds.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            Current controls use CHANNEL-SCOPED LOCALSTORAGE. The server settings store is not routed; this toolbox does not imply server persistence.
+          </p>
+          <WorkbenchLink to="/brain-controls" title="OPEN BRAIN CONTROLS" description="Review creator policy, access permissions, engine switches and thresholds." />
+        </StandardModule>
+      </SupremeModule>
 
-          <InnerModule
-            title="DIAGNOSTICS & GOVERNANCE"
-            description="Find hidden routes, disconnected modules, stale tests and ownership gaps."
-            icon={<ShieldCheck aria-hidden="true" />}
-          >
-            <div className="grid min-w-0 gap-2">
-              <p className="text-xs font-bold leading-5">
-                Capability detail routes now resolve from canonical registry file paths. The 25 roadmap candidates remain lab/hidden or unverified unless their own evidence says otherwise.
-              </p>
-              <p className="text-xs font-bold leading-5 text-black/70">
-                BrainHealthSnapshot and BrainHealthPanel exist but have no production caller. Orphan candidates and test-only modules require explicit disposition, not automatic deletion or exposure.
-              </p>
-              <WorkbenchLink to="/development" title="RETURN TO DEVELOPMENT INDEX" description="Open the existing route directory and component reference libraries." />
-            </div>
-          </InnerModule>
-
-          <footer className="grid min-w-0 gap-2 border-t-2 border-black/20 pt-3">
-            <p className="text-[10px] font-[1000] uppercase tracking-[0.12em]">Existing canonical destinations</p>
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-              <WorkbenchLink to="/ai-brain" title="CREATOR BRAIN" description="Canonical chat and creator conversation." />
-              <WorkbenchLink to="/brain-controls" title="BRAIN CONTROLS" description="Creator access and engine settings." />
-              <WorkbenchLink to="/capabilities" title="CAPABILITY HUB" description="Hidden and lab capability candidates." />
-            </div>
-          </footer>
-        </div>
-      </StudioCollapsingTwoLineModule>
-    </section>
-  )
-}
+      <SupremeModule
+        title="DIAGNOSTICS & GOVERNANCE"
+        description="Find hidden routes, disconnected modules, stale tests and ownership gaps."
+        icon={<ShieldCheck aria-hidden="true" />}
+      >
+        <StandardModule title="ROUTE + REACHABILITY STATUS" description="Discoverability and operational status require separate evidence." defaultOpen>
+          <p className="text-xs font-bold leading-5">
+            Capability detail routes now resolve from canonical registry file paths. The 25 roadmap candidates remain lab/hidden or unverified unless their own evidence says otherwise.
+          </p>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            BrainHealthSnapshot and BrainHealthPanel exist but have no production caller. Orphan candidates and test-only modules require explicit disposition, not automatic deletion or exposure.
+          </p>
+          <WorkbenchLink to="/development" title="RETURN TO DEVELOPMENT INDEX" description="Open the existing route directory and component reference libraries." />
+        </StandardModule>
+      </SupremeModule>
+    </div>
+  </section>
+)
 
 export default BrainDevelopmentToolbox
