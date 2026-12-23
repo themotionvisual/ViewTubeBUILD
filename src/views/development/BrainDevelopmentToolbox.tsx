@@ -607,7 +607,6 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] font-semibold leading-4 text-black/65">Missing is never zero. Stale, missing and conflicting records cannot be presented as usable current evidence. Inferred, hypothesis and estimate are not measured facts.</p>
-            <p className="text-[9px] font-black uppercase">Example source states: {EVIDENCE_EPISTEMIC_STATES.filter((state) => state === "creator-confirmed" || state === "youtube-read").join(" · ")}</p>
           </StandardModule>
           <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
         </StandardModule>
