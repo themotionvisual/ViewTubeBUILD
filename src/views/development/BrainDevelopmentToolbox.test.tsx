@@ -15,7 +15,7 @@ import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityReg
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
-import { BrainDevelopmentToolbox, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
+import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
 
 const renderToolbox = () => renderToStaticMarkup(
   <MemoryRouter>
@@ -53,6 +53,12 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain(`${unverified} UNVERIFIED`)
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
     expect(source).toContain("not the canonical runtime capability registry")
+  })
+
+  it("filters runtime capabilities separately from roadmap candidates", () => {
+    expect(filterBrainCapabilityInventory("channel-profile").some((entry) => entry.kind === "Runtime capability")).toBe(true)
+    expect(filterBrainCapabilityInventory("Evidence-Connected AI Brain").some((entry) => entry.kind === "Roadmap candidate")).toBe(true)
+    expect(filterBrainCapabilityInventory("no-such-capability")).toHaveLength(0)
   })
 
   it("reads the existing trace sink in the active channel scope only", () => {
