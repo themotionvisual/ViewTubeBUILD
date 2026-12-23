@@ -17,7 +17,7 @@ import {
  listAIBrainConversationThreadsDB,
  listAIBrainConversationTurnsDB,
  saveAIBrainConversationThreadDB,
- saveAIBrainConversationTurnDB,
+ saveAIBrainConversationTurnDB as persistAIBrainConversationTurnDB,
 } from "./brain/Persistence"
 import {
  buildConversationAnalyticDigest,
@@ -25,6 +25,13 @@ import {
 } from "./aiBrainSelfImprovement"
 import type { AIBrainContextSnapshot } from "./aiBrainCommandInterface"
 import { buildBrainProfileCoverageItems } from "./brain/profileCoverage"
+
+export const AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT = "vt_brain_conversation_turn_updated"
+
+const saveAIBrainConversationTurnDB = async (turn: AIBrainConversationTurn): Promise<void> => {
+ await persistAIBrainConversationTurnDB(turn)
+ if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT, { detail: turn }))
+}
 
 const nowIso = () => new Date().toISOString()
 
