@@ -83,7 +83,7 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("AVAILABILITY")
     expect(source).toContain("SELECTABLE")
     expect(source).toContain("CANDIDATE MODEL")
-    expect(source).toContain("legacy-app-estimate")
+    expect(source).toContain("model.pricing.source")
   })
 
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
