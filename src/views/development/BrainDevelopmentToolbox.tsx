@@ -380,7 +380,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
         <StandardModule title="RUNTIME VS ROADMAP" description="Two registries with different jobs and different lifecycle states." defaultOpen>
           <p className="text-sm font-[1000] tabular-nums">{BRAIN_CAPABILITY_REGISTRY.length} runtime capabilities</p>
           <p className="text-xs font-bold leading-5 text-black/70">
-            {CAPABILITIES.length} roadmap candidates: {partialRoadmapCount} partial review previews and {unverifiedRoadmapCount} unverified. The roadmap scaffold is not the canonical runtime capability registry.
+            {CAPABILITIES.length} roadmap candidates · {partialRoadmapCount} PARTIAL PREVIEWS · {unverifiedRoadmapCount} UNVERIFIED. The roadmap scaffold is not the canonical runtime capability registry.
           </p>
           <WorkbenchLink to="/capabilities" title="OPEN CAPABILITY HUB" description="Inspect the 25 roadmap candidates, their route pages and rollout flags." />
         </StandardModule>
@@ -512,7 +512,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
             </div>
           </StandardModule>
           <StandardModule title="EPISTEMIC STATES" description="The canonical record vocabulary must remain visible wherever evidence is inspected.">
-            <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-1">
               {EVIDENCE_EPISTEMIC_STATES.map((state) => (
                 <p key={state} className="border border-black px-2 py-1 text-[9px] font-black">{state}</p>
               ))}
