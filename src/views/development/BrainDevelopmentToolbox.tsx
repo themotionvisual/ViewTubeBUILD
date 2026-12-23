@@ -6,8 +6,8 @@ import {
   Database,
   FileText,
   Gauge,
-  MessageSquare,
   Network,
+  MessageSquareText,
   Search,
   Settings2,
   ShieldCheck,
@@ -152,17 +152,6 @@ export const BRAIN_TOOL_INVENTORY: ToolInventoryEntry[] = [
   })),
 ]
 
-export const filterBrainToolInventory = (query: string): ToolInventoryEntry[] => {
-  const normalizedQuery = query.trim().toLocaleLowerCase()
-  if (!normalizedQuery) return TOOL_INVENTORY
-  return TOOL_INVENTORY.filter((entry) =>
-    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details]
-      .join(" ")
-      .toLocaleLowerCase()
-      .includes(normalizedQuery),
-  )
-}
-
 export const filterBrainToolInventory = (query: string = ""): ToolInventoryEntry[] => {
   const normalizedQuery = query.trim().toLowerCase()
   if (!normalizedQuery) return BRAIN_TOOL_INVENTORY
@@ -208,7 +197,7 @@ const ToolInventorySearch: React.FC<{
       as="section"
       sizeVariant="compact"
       split="none"
-      title={<span>SEARCH ALL TOOL CONTRACTS</span>}
+      title="SEARCH ALL TOOL CONTRACTS"
       className="w-full min-w-0"
     />
     <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
@@ -219,7 +208,7 @@ const ToolInventorySearch: React.FC<{
       sizeVariant="compact"
       value={query}
       onChange={(event) => onQueryChange(event.target.value)}
-      placeholder="SEARCH BY NAME OR ID"
+      placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
       aria-label="Search tools, agents, skills, prompts or API capabilities"
       className="w-full min-w-0"
     />
@@ -326,8 +315,6 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       window.removeEventListener("vt_brain_active_control_channel_changed", refresh)
     }
   }, [])
-  const filteredToolInventory = filterBrainToolInventory(toolQuery)
-
   return (
   <section
     aria-label="Brain Development Toolbox"
@@ -345,7 +332,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       query={toolQuery}
       onQueryChange={setToolQuery}
       matchCount={filteredToolInventory.length}
-      totalCount={TOOL_INVENTORY.length}
+      totalCount={BRAIN_TOOL_INVENTORY.length}
     />
 
     <div className="grid w-full min-w-0 grid-cols-1 gap-3">
@@ -404,7 +391,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       <SupremeModule
         title="CHAT INTERFACE"
         description="Developer inspection of the existing creator-facing conversation surface; no duplicate chat runtime."
-        icon={<MessageSquare aria-hidden="true" />}
+        icon={<MessageSquareText aria-hidden="true" />}
       >
         <StandardModule title="CANONICAL CREATOR CHAT" description="The /ai-brain workspace owns conversation, context, response and creator handoff." defaultOpen>
           <p className="text-xs font-bold leading-5 text-black/70">
@@ -685,7 +672,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
                   <p className="break-all text-[9px] font-bold">{model.id}</p>
                   <p className="text-[9px] font-semibold text-black/70">SELECTABLE: {model.selectable ? "YES" : "NO"} · LIFECYCLE: {model.lifecycle} · FAMILY: {model.family} · TIER: {model.tier}</p>
                   <p className="break-words text-[9px] font-semibold text-black/70">CAPABILITIES: {model.capabilities.join(" · ")}</p>
-                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
+                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source === "legacy-app-estimate" ? "legacy-app-estimate" : model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
                 </article>
               ))}
               {candidateModels.map((model) => (
