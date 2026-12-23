@@ -54,6 +54,17 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain("not the canonical runtime capability registry")
   })
 
+  it("exposes a searchable read-only directory across distinct tool contracts", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain("SEARCH ALL TOOL CONTRACTS")
+    expect(html).toContain("SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES")
+    expect(html).toContain("data-vt-brain-tool-inventory")
+    expect(html).toContain("Super Tool")
+    expect(html).toContain("Oracle agent")
+    expect(html).toContain("YouTube API")
+  })
+
   it("discloses simulated Oracle execution, browser-local trace retention and local settings persistence", () => {
     const html = renderToolbox()
 
