@@ -6,14 +6,17 @@ import {
   Database,
   FileText,
   Gauge,
-  MessageSquare,
   Network,
+  MessageSquareText,
   Search,
   Settings2,
   ShieldCheck,
   Wrench,
 } from "lucide-react"
 import { BRAIN_CAPABILITY_REGISTRY } from "../../services/brain/BrainCapabilityRegistry"
+import { buildCreatorBrainPromptCards } from "../../services/aiBrainCommandInterface"
+import * as LegacyPromptSource from "../../services/prompts"
+import { listPrompts } from "../../services/ai/promptRegistry"
 import { CAPABILITIES } from "../../features/capabilities/registry"
 import { SUPER_TOOLS } from "../../services/superToolRegistry"
 import { ORACLE_AGENT_PROFILES } from "../../services/oracle/agents"
@@ -28,6 +31,7 @@ import { DEFAULT_BRAIN_ENGINE_CONTROLS, readBrainEngineControls } from "../../se
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { BRAIN_TRACE_EVENT, listBrainTraces, type BrainTrace } from "../../services/brain/BrainTrace"
 import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
+import { BRAIN_TASK_PROFILE_IDS } from "../../services/brain/BrainTaskProfileRegistry"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
 
@@ -50,6 +54,19 @@ const evidenceOwners = Object.entries(EVIDENCE_OWNER_COVERAGE)
 const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "live")
 const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
 const adapterReadyEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "adapter-ready")
+const CREATOR_PROMPT_CARDS = buildCreatorBrainPromptCards()
+export const LEGACY_PROMPT_EXPORTS = Object.entries(LegacyPromptSource)
+  .filter(([name, value]) => typeof value === "string" && (name.endsWith("_PROMPT") || name.endsWith("_INSTRUCTIONS")))
+  .map(([id, content]) => ({ id, content: String(content) }))
+const RUNTIME_PROMPT_REGISTRY_ENTRIES = listPrompts()
+
+export const filterLegacyPromptExports = (query: string = "") => {
+  const normalizedQuery = query.trim().toLowerCase()
+  if (!normalizedQuery) return LEGACY_PROMPT_EXPORTS
+  return LEGACY_PROMPT_EXPORTS.filter((entry) =>
+    entry.id.toLowerCase().includes(normalizedQuery) || entry.content.toLowerCase().includes(normalizedQuery),
+  )
+}
 
 type CapabilityInventoryEntry = {
   id: string
@@ -169,7 +186,7 @@ const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "SUPER TOOLS", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
   { label: "ORACLE", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
   { label: "YOUTUBE API", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
-  { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
+  { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} Oracle templates · {CREATOR_PROMPT_CARDS.length} creator prompt cards.` },
   { label: "MODELS", value: Object.keys(GEMINI_MODEL_REGISTRY).length + candidateModels.length, detail: `${Object.keys(GEMINI_MODEL_REGISTRY).length} registered · ${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
   { label: "UI FAMILIES", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
 ]
@@ -197,7 +214,7 @@ const ToolInventorySearch: React.FC<{
       as="section"
       sizeVariant="compact"
       split="none"
-      title={<span>SEARCH ALL TOOL CONTRACTS</span>}
+      title="SEARCH ALL TOOL CONTRACTS"
       className="w-full min-w-0"
     />
     <label className="text-[10px] font-[1000] uppercase tracking-[0.08em]" htmlFor="brain-tool-inventory-search">
@@ -208,7 +225,7 @@ const ToolInventorySearch: React.FC<{
       sizeVariant="compact"
       value={query}
       onChange={(event) => onQueryChange(event.target.value)}
-      placeholder="SEARCH BY NAME OR ID"
+      placeholder="SEARCH TOOLS, AGENTS, SKILLS, PROMPTS OR API CAPABILITIES"
       aria-label="Search tools, agents, skills, prompts or API capabilities"
       className="w-full min-w-0"
     />
@@ -284,6 +301,8 @@ export const BrainDevelopmentToolbox: React.FC = () => {
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
   const [capabilityQuery, setCapabilityQuery] = React.useState("")
   const filteredCapabilityInventory = filterBrainCapabilityInventory(capabilityQuery)
+  const [legacyPromptQuery, setLegacyPromptQuery] = React.useState("")
+  const filteredLegacyPromptExports = filterLegacyPromptExports(legacyPromptQuery)
   const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
   const [traces, setTraces] = React.useState<BrainTrace[]>(() => {
     const activeChannel = getActiveBrainControlChannel()
@@ -391,7 +410,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       <SupremeModule
         title="CHAT INTERFACE"
         description="Developer inspection of the existing creator-facing conversation surface; no duplicate chat runtime."
-        icon={<MessageSquare aria-hidden="true" />}
+        icon={<MessageSquareText aria-hidden="true" />}
       >
         <StandardModule title="CANONICAL CREATOR CHAT" description="The /ai-brain workspace owns conversation, context, response and creator handoff." defaultOpen>
           <p className="text-xs font-bold leading-5 text-black/70">
@@ -557,13 +576,80 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
           </StandardModule>
+          <StandardModule title="CREATOR PROMPT CARDS" description="The current creator-facing launcher cards from aiBrainCommandInterface." defaultOpen>
+            <p className="text-[9px] font-black uppercase">READ ONLY · {CREATOR_PROMPT_CARDS.length} SOURCE CARDS · HAND OFF THROUGH /AI-BRAIN</p>
+            <div className="grid min-w-0 gap-2">
+              {CREATOR_PROMPT_CARDS.map((card) => (
+                <article key={card.id} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{card.label}</span>
+                    <span className="text-[9px] font-black uppercase">{card.category}</span>
+                  </div>
+                  <p className="text-[10px] font-semibold leading-4 text-black/70">{card.prompt}</p>
+                  <p className="break-all text-[8px] font-bold text-black/50">SOURCE ID: {card.id}</p>
+                </article>
+              ))}
+            </div>
+            <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Select a prompt and send it through the canonical Brain chat." />
+          </StandardModule>
+          <StandardModule title="TASK PROFILE ROUTER" description="The resolver's canonical profile IDs are exported from BrainTaskProfileRegistry.">
+            <p className="text-[9px] font-black uppercase">RESOLVED BY THE EXISTING TASK PROFILE ROUTER · NOT A SECOND PROMPT REGISTRY</p>
+            <div className="grid min-w-0 gap-1">
+              {BRAIN_TASK_PROFILE_IDS.map((profileId) => (
+                <p key={profileId} className="break-words border border-black px-2 py-1 text-[9px] font-black">{profileId}</p>
+              ))}
+            </div>
+          </StandardModule>
+          <StandardModule title="RUNTIME PROMPT REGISTRY" description="The versioned prompt registry API is distinct from the prompt-family governance map.">
+            <p className="text-xs font-bold leading-5">{RUNTIME_PROMPT_REGISTRY_ENTRIES.length} registered runtime prompt entries.</p>
+            {RUNTIME_PROMPT_REGISTRY_ENTRIES.length === 0 ? (
+              <p className="text-[10px] font-semibold leading-4 text-black/65">The registry API supports versioned registration and variable-checked rendering, but its current runtime listing is empty. No production registration caller was found in the audited source search; this is not yet the active unified prompt store.</p>
+            ) : RUNTIME_PROMPT_REGISTRY_ENTRIES.map((entry) => (
+              <article key={`${entry.id}:v${entry.version}`} className="grid min-w-0 gap-1 border border-black p-2">
+                <p className="text-[10px] font-black uppercase">{entry.id} · VERSION {entry.version}</p>
+                <p className="text-[9px] font-semibold">{entry.description || "No description registered."}</p>
+                <p className="break-words text-[9px] font-semibold text-black/60">REQUIRED VARIABLES: {entry.requiredVariables?.join(" · ") || "none declared"}</p>
+              </article>
+            ))}
+          </StandardModule>
+          <StandardModule title="LEGACY PROMPT EXPORTS" description="Compatibility prompt constants and aliases from src/services/prompts.ts. Read-only source view; reachability is not implied." defaultOpen>
+            <StudioTextInput
+              aria-label="Search legacy prompt exports"
+              placeholder="SEARCH LEGACY PROMPT NAME OR CONTENT"
+              value={legacyPromptQuery}
+              onChange={(event) => setLegacyPromptQuery(event.target.value)}
+              sizeVariant="standard"
+              className="w-full min-w-0"
+            />
+            <p className="text-[9px] font-black uppercase">{filteredLegacyPromptExports.length} / {LEGACY_PROMPT_EXPORTS.length} LEGACY EXPORTS</p>
+            <div className="grid min-w-0 gap-1">
+              {filteredLegacyPromptExports.length === 0 ? (
+                <p className="border-2 border-black p-3 text-xs font-bold">No legacy prompt exports match this search.</p>
+              ) : filteredLegacyPromptExports.map((legacyPrompt) => (
+                <StudioInterModule
+                  key={legacyPrompt.id}
+                  title={`${legacyPrompt.id} · ${legacyPrompt.content.length} CHARS`}
+                  description="LEGACY SOURCE EXPORT · READ ONLY"
+                  sizeVariant="compact"
+                  defaultOpen={false}
+                  collapsible
+                  className="w-full min-w-0"
+                >
+                  <pre className="whitespace-pre-wrap break-words p-2 text-[9px] font-semibold leading-4">{legacyPrompt.content}</pre>
+                </StudioInterModule>
+              ))}
+            </div>
+          </StandardModule>
           <StandardModule title="PROMPT TEMPLATE SOURCES" description="Oracle templates are separate records with system, domain, channel, task and output packs.">
             <div className="grid min-w-0 gap-2">
               {ORACLE_PROMPT_TEMPLATES.map((template) => (
                 <article key={template.templateId} className="grid min-w-0 gap-1 border border-black p-2">
                   <p className="text-[10px] font-black uppercase">{template.templateId} · {template.agentId}</p>
-                  <p className="text-[9px] font-semibold leading-4">{template.systemCore}</p>
-                  <p className="text-[9px] font-semibold leading-4 text-black/60">OUTPUT: {template.outputPack}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">SYSTEM CORE:</span> {template.systemCore}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">DOMAIN PACK:</span> {template.domainPack}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">CHANNEL PACK:</span> {template.channelPackTemplate}</p>
+                  <p className="text-[9px] font-semibold leading-4"><span className="font-[1000]">TASK PACK:</span> {template.taskPackTemplate}</p>
+                  <p className="text-[9px] font-semibold leading-4 text-black/60"><span className="font-[1000]">OUTPUT PACK:</span> {template.outputPack}</p>
                 </article>
               ))}
             </div>
@@ -672,7 +758,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
                   <p className="break-all text-[9px] font-bold">{model.id}</p>
                   <p className="text-[9px] font-semibold text-black/70">SELECTABLE: {model.selectable ? "YES" : "NO"} · LIFECYCLE: {model.lifecycle} · FAMILY: {model.family} · TIER: {model.tier}</p>
                   <p className="break-words text-[9px] font-semibold text-black/70">CAPABILITIES: {model.capabilities.join(" · ")}</p>
-                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
+                  {model.pricing ? <p className="text-[9px] font-black">PRICING: {model.pricing.source === "legacy-app-estimate" ? "legacy-app-estimate" : model.pricing.source} · UNVERIFIED · INPUT {model.pricing.inputUsdPer1k}/1K · OUTPUT {model.pricing.outputUsdPer1k}/1K</p> : null}
                 </article>
               ))}
               {candidateModels.map((model) => (

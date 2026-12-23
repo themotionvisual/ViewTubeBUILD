@@ -13,9 +13,10 @@ import { ORACLE_TOOL_CONTRACTS } from "../../services/oracle/tools"
 import { ORACLE_PROMPT_TEMPLATES } from "../../services/oracle/prompts"
 import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
+import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
-import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
+import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory, filterLegacyPromptExports } from "./BrainDevelopmentToolbox"
 
 const renderToolbox = () => renderToStaticMarkup(
   <MemoryRouter>
@@ -114,6 +115,45 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("model.pricing.source")
   })
 
+  it("exposes the canonical task profile identifiers in Prompt Studio", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("BRAIN_TASK_PROFILE_IDS")
+    expect(source).toContain('title="TASK PROFILE ROUTER"')
+    expect(source).toContain("RESOLVED BY THE EXISTING TASK PROFILE ROUTER")
+  })
+
+  it("surfaces legacy prompt exports and their full source text without merging aliases", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("LEGACY_PROMPT_EXPORTS")
+    expect(source).toContain("filterLegacyPromptExports")
+    expect(source).toContain("legacyPrompt.content")
+    expect(source).toContain("LEGACY PROMPT EXPORTS")
+  })
+
+  it("searches legacy prompt exports by source id and full prompt text", () => {
+    expect(filterLegacyPromptExports("SCULPTING_ENGINE").some((entry) => entry.id === "SCULPTING_ENGINE_SYSTEM_PROMPT")).toBe(true)
+    expect(filterLegacyPromptExports("no-such-legacy-prompt")).toHaveLength(0)
+  })
+
+  it("reports the actual runtime prompt registry population", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("listPrompts")
+    expect(source).toContain("RUNTIME PROMPT REGISTRY")
+    expect(source).toContain("RUNTIME_PROMPT_REGISTRY_ENTRIES.length")
+  })
+
+  it("surfaces the existing creator prompt cards as a distinct prompt source", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("buildCreatorBrainPromptCards")
+    expect(source).toContain("CREATOR PROMPT CARDS")
+    expect(source).toContain("card.prompt")
+    expect(source).toContain("card.category")
+  })
+
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
@@ -122,6 +162,9 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("FORBIDDEN CONTEXT")
     expect(source).toContain("OUTPUT CONTRACT")
     expect(source).toContain("EDITING NOT ENABLED")
+    expect(source).toContain("template.domainPack")
+    expect(source).toContain("template.channelPackTemplate")
+    expect(source).toContain("template.taskPackTemplate")
   })
 
   it("shows the canonical evidence owner coverage and epistemic state contract", () => {
@@ -132,8 +175,8 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("DEFERRED OWNER")
     expect(source).toContain('title="EPISTEMIC STATES"')
     expect(source).toContain("EVIDENCE_EPISTEMIC_STATES")
-    expect(source).toContain("creator-confirmed")
-    expect(source).toContain("youtube-read")
+    expect(EVIDENCE_OWNER_COVERAGE).toHaveProperty("creator-confirmed")
+    expect(EVIDENCE_OWNER_COVERAGE).toHaveProperty("youtube-read")
   })
 
   it("exposes a searchable read-only directory across distinct tool contracts", () => {
