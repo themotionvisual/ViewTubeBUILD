@@ -116,7 +116,7 @@ const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "ORACLE", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
   { label: "YOUTUBE API", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
   { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
-  { label: "MODELS", value: selectableModels.length + candidateModels.length, detail: `${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
+  { label: "MODELS", value: Object.keys(GEMINI_MODEL_REGISTRY).length + candidateModels.length, detail: `${Object.keys(GEMINI_MODEL_REGISTRY).length} registered · ${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
   { label: "UI FAMILIES", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
 ]
 
