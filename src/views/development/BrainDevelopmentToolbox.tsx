@@ -47,6 +47,7 @@ const engineThresholdCount = engineValues.filter((value) => typeof value === "nu
 const evidenceOwners = Object.entries(EVIDENCE_OWNER_COVERAGE)
 const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "live")
 const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
+const adapterReadyEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "adapter-ready")
 
 type ToolInventoryEntry = {
   id: string
@@ -332,6 +333,36 @@ export const BrainDevelopmentToolbox: React.FC = () => {
           <p className="text-xs font-bold leading-5 text-black/70">
             Task profiles, creator prompt cards, legacy Gemini exports and the Video Director compiler are separate sources. This overview does not treat them as one editable prompt database.
           </p>
+          <StandardModule title="PROMPT FAMILY DIRECTORY" description="Governed Brain family metadata from BrainPromptGovernance." defaultOpen>
+            <p className="text-[9px] font-black uppercase">READ ONLY · EDITING NOT ENABLED · SOURCE: BrainPromptGovernance</p>
+            <div className="grid min-w-0 gap-2">
+              {Object.values(BRAIN_PROMPT_FAMILIES).map((family) => (
+                <article key={family.id} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{family.id}</span>
+                    <span className="text-[9px] font-black">{family.version}</span>
+                  </div>
+                  <p className="text-[10px] font-semibold leading-4 text-black/70">{family.purpose}</p>
+                  <p className="break-words text-[9px] font-bold"><span className="font-[1000]">REQUIRED CONTEXT:</span> {family.requiredContext.join(" · ")}</p>
+                  <p className="break-words text-[9px] font-bold"><span className="font-[1000]">USEFUL CONTEXT:</span> {family.usefulContext.join(" · ")}</p>
+                  <p className="break-words text-[9px] font-bold"><span className="font-[1000]">FORBIDDEN CONTEXT:</span> {family.forbiddenContext.join(" · ")}</p>
+                  <p className="break-words text-[9px] font-bold"><span className="font-[1000]">OUTPUT CONTRACT:</span> {family.outputContract}</p>
+                  <p className="break-words text-[9px] font-semibold text-black/60"><span className="font-[1000]">VALIDATION:</span> {family.validation.join(" · ")}</p>
+                </article>
+              ))}
+            </div>
+          </StandardModule>
+          <StandardModule title="PROMPT TEMPLATE SOURCES" description="Oracle templates are separate records with system, domain, channel, task and output packs.">
+            <div className="grid min-w-0 gap-2">
+              {ORACLE_PROMPT_TEMPLATES.map((template) => (
+                <article key={template.templateId} className="grid min-w-0 gap-1 border border-black p-2">
+                  <p className="text-[10px] font-black uppercase">{template.templateId} · {template.agentId}</p>
+                  <p className="text-[9px] font-semibold leading-4">{template.systemCore}</p>
+                  <p className="text-[9px] font-semibold leading-4 text-black/60">OUTPUT: {template.outputPack}</p>
+                </article>
+              ))}
+            </div>
+          </StandardModule>
           <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Use the existing prompt launcher and hand off into the canonical Brain conversation." />
         </StandardModule>
       </SupremeModule>
@@ -343,7 +374,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       >
         <StandardModule title="EVIDENCE COVERAGE" description="The evidence architecture distinguishes live producers from deferred owners." defaultOpen>
           <p className="text-xs font-bold leading-5">
-            {evidenceOwners.length} canonical owners · {liveEvidenceOwners.length} live producers · {deferredEvidenceOwners.length} deferred owners · 0 adapter-ready.
+            {evidenceOwners.length} canonical owners · {liveEvidenceOwners.length} live producers · {deferredEvidenceOwners.length} deferred owners · {adapterReadyEvidenceOwners.length} adapter-ready.
           </p>
           <p className="text-xs font-bold leading-5 text-black/70">
             Evidence records retain source, scope, canonical IDs and limitations. Missing evidence remains unknown; this toolbox must not synthesize it or promote learning.
