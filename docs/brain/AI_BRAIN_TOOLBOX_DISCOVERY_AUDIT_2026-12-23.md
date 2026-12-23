@@ -616,3 +616,19 @@ At the merged commit, observed checks:
 The merged build passing proves the production bundle compiles with the route resolver. It does not replace a focused browser navigation check for all 25 detail pages. The new route regression test remains the executable contract; confirm its inclusion and result in the full-suite run before declaring the route work fully certified.
 
 The audit, route checklist, reconstruction blueprint, documentation registry update and regenerated resource directory are being carried in a separate documentation-only follow-up. That follow-up must not reintroduce the already-merged route code or test.
+
+
+## 25. First Development Toolbox implementation and post-merge repair
+
+PR #290, the first Development Toolbox overview implementation, was merged by the repository owner on 2026-12-23 at merge commit `72d0561c623a98136f8bfb372fe500aab4280c25`. The initial slice mounted a developer-facing overview in the existing Development page and added Supreme/Standard Studio intermodules, capability/tool inventory search, prompt-family inventory, evidence owner coverage and epistemic states, active-channel trace inspection, model catalogue, read-only settings snapshot and a map of existing creator chat components. It did not create a second chat runtime or enable tool execution, prompt editing or settings mutation.
+
+The merge-time CI run subsequently reported:
+- **Production build failed** because the view contained a duplicate `filterBrainToolInventory` export and a stale `TOOL_INVENTORY` identifier.
+- **Typecheck failed** for that duplicate plus unrelated existing errors in Vault, Studio Controls, Brain and other service modules.
+- **Focused contracts failed** with 38 existing Studio Controls test failures; do not attribute those to the Brain Toolbox without a test-specific failure.
+- Brain quality-loop, Gemini governance, calendar contracts and conversation-handoff contracts passed.
+- Full suite and static-quality jobs were still running at the last captured status; no overall pass is claimed.
+
+Follow-up PR #293, `fix(brain): remove duplicate tool inventory filter export`, carries the corrected component/test onto a branch based on the merged default head. It removes the duplicate filter declaration and duplicate filtered-list state while preserving the source-backed capability/tool/chat/evidence/trace/model/settings projections. Its CI is queued; the fix is not certified until production build and focused Brain tests pass.
+
+Do not merge additional feature work on top of the broken merge state until PR #293's build result is known. Keep unrelated Studio Controls and Vault failures separately tracked.
