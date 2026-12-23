@@ -55,6 +55,16 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("not the canonical runtime capability registry")
   })
 
+  it("reads the existing trace sink in the active channel scope only", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("data-vt-brain-trace-inspector")
+    expect(source).toContain("listBrainTraces")
+    expect(source).toContain("BRAIN_TRACE_EVENT")
+    expect(source).toContain("activeChannel ? listBrainTraces(activeChannel) : []")
+    expect(source).toContain('title="TRACE HISTORY"')
+  })
+
   it("inspects the effective Brain controls without adding a second settings store", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
