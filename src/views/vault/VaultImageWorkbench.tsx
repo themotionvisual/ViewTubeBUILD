@@ -5,7 +5,6 @@ import {
   StudioDoubleSideTextCounter,
   StudioSplitLeftDropdown,
   StudioSideTextCounter,
-  StudioSlider,
   StudioDoubleSideToggle,
   StudioSquareIconButton,
   StudioTextBox,
@@ -552,43 +551,20 @@ export const VaultImageWorkbench: React.FC<VaultImageWorkbenchProps> = ({ asset,
 
       <div className="flex min-w-0 flex-col gap-1" data-vault-image-resize-percent>
         <FieldLabel hint="% · aspect ratio locked">Resize</FieldLabel>
-        <div className="grid min-w-0 grid-cols-[minmax(0,4fr)_minmax(64px,1fr)] items-stretch gap-2">
-          <StudioSlider
-            size="standard"
-            layout="double"
-            leftControls="reset"
-            rightControls="counter"
-            resetValue={100}
-            ariaLabel="Resize percentage"
-            value={Math.max(1, Math.min(800, resizePercent))}
-            min={1}
-            max={800}
-            step={1}
-            onValueChange={(value) => patchTransform({
-              preserveAspectRatio: true,
-              resizeWidth: Math.max(1, Math.round(turned.width * value / 100)),
-              resizeHeight: Math.max(1, Math.round(turned.height * value / 100)),
-            })}
-          />
-          <StudioNumberInput
-            sizeVariant="standard"
-            aria-label="Resize percentage"
-            value={String(resizePercent)}
-            min={1}
-            max={800}
-            step={1}
-            inputMode="numeric"
-            onChange={(event) => {
-              const next = Number(event.currentTarget.value)
-              if (event.currentTarget.value.trim() !== "" && Number.isFinite(next)) patchTransform({
-                preserveAspectRatio: true,
-                resizeWidth: Math.max(1, Math.round(turned.width * Math.max(1, Math.min(800, next)) / 100)),
-                resizeHeight: Math.max(1, Math.round(turned.height * Math.max(1, Math.min(800, next)) / 100)),
-              })
-            }}
-            className="min-w-0 w-full"
-          />
-        </div>
+        <StudioSliderInput
+          size="standard"
+          ariaLabel="Resize percentage"
+          value={Math.max(1, Math.min(800, resizePercent))}
+          min={1}
+          max={800}
+          step={1}
+          resetValue={100}
+          onValueChange={(value) => patchTransform({
+            preserveAspectRatio: true,
+            resizeWidth: Math.max(1, Math.round(turned.width * value / 100)),
+            resizeHeight: Math.max(1, Math.round(turned.height * value / 100)),
+          })}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
