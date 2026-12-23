@@ -2,19 +2,14 @@ import React from "react"
 import { Link } from "react-router-dom"
 import {
   Activity,
-  BookOpen,
   Brain,
   Database,
   FileText,
-  GitBranch,
   Gauge,
-  Layers3,
-  LockKeyhole,
   Network,
   Search,
   Settings2,
   ShieldCheck,
-  Workflow,
   Wrench,
 } from "lucide-react"
 import { BRAIN_CAPABILITY_REGISTRY } from "../../services/brain/BrainCapabilityRegistry"
@@ -31,7 +26,6 @@ import {
   GEMINI_MODEL_REGISTRY,
 } from "../../services/geminiModelGovernance"
 import {
-  BRAIN_USER_CONTROLS_STORAGE_KEY,
   DEFAULT_BRAIN_USER_CONTROLS,
 } from "../../services/brain/BrainUserControls"
 import { DEFAULT_BRAIN_ENGINE_CONTROLS } from "../../services/brain/BrainEngineControls"
