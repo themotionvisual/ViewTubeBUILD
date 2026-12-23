@@ -122,7 +122,7 @@ export const BrainDevelopmentToolbox: React.FC = () => (
     className="w-full min-w-0"
   >
     <header className="mb-3 grid min-w-0 gap-1">
-      <h2 className="text-xl font-[1000] uppercase tracking-tight">BRAIN DEVELOPMENT TOOLBOX</h2>
+      <h2 id="development-brain-toolbox" className="text-xl font-[1000] uppercase tracking-tight">BRAIN DEVELOPMENT TOOLBOX</h2>
       <p className="text-[10px] font-black uppercase tracking-[0.12em] text-black/60">
         System discovery · capability radar · tools · prompts · evidence · traces · models · controls
       </p>
