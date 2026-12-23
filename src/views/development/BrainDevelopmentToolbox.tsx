@@ -50,6 +50,47 @@ const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status ===
 const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
 const adapterReadyEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "adapter-ready")
 
+type CapabilityInventoryEntry = {
+  id: string
+  title: string
+  kind: "Runtime capability" | "Roadmap candidate"
+  summary: string
+  status: string
+  details: string
+  route?: string
+}
+
+export const BRAIN_CAPABILITY_INVENTORY: CapabilityInventoryEntry[] = [
+  ...BRAIN_CAPABILITY_REGISTRY.map((entry) => ({
+    id: entry.id,
+    title: entry.label,
+    kind: "Runtime capability" as const,
+    summary: entry.description,
+    status: `RUNTIME · MAX ${entry.maximumInvocationsPerTurn} INVOCATION(S)`,
+    details: `Intents: ${entry.intents.join(", ")} · Channel data: ${entry.requiresChannelData ? "required" : "not required"} · Current research: ${entry.requiresCurrentResearch ? "required" : "not required"}`,
+  })),
+  ...CAPABILITIES.map((entry) => ({
+    id: entry.id,
+    title: entry.title,
+    kind: "Roadmap candidate" as const,
+    summary: entry.userValue,
+    status: `ROADMAP · ${entry.classification}`,
+    details: `Audit gate: ${entry.auditGate} · Data fields: ${entry.dataFields.join(", ")}`,
+    route: entry.route,
+  })),
+]
+
+export const filterBrainCapabilityInventory = (query: string = ""): CapabilityInventoryEntry[] => {
+  const normalizedQuery = query.trim().toLowerCase()
+  if (!normalizedQuery) return BRAIN_CAPABILITY_INVENTORY
+  return BRAIN_CAPABILITY_INVENTORY.filter((entry) =>
+    [entry.id, entry.title, entry.kind, entry.summary, entry.status, entry.details, entry.route || ""]
+      .join(" ")
+      .toLowerCase()
+      .includes(normalizedQuery),
+  )
+}
+
 type ToolInventoryEntry = {
   id: string
   title: string
@@ -251,6 +292,8 @@ const readControlSnapshot = () => {
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
+  const [capabilityQuery, setCapabilityQuery] = React.useState("")
+  const filteredCapabilityInventory = filterBrainCapabilityInventory(capabilityQuery)
   const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
   const [traces, setTraces] = React.useState<BrainTrace[]>(() => {
     const activeChannel = getActiveBrainControlChannel()
@@ -367,6 +410,34 @@ export const BrainDevelopmentToolbox: React.FC = () => {
             {CAPABILITIES.length} roadmap candidates · {partialRoadmapCount} PARTIAL PREVIEWS · {unverifiedRoadmapCount} UNVERIFIED. The roadmap scaffold is not the canonical runtime capability registry.
           </p>
           <WorkbenchLink to="/capabilities" title="OPEN CAPABILITY HUB" description="Inspect the 25 roadmap candidates, their route pages and rollout flags." />
+          <StandardModule title="SEARCH CAPABILITIES" description="Inspect the canonical runtime capability registry and the separate roadmap scaffold." defaultOpen>
+            <StudioTextInput
+              aria-label="Search capability inventory"
+              placeholder="SEARCH RUNTIME OR ROADMAP CAPABILITIES"
+              value={capabilityQuery}
+              onChange={(event) => setCapabilityQuery(event.target.value)}
+              sizeVariant="standard"
+              className="w-full min-w-0"
+            />
+            <div data-vt-brain-capability-inventory="true" className="grid min-w-0 gap-2">
+              <p className="text-[9px] font-black uppercase">{filteredCapabilityInventory.length} / {BRAIN_CAPABILITY_INVENTORY.length} SOURCE RECORDS</p>
+              {filteredCapabilityInventory.length === 0 ? (
+                <p className="border-2 border-black p-3 text-xs font-bold">No capability records match this search.</p>
+              ) : filteredCapabilityInventory.map((entry) => (
+                <article key={`${entry.kind}:${entry.id}`} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{entry.title}</span>
+                    <span className="text-[9px] font-black uppercase">{entry.kind}</span>
+                  </div>
+                  <p className="text-[10px] font-semibold leading-4 text-black/70">{entry.summary}</p>
+                  <p className="text-[9px] font-black">{entry.status}</p>
+                  <p className="break-words text-[9px] font-semibold text-black/60">{entry.details}</p>
+                  {entry.route ? <Link to={entry.route} className="text-[9px] font-black underline">OPEN CANDIDATE PAGE · {entry.route}</Link> : null}
+                  <p className="break-all text-[8px] font-bold text-black/50">SOURCE ID: {entry.id}</p>
+                </article>
+              ))}
+            </div>
+          </StandardModule>
         </StandardModule>
       </SupremeModule>
 
