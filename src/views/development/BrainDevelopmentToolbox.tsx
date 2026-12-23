@@ -6,6 +6,7 @@ import {
   Database,
   FileText,
   Gauge,
+  MessageSquare,
   Network,
   Search,
   Settings2,
@@ -372,6 +373,35 @@ export const BrainDevelopmentToolbox: React.FC = () => {
             <WorkbenchLink to="/brain-controls" title="BRAIN CONTROLS" description="Creator policy, data access and engine settings." />
             <WorkbenchLink to="/capabilities" title="CAPABILITY HUB" description="Roadmap capability candidates and hidden lab pages." />
           </div>
+        </StandardModule>
+      </SupremeModule>
+
+      <SupremeModule
+        title="CHAT INTERFACE"
+        description="Developer inspection of the existing creator-facing conversation surface; no duplicate chat runtime."
+        icon={<MessageSquare aria-hidden="true" />}
+      >
+        <StandardModule title="CANONICAL CREATOR CHAT" description="The /ai-brain workspace owns conversation, context, response and creator handoff." defaultOpen>
+          <p className="text-xs font-bold leading-5 text-black/70">
+            The existing AIBrainCommandInterface uses runBrainTask and the canonical Brain conversation store. The Development Toolbox inspects this surface and links to it; it does not create another chat session store or model entry point.
+          </p>
+          <div className="grid min-w-0 gap-2">
+            {[
+              ["CONVERSATION + COMPOSER", "BrainComposerDock · BrainChatShell · BrainComposerBar · BrainChatMessageShell · ChatConversationViewport"],
+              ["CONTEXT + NAVIGATION", "BrainWorkspaceNavigation · BrainContextRail · BrainPageTabs · BrainProfileCoverageChecklist"],
+              ["PROMPTS + CAPABILITIES", "BrainPromptLibrary · BrainCapabilityBrowser · BrainQuestionPrompt"],
+              ["EVIDENCE + ANSWER", "BrainTurnEvidenceRibbon · BrainClaimEvidence · BrainAnswerModuleGrid · BrainConfidenceChip"],
+              ["RUNTIME + HANDOFF", "BrainRuntimePanel · BrainWorkflowRunPanel · workflow recommendation handoff"],
+              ["LEARNING + CORRECTION", "BrainJournalDialog · BrainContextCorrectionDialog · answer usefulness and interaction feedback"],
+              ["RESPONSIVE INPUT", "Visual viewport sizing · persisted composer draft · mobile-aware conversation scrolling"],
+            ].map(([title, detail]) => (
+              <article key={title} className="grid min-w-0 gap-1 border border-black p-2">
+                <p className="text-[10px] font-[1000] uppercase">{title}</p>
+                <p className="break-words text-[9px] font-semibold leading-4 text-black/65">{detail}</p>
+              </article>
+            ))}
+          </div>
+          <WorkbenchLink to="/ai-brain" title="OPEN CANONICAL BRAIN CHAT" description="Launch the existing creator conversation interface and its integrated controls." />
         </StandardModule>
       </SupremeModule>
 
