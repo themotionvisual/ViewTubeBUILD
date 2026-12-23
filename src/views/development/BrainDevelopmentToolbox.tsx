@@ -31,6 +31,14 @@ import { DEFAULT_BRAIN_ENGINE_CONTROLS, readBrainEngineControls } from "../../se
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { BRAIN_TRACE_EVENT, listBrainTraces, type BrainTrace } from "../../services/brain/BrainTrace"
 import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
+import { getCurrentCanonicalIntelligenceEvidence, type CanonicalIntelligenceEvidenceBundle } from "../../services/analytics-canon"
+import { VT_SYNC_SNAPSHOT_UPDATED_EVENT } from "../../features/vt-sync-local"
+import { listAIBrainConversationTurns, AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT } from "../../services/aiBrainConversationStore"
+import type { AIBrainConversationTurn } from "../../types"
+import { useBrain } from "../../context/useBrain"
+import { BrainEvidenceExplorer } from "../../components/brain/BrainEvidenceExplorer"
+import { BrainTurnEvidenceInspector } from "../../components/brain/BrainTurnEvidenceInspector"
+import { BrainDatasetHealthExplorer } from "../../components/brain/BrainDatasetHealthExplorer"
 import { BRAIN_TASK_PROFILE_IDS } from "../../services/brain/BrainTaskProfileRegistry"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
@@ -297,6 +305,11 @@ const readControlSnapshot = () => {
 }
 
 export const BrainDevelopmentToolbox: React.FC = () => {
+  const { authState } = useBrain()
+  const savedTurnsRequestRef = React.useRef(0)
+  const [savedTurns, setSavedTurns] = React.useState<AIBrainConversationTurn[]>([])
+  const [savedTurnsLoadState, setSavedTurnsLoadState] = React.useState<"loading" | "ready" | "error">("loading")
+  const [datasetHealthBundle, setDatasetHealthBundle] = React.useState<CanonicalIntelligenceEvidenceBundle | null>(null)
   const [toolQuery, setToolQuery] = React.useState("")
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
   const [capabilityQuery, setCapabilityQuery] = React.useState("")
@@ -320,6 +333,58 @@ export const BrainDevelopmentToolbox: React.FC = () => {
     return () => {
       window.removeEventListener(BRAIN_TRACE_EVENT, refreshTraces)
       window.removeEventListener("vt_brain_active_control_channel_changed", refreshTraces)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    let disposed = false
+    const refreshTurns = async () => {
+      const requestId = ++savedTurnsRequestRef.current
+      const channelId = getActiveBrainControlChannel()
+      if (!channelId) {
+        setSavedTurns([])
+        setSavedTurnsLoadState("ready")
+        return
+      }
+      setSavedTurnsLoadState("loading")
+      try {
+        const turns = await listAIBrainConversationTurns({ channelId, limit: 20 })
+        if (disposed || requestId !== savedTurnsRequestRef.current || getActiveBrainControlChannel() !== channelId) return
+        setSavedTurns(turns.filter((turn) => turn.channelId === channelId))
+        setSavedTurnsLoadState("ready")
+      } catch {
+        if (disposed || requestId !== savedTurnsRequestRef.current || getActiveBrainControlChannel() !== channelId) return
+        setSavedTurns([])
+        setSavedTurnsLoadState("error")
+      }
+    }
+    const onTurnUpdated = (event: Event) => {
+      const turn = (event as CustomEvent<AIBrainConversationTurn>).detail
+      const activeChannel = getActiveBrainControlChannel()
+      if (!turn?.channelId || turn.channelId === activeChannel) void refreshTurns()
+    }
+    window.addEventListener(AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT, onTurnUpdated)
+    window.addEventListener("vt_brain_active_control_channel_changed", refreshTurns)
+    void refreshTurns()
+    return () => {
+      disposed = true
+      savedTurnsRequestRef.current += 1
+      window.removeEventListener(AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT, onTurnUpdated)
+      window.removeEventListener("vt_brain_active_control_channel_changed", refreshTurns)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    const refreshDatasetHealth = () => {
+      try { setDatasetHealthBundle(getCurrentCanonicalIntelligenceEvidence()) }
+      catch { setDatasetHealthBundle(null) }
+    }
+    window.addEventListener(VT_SYNC_SNAPSHOT_UPDATED_EVENT, refreshDatasetHealth)
+    window.addEventListener("vt_brain_active_control_channel_changed", refreshDatasetHealth)
+    refreshDatasetHealth()
+    return () => {
+      window.removeEventListener(VT_SYNC_SNAPSHOT_UPDATED_EVENT, refreshDatasetHealth)
+      window.removeEventListener("vt_brain_active_control_channel_changed", refreshDatasetHealth)
     }
   }, [])
 
@@ -693,6 +758,15 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
             <p className="text-[10px] font-semibold leading-4 text-black/65">Missing is never zero. Stale, missing and conflicting records cannot be presented as usable current evidence. Inferred, hypothesis and estimate are not measured facts.</p>
+          </StandardModule>
+          <StandardModule title="TRACE-BOUND EVIDENCE EXPLORER" description="Inspect typed records, provenance and scope on existing operation traces." defaultOpen>
+            <BrainEvidenceExplorer activeChannelId={getActiveBrainControlChannel()} traces={traces} />
+          </StandardModule>
+          <StandardModule title="SAVED TURN EVIDENCE INSPECTOR" description="Inspect the exact saved model-input receipt, source reads and question plan." defaultOpen>
+            <BrainTurnEvidenceInspector activeChannelId={getActiveBrainControlChannel()} turns={savedTurns} loadState={savedTurnsLoadState} />
+          </StandardModule>
+          <StandardModule title="VT-SYNC DATASET HEALTH EXPLORER" description="Inspect the canonical dataset manifest and its channel-bound snapshot health." defaultOpen>
+            <BrainDatasetHealthExplorer activeChannelId={getActiveBrainControlChannel()} bundle={datasetHealthBundle} authenticatedChannel={{ channelId: authState.channelId, channelHandle: authState.channelHandle }} />
           </StandardModule>
           <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
         </StandardModule>
