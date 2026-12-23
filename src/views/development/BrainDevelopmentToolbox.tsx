@@ -122,7 +122,7 @@ export const BrainDevelopmentToolbox: React.FC = () => (
     className="w-full min-w-0"
   >
     <header className="mb-3 grid min-w-0 gap-1">
-      <h2 className="text-xl font-[1000] uppercase tracking-tight">Brain Development Toolbox</h2>
+      <h2 className="text-xl font-[1000] uppercase tracking-tight">BRAIN DEVELOPMENT TOOLBOX</h2>
       <p className="text-[10px] font-black uppercase tracking-[0.12em] text-black/60">
         System discovery · capability radar · tools · prompts · evidence · traces · models · controls
       </p>
@@ -204,7 +204,7 @@ export const BrainDevelopmentToolbox: React.FC = () => (
             {SUPER_TOOLS.length} Super Tool definitions · {ORACLE_AGENT_PROFILES.length} Oracle agents · {ORACLE_SKILL_SPECS.length} Oracle skills · {ORACLE_TOOL_CONTRACTS.length} Oracle tool contracts · {API_CAPABILITY_REGISTRY.capabilities.length} YouTube API capabilities.
           </p>
           <p className="text-xs font-bold leading-5 text-black/70">
-            Oracle's current manual job runner is a deterministic simulation, not a live model-backed multi-agent executor. UI composition recipes and component families are not executable Brain tools.
+            Oracle's current manual job runner is a DETERMINISTIC SIMULATION, not a live model-backed multi-agent executor. UI composition recipes and component families are not executable Brain tools.
           </p>
           <WorkbenchLink to="/tools" title="OPEN SUPER TOOL INDEX" description="Browse mounted product tools and workbench destinations." />
         </StandardModule>
