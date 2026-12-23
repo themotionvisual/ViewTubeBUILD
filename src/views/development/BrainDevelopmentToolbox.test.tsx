@@ -132,6 +132,9 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("FORBIDDEN CONTEXT")
     expect(source).toContain("OUTPUT CONTRACT")
     expect(source).toContain("EDITING NOT ENABLED")
+    expect(source).toContain("template.domainPack")
+    expect(source).toContain("template.channelPackTemplate")
+    expect(source).toContain("template.taskPackTemplate")
   })
 
   it("shows the canonical evidence owner coverage and epistemic state contract", () => {
