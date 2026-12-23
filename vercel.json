@@ -64,6 +64,22 @@
       "destination": "/api/youtube?__vt_youtube_path=:path*"
     },
     {
+      "source": "/api/account/:path*",
+      "destination": "/api/account?__vt_account_path=:path*"
+    },
+    {
+      "source": "/api/video-director/:path*",
+      "destination": "/api/video-director?__vt_video_director_path=:path*"
+    },
+    {
+      "source": "/api/vt-e1/render-svg-frames/:path*",
+      "destination": "/api/vt-e1/render-svg-frames?__vt_render_svg_path=:path*"
+    },
+    {
+      "source": "/api/vt-e1/render/:path*",
+      "destination": "/api/vt-e1/render?__vt_render_path=:path*"
+    },
+    {
       "source": "/((?!assets/|api/|_vercel/|.*\\.(?:js|mjs|css|map|json|txt|xml|woff|woff2|ttf|otf|eot|png|jpg|jpeg|gif|svg|ico|webp|avif|mp4|webm|mp3|wav|ogg|pdf)$).*)",
       "destination": "/index.html"
     }
