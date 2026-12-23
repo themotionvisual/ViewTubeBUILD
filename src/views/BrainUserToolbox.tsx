@@ -33,7 +33,8 @@ const DESTINATIONS: Array<{ title: string; description: string; items: BrainDest
     description: "Ask questions, explore capabilities and work through ideas with your AI partner.",
     items: [
       { title: "Brain conversation", description: "Think, plan, create and solve problems in one continuous workspace.", firstLine: "OPEN", secondLine: "BRAIN CHAT", path: "/ai-brain", icon: <MessageSquare aria-hidden="true" />, palette: 5 },
-      { title: "Tools & capabilities", description: "Discover the tools and specialist workflows available in your workspace.", firstLine: "EXPLORE", secondLine: "BRAIN TOOLS", path: "/tools", icon: <Wrench aria-hidden="true" />, palette: 7 },
+      { title: "Capability discovery", description: "Explore practical ways Brain can help with your channel, plans and creative work.", firstLine: "DISCOVER", secondLine: "WHAT BRAIN CAN DO", path: "/brain/toolbox/capabilities", icon: <Sparkles aria-hidden="true" />, palette: 7 },
+      { title: "Tools & workflows", description: "Open the tools and specialist workspaces available in ViewTube.", firstLine: "EXPLORE", secondLine: "TOOLS & WORKFLOWS", path: "/tools", icon: <Wrench aria-hidden="true" />, palette: 8 },
       { title: "Research & evidence", description: "Explore what your Brain can help with through research, source discovery and grounded answers.", firstLine: "OPEN", secondLine: "RESEARCH", path: "/research-lab", icon: <Search aria-hidden="true" />, palette: 9 },
     ],
   },
