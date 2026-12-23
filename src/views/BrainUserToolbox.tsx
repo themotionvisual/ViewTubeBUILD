@@ -34,7 +34,7 @@ const DESTINATIONS: Array<{ title: string; description: string; items: BrainDest
     items: [
       { title: "Brain conversation", description: "Think, plan, create and solve problems in one continuous workspace.", firstLine: "OPEN", secondLine: "BRAIN CHAT", path: "/ai-brain", icon: <MessageSquare aria-hidden="true" />, palette: 5 },
       { title: "Tools & capabilities", description: "Discover the tools and specialist workflows available in your workspace.", firstLine: "EXPLORE", secondLine: "BRAIN TOOLS", path: "/tools", icon: <Wrench aria-hidden="true" />, palette: 7 },
-      { title: "Research", description: "Investigate a subject, collect sources and develop a grounded understanding.", firstLine: "OPEN", secondLine: "RESEARCH", path: "/research-lab", icon: <Search aria-hidden="true" />, palette: 9 },
+      { title: "Research & evidence", description: "Explore what your Brain can help with through research, source discovery and grounded answers.", firstLine: "OPEN", secondLine: "RESEARCH", path: "/research-lab", icon: <Search aria-hidden="true" />, palette: 9 },
     ],
   },
   {
@@ -42,8 +42,8 @@ const DESTINATIONS: Array<{ title: string; description: string; items: BrainDest
     description: "Choose what your Brain can use and how it should work with your information.",
     items: [
       { title: "Knowledge & memory", description: "Review creator context and the information available to support Brain responses.", firstLine: "REVIEW", secondLine: "BRAIN CONTEXT", path: "/ai-brain", icon: <BookOpen aria-hidden="true" />, palette: 11 },
-      { title: "Personalization", description: "Set your Brain preferences, learning choices and approval requirements.", firstLine: "MANAGE", secondLine: "PREFERENCES", path: "/brain-controls", icon: <Settings2 aria-hidden="true" />, palette: 3 },
-      { title: "Connected services", description: "Connect the accounts and services you want your Brain to work with.", firstLine: "MANAGE", secondLine: "CONNECTIONS", path: "/account/connect", icon: <Cable aria-hidden="true" />, palette: 1 },
+      { title: "Personalization", description: "Choose how your Brain works with your information, learning choices and approvals.", firstLine: "MANAGE", secondLine: "PREFERENCES", path: "/brain-controls", icon: <Settings2 aria-hidden="true" />, palette: 3 },
+      { title: "Connected services", description: "Connect the services you want your Brain to use, with access you control.", firstLine: "MANAGE", secondLine: "CONNECTIONS", path: "/account/connect", icon: <Cable aria-hidden="true" />, palette: 1 },
     ],
   },
   {
