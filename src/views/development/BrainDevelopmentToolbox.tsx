@@ -6,7 +6,6 @@ import {
   Database,
   FileText,
   Gauge,
-  MessageSquare,
   Network,
   MessageSquareText,
   Search,
@@ -392,7 +391,7 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       <SupremeModule
         title="CHAT INTERFACE"
         description="Developer inspection of the existing creator-facing conversation surface; no duplicate chat runtime."
-        icon={<MessageSquare aria-hidden="true" />}
+        icon={<MessageSquareText aria-hidden="true" />}
       >
         <StandardModule title="CANONICAL CREATOR CHAT" description="The /ai-brain workspace owns conversation, context, response and creator handoff." defaultOpen>
           <p className="text-xs font-bold leading-5 text-black/70">
