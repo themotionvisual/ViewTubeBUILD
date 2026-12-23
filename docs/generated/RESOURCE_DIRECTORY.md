@@ -13,8 +13,8 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 137  
-**Concerns:** 119  
+**Registered documents:** 141  
+**Concerns:** 121  
 **Primary authorities:** 32
 
 ## Categories
@@ -37,6 +37,7 @@
 - [betaworks camp specific positioning application readiness and evidence plan](#betaworks-camp-specific-positioning-application-readiness-and-evidence-plan) — 1 document(s) · no active authority
 - [brain chat studio primitives build execution](#brain-chat-studio-primitives-build-execution) — 1 document(s) · no active authority
 - [brain composer dock reconciliation](#brain-composer-dock-reconciliation) — 1 document(s) · no active authority
+- [brain development toolbox](#brain-development-toolbox) — 3 document(s) · no active authority
 - [brain gemini context grounding diagnosis and fix](#brain-gemini-context-grounding-diagnosis-and-fix) — 1 document(s) · no active authority
 - [brain runtime](#brain-runtime) — 1 document(s) · authority: DOC-DOMAIN-BRAIN
 - [brain toolbox chat ux and studio controls integration](#brain-toolbox-chat-ux-and-studio-controls-integration) — 1 document(s) · no active authority
@@ -104,6 +105,7 @@
 - [projects contentbuild](#projects-contentbuild) — 1 document(s) · authority: DOC-DOMAIN-PROJECTS
 - [prompt inventory](#prompt-inventory) — 1 document(s) · no active authority
 - [prompt system](#prompt-system) — 1 document(s) · no active authority
+- [removal of global selection action panels and contextual relocation of asset actions](#removal-of-global-selection-action-panels-and-contextual-relocation-of-asset-actions) — 1 document(s) · no active authority
 - [repository evidence and task index crosswalk for 49 central features](#repository-evidence-and-task-index-crosswalk-for-49-central-features) — 1 document(s) · no active authority
 - [resource library studio row reconciliation](#resource-library-studio-row-reconciliation) — 1 document(s) · no active authority
 - [resource vault brain post merge branch audit](#resource-vault-brain-post-merge-branch-audit) — 1 document(s) · no active authority
@@ -271,6 +273,17 @@
 **Supporting documents and provenance:**
 
 - [DOC-AUDIT-BRAIN-COMPOSER-DOCK](../audits/VIEWTUBE_BRAIN_COMPOSER_DOCK_RECONCILIATION_AUDIT_2026-11-15.md) — AUDIT · NEEDS_REVIEW · Owner: Brain
+
+
+## brain development toolbox
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-AUDIT-BRAIN-TOOLBOX-XRAY-2026-12-23](../brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md) — AUDIT · IN_PROGRESS · Owner: Brain / Development Toolbox
+- [DOC-CHECK-BRAIN-CAPABILITY-ROUTE-REPAIR-2026-12-23](../brain/AI_BRAIN_CAPABILITY_ROUTE_REPAIR_CHECKLIST.md) — CHECKLIST · IN_PROGRESS · Owner: Brain / Development Toolbox
+- [DOC-PLAN-BRAIN-TOOLBOX-REBUILD-2026-12-23](../brain/AI_BRAIN_DEVELOPMENT_TOOLBOX_REBUILD_BLUEPRINT_2026-12-23.md) — PLAN · PROPOSED · Owner: Brain / Development Toolbox
 
 
 ## brain gemini context grounding diagnosis and fix
@@ -816,6 +829,15 @@
 **Supporting documents and provenance:**
 
 - [DOC-SPEC-PROMPTS](../specifications/PROMPTS.md) — SPECIFICATION · ACTIVE · Owner: BrainRuntime / Prompt System
+
+
+## removal of global selection action panels and contextual relocation of asset actions
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-VAULT-SELECTION-ACTIONS-RELOCATION-2026-12-20](../domains/VAULT_SELECTION_ACTIONS_RELOCATION_PLAN_2026-12-20.md) — DECISION_RECORD · ACTIVE · Owner: Vault Domain
 
 
 ## repository evidence and task index crosswalk for 49 central features

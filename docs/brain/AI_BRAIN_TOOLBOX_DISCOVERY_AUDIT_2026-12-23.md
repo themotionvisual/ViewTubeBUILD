@@ -601,3 +601,18 @@ GitHub Actions run [51357554846](https://github.com/ViewtubeConor/Viewtube/actio
 
 The same run did pass the Brain quality-loop gate and `PromptEvidenceIntegrity.test.ts`, among other jobs. This is not a contradiction: those are narrower scopes. The full-suite failures must be triaged by root cause (real behavior regression, stale assertion, test-environment API gap or unrelated dependency) before rebuilding the affected surfaces. Do not label all of them as product defects without inspecting the individual assertion and runtime behavior.
 
+
+
+## 24. Capability route repair disposition and merged CI result
+
+PR #287, `fix(brain): restore capability detail route loading`, was merged by the repository owner on 2026-12-23 at merge commit `4387baf153be5ff31424c908b0154957b7e80093`. It includes the canonical `CAPABILITIES[].files.page` resolver and a regression test covering all 25 registered slugs plus an unknown-slug error. The route repair is therefore present on the configured default branch; no capability lifecycle or feature flag was promoted by the change.
+
+At the merged commit, observed checks:
+- Passed: production build, Brain quality loop, Gemini governance, calendar contracts, local smoke.
+- Failed: focused contracts, static quality and source governance due Studio Controls reconstruction-library assertions (including missing Binary Controls labels, outdated implementation-count expectations and stale component-library assertions). These failures are outside the route-loader files.
+- Failed: conversation-handoff contract because the registry-generated resource directory was stale at that commit. The audit branch subsequently registered the new documents and regenerated the directory, but that follow-up is not part of the merged route repair.
+- Full suite was still running at the last captured status; no pass is claimed.
+
+The merged build passing proves the production bundle compiles with the route resolver. It does not replace a focused browser navigation check for all 25 detail pages. The new route regression test remains the executable contract; confirm its inclusion and result in the full-suite run before declaring the route work fully certified.
+
+The audit, route checklist, reconstruction blueprint, documentation registry update and regenerated resource directory are being carried in a separate documentation-only follow-up. That follow-up must not reintroduce the already-merged route code or test.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "productionDate": "2026-09-26",
-  "lastEdited": "2026-12-18",
+  "lastEdited": "2026-12-23",
   "migrationState": "phase-d-brain-prompt-authority-consolidation",
   "authorityRule": "One primary authority per bounded concern. Current executable evidence verifies implementation; registry metadata determines documentation role.",
   "entries": [
@@ -2428,6 +2428,59 @@
         "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
         "tasks/viewtube-vault/plan.md",
         "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BRAIN-TOOLBOX-XRAY-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md",
+      "class": "AUDIT",
+      "status": "IN_PROGRESS",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/EVIDENCE_SYSTEM_REFERENCE.md",
+        "docs/brain/EVIDENCE_SOURCES_REGISTRY.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BRAIN-TOOLBOX-REBUILD-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_DEVELOPMENT_TOOLBOX_REBUILD_BLUEPRINT_2026-12-23.md",
+      "class": "PLAN",
+      "status": "PROPOSED",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md",
+        "docs/brain/EVIDENCE_SYSTEM_REFERENCE.md",
+        "docs/specifications/PROMPTS.md"
+      ]
+    },
+    {
+      "id": "DOC-CHECK-BRAIN-CAPABILITY-ROUTE-REPAIR-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_CAPABILITY_ROUTE_REPAIR_CHECKLIST.md",
+      "class": "CHECKLIST",
+      "status": "IN_PROGRESS",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md"
       ]
     }
   ],
