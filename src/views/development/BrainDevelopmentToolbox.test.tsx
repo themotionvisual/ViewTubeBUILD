@@ -79,8 +79,12 @@ describe("BrainDevelopmentToolbox", () => {
   it("uses canonical Studio collapsing modules and remains a full-width single-column workbench", () => {
     const html = renderToolbox()
 
-    expect(html).toContain('data-vt-studio-two-line-module="true"')
-    expect(html).toContain('data-vt-studio-collapsing-split-module="true"')
+    expect(html).toContain('data-vt-studio-inter-module="true"')
+    expect(html).toContain('data-size="supreme"')
+    expect(html).toContain('data-size="standard"')
+    expect(html).toContain('role="button"')
+    expect(html).toContain('aria-expanded="true"')
+    expect(html).toContain('aria-expanded="false"')
     expect(html).toContain("BRAIN SYSTEM MAP")
     expect(html).toContain("TOOL LIBRARY")
     expect(html).toContain("PROMPT STUDIO")
