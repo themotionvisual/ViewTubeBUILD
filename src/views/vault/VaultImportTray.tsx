@@ -6,15 +6,17 @@ import React, { useCallback, useRef, useState } from "react"
 import {
   addTagsToPending,
   clearPendingPreviews,
-  commitPendingVaultImports,
   formatImportBytes,
   setGroupOnPending,
-  setProjectsOnPending,
   stageVaultFiles,
   summarizeImportKinds,
   type PendingVaultImport,
   type VaultImportStageOptions,
 } from "../../services/vaultImport"
+import {
+  importSummaryLine,
+  materializePendingVaultImports,
+} from "../../services/vaultImportCommit"
 import { listVaultGroups } from "../../services/vaultGroups"
 
 type Props = {
@@ -41,6 +43,21 @@ export const VaultImportTray: React.FC<Props> = ({
 
   const groups = listVaultGroups()
 
+  const finishCommit = (rows: PendingVaultImport[], mode: "direct" | "staged") => {
+    const { created, held } = materializePendingVaultImports(rows, mode)
+    const committed = rows.filter((r) => !held.some((h) => h.id === r.id))
+    clearPendingPreviews(committed)
+    setPending(held)
+    const kinds = summarizeImportKinds(committed)
+    const kindPart = Object.entries(kinds)
+      .map(([k, n]) => `${n} ${k}`)
+      .join(", ")
+    setStatus(
+      importSummaryLine(created.length, held) + (kindPart ? ` · ${kindPart}` : ""),
+    )
+    onImported?.(created.length)
+  }
+
   const runStage = useCallback(
     async (files: FileList | File[] | null, extra?: VaultImportStageOptions) => {
       if (!files || (files as FileList).length === 0) return
@@ -55,18 +72,7 @@ export const VaultImportTray: React.FC<Props> = ({
           projectIds: extra?.projectIds,
         })
         if (skipReview || extra?.skipReview) {
-          const result = commitPendingVaultImports(rows, "direct")
-          clearPendingPreviews(rows)
-          setPending([])
-          const kinds = summarizeImportKinds(rows)
-          setStatus(
-            `Imported ${result.created.length}` +
-              (result.skipped.length ? ` · skipped ${result.skipped.length}` : "") +
-              ` · ${Object.entries(kinds)
-                .map(([k, n]) => `${n} ${k}`)
-                .join(", ")}`,
-          )
-          onImported?.(result.created.length)
+          finishCommit(rows, "direct")
         } else {
           setPending((prev) => [...prev, ...rows])
           setStatus(`Staged ${rows.length} file${rows.length === 1 ? "" : "s"}`)
@@ -95,14 +101,7 @@ export const VaultImportTray: React.FC<Props> = ({
   }
 
   const ingestAll = () => {
-    const result = commitPendingVaultImports(pending, "staged")
-    clearPendingPreviews(pending.filter((p) => !result.skipped.includes(p)))
-    setPending(result.skipped)
-    setStatus(
-      `Imported ${result.created.length}` +
-        (result.skipped.length ? ` · ${result.skipped.length} held (duplicate or error)` : ""),
-    )
-    onImported?.(result.created.length)
+    finishCommit(pending, "staged")
   }
 
   const removeRow = (id: string) => {
