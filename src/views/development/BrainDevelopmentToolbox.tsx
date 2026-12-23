@@ -50,8 +50,9 @@ const selectableModels = Object.values(GEMINI_MODEL_REGISTRY).filter((entry) => 
 const candidateModels = Object.values(GEMINI_CANDIDATE_MODELS)
 const unverifiedModels = [...Object.values(GEMINI_MODEL_REGISTRY), ...candidateModels]
   .filter((entry) => entry.availability === "unverified").length
-const engineSwitchCount = 6
-const engineThresholdCount = Object.keys(DEFAULT_BRAIN_ENGINE_CONTROLS).length - engineSwitchCount
+const engineValues = Object.values(DEFAULT_BRAIN_ENGINE_CONTROLS)
+const engineSwitchCount = engineValues.filter((value) => typeof value === "boolean").length
+const engineThresholdCount = engineValues.filter((value) => typeof value === "number").length
 
 const INVENTORY_METRICS: InventoryMetric[] = [
   {
