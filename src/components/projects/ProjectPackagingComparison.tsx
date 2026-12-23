@@ -56,7 +56,8 @@ export default function ProjectPackagingComparison({ project }: { project: Proje
      </label>
      <PhonePreview key={option.thumbnailUrl} option={option} />
      <label className="flex items-center gap-2 text-sm">
-      <input type="radio" name="preferred-packaging" checked={comparison.preferred === slot} onChange={() => { setRequested(false); setComparison(current => ({ ...current, preferred: slot })) }} /> Prefer {label}
+      <input type="radio" name="preferred-packaging" checked={comparison.preferred === slot} onChange={() => { setRequested(false); setComparison(current => ({ ...current, preferred: slot })) }} />
+      Prefer {label}
      </label>
     </fieldset>
    })}
