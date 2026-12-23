@@ -49,7 +49,7 @@ const HookGenerator = lazy(() => import("../views/HookGenerator"))
 const ScriptArchitect = lazy(() =>
  import("../views/ScriptArchitect").then((module) => ({ default: module.ScriptArchitectRoute })),
 )
-const PackagingLabPro = lazy(() => import("../views/PackagingLabPro"))
+const PackagingLabPro = lazy(() => import("../views/PackagingLabPro").then(module => ({ default: module.PackagingLabProRoute })))
 const StoryboardStudio = lazy(() => import("../views/StoryboardStudio"))
 const ComponentGridLab = lazy(() =>
  import("../components/ComponentGridLab").then((m) => ({ default: m.ComponentGridLab })),
