@@ -54,6 +54,16 @@ describe("BrainDevelopmentToolbox", () => {
     expect(html).toContain("not the canonical runtime capability registry")
   })
 
+  it("exposes prompt family contracts without claiming prompt editing is wired", () => {
+    const html = renderToolbox()
+
+    expect(html).toContain("PROMPT FAMILY DIRECTORY")
+    expect(html).toContain("REQUIRED CONTEXT")
+    expect(html).toContain("FORBIDDEN CONTEXT")
+    expect(html).toContain("OUTPUT CONTRACT")
+    expect(html).toContain("EDITING NOT ENABLED")
+  })
+
   it("shows the canonical evidence owner coverage and epistemic state contract", () => {
     const html = renderToolbox()
 
