@@ -153,16 +153,14 @@ It also stores build state, agent group, current route reality, runtime boundary
 
 ### 4.2 Oracle tools
 
-`src/services/oracle/tools.ts` currently declares six `ORACLE_TOOL_CONTRACTS`:
+`src/services/oracle/tools.ts` currently declares seven `ORACLE_TOOL_CONTRACTS`:
 - Composition Assembler.
 - Timeline Sequence Mapper.
 - Transition Timing Planner.
 - Caption Rhythm Planner.
 - Audio Energy Orchestrator.
 - Render Profile Selector.
-- Materialization Advisor.
-
-Correction: the file contains **seven** tool contracts; the initial list above includes seven names. Each has a category, permission, description, input schema reference, output schema reference and explainability fields.
+- Materialization Advisor. Each has a category, permission, description, input schema reference, output schema reference and explainability fields.
 
 Oracle also has separate agent, runtime, job-engine, quality and skill-registry files under `src/services/oracle/`. These must be inventoried independently from Super Tools and Brain capabilities.
 
@@ -417,3 +415,21 @@ A route, registry record, import, test, documentation entry or prototype is not 
 
 **Audit status:** Source-backed inventory started; complete feature, caller, permission and runtime verification remains open.  
 **Next gate:** Finish the remaining registry/caller/source reconciliation and record the baseline verification results before frontend implementation.
+
+
+## 15. CI baseline observed during the audit
+
+GitHub Actions run [51357554846](https://github.com/ViewtubeConor/Viewtube/actions/runs/51357554846) was running against the audited default head `fdb57ed61f947884cf191321dc27bd65ec192d9e` during this audit.
+
+At the time inspected:
+- Passed: local smoke, production build, Brain quality loop, calendar contracts, Gemini governance.
+- Failed: static quality, source governance, focused contracts, conversation handoff contract.
+- Still running: full suite.
+
+Observed failure details:
+- Static quality/typecheck includes errors in `superfanIntelligence.ts`, `vaultTextDocuments.ts`, Studio badge-switch exports/tests, a missing `@testing-library/react` declaration, Studio slider test typing and a Vault split-input prop mismatch.
+- Source governance reports Studio Controls catalogue contract drift: missing Binary Controls label, duplicate CPL implementation count mismatch and a reconstruction-library content expectation mismatch.
+- Focused contracts contain multiple Studio Controls contract/style mismatches (including square icon button, split module, word/value toggle and top-split module assertions).
+- Conversation handoff contract fails because the generated resource directory is stale and asks for `npm run generate:resource-directory`.
+
+These are the current repository baseline blockers observed on the default head, not findings caused by the documentation-only audit. The full-suite result must be refreshed after the run completes. Brain-specific focused tests and the Brain quality-loop gate passed in this run, but that does not certify all Brain runtime paths or browser behavior.
