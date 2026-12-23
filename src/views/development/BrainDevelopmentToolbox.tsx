@@ -25,6 +25,7 @@ import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/g
 import { DEFAULT_BRAIN_USER_CONTROLS, getActiveBrainControlChannel, readBrainUserControls } from "../../services/brain/BrainUserControls"
 import { DEFAULT_BRAIN_ENGINE_CONTROLS, readBrainEngineControls } from "../../services/brain/BrainEngineControls"
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
+import { BRAIN_TRACE_EVENT, listBrainTraces, type BrainTrace } from "../../services/brain/BrainTrace"
 import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
@@ -239,6 +240,24 @@ const readControlSnapshot = () => {
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
   const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
+  const [traces, setTraces] = React.useState<BrainTrace[]>(() => {
+    const activeChannel = getActiveBrainControlChannel()
+    return activeChannel ? listBrainTraces(activeChannel) : []
+  })
+
+  React.useEffect(() => {
+    const refreshTraces = () => {
+      const activeChannel = getActiveBrainControlChannel()
+      setTraces(activeChannel ? listBrainTraces(activeChannel) : [])
+    }
+    window.addEventListener(BRAIN_TRACE_EVENT, refreshTraces)
+    window.addEventListener("vt_brain_active_control_channel_changed", refreshTraces)
+    refreshTraces()
+    return () => {
+      window.removeEventListener(BRAIN_TRACE_EVENT, refreshTraces)
+      window.removeEventListener("vt_brain_active_control_channel_changed", refreshTraces)
+    }
+  }, [])
 
   React.useEffect(() => {
     const refresh = () => setControlSnapshot(readControlSnapshot())
@@ -478,6 +497,28 @@ export const BrainDevelopmentToolbox: React.FC = () => {
           <p className="text-xs font-bold leading-5 text-black/70">
             No production server-backed trace sink installation was found. The inspector must show local retention and unresolved provenance joins rather than claiming a durable audit history.
           </p>
+          <div data-vt-brain-trace-inspector="true" className="grid min-w-0 gap-2">
+            <p className="text-[9px] font-black uppercase">CHANNEL-SCOPED TRACE VIEW · {traces.length} RECORDS</p>
+            {!getActiveBrainControlChannel() ? (
+              <p className="border-2 border-black p-3 text-[10px] font-bold">Select an active Brain channel to inspect its traces. Cross-channel trace listing is intentionally disabled.</p>
+            ) : traces.length === 0 ? (
+              <p className="border-2 border-black p-3 text-[10px] font-bold">No trace records are available for the active channel on this device.</p>
+            ) : traces.slice(0, 10).map((trace) => (
+              <article key={trace.id} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                  <span className="text-[10px] font-[1000] uppercase">{trace.kind} · {trace.status}</span>
+                  <span className="text-[9px] font-black">{new Date(trace.createdAt).toLocaleString()}</span>
+                </div>
+                <p className="text-[10px] font-semibold leading-4">{trace.intent || "No intent recorded"}</p>
+                <p className="break-words text-[9px] font-semibold text-black/70">CAPABILITIES: {trace.capabilitiesInvoked.join(" · ") || "none recorded"}</p>
+                <p className="text-[9px] font-semibold text-black/70">EVIDENCE: {trace.evidence.returned.length} returned · {trace.evidence.missing.length} missing · CONTEXT: {trace.context.tokensEstimated} estimated tokens</p>
+                <p className="break-words text-[9px] font-semibold text-black/70">MODEL: requested {trace.modelRequested || "unknown"} · served {trace.modelServed || "unknown"} · {trace.modelIdentityStatus || "identity status unknown"}</p>
+                {trace.outputRef ? <p className="break-all text-[9px] font-bold">OUTPUT REF: {trace.outputRef}</p> : null}
+                {trace.failureReason ? <p className="break-words text-[9px] font-bold">FAILURE: {trace.failureReason}</p> : null}
+                <p className="break-all text-[8px] font-bold text-black/50">TRACE ID: {trace.id}</p>
+              </article>
+            ))}
+          </div>
         </StandardModule>
       </SupremeModule>
 
