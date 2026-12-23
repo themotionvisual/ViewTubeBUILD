@@ -1,6 +1,7 @@
 import type { VaultAssetKind } from "@/types"
 import { listVaultCollections } from "./vaultManualCollections"
 import { migrateSelectedTags } from "./vaultLibraryFilters"
+import { migrateVaultOrganizationExclusiveGroups } from "./vaultOrganizationMigration"
 
 export type VaultWorkspaceViewMode = "grid" | "masonry" | "filmstrip" | "lineage" | "list" | "timeline"
 export type VaultWorkspaceSort = "updated-desc" | "updated-asc" | "name-asc" | "name-desc" | "created-desc" | "created-asc" | "kind-asc" | "kind-desc" | "size-desc" | "size-asc" | "tags-asc"
@@ -152,6 +153,7 @@ const canUseStorage = () => typeof window !== "undefined" && typeof localStorage
 export const readVaultWorkspaceState = (): VaultWorkspaceState => {
  if (!canUseStorage()) return DEFAULT_VAULT_WORKSPACE_STATE
  try {
+  try { migrateVaultOrganizationExclusiveGroups() } catch { /* one-time org migration */ }
   const raw = localStorage.getItem(STORAGE_KEY)
   if (!raw) return DEFAULT_VAULT_WORKSPACE_STATE
   const parsed = JSON.parse(raw) as Partial<VaultWorkspaceState>
