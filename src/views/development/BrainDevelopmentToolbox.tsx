@@ -14,6 +14,7 @@ import {
   Wrench,
 } from "lucide-react"
 import { BRAIN_CAPABILITY_REGISTRY } from "../../services/brain/BrainCapabilityRegistry"
+import { buildCreatorBrainPromptCards } from "../../services/aiBrainCommandInterface"
 import { CAPABILITIES } from "../../features/capabilities/registry"
 import { SUPER_TOOLS } from "../../services/superToolRegistry"
 import { ORACLE_AGENT_PROFILES } from "../../services/oracle/agents"
@@ -50,6 +51,7 @@ const evidenceOwners = Object.entries(EVIDENCE_OWNER_COVERAGE)
 const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "live")
 const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
 const adapterReadyEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "adapter-ready")
+const CREATOR_PROMPT_CARDS = buildCreatorBrainPromptCards()
 
 type CapabilityInventoryEntry = {
   id: string
@@ -169,7 +171,7 @@ const INVENTORY_METRICS: InventoryMetric[] = [
   { label: "SUPER TOOLS", value: SUPER_TOOLS.length, detail: "Product/workbench destinations, not reasoning capabilities." },
   { label: "ORACLE", value: ORACLE_TOOL_CONTRACTS.length, detail: `${ORACLE_AGENT_PROFILES.length} agents · ${ORACLE_SKILL_SPECS.length} skills.` },
   { label: "YOUTUBE API", value: API_CAPABILITY_REGISTRY.capabilities.length, detail: "Data API, Analytics API and Reporting API adapter contracts." },
-  { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} separate Oracle templates.` },
+  { label: "PROMPTS", value: Object.keys(BRAIN_PROMPT_FAMILIES).length, detail: `${ORACLE_PROMPT_TEMPLATES.length} Oracle templates · {CREATOR_PROMPT_CARDS.length} creator prompt cards.` },
   { label: "MODELS", value: Object.keys(GEMINI_MODEL_REGISTRY).length + candidateModels.length, detail: `${Object.keys(GEMINI_MODEL_REGISTRY).length} registered · ${selectableModels.length} selectable · ${candidateModels.length} candidate · ${unverifiedModels} unverified.` },
   { label: "UI FAMILIES", value: TOOLBOX_COMPONENT_REGISTRY.length, detail: `${Object.keys(SUBTOOLBOX_RECIPES).length} reusable SubToolbox recipes.` },
 ]
@@ -556,6 +558,22 @@ export const BrainDevelopmentToolbox: React.FC = () => {
                 </article>
               ))}
             </div>
+          </StandardModule>
+          <StandardModule title="CREATOR PROMPT CARDS" description="The current creator-facing launcher cards from aiBrainCommandInterface." defaultOpen>
+            <p className="text-[9px] font-black uppercase">READ ONLY · {CREATOR_PROMPT_CARDS.length} SOURCE CARDS · HAND OFF THROUGH /AI-BRAIN</p>
+            <div className="grid min-w-0 gap-2">
+              {CREATOR_PROMPT_CARDS.map((card) => (
+                <article key={card.id} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{card.label}</span>
+                    <span className="text-[9px] font-black uppercase">{card.category}</span>
+                  </div>
+                  <p className="text-[10px] font-semibold leading-4 text-black/70">{card.prompt}</p>
+                  <p className="break-all text-[8px] font-bold text-black/50">SOURCE ID: {card.id}</p>
+                </article>
+              ))}
+            </div>
+            <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Select a prompt and send it through the canonical Brain chat." />
           </StandardModule>
           <StandardModule title="PROMPT TEMPLATE SOURCES" description="Oracle templates are separate records with system, domain, channel, task and output packs.">
             <div className="grid min-w-0 gap-2">
