@@ -1,23 +1,11 @@
 /**
  * Library-integrated Vault import tray.
- * Drop / pick files → stage → apply tags / one group / projects → ingest.
+ * Drop files or folders → stage → apply tags / one group → ingest.
  */
-import React, { useCallback, useRef, useState } from "react"
-import {
-  addTagsToPending,
-  clearPendingPreviews,
-  formatImportBytes,
-  setGroupOnPending,
-  stageVaultFiles,
-  summarizeImportKinds,
-  type PendingVaultImport,
-  type VaultImportStageOptions,
-} from "../../services/vaultImport"
-import {
-  importSummaryLine,
-  materializePendingVaultImports,
-} from "../../services/vaultImportCommit"
+import React, { useRef, useState } from "react"
+import { formatImportBytes } from "../../services/vaultImport"
 import { listVaultGroups } from "../../services/vaultGroups"
+import { useVaultImport } from "./useVaultImport"
 
 type Props = {
   onImported?: (count: number) => void
@@ -33,89 +21,48 @@ export const VaultImportTray: React.FC<Props> = ({
   className,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<PendingVaultImport[]>([])
-  const [busy, setBusy] = useState(false)
   const [skipReview, setSkipReview] = useState(false)
   const [applyTags, setApplyTags] = useState("")
   const [applyGroupId, setApplyGroupId] = useState(defaultGroupId || "")
-  const [status, setStatus] = useState<string | null>(null)
   const [dragOver, setDragOver] = useState(false)
+
+  const {
+    pending,
+    progress,
+    busy,
+    stageFromFileList,
+    stageFromDataTransfer,
+    applyTags: applyTagsToPending,
+    applyGroup,
+    ingestAll,
+    removePending,
+    clearPending,
+  } = useVaultImport({
+    defaultTags,
+    defaultGroupId,
+    onImported,
+  })
 
   const groups = listVaultGroups()
 
-  const finishCommit = (rows: PendingVaultImport[], mode: "direct" | "staged") => {
-    const { created, held } = materializePendingVaultImports(rows, mode)
-    const committed = rows.filter((r) => !held.some((h) => h.id === r.id))
-    clearPendingPreviews(committed)
-    setPending(held)
-    const kinds = summarizeImportKinds(committed)
-    const kindPart = Object.entries(kinds)
-      .map(([k, n]) => `${n} ${k}`)
-      .join(", ")
-    setStatus(
-      importSummaryLine(created.length, held) + (kindPart ? ` · ${kindPart}` : ""),
-    )
-    onImported?.(created.length)
+  const onChoose = (list: FileList | null) => {
+    void stageFromFileList(list, { skipReview })
   }
 
-  const runStage = useCallback(
-    async (files: FileList | File[] | null, extra?: VaultImportStageOptions) => {
-      if (!files || (files as FileList).length === 0) return
-      setBusy(true)
-      setStatus(null)
-      try {
-        const { pending: rows } = await stageVaultFiles(files, {
-          tags: extra?.tags || defaultTags,
-          groupId: extra?.groupId ?? defaultGroupId,
-          projectId: extra?.projectId,
-          projectName: extra?.projectName,
-          projectIds: extra?.projectIds,
-        })
-        if (skipReview || extra?.skipReview) {
-          finishCommit(rows, "direct")
-        } else {
-          setPending((prev) => [...prev, ...rows])
-          setStatus(`Staged ${rows.length} file${rows.length === 1 ? "" : "s"}`)
-        }
-      } catch (e) {
-        setStatus(e instanceof Error ? e.message : "Import failed")
-      } finally {
-        setBusy(false)
-      }
-    },
-    [defaultGroupId, defaultTags, onImported, skipReview],
-  )
+  const onDrop = (event: React.DragEvent) => {
+    event.preventDefault()
+    setDragOver(false)
+    void stageFromDataTransfer(event.dataTransfer, { skipReview })
+  }
 
-  const applyAllTags = () => {
+  const onApplyTags = () => {
     const tags = applyTags
       .split(/[,\n]/)
       .map((t) => t.trim())
       .filter(Boolean)
     if (!tags.length) return
-    setPending((items) => addTagsToPending(items, null, tags))
+    applyTagsToPending(tags, null)
     setApplyTags("")
-  }
-
-  const applyAllGroup = () => {
-    setPending((items) => setGroupOnPending(items, null, applyGroupId || null))
-  }
-
-  const ingestAll = () => {
-    finishCommit(pending, "staged")
-  }
-
-  const removeRow = (id: string) => {
-    setPending((items) => {
-      const gone = items.find((i) => i.id === id)
-      if (gone) clearPendingPreviews([gone])
-      return items.filter((i) => i.id !== id)
-    })
-  }
-
-  const clearAll = () => {
-    clearPendingPreviews(pending)
-    setPending([])
-    setStatus(null)
   }
 
   return (
@@ -127,15 +74,11 @@ export const VaultImportTray: React.FC<Props> = ({
         setDragOver(true)
       }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => {
-        e.preventDefault()
-        setDragOver(false)
-        void runStage(e.dataTransfer.files)
-      }}
+      onDrop={onDrop}
     >
       <div className="text-xs font-black uppercase opacity-60">Import</div>
       <p className="text-xs font-bold opacity-70">
-        Drop footage, thumbnails, audio, scripts, or docs. Tags are many; group is one location.
+        Drop a shoot folder, footage, thumbnails, audio, or scripts. Tags are many; group is one location.
       </p>
 
       <div
@@ -152,7 +95,7 @@ export const VaultImportTray: React.FC<Props> = ({
         >
           {busy ? "Working…" : "Choose files"}
         </button>
-        <span className="text-[10px] font-bold opacity-50">or drop files here</span>
+        <span className="text-[10px] font-bold opacity-50">or drop files / folders here</span>
         <input
           ref={inputRef}
           type="file"
@@ -160,7 +103,7 @@ export const VaultImportTray: React.FC<Props> = ({
           className="hidden"
           accept="image/*,video/*,audio/*,.pdf,.md,.txt,.srt,.vtt,.json,.zip,.doc,.docx"
           onChange={(e) => {
-            void runStage(e.target.files)
+            onChoose(e.target.files)
             e.target.value = ""
           }}
         />
@@ -174,6 +117,15 @@ export const VaultImportTray: React.FC<Props> = ({
         />
         Skip review — ingest immediately
       </label>
+
+      {progress.phase !== "idle" && (
+        <div className="mt-2 text-xs font-bold opacity-80" role="status" aria-live="polite">
+          {progress.message}
+          {progress.phase === "collecting" && progress.collected > 0
+            ? ` (${progress.collected})`
+            : ""}
+        </div>
+      )}
 
       {pending.length > 0 && (
         <>
@@ -190,7 +142,7 @@ export const VaultImportTray: React.FC<Props> = ({
               <button
                 type="button"
                 className="border-[2px] border-current rounded-lg px-2 py-1 text-[10px] font-black uppercase"
-                onClick={applyAllTags}
+                onClick={onApplyTags}
               >
                 Add tags
               </button>
@@ -212,7 +164,7 @@ export const VaultImportTray: React.FC<Props> = ({
               <button
                 type="button"
                 className="border-[2px] border-current rounded-lg px-2 py-1 text-[10px] font-black uppercase"
-                onClick={applyAllGroup}
+                onClick={() => applyGroup(applyGroupId || null, null)}
               >
                 Set group
               </button>
@@ -226,7 +178,11 @@ export const VaultImportTray: React.FC<Props> = ({
                 className="flex items-center gap-2 border-[2px] border-current rounded-lg px-2 py-1 text-xs"
               >
                 {item.previewUrl && item.kind === "image" ? (
-                  <img src={item.previewUrl} alt="" className="h-8 w-8 object-cover rounded border border-current" />
+                  <img
+                    src={item.previewUrl}
+                    alt=""
+                    className="h-8 w-8 object-cover rounded border border-current"
+                  />
                 ) : (
                   <span className="text-[10px] font-black uppercase opacity-50 w-8">{item.kind}</span>
                 )}
@@ -237,13 +193,15 @@ export const VaultImportTray: React.FC<Props> = ({
                     {item.tags.length ? ` · ${item.tags.join(", ")}` : ""}
                     {item.groupId ? " · grouped" : ""}
                     {item.metadata?.duplicateAssetId ? " · DUPLICATE" : ""}
-                    {item.metadata?.preflightError ? ` · ${String(item.metadata.preflightError)}` : ""}
+                    {item.metadata?.preflightError
+                      ? ` · ${String(item.metadata.preflightError)}`
+                      : ""}
                   </div>
                 </div>
                 <button
                   type="button"
                   className="text-[10px] font-black uppercase text-[#F72E91]"
-                  onClick={() => removeRow(item.id)}
+                  onClick={() => removePending(item.id)}
                 >
                   Remove
                 </button>
@@ -255,15 +213,21 @@ export const VaultImportTray: React.FC<Props> = ({
             <button
               type="button"
               className="border-[2.5px] border-current rounded-lg px-3 py-1.5 text-xs font-black uppercase bg-[#BAFF12] shadow-[3px_3px_0_#050505]"
-              onClick={ingestAll}
-              disabled={!pending.some((i) => !i.metadata?.duplicateAssetId && !i.metadata?.preflightError)}
+              onClick={() => ingestAll()}
+              disabled={
+                busy
+                || !pending.some(
+                  (i) => !i.metadata?.duplicateAssetId && !i.metadata?.preflightError,
+                )
+              }
             >
               Ingest all ({pending.length})
             </button>
             <button
               type="button"
               className="border-[2.5px] border-current rounded-lg px-3 py-1.5 text-xs font-black uppercase"
-              onClick={clearAll}
+              onClick={clearPending}
+              disabled={busy}
             >
               Clear tray
             </button>
@@ -271,9 +235,9 @@ export const VaultImportTray: React.FC<Props> = ({
         </>
       )}
 
-      {status && (
+      {progress.phase === "idle" && progress.message && (
         <div className="mt-2 text-xs font-bold" role="status">
-          {status}
+          {progress.message}
         </div>
       )}
     </div>
