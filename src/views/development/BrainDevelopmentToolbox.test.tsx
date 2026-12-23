@@ -74,6 +74,7 @@ describe("BrainDevelopmentToolbox", () => {
 
     expect(source).toContain('import { BrainDevelopmentToolbox } from "./development/BrainDevelopmentToolbox"')
     expect(source).toContain("<BrainDevelopmentToolbox />")
+    expect(html).toContain('id="development-brain-toolbox"')
   })
 
   it("uses canonical Studio collapsing modules and remains a full-width single-column workbench", () => {
