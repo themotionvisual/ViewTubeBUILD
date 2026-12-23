@@ -250,7 +250,7 @@ export const BrainEvidenceExplorer: React.FC<Props> = ({ activeChannelId, traces
        )}
        {selectedTrace && records.length === 0 ? (
         <p role="status" className="border-2 border-black bg-[#FFDD00]/25 p-3 text-[10px] font-bold">
-         {selectedTrace.evidence.records === undefined ? "No typed evidence receipt was captured in this trace; this does not mean the source was read successfully and returned zero records." : "An explicit typed evidence receipt contains zero records. This does not establish that every requested source was read successfully."}
+         {selectedTrace.evidence.records === undefined ? "No typed evidence records were captured in this trace; no typed evidence receipt was captured, and this does not mean the source was read successfully and returned zero records." : "An explicit typed evidence receipt contains zero records. This does not establish that every requested source was read successfully."}
         </p>
        ) : null}
       </section>
