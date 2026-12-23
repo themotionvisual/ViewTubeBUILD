@@ -22,8 +22,8 @@ import { ORACLE_PROMPT_TEMPLATES } from "../../services/oracle/prompts"
 import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
-import { DEFAULT_BRAIN_USER_CONTROLS } from "../../services/brain/BrainUserControls"
-import { DEFAULT_BRAIN_ENGINE_CONTROLS } from "../../services/brain/BrainEngineControls"
+import { DEFAULT_BRAIN_USER_CONTROLS, getActiveBrainControlChannel, readBrainUserControls } from "../../services/brain/BrainUserControls"
+import { DEFAULT_BRAIN_ENGINE_CONTROLS, readBrainEngineControls } from "../../services/brain/BrainEngineControls"
 import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
@@ -227,8 +227,30 @@ const SupremeModule: React.FC<{
  * Developer-facing discovery shell. Every count is projected from its owning
  * registry; it intentionally does not execute tools or create a second Brain runtime.
  */
+const readControlSnapshot = () => {
+  const activeChannel = getActiveBrainControlChannel()
+  return {
+    activeChannelScoped: Boolean(activeChannel),
+    user: readBrainUserControls(activeChannel),
+    engine: readBrainEngineControls(activeChannel),
+  }
+}
+
 export const BrainDevelopmentToolbox: React.FC = () => {
   const [toolQuery, setToolQuery] = React.useState("")
+  const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
+
+  React.useEffect(() => {
+    const refresh = () => setControlSnapshot(readControlSnapshot())
+    window.addEventListener("vt_brain_user_controls_changed", refresh)
+    window.addEventListener("vt_brain_engine_controls_changed", refresh)
+    window.addEventListener("vt_brain_active_control_channel_changed", refresh)
+    return () => {
+      window.removeEventListener("vt_brain_user_controls_changed", refresh)
+      window.removeEventListener("vt_brain_engine_controls_changed", refresh)
+      window.removeEventListener("vt_brain_active_control_channel_changed", refresh)
+    }
+  }, [])
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
 
   return (
@@ -510,6 +532,28 @@ export const BrainDevelopmentToolbox: React.FC = () => {
           <p className="text-xs font-bold leading-5 text-black/70">
             Current controls use CHANNEL-SCOPED LOCALSTORAGE. The server settings store is not routed; this toolbox does not imply server persistence.
           </p>
+          <div data-vt-brain-settings-inspector="true" className="grid min-w-0 gap-2">
+            <p className="text-[9px] font-black uppercase">EFFECTIVE LOCAL SNAPSHOT · {controlSnapshot.activeChannelScoped ? "CHANNEL-SCOPED OVERRIDE + GLOBAL FALLBACK" : "GLOBAL DEFAULT / OVERRIDE"}</p>
+            <p className="text-[9px] font-black uppercase">READ ONLY · CHANGE SETTINGS IN BRAIN CONTROLS</p>
+            <div className="grid min-w-0 gap-1">
+              <p className="text-[10px] font-[1000] uppercase">Creator policy</p>
+              {Object.entries(controlSnapshot.user).map(([key, value]) => (
+                <div key={key} className="flex min-w-0 items-center justify-between gap-2 border border-black px-2 py-1">
+                  <span className="break-words text-[9px] font-bold">{key}</span>
+                  <span className="shrink-0 text-[9px] font-black uppercase">{value ? "ON" : "OFF"}</span>
+                </div>
+              ))}
+            </div>
+            <div className="grid min-w-0 gap-1">
+              <p className="text-[10px] font-[1000] uppercase">Engine controls</p>
+              {Object.entries(controlSnapshot.engine).map(([key, value]) => (
+                <div key={key} className="flex min-w-0 items-center justify-between gap-2 border border-black px-2 py-1">
+                  <span className="break-words text-[9px] font-bold">{key}</span>
+                  <span className="shrink-0 text-[9px] font-black uppercase">{typeof value === "boolean" ? (value ? "ON" : "OFF") : String(value)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
           <WorkbenchLink to="/brain-controls" title="OPEN BRAIN CONTROLS" description="Review creator policy, access permissions, engine switches and thresholds." />
         </StandardModule>
       </SupremeModule>
