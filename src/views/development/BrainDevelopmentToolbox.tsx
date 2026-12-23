@@ -15,6 +15,8 @@ import {
 } from "lucide-react"
 import { BRAIN_CAPABILITY_REGISTRY } from "../../services/brain/BrainCapabilityRegistry"
 import { buildCreatorBrainPromptCards } from "../../services/aiBrainCommandInterface"
+import * as LegacyPromptSource from "../../services/prompts"
+import { listPrompts } from "../../services/ai/promptRegistry"
 import { CAPABILITIES } from "../../features/capabilities/registry"
 import { SUPER_TOOLS } from "../../services/superToolRegistry"
 import { ORACLE_AGENT_PROFILES } from "../../services/oracle/agents"
@@ -52,6 +54,18 @@ const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status ===
 const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
 const adapterReadyEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "adapter-ready")
 const CREATOR_PROMPT_CARDS = buildCreatorBrainPromptCards()
+export const LEGACY_PROMPT_EXPORTS = Object.entries(LegacyPromptSource)
+  .filter(([name, value]) => typeof value === "string" && (name.endsWith("_PROMPT") || name.endsWith("_INSTRUCTIONS")))
+  .map(([id, content]) => ({ id, content: String(content) }))
+const RUNTIME_PROMPT_REGISTRY_ENTRIES = listPrompts()
+
+export const filterLegacyPromptExports = (query: string = "") => {
+  const normalizedQuery = query.trim().toLowerCase()
+  if (!normalizedQuery) return LEGACY_PROMPT_EXPORTS
+  return LEGACY_PROMPT_EXPORTS.filter((entry) =>
+    entry.id.toLowerCase().includes(normalizedQuery) || entry.content.toLowerCase().includes(normalizedQuery),
+  )
+}
 
 type CapabilityInventoryEntry = {
   id: string
@@ -286,6 +300,8 @@ export const BrainDevelopmentToolbox: React.FC = () => {
   const filteredToolInventory = filterBrainToolInventory(toolQuery)
   const [capabilityQuery, setCapabilityQuery] = React.useState("")
   const filteredCapabilityInventory = filterBrainCapabilityInventory(capabilityQuery)
+  const [legacyPromptQuery, setLegacyPromptQuery] = React.useState("")
+  const filteredLegacyPromptExports = filterLegacyPromptExports(legacyPromptQuery)
   const [controlSnapshot, setControlSnapshot] = React.useState(readControlSnapshot)
   const [traces, setTraces] = React.useState<BrainTrace[]>(() => {
     const activeChannel = getActiveBrainControlChannel()
@@ -574,6 +590,46 @@ export const BrainDevelopmentToolbox: React.FC = () => {
               ))}
             </div>
             <WorkbenchLink to="/ai-brain" title="OPEN CREATOR PROMPT LAUNCHER" description="Select a prompt and send it through the canonical Brain chat." />
+          </StandardModule>
+          <StandardModule title="RUNTIME PROMPT REGISTRY" description="The versioned prompt registry API is distinct from the prompt-family governance map.">
+            <p className="text-xs font-bold leading-5">{RUNTIME_PROMPT_REGISTRY_ENTRIES.length} registered runtime prompt entries.</p>
+            {RUNTIME_PROMPT_REGISTRY_ENTRIES.length === 0 ? (
+              <p className="text-[10px] font-semibold leading-4 text-black/65">The registry API supports versioned registration and variable-checked rendering, but its current runtime listing is empty. No production registration caller was found in the audited source search; this is not yet the active unified prompt store.</p>
+            ) : RUNTIME_PROMPT_REGISTRY_ENTRIES.map((entry) => (
+              <article key={`${entry.id}:v${entry.version}`} className="grid min-w-0 gap-1 border border-black p-2">
+                <p className="text-[10px] font-black uppercase">{entry.id} · VERSION {entry.version}</p>
+                <p className="text-[9px] font-semibold">{entry.description || "No description registered."}</p>
+                <p className="break-words text-[9px] font-semibold text-black/60">REQUIRED VARIABLES: {entry.requiredVariables?.join(" · ") || "none declared"}</p>
+              </article>
+            ))}
+          </StandardModule>
+          <StandardModule title="LEGACY PROMPT EXPORTS" description="Compatibility prompt constants and aliases from src/services/prompts.ts. Read-only source view; reachability is not implied." defaultOpen>
+            <StudioTextInput
+              aria-label="Search legacy prompt exports"
+              placeholder="SEARCH LEGACY PROMPT NAME OR CONTENT"
+              value={legacyPromptQuery}
+              onChange={(event) => setLegacyPromptQuery(event.target.value)}
+              sizeVariant="standard"
+              className="w-full min-w-0"
+            />
+            <p className="text-[9px] font-black uppercase">{filteredLegacyPromptExports.length} / {LEGACY_PROMPT_EXPORTS.length} LEGACY EXPORTS</p>
+            <div className="grid min-w-0 gap-1">
+              {filteredLegacyPromptExports.length === 0 ? (
+                <p className="border-2 border-black p-3 text-xs font-bold">No legacy prompt exports match this search.</p>
+              ) : filteredLegacyPromptExports.map((legacyPrompt) => (
+                <StudioInterModule
+                  key={legacyPrompt.id}
+                  title={`${legacyPrompt.id} · ${legacyPrompt.content.length} CHARS`}
+                  description="LEGACY SOURCE EXPORT · READ ONLY"
+                  sizeVariant="compact"
+                  defaultOpen={false}
+                  collapsible
+                  className="w-full min-w-0"
+                >
+                  <pre className="whitespace-pre-wrap break-words p-2 text-[9px] font-semibold leading-4">{legacyPrompt.content}</pre>
+                </StudioInterModule>
+              ))}
+            </div>
           </StandardModule>
           <StandardModule title="PROMPT TEMPLATE SOURCES" description="Oracle templates are separate records with system, domain, channel, task and output packs.">
             <div className="grid min-w-0 gap-2">
