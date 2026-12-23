@@ -115,6 +115,15 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("model.pricing.source")
   })
 
+  it("surfaces the existing creator prompt cards as a distinct prompt source", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain("buildCreatorBrainPromptCards")
+    expect(source).toContain("CREATOR PROMPT CARDS")
+    expect(source).toContain("card.prompt")
+    expect(source).toContain("card.category")
+  })
+
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
