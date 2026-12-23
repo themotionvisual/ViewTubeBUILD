@@ -24,6 +24,8 @@ import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernanc
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { DEFAULT_BRAIN_USER_CONTROLS } from "../../services/brain/BrainUserControls"
 import { DEFAULT_BRAIN_ENGINE_CONTROLS } from "../../services/brain/BrainEngineControls"
+import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
+import { EVIDENCE_EPISTEMIC_STATES } from "../../services/brain/EvidenceRecord"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { StudioInterModule, StudioTextInput, StudioTopSplitModule } from "../../studio-ui"
 
@@ -42,6 +44,9 @@ const unverifiedModels = [...Object.values(GEMINI_MODEL_REGISTRY), ...candidateM
 const engineValues = Object.values(DEFAULT_BRAIN_ENGINE_CONTROLS)
 const engineSwitchCount = engineValues.filter((value) => typeof value === "boolean").length
 const engineThresholdCount = engineValues.filter((value) => typeof value === "number").length
+const evidenceOwners = Object.entries(EVIDENCE_OWNER_COVERAGE)
+const liveEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "live")
+const deferredEvidenceOwners = evidenceOwners.filter(([, entry]) => entry.status === "deferred")
 
 type ToolInventoryEntry = {
   id: string
@@ -338,11 +343,35 @@ export const BrainDevelopmentToolbox: React.FC = () => {
       >
         <StandardModule title="EVIDENCE COVERAGE" description="The evidence architecture distinguishes live producers from deferred owners." defaultOpen>
           <p className="text-xs font-bold leading-5">
-            The evidence system has 11 inventoried owners: 7 live producers and 4 deferred owners.
+            {evidenceOwners.length} canonical owners · {liveEvidenceOwners.length} live producers · {deferredEvidenceOwners.length} deferred owners · 0 adapter-ready.
           </p>
           <p className="text-xs font-bold leading-5 text-black/70">
             Evidence records retain source, scope, canonical IDs and limitations. Missing evidence remains unknown; this toolbox must not synthesize it or promote learning.
           </p>
+          <StandardModule title="EVIDENCE OWNER COVERAGE" description="Current source-level coverage decisions from EvidenceProducerRegistry." defaultOpen>
+            <div className="grid min-w-0 gap-2">
+              {evidenceOwners.map(([owner, entry]) => (
+                <article key={owner} className="grid min-w-0 gap-1 border-2 border-black p-2">
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] font-[1000] uppercase">{owner}</span>
+                    <span className="text-[9px] font-black uppercase">{entry.status === "live" ? "LIVE PRODUCER" : entry.status === "deferred" ? "DEFERRED OWNER" : "ADAPTER READY"}</span>
+                  </div>
+                  <p className="text-[9px] font-black">REGISTRY {entry.registryId}</p>
+                  <p className="text-[10px] font-semibold leading-4 text-black/70">{entry.reason}</p>
+                  {entry.producerFile ? <p className="break-all text-[8px] font-bold text-black/50">PRODUCER: {entry.producerFile}</p> : null}
+                  {entry.testFile ? <p className="break-all text-[8px] font-bold text-black/50">TEST: {entry.testFile}</p> : null}
+                </article>
+              ))}
+            </div>
+          </StandardModule>
+          <StandardModule title="EPISTEMIC STATES" description="The canonical record vocabulary must remain visible wherever evidence is inspected.">
+            <div className="grid min-w-0 grid-cols-1 gap-1 sm:grid-cols-2">
+              {EVIDENCE_EPISTEMIC_STATES.map((state) => (
+                <p key={state} className="border border-black px-2 py-1 text-[9px] font-black">{state}</p>
+              ))}
+            </div>
+            <p className="text-[10px] font-semibold leading-4 text-black/65">Missing is never zero. Stale, missing and conflicting records cannot be presented as usable current evidence. Inferred, hypothesis and estimate are not measured facts.</p>
+          </StandardModule>
           <WorkbenchLink to="/ai-brain?tab=chat" title="OPEN EVIDENCE-AWARE BRAIN" description="Inspect evidence-backed answers in the existing creator workspace." />
         </StandardModule>
       </SupremeModule>
