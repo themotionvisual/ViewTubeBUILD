@@ -27,13 +27,13 @@ describe("BrainUserToolbox", () => {
   it("links user actions to existing Brain and creator destinations", () => {
     const html = renderToolbox()
 
-    expect(html).toContain('href="/ai-brain"')
-    expect(html).toContain('href="/brain-controls"')
-    expect(html).toContain('href="/research-lab"')
-    expect(html).toContain('href="/tools"')
-    expect(html).toContain('href="/analytics"')
-    expect(html).toContain('href="/projects"')
-    expect(html).toContain('href="/account/connect"')
+    expect(html).toContain('data-vt-brain-destination="/ai-brain"')
+    expect(html).toContain('data-vt-brain-destination="/brain-controls"')
+    expect(html).toContain('data-vt-brain-destination="/research-lab"')
+    expect(html).toContain('data-vt-brain-destination="/tools"')
+    expect(html).toContain('data-vt-brain-destination="/analytics"')
+    expect(html).toContain('data-vt-brain-destination="/projects"')
+    expect(html).toContain('data-vt-brain-destination="/account/connect"')
   })
 
   it("keeps user-facing capability language separate from implementation status", () => {
