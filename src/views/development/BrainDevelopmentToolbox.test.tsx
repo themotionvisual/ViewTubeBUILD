@@ -147,6 +147,18 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain('kind: "YouTube API"')
   })
 
+  it("returns the full canonical tool inventory when the search query is empty", () => {
+    const expectedCount =
+      SUPER_TOOLS.length +
+      ORACLE_AGENT_PROFILES.length +
+      ORACLE_SKILL_SPECS.length +
+      ORACLE_TOOL_CONTRACTS.length +
+      ORACLE_PROMPT_TEMPLATES.length +
+      API_CAPABILITY_REGISTRY.capabilities.length
+
+    expect(filterBrainToolInventory()).toHaveLength(expectedCount)
+  })
+
   it("filters the read-only tool directory across Super Tool, Oracle and YouTube API registries", () => {
     expect(filterBrainToolInventory("Creator Canvas OS").some((entry) => entry.kind === "Super Tool")).toBe(true)
     expect(filterBrainToolInventory("hook-strategist").some((entry) => entry.kind === "Oracle agent")).toBe(true)
