@@ -13,6 +13,7 @@ import { ORACLE_TOOL_CONTRACTS } from "../../services/oracle/tools"
 import { ORACLE_PROMPT_TEMPLATES } from "../../services/oracle/prompts"
 import { API_CAPABILITY_REGISTRY } from "../../services/youtube/apiCapabilityRegistry"
 import { BRAIN_PROMPT_FAMILIES } from "../../services/brain/BrainPromptGovernance"
+import { EVIDENCE_OWNER_COVERAGE } from "../../services/brain/EvidenceProducerRegistry"
 import { GEMINI_CANDIDATE_MODELS, GEMINI_MODEL_REGISTRY } from "../../services/geminiModelGovernance"
 import { SUBTOOLBOX_RECIPES, TOOLBOX_COMPONENT_REGISTRY } from "../../components/subtoolbox/registry"
 import { BrainDevelopmentToolbox, filterBrainCapabilityInventory, filterBrainToolInventory } from "./BrainDevelopmentToolbox"
@@ -132,8 +133,8 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("DEFERRED OWNER")
     expect(source).toContain('title="EPISTEMIC STATES"')
     expect(source).toContain("EVIDENCE_EPISTEMIC_STATES")
-    expect(source).toContain("creator-confirmed")
-    expect(source).toContain("youtube-read")
+    expect(EVIDENCE_OWNER_COVERAGE).toHaveProperty("creator-confirmed")
+    expect(EVIDENCE_OWNER_COVERAGE).toHaveProperty("youtube-read")
   })
 
   it("exposes a searchable read-only directory across distinct tool contracts", () => {
