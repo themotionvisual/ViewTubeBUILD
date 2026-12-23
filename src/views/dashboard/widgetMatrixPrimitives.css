@@ -216,7 +216,6 @@
   padding: 0 0.6em;
   background: transparent;
   color: var(--vt-tone-ink, var(--widget-ink, #243247));
-  caret-color: var(--widget-color, #34cdea);
   font: inherit;
   font-weight: 700;
   outline: none;
@@ -785,126 +784,6 @@
 .widget-tiny-spectrum-icon.is-height-32 > svg { width: 78%; height: 78%; }
 .widget-tiny-spectrum-icon.is-height-38 > svg { width: 80%; height: 80%; }
 
-/* ── Accent rail module ───────────────────────────────────────
-   The accent physically touches the module border: no wrapper padding,
-   no inset rail, and no empty edge between the rail and stroke. */
-.widget-accent-rail-module {
-  --widget-module-accent: var(--widget-color, #34cdea);
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 7px minmax(0, 1fr) auto;
-  align-items: stretch;
-  overflow: hidden;
-  padding: 0;
-  gap: 0;
-  border: var(--widget-module-stroke, 2px) solid var(--widget-border, #243247);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--widget-border, #243247);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--widget-module-accent) 36%, transparent);
-}
-.widget-accent-rail {
-  align-self: stretch;
-  width: 100%;
-  min-height: 100%;
-  background: var(--widget-module-accent);
-}
-.widget-accent-rail-copy {
-  min-width: 0;
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  padding: 7px 9px;
-}
-.widget-accent-rail-copy > strong {
-  font-size: 11px;
-  font-weight: 1000;
-  line-height: 1.05;
-  text-transform: uppercase;
-}
-.widget-accent-rail-copy > small {
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.15;
-  opacity: .66;
-}
-.widget-accent-rail-action {
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  padding: 5px 7px 5px 0;
-}
-
-/* ── Icon + title/subtitle module ─────────────────────────────
-   The colored icon bay is the left edge of the module itself, not an inset card. */
-.widget-icon-title-module {
-  --widget-module-accent: var(--widget-color, #34cdea);
-  --widget-icon-title-bay: calc(56px - var(--widget-module-stroke, 2px) - var(--widget-module-stroke, 2px));
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 56px;
-  min-height: 56px;
-  max-height: 56px;
-  display: grid;
-  grid-template-columns: var(--widget-icon-title-bay) minmax(0, 1fr) auto;
-  align-items: stretch;
-  overflow: hidden;
-  padding: 0;
-  gap: 0;
-  border: var(--widget-module-stroke, 2px) solid var(--widget-module-accent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--widget-module-accent) 10%, #fff);
-  color: color-mix(in srgb, var(--widget-module-accent) 68%, var(--widget-border, #243247));
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--widget-module-accent) 32%, transparent);
-}
-.widget-icon-title-module-icon {
-  width: var(--widget-icon-title-bay);
-  min-width: var(--widget-icon-title-bay);
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  border-inline-end: var(--widget-module-stroke, 2px) solid var(--widget-module-accent);
-  background: color-mix(in srgb, var(--widget-module-accent) 32%, #fff);
-}
-.widget-icon-title-module-icon > svg {
-  width: 28px;
-  height: 28px;
-  stroke-width: 2.5;
-}
-.widget-icon-title-module-copy {
-  min-width: 0;
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  padding: 7px 9px;
-}
-.widget-icon-title-module-copy > strong {
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 1000;
-  line-height: 1;
-  text-transform: uppercase;
-}
-.widget-icon-title-module-copy > small {
-  min-width: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  color: var(--widget-border, #243247);
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-.widget-icon-title-module-action {
-  display: grid;
-  place-items: center;
-  padding: 7px 8px 7px 0;
-}
-
 /* ── Rainbow surfaces ───────────────────────────────────────── */
 .widget-rainbow-panel {
   position: relative;
@@ -1109,7 +988,6 @@
 .widget-search-input.is-tone-secondary > input {
   background: var(--widget-color, #34cdea);
   color: #fff;
-  caret-color: #fff;
 }
 .widget-search-input.is-tone-secondary > input::placeholder {
   color: #fff;

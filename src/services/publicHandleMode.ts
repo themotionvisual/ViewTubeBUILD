@@ -1,236 +1,357 @@
+import { resolveFromFixture, snapshotFromFixture, fixturesEnabled } from "./publicHandleMode.fixtures"
+
 export interface PublicChannelResolution {
- input: string
- resolvedChannelId: string | null
- resolvedHandle: string | null
- channelTitle: string | null
- reason: string | null
+  input: string
+  resolvedChannelId: string | null
+  resolvedHandle: string | null
+  channelTitle: string | null
+  reason: string | null
+}
+
+export interface PublicChannelProvenance {
+  schemaVersion: 1
+  outcome: "resolved"
+  cacheStatus: "fresh" | "cached"
+  identity: { handle: string | null; channelId: string }
+  fetchedAt: string
+  expiresAt: string
+  sourceRefs: string[]
+  limitations: string[]
 }
 
 export interface PublicChannelSnapshot {
- mode: "public_handle"
- fetchedAt: string
- channelId: string
- handle: string | null
- title: string | null
- subscriberCount: number | null
- videoCount: number | null
- viewCount: number | null
- topVideos: Array<{
-  videoId: string
-  title: string
-  publishedAt: string
+  mode: "public_handle"
+  provenance?: PublicChannelProvenance
+  fetchedAt: string
+  channelId: string
+  handle: string | null
+  title: string | null
+  subscriberCount: number | null
+  videoCount: number | null
   viewCount: number | null
-  likeCount: number | null
-  commentCount: number | null
- }>
+  source?: "public_page" | "fixture"
+  topVideos: Array<{
+    videoId: string
+    title: string
+    publishedAt: string
+    viewCount: number | null
+    likeCount: number | null
+    commentCount: number | null
+  }>
 }
-
-const YT_DATA_BASE = "https://www.googleapis.com/youtube/v3"
 
 const extractHandleLike = (input: string): string | null => {
- const trimmed = input.trim()
- if (!trimmed) return null
-
- if (trimmed.startsWith("@")) return trimmed.slice(1)
-
- try {
-  const url = new URL(trimmed)
-  const pathname = url.pathname
-  if (pathname.startsWith("/@")) return pathname.slice(2)
-  if (pathname.startsWith("/channel/")) return pathname.replace("/channel/", "")
-  if (pathname.startsWith("/c/")) return pathname.replace("/c/", "")
-  if (pathname.startsWith("/user/")) return pathname.replace("/user/", "")
- } catch {
-  // not a URL
- }
-
- return trimmed
-}
-
-const toNum = (value: unknown): number | null => {
- if (typeof value === "number" && Number.isFinite(value)) return value
- if (typeof value === "string") {
-  const parsed = Number(value)
-  return Number.isFinite(parsed) ? parsed : null
- }
- return null
-}
-
-const getApiKey = (): string | null => {
- const fromEnv = import.meta.env.VITE_YOUTUBE_API_KEY as string | undefined
- if (fromEnv && fromEnv.trim()) return fromEnv.trim()
- const fromLocal = localStorage.getItem("yt_public_api_key")
- if (fromLocal && fromLocal.trim()) return fromLocal.trim()
- return null
-}
-
-export const resolvePublicChannel = async (
- handleInput: string,
-): Promise<PublicChannelResolution> => {
- const apiKey = getApiKey()
- const candidate = extractHandleLike(handleInput)
-
- if (!candidate) {
-  return {
-   input: handleInput,
-   resolvedChannelId: null,
-   resolvedHandle: null,
-   channelTitle: null,
-   reason: "Enter a YouTube handle, channel URL, or channel ID.",
+  const trimmed = String(input || "").trim()
+  if (!trimmed || trimmed.length > 512) return null
+  if (/^UC[\w-]{20,}$/.test(trimmed)) return trimmed
+  if (trimmed.startsWith("@")) {
+    const handle = trimmed.slice(1)
+    return /^[a-zA-Z0-9._-]{1,100}$/.test(handle) ? `@${handle}` : null
   }
- }
 
- if (!apiKey) {
-  return {
-   input: handleInput,
-   resolvedChannelId: null,
-   resolvedHandle: candidate,
-   channelTitle: null,
-   reason:
-    "Missing VITE_YOUTUBE_API_KEY (or localStorage yt_public_api_key). Public handle mode needs a Data API key.",
-  }
- }
-
- const isLikelyChannelId = /^UC[a-zA-Z0-9_-]{20,}$/.test(candidate)
- const byChannelIdUrl = `${YT_DATA_BASE}/channels?part=snippet&id=${encodeURIComponent(candidate)}&key=${apiKey}`
- const byHandleUrl = `${YT_DATA_BASE}/channels?part=snippet&forHandle=${encodeURIComponent(candidate.replace(/^@/, ""))}&key=${apiKey}`
- const bySearchUrl = `${YT_DATA_BASE}/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent(candidate)}&key=${apiKey}`
-
- const tryUrls = isLikelyChannelId
-  ? [byChannelIdUrl, byHandleUrl, bySearchUrl]
-  : [byHandleUrl, bySearchUrl, byChannelIdUrl]
-
- for (const url of tryUrls) {
   try {
-   const response = await fetch(url)
-   if (!response.ok) continue
-   const data = (await response.json()) as {
-    items?: Array<{
-     id?: string | { channelId?: string }
-     snippet?: { title?: string; customUrl?: string }
-    }>
-   }
-
-   const item = data.items?.[0]
-   if (!item) continue
-
-   const channelId =
-    typeof item.id === "string"
-     ? item.id
-     : typeof item.id === "object"
-       ? item.id.channelId
-       : null
-
-   if (!channelId) continue
-
-   return {
-    input: handleInput,
-    resolvedChannelId: channelId,
-    resolvedHandle: item.snippet?.customUrl || candidate.replace(/^@/, ""),
-    channelTitle: item.snippet?.title || null,
-    reason: null,
-   }
+    const url = new URL(trimmed.startsWith("www.") ? `https://${trimmed}` : trimmed)
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com"].includes(url.hostname.toLowerCase())) return null
+    const handlePath = url.pathname.match(/^\/@([^/]+)(?:\/.*)?$/)
+    if (handlePath) {
+      const handle = decodeURIComponent(handlePath[1])
+      return /^[a-zA-Z0-9._-]{1,100}$/.test(handle) ? `@${handle}` : null
+    }
+    const channelPath = url.pathname.match(/^\/channel\/(UC[\w-]{20,})(?:\/.*)?$/i)
+    if (channelPath) return channelPath[1]
+    const legacyPath = url.pathname.match(/^\/(?:c|user)\/([^/]+)(?:\/.*)?$/i)
+    if (legacyPath) {
+      const legacyName = decodeURIComponent(legacyPath[1])
+      return /^[a-zA-Z0-9._-]{1,100}$/.test(legacyName) ? `@${legacyName}` : null
+    }
+    return null
   } catch {
-   // try next
+    const bare = trimmed.replace(/^@+/, "")
+    return /^[a-zA-Z0-9._-]{1,100}$/.test(bare) ? `@${bare}` : null
   }
- }
-
- return {
-  input: handleInput,
-  resolvedChannelId: null,
-  resolvedHandle: candidate,
-  channelTitle: null,
-  reason: "Channel could not be resolved from the provided input.",
- }
 }
 
-export const fetchPublicChannelSnapshot = async (
- handleInput: string,
-): Promise<PublicChannelSnapshot | null> => {
- const resolved = await resolvePublicChannel(handleInput)
- if (!resolved.resolvedChannelId) return null
+/**
+ * Persist the user's selected public source even if the public page is
+ * temporarily unreachable. It never invents a channel ID or fetched data.
+ */
+export const persistPublicHandleForIngestion = (input: string): string | null => {
+  const candidate = extractHandleLike(input)
+  if (!candidate) return null
+  const trimmed = input.trim()
+  localStorage.setItem("vt_public_channel_handle", candidate)
+  localStorage.setItem("vt_public_channel_input", trimmed)
+  localStorage.setItem("vt_ingest_mode", "public_handle")
+  return candidate
+}
 
- const apiKey = getApiKey()
- if (!apiKey) return null
-
- const channelId = resolved.resolvedChannelId
- const profileUrl = `${YT_DATA_BASE}/channels?part=snippet,statistics&id=${encodeURIComponent(channelId)}&key=${apiKey}`
- const searchUrl = `${YT_DATA_BASE}/search?part=snippet&channelId=${encodeURIComponent(channelId)}&order=date&type=video&maxResults=10&key=${apiKey}`
-
- const profileResponse = await fetch(profileUrl)
- if (!profileResponse.ok) return null
- const profileData = (await profileResponse.json()) as {
-  items?: Array<{
-   snippet?: { title?: string; customUrl?: string }
-   statistics?: {
-    subscriberCount?: string
-    videoCount?: string
-    viewCount?: string
-   }
-  }>
- }
-
- const channel = profileData.items?.[0]
- if (!channel) return null
-
- const searchResponse = await fetch(searchUrl)
- const searchData = searchResponse.ok
-  ? ((await searchResponse.json()) as {
-     items?: Array<{
-      id?: { videoId?: string }
-      snippet?: { title?: string; publishedAt?: string }
-     }>
-    })
-  : { items: [] }
-
- const videoIds = (searchData.items || [])
-  .map((item) => item.id?.videoId)
-  .filter((value): value is string => !!value)
-
- let statsByVideoId = new Map<string, { viewCount: number | null; likeCount: number | null; commentCount: number | null }>()
- if (videoIds.length > 0) {
-  const statsUrl = `${YT_DATA_BASE}/videos?part=statistics&id=${videoIds.join(",")}&key=${apiKey}`
-  const statsResponse = await fetch(statsUrl)
-  if (statsResponse.ok) {
-   const statsData = (await statsResponse.json()) as {
-    items?: Array<{
-     id?: string
-     statistics?: { viewCount?: string; likeCount?: string; commentCount?: string }
-    }>
-   }
-   statsByVideoId = new Map(
-    (statsData.items || []).map((item) => [
-     item.id || "",
-     {
-      viewCount: toNum(item.statistics?.viewCount),
-      likeCount: toNum(item.statistics?.likeCount),
-      commentCount: toNum(item.statistics?.commentCount),
-     },
-    ]),
-   )
+type PublicPageIngestionPayload = {
+  resolution?: {
+    resolvedChannelId?: string | null
+    resolvedHandle?: string | null
+    channelTitle?: string | null
+    reason?: string | null
   }
- }
+  snapshot?: PublicChannelSnapshot
+  limitations?: string[]
+}
 
- return {
-  mode: "public_handle",
-  fetchedAt: new Date().toISOString(),
-  channelId,
-  handle: channel.snippet?.customUrl || resolved.resolvedHandle || null,
-  title: channel.snippet?.title || resolved.channelTitle || null,
-  subscriberCount: toNum(channel.statistics?.subscriberCount),
-  videoCount: toNum(channel.statistics?.videoCount),
-  viewCount: toNum(channel.statistics?.viewCount),
-  topVideos: (searchData.items || []).map((item) => {
-   const videoId = item.id?.videoId || ""
-   const stats = statsByVideoId.get(videoId)
-   return {
-    videoId,
-    title: item.snippet?.title || videoId,
-    publishedAt: item.snippet?.publishedAt || "",
-    viewCount: stats?.viewCount ?? null,
-    likeCount: stats?.likeCount ?? null,
-    commentCount: stats?.commentCount ?? null,
-   }
-  }),
- }
+const PUBLIC_CACHE_KEY = "vt_public_channel_cache_v1"
+const PUBLIC_CACHE_SCHEMA_VERSION = 1
+const PUBLIC_CACHE_TTL_MS = 3 * 60 * 60 * 1000
+const PUBLIC_CACHE_MAX_ENTRIES = 20
+
+type PublicCacheEntry = {
+  identity: { handle: string | null; channelId: string }
+  fetchedAt: string
+  expiresAt: string
+  sourceRefs: string[]
+  limitations: string[]
+  snapshot: PublicChannelSnapshot
+}
+type PublicCacheEnvelope = { schemaVersion: 1; entries: Record<string, PublicCacheEntry> }
+
+const normalizedCacheKey = (candidate: string): string =>
+  /^UC[\w-]{20,}$/.test(candidate) ? candidate : candidate.toLowerCase()
+
+const readPublicCache = (): PublicCacheEnvelope => {
+  try {
+    if (typeof localStorage === "undefined") return { schemaVersion: 1, entries: {} }
+    const parsed = JSON.parse(localStorage.getItem(PUBLIC_CACHE_KEY) || "null") as Partial<PublicCacheEnvelope> | null
+    if (!parsed || parsed.schemaVersion !== PUBLIC_CACHE_SCHEMA_VERSION || !parsed.entries || typeof parsed.entries !== "object") {
+      return { schemaVersion: 1, entries: {} }
+    }
+    return { schemaVersion: 1, entries: parsed.entries as Record<string, PublicCacheEntry> }
+  } catch {
+    return { schemaVersion: 1, entries: {} }
+  }
+}
+
+const cacheEntryMatches = (entry: PublicCacheEntry, candidate: string): boolean => {
+  if (!entry || !entry.snapshot || entry.snapshot.mode !== "public_handle" || !Array.isArray(entry.snapshot.topVideos) || !isRealChannelId(entry.identity?.channelId) || entry.snapshot.channelId !== entry.identity.channelId) return false
+  if (candidate.startsWith("UC")) return candidate === entry.identity.channelId
+  const expected = candidate.replace(/^@/, "").toLowerCase()
+  const actual = String(entry.identity.handle || entry.snapshot.handle || "").replace(/^@/, "").toLowerCase()
+  return Boolean(actual && expected === actual)
+}
+
+const readCachedPublicSnapshot = (candidate: string): PublicChannelSnapshot | null => {
+  const entry = readPublicCache().entries[normalizedCacheKey(candidate)]
+  if (!entry || !cacheEntryMatches(entry, candidate)) return null
+  const expiresAt = Date.parse(entry.expiresAt)
+  const fetchedAt = Date.parse(entry.fetchedAt)
+  if (!Number.isFinite(expiresAt) || !Number.isFinite(fetchedAt) || expiresAt <= Date.now()) return null
+  return {
+    ...entry.snapshot,
+    fetchedAt: entry.fetchedAt,
+    subscriberCount: null,
+    videoCount: null,
+    viewCount: null,
+    topVideos: entry.snapshot.topVideos.map((video) => ({ ...video, viewCount: null, likeCount: null, commentCount: null })),
+    provenance: {
+      schemaVersion: 1,
+      outcome: "resolved",
+      cacheStatus: "cached",
+      identity: entry.identity,
+      fetchedAt: entry.fetchedAt,
+      expiresAt: entry.expiresAt,
+      sourceRefs: [...entry.sourceRefs],
+      limitations: [...entry.limitations],
+    },
+  }
+}
+
+const writePublicCache = (candidate: string, snapshot: PublicChannelSnapshot, limitations: string[]): PublicChannelSnapshot => {
+  const fetchedAt = Number.isFinite(Date.parse(snapshot.fetchedAt)) ? snapshot.fetchedAt : new Date().toISOString()
+  const expiresAt = new Date(Date.parse(fetchedAt) + PUBLIC_CACHE_TTL_MS).toISOString()
+  const identity = { handle: withHandlePrefix(snapshot.handle), channelId: snapshot.channelId }
+  const sourceRefs = [
+    `https://www.youtube.com/channel/${snapshot.channelId}`,
+    `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(snapshot.channelId)}`,
+  ]
+  const normalizedSnapshot: PublicChannelSnapshot = {
+    ...snapshot,
+    fetchedAt,
+    handle: identity.handle,
+    subscriberCount: null,
+    videoCount: null,
+    viewCount: null,
+    topVideos: snapshot.topVideos.map((video) => ({ ...video, viewCount: null, likeCount: null, commentCount: null })),
+    provenance: {
+      schemaVersion: 1,
+      outcome: "resolved",
+      cacheStatus: "fresh",
+      identity,
+      fetchedAt,
+      expiresAt,
+      sourceRefs,
+      limitations: [...limitations],
+    },
+  }
+  try {
+    if (typeof localStorage !== "undefined") {
+      const envelope = readPublicCache()
+      const entries = { ...envelope.entries, [normalizedCacheKey(candidate)]: {
+        identity, fetchedAt, expiresAt, sourceRefs, limitations: [...limitations], snapshot: normalizedSnapshot,
+      } }
+      const boundedEntries = Object.fromEntries(Object.entries(entries)
+        .sort(([, left], [, right]) => Date.parse(right.fetchedAt) - Date.parse(left.fetchedAt))
+        .slice(0, PUBLIC_CACHE_MAX_ENTRIES))
+      localStorage.setItem(PUBLIC_CACHE_KEY, JSON.stringify({ schemaVersion: 1, entries: boundedEntries }))
+    }
+  } catch {
+    // Storage is an optimization; a successful public response remains usable without it.
+  }
+  return normalizedSnapshot
+}
+
+const isRealChannelId = (value: unknown): value is string =>
+  typeof value === "string" && /^UC[\w-]{20,}$/.test(value) && !value.startsWith("UC_FIXTURE_")
+
+const withHandlePrefix = (value: string | null | undefined): string | null => {
+  if (!value) return null
+  if (/^UC[\w-]{20,}$/.test(value)) return value
+  return value.startsWith("@") ? value : `@${value}`
+}
+
+const fetchPublicPageIngestion = async (handleInput: string): Promise<PublicPageIngestionPayload | null> => {
+  const configuredBase = String(import.meta.env.VITE_BILLING_API_BASE || "").replace(/\/$/, "")
+  const query = `?handle=${encodeURIComponent(handleInput)}`
+  const urls = configuredBase
+    ? [`${configuredBase}/public-channel/resolve${query}`, `${configuredBase}/api/public-channel${query}`]
+    : [`/public-channel/resolve${query}`, `/api/public-channel${query}`]
+
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, { headers: { Accept: "application/json" } })
+      if (!response.ok) continue
+      const payload = await response.json() as PublicPageIngestionPayload
+      const resolvedId = payload.resolution?.resolvedChannelId
+      const snapshotId = payload.snapshot?.channelId
+      if (isRealChannelId(resolvedId) && isRealChannelId(snapshotId) && resolvedId !== snapshotId) continue
+      if (isRealChannelId(resolvedId) || isRealChannelId(snapshotId)) return payload
+    } catch {
+      // Try the other supported deployment route; fixtures remain explicitly allowlisted.
+    }
+  }
+  return null
+}
+
+const fixtureResolution = (input: string): PublicChannelResolution | null => {
+  const fixture = resolveFromFixture(input)
+  if (!fixture) return null
+  return {
+    input,
+    resolvedChannelId: fixture.channelId,
+    resolvedHandle: fixture.handle,
+    channelTitle: fixture.title,
+    reason: "Fixture data only — not live YouTube analytics.",
+  }
+}
+
+const unresolvedReason = (candidate: string): string => fixturesEnabled()
+  ? `Public channel ingestion could not resolve "${candidate}" and no fixture matched.`
+  : "Public channel ingestion is unavailable. The resolver uses public YouTube pages and RSS; confirm the /api/public-channel route is deployed."
+
+export const resolvePublicChannel = async (handleInput: string): Promise<PublicChannelResolution> => {
+  const candidate = extractHandleLike(handleInput)
+  if (candidate) {
+    const cached = readCachedPublicSnapshot(candidate)
+    if (cached) return {
+      input: handleInput,
+      resolvedChannelId: cached.channelId,
+      resolvedHandle: cached.handle,
+      channelTitle: cached.title,
+      reason: null,
+    }
+  }
+  if (!candidate) {
+    return {
+      input: handleInput,
+      resolvedChannelId: null,
+      resolvedHandle: null,
+      channelTitle: null,
+      reason: "Enter a valid YouTube handle, channel URL, or channel ID.",
+    }
+  }
+
+  try {
+    const payload = await fetchPublicPageIngestion(handleInput)
+    const resolution = payload?.resolution
+    const channelId = isRealChannelId(resolution?.resolvedChannelId)
+      ? resolution.resolvedChannelId
+      : isRealChannelId(payload?.snapshot?.channelId) ? payload.snapshot.channelId : null
+    if (channelId) {
+      return {
+        input: handleInput,
+        resolvedChannelId: channelId,
+        resolvedHandle: withHandlePrefix(resolution?.resolvedHandle || payload?.snapshot?.handle || (candidate.startsWith("UC") ? null : candidate)),
+        channelTitle: resolution?.channelTitle || payload?.snapshot?.title || null,
+        reason: null,
+      }
+    }
+  } catch {
+    // Resolver outage is not a reason to fabricate a live channel record.
+  }
+
+  return fixtureResolution(handleInput) || {
+    input: handleInput,
+    resolvedChannelId: null,
+    resolvedHandle: candidate,
+    channelTitle: null,
+    reason: unresolvedReason(candidate),
+  }
+}
+
+export const fetchPublicChannelSnapshot = async (handleInput: string): Promise<PublicChannelSnapshot | null> => {
+  const candidate = extractHandleLike(handleInput)
+  if (!candidate) return null
+  const cached = readCachedPublicSnapshot(candidate)
+  if (cached) return cached
+
+  try {
+    const payload = await fetchPublicPageIngestion(handleInput)
+    const snapshot = payload?.snapshot
+    if (snapshot && isRealChannelId(snapshot.channelId)) {
+      const normalized: PublicChannelSnapshot = {
+        ...snapshot,
+        source: "public_page",
+        handle: withHandlePrefix(snapshot.handle || payload?.resolution?.resolvedHandle || (candidate.startsWith("UC") ? null : candidate)),
+        title: snapshot.title || payload?.resolution?.channelTitle || null,
+        subscriberCount: null,
+        videoCount: null,
+        viewCount: null,
+        topVideos: Array.isArray(snapshot.topVideos) ? snapshot.topVideos.map((video) => ({
+          videoId: String(video.videoId || ""),
+          title: String(video.title || video.videoId || ""),
+          publishedAt: String(video.publishedAt || ""),
+          viewCount: null,
+          likeCount: null,
+          commentCount: null,
+        })) : [],
+      }
+      return writePublicCache(candidate, normalized, Array.isArray(payload?.limitations) ? payload.limitations.map(String) : [])
+    }
+  } catch {
+    // Try explicit local fixtures after a public resolver outage.
+  }
+
+  return snapshotFromFixture(handleInput)
+}
+
+
+/**
+ * Reads the user's explicit Settings selection for callers that build Brain
+ * requests. The generic BrainRuntime never reads browser storage itself.
+ */
+export const readSelectedPublicHandleContext = (): { handle: string; channelId: string | null } | null => {
+  try {
+    if (typeof localStorage === "undefined" || localStorage.getItem("vt_ingest_mode") !== "public_handle") return null
+    const handle = localStorage.getItem("vt_public_channel_handle") || localStorage.getItem("vt_public_channel_input") || ""
+    if (!extractHandleLike(handle)) return null
+    const channelId = localStorage.getItem("vt_public_channel_id")
+    return { handle, channelId: isRealChannelId(channelId) ? channelId : null }
+  } catch {
+    return null
+  }
 }

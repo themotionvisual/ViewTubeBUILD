@@ -25,12 +25,32 @@ export const YOUTUBE_DATA_QUOTA_COST = Object.freeze({
 
 export type YouTubeQuotaOperation = keyof typeof YOUTUBE_DATA_QUOTA_COST
 
+export const DEFAULT_DAILY_QUOTA_UNITS = 10_000
+export const QUOTA_EXTENSION_WATCH_RATIO = 0.7
+export const QUOTA_EXTENSION_CRITICAL_RATIO = 0.95
+
+export type QuotaBudgetLevel = "ok" | "watch" | "critical"
+
+export type QuotaBudgetSummary = {
+ usedUnits: number
+ dailyLimit: number
+ remainingUnits: number
+ percentUsed: number
+ level: QuotaBudgetLevel
+ overLimit: boolean
+}
+
+/** Sanitizes an operation count before applying the documented unit cost. */
+const safeOperationCount = (count: number | undefined) => {
+ const normalizedCount = count ?? 1
+ return Number.isFinite(normalizedCount) ? Math.max(0, Math.floor(normalizedCount)) : 0
+}
+
 export const estimateYouTubeQuota = (
  operations: ReadonlyArray<{ operation: YouTubeQuotaOperation; count?: number }>,
-) => operations.reduce((sum, entry) => {
- const count = Math.max(0, Math.floor(entry.count ?? 1))
- return sum + YOUTUBE_DATA_QUOTA_COST[entry.operation] * count
-}, 0)
+) => operations.reduce((sum, entry) => (
+ sum + YOUTUBE_DATA_QUOTA_COST[entry.operation] * safeOperationCount(entry.count)
+), 0)
 
 export const estimateVideoPublishQuota = (options: {
  thumbnail?: boolean
@@ -54,3 +74,34 @@ export const estimateVideoManagerSaveQuota = (options: {
  ...(options.playlistsAdded ? [{ operation: "playlistItems.insert" as const, count: options.playlistsAdded }] : []),
  ...(options.playlistsRemoved ? [{ operation: "playlistItems.delete" as const, count: options.playlistsRemoved }] : []),
 ])
+
+/**
+ * Produces a local planning summary, not an authoritative live YouTube quota
+ * reading. The 70% and 95% bands are ViewTube advisory thresholds.
+ */
+export const summarizeQuotaBudget = (
+ usedUnits: number,
+ dailyLimit = DEFAULT_DAILY_QUOTA_UNITS,
+): QuotaBudgetSummary => {
+ const safeUsedUnits = Number.isFinite(usedUnits) ? Math.max(0, usedUnits) : 0
+ const safeDailyLimit = Number.isFinite(dailyLimit) && dailyLimit > 0
+  ? dailyLimit
+  : DEFAULT_DAILY_QUOTA_UNITS
+ const remainingUnits = Math.max(0, safeDailyLimit - safeUsedUnits)
+ const percentUsed = (safeUsedUnits / safeDailyLimit) * 100
+ const ratio = safeUsedUnits / safeDailyLimit
+ const level: QuotaBudgetLevel = ratio >= QUOTA_EXTENSION_CRITICAL_RATIO
+  ? "critical"
+  : ratio >= QUOTA_EXTENSION_WATCH_RATIO
+   ? "watch"
+   : "ok"
+
+ return {
+  usedUnits: safeUsedUnits,
+  dailyLimit: safeDailyLimit,
+  remainingUnits,
+  percentUsed,
+  level,
+  overLimit: safeUsedUnits > safeDailyLimit,
+ }
+}

@@ -13,8 +13,12 @@ import {
  Database,
  Loader2,
  Upload,
+ Clapperboard,
+ Files,
+ Smartphone,
 } from "lucide-react"
-import { generateSeoData, hasGeminiKey } from "../services/gemini"
+import { hasGeminiKey } from "../services/gemini"
+import { generateVideoPublisherSeoPackage } from "../services/brain/creatorAssets"
 import type { SeoResult } from "../types"
 import Markdown from "react-markdown"
 import JSZip from "jszip"
@@ -22,15 +26,16 @@ import { useBrain } from "../context/useBrain"
 import { SubToolbox, ToolboxScaffold } from "../components/Toolbox"
 import { sheetsService } from "../services/sheetsService"
 import { nexusSyncService } from "../services/nexusSyncService"
+import { readChannelTitleScore, type CreatorTitleScore } from "../services/creatorCtrScoring"
 import { PostActionReflection } from "../components/PostActionReflection"
 import { SubToolboxActions, SubToolboxGrid, SubToolboxStack } from "../components/subtoolbox/SubToolboxLayouts"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import {
  SubToolboxButton,
  SubToolboxFileTarget,
  SubToolboxInput,
  SubToolboxOutputCard,
  SubToolboxTextArea,
- ToolboxHeaderToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 
 const CopyBox: React.FC<{
@@ -128,6 +133,7 @@ const SeoGenerator: React.FC<{
  const [resourceLinks, setResourceLinks] = useState("")
  const [script, setScript] = useState("")
  const [result, setResult] = useState<SeoResult | null>(null)
+ const [titleScore, setTitleScore] = useState<CreatorTitleScore | null>(null)
  const [missingFields, setMissingFields] = useState({ concept: false, niche: false })
  const [formatMode, setFormatMode] = useState<"longform" | "shorts">("longform")
  const [scopeMode, setScopeMode] = useState<"single" | "bulk">("single")
@@ -148,17 +154,26 @@ const SeoGenerator: React.FC<{
 
   setLoading(true)
   try {
-   const data = await generateSeoData(
-    concept,
-    niche,
-    script,
-    durationStats,
-    videoLength,
-    channelHandle,
-    resourceLinks,
-    formatMode === "shorts" ? "Shorts" : "Longform"
-   )
+   const suppliedHandle = channelHandle.trim()
+   const channelId = (authState as any)?.channelId || (suppliedHandle ? "public-channel:" + suppliedHandle.toLowerCase() : "")
+   if (!channelId) throw new Error("Enter a channel handle or connect a YouTube channel before generating a governed SEO package.")
+   const operationId = "seo-generator-" + Date.now()
+   const generated = await generateVideoPublisherSeoPackage({
+    context: { channelId, channelName: suppliedHandle || undefined },
+    instruction: "Generate a complete SEO package for the supplied video concept. Ground channel-specific claims only in the provided context.",
+    inputs: {
+     concept, niche, audience, script, stats: durationStats, videoLength, channelHandle, resourceLinks,
+     videoFormat: formatMode === "shorts" ? "Shorts" : "Longform",
+    },
+    operationId,
+    workflowId: "workflow:seo-generator:" + operationId,
+   })
+   const data = generated.output
    setResult(data)
+   setTitleScore(null)
+   void readChannelTitleScore(data.titleSets[0].title)
+    .then((score) => setTitleScore(score))
+    .catch(() => setTitleScore(null))
    setSeoState({
     winningTitle: data.titleSets[0].title,
     winningKeywords: data.tags
@@ -231,29 +246,28 @@ const SeoGenerator: React.FC<{
    embedded={embedded}
    helpText="Create a full metadata package for your video. Generate titles, descriptions, tags, and packaging prompts from your concept."
    shellClassName="animate-fade-in"
-   contentClassName={embedded ? "p-0" : "p-8"}
-   headerActions={
-    <div className="flex flex-wrap items-center justify-end gap-2">
-     <ToolboxHeaderToggle
+   contentClassName={embedded ? "p-0" : "p-8"}>
+   <>
+    <div className="flex flex-col gap-2">
+     <ToolboxBodyModeSwitch
       value={formatMode}
-      aria-label="Video format"
+      ariaLabel="Video format"
       options={[
-       { value: "longform", label: "Longform" },
-       { value: "shorts", label: "Shorts" },
+       { value: "longform", label: "Longform", icon: <Clapperboard aria-hidden="true" /> },
+       { value: "shorts", label: "Shorts", icon: <Smartphone aria-hidden="true" /> },
       ]}
       onValueChange={(value) => setFormatMode(value === "shorts" ? "shorts" : "longform")}
      />
-     <ToolboxHeaderToggle
+     <ToolboxBodyModeSwitch
       value={scopeMode}
-      aria-label="Generation scope"
+      ariaLabel="Generation scope"
       options={[
-       { value: "single", label: "Single" },
-       { value: "bulk", label: "Bulk" },
+       { value: "single", label: "Single", icon: <FileText aria-hidden="true" /> },
+       { value: "bulk", label: "Bulk", icon: <Files aria-hidden="true" /> },
       ]}
       onValueChange={(value) => setScopeMode(value === "bulk" ? "bulk" : "single")}
      />
     </div>
-   }>
    {!result ? (
     <SubToolboxStack density="comfortable">
      <SubToolboxGrid minItemWidth="wide">
@@ -429,6 +443,25 @@ const SeoGenerator: React.FC<{
       />
      </SubToolboxGrid>
 
+     {titleScore ? (
+      <SubToolboxOutputCard
+       title={`Channel-History Title Score: ${titleScore.score}/100 (${titleScore.grade.replace("-", " ").toUpperCase()})`}
+       icon={<BarChart3 size={18} />}
+      >
+       <div className="space-y-2 text-sm font-semibold text-black/80">
+        <div>{titleScore.summary}</div>
+        {titleScore.insights.filter((insight) => insight.verdict !== "not-enough-data").map((insight) => (
+         <div key={insight.key} className="flex items-start justify-between gap-3 rounded border border-black/10 px-3 py-2">
+          <span>{insight.feature}</span>
+          <span className="whitespace-nowrap font-black">
+           {insight.verdict === "neutral" ? "no measurable effect" : `${insight.verdict === "helps" ? "+" : ""}${insight.deltaPercent}% views/day on your channel`}
+          </span>
+         </div>
+        ))}
+       </div>
+      </SubToolboxOutputCard>
+     ) : null}
+
      <SubToolboxGrid minItemWidth="wide">
       <CopyBox
        label="Optimized Description"
@@ -454,6 +487,7 @@ const SeoGenerator: React.FC<{
      <PostActionReflection toolId="VIDEO_PUBLISHER" />
     </SubToolboxStack>
    )}
+   </>
   </ToolboxScaffold>
  )
 }

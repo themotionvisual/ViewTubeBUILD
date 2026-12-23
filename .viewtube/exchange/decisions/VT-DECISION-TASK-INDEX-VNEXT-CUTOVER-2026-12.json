@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "viewtube.decision.v1",
+  "decisionId": "VT-DECISION-TASK-INDEX-VNEXT-CUTOVER-2026-12",
+  "missionId": "VT-MISSION-SOVEREIGN-MASTER-FINALIZATION-2026-12",
+  "question": "Approve the recovered Task Index VNext Section 9C design as the basis for a repo-native Task Authority structured writer/storage implementation and a later no-loss migration from the current HTML corpus?",
+  "state": "needs-creator-decision",
+  "options": [
+    {
+      "id": "approve-design-phase",
+      "label": "Approve implementation design work only; require a separate approval before canonical cutover or destructive donor migration."
+    },
+    {
+      "id": "approve-design-and-implementation",
+      "label": "Approve schema/writer/importer implementation on the default branch, but retain a separate approval gate for canonical cutover."
+    },
+    {
+      "id": "defer",
+      "label": "Defer Task Index VNext implementation; continue READ / RECONCILE / PROPOSE and preserve the current HTML corpus."
+    }
+  ],
+  "recommendation": "Approve design/specification and isolated, reversible implementation work first; require a separate explicit approval for canonical cutover and any destructive donor migration.",
+  "requiredApprover": "Creator / repository owner",
+  "evidence": [
+    {
+      "source": "docs/governance/TASK_AUTHORITY.md",
+      "claim": "Task Authority owns canonical task identity and lifecycle; no certified repo-native writer/storage is present."
+    },
+    {
+      "source": "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+      "claim": "Section 9C preserves the proposed Task Index VNext storage, writer, history, import/export, backup/restore and verification contract."
+    },
+    {
+      "source": "https://github.com/viewtube-dev/viewtube/blob/docs/sovereign-system-implementation-plan-2026-12-08/docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+      "claim": "The full source plan is the donor authority for the 9C design; prototype shard/alias counts are unverified."
+    },
+    {
+      "source": "docs/recovery/task-index/ViewTube-Task-Index.html",
+      "claim": "Current versioned HTML corpus contains 1,577 unique ROADMAP task IDs across 36 modules; it is not a certified Task Authority writer."
+    }
+  ],
+  "taskIds": [
+    "vt-2943",
+    "vt-2944",
+    "vt-2945",
+    "vt-2957",
+    "vt-2958",
+    "vt-2959",
+    "vt-2964",
+    "vt-2974"
+  ],
+  "constraints": [
+    "No task status or ID changes before Task Authority writer and accepted proposal receipt exist.",
+    "No canonical cutover before no-loss parity, idempotent import/export, history atomicity, backup/restore, concurrency, UI and independent verification gates pass.",
+    "Preserve the existing HTML and donor lineage; no deletion or destructive migration without separate explicit approval."
+  ]
+}

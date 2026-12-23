@@ -1,6 +1,6 @@
 {
   "schemaVersion": "viewtube.skill-workflow-map.v1",
-  "lastEdited": "2026-09-27",
+  "lastEdited": "2026-12-08",
   "mappings": [
     {
       "workflowId": "WF-FEATURE-BUILD",
@@ -65,6 +65,15 @@
     {
       "workflowId": "WF-RELEASE-VERIFY",
       "skillIds": [
+        "viewtube-task-authority",
+        "viewtube-crown"
+      ]
+    },
+    {
+      "workflowId": "WF-GOVERNANCE-STEWARD",
+      "skillIds": [
+        "viewtube-document-system",
+        "viewtube-conversation-work-reconciliation",
         "viewtube-task-authority",
         "viewtube-crown"
       ]

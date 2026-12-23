@@ -1,7 +1,7 @@
 # ViewTube Convergence Governance
 
 **Production Date:** 2026-09-27  
-**Last Edited:** 2026-09-27  
+**Last Edited:** 2026-12-09  
 **Class:** CONSTITUTION  
 **Status:** ACTIVE  
 **Concern:** capability-centered convergence, anti-splintering, plan/idea/workflow unification and development-governance routing  
@@ -41,6 +41,19 @@ A capability home points to:
 - related ideas / improvements.
 
 Capability homes are routing pages, not replacement authorities.
+
+## Domain autonomy and cross-domain coordination gate
+
+Registered domain authorities are independent sibling scopes beneath the shared governance hierarchy. They are not a default network of pairwise integrations.
+
+- Register each bounded domain once in `docs/registry.json` with one canonical authority and owner.
+- Domains inherit shared governance directly; they do not need a separate integration layer to access Task Authority, Verification, Documentation Governance, Conversation OS, Crown, or the Master System.
+- Do not create a cross-domain section, integration plan, matrix, subsystem, or permanent domain-to-domain dependency graph merely because two domains are being reconciled or happen to share a repository.
+- Record concrete dependencies where they belong: the owning interface contract, task, capability home, or bounded implementation plan.
+- Create a formal cross-domain integration artifact only when a demonstrated shared implementation, dependency, conflict, or operational requirement cannot be handled clearly at those existing points. Keep it narrowly scoped, name the owners and acceptance evidence, and retire it when the need ends.
+- A domain's use of another domain's public component or contract is not, by itself, a reason to combine their governance or create a new system.
+
+This rule is designed to scale to many independent domains without creating an unnecessary pairwise integration burden.
 
 ## Plan families
 

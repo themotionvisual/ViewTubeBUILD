@@ -1,0 +1,1744 @@
+diff --git a/package.json b/package.json
+index 1224cb3..bceb5d0 100644
+--- a/package.json
++++ b/package.json
+@@ -68,7 +68,7 @@
+     "test:confirmed-library-layout": "node --test scripts/audit/confirmed-library-layout.test.mjs scripts/audit/studio-public-export-catalog-matrix.test.mjs",
+     "start:production": "node scripts/production-stack.mjs",
+     "test:production-stack": "node --test scripts/production-stack.test.mjs server/account-store-production-fallback.test.mjs server/brain-intelligence-store.test.mjs server/brain-learning-store.test.mjs server/video-director-job-store.test.mjs",
+-    "test:studio-controls": "npm run studio:tokens && git diff --exit-code -- src/styles/studio-control-vars.generated.css && node --test scripts/audit/studio-controls-system-audit.test.mjs scripts/audit/studio-control-parity.test.mjs scripts/audit/studio-controls-text-contract.test.mjs scripts/audit/studio-dropdown-shared-menu.test.mjs scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs && vitest run src/studio-ui/primitives/studio-control-contract.test.ts src/studio-ui/primitives/StudioSplitAccordion.test.tsx src/studio-ui/primitives/StudioInterModule.test.tsx src/studio-ui/primitives/StudioResponseMetaRow.test.tsx src/studio-ui/primitives/StudioChatResponseShell.test.tsx src/studio-ui/primitives/StudioInlineStepper.test.tsx src/components/studio-hub/StudioHubConfirmedInlineStepperCatalog.test.tsx src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx src/studio-ui/primitives/StudioControls.test.tsx src/studio-ui/primitives/StudioSplitTextInput.test.tsx src/studio-ui/primitives/StudioValueToggles.test.tsx src/studio-ui/primitives/StudioControls.react-hooks.test.ts src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx src/components/CommentResponder.contract.test.ts src/studio-ui/StudioHubCertification.test.tsx src/components/subtoolbox/SubToolboxSplitStepper.test.tsx && npm run test:split-stepper-divider-layout && npm run test:confirmed-library-layout && npm run test:studio-button-default-effects && npm run test:studio-input-token-ownership && npm run test:studio-split-text-input-geometry && npm run test:studio-double-split-slider && node --test scripts/audit/studio-counter-primitives.test.mjs && npm run test:studio-dropdown-counter-slider-contract && node --test scripts/audit/studio-header-toggle-blackfill.test.mjs && npm run test:studio-floating-input-typography && npm run test:studio-public-export-catalog && npm run test:studio-primitive-registry",
++    "test:studio-controls": "npm run studio:tokens && git diff --exit-code -- src/styles/studio-control-vars.generated.css && node --test scripts/audit/studio-controls-system-audit.test.mjs scripts/audit/studio-controls-requested-change.test.mjs scripts/audit/studio-control-parity.test.mjs scripts/audit/studio-controls-text-contract.test.mjs scripts/audit/studio-dropdown-shared-menu.test.mjs scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs && vitest run src/studio-ui/primitives/studio-control-contract.test.ts src/studio-ui/primitives/StudioSplitAccordion.test.tsx src/studio-ui/primitives/StudioInterModule.test.tsx src/studio-ui/primitives/StudioResponseMetaRow.test.tsx src/studio-ui/primitives/StudioChatResponseShell.test.tsx src/studio-ui/primitives/StudioInlineStepper.test.tsx src/components/studio-hub/StudioHubConfirmedInlineStepperCatalog.test.tsx src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.test.tsx src/studio-ui/primitives/StudioControlsRequestedChanges.test.ts src/studio-ui/primitives/StudioControls.test.tsx src/studio-ui/primitives/StudioSplitTextInput.test.tsx src/studio-ui/primitives/StudioValueToggles.test.tsx src/studio-ui/primitives/StudioControls.react-hooks.test.ts src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx src/components/CommentResponder.contract.test.ts src/studio-ui/StudioHubCertification.test.tsx src/components/subtoolbox/SubToolboxSplitStepper.test.tsx && npm run test:split-stepper-divider-layout && npm run test:confirmed-library-layout && npm run test:studio-button-default-effects && npm run test:studio-input-token-ownership && npm run test:studio-split-text-input-geometry && npm run test:studio-double-split-slider && node --test scripts/audit/studio-counter-primitives.test.mjs && npm run test:studio-dropdown-counter-slider-contract && node --test scripts/audit/studio-header-toggle-blackfill.test.mjs && npm run test:studio-floating-input-typography && npm run test:studio-public-export-catalog && npm run test:studio-primitive-registry",
+     "test:brain-quality-loop-contract": "node --test scripts/audit/brain-quality-loop-contract.test.mjs",
+     "test:brain-quality-loop": "vitest run src/services/brain/__tests__/brainQualityLoop.test.ts",
+     "test:prompt-registry-governance": "node --test scripts/audit/prompt-registry-governance.test.mjs",
+diff --git a/scripts/audit/confirmed-catalog-coverage.mjs b/scripts/audit/confirmed-catalog-coverage.mjs
+index 017fc0f..f893ec7 100644
+--- a/scripts/audit/confirmed-catalog-coverage.mjs
++++ b/scripts/audit/confirmed-catalog-coverage.mjs
+@@ -66,7 +66,7 @@ const requiredP0 = [
+   "StudioTextInput", "StudioTextArea", "StudioTextBox", "StudioButton", "StudioSideTextCounter", "StudioSideTextCounterIcon", "StudioSplitTextInput", "StudioSplitLeftTextInput", "StudioSplitRightTextInput", "StudioDoubleSplitTextInput",
+   "StudioActionButton", "StudioSquareIconButtonGroup", "StudioTopSplitModule", "StudioCollapsingTwoLineModule",
+   "StudioUploadFrame", "StudioDropdown", "StudioLegendMultiDropdown", "StudioSplitLeftDropdown", "StudioSplitTextInput", "StudioSplitLeftTextInput", "StudioSplitRightTextInput", "StudioDoubleSplitTextInput",
+-  "StudioSwitch", "StudioChoice", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioIconButton", "StudioSplitRightButton",
++  "StudioSwitch", "StudioChoice", "StudioRadio", "StudioCheckbox", "StudioXCheckbox", "StudioSplitRightButton",
+   "StudioWordToggle", "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle",
+   "StudioBarToggle", "StudioSplitAccordion", "StudioPublishingCard", "StudioBrainStatusBadge",
+   "StudioCounter", "StudioSideCounter", "StudioLeftCounter", "StudioDoubleSplitSlider", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioCalendarEventChip", "StudioCalendarMediaRail",
+diff --git a/scripts/audit/studio-control-parity.test.mjs b/scripts/audit/studio-control-parity.test.mjs
+index f14eb4c..da55cd4 100644
+--- a/scripts/audit/studio-control-parity.test.mjs
++++ b/scripts/audit/studio-control-parity.test.mjs
+@@ -146,7 +146,7 @@ test("top direct-representative module covers the full explicitly exported contr
+   const representative = catalog.slice(start, end);
+   for (const primitive of [
+     "StudioButton", "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton",
+-    "StudioIconButton", "StudioSquareIconButton", "StudioSquareIconButtonGroup", "StudioCircleIconButton",
++    "StudioSquareIconButton", "StudioSquareIconButtonGroup", "StudioCircleIconButton",
+     "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
+     "StudioPlayPauseButton", "StudioSwitch", "StudioChoice", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",
+     "StudioNumberInput", "StudioTextInput", "StudioTextArea", "StudioTextBox",
+diff --git a/scripts/audit/studio-controls-requested-change.test.mjs b/scripts/audit/studio-controls-requested-change.test.mjs
+new file mode 100644
+index 0000000..a245146
+--- /dev/null
++++ b/scripts/audit/studio-controls-requested-change.test.mjs
+@@ -0,0 +1,42 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++const read = path => readFileSync(path, "utf8");
++const controls = read("src/studio-ui/primitives/StudioControls.tsx");
++const barrel = read("src/studio-ui/index.ts");
++const toggleSource = read("src/studio-ui/primitives/StudioValueToggles.tsx");
++const controlCss = read("src/styles/studio-control-system.css");
++const toggleCss = read("src/styles/studio-control-value-toggles.css");
++const builder = read("src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx");
++const catalog = read("src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx");
++const taxonomy = read("src/components/studio-hub/confirmedCatalogTaxonomy.ts");
++test("standalone StudioIconButton API and generic icon-only hooks are removed", () => {
++  for (const source of [controls, barrel]) assert.doesNotMatch(source, /StudioIconButton/);
++  assert.doesNotMatch(controlCss, /data-vt-studio-icon-button|data-icon-only/);
++  assert.match(controlCss, /data-vt-studio-square-icon-button/);
++});
++test("square icon button has a fixed one-by-one size-tier footprint", () => {
++  const start = controlCss.indexOf('button[data-vt-studio-square-icon-button="true"].vt-studio-square-icon-button');
++  const rule = controlCss.slice(start, controlCss.indexOf("}", start));
++  assert.ok(start >= 0);
++  assert.match(rule, /width:\s*var\(--vt-studio-control-height\)/);
++  assert.match(rule, /height:\s*var\(--vt-studio-control-height\)/);
++  assert.match(rule, /aspect-ratio:\s*1\s*\/\s*1/);
++});
++test("Studio Check and Studio X boxes default to square faces", () => {
++  assert.match(controls, /shape = kind === "checkbox" \? "rect" : "round"/);
++  assert.match(controlCss, /button\.vt-studio-44-choice\.is-checkbox[\s\S]*?aspect-ratio:\s*1\s*\/\s*1/);
++});
++test("four value toggles consume shared global Focus Mode defaults", () => {
++  assert.match(toggleSource, /STUDIO_GLOBAL_DEFAULTS/);
++  assert.match(toggleSource, /STUDIO_FOCUS_INTERACTION_TOKENS/);
++  assert.equal((toggleSource.match(/focusModeStyle\(/g) ?? []).length, 4);
++  assert.match(toggleCss, /\.vt-studio-value-toggle--double:focus-within/);
++  assert.match(toggleCss, /\.vt-studio-split-shell\.vt-studio-value-toggle:not\(\.vt-studio-value-toggle--nested\):focus-within/);
++});
++test("confirmed module builder composes registered primitives with size and fractional columns", () => {
++  for (const value of ["COMPONENT / PRIMITIVE", "SIZE", "COLUMN WIDTH", "Full width · 1/1", "Half width · 1/2", "One-third · 1/3", "One-fourth · 1/4", "addComponent", "addRow", "NEW ROW"]) assert.ok(builder.includes(value), `missing builder capability: ${value}`);
++  assert.ok(builder.includes("gridColumn: `span ${widthGridSpan[item.width]}`"));
++  assert.match(catalog, /<StudioConfirmedModuleLayoutBuilder\s*\/>/);
++  assert.match(taxonomy, /Module Layout Builder · Compose with Confirmed Components/);
++});
+diff --git a/scripts/audit/studio-dropdown-counter-slider-contract.test.mjs b/scripts/audit/studio-dropdown-counter-slider-contract.test.mjs
+index 9665507..1de8ea3 100644
+--- a/scripts/audit/studio-dropdown-counter-slider-contract.test.mjs
++++ b/scripts/audit/studio-dropdown-counter-slider-contract.test.mjs
+@@ -148,7 +148,7 @@ test("counter and slider shell capture shares focus without replacing hold-repea
+ 
+ 
+ test("square icon button badges, tooltips, and ripples escape the shared button shell", () => {
+-  assert.match(css, /button\[data-vt-studio-icon-button="true"\]\.vt-studio-square-icon-button\s*\{[^}]*overflow:\s*visible/s);
++  assert.match(css, /button\[data-vt-studio-square-icon-button="true"\]\.vt-studio-square-icon-button\s*\{[^}]*overflow:\s*visible/s);
+   assert.match(css, /button\[data-vt-studio-button="true"\]:not\(\.vt-studio-square-icon-button\),\s*button\[data-vt-studio-action-button="true"\]\s*\{[^}]*overflow:\s*hidden/s);
+ });
+ 
+diff --git a/scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs b/scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs
+index a58bb9d..0922e3a 100644
+--- a/scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs
++++ b/scripts/audit/studio-focus-double-toggle-slider-contract.test.mjs
+@@ -117,7 +117,7 @@ test("square icon button groups retain rounded end faces and allow animation ove
+   assert.ok(controls.includes("border-top-left-radius: var(--vt-icon-group-radius, 6px) !important;"));
+   assert.ok(controls.includes(".vt-studio-square-icon-button-group > :last-child > [data-vt-studio-button-face]"));
+   assert.ok(controls.includes("border-top-right-radius: var(--vt-icon-group-radius, 6px) !important;"));
+-  assert.ok(controls.includes(".vt-studio-square-icon-button-group > [data-vt-studio-icon-button=\\"true\\"]"));
++  assert.ok(controls.includes(".vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button=\"true\"]"));
+   assert.ok(controls.includes("overflow: visible !important;"));
+ });
+ 
+diff --git a/src/components/StudioHubConfirmedPrimitiveCatalog.tsx b/src/components/StudioHubConfirmedPrimitiveCatalog.tsx
+index b46b93d..e901459 100644
+--- a/src/components/StudioHubConfirmedPrimitiveCatalog.tsx
++++ b/src/components/StudioHubConfirmedPrimitiveCatalog.tsx
+@@ -20,7 +20,6 @@ import {
+   StudioSplitTwoLineButton,
+   StudioActionButton,
+   StudioChoice,
+-  StudioIconButton,
+   StudioSplitRightButton,
+   StudioCollapsingTwoLineModule,
+   StudioRadio,
+@@ -435,7 +434,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
+         "The double-split face uses two square rails and one divider; module and accordion geometry is documented in the dedicated families.",
+       ]}
+       provenance={<Provenance
+-        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioActionButton · StudioIconButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · Studioradio · Studiocheck · Studioxbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioSideCounter · StudioLeftCounter · StudioLeftWordCounter · StudioLeftWordSlider · StudioDoubleSplitSlider · StudioInlineStepper · StudioSplitStepper · StudioPanelAccordion · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
++        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioActionButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · Studioradio · Studiocheck · Studioxbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioSideCounter · StudioLeftCounter · StudioLeftWordCounter · StudioLeftWordSlider · StudioDoubleSplitSlider · StudioInlineStepper · StudioSplitStepper · StudioPanelAccordion · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
+         tsx="src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelAccordion.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
+         css="src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
+         tokens="44px standard geometry; component-specific native input/textarea exceptions retained; word counter and slider share the five-tier Studio size contract"
+@@ -451,7 +450,6 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTwoLineButton"><span>Two Lines Button · STANDARD</span><StudioTwoLineButton sizeVariant="standard" firstLine="TWO LINE" secondLine="BUTTON" aria-label="Two lines button standard specimen" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitTwoLineButton"><span>Two Lines Split Button · STANDARD</span><StudioSplitTwoLineButton sizeVariant="standard" icon={<Settings2 aria-hidden="true" />} firstLine="TWO LINE" secondLine="SPLIT BUTTON" aria-label="Two lines split button standard specimen" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioActionButton"><span>Action Button · STANDARD</span><StudioActionButton sizeVariant="standard" aria-label="Action button standard specimen">PRIMARY ACTION</StudioActionButton></div>
+-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconButton"><span>Icon Button · STANDARD</span><StudioIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButton"><span>Square Icon Button · STANDARD</span><StudioSquareIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" aria-label="Square icon button standard specimen" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCircleIconButton"><span>Circle Icon Button · STANDARD</span><StudioCircleIconButton icon={<Check aria-hidden="true" />} label="CONFIRM" aria-label="Circle icon button standard specimen" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
+@@ -1167,9 +1165,6 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
+           />
+         </div>
+       </Family>
+-      <Family title="StudioIconButton · All Five Sizes" nonDefaultSettings={["Standalone icon-button face is not the joined square-icon rail or the circular icon-button shape.", "All five canonical size tiers inherit StudioButton geometry and interaction defaults."]} provenance={<Provenance primitive="StudioIconButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Supreme / Standard / Compact / Mini / Micro · canonical stroke/radius · no lift." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+-        {(["supreme", "standard", "compact", "mini", "micro"] as const).map(size => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconButton" key={size}><span>{size.toUpperCase()} · SETTINGS</span><StudioIconButton icon={<Settings2 aria-hidden="true" />} label={size + " settings"} sizeVariant={size} /></div>)}
+-      </Family>
+       
+       <Family title="StudioChoice · All Five Sizes" nonDefaultSettings={["Shared choice engine underlies radio, checkbox, and X-checkbox wrappers; each wrapper supplies its own native input semantics.", "All five size tiers are shown using the canonical radio choice face."]} provenance={<Provenance primitive="StudioChoice" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-distill-overrides.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary focus outline at 65% of the active border." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+         {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChoice" key={size}><span>{size.toUpperCase()} · SHARED RADIO CHOICE</span><StudioChoice kind="radio" skin="solid" checked={choiceChecks[index]} onClick={() => setChoiceChecks(current => current.map((value, itemIndex) => itemIndex === index ? !value : value))} sizeVariant={size} aria-label={size + " shared choice specimen"} /></div>)}
+diff --git a/src/components/SubToolboxDesignGovernance.test.ts b/src/components/SubToolboxDesignGovernance.test.ts
+index 8ffc4ab..c77213d 100644
+--- a/src/components/SubToolboxDesignGovernance.test.ts
++++ b/src/components/SubToolboxDesignGovernance.test.ts
+@@ -716,12 +716,12 @@ describe("compact Studio button shell and face width regression", () => {
+ 
+  it("keeps compact shell padding at zero and the face/shadow anchored to the same shell width", () => {
+   const studioCss = studioControlStyles()
+-  const compactShellRule = studioCss.match(/button\[data-vt-studio-button="true"\]\[data-size="compact"\]:not\(\[data-split-left="true"\]\):not\(\[data-icon-only="true"\]\) \{[^}]*\}/s)?.[0] ?? ""
++  const compactShellRule = studioCss.match(/button\[data-vt-studio-button="true"\]\[data-size="compact"\]:not\(\[data-split-left="true"\]\):not\(\.vt-studio-square-icon-button\) \{[^}]*\}/s)?.[0] ?? ""
+ 
+   expect(compactShellRule).toMatch(/padding:\s*0(?:;| !important;)/)
+   expect(compactShellRule).toContain("width: max-content;")
+   expect(studioCss).toContain('button[data-vt-studio-button="true"]::before { content:""; position:absolute; z-index:0; inset:0;')
+-  expect(studioCss).toContain('button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not([data-icon-only="true"]) > [data-vt-studio-button-face] {')
++  expect(studioCss).toContain('button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not(.vt-studio-square-icon-button) > [data-vt-studio-button-face] {')
+   expect(studioCss).toContain("width: auto;")
+  })
+ 
+diff --git a/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.test.tsx b/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.test.tsx
+new file mode 100644
+index 0000000..a2e0188
+--- /dev/null
++++ b/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.test.tsx
+@@ -0,0 +1,14 @@
++import React from "react";
++import { describe, expect, it } from "vitest";
++import { renderToStaticMarkup } from "react-dom/server";
++import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder";
++
++describe("confirmed primitive module layout builder", () => {
++  it("renders component, size, and column-width selectors with add and new-row actions", () => {
++    const html = renderToStaticMarkup(<StudioConfirmedModuleLayoutBuilder />);
++    expect(html).toContain("COMPONENT / PRIMITIVE");
++    expect(html).toContain("COLUMN WIDTH");
++    expect(html).toContain("Add selected component to current row");
++    expect(html).toContain("NEW ROW");
++  });
++});
+diff --git a/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx b/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx
+new file mode 100644
+index 0000000..642bf04
+--- /dev/null
++++ b/src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx
+@@ -0,0 +1,126 @@
++import React from "react";
++import { Plus, Rows3, X } from "lucide-react";
++import {
++  StudioButton, StudioCheckbox, StudioDropdown, StudioSquareIconButton, StudioSwitch,
++  StudioTextInput, StudioArrowToggle, StudioBarToggle, StudioSideToggle, StudioDoubleSideToggle,
++  StudioCounter, StudioTopSplitModule, StudioInterModule, StudioUploadFrame, StudioPanelAccordion,
++  StudioComponentGrid, StudioComponentGridCell,
++} from "../../studio-ui";
++import type { StudioControlSize } from "../../studio-ui/tokens";
++import "../../styles/studio-confirmed-module-layout-builder.css";
++
++type Width = "full" | "half" | "third" | "quarter";
++type ComponentId = "button" | "square-icon-button" | "text-input" | "checkbox" | "switch" | "arrow-toggle" | "side-toggle" | "double-side-toggle" | "bar-toggle" | "counter" | "top-split-module" | "inter-module" | "upload-frame" | "panel-accordion" | "component-grid";
++type LayoutItem = { id: string; component: ComponentId; size: StudioControlSize; width: Width };
++type LayoutRow = { id: string; items: LayoutItem[] };
++
++const COMPONENT_OPTIONS = [
++  { value: "button", label: "Studio Button" },
++  { value: "square-icon-button", label: "Square Icon Button" },
++  { value: "text-input", label: "Studio Text Input" },
++  { value: "checkbox", label: "Studio Check Box" },
++  { value: "switch", label: "Studio Switch" },
++  { value: "arrow-toggle", label: "Arrow Toggle" },
++  { value: "side-toggle", label: "Side Toggle" },
++  { value: "double-side-toggle", label: "Double Side Toggle" },
++  { value: "bar-toggle", label: "Bar Toggle" },
++  { value: "counter", label: "Studio Counter" },
++  { value: "top-split-module", label: "Top Split Module · Component" },
++  { value: "inter-module", label: "InterModule · Component" },
++  { value: "upload-frame", label: "Upload Frame · Component" },
++  { value: "panel-accordion", label: "Panel Accordion · Component" },
++  { value: "component-grid", label: "Component Grid · Component" },
++] as const;
++const SIZE_OPTIONS = [
++  { value: "supreme", label: "60 · Supreme" }, { value: "standard", label: "44 · Standard" },
++  { value: "compact", label: "28 · Compact" }, { value: "mini", label: "20 · Mini" }, { value: "micro", label: "12 · Micro" },
++];
++const WIDTH_OPTIONS = [
++  { value: "full", label: "Full width · 1/1" }, { value: "half", label: "Half width · 1/2" },
++  { value: "third", label: "One-third · 1/3" }, { value: "quarter", label: "One-fourth · 1/4" },
++];
++const widthPercent: Record<Width, number> = { full: 100, half: 50, third: 100 / 3, quarter: 25 };
++const widthGridSpan: Record<Width, number> = { full: 12, half: 6, third: 4, quarter: 3 };
++let nextId = 0;
++const id = (prefix: string) => `${prefix}-${++nextId}`;
++
++function Preview({ item }: { item: LayoutItem }) {
++  switch (item.component) {
++    case "button": return <StudioButton sizeVariant={item.size}>STUDIO BUTTON</StudioButton>;
++    case "square-icon-button": return <StudioSquareIconButton sizeVariant={item.size} label="Add item" icon={<Plus aria-hidden="true" />} />;
++    case "text-input": return <StudioTextInput sizeVariant={item.size} aria-label="Text input preview" placeholder="ENTER TEXT" />;
++    case "checkbox": return <StudioCheckbox sizeVariant={item.size} skin="solid" checked={false} aria-label="Check box preview" />;
++    case "switch": return <StudioSwitch sizeVariant={item.size} skin="solid" checked={false} aria-label="Switch preview" />;
++    case "arrow-toggle": return <StudioArrowToggle size={item.size} options={["ONE", "TWO", "THREE"]} value="ONE" onValueChange={() => {}} ariaLabel="Arrow toggle preview" />;
++    case "side-toggle": return <StudioSideToggle size={item.size} options={["LOW", "MID", "HIGH"]} value="MID" onValueChange={() => {}} ariaLabel="Side toggle preview" />;
++    case "double-side-toggle": return <StudioDoubleSideToggle size={item.size} left={{ options: ["LEFT", "MID"], value: "LEFT", onValueChange: () => {} }} right={{ options: ["RIGHT", "MID"], value: "RIGHT", onValueChange: () => {} }} />;
++    case "bar-toggle": return <StudioBarToggle size={item.size} value={60} onValueChange={() => {}} barCount={8} ariaLabel="Bar toggle preview" />;
++    case "counter": return <StudioCounter size={item.size} value={12} onValueChange={() => {}} ariaLabel="Counter preview" />;
++    case "top-split-module": return <StudioTopSplitModule sizeVariant={item.size} title="TOP SPLIT MODULE"><span>MODULE CONTENT</span></StudioTopSplitModule>;
++    case "inter-module": return <StudioInterModule sizeVariant={item.size} title="INTERMODULE"><span>MODULE CONTENT</span></StudioInterModule>;
++    case "upload-frame": return <StudioUploadFrame sizeVariant={item.size} prompt="UPLOAD FRAME PREVIEW" aria-label="Upload frame preview" />;
++    case "panel-accordion": return <StudioPanelAccordion size={item.size === "supreme" || item.size === "mini" || item.size === "micro" ? "standard" : item.size} items={[{ icon: <Plus aria-hidden="true" />, label: "PANEL ONE", content: "PANEL CONTENT" }, { icon: <Rows3 aria-hidden="true" />, label: "PANEL TWO", content: "SECOND PANEL" }]} />;
++    case "component-grid": return <StudioComponentGrid cols={2} rows={1} size={item.size}><StudioComponentGridCell><span>GRID CELL 1</span></StudioComponentGridCell><StudioComponentGridCell><span>GRID CELL 2</span></StudioComponentGridCell></StudioComponentGrid>;
++  }
++}
++
++export function StudioConfirmedModuleLayoutBuilder() {
++  const [component, setComponent] = React.useState<ComponentId>("button");
++  const [size, setSize] = React.useState<StudioControlSize>("standard");
++  const [width, setWidth] = React.useState<Width>("full");
++  const [rows, setRows] = React.useState<LayoutRow[]>([{ id: id("row"), items: [] }]);
++
++  const addComponent = () => {
++    const item: LayoutItem = { id: id("item"), component, size, width };
++    setRows(current => {
++      const next = current.map(row => ({ ...row, items: [...row.items] }));
++      if (!next.length) next.push({ id: id("row"), items: [] });
++      let row = next[next.length - 1];
++      const occupied = row.items.reduce((sum, entry) => sum + widthPercent[entry.width], 0);
++      if ((width === "full" && row.items.length > 0) || occupied + widthPercent[width] > 100.001) {
++        row = { id: id("row"), items: [] };
++        next.push(row);
++      }
++      row.items.push(item);
++      return next;
++    });
++  };
++  const addRow = () => setRows(current => [...current, { id: id("row"), items: [] }]);
++  const removeItem = (rowId: string, itemId: string) => setRows(current => current.map(row => row.id === rowId ? { ...row, items: row.items.filter(item => item.id !== itemId) } : row));
++
++  return (
++    <section className="vt-studio-confirmed-layout-builder" aria-label="Confirmed component module layout builder">
++      <div className="vt-studio-confirmed-layout-builder__toolbar">
++        <div className="vt-studio-confirmed-layout-builder__field vt-studio-confirmed-layout-builder__component">
++          <span>COMPONENT / PRIMITIVE</span>
++          <StudioDropdown value={component} options={[...COMPONENT_OPTIONS]} onChange={value => setComponent(value as ComponentId)} ariaLabel="Choose a confirmed component or primitive" sizeVariant="standard" />
++        </div>
++        <div className="vt-studio-confirmed-layout-builder__field">
++          <span>SIZE</span>
++          <StudioDropdown value={size} options={SIZE_OPTIONS} onChange={value => setSize(value as StudioControlSize)} ariaLabel="Choose component size" sizeVariant="standard" />
++        </div>
++        <div className="vt-studio-confirmed-layout-builder__field">
++          <span>COLUMN WIDTH</span>
++          <StudioDropdown value={width} options={WIDTH_OPTIONS} onChange={value => setWidth(value as Width)} ariaLabel="Choose module column width" sizeVariant="standard" />
++        </div>
++        <StudioSquareIconButton className="vt-studio-confirmed-layout-builder__add" sizeVariant="standard" icon={<Plus aria-hidden="true" />} label="Add selected component to current row" onClick={addComponent} />
++        <StudioButton className="vt-studio-confirmed-layout-builder__new-row" sizeVariant="standard" onClick={addRow}><Rows3 aria-hidden="true" /> NEW ROW</StudioButton>
++      </div>
++      <div className="vt-studio-confirmed-layout-builder__canvas" aria-live="polite">
++        {rows.map((row, index) => (
++          <div className="vt-studio-confirmed-layout-builder__row" data-row-index={index + 1} key={row.id}>
++            <span className="vt-studio-confirmed-layout-builder__row-label">ROW {index + 1}</span>
++            <div className="vt-studio-confirmed-layout-builder__cells">
++              {row.items.length === 0 ? <span className="vt-studio-confirmed-layout-builder__empty">EMPTY ROW · ADD A COMPONENT ABOVE</span> : row.items.map(item => (
++                <div className="vt-studio-confirmed-layout-builder__cell" data-width={item.width} key={item.id} style={{ gridColumn: `span ${widthGridSpan[item.width]}` }}>
++                  <div className="vt-studio-confirmed-layout-builder__cell-meta"><span>{COMPONENT_OPTIONS.find(option => option.value === item.component)?.label} · {item.size.toUpperCase()} · {item.width.toUpperCase()}</span><StudioSquareIconButton sizeVariant="micro" className="vt-studio-confirmed-layout-builder__remove" icon={<X aria-hidden="true" />} label="Remove component from layout" onClick={() => removeItem(row.id, item.id)} /></div>
++                  <div className="vt-studio-confirmed-layout-builder__preview"><Preview item={item} /></div>
++                </div>
++              ))}
++            </div>
++          </div>
++        ))}
++      </div>
++    </section>
++  );
++}
+diff --git a/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx b/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx
+index f16c512..9b76313 100644
+--- a/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx
++++ b/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.test.tsx
+@@ -62,7 +62,7 @@ describe("confirmed composite primitive catalog", () => {
+     for (const primitive of [
+       "StudioButton", "StudioActionButton", "StudioTwoLineButton", "StudioSplitTwoLineButton",
+       "StudioSplitLeftButton", "StudioSplitRightButton", "StudioDoubleSplitButton",
+-      "StudioIconButton", "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
++      "StudioSquareIconButton", "StudioCircleIconButton", "StudioSquareIconButtonGroup",
+       "StudioPlayPauseButton", "StudioSwitch", "StudioChoice", "StudioRadio", "StudioCheckbox", "StudioXCheckbox",
+       "StudioTextInput",
+       "StudioTextArea", "StudioTextBox",
+@@ -284,7 +284,7 @@ describe("confirmed composite primitive catalog", () => {
+     const html = renderToStaticMarkup(<StudioHubConfirmedPrimitiveCatalog />)
+     expect(html).toContain('Circle Icon Button · 44px + 28px')
+     expect(html).toContain('data-vt-studio-circle-icon-button="true"')
+-    expect(html).toContain('data-vt-studio-icon-button="true"')
++    expect(html).toContain('data-vt-studio-square-icon-button="true"')
+     expect(html).toContain('data-vt-library-component="StudioCircleIconButton"')
+     expect(html).toContain('aria-label="Circle icon button V1"')
+     expect(html).toContain('aria-label="Compact circle icon button V4"')
+@@ -491,7 +491,7 @@ it("keeps one square-icon family and exposes all four canonical toggle/choice sk
+   expect(html).toContain("COUNTER-CONTROLLED · UP / DOWN")
+   const source = readFileSync(resolve(process.cwd(), "src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx"), "utf8")
+   const css = readStudioControlCss()
+-  expect(source).toContain("StudioIconButton · All Five Sizes")
++  expect(source).not.toContain("StudioIconButton")
+   expect(source).not.toContain('title="Icon Button · 44px + 28px"')
+   expect(source).toContain("const CHOICE_SKINS = CANONICAL_SKINS")
+   expect(source).toContain("const WORD_TOGGLE_SKINS = CANONICAL_SKINS")
+@@ -962,7 +962,7 @@ describe("confirmed individual module variant completeness", () => {
+     expect(wordFamily).toContain("WORD_TOGGLE_SKINS.map");
+     expect(wordFamily).toContain('["60", "44", "28", "20", "12"]');
+     expect(dropdownFamily).toContain("StudioLegendMultiDropdown");
+-    expect(source).toContain("StudioIconButton · All Five Sizes");
++    expect(source).not.toContain("StudioIconButton");
+     expect(source).toContain('data-vt-library-component=');
+     expect(source).toContain('["supreme", "mini", "micro"] as const');
+     expect(dropdownFamily).toContain("StudioSplitLeftDropdown");
+@@ -1322,7 +1322,7 @@ describe("Studio field, module, and resource primitive defaults", () => {
+ describe("Studio icon and expanded split-module geometry regressions", () => {
+   it("keeps the square icon button group horizontal and circle icon faces visibly bordered", () => {
+     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+-    expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"]');
++    expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"]');
+     expect(css).toContain("flex-direction: row;");
+     expect(css).toContain("button.vt-studio-circle-icon-button > [data-vt-studio-button-face]");
+     expect(css).toContain("border: var(--vt-studio-control-stroke, 3px) solid #000;");
+diff --git a/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx b/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
+index 9aced2c..1a6de23 100644
+--- a/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
++++ b/src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
+@@ -4,6 +4,7 @@ import { StudioSplitTextInput, StudioSplitLeftTextInput, StudioSplitRightTextInp
+ import { Check, Home, Info, Search, Settings2, Sparkles } from "lucide-react"
+ import { StudioSplitAccordionCatalogSpecimens } from "./StudioSplitAccordionCatalogSpecimens"
+ import ConfirmedSpecimenGrid from "./ConfirmedSpecimenGrid"
++import { StudioConfirmedModuleLayoutBuilder } from "./StudioConfirmedModuleLayoutBuilder"
+ import { StudioComponentGrid, StudioComponentGridCell, StudioComponentGridRow } from "../../studio-ui/primitives/StudioComponentGrid"
+ import {
+   STUDIO_COMPONENT_GLOBAL_DEFAULTS,
+@@ -20,7 +21,6 @@ import {
+   StudioSplitTwoLineButton,
+   StudioActionButton,
+   StudioChoice,
+-  StudioIconButton,
+   StudioSplitRightButton,
+   StudioCollapsingTwoLineModule,
+   StudioRadio,
+@@ -317,7 +317,6 @@ const conciseFamilyHeaders: Record<string, string> = {
+   "Split Button Family · All Sizes × Left / Right / Double / Two-Line": "Split Buttons",
+   "Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select": "Dropdowns",
+   "StudioChatComposerDock · Message Composer Layout": "Chat Composer",
+-  "StudioIconButton · All Five Sizes": "Icon Buttons",
+   "StudioChoice · All Five Sizes": "Choice Controls",
+   "Compatibility Field Exports · Standard": "Compat Fields",
+   "Compatibility Control Exports · Standard": "Compat Controls",
+@@ -510,7 +509,7 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
+         "The double-split face uses two square rails and one divider; module and accordion geometry is documented in the dedicated families.",
+       ]}
+       provenance={<Provenance
+-        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioActionButton · StudioIconButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · Studioradio · Studiocheck · Studioxbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioSideCounter · StudioLeftCounter · StudioLeftWordCounter · StudioLeftWordSlider · StudioDoubleSplitSlider · StudioInlineStepper · StudioSplitStepper · StudioPanelAccordion · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
++        primitive="StudioButton · StudioSplitLeftButton · StudioSplitRightButton · StudioDoubleSplitButton · StudioTwoLineButton · StudioSplitTwoLineButton · StudioActionButton · StudioSquareIconButton · StudioSquareIconButtonGroup · StudioCircleIconButton · StudioPlayPauseButton · StudioDropdown · StudioLegendMultiDropdown · StudioSplitLeftDropdown · StudioArrowToggle · StudioBarToggle · StudioWordToggle · StudioVerticalWordToggle · StudioTextInput · StudioInput · StudioTextArea · Studioarea · StudioTextBox · Studioswitch · Studiotoggle · Studioradio · Studiocheck · Studioxbox · StudioSideToggle · StudioDoubleSideToggle · StudioCounter · StudioSideCounter · StudioLeftCounter · StudioLeftWordCounter · StudioLeftWordSlider · StudioDoubleSplitSlider · StudioInlineStepper · StudioSplitStepper · StudioPanelAccordion · StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow"
+         tsx="src/studio-ui/primitives/StudioControls.tsx + src/studio-ui/primitives/StudioValueToggles.tsx + src/studio-ui/primitives/StudioPanelAccordion.tsx + src/studio-ui/primitives/StudioComponentGrid.tsx"
+         css="src/styles/studio-control-system.css + src/styles/studio-control-value-toggles.css + src/styles/studio-control-word-counter.css + src/styles/studio-control-entry.css"
+         tokens="44px standard geometry; component-specific native input/textarea exceptions retained; word counter and slider share the five-tier Studio size contract"
+@@ -526,7 +525,6 @@ const ConfirmedDirectPrimitiveRows: React.FC = () => {
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioTwoLineButton"><span>Two Lines Button · STANDARD</span><StudioTwoLineButton sizeVariant="standard" firstLine="TWO LINE" secondLine="BUTTON" aria-label="Two lines button standard specimen" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSplitTwoLineButton"><span>Two Lines Split Button · STANDARD</span><StudioSplitTwoLineButton sizeVariant="standard" icon={<Settings2 aria-hidden="true" />} firstLine="TWO LINE" secondLine="SPLIT BUTTON" aria-label="Two lines split button standard specimen" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioActionButton"><span>Action Button · STANDARD</span><StudioActionButton sizeVariant="standard" aria-label="Action button standard specimen">PRIMARY ACTION</StudioActionButton></div>
+-        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconButton"><span>Icon Button · STANDARD</span><StudioIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButton"><span>Square Icon Button · STANDARD</span><StudioSquareIconButton icon={<Settings2 aria-hidden="true" />} label="SETTINGS" aria-label="Square icon button standard specimen" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioCircleIconButton"><span>Circle Icon Button · STANDARD</span><StudioCircleIconButton icon={<Check aria-hidden="true" />} label="CONFIRM" aria-label="Circle icon button standard specimen" sizeVariant="standard" /></div>
+         <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioSquareIconButtonGroup"><span>Square Icon Button Group · STANDARD</span><StudioSquareIconButtonGroup sizeVariant="standard" aria-label="Standard icon button group" /></div>
+@@ -1242,9 +1240,6 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
+           />
+         </div>
+       </Family>
+-      <Family title="StudioIconButton · All Five Sizes" nonDefaultSettings={["Standalone icon-button face is not the joined square-icon rail or the circular icon-button shape.", "All five canonical size tiers inherit StudioButton geometry and interaction defaults."]} provenance={<Provenance primitive="StudioIconButton" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-system.css" tokens="Supreme / Standard / Compact / Mini / Micro · canonical stroke/radius · no lift." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+-        {(["supreme", "standard", "compact", "mini", "micro"] as const).map(size => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioIconButton" key={size}><span>{size.toUpperCase()} · SETTINGS</span><StudioIconButton icon={<Settings2 aria-hidden="true" />} label={size + " settings"} sizeVariant={size} /></div>)}
+-      </Family>
+       
+       <Family title="StudioChoice · All Five Sizes" nonDefaultSettings={["Shared choice engine underlies radio, checkbox, and X-checkbox wrappers; each wrapper supplies its own native input semantics.", "All five size tiers are shown using the canonical radio choice face."]} provenance={<Provenance primitive="StudioChoice" tsx="src/studio-ui/primitives/StudioControls.tsx" css="src/styles/studio-control-distill-overrides.css" tokens="Supreme / Standard / Compact / Mini / Micro · secondary focus outline at 65% of the active border." imports={["src/studio-ui/primitives/StudioControls.tsx"]} />}>
+         {(["supreme", "standard", "compact", "mini", "micro"] as const).map((size, index) => <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioChoice" key={size}><span>{size.toUpperCase()} · SHARED RADIO CHOICE</span><StudioChoice kind="radio" skin="solid" checked={choiceChecks[index]} onClick={() => setChoiceChecks(current => current.map((value, itemIndex) => itemIndex === index ? !value : value))} sizeVariant={size} aria-label={size + " shared choice specimen"} /></div>)}
+@@ -1287,6 +1282,12 @@ const useConfirmedAdditionalPrimitiveSections = (): React.ReactNode[] => {
+         </div>
+       </Family>
+ 
++
++      <Family title="Module Layout Builder · Compose with Confirmed Components" nonDefaultSettings={["Select only production exports from the confirmed primitive registry.", "Each row supports full, one-half, one-third, or one-fourth width cells; adding an item appends it to the current row when space remains.", "Component size is selected independently from cell width; New Row starts an explicit new composition row."]} provenance={<Provenance primitive="StudioConfirmedModuleLayoutBuilder composition" tsx="src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx" css="src/styles/studio-confirmed-module-layout-builder.css" tokens="Uses production Studio dropdown, square icon button, and confirmed primitive exports; layout-only fractional columns." imports={["src/components/studio-hub/StudioConfirmedModuleLayoutBuilder.tsx", "src/studio-ui/index.ts"]} />}>
++        <div className="vt-confirmed-variant is-full-row" data-vt-library-component="StudioConfirmedModuleLayoutBuilder">
++          <StudioConfirmedModuleLayoutBuilder />
++        </div>
++      </Family>
+       <Family title="Component Grid · Grid / Cell / Row" primitive="StudioComponentGrid" nonDefaultSettings={[
+         "The production grid arranges existing controls; it does not create alternate control faces or a second composition framework.",
+       ]} provenance={<Provenance primitive="StudioComponentGrid · StudioComponentGridCell · StudioComponentGridRow" tsx="src/studio-ui/primitives/StudioComponentGrid.tsx" css="src/styles/studio-component-grid.css" tokens="Production grid layout; embedded controls retain their owning family contracts." imports={["src/studio-ui/primitives/StudioComponentGrid.tsx"]} />}>
+diff --git a/src/components/studio-hub/confirmedCatalogTaxonomy.ts b/src/components/studio-hub/confirmedCatalogTaxonomy.ts
+index e301d2e..85a839a 100644
+--- a/src/components/studio-hub/confirmedCatalogTaxonomy.ts
++++ b/src/components/studio-hub/confirmedCatalogTaxonomy.ts
+@@ -47,7 +47,6 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string;
+   { title: "Split Button Family · All Sizes × Left / Right / Double / Two-Line", family: "buttons", combined: true },
+   { title: "Dropdown Family · All Sizes × Single / Simple / Split-Left / Multi-Select", family: "dropdowns" },
+   { title: "StudioChatComposerDock · Message Composer Layout", family: "chat-meta" },
+-  { title: "StudioIconButton · All Five Sizes", family: "icon-buttons" },
+   { title: "StudioChoice · All Five Sizes", family: "choice-toggles", combined: true },
+   { title: "Compatibility Field Exports · Standard", family: "text-fields" },
+   { title: "Compatibility Control Exports · Standard", family: "choice-toggles" },
+@@ -78,6 +77,7 @@ export const CONFIRMED_CATALOG_MODULE_INVENTORY: ReadonlyArray<{ title: string;
+   { title: "Upload Frame · Standard + Compact", family: "modules-frames" },
+   { title: "Multi Section Module", family: "modules-frames" },
+   { title: "Publishing Card · 5:7 Compound Composition", family: "compositions" },
++  { title: "Module Layout Builder · Compose with Confirmed Components", family: "compositions" },
+   { title: "Status / navigation · LED badge and tab system", family: "tags-status" },
+   { title: "StudioCloseableBadge · Fixed 20px Exception", family: "badges" },
+   { title: "StudioTagEditor · Tokenized Actions", family: "tags-status" },
+@@ -106,7 +106,7 @@ export const CONFIRMED_CATALOG_REQUIRED_EXPORTS: readonly string[] = [
+   "StudioCounter", "StudioSideCounter", "StudioSideTextCounter", "StudioSideTextCounterIcon", "StudioLeftCounter",
+   "StudioLeftWordCounter", "StudioLeftWordSlider", "StudioInlineStepper", "StudioSplitStepper", "StudioDoubleSplitSlider",
+   "StudioArrowToggle", "StudioSideToggle", "StudioDoubleSideToggle", "StudioBarToggle", "StudioDoubleSplitWordCounter",
+-  "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton", "StudioIconButton", "StudioSquareIconButton",
++  "StudioTwoLineButton", "StudioSplitTwoLineButton", "StudioActionButton", "StudioSquareIconButton",
+   "StudioSquareIconButtonGroup", "StudioCircleIconButton", "StudioPlayPauseButton", "StudioSplitLeftButton",
+   "StudioDoubleSplitButton", "StudioSplitRightButton", "StudioSplitLeftBadge", "StudioSplitRightBadge", "StudioDoubleSplitBadge",
+   "StudioBrainStatusBadge", "StudioBrainStatusIndicator", "StudioSpectrumTag", "StudioCloseableBadge", "StudioTagEditor", "StudioUploadFrame",
+@@ -127,7 +127,7 @@ const CLASSIFIERS: Matcher[] = [
+   { family: "choice-toggles", title: /Switches, Radios & Checkboxes|Word Toggles|Arrow \/ Side \/ Double Side \/ Bar Toggles|Arrow Toggle|Side Toggle|Double Side Toggle|Bar Toggle|StudioSwitch|StudioRadio|StudioCheckbox|StudioXCheckbox|StudioWordToggle|StudioVerticalWordToggle|StudioArrowToggle|StudioSideToggle|StudioDoubleSideToggle|StudioBarToggle|StudioChoice|Compatibility Control Exports/, componentNames: ["CanonicalControlFamilies", "CanonicalWordToggleFamily", "ConfirmedStudioValueToggleFamily"] },
+   { family: "split-text-fields", title: /StudioSideTextCounterIcon|Icon Rail Text Inputs|Icon Button Rail Text Inputs|SplitTextInput|SplitLeftInput|SearchInput|SideTextCounter/ },
+   { family: "text-fields", title: /Studio Text Input|Studio Text Area|Studio Text Box|StudioTextInput|StudioTextArea|StudioTextBox|UsernameInput|NumberInput|Compatibility Field Exports/ },
+-  { family: "icon-buttons", title: /Square Icon Button|Circle Icon Button|StudioIconButton|Icon Button ·/ },
++  { family: "icon-buttons", title: /Square Icon Button|Circle Icon Button|Icon Button ·/ },
+   { family: "badges", title: /Split-left Badge|Split-right Badge|Double-split Badge|StudioSplitLeftBadge|StudioSplitRightBadge|StudioDoubleSplitBadge|Closeable Badge|StudioCloseableBadge/, componentNames: ["CanonicalSplitBadgeFamily"] },
+   { family: "tags-status", title: /SpectrumTag|TagEditor|Tag Editor|Spectrum Tags|Ranked Metadata Tag|Brain Status|StudioBrainStatusBadge|StudioBrainStatusIndicator|StudioLedBadgeTab|Status \/ navigation|LED|StudioSpectrumIcon|StudioIconBadge|StudioMetricIcon/ },
+   { family: "counters", title: /StudioCounter|StudioSideCounter|StudioLeftCounter|StudioLeftWordCounter|StudioDoubleSplitWordCounter|DoubleSplitWordCounter|Double Split Word|Side Counter|Left Word Counter/, componentNames: ["ConfirmedStudioCounterFamily", "ConfirmedStudioSideCounterFamily", "ConfirmedStudioLeftWordCounterFamily", "ConfirmedStudioDoubleSplitWordCounterFamily"] },
+diff --git a/src/components/studio-hub/studio-hub-primitive-catalogs.css b/src/components/studio-hub/studio-hub-primitive-catalogs.css
+index 99a7d36..2cf8c71 100644
+--- a/src/components/studio-hub/studio-hub-primitive-catalogs.css
++++ b/src/components/studio-hub/studio-hub-primitive-catalogs.css
+@@ -2346,7 +2346,7 @@
+   gap: 8px;
+   min-width: 0;
+ }
+-.vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-icon-button="true"] {
++.vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-square-icon-button="true"] {
+   margin: 0;
+ }
+ @media (max-width: 520px) {
+@@ -2355,7 +2355,7 @@
+     justify-content: start;
+     gap: 5px;
+   }
+-  .vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-icon-button="true"] {
++  .vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-square-icon-button="true"] {
+     justify-self: center;
+   }
+ }
+@@ -2393,8 +2393,8 @@
+   gap: 8px;
+   min-width: 0;
+ }
+-.vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-icon-button="true"],
+-.vt-complete-catalog .vt-catalog-square-icon-effects > button[data-vt-studio-icon-button="true"] {
++.vt-complete-catalog .vt-catalog-square-icon-variants > button[data-vt-studio-square-icon-button="true"],
++.vt-complete-catalog .vt-catalog-square-icon-effects > button[data-vt-studio-square-icon-button="true"] {
+   flex: 0 0 auto;
+   margin: 0;
+ }
+@@ -2438,15 +2438,15 @@
+ 
+   padding-block: 28px;
+   padding-inline: 8px;}
+-.vt-confirmed-square-variant-grid > button[data-vt-studio-icon-button="true"] {
++.vt-confirmed-square-variant-grid > button[data-vt-studio-square-icon-button="true"] {
+   flex: 0 0 auto;
+   margin: 0;
+ }
+-.vt-confirmed-square-variant-grid > button[data-vt-studio-icon-button="true"][data-size="standard"] {
++.vt-confirmed-square-variant-grid > button[data-vt-studio-square-icon-button="true"][data-size="standard"] {
+   width: 44px;
+   min-width: 44px;
+ }
+-.vt-confirmed-square-variant-grid > button[data-vt-studio-icon-button="true"][data-size="compact"] {
++.vt-confirmed-square-variant-grid > button[data-vt-studio-square-icon-button="true"][data-size="compact"] {
+   width: 28px;
+   min-width: 28px;
+ }
+diff --git a/src/studio-ui/StudioControlsCertification.test.tsx b/src/studio-ui/StudioControlsCertification.test.tsx
+index 3c0478b..d386caa 100644
+--- a/src/studio-ui/StudioControlsCertification.test.tsx
++++ b/src/studio-ui/StudioControlsCertification.test.tsx
+@@ -4,7 +4,7 @@ import { resolve } from "node:path"
+ import { describe, expect, it } from "vitest"
+ import { renderToStaticMarkup } from "react-dom/server"
+ import { StudioDropdown } from "./primitives/StudioDropdown"
+-import { StudioActionButton, StudioButton, StudioCloseableBadge, StudioIconButton, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
++import { StudioActionButton, StudioButton, StudioCloseableBadge, StudioSplitLeftButton, StudioTagEditor } from "./primitives/StudioControls"
+ 
+ const readStudioControlCss = () => [
+   "studio-control-system.css",
+@@ -19,7 +19,6 @@ describe("Studio Hub canonical controls", () => {
+       <>
+         <StudioButton sizeVariant="compact">Compact</StudioButton>
+         <StudioActionButton>Action</StudioActionButton>
+-        <StudioIconButton label="Icon" icon={<span>i</span>} />
+         <StudioSplitLeftButton icon={<span>i</span>}>Split</StudioSplitLeftButton>
+       </>,
+     )
+@@ -27,7 +26,6 @@ describe("Studio Hub canonical controls", () => {
+     expect(html).toContain('data-vt-studio-control="true"')
+     expect(html).toContain('data-size="compact"')
+     expect(html).toContain('data-vt-studio-action-button="true"')
+-    expect(html).toContain('data-icon-only="true"')
+     expect(html).toContain('data-split-left="true"')
+     expect(html).toContain("data-vt-studio-split-rail")
+     expect(html).toContain("data-vt-studio-button-face")
+diff --git a/src/studio-ui/index.ts b/src/studio-ui/index.ts
+index c86af0f..7c80e10 100644
+--- a/src/studio-ui/index.ts
++++ b/src/studio-ui/index.ts
+@@ -27,7 +27,6 @@ export {
+   StudioTwoLineButton,
+   StudioSplitTwoLineButton,
+   StudioActionButton,
+-  StudioIconButton,
+   StudioInput,
+   StudioTextInput,
+   StudioTextArea,
+@@ -95,7 +94,6 @@ export type {
+   StudioLeftWord,
+   StudioLeftWordVariant,
+   StudioControlTone,
+-  StudioIconButtonProps,
+   StudioSplitLeftButtonProps,
+   StudioDoubleSplitButtonProps,
+   StudioSplitRightButtonProps,
+diff --git a/src/studio-ui/primitives/StudioControls.test.tsx b/src/studio-ui/primitives/StudioControls.test.tsx
+index f7ea8a0..022c6dc 100644
+--- a/src/studio-ui/primitives/StudioControls.test.tsx
++++ b/src/studio-ui/primitives/StudioControls.test.tsx
+@@ -410,7 +410,7 @@ describe("Studio text field library entries", () => {
+     expect(confirmedHtml).toContain('aria-label="Studio text box micro"');
+     expect(html).toContain('aria-label="Canonical Studio text input"');
+     expect(html).toContain('aria-label="Canonical Studio text area"');
+-    expect(html).toContain('data-vt-studio-icon-button="true"');
++    expect(html).toContain('data-vt-studio-square-icon-button="true"');
+     expect(html).toContain('data-icon-variant="v4"');
+   });
+ });
+@@ -589,7 +589,7 @@ describe("canonical square icon button family", () => {
+     const compact = renderToStaticMarkup(
+       <StudioSquareIconButton icon={<span>ICON</span>} label="Compact" sizeVariant="compact" />,
+     )
+-    expect(standard.match(/data-vt-studio-icon-button="true"/g)).toHaveLength(4)
++    expect(standard.match(/data-vt-studio-square-icon-button="true"/g)).toHaveLength(4)
+     expect(standard).toContain('data-icon-variant="v1"')
+     expect(standard).toContain('data-icon-variant="v2"')
+     expect(standard).toContain('data-icon-variant="v3"')
+@@ -605,9 +605,9 @@ describe("canonical square icon button family", () => {
+ 
+   it("defines opposite fill/shadow pairs, selectable inversion, and the black/primary-icon variant", () => {
+     const css = readStudioControlCss()
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v2"]')
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"]')
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v4"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v2"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v4"]')
+     expect(css).toContain('background: #000;')
+     expect(css).toContain('color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));')
+   })
+@@ -706,9 +706,9 @@ describe("tactile button press accessibility and exclusion contract", () => {
+     expect(css).not.toContain("--vt-studio-control-shadow-y")
+     expect(css).toContain('--vt-studio-control-icon-size:38px; --vt-studio-control-icon-stroke:1.9;')
+     expect(css).toContain('--vt-studio-control-icon-size:24px; --vt-studio-control-icon-stroke:2.0;')
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v2"]')
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"]')
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"][data-icon-variant="v4"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v2"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"]')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"][data-icon-variant="v4"]')
+   })
+ 
+   it("preserves SubToolbox disabled, menu, and reduced-motion boundaries", () => {
+@@ -829,7 +829,7 @@ describe("Studio Circle Icon Button", () => {
+   it("reuses the canonical icon button contract and marks the circular shape explicitly", () => {
+     const html = renderToStaticMarkup(<StudioCircleIconButton icon={<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></svg>} label="Profile" variant="v3" />)
+     expect(html).toContain('data-vt-studio-circle-icon-button="true"')
+-    expect(html).toContain('data-vt-studio-icon-button="true"')
++    expect(html).toContain('data-vt-studio-square-icon-button="true"')
+     expect(html).toContain('data-icon-variant="v3"')
+     expect(html).toContain('aria-label="Profile"')
+     expect(renderToStaticMarkup(<StudioCircleIconButton icon={<span>U</span>} label="Compact profile" sizeVariant="compact" />)).toContain('data-size="compact"')
+@@ -1270,9 +1270,9 @@ describe("StudioSquareIconButtonGroup joined rail", () => {
+     );
+     expect(html).toContain('role="toolbar"');
+     expect(html).toContain('aria-label="Rate answer"');
+-    expect(html).toContain('data-vt-studio-icon-button-group="true"');
++    expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
+     expect(html).toContain('data-size="compact"');
+-    expect(html).toContain('data-vt-studio-icon-button="true"');
++    expect(html).toContain('data-vt-studio-square-icon-button="true"');
+     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+     expect(css).toContain(".vt-studio-square-icon-button-group");
+     expect(css).toContain("border-right: var(--vt-icon-group-stroke) solid #000 !important;");
+@@ -1662,7 +1662,7 @@ describe("StudioSquareIconButtonGroup horizontal layout contract", () => {
+     expect(html).toContain('style="display:inline-flex;flex-direction:row;flex-wrap:nowrap;');
+     expect(html.match(/flex:0 0 var\(--vt-icon-group-size, 44px\)/g)).toHaveLength(2);
+     const css = readFileSync(resolve(process.cwd(), "src/styles/studio-control-system.css"), "utf8");
+-    expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"]');
++    expect(css).toContain('div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"]');
+   });
+ });
+ 
+@@ -1745,7 +1745,7 @@ describe("Studio module visual regression contracts", () => {
+         <StudioSquareIconButton icon={<span>E</span>} label="Enhance" />
+       </StudioSquareIconButtonGroup>
+     );
+-    expect(html).toContain('data-vt-studio-icon-button-group="true"');
++    expect(html).toContain('data-vt-studio-square-icon-button-group="true"');
+     expect(html).toContain('display:inline-flex');
+     expect(html).toContain('flex-direction:row');
+     expect(html).toContain('flex-wrap:nowrap');
+diff --git a/src/studio-ui/primitives/StudioControls.tsx b/src/studio-ui/primitives/StudioControls.tsx
+index 5723910..c95c895 100644
+--- a/src/studio-ui/primitives/StudioControls.tsx
++++ b/src/studio-ui/primitives/StudioControls.tsx
+@@ -420,7 +420,7 @@ const StudioRadioMotion: React.FC<{ motion: "build" | "orbit" | "spiral"; direct
+ }
+ 
+ export const StudioChoice: React.FC<StudioChoiceProps> = ({
+-  kind, mark = "check", skin = "solid", checked, className, shape = "round", sizeVariant = "standard",
++  kind, mark = "check", skin = "solid", checked, className, shape = kind === "checkbox" ? "rect" : "round", sizeVariant = "standard",
+   type = "button", onClick, disabled, ...props
+ }) => {
+   const [uncontrolledChecked, setUncontrolledChecked] = React.useState(false)
+@@ -1230,20 +1230,6 @@ export const StudioActionButton = React.forwardRef<HTMLButtonElement, StudioActi
+ )
+ StudioActionButton.displayName = "StudioActionButton"
+ 
+-export interface StudioIconButtonProps extends Omit<StudioButtonProps, "children"> {
+-  icon: React.ReactNode
+-  label: string
+-}
+-
+-export const StudioIconButton = React.forwardRef<HTMLButtonElement, StudioIconButtonProps>(
+-  ({ icon, label, ...props }, ref) => (
+-    <StudioButton ref={ref} aria-label={label} data-icon-only="true" {...props}>
+-      <span aria-hidden="true" data-vt-studio-button-icon>{icon}</span>
+-    </StudioButton>
+-  ),
+-)
+-StudioIconButton.displayName = "StudioIconButton"
+-
+ 
+ export type StudioSquareIconButtonVariant = "v1" | "v2" | "v3" | "v4"
+ export type StudioSquareIconPreset = "heart" | "bell" | "sun-moon" | "lock-unlock" | "download-check" | "refresh" | "like"
+@@ -1394,13 +1380,12 @@ export const StudioSquareIconButton = React.forwardRef<HTMLButtonElement, Studio
+         aria-describedby={describedBy}
+         aria-pressed={selectable ? isSelected : undefined}
+         selected={selectable && isSelected}
+-        data-vt-studio-icon-button="true"
++        data-vt-studio-square-icon-button="true"
+         data-icon-size-variant={iconSizeVariant}
+         data-control-size={sizeVariant}
+         data-icon-variant={variant}
+         data-icon-effect={effect}
+         data-icon-preset={iconPreset}
+-        data-icon-only="true"
+         data-icon-active={isSelected || isSuccess || animate ? "true" : "false"}
+         data-pop={replayOnActivation && animationKey > 0 ? "true" : undefined}
+         data-success={isSuccess ? "true" : undefined}
+@@ -1635,7 +1620,7 @@ export const StudioSquareIconButtonGroup = React.forwardRef<HTMLDivElement, Stud
+         role="toolbar"
+         aria-label={ariaLabel}
+         data-vt-studio-control="true"
+-        data-vt-studio-icon-button-group="true"
++        data-vt-studio-square-icon-button-group="true"
+         data-size={sizeVariant}
+         className={studioClasses("vt-studio-square-icon-button-group", className)}
+         style={{
+diff --git a/src/studio-ui/primitives/StudioControlsRegressionRecovery.test.ts b/src/studio-ui/primitives/StudioControlsRegressionRecovery.test.ts
+index 835432d..298c2d8 100644
+--- a/src/studio-ui/primitives/StudioControlsRegressionRecovery.test.ts
++++ b/src/studio-ui/primitives/StudioControlsRegressionRecovery.test.ts
+@@ -21,7 +21,7 @@ describe("Studio controls regression recovery contract", () => {
+   })
+ 
+   it("gives standalone square and circle icon buttons an outer border", () => {
+-    expect(recovery).toContain('button[data-vt-studio-icon-button="true"]')
++    expect(recovery).toContain('button[data-vt-studio-square-icon-button="true"]')
+     expect(recovery).toContain('button[data-vt-studio-circle-icon-button="true"]')
+     expect(recovery).toContain("border: var(--vt-studio-control-stroke, 3px) solid #000")
+   })
+diff --git a/src/studio-ui/primitives/StudioControlsRequestedChanges.test.ts b/src/studio-ui/primitives/StudioControlsRequestedChanges.test.ts
+new file mode 100644
+index 0000000..259a173
+--- /dev/null
++++ b/src/studio-ui/primitives/StudioControlsRequestedChanges.test.ts
+@@ -0,0 +1,36 @@
++import { readFileSync } from "node:fs";
++import { resolve } from "node:path";
++import { describe, expect, it } from "vitest";
++import React from "react";
++import { renderToStaticMarkup } from "react-dom/server";
++import { StudioCheckbox, StudioSquareIconButton, StudioXCheckbox } from "./StudioControls";
++
++const source = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
++describe("Studio controls geometry and global toggle focus defaults", () => {
++  it("removes the standalone icon button export and implementation", () => {
++    expect(source("src/studio-ui/primitives/StudioControls.tsx")).not.toContain("StudioIconButton");
++    expect(source("src/studio-ui/index.ts")).not.toContain("StudioIconButton");
++  });
++  it("locks square icon buttons and checkbox faces to a 1:1 footprint", () => {
++    const css = source("src/styles/studio-control-system.css");
++    expect(css).toContain("aspect-ratio: 1 / 1");
++    expect(css).toContain("button.vt-studio-44-choice.is-checkbox");
++    expect(source("src/studio-ui/primitives/StudioControls.tsx")).toContain('shape = kind === "checkbox" ? "rect" : "round"');
++    const check = renderToStaticMarkup(React.createElement(StudioCheckbox, { checked: false }));
++    const xbox = renderToStaticMarkup(React.createElement(StudioXCheckbox, { checked: false }));
++    expect(check).toContain("is-rect");
++    expect(xbox).toContain("is-rect");
++    expect(check).not.toContain("is-round");
++    expect(xbox).not.toContain("is-round");
++    const squareIcon = renderToStaticMarkup(React.createElement(StudioSquareIconButton, { label: "Square", icon: React.createElement("span", null, "+") }));
++    expect(squareIcon).toContain('data-vt-studio-square-icon-button="true"');
++  });
++  it("imports global focus defaults for the four value toggle families", () => {
++    const toggles = source("src/studio-ui/primitives/StudioValueToggles.tsx");
++    expect(toggles).toContain("STUDIO_GLOBAL_DEFAULTS");
++    expect(toggles).toContain("STUDIO_FOCUS_INTERACTION_TOKENS");
++    const css = source("src/styles/studio-control-value-toggles.css");
++    expect(css).toContain(".vt-studio-value-toggle--double:focus-within");
++    expect(css).toContain(".vt-studio-split-shell.vt-studio-value-toggle:not(.vt-studio-value-toggle--nested):focus-within");
++  });
++});
+diff --git a/src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx b/src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx
+index ea6db4f..ae86aec 100644
+--- a/src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx
++++ b/src/studio-ui/primitives/StudioSquareIconButtonEffects.test.tsx
+@@ -100,6 +100,6 @@ describe("StudioSquareIconButton interaction effects", () => {
+     expect(css).not.toContain("500ms cubic-bezier(.2,.8,.2,1)")
+     expect(css).toContain("outline: var(--vt-studio-control-focus-outline-width)")
+     expect(css).toContain("outline-offset: var(--vt-studio-control-focus-outline-offset)")
+-    expect(css).toContain('button[data-vt-studio-icon-button="true"] *')
++    expect(css).toContain('button[data-vt-studio-square-icon-button="true"] *')
+   })
+ })
+diff --git a/src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx b/src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx
+index 7b38d74..c9e90e6 100644
+--- a/src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx
++++ b/src/studio-ui/primitives/StudioSquareIconButtonInteraction.test.tsx
+@@ -267,7 +267,7 @@ describe("StudioSquareIconButtonGroup exclusive selection", () => {
+         <StudioSquareIconButton label="Three" icon={<span>3</span>} variant="v3" />
+       </StudioSquareIconButtonGroup>);
+     });
+-    const group = host.querySelector('[data-vt-studio-icon-button-group="true"]');
++    const group = host.querySelector('[data-vt-studio-square-icon-button-group="true"]');
+     const buttons = [...(group?.querySelectorAll("button") ?? [])];
+     expect(group?.classList.contains("vt-studio-square-icon-button-group")).toBe(true);
+     expect(buttons.filter(button => button.getAttribute("aria-pressed") === "true")).toHaveLength(1);
+diff --git a/src/studio-ui/primitives/StudioValueToggles.tsx b/src/studio-ui/primitives/StudioValueToggles.tsx
+index 9290da7..81b9a95 100644
+--- a/src/studio-ui/primitives/StudioValueToggles.tsx
++++ b/src/studio-ui/primitives/StudioValueToggles.tsx
+@@ -3,7 +3,7 @@ import "../../styles/studio-control-entry.css";
+ import "../../styles/studio-control-value-toggles.css";
+ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
+ import { StudioSplitShell, STUDIO_LEFT_WORD_OPTIONS } from "./StudioControls";
+-import type { StudioControlSize } from "../tokens";
++import { STUDIO_GLOBAL_DEFAULTS, STUDIO_CONTROL_SIZE_BASE, STUDIO_FOCUS_INTERACTION_TOKENS, type StudioControlSize } from "../tokens";
+ 
+ export type StudioToggleAppearance = {
+   textColor?: string;
+@@ -49,6 +49,15 @@ const appearanceStyle = (appearance?: StudioToggleAppearance): React.CSSProperti
+   ...(appearance?.iconFillColor ? { "--vt-toggle-icon-fill": appearance.iconFillColor } : {}),
+ } as React.CSSProperties);
+ 
++/** Focus mode is inherited from the shared Studio global defaults, not redefined per toggle. */
++const focusModeStyle = (size: StudioControlSize, appearance?: StudioToggleAppearance): React.CSSProperties => ({
++  ...appearanceStyle(appearance),
++  "--vt-toggle-focus-fill": `color-mix(in srgb, var(--pair-a) ${STUDIO_GLOBAL_DEFAULTS.focusFillOpacity}%, white)`,
++  "--vt-toggle-focus-text": STUDIO_GLOBAL_DEFAULTS.focusTextColor,
++  "--vt-toggle-focus-outline": `${STUDIO_CONTROL_SIZE_BASE[size].stroke * STUDIO_FOCUS_INTERACTION_TOKENS.outlineWidthRatio}px solid var(--pair-b)`,
++  "--vt-toggle-focus-outline-offset": `${STUDIO_FOCUS_INTERACTION_TOKENS.outlineOffsetPx}px`,
++} as React.CSSProperties);
++
+ function changeOption(props: CommonProps, direction: -1 | 1) {
+   if (!props.options.length || props.disabled) return;
+   const current = props.options.indexOf(props.value);
+@@ -85,7 +94,7 @@ export function StudioArrowToggle(props: StudioArrowToggleProps) {
+   const layout = iconSide === "double" ? "double" : iconSide;
+   return <StudioSplitShell layout={layout} sizeVariant={size}
+     className={["vt-studio-value-toggle", "vt-studio-value-toggle--arrow", className].filter(Boolean).join(" ")}
+-    shellProps={{ "data-vt-studio-value-toggle": "arrow", style: appearanceStyle(appearance) }}
++    shellProps={{ "data-vt-studio-value-toggle": "arrow", style: focusModeStyle(size, appearance) }}
+     leftRailContent={left ? arrowRail(props, -1, "left") : undefined}
+     rightRailContent={right ? arrowRail(props, 1, "right") : undefined}>
+     <span className="vt-studio-value-toggle__face" aria-live="polite" aria-label={ariaLabel} title={current}>{current}</span>
+@@ -102,7 +111,7 @@ export function StudioSideToggle(props: StudioSideToggleProps) {
+   </div>;
+   return <StudioSplitShell layout={arrowSide} sizeVariant={size}
+     className={["vt-studio-value-toggle", "vt-studio-value-toggle--side", "vt-studio-side-counter", className].filter(Boolean).join(" ")}
+-    shellProps={{ "data-vt-studio-value-toggle": "side", "data-arrow-side": arrowSide, "data-size": size, style: appearanceStyle(props.appearance) }}
++    shellProps={{ "data-vt-studio-value-toggle": "side", "data-arrow-side": arrowSide, "data-size": size, style: focusModeStyle(size, props.appearance) }}
+     leftRailClassName={arrowSide === "left" ? "vt-studio-left-counter__rail" : undefined}
+     rightRailClassName={arrowSide === "right" ? "vt-studio-side-counter__rail" : undefined}
+     leftRailContent={arrowSide === "left" ? arrows : undefined}
+@@ -119,7 +128,7 @@ export function StudioDoubleSideToggle({ left, right, variant = "v1", rightAppea
+       ? { fillColor: "#000", textColor: "var(--pair-a, #36e0f6)" }
+       : { fillColor: "var(--pair-a, #36e0f6)", textColor: "#000" };
+   return <div className={["vt-studio-value-toggle", "vt-studio-value-toggle--double", className].filter(Boolean).join(" ")}
+-    data-vt-studio-control="true" data-vt-studio-value-toggle="double" data-variant={variant} data-right-appearance={rightAppearance} data-size={size}>
++    data-vt-studio-control="true" data-vt-studio-value-toggle="double" data-variant={variant} data-right-appearance={rightAppearance} data-size={size} style={focusModeStyle(size)}>
+     <div className="vt-studio-value-toggle__double-side">
+       <StudioSideToggle {...left} size={size} arrowSide="left" className="vt-studio-value-toggle--nested" />
+     </div>
+@@ -227,7 +236,7 @@ export function StudioBarToggle({
+   </button>;
+   return <StudioSplitShell layout="double" sizeVariant={size}
+     className={["vt-studio-value-toggle", "vt-studio-value-toggle--bar", className].filter(Boolean).join(" ")}
+-    shellProps={{ "data-vt-studio-value-toggle": "bar", "data-size": size, style: appearanceStyle(appearance) }}
++    shellProps={{ "data-vt-studio-value-toggle": "bar", "data-size": size, style: focusModeStyle(size, appearance) }}
+     leftRailContent={decrease} rightRailContent={increase}>
+     <div ref={barsRef} className="vt-studio-value-toggle__bars" role="meter" aria-label={ariaLabel}
+       aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.max(0, Math.min(100, value)))} data-bar-count={barCount}>
+diff --git a/src/styles/studio-confirmed-catalog-modules.css b/src/styles/studio-confirmed-catalog-modules.css
+index d26d8a9..1a8c825 100644
+--- a/src/styles/studio-confirmed-catalog-modules.css
++++ b/src/styles/studio-confirmed-catalog-modules.css
+@@ -465,7 +465,7 @@
+ .vt-confirmed-variant > .vt-studio-two-line-module,
+ .vt-confirmed-variant > .vt-studio-inter-module,
+ .vt-confirmed-variant > .vt-studio-upload-frame,
+-.vt-confirmed-variant > [data-vt-studio-button="true"]:not([data-vt-studio-icon-button]):not([data-vt-studio-circle-icon-button]),
++.vt-confirmed-variant > [data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button]):not([data-vt-studio-circle-icon-button]),
+ .vt-confirmed-variant.is-full-row > .vt-studio-dropdown,
+ .vt-confirmed-variant.is-full-row > .vt-studio-legend-multi,
+ .vt-confirmed-variant.is-full-row > .vt-studio-text-input,
+@@ -481,7 +481,7 @@
+ .vt-confirmed-variant.is-full-row > .vt-studio-two-line-module,
+ .vt-confirmed-variant.is-full-row > .vt-studio-inter-module,
+ .vt-confirmed-variant.is-full-row > .vt-studio-upload-frame,
+-.vt-confirmed-variant.is-full-row > [data-vt-studio-button="true"]:not([data-vt-studio-icon-button]):not([data-vt-studio-circle-icon-button]) {
++.vt-confirmed-variant.is-full-row > [data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button]):not([data-vt-studio-circle-icon-button]) {
+   width: 100% !important;
+   max-width: none !important;
+   justify-self: stretch;
+@@ -506,7 +506,7 @@
+   aspect-ratio: 1 / 1 !important;
+ }
+ 
+-.vt-confirmed-catalog [data-vt-studio-icon-button="true"],
++.vt-confirmed-catalog [data-vt-studio-square-icon-button="true"],
+ .vt-confirmed-catalog .vt-studio-square-icon-button {
+   width: var(--vt-studio-control-height) !important;
+   height: var(--vt-studio-control-height) !important;
+diff --git a/src/styles/studio-confirmed-module-layout-builder.css b/src/styles/studio-confirmed-module-layout-builder.css
+new file mode 100644
+index 0000000..b90ef7a
+--- /dev/null
++++ b/src/styles/studio-confirmed-module-layout-builder.css
+@@ -0,0 +1,19 @@
++/* Composition-only layout styles; primitive anatomy remains owned by Studio Controls. */
++.vt-studio-confirmed-layout-builder { display:flex; flex-direction:column; gap:12px; width:100%; min-width:0; }
++.vt-studio-confirmed-layout-builder__toolbar { display:grid; grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) minmax(150px,1.2fr) 44px auto; align-items:end; gap:8px; width:100%; min-width:0; }
++.vt-studio-confirmed-layout-builder__field { display:flex; flex-direction:column; gap:4px; min-width:0; }
++.vt-studio-confirmed-layout-builder__field > span, .vt-studio-confirmed-layout-builder__row-label, .vt-studio-confirmed-layout-builder__cell-meta { font:1000 10px/1.2 Inter,ui-sans-serif,system-ui,sans-serif; letter-spacing:.02em; }
++.vt-studio-confirmed-layout-builder__add { width:44px; min-width:44px; max-width:44px; height:44px; min-height:44px; max-height:44px; aspect-ratio:1/1; }
++.vt-studio-confirmed-layout-builder__new-row { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:max-content; }
++.vt-studio-confirmed-layout-builder__new-row svg { width:16px; height:16px; }
++.vt-studio-confirmed-layout-builder__canvas { display:flex; flex-direction:column; gap:10px; width:100%; min-width:0; padding:10px; border:2px dashed var(--pair-b); border-radius:var(--vt-studio-control-radius,6px); background:color-mix(in srgb,var(--pair-a) 8%,white); }
++.vt-studio-confirmed-layout-builder__row { display:flex; flex-direction:column; gap:6px; min-width:0; }
++.vt-studio-confirmed-layout-builder__row-label { color:var(--pair-b); }
++.vt-studio-confirmed-layout-builder__cells { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:stretch; gap:8px; min-width:0; }
++.vt-studio-confirmed-layout-builder__cell { box-sizing:border-box; display:flex; flex-direction:column; gap:6px; min-width:0; padding:8px; border:1px solid #000; border-radius:var(--vt-studio-control-radius,6px); background:#fff; }
++.vt-studio-confirmed-layout-builder__cell-meta { display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; overflow-wrap:anywhere; }
++.vt-studio-confirmed-layout-builder__remove { flex:0 0 12px; width:12px; min-width:12px; max-width:12px; height:12px; min-height:12px; max-height:12px; padding:0; aspect-ratio:1/1; }
++.vt-studio-confirmed-layout-builder__preview { display:flex; align-items:center; min-width:0; width:100%; }
++.vt-studio-confirmed-layout-builder__preview > * { min-width:0; max-width:100%; }
++.vt-studio-confirmed-layout-builder__empty { display:block; width:100%; padding:12px; border:1px dashed #000; color:#555; text-align:center; font:800 10px/1.4 Inter, sans-serif; }
++@media(max-width:720px) { .vt-studio-confirmed-layout-builder__toolbar { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .vt-studio-confirmed-layout-builder__component { grid-column:1/-1; } .vt-studio-confirmed-layout-builder__add { justify-self:start; } .vt-studio-confirmed-layout-builder__new-row { justify-self:start; } .vt-studio-confirmed-layout-builder__cells { grid-template-columns:minmax(0,1fr); } .vt-studio-confirmed-layout-builder__cell { grid-column:1/-1 !important; } }
+diff --git a/src/styles/studio-control-recovery-overrides.css b/src/styles/studio-control-recovery-overrides.css
+index c7f6515..9e4f4f9 100644
+--- a/src/styles/studio-control-recovery-overrides.css
++++ b/src/styles/studio-control-recovery-overrides.css
+@@ -21,8 +21,8 @@ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"] [data-vt
+ }
+ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="standard"] { font-size: 16px; }
+ button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="compact"] { font-size: 11px; }
+-[data-vt-studio-icon-button="true"], .vt-studio-square-icon-button { display: grid !important; place-items: center !important; width: var(--vt-studio-control-height); height: var(--vt-studio-control-height); padding: 0 !important; }
+-[data-vt-studio-icon-button="true"] svg, .vt-studio-square-icon-button svg { display: block; width: var(--vt-studio-control-icon-size); height: var(--vt-studio-control-icon-size); margin: 0; }
++[data-vt-studio-square-icon-button="true"], .vt-studio-square-icon-button { display: grid !important; place-items: center !important; width: var(--vt-studio-control-height); height: var(--vt-studio-control-height); padding: 0 !important; }
++[data-vt-studio-square-icon-button="true"] svg, .vt-studio-square-icon-button svg { display: block; width: var(--vt-studio-control-icon-size); height: var(--vt-studio-control-icon-size); margin: 0; }
+ 
+ /* Bar toggle's center track owns the flexible middle cell; overflow is visible only for its value tooltip. */
+ .vt-studio-split-shell.vt-studio-value-toggle--bar {
+@@ -196,7 +196,7 @@ button[data-vt-studio-control="true"].vt-studio-44-choice.is-color-swap:is(.is-o
+ 
+ 
+ /* Regression recovery: icon-button perimeter and selected palette ownership. */
+-button[data-vt-studio-icon-button="true"]:not(.vt-studio-square-icon-button-group > button),
++button[data-vt-studio-square-icon-button="true"]:not(.vt-studio-square-icon-button-group > button),
+ button.vt-studio-square-icon-button:not(.vt-studio-square-icon-button-group > button) {
+   border: var(--vt-studio-control-stroke, 3px) solid #000;
+   border-radius: var(--vt-studio-control-radius, 6px);
+@@ -204,11 +204,11 @@ button.vt-studio-square-icon-button:not(.vt-studio-square-icon-button-group > bu
+ button[data-vt-studio-circle-icon-button="true"] {
+   border-radius: 50%;
+ }
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"][aria-pressed="true"],
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"][aria-pressed="true"],
+ .vt-studio-square-icon-button-group > button[aria-pressed="true"] {
+   background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+ }
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"][aria-pressed="true"] > [data-vt-studio-button-face],
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"][aria-pressed="true"] > [data-vt-studio-button-face],
+ .vt-studio-square-icon-button-group > button[aria-pressed="true"] > [data-vt-studio-button-face] {
+   background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+ }
+diff --git a/src/styles/studio-control-system.css b/src/styles/studio-control-system.css
+index 6d758f5..f6419bf 100644
+--- a/src/styles/studio-control-system.css
++++ b/src/styles/studio-control-system.css
+@@ -1350,8 +1350,8 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]:disab
+ }
+ 
+ button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button) > [data-vt-studio-button-face] { position:relative; z-index:1; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; gap:var(--vt-studio-space-unit, 4px); width:100%; min-width:0; max-width:100%; height:100%; min-height:100%; flex:1 1 auto; padding:0 10px; border:var(--vt-studio-control-stroke) solid #000; border-radius:var(--vt-studio-control-radius); background:var(--vt-studio-control-accent,var(--pair-a));  color:#000; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; font-size:var(--vt-studio-control-font-size,38px); font-weight:var(--vt-studio-control-font-weight,1000); line-height:var(--vt-studio-control-line-height,1); letter-spacing:var(--vt-studio-control-letter-spacing,-.02em); text-transform:var(--vt-studio-control-text-transform,uppercase); -webkit-text-stroke:var(--vt-studio-control-text-stroke,1px) currentColor; transform:none;  }
+-/* Compact text buttons follow the global row-fill default. Icon-only controls retain their fixed square geometry. */
+-button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not([data-icon-only="true"]) {
++/* Compact text buttons follow the global row-fill default; square icon buttons retain their fixed geometry. */
++button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not(.vt-studio-square-icon-button) {
+   box-sizing: border-box;
+   width: 100%;
+   min-width: 0;
+@@ -1359,7 +1359,7 @@ button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="
+   padding: 0; /* The shell owns geometry; the inner face owns the 8px text inset. */
+   flex: 1 1 auto;
+ }
+-button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not([data-icon-only="true"]) > [data-vt-studio-button-face] {
++button[data-vt-studio-button="true"][data-size="compact"]:not([data-split-left="true"]):not(.vt-studio-square-icon-button) > [data-vt-studio-button-face] {
+   box-sizing: border-box;
+   width: 100%;
+   min-width: 0;
+@@ -1414,33 +1414,31 @@ button[data-vt-studio-button="true"]:disabled { cursor:not-allowed; opacity:.5;
+ /* Selected faces switch to the secondary pair without changing geometry. */
+ 
+ button[data-vt-studio-button="true"][data-selected="true"] > [data-vt-studio-button-face], button[data-vt-studio-button="true"][aria-pressed="true"] > [data-vt-studio-button-face] { background:var(--vt-studio-control-secondary,var(--pair-b)); }
+-button[data-vt-studio-button="true"][data-icon-only="true"] { box-sizing:border-box; width:var(--vt-studio-control-height); min-width:var(--vt-studio-control-height); max-width:var(--vt-studio-control-height); aspect-ratio:1 / 1; flex:0 0 var(--vt-studio-control-height); }
+-button[data-vt-studio-button="true"][data-icon-only="true"] > [data-vt-studio-button-face] { box-sizing:border-box; width:100%; min-width:100%; max-width:100%; height:100%; padding:0; flex:0 0 100%; }
+ [data-vt-studio-button-icon] { display:grid; flex:0 0 auto; place-items:center; }
+ button[data-vt-studio-button="true"] [data-vt-studio-button-icon] svg { width:var(--vt-studio-control-icon-size,28px); height:var(--vt-studio-control-icon-size,28px); stroke-width:var(--vt-studio-control-icon-stroke,2.5); }
+ 
+-/* Icon buttons default to the large production preset: 38px/1.9 standard and 24px/2 compact.
++/* Square icon buttons default to the large production preset: 38px/1.9 standard and 24px/2 compact.
+    The current (28px/2.5, 18px/1.65) and moderate (34px/2.0588, 22px/1.35) values are opt-in presets. */
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v1"] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v1"] {
+   
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v2"] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v2"] {
+   
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v2"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v2"] > [data-vt-studio-button-face] {
+   background: var(--vt-studio-control-secondary, var(--pair-b));
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"] {
+   
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v3"][aria-pressed="true"] > [data-vt-studio-button-face] {
+   background: var(--vt-studio-control-secondary, var(--pair-b));
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v4"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v4"] > [data-vt-studio-button-face] {
+   background: #000;
+   color: var(--vt-studio-control-accent, var(--pair-a));
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-variant="v4"] [data-vt-studio-button-icon] svg {
++button[data-vt-studio-square-icon-button="true"][data-icon-variant="v4"] [data-vt-studio-button-icon] svg {
+   stroke: currentColor;
+ }
+ 
+@@ -1661,26 +1659,29 @@ textarea[data-vt-studio-control="true"][data-vt-studio-field-kind="textarea"] {
+ /* Square Icon Button interaction effects.
+    Geometry, press movement, palette pairing and focus remain owned by the canonical Studio button.
+    Effects are opt-in and decorate inner layers so transforms cannot overwrite the outer press transform. */
+-button[data-vt-studio-icon-button="true"].vt-studio-square-icon-button {
++button[data-vt-studio-square-icon-button="true"].vt-studio-square-icon-button {
+   box-sizing: border-box;
+   width: var(--vt-studio-control-height);
+   min-width: var(--vt-studio-control-height);
+   max-width: var(--vt-studio-control-height);
++  height: var(--vt-studio-control-height);
++  min-height: var(--vt-studio-control-height);
++  max-height: var(--vt-studio-control-height);
+   aspect-ratio: 1 / 1;
+   flex: 0 0 var(--vt-studio-control-height);
+   overflow: visible;
+   isolation: isolate;
+ }
+-button[data-vt-studio-icon-button="true"]:focus-visible {
++button[data-vt-studio-square-icon-button="true"]:focus-visible {
+   outline: var(--vt-studio-control-focus-outline-width) solid var(--vt-studio-control-secondary,var(--pair-b));
+   outline-offset: var(--vt-studio-control-focus-outline-offset);
+ }
+-button[data-vt-studio-icon-button="true"].vt-studio-square-icon-button > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"].vt-studio-square-icon-button > [data-vt-studio-button-face] {
+   position: relative;
+   border-radius: var(--vt-studio-control-radius);
+   overflow: hidden;
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-icon-stage] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-icon-stage] {
+   position: relative;
+   display: grid;
+   place-items: center;
+@@ -1689,18 +1690,18 @@ button[data-vt-studio-icon-button="true"] [data-vt-square-icon-stage] {
+   min-width: 0;
+   min-height: 0;
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-icon-current] {
+   display: grid;
+   place-items: center;
+   width: 100%;
+   height: 100%;
+   transform-origin: center;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-pop[data-pop="true"] [data-vt-square-icon-current],
+-button[data-vt-studio-icon-button="true"].is-effect-notification[data-notification-pulse="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-pop[data-pop="true"] [data-vt-square-icon-current],
++button[data-vt-studio-square-icon-button="true"].is-effect-notification[data-notification-pulse="true"] [data-vt-square-icon-current] {
+   animation: vt-studio-square-pop 180ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-notification[data-has-badge="true"] [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-notification[data-has-badge="true"] [data-vt-square-badge] {
+   position: absolute;
+   z-index: 3;
+   top: -5px;
+@@ -1721,36 +1722,36 @@ button[data-vt-studio-icon-button="true"].is-effect-notification[data-has-badge=
+   -webkit-text-stroke: 0;
+   pointer-events: none;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-notification[data-notification-pulse="true"] [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-notification[data-notification-pulse="true"] [data-vt-square-badge] {
+   animation: vt-studio-square-pop 220ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-notification[data-notification-pulse="true"]:not(:disabled) [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-notification[data-notification-pulse="true"]:not(:disabled) [data-vt-square-icon-current] {
+   animation: vt-studio-square-shake 320ms ease-in-out;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-notification [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-notification [data-vt-square-badge] {
+   max-width: min(44px, 70vw);
+   overflow: hidden;
+   text-overflow: clip;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-stage] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-stage] {
+   transform: rotate(-6deg);
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-stage] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-stage] {
+   transform: rotate(84deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-current] {
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-current] {
+   transform: rotate(-84deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-flip [data-vt-square-icon-stage],
+-button[data-vt-studio-icon-button="true"].is-effect-morph [data-vt-square-icon-stage] {
++button[data-vt-studio-square-icon-button="true"].is-effect-flip [data-vt-square-icon-stage],
++button[data-vt-studio-square-icon-button="true"].is-effect-morph [data-vt-square-icon-stage] {
+   perspective: 300px;
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-flip-inner],
+-button[data-vt-studio-icon-button="true"] [data-vt-square-morph-inner] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-flip-inner],
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-morph-inner] {
+   position: relative;
+   display: grid;
+   place-items: center;
+@@ -1759,8 +1760,8 @@ button[data-vt-studio-icon-button="true"] [data-vt-square-morph-inner] {
+   transform-style: preserve-3d;
+   
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-flip-face],
+-button[data-vt-studio-icon-button="true"] [data-vt-square-morph-face] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-flip-face],
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-morph-face] {
+   grid-area: 1 / 1;
+   display: grid;
+   place-items: center;
+@@ -1769,29 +1770,29 @@ button[data-vt-studio-icon-button="true"] [data-vt-square-morph-face] {
+   backface-visibility: hidden;
+   -webkit-backface-visibility: hidden;
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-flip-face="back"] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-flip-face="back"] {
+   transform: rotateY(180deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-flip[data-icon-active="true"] [data-vt-square-flip-inner] {
++button[data-vt-studio-square-icon-button="true"].is-effect-flip[data-icon-active="true"] [data-vt-square-flip-inner] {
+   transform: rotateY(180deg);
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-morph-face="back"] {
+   opacity: 0;
+   transform: scale(.5) rotate(-20deg);
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-morph[data-icon-active="true"] [data-vt-square-morph-face="front"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-morph[data-icon-active="true"] [data-vt-square-morph-face="front"] {
+   opacity: 0;
+   transform: scale(.5) rotate(20deg);
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-morph[data-icon-active="true"] [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-morph[data-icon-active="true"] [data-vt-square-morph-face="back"] {
+   opacity: 1;
+   transform: scale(1) rotate(0);
+ }
+ /* Tooltip and success labels use the same fixed-label tokens as input/textarea labels. */
+-button[data-vt-studio-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip],
+-button[data-vt-studio-icon-button="true"] [data-vt-square-success-label] {
++button[data-vt-studio-square-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip],
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-success-label] {
+   --vt-studio-fixed-label-height: 20px;
+   --vt-studio-fixed-label-font-size: 14px;
+   --vt-studio-fixed-label-stroke: 3px;
+@@ -1832,8 +1833,8 @@ button[data-vt-studio-icon-button="true"] [data-vt-square-success-label] {
+   transform-origin: bottom center;
+   
+ }
+-button[data-vt-studio-icon-button="true"][data-control-size="compact"].is-effect-tooltip [data-vt-square-tooltip],
+-button[data-vt-studio-icon-button="true"][data-control-size="compact"] [data-vt-square-success-label] {
++button[data-vt-studio-square-icon-button="true"][data-control-size="compact"].is-effect-tooltip [data-vt-square-tooltip],
++button[data-vt-studio-square-icon-button="true"][data-control-size="compact"] [data-vt-square-success-label] {
+   --vt-studio-fixed-label-height: 14px;
+   --vt-studio-fixed-label-font-size: 9px;
+   --vt-studio-fixed-label-stroke: 2px;
+@@ -1841,18 +1842,18 @@ button[data-vt-studio-icon-button="true"][data-control-size="compact"] [data-vt-
+   padding: 0 7px;
+   letter-spacing: .04em;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-tooltip:hover:not(:disabled) [data-vt-square-tooltip],
+-button[data-vt-studio-icon-button="true"].is-effect-tooltip:focus-visible [data-vt-square-tooltip] {
++button[data-vt-studio-square-icon-button="true"].is-effect-tooltip:hover:not(:disabled) [data-vt-square-tooltip],
++button[data-vt-studio-square-icon-button="true"].is-effect-tooltip:focus-visible [data-vt-square-tooltip] {
+   opacity: 1;
+   transform: translate(-50%,0) scale(1);
+ }
+-button[data-vt-studio-icon-button="true"][data-success="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"][data-success="true"] > [data-vt-studio-button-face] {
+   background: var(--vt-studio-control-secondary,var(--pair-b));
+ }
+-button[data-vt-studio-icon-button="true"][data-success="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"][data-success="true"] [data-vt-square-icon-current] {
+   animation: vt-studio-square-pop 220ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"][data-success="true"] [data-vt-square-success-label] {
++button[data-vt-studio-square-icon-button="true"][data-success="true"] [data-vt-square-success-label] {
+   opacity: 1;
+   transform: translate(-50%,0) scale(1);
+ }
+@@ -1867,18 +1868,18 @@ button[data-vt-studio-icon-button="true"][data-success="true"] [data-vt-square-s
+   40%,80% { transform: translateX(1.5px); }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  button[data-vt-studio-icon-button="true"] *,
+-  button[data-vt-studio-icon-button="true"]::before {
++  button[data-vt-studio-square-icon-button="true"] *,
++  button[data-vt-studio-square-icon-button="true"]::before {
+     animation: none !important;
+     
+   }
+-  button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-stage],
+-  button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-stage],
+-  button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-current] {
++  button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-icon-stage],
++  button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-stage],
++  button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-icon-current] {
+     transform: none;
+   }
+-  button[data-vt-studio-icon-button="true"].is-effect-tooltip:hover [data-vt-square-tooltip],
+-  button[data-vt-studio-icon-button="true"].is-effect-tooltip:focus-visible [data-vt-square-tooltip] {
++  button[data-vt-studio-square-icon-button="true"].is-effect-tooltip:hover [data-vt-square-tooltip],
++  button[data-vt-studio-square-icon-button="true"].is-effect-tooltip:focus-visible [data-vt-square-tooltip] {
+     transform: translate(-50%,0);
+   }
+ }
+@@ -2279,14 +2280,14 @@ button[data-vt-studio-circle-icon-button="true"] > [data-vt-studio-button-face]
+ 
+ 
+ /* Studio square-button motion family — scoped to the canonical Studio Controls primitive. */
+-button[data-vt-studio-icon-button="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"] > [data-vt-studio-button-face] {
+   position: relative;
+   isolation: isolate;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face] {
+   animation: vt-studio-heart-face 420ms ease-out both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face]::after {
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face]::after {
+   content: "";
+   position: absolute;
+   z-index: 4;
+@@ -2295,22 +2296,22 @@ button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="
+   pointer-events: none;
+   animation: vt-studio-square-ripple 460ms cubic-bezier(.16,1,.3,1) both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg path,
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg polygon {
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg path,
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg polygon {
+   animation: vt-studio-heart-fill 420ms ease-out both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] {
+   animation: vt-studio-square-pop 220ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-like [data-vt-square-icon-current],
+-button[data-vt-studio-icon-button="true"].is-effect-like [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-like [data-vt-square-icon-current],
++button[data-vt-studio-square-icon-button="true"].is-effect-like [data-vt-square-badge] {
+   transform-origin: center;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-icon-current],
+-button[data-vt-studio-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-icon-current],
++button[data-vt-studio-square-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-badge] {
+   animation: vt-studio-square-pop 220ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-like[data-has-badge="true"] [data-vt-square-badge] {
++button[data-vt-studio-square-icon-button="true"].is-effect-like[data-has-badge="true"] [data-vt-square-badge] {
+   position: absolute;
+   z-index: 3;
+   top: -5px;
+@@ -2330,47 +2331,47 @@ button[data-vt-studio-icon-button="true"].is-effect-like[data-has-badge="true"]
+   text-transform: none;
+   pointer-events: none;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle > [data-vt-studio-button-face] {
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] > [data-vt-studio-button-face] {
+   background: #000 !important;
+   color: var(--pair-a);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-inner] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-inner] {
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-inner] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-inner] {
+   transform: rotate(180deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="front"],
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="front"],
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="back"] {
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-unlock [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-download [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-unlock [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download [data-vt-square-morph-face="back"] {
+   opacity: 0;
+   transform: scale(.72);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-face="front"],
+-button[data-vt-studio-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="front"],
+-button[data-vt-studio-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="front"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-face="front"],
++button[data-vt-studio-square-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="front"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="front"] {
+   opacity: 0;
+   transform: scale(.72) rotate(-25deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-rotated-toggle[data-icon-active="true"] [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="back"] {
+   opacity: 1;
+   transform: scale(1) rotate(0);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"] svg,
+-button[data-vt-studio-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="back"] svg {
++button[data-vt-studio-square-icon-button="true"].is-effect-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"] svg,
++button[data-vt-studio-square-icon-button="true"].is-effect-download[data-icon-active="true"] [data-vt-square-morph-face="back"] svg {
+   animation: vt-studio-square-pop 240ms cubic-bezier(.2,.8,.2,1);
+ }
+ /* Tooltip follows the compact fixed-label-box scale, not a generic oversized bubble. */
+-button[data-vt-studio-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip] {
++button[data-vt-studio-square-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip] {
+   box-sizing: border-box;
+   min-height: 28px;
+   padding: 6px 8px;
+@@ -2386,7 +2387,7 @@ button[data-vt-studio-icon-button="true"].is-effect-tooltip [data-vt-square-tool
+   text-transform: uppercase;
+   white-space: nowrap;
+ }
+-button[data-vt-studio-icon-button="true"][data-size="compact"].is-effect-tooltip [data-vt-square-tooltip] {
++button[data-vt-studio-square-icon-button="true"][data-size="compact"].is-effect-tooltip [data-vt-square-tooltip] {
+   min-height: 24px;
+   padding: 4px 6px;
+   font-size: 12px;
+@@ -2405,17 +2406,17 @@ button[data-vt-studio-icon-button="true"][data-size="compact"].is-effect-tooltip
+   18%, 62% { fill: var(--vt-studio-control-secondary, var(--pair-b)); }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face],
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face]::after,
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg,
+-  button[data-vt-studio-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-icon-current],
+-  button[data-vt-studio-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-badge] {
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face],
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] > [data-vt-studio-button-face]::after,
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] svg,
++  button[data-vt-studio-square-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-icon-current],
++  button[data-vt-studio-square-icon-button="true"].is-effect-like[data-notification-pulse="true"] [data-vt-square-badge] {
+     animation: none !important;
+   }
+ }
+ 
+-button[data-vt-studio-icon-button="true"].is-effect-unlock[data-icon-active="true"] > [data-vt-studio-button-face],
+-button[data-vt-studio-icon-button="true"].is-effect-download[data-icon-active="true"] > [data-vt-studio-button-face] {
++button[data-vt-studio-square-icon-button="true"].is-effect-unlock[data-icon-active="true"] > [data-vt-studio-button-face],
++button[data-vt-studio-square-icon-button="true"].is-effect-download[data-icon-active="true"] > [data-vt-studio-button-face] {
+   background: var(--vt-studio-control-secondary, var(--pair-b)) !important;
+   color: var(--vt-studio-control-accent, var(--pair-a));
+   
+@@ -2429,18 +2430,18 @@ button[data-vt-studio-icon-button="true"].is-effect-download[data-icon-active="t
+ 
+ 
+ /* Canonical feature icon motions; animation stays on inner icon layers. */
+-button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"] [data-vt-square-icon-current],
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] {
++button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"] [data-vt-square-icon-current],
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-pop="true"] [data-vt-square-icon-current] {
+   animation: vt-studio-square-pop 240ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
+-button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path {
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path {
+   animation: vt-studio-heart-fill 3s linear both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::before,
+-button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::before,
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
++button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::before,
++button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::before,
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
+   content: "";
+   position: absolute;
+   z-index: 5;
+@@ -2451,16 +2452,16 @@ button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-
+   opacity: 1;
+   animation: vt-studio-square-ripple-heavy 1.15s cubic-bezier(.16,1,.3,1) both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
++button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
+   border-width: 3px;
+   animation-delay: 140ms;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-icon-current] svg {
++button[data-vt-studio-square-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-icon-current] svg {
+   transform-origin: 50% 12%;
+   animation: vt-studio-bell-ring 620ms ease-in-out;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"]::after {
++button[data-vt-studio-square-icon-button="true"].is-effect-bell-ring[data-pop="true"]::after {
+   content: "";
+   position: absolute;
+   inset: -2px;
+@@ -2469,7 +2470,7 @@ button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"]::
+   pointer-events: none;
+   animation: vt-studio-square-ripple 520ms ease-out both;
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-square-alert-dot] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-alert-dot] {
+   position: absolute;
+   z-index: 4;
+   top: 5px;
+@@ -2481,35 +2482,35 @@ button[data-vt-studio-icon-button="true"] [data-vt-square-alert-dot] {
+   background: var(--vt-studio-control-secondary,var(--pair-b));
+   pointer-events: none;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-alert-dot] {
++button[data-vt-studio-square-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-alert-dot] {
+   animation: vt-studio-square-pop 260ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-like[data-pop="true"] [data-vt-square-icon-current] svg {
++button[data-vt-studio-square-icon-button="true"].is-effect-like[data-pop="true"] [data-vt-square-icon-current] svg {
+   animation: vt-studio-like-pop 280ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-refresh[data-pop="true"] [data-vt-square-icon-current] svg {
++button[data-vt-studio-square-icon-button="true"].is-effect-refresh[data-pop="true"] [data-vt-square-icon-current] svg {
+   animation: vt-studio-refresh-spin 460ms cubic-bezier(.2,.8,.2,1);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-sun-moon [data-vt-square-morph-face],
+-button[data-vt-studio-icon-button="true"].is-effect-lock-unlock [data-vt-square-morph-face],
+-button[data-vt-studio-icon-button="true"].is-effect-download-success [data-vt-square-morph-face] {
++button[data-vt-studio-square-icon-button="true"].is-effect-sun-moon [data-vt-square-morph-face],
++button[data-vt-studio-square-icon-button="true"].is-effect-lock-unlock [data-vt-square-morph-face],
++button[data-vt-studio-square-icon-button="true"].is-effect-download-success [data-vt-square-morph-face] {
+   
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-sun-moon[data-icon-active="true"] [data-vt-square-morph-face="front"],
+-button[data-vt-studio-icon-button="true"].is-effect-lock-unlock[data-icon-active="true"] [data-vt-square-morph-face="front"],
+-button[data-vt-studio-icon-button="true"].is-effect-download-success[data-icon-active="true"] [data-vt-square-morph-face="front"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-sun-moon[data-icon-active="true"] [data-vt-square-morph-face="front"],
++button[data-vt-studio-square-icon-button="true"].is-effect-lock-unlock[data-icon-active="true"] [data-vt-square-morph-face="front"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download-success[data-icon-active="true"] [data-vt-square-morph-face="front"] {
+   opacity: 0;
+   transform: scale(.65) rotate(-18deg);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-sun-moon[data-icon-active="true"] [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-lock-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-download-success[data-icon-active="true"] [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-sun-moon[data-icon-active="true"] [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-lock-unlock[data-icon-active="true"] [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download-success[data-icon-active="true"] [data-vt-square-morph-face="back"] {
+   opacity: 1;
+   transform: scale(1) rotate(0);
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-sun-moon [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-lock-unlock [data-vt-square-morph-face="back"],
+-button[data-vt-studio-icon-button="true"].is-effect-download-success [data-vt-square-morph-face="back"] {
++button[data-vt-studio-square-icon-button="true"].is-effect-sun-moon [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-lock-unlock [data-vt-square-morph-face="back"],
++button[data-vt-studio-square-icon-button="true"].is-effect-download-success [data-vt-square-morph-face="back"] {
+   opacity: 0;
+   transform: scale(.65) rotate(18deg);
+ }
+@@ -2523,12 +2524,12 @@ button[data-vt-studio-icon-button="true"].is-effect-download-success [data-vt-sq
+   100% { inset: -16px; opacity: 0; border-width: 3px; }
+ }
+ /* Unlock motion belongs exclusively to the shackle; the lock body remains fixed. */
+-button[data-vt-studio-icon-button="true"] [data-vt-lock-shackle] {
++button[data-vt-studio-square-icon-button="true"] [data-vt-lock-shackle] {
+   transform-box: view-box;
+   transform-origin: 7px 10px;
+   
+ }
+-button[data-vt-studio-icon-button="true"] [data-vt-lock-shackle].is-unlocked {
++button[data-vt-studio-square-icon-button="true"] [data-vt-lock-shackle].is-unlocked {
+   transform: rotate(32deg) translate(1px,-1px);
+ }
+ @keyframes vt-studio-bell-ring {
+@@ -2552,12 +2553,12 @@ button[data-vt-studio-icon-button="true"] [data-vt-lock-shackle].is-unlocked {
+ }
+ 
+ @media (prefers-reduced-motion: reduce) {
+-  button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::before,
+-  button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::before,
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after,
+-  button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"]::after,
+-  button[data-vt-studio-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-alert-dot] {
++  button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::before,
++  button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::before,
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after,
++  button[data-vt-studio-square-icon-button="true"].is-effect-bell-ring[data-pop="true"]::after,
++  button[data-vt-studio-square-icon-button="true"].is-effect-bell-ring[data-pop="true"] [data-vt-square-alert-dot] {
+     animation: none !important;
+   }
+ }
+@@ -2573,29 +2574,29 @@ button[data-vt-studio-icon-button="true"] [data-vt-lock-shackle].is-unlocked {
+ 
+ 
+ /* Follow-up visual certification: icon geometry, fixed-label parity, and lingering heart feedback. */
+-button[data-vt-studio-icon-button="true"][data-icon-preset="lock-unlock"] [data-vt-square-morph-face] svg { overflow: visible; }
+-button[data-vt-studio-icon-button="true"][data-icon-preset="lock-unlock"] [data-vt-square-morph-face] [data-vt-lock-shackle] {
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="lock-unlock"] [data-vt-square-morph-face] svg { overflow: visible; }
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="lock-unlock"] [data-vt-square-morph-face] [data-vt-lock-shackle] {
+   transform-box: view-box; transform-origin: 12px 10px; 
+ }
+-button[data-vt-studio-icon-button="true"][data-icon-preset="sun-moon"] [data-vt-square-morph-face] svg { width: 100%; height: 100%; overflow: visible; }
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="sun-moon"] [data-vt-square-morph-face] svg { width: 100%; height: 100%; overflow: visible; }
+ /* Tooltips use the exact fixed-label token values, by size. */
+-button[data-vt-studio-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip],
+-button[data-vt-studio-icon-button="true"] [data-vt-square-success-label] {
++button[data-vt-studio-square-icon-button="true"].is-effect-tooltip [data-vt-square-tooltip],
++button[data-vt-studio-square-icon-button="true"] [data-vt-square-success-label] {
+   min-height: 20px; padding: 0 10px; border: 3px solid #000; border-radius: 6px;
+   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+   font-size: 14px; font-weight: 1000; line-height: 1; letter-spacing: .055em; text-transform: uppercase; -webkit-text-stroke: 0; white-space: nowrap; overflow: hidden; text-overflow: clip;
+ }
+-button[data-vt-studio-icon-button="true"][data-size="compact"].is-effect-tooltip [data-vt-square-tooltip],
+-button[data-vt-studio-icon-button="true"][data-size="compact"] [data-vt-square-success-label] {
++button[data-vt-studio-square-icon-button="true"][data-size="compact"].is-effect-tooltip [data-vt-square-tooltip],
++button[data-vt-studio-square-icon-button="true"][data-size="compact"] [data-vt-square-success-label] {
+   min-height: 14px; padding: 0 7px; border-width: 2px; border-radius: 4px; font-size: 9px;
+ }
+ /* Opaque black heart fill for 3s, then a slow 1.2s return to outline. */
+-button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
+-button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path {
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
++button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path {
+   animation: vt-studio-heart-fill-linger 4.2s ease-out both;
+ }
+-button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
+-button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
++button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
++button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after {
+   inset: -2px; border-width: 4px; opacity: .92;
+   
+   animation: vt-studio-square-ripple-heavy 900ms cubic-bezier(.12,.7,.18,1) both;
+@@ -2607,10 +2608,10 @@ button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-
+   100% { opacity: 0; transform: scale(1.24); }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
+-  button[data-vt-studio-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path,
+-  button[data-vt-studio-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
+-  button[data-vt-studio-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after { animation-duration: .01ms !important; }
++  button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-heart-pop[data-pop="true"] svg path,
++  button[data-vt-studio-square-icon-button="true"][data-icon-preset="heart"].is-effect-pop-on-activation[data-pop="true"] svg path,
++  button[data-vt-studio-square-icon-button="true"].is-effect-heart-pop[data-pop="true"]::after,
++  button[data-vt-studio-square-icon-button="true"].is-effect-pop-on-activation[data-icon-preset="heart"][data-pop="true"]::after { animation-duration: .01ms !important; }
+ }
+ 
+ 
+@@ -2624,7 +2625,7 @@ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"] {
+ }
+ 
+ /* Remove legacy offset-face layers; approved square-icon effects remain opt-in and local. */
+-button[data-vt-studio-button="true"]:not([data-vt-studio-icon-button="true"])::before {
++button[data-vt-studio-button="true"]:not([data-vt-studio-square-icon-button="true"])::before {
+   content: none !important;
+   display: none !important;
+ }
+@@ -2775,7 +2776,7 @@ button[data-vt-studio-button="true"] [data-vt-studio-split-label] > * {
+    Keep approved square-icon after-layer animation hooks intact. */
+ button[data-vt-studio-button="true"]::before,
+ button[data-vt-studio-control="true"][data-vt-studio-action-button="true"]::before,
+-[data-vt-studio-control]:not(button[data-vt-studio-icon-button="true"])::before,
++[data-vt-studio-control]:not(button[data-vt-studio-square-icon-button="true"])::before,
+ .vt-studio-split-left-badge::before,
+ .vt-studio-split-left-badge::after,
+ .vt-studio-split-right-badge::before,
+@@ -5265,7 +5266,7 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
+   --vt-icon-group-radius: 2px;
+ }
+ 
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"],
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"],
+ .vt-studio-square-icon-button-group > .vt-studio-square-icon-button,
+ .vt-studio-square-icon-button-group > button {
+   box-sizing: border-box;
+@@ -5287,14 +5288,14 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
+ 
+ /* Outer corners of the joined group must match the shell radius so the fill
+    does not produce sharp right-angle corners inside the rounded border. */
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"]:first-child,
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"]:first-child,
+ .vt-studio-square-icon-button-group > .vt-studio-square-icon-button:first-child,
+ .vt-studio-square-icon-button-group > button:first-child {
+   border-top-left-radius: var(--vt-icon-group-radius);
+   border-bottom-left-radius: var(--vt-icon-group-radius);
+ }
+ 
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"]:last-child,
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"]:last-child,
+ .vt-studio-square-icon-button-group > .vt-studio-square-icon-button:last-child,
+ .vt-studio-square-icon-button-group > button:last-child {
+   border-right: 0 !important;
+@@ -5302,7 +5303,7 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
+   border-bottom-right-radius: var(--vt-icon-group-radius);
+ }
+ 
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"] > [data-vt-studio-button-face],
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"] > [data-vt-studio-button-face],
+ .vt-studio-square-icon-button-group > .vt-studio-square-icon-button > [data-vt-studio-button-face] {
+   width: 100%;
+   height: 100%;
+@@ -5322,11 +5323,11 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
+   border-bottom-right-radius: var(--vt-icon-group-radius, 6px) !important;
+ }
+ .vt-studio-square-icon-button-group > button,
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"] {
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"] {
+   overflow: visible !important;
+ }
+ 
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"]:focus-visible,
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"]:focus-visible,
+ .vt-studio-square-icon-button-group > .vt-studio-square-icon-button:focus-visible,
+ .vt-studio-square-icon-button-group > button:focus-visible {
+   outline: calc(var(--vt-icon-group-stroke) * var(--vt-studio-focus-outline-width-ratio, 0.65))
+@@ -5335,7 +5336,7 @@ button[data-vt-studio-play-pause="true"][aria-pressed="true"] > [data-vt-studio-
+   z-index: 1;
+ }
+ 
+-.vt-studio-square-icon-button-group > [data-vt-studio-icon-button="true"]:disabled,
++.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"]:disabled,
+ .vt-studio-square-icon-button-group > button:disabled {
+   opacity: 0.5;
+   cursor: not-allowed;
+@@ -6716,7 +6717,7 @@ button.vt-studio-circle-icon-button > [data-vt-studio-button-face] {
+ }
+ 
+ /* A joined icon toolbar is always a single horizontal row; each face remains square. */
+-div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"] {
++div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] {
+   box-sizing: border-box;
+   display: inline-flex;
+   flex-direction: row;
+@@ -6729,7 +6730,7 @@ div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"]
+   height: var(--vt-icon-group-size, 44px);
+   min-height: var(--vt-icon-group-size, 44px);
+ }
+-div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"] > button {
++div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button {
+   box-sizing: border-box;
+   display: inline-flex;
+   flex: 0 0 var(--vt-icon-group-size, 44px);
+@@ -6740,17 +6741,17 @@ div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"]
+   min-height: var(--vt-icon-group-size, 44px);
+   margin: 0;
+ }
+-div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"] > button > [data-vt-studio-button-face] {
++div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button > [data-vt-studio-button-face] {
+   box-sizing: border-box;
+   width: 100%;
+   height: 100%;
+   border: 0;
+   border-radius: 0;
+ }
+-div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"] > button:first-child > [data-vt-studio-button-face] {
++div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:first-child > [data-vt-studio-button-face] {
+   border-radius: var(--vt-icon-group-radius, 6px) 0 0 var(--vt-icon-group-radius, 6px);
+ }
+-div.vt-studio-square-icon-button-group[data-vt-studio-icon-button-group="true"] > button:last-child > [data-vt-studio-button-face] {
++div.vt-studio-square-icon-button-group[data-vt-studio-square-icon-button-group="true"] > button:last-child > [data-vt-studio-button-face] {
+   border-radius: 0 var(--vt-icon-group-radius, 6px) var(--vt-icon-group-radius, 6px) 0;
+ }
+ 
+@@ -6919,3 +6920,16 @@ button.vt-studio-resource-split-button.is-active {
+   height: var(--vt-top-split-stroke, var(--vt-studio-control-stroke, 3px));
+   background: #000;
+ }
++
++
++/* Check and X boxes are always square; circular geometry is reserved for radio controls. */
++button.vt-studio-44-choice.is-checkbox {
++  width: var(--vt-studio-control-height, 44px);
++  min-width: var(--vt-studio-control-height, 44px);
++  max-width: var(--vt-studio-control-height, 44px);
++  height: var(--vt-studio-control-height, 44px);
++  min-height: var(--vt-studio-control-height, 44px);
++  max-height: var(--vt-studio-control-height, 44px);
++  aspect-ratio: 1 / 1;
++  border-radius: var(--vt-studio-control-radius, 6px);
++}
+diff --git a/src/styles/studio-control-value-toggles.css b/src/styles/studio-control-value-toggles.css
+index 63535f1..711057e 100644
+--- a/src/styles/studio-control-value-toggles.css
++++ b/src/styles/studio-control-value-toggles.css
+@@ -473,3 +473,17 @@
+ .vt-studio-value-toggle--bar > [data-vt-studio-split-rail][data-rail="end"] {
+   border-radius: 0 var(--vt-studio-control-radius, 6px) var(--vt-studio-control-radius, 6px) 0;
+ }
++
++
++/* Arrow, side, double-side, and bar toggles all import the same global Focus Mode defaults. */
++.vt-studio-split-shell.vt-studio-value-toggle:not(.vt-studio-value-toggle--nested):focus-within,
++.vt-studio-value-toggle--double:focus-within {
++  outline: var(--vt-toggle-focus-outline, calc(var(--vt-studio-control-stroke, 3px) * .65) solid var(--pair-b));
++  outline-offset: var(--vt-toggle-focus-outline-offset, 0px);
++}
++.vt-studio-split-shell.vt-studio-value-toggle:focus-within > [data-vt-studio-split-label],
++.vt-studio-value-toggle--double:focus-within .vt-studio-value-toggle__face {
++  background: var(--vt-toggle-focus-fill, color-mix(in srgb, var(--pair-a) 15%, white));
++  color: var(--vt-toggle-focus-text, #000);
++  -webkit-text-stroke-color: var(--vt-toggle-focus-text, #000);
++}

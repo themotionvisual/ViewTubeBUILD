@@ -3,6 +3,14 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const ACTIVE_STATUS = "ACTIVE";
+// Only governing document classes claim primary authority for a concern.
+// Supporting specifications, references, plans and audits may share that concern.
+const AUTHORITY_CLASSES = new Set([
+  "CONSTITUTION",
+  "PRODUCT_ARCHITECTURE",
+  "PROGRAM",
+  "DOMAIN_AUTHORITY",
+]);
 const CORE_METADATA_PATHS = new Set([
   "docs/governance/DOCUMENTATION.md",
   "docs/governance/VERIFICATION.md",
@@ -53,7 +61,7 @@ export const validateDocumentRegistry = (registry) => {
       }
     }
 
-    if (entry?.status === ACTIVE_STATUS && entry?.concern) {
+    if (entry?.status === ACTIVE_STATUS && entry?.concern && AUTHORITY_CLASSES.has(entry?.class)) {
       const current = activeByConcern.get(entry.concern) || [];
       current.push(entry);
       activeByConcern.set(entry.concern, current);

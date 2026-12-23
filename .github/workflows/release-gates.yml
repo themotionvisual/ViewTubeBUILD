@@ -2,12 +2,17 @@ name: ViewTube release gates
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - master/consolidated-feature-integration
+      - fix/studio-controls-regression-recovery-2026-10-31
   push:
     branches:
       - main
       - integration/**
       - codex/**
+      - master/consolidated-feature-integration
+      - fix/studio-controls-regression-recovery-2026-10-31
 
 concurrency:
   group: release-gates-${{ github.ref }}
@@ -26,21 +31,66 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run test:studio-primitive-registry
+      - run: npm run test:studio-controls-stage2
+      - run: npm run audit:studio-work
+      - name: Generate Studio source, consumer, and CSS ownership report
+        run: npm run audit:studio-primitive-registry
+      - name: Generate Stage 2 Studio Controls inventory and dependency map
+        run: npm run audit:studio-controls-stage2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-primitive-registry-${{ github.sha }}
+          path: reports/studio-primitive-registry/
+          if-no-files-found: ignore
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studio-controls-stage2-inventory-${{ github.sha }}
+          path: reports/studio-controls-stage2/
+          if-no-files-found: ignore
+          retention-days: 14
+      - run: npm run test:studio-component-grid-css
+      - run: npm run audit:confirmed-catalog
+      - run: npm run check:src-governance
+      - run: npm run test:confirmed-library-layout
+      - run: node --test scripts/audit/studio-control-motion.test.mjs
+      - run: node --test scripts/audit/release-gates-dependencies.test.mjs
       - run: git diff --check
       - run: npm run check:routes
       - run: npm run check:css
       - run: npm run check:quarantine
-      - run: npm run check:src-governance
       - run: npm run check:privacy-src
       - run: npm run test:ai-systems-governance
       - run: npm run test:ai-systems-herald
       - run: npm run test:brain-runtime-snapshot
       - run: npm run audit:ai-systems
+      - run: npm run test:convergence-governance
+
+
+  conversation_handoff_contract:
+    name: conversation-handoff-contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:conversation-handoff-contract
+      - run: npm run test:document-system
+      - run: npm run audit:documents
+
 
   focused_contracts:
     name: focused-contracts
@@ -52,8 +102,67 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Test Studio Data Visual analytics module
+        run: npx vitest run src/components/StudioDataVisualAnalyticsModule.test.ts
+      - name: Verify split button perimeter and field surface contract
+        run: |
+          node --test scripts/audit/studio-split-foundation.test.mjs
+          node --test scripts/audit/studio-split-visual-contract.test.mjs
+          npx vitest run src/studio-ui/primitives/StudioControls.test.tsx
+      - run: npm run test:public-page-resolver
+      - run: npm run test:vault-operation-store
+      - run: npm run test:vault-workspace
+      - name: Verify Vault notes export
+        run: npx vitest run src/services/__tests__/vaultScratchpadExport.test.ts
+      - name: Verify Vault Inspector and workspace consolidation
+        run: npx vitest run src/views/CreatorVaultOS.selection-toolbar.test.ts
+      - name: Verify Studio counter and dropdown regression contracts
+        run: |
+          npm run studio:tokens
+          git diff --exit-code -- src/styles/studio-control-vars.generated.css
+          node --test scripts/audit/studio-counter-dropdown-regression.test.mjs
+      - run: npm run test:studio-controls
       - run: npm run test:focused
+      - run: npm run test:unified-diagnostics
       - run: npm run account:test
+
+  gemini_governance:
+    name: gemini-governance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:ai-generation-callers
+      - name: Generate exact-commit Gemini caller inventory
+        run: npm run audit:ai-generation-callers > "$RUNNER_TEMP/ai-generation-callers.json"
+      - run: npx vitest run src/context/geminiKeyValidation.test.ts src/context/GeminiKeyContext.test.ts src/context/GeminiKeyContext.runtime.test.tsx src/services/__tests__/geminiModelGovernance.test.ts src/services/__tests__/geminiCustomKeyAccess.test.ts src/services/CollabEngine.test.ts src/services/brain/CoreGateway.contract.test.ts src/services/brain/__tests__/BrainModelGatewayBoundary.test.ts src/services/brain/__tests__/assetModelRunner.test.ts src/services/brain/assetStrategies/commentReply.test.ts src/services/brain/assetStrategies/videoPublisherSeo.test.ts src/services/brain/assetStrategies/tagSuggestions.test.ts src/services/brain/assetStrategies/educationalTimestamps.test.ts src/services/brain/commentEngagement.test.ts src/services/__tests__/scriptGenerationGateway.test.ts src/services/brain/__tests__/pinnedCommentDraft.test.ts src/services/asset-engine/GenerationWorkflow.test.ts src/services/operations/OperationRecord.test.ts src/services/brain/__tests__/brainProviderArchitectureGuard.test.ts src/services/channelPlanningIntelligence.test.ts src/services/projectPlanningIntelligence.test.ts
+      - name: Verify the model catalogue against the installed SDK
+        run: npm run test:gemini-sdk
+      - name: Upload Gemini caller inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-caller-inventory-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/ai-generation-callers.json
+          if-no-files-found: error
+
+  calendar_contracts:
+    name: calendar-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run src/services/calendar/projectCalendarEvents.test.ts src/services/calendar/calendarScheduleInteractions.test.ts src/components/projects/ProjectPlannerCalendar.studio-primitives.test.tsx
 
   full_suite:
     name: full-suite
@@ -128,3 +237,16 @@ jobs:
             exit 1
           }
           npm run smoke:local
+
+  brain_quality_loop:
+    name: brain-quality-loop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:brain-quality-loop-contract
+      - run: npm run test:brain-quality-loop

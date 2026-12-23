@@ -1,0 +1,362 @@
+/* Editable split shells expose no saturated primary backing fill.
+   Their nested [data-vt-studio-split-field] surfaces own the resting field tint;
+   the outer shell remains transparent so rounding cannot reveal a primary strip. */
+html body .vt-studio-split-text-input,
+html body .vt-studio-side-text-counter {
+  background: transparent !important;
+}
+
+/* Text fields share the Studio border/focus contract without geometry movement. */
+input[data-vt-studio-control="true"],
+textarea[data-vt-studio-control="true"],
+[data-vt-studio-control="true"] input,
+[data-vt-studio-control="true"] textarea {
+  box-sizing: border-box;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  outline: none;
+
+}
+input[data-vt-studio-control="true"]:focus-visible,
+textarea[data-vt-studio-control="true"]:focus-visible,
+[data-vt-studio-control="true"] input:focus-visible,
+[data-vt-studio-control="true"] textarea:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * .65) solid var(--vt-studio-control-secondary, var(--pair-b));
+  outline-offset: 0;
+
+}
+
+
+/* Canonical field corrections — text stroke is independent of border stroke. */
+[data-vt-studio-control="true"]:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea
+) {
+  --vt-field-primary: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  --vt-field-secondary: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  box-sizing: border-box;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-field-fill-rest, color-mix(in srgb, white 50%, var(--vt-field-primary) 50%));
+  color: var(--vt-field-primary);
+  -webkit-text-fill-color: var(--vt-field-primary);
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: var(--vt-studio-control-font-weight, 1000);
+  text-transform: var(--vt-studio-control-text-transform, uppercase);
+  letter-spacing: var(--vt-studio-control-letter-spacing, 0);
+  outline: none;
+
+}
+
+/* Multiline text keeps its own type size and thin text stroke at every state. */
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  font-size: var(--vt-studio-textarea-standard-font-size, 18px);
+  line-height: var(--vt-studio-textarea-standard-line-height, 1.25);
+  -webkit-text-stroke: var(--vt-studio-textarea-standard-text-stroke, 0.5px) var(--vt-field-primary, var(--pair-a, #36e0f6));
+  min-height: var(--vt-studio-textarea-min-height, 92px);
+  resize: vertical;
+}
+html body textarea[data-vt-studio-control="true"][data-size="compact"],
+html body [data-vt-studio-control="true"] textarea[data-size="compact"] {
+  font-size: var(--vt-studio-textarea-compact-font-size, 14px);
+  line-height: var(--vt-studio-textarea-compact-line-height, 1.3);
+  -webkit-text-stroke: var(--vt-studio-textarea-compact-text-stroke, 0.35px) var(--vt-field-primary, var(--pair-a, #36e0f6));
+}
+
+/* Focused entered text is black; the control outline remains secondary. */
+[data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+[data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  color: #000;
+  -webkit-text-fill-color: #000;
+  outline: calc(var(--vt-studio-control-stroke, 3px) * 0.65) solid var(--vt-field-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+
+}
+[data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible) {
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) #000;
+}
+textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+[data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  -webkit-text-stroke: var(--vt-studio-textarea-standard-text-stroke, 0.5px) #000;
+}
+textarea[data-vt-studio-control="true"][data-size="compact"]:is(:focus, :focus-visible),
+[data-vt-studio-control="true"] textarea[data-size="compact"]:is(:focus, :focus-visible) {
+  -webkit-text-stroke: var(--vt-studio-textarea-compact-text-stroke, 0.35px) #000;
+}
+
+/* Floating label chip follows black focused/raised typography without repainting the field outline. */
+.vt-studio-floating-field > :is(input, textarea):is(:focus, :focus-visible) + .vt-studio-floating-field-label,
+.vt-studio-floating-field > :is(input, textarea):not(:placeholder-shown) + .vt-studio-floating-field-label {
+  color: #000;
+  -webkit-text-stroke: 0.5px #000;
+  border-color: #000;
+}
+.vt-studio-floating-field > :is(input, textarea):is(:focus, :focus-visible) + .vt-studio-floating-field-label {
+  outline-color: #000;
+}
+
+/* =============================================================================
+   HARD SEPARATION: single-line input type ≠ textarea type ≠ floating label
+   - Labels:   .vt-studio-floating-field-label (sized independently in system CSS)
+   - Textarea: 18 / 14 only on <textarea>
+   - Input:    38 / 24 / 10 on <input> only
+   ============================================================================= */
+
+/* Textarea only — never use these tokens on <input>. */
+html body textarea[data-vt-studio-control="true"],
+html body textarea[data-vt-studio-control="true"][data-vt-studio-field-kind="textarea"] {
+  font-size: var(--vt-studio-textarea-standard-font-size, 18px);
+  line-height: var(--vt-studio-textarea-standard-line-height, 1.25);
+}
+html body textarea[data-vt-studio-control="true"][data-size="compact"],
+html body textarea[data-vt-studio-control="true"][data-vt-studio-field-kind="textarea"][data-size="mini"],
+html body textarea[data-vt-studio-control="true"][data-size="mini"] {
+  font-size: var(--vt-studio-textarea-mini-font-size, 17.5px);
+  -webkit-text-stroke: var(--vt-studio-textarea-mini-text-stroke, 0.4px) var(--vt-field-primary, var(--pair-a, #36e0f6));
+}
+html body textarea[data-vt-studio-control="true"][data-vt-studio-field-kind="textarea"][data-size="compact"] {
+  font-size: var(--vt-studio-textarea-compact-font-size, 14px);
+  line-height: var(--vt-studio-textarea-compact-line-height, 1.3);
+}
+
+/* Primary inline glyph strokes — independent from the black field border.
+   Support both controls marked directly and fields nested in a Studio wrapper. */
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body [data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  --vt-field-primary: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) var(--vt-field-primary);
+}
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body [data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  -webkit-text-stroke-width: var(--vt-studio-control-text-stroke, 1px);
+}
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  -webkit-text-stroke: var(--vt-studio-textarea-standard-text-stroke, 0.5px) var(--vt-field-primary, var(--pair-a, #36e0f6));
+}
+html body textarea[data-vt-studio-control="true"][data-size="compact"],
+html body [data-vt-studio-control="true"] textarea[data-size="compact"] {
+  -webkit-text-stroke: var(--vt-studio-textarea-compact-text-stroke, 0.35px) var(--vt-field-primary, var(--pair-a, #36e0f6));
+}
+
+/* Focus changes only the glyph stroke to black; keep the secondary outline. */
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+html body textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  -webkit-text-stroke-color: #000;
+}
+
+/* Text fields share the counter/slider 500ms outline fade and 65%-stroke secondary outline. */
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html body [data-vt-studio-control="true"] textarea {
+  outline: 0 solid transparent;
+  outline-offset: var(--vt-studio-focus-outline-offset, 0px);
+  transition:
+    outline-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    outline-width var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-fill-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    background-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+html body textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  outline: var(--vt-studio-focus-outline-width, calc(var(--vt-studio-control-stroke, 3px) * 0.65)) solid var(--vt-studio-focus-outline-color, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)));
+  outline-offset: var(--vt-studio-focus-outline-offset, 0px);
+  color: var(--vt-studio-number-active-color, #000000);
+  -webkit-text-fill-color: var(--vt-studio-number-active-color, #000000);
+}
+
+/* Textarea focus paint and text-box inset are finalized here, after shared field rules. */
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  transition:
+    background-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-fill-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-stroke-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    outline-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    outline-width var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+html body textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  background-color: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 15%));
+  color: var(--vt-field-text-focus, #000);
+  -webkit-text-fill-color: var(--vt-field-text-focus, #000);
+  -webkit-text-stroke-color: var(--vt-field-text-stroke-focus, #000);
+  outline: var(--vt-field-focus-outline, calc(var(--vt-studio-control-stroke, 3px) * .65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)));
+  outline-offset: 0;
+}
+/* Text boxes keep a black outer perimeter plus a visible primary inset ring. */
+html body .vt-studio-text-box[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"].vt-studio-text-box {
+  box-sizing: border-box;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px) var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)));
+}
+html body .vt-studio-text-box[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"].vt-studio-text-box:is(:focus, :focus-visible) {
+  background-color: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--pair-a, #36e0f6)) 15%));
+  color: var(--vt-field-text-focus, #000);
+  -webkit-text-fill-color: var(--vt-field-text-focus, #000);
+  -webkit-text-stroke-color: var(--vt-field-text-stroke-focus, #000);
+  text-stroke: var(--vt-studio-control-text-stroke, 1px) var(--vt-field-text-stroke-focus, #000);
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-control-focus-stroke-ratio, 0.65)) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+}
+
+
+/* StudioSideTextCounter:
+   - Split shell owns the single black outer perimeter (shared with the counter rail).
+   - Nested input has NO black border — only one primary inset ring (same as standard text inputs).
+   - Field host is transparent, full-bleed, no padding (padding was creating a double-outline gap).
+   - Text is vertically centered via flex on the host + line-height:1 on the input. */
+html body .vt-studio-side-text-counter[data-vt-studio-control="true"] > [data-vt-studio-split-field],
+html body .vt-studio-side-text-counter > [data-vt-studio-split-field] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .vt-studio-side-text-counter input.vt-studio-side-text-counter__input[data-vt-studio-control="true"],
+html body .vt-studio-side-text-counter input.vt-studio-side-text-counter__input,
+html body .vt-studio-side-text-counter[data-vt-studio-control="true"] > [data-vt-studio-split-field] > input.vt-studio-side-text-counter__input[data-vt-studio-control="true"],
+html body .vt-studio-side-text-counter .vt-studio-side-text-counter__input[data-vt-studio-control="true"],
+html body .vt-studio-side-text-counter input.vt-studio-text-input--simple[data-vt-studio-control="true"] {
+  box-sizing: border-box;
+  display: block;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding-block: 0 !important;
+  padding-inline-start: calc(var(--vt-studio-control-height, 44px) + var(--vt-studio-control-stroke, 3px));
+  padding-inline-end: var(--vt-studio-control-stroke, 3px);
+  /* Center the text against the complete shell, including its right action rail. */
+  /* Kill every black / accent border the generic field contract would paint. */
+  border: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-color: transparent !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  line-height: var(--vt-studio-control-line-height, 1);
+  text-align: center;
+  user-select: text;
+  pointer-events: auto;
+  cursor: text;
+  /* Single primary inset ring — matches standard field inset, not a double stroke. */
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px)
+    var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) !important;
+}
+/* Focus: keep primary inset; secondary outline only (no black border reintroduction). */
+html body .vt-studio-side-text-counter input.vt-studio-side-text-counter__input[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body .vt-studio-side-text-counter .vt-studio-side-text-counter__input[data-vt-studio-control="true"]:is(:focus, :focus-visible) {
+  border: 0 !important;
+  outline: calc(var(--vt-studio-control-stroke, 3px) * 0.65) solid
+    var(--vt-field-secondary, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b))) !important;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px)
+    var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) !important;
+}
+
+/* StudioSideTextCounterIcon shares this full-bleed field host; legacy side/double text-input rules are quarantined. */
+html body .vt-studio-side-text-input[data-vt-studio-control="true"] > [data-vt-studio-split-field] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding-block: var(--vt-studio-control-stroke, 3px);
+  padding-inline: 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* StudioSplitTextInput family — same field contract as StudioSideTextCounter:
+   shell owns black perimeter; input owns single primary inset only. */
+html body .vt-studio-split-text-input[data-vt-studio-control="true"] > [data-vt-studio-split-field],
+html body .vt-studio-split-text-input > [data-vt-studio-split-field] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html body .vt-studio-split-text-input input.vt-studio-side-text-counter__input[data-vt-studio-control="true"],
+html body .vt-studio-split-text-input input.vt-studio-split-text-input__field[data-vt-studio-control="true"],
+html body .vt-studio-split-text-input .vt-studio-side-text-counter__input[data-vt-studio-control="true"] {
+  box-sizing: border-box;
+  display: block;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding-block: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px) var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) !important;
+  background: var(--vt-field-fill-rest, color-mix(in srgb, white 50%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 50%)) !important;
+  line-height: 1 !important;
+}
+html body .vt-studio-split-text-input .vt-studio-side-text-input__icon-button,
+html body .vt-studio-split-text-input .vt-studio-side-text-input__icon {
+  border: 0;
+  background: transparent;
+  color: #000;
+}
+
+html body .vt-studio-split-text-input input.vt-studio-side-text-counter__input:is(:focus, :focus-visible),
+html body .vt-studio-split-text-input input.vt-studio-split-text-input__field:is(:focus, :focus-visible) {
+  background: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 15%)) !important;
+}
+
+/* Editable split fields own their fill on the input, never on the outer shell.
+   A transparent shell prevents the saturated primary backing from showing at
+   the edges of the field slot or beside its action rail. */
+html body .vt-studio-split-text-input,
+html body .vt-studio-side-text-counter {
+  background: transparent !important;
+}

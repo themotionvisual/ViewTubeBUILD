@@ -1,15 +1,22 @@
+import { StripeConfigurationError, compareEventRecency, isDuplicateGrant, resolveGrantPeriodKey, resolveTopupGrant, resolveCreditPackGrant, verifyStripeSignature } from "./stripe-webhook.mjs";
 import http from "node:http";
 import crypto from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleCompressAnalysisRoute } from "./media-compression.mjs";
+import { handleVaultMediaBinaryGetRoute, handleVaultMediaBinaryUploadRoute } from "./vault-media-storage.mjs";
+import { handleVaultOperationStore } from "./vault-operation-store.mjs";
+import { handleVaultCapabilitiesRoute, handleVaultSuggestTagsRoute, handleVaultTranscribeRoute } from "./vault-intelligence.mjs";
 import { handleYouTubeAcquireRoute } from "./youtube-acquisition.mjs";
 import { getReleaseMetadata } from "./release-metadata.mjs";
+import { checkBillingKillSwitches } from "./ai-spend-guard.mjs";
 import { getAuthenticatedViewtubeUserId, handleAccountRoute } from "./account-auth.mjs";
 import { routeSimpleAuth } from "./simple-auth-route.mjs";
+import publicChannelHandler from "../api/public-channel.mjs";
 import {
   appendAiCreditLedgerEntry,
+  expireStaleAiCreditReservations,
   claimWebhookEvent,
   completeWebhookEvent,
   failWebhookEvent,
@@ -45,6 +52,10 @@ const TOPUP_PRICE_MAP = {
   topup_5: process.env.STRIPE_PRICE_TOPUP_5 || "",
   topup_10: process.env.STRIPE_PRICE_TOPUP_10 || "",
   topup_25: process.env.STRIPE_PRICE_TOPUP_25 || "",
+  pack_10: process.env.STRIPE_PRICE_PACK_10 || "",
+  pack_25: process.env.STRIPE_PRICE_PACK_25 || "",
+  pack_50: process.env.STRIPE_PRICE_PACK_50 || "",
+  pack_100: process.env.STRIPE_PRICE_PACK_100 || "",
 };
 const PLAN_CREDITS = {
   basic: { monthly: 0, cap: 0, tier: "free" },
@@ -362,6 +373,10 @@ const createCheckoutSession = async ({
 
   const normalizedPlan = normalizePlanId(planId);
   const isTopup = mode === "topup";
+  const packGrant = isTopup && String(topupSku).startsWith("pack_") ? resolveCreditPackGrant(topupSku) : null;
+  if (isTopup && String(topupSku).startsWith("pack_") && !packGrant?.ok) {
+    throw new Error(`Unknown AI credit pack SKU: ${String(topupSku)}.`);
+  }
   const stripePrice = isTopup ? TOPUP_PRICE_MAP[topupSku] : PRICE_MAP[normalizedPlan];
   if (!stripePrice) {
     throw new Error(
@@ -432,38 +447,6 @@ const createBillingPortalSession = async ({ userId, returnUrl }) => {
   return { portalUrl: data.url };
 };
 
-const parseStripeSignature = (headerValue) => {
-  const parts = String(headerValue || "").split(",");
-  const out = {};
-  for (const part of parts) {
-    const [k, v] = part.split("=");
-    if (k && v) out[k.trim()] = v.trim();
-  }
-  return out;
-};
-
-const verifyStripeSignature = (rawBodyBuffer, signatureHeader) => {
-  if (!STRIPE_WEBHOOK_SECRET) {
-    throw new Error("Missing STRIPE_WEBHOOK_SECRET.");
-  }
-
-  const { t, v1 } = parseStripeSignature(signatureHeader);
-  if (!t || !v1) {
-    return false;
-  }
-
-  const signedPayload = `${t}.${rawBodyBuffer.toString("utf8")}`;
-  const expected = crypto
-    .createHmac("sha256", STRIPE_WEBHOOK_SECRET)
-    .update(signedPayload, "utf8")
-    .digest("hex");
-
-  const a = Buffer.from(expected, "utf8");
-  const b = Buffer.from(v1, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-};
-
 const upsertEntitlementFromEvent = async (event) => {
   const object = event?.data?.object || {};
   const metadata = { ...(object.subscription_details?.metadata || {}), ...(object.metadata || {}) };
@@ -485,9 +468,25 @@ const upsertEntitlementFromEvent = async (event) => {
 
   const resolveTier = (planId) => PLAN_CREDITS[planId]?.tier || "free";
 
+  // Grant identity. Two events (checkout, then the first invoice) describe one
+  // purchase; two invoices describe two billing periods. Only the pair that
+  // shares a key is deduplicated, so monthly renewals still grant.
+  const grantPeriodKey = resolveGrantPeriodKey(event);
+  const duplicateGrant = isDuplicateGrant({
+    lastGrantPeriodKey: current.lastGrantPeriodKey,
+    grantPeriodKey,
+  });
+
   if (event.type === "checkout.session.completed" || event.type === "invoice.paid") {
-    if ((metadata.mode || "subscription") === "topup" && metadata.topupSku) {
-      const topupCredits = metadata.topupSku === "topup_5" ? 8000 : metadata.topupSku === "topup_10" ? 18000 : 50000;
+    if ((object.mode || metadata.mode || "subscription") === "topup" && metadata.topupSku) {
+      if (duplicateGrant) return;
+      // An unknown SKU fails the event loudly. The previous ternary granted
+      // 50,000 credits to any product it did not recognise.
+      const grant = String(metadata.topupSku).startsWith("pack_")
+        ? resolveCreditPackGrant(metadata.topupSku)
+        : resolveTopupGrant(metadata.topupSku);
+      if (!grant.ok) throw new Error(`Stripe top-up SKU could not be resolved (${grant.reason}): ${grant.sku || "missing"}`);
+      const topupCredits = grant.credits;
       entitlements[userId] = {
         ...current,
         creditBalance: Number(current.creditBalance || 0) + topupCredits,
@@ -498,14 +497,18 @@ const upsertEntitlementFromEvent = async (event) => {
         entryType: "purchase",
         deltaCredits: topupCredits,
         idempotencyKey: event.id,
-        metadata: { stripeEventType: event.type, topupSku: metadata.topupSku },
+        metadata: { stripeEventType: event.type, topupSku: metadata.topupSku, ...(String(metadata.topupSku).startsWith("pack_") ? { packBaseCredits: grant.baseCredits, packBonusCredits: grant.bonusCredits } : {}) },
       });
       return;
     }
     const planId = normalizePlanId(metadata.planId || current.planId || "creator_plus");
     const planCredits = PLAN_CREDITS[planId] || PLAN_CREDITS.creator_plus;
     const prevBalance = Number(current.creditBalance || 0);
-    const nextBalance = planCredits.monthly > 0 ? Math.min(planCredits.cap, prevBalance + planCredits.monthly) : 0;
+    // A duplicate grant refreshes the plan without touching the balance: the
+    // billing period was already paid for and credited.
+    const nextBalance = duplicateGrant
+      ? prevBalance
+      : planCredits.monthly > 0 ? Math.min(planCredits.cap, prevBalance + planCredits.monthly) : 0;
     entitlements[userId] = {
       ...current,
       userId,
@@ -525,12 +528,12 @@ const upsertEntitlementFromEvent = async (event) => {
       stripeCustomerId: object.customer || current.stripeCustomerId || null,
       stripeSubscriptionId: object.subscription || current.stripeSubscriptionId || null,
     });
-    if (planCredits.monthly > 0 && Number.isFinite(planCredits.monthly)) {
+    if (!duplicateGrant && planCredits.monthly > 0 && Number.isFinite(planCredits.monthly)) {
       await appendAiCreditLedgerEntry(userId, {
         entryType: "grant",
         deltaCredits: planCredits.monthly,
-        idempotencyKey: event.id,
-        metadata: { stripeEventType: event.type, planId },
+        idempotencyKey: grantPeriodKey ? `grant:${grantPeriodKey}` : event.id,
+        metadata: { stripeEventType: event.type, planId, grantPeriodKey },
       });
     }
   } else if (event.type === "invoice.payment_failed") {
@@ -547,15 +550,20 @@ const upsertEntitlementFromEvent = async (event) => {
       stripeSubscriptionId: object.subscription || current.stripeSubscriptionId || null,
     });
   } else if (event.type === "customer.subscription.deleted") {
+    // Cancellation ends the subscription allowance, not the wallet. Purchased
+    // top-ups and settled purchases stay spendable; only the recurring grant and
+    // its rollover cap are withdrawn. Wiping the balance here silently destroyed
+    // credits the customer had paid for.
     entitlements[userId] = {
       ...current,
       userId,
       status: "inactive",
       planId: "starter",
       tier: "free",
-      creditBalance: 0,
+      creditBalance: Math.max(0, Number(current.creditBalance || 0)),
       monthlyCreditGrant: 0,
       rolloverCap: 0,
+      subscriptionGrantRevokedAtIso: new Date().toISOString(),
       updatedAtIso: new Date().toISOString(),
     };
     await setServerSubscription(userId, {
@@ -566,6 +574,15 @@ const upsertEntitlementFromEvent = async (event) => {
     });
   }
 
+  // Remember how far forward this account has been advanced. Anything older is
+  // treated as stale on arrival rather than replayed.
+  if (entitlements[userId]) {
+    entitlements[userId] = {
+      ...entitlements[userId],
+      lastStripeEventCreated: Number(event.created) || 0,
+      ...(grantPeriodKey && !duplicateGrant ? { lastGrantPeriodKey: grantPeriodKey } : {}),
+    };
+  }
   await writeJson(ENTITLEMENTS_FILE, entitlements);
 
   if (event.type === "invoice.paid") {
@@ -588,11 +605,44 @@ const upsertEntitlementFromEvent = async (event) => {
   }
 };
 
+const resolveEventUserId = async (event) => {
+  const object = event?.data?.object || {};
+  const metadata = { ...(object.subscription_details?.metadata || {}), ...(object.metadata || {}) };
+  const linkedSubscription = object.customer
+    ? await findServerSubscriptionByStripeCustomerId(object.customer)
+    : null;
+  return normalizeOwnerId(metadata.userId || object.client_reference_id || linkedSubscription?.viewtubeUserId);
+};
+
+/**
+ * Task 13 — ordering guard. Returns "stale" when this event is older than the
+ * newest one already applied for the same account, so an out-of-order delivery
+ * cannot undo a cancellation or double-grant a month.
+ */
+const checkEventRecency = async (event) => {
+  const userId = await resolveEventUserId(event);
+  if (!userId) return "current";
+  const entitlements = await readJson(ENTITLEMENTS_FILE);
+  const lastApplied = Number(entitlements[userId]?.lastStripeEventCreated || 0);
+  return compareEventRecency({ eventCreated: event?.created, lastAppliedCreated: lastApplied });
+};
+
 const handleWebhook = async (req, res) => {
   const bodyBuffer = await readBody(req);
   const signature = req.headers["stripe-signature"];
 
-  if (!verifyStripeSignature(bodyBuffer, signature)) {
+  let verification;
+  try {
+    verification = verifyStripeSignature({ rawBody: bodyBuffer, signatureHeader: signature, secret: STRIPE_WEBHOOK_SECRET });
+  } catch (error) {
+    if (error instanceof StripeConfigurationError) {
+      console.error("[billing] Stripe webhook verification is not configured.");
+      return json(res, 500, { error: "Billing webhook is not configured." });
+    }
+    throw error;
+  }
+  if (!verification.ok) {
+    console.warn(`[billing] Rejected Stripe webhook: ${verification.reason}`);
     return json(res, 400, { error: "Invalid Stripe signature." });
   }
 
@@ -609,6 +659,15 @@ const handleWebhook = async (req, res) => {
 
   if (!(await claimWebhookEvent(event.id, event.type || "unknown"))) {
     return json(res, 200, { received: true, duplicate: true });
+  }
+
+  // Stripe does not guarantee delivery order. Applying an older event on top of
+  // a newer one can resurrect a cancelled subscription or re-grant a month, so a
+  // stale event is acknowledged and dropped.
+  const ordering = await checkEventRecency(event);
+  if (ordering === "stale") {
+    await completeWebhookEvent(event.id);
+    return json(res, 200, { received: true, stale: true });
   }
 
   try {
@@ -642,6 +701,13 @@ const handleCheckout = async (req, res) => {
 
   const userId = await getAuthenticatedViewtubeUserId(req);
   if (!userId) return json(res, 401, { error: "Authentication required for billing." });
+
+  // Keep existing webhook processing and customer-portal access alive, but stop
+  // creation of new paid checkout sessions when the operator kill switch is set.
+  const billingGate = checkBillingKillSwitches({ mode, env: process.env });
+  if (!billingGate.ok) {
+    return json(res, 503, { error: "Billing checkout is temporarily disabled.", reason: billingGate.reason });
+  }
 
   const allowedOrigin = BILLING_ORIGIN === "*" ? String(process.env.ACCOUNT_PUBLIC_ORIGIN || "http://localhost:5173") : BILLING_ORIGIN;
   for (const candidate of [successUrl, cancelUrl]) {
@@ -721,6 +787,21 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname === "/public-channel/resolve") {
+      let statusCode = 200;
+      const publicChannelResponse = {
+        status(code) { statusCode = code; return this; },
+        json(payload) { return json(res, statusCode, payload); },
+        setHeader(name, value) { res.setHeader(name, value); },
+      };
+      await publicChannelHandler({
+        method,
+        url: req.url,
+        query: { handle: parsedUrl.searchParams.get("handle") || "" },
+      }, publicChannelResponse);
+      return;
+    }
+
     if (method === "GET" && pathname === "/api/release") {
       return json(res, 200, getReleaseMetadata());
     }
@@ -738,7 +819,42 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === "POST" && pathname === "/api/media/compress-analysis") {
+      if (parsedUrl.searchParams.get("vaultOperation") === "1") {
+        const userId = await getAuthenticatedViewtubeUserId(req);
+        if (!userId) return json(res, 401, { error: "Authentication required for Vault media processing." });
+      }
       return await handleCompressAnalysisRoute(req, res);
+    }
+
+    if (pathname === "/api/vault/operations" || pathname.startsWith("/api/vault/operations/")) {
+      const userId = await getAuthenticatedViewtubeUserId(req);
+      if (!userId) return json(res, 401, { error: "Authentication required for Vault operations." });
+      if (["GET", "POST", "PATCH"].includes(method)) {
+        return await handleVaultOperationStore({ req, res, method, pathname, parsedUrl, userId });
+      }
+      return json(res, 405, { error: "Method not allowed." });
+    }
+
+    if (method === "POST" && pathname === "/api/vault/media-binaries") {
+      const userId = await getAuthenticatedViewtubeUserId(req);
+      if (!userId) return json(res, 401, { error: "Authentication required for Vault media storage." });
+      return await handleVaultMediaBinaryUploadRoute(req, res, userId);
+    }
+
+    if (method === "GET" && pathname.startsWith("/api/vault/media-binaries/")) {
+      const userId = await getAuthenticatedViewtubeUserId(req);
+      if (!userId) return json(res, 401, { error: "Authentication required for Vault media storage." });
+      const mediaId = decodeURIComponent(pathname.slice("/api/vault/media-binaries/".length));
+      return await handleVaultMediaBinaryGetRoute(req, res, mediaId, userId);
+    }
+
+    if (pathname === "/api/vault/capabilities" || pathname === "/api/vault/transcribe" || pathname === "/api/vault/suggest-tags") {
+      const userId = await getAuthenticatedViewtubeUserId(req);
+      if (!userId) return json(res, 401, { error: "Authentication required for Vault intelligence." });
+      if (method === "GET" && pathname === "/api/vault/capabilities") return await handleVaultCapabilitiesRoute(req, res);
+      if (method === "POST" && pathname === "/api/vault/transcribe") return await handleVaultTranscribeRoute(req, res);
+      if (method === "POST" && pathname === "/api/vault/suggest-tags") return await handleVaultSuggestTagsRoute(req, res);
+      return json(res, 405, { error: "Method not allowed." });
     }
 
     if (method === "POST" && pathname === "/api/youtube/acquire") {
@@ -805,5 +921,18 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, async () => {
   await initAccountStore();
   await ensureDataFiles();
+  const sweepExpiredReservations = async () => {
+    try {
+      const result = await expireStaleAiCreditReservations({ limit: 500 });
+      if (result.expiredCount > 0) {
+        console.info(`[billing] released ${result.expiredCount} expired AI credit reservations`);
+      }
+    } catch (error) {
+      console.error("[billing] AI credit reservation expiry sweep failed", error);
+    }
+  };
+  await sweepExpiredReservations();
+  const expirySweepTimer = setInterval(sweepExpiredReservations, 60_000);
+  expirySweepTimer.unref?.();
   console.log(`[billing] listening on http://localhost:${PORT}`);
 });

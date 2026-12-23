@@ -1,0 +1,53 @@
+{
+  "familyId": "CONSOL-STUDIO-COMPONENT-LIBRARY",
+  "title": "Studio Component Library Standalone Consolidation",
+  "created": "2026-12-05",
+  "target": "docs/studio/component-library/library.html",
+  "sources": [
+    {
+      "path": "docs/studio/component-library/library.html",
+      "hash": "sha256:b4875f34cedb9f7bebeaa901430e6803f84a6a2a4972150854a6914426751d2c",
+      "classification": "SUPERSEDED",
+      "sourceCommit": "previous local standalone library",
+      "sourcePr": null,
+      "archivedPath": "archive/removed/docs/studio/component-library/library-before-2026-12-05.html"
+    },
+    {
+      "path": "Studio Primitive Library.html at remote commit b53c2bf9",
+      "hash": "sha256:440ca67123ba06c33678090be9aae6feb831346928d1cbc88e88456227171318",
+      "classification": "CURRENT_DONOR",
+      "sourceCommit": "b53c2bf9a8e8f8e22e8c079d42a2003849dacf41",
+      "sourcePr": null,
+      "archivedPath": null
+    }
+  ],
+  "accounting": [
+    {
+      "source": "previous local standalone library",
+      "kind": "HTML",
+      "summary": "Prior self-contained Studio Primitive Library export",
+      "disposition": "ARCHIVED_ONLY",
+      "destination": "archive/removed/docs/studio/component-library/library-before-2026-12-05.html"
+    },
+    {
+      "source": "b53c2bf9 standalone library",
+      "kind": "HTML",
+      "summary": "Latest standalone Studio Primitive Library export",
+      "disposition": "INCORPORATED",
+      "destination": "docs/studio/component-library/library.html"
+    },
+    {
+      "source": "transcription instructions",
+      "kind": "INSTRUCTION",
+      "summary": "Master workbook rules, task lane, workflow, standalone HTML and commit-code receipt requirements",
+      "disposition": "INCORPORATED",
+      "destination": "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md"
+    }
+  ],
+  "verification": {
+    "allSourcesArchived": true,
+    "allUniqueMaterialAccounted": true,
+    "inboundReferencesChecked": true,
+    "notes": "The prior standalone HTML and latest remote standalone HTML are preserved as an archive/donor-survivor pair. The standalone HTML remains specimen evidence, not runtime or design authority."
+  }
+}

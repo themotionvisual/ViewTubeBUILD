@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { readBrainRuntimeSnapshot } from "./BrainRuntimeSnapshot"
+import { collectDescendantAlgorithmEvents, readBrainRuntimeSnapshot, resolveBrainOperationIdentity } from "./BrainRuntimeSnapshot"
 
 const build = {
  schemaVersion: 1 as const,
@@ -88,6 +88,22 @@ const toolReceipt = {
  completedAt: "2026-09-24T05:01:02.000Z",
 }
 
+describe("resolveBrainOperationIdentity", () => {
+ it("keeps one stable operation/workflow identity", () => {
+  expect(resolveBrainOperationIdentity({
+   operationIds: ["operation-1", "operation-1", null],
+   workflowIds: ["workflow-1", "workflow-1"],
+  })).toEqual({ operationId: "operation-1", workflowId: "workflow-1", mismatch: false })
+ })
+
+ it("flags conflicting explicit identities instead of selecting a fuzzy join", () => {
+  expect(resolveBrainOperationIdentity({
+   operationIds: ["operation-1", "operation-2"],
+   workflowIds: ["workflow-1", "workflow-2"],
+  })).toEqual({ operationId: "operation-1", workflowId: "workflow-1", mismatch: true })
+ })
+})
+
 describe("readBrainRuntimeSnapshot", () => {
  it("summarizes the active Project, ContentBuild, generation lineage, trace, and outcomes", () => {
   const snapshot = readBrainRuntimeSnapshot(
@@ -147,11 +163,14 @@ describe("readBrainRuntimeSnapshot", () => {
       status: "complete",
       intent: "content_generation",
       capabilitiesInvoked: ["content-generation"],
-      evidence: { requested: ["channel_profile"], returned: ["evidence-1"], missing: [] },
+      evidence: { requested: ["channel_profile"], returned: ["evidence-1"], missing: [], records: [{ id: "analytics:snapshot-1:channel_summary:views", owner: "analytics-canon", sourceRef: "channel_summary", sourceSnapshotId: "snapshot-1", channelId: "channel-1", metric: "views", value: 2800, unit: "count", observedAt: "2026-09-27T16:00:00.000Z", updatedAt: "2026-10-19T00:00:00.000Z", freshness: "stale", epistemicState: "OBSERVED", confidence: 0.8, provenance: { evidenceIds: ["source-evidence-1"], sourceRoute: "/analytics", sourceVersion: "canon-v1" } }] },
       context: { tokensEstimated: 640, sectionsIncluded: ["evidence", "task"], sectionsDropped: [] },
       claims: { fabricated: [], unverifiedDerived: [] },
       promptVersions: { constitution: "asset-constitution-v1", title: "title-v1" },
       model: { capability: "text", requested: "gemini-2.5-pro", served: "gemini-2.5-pro", substituted: false, reason: "honoured" },
+      modelRequested: "gemini-requested",
+      modelServed: "gemini-provider-served-version",
+      modelIdentityStatus: "served_known",
       grades: { grounding: 100, styleFidelity: 94 },
       repairAttempts: 0,
       outputRef: "generation-record-1",
@@ -177,6 +196,7 @@ describe("readBrainRuntimeSnapshot", () => {
    stage: "package",
    revision: 7,
    assetCount: 3,
+   assetIds: ["asset-script", "asset-title-1", "asset-title-2"],
    versionCount: 2,
    variantGroupCount: 1,
    selectedSlotCount: 2,
@@ -213,7 +233,7 @@ describe("readBrainRuntimeSnapshot", () => {
     evidenceReturned: 1,
     evidenceMissing: 0,
     latencyMs: 2000,
-    modelServed: "gemini-2.5-pro",
+    modelServed: "gemini-provider-served-version",
     gradeAverage: 97,
    },
   })
@@ -257,8 +277,89 @@ describe("readBrainRuntimeSnapshot", () => {
   expect(snapshot.generation.requestCount).toBe(0)
   expect(snapshot.generation.receiptCount).toBe(0)
   expect(snapshot.brain.capabilityCount).toBe(14)
+  expect(snapshot.metadataIntelligence).toMatchObject({
+   metadataVersionCount: 0,
+   comparisonCount: 0,
+   readyComparisonCount: 0,
+   learningCandidateCount: 0,
+   promotedKnowledgeCount: 0,
+   latestComparison: null,
+  })
  })
-})
+
+ it("surfaces metadata comparisons and governed learning counts to Brain", () => {
+  const events = [
+   {
+    id: "metadata-version-event",
+    contentBuildId: build.id,
+    timestamp: "2026-10-10T12:00:00.000Z",
+    eventType: "title.changed",
+    entityType: "metadata-version",
+    entityId: "metadata-v2",
+    actorType: "creator",
+    inputAssetIds: [],
+    outputAssetIds: [],
+    evidenceIds: ["metadata-evidence"],
+    metadata: { metadataHistory: { metadataVersionId: "metadata-v2" } },
+   },
+   {
+    id: "metadata-comparison-event",
+    contentBuildId: build.id,
+    timestamp: "2026-10-11T12:00:00.000Z",
+    eventType: "analysis.completed",
+    entityType: "metadata-performance-comparison",
+    entityId: "metadata-v2",
+    actorType: "analytics",
+    inputAssetIds: [],
+    outputAssetIds: [],
+    evidenceIds: ["analytics-evidence"],
+    metadata: { metadataVersionId: "metadata-v2" },
+    resultingState: { status: "ready", metadataVersionId: "metadata-v2" },
+   },
+   {
+    id: "metadata-candidate-event",
+    contentBuildId: build.id,
+    timestamp: "2026-10-12T12:00:00.000Z",
+    eventType: "learning.candidate.created",
+    entityType: "metadata-learning-candidate",
+    entityId: "candidate-1",
+    actorType: "system",
+    inputAssetIds: [],
+    outputAssetIds: [],
+    evidenceIds: ["analytics-evidence"],
+   },
+  ] as any
+  const snapshot = readBrainRuntimeSnapshot(
+   {
+    channelId: "channel-1",
+    activeProjectId: "project-2",
+    projects: [{ id: "project-2", name: "Austerlitz package", status: "active", contentBuildId: build.id }],
+   },
+   {
+    listContentBuilds: () => [build],
+    listContentBuildEvents: () => events,
+    listBrainTraces: () => [],
+    summarizeBrainOutcomes: () => ({
+     total: 0, accepted: 0, negative: 0, acceptanceRate: 0,
+     completed: 0, corrected: 0, rejected: 0, abandoned: 0,
+    }),
+    capabilityCount: 14,
+   },
+  )
+  expect(snapshot.metadataIntelligence).toMatchObject({
+   metadataVersionCount: 1,
+   comparisonCount: 1,
+   readyComparisonCount: 1,
+   learningCandidateCount: 1,
+   latestComparison: {
+    eventId: "metadata-comparison-event",
+    metadataVersionId: "metadata-v2",
+    status: "ready",
+    interpretation: "descriptive-association-only",
+    causalConclusion: null,
+   },
+  })
+ })
 
 
 it("projects an explicit provenance chain without fuzzy attribution", () => {
@@ -274,7 +375,7 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
    evidenceIds: ["evidence-1", "evidence-2"],
    actionPacketId: "packet-1",
    traceId: "trace-1",
-   metadata: { generationRequest, contextManifest },
+   metadata: { generationRequest: { ...generationRequest, operationId: "operation-1", workflowId: "workflow-1" }, contextManifest },
   },
   {
    id: "event-output",
@@ -288,7 +389,7 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
    generationRecordId: "generation-record-1",
    actionPacketId: "packet-1",
    traceId: "trace-1",
-   metadata: { toolReceipt },
+   metadata: { toolReceipt: { ...toolReceipt, operationId: "operation-1", workflowId: "workflow-1" } },
   },
  ] as any
 
@@ -303,13 +404,15 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
    listContentBuildEvents: () => events,
    listBrainTraces: () => [{
     id: "trace-1",
+    operationId: "operation-1",
+    workflowId: "workflow-1",
     channelId: "channel-1",
     kind: "asset",
     createdAt: "2026-09-24T05:01:00.000Z",
     completedAt: "2026-09-24T05:01:02.000Z",
     status: "complete",
     capabilitiesInvoked: ["content-generation"],
-    evidence: { requested: ["channel_profile"], returned: ["evidence-1"], missing: [] },
+    evidence: { requested: ["channel_profile"], returned: ["evidence-1"], missing: [], records: [{ id: "analytics:snapshot-1:channel_summary:views", owner: "analytics-canon", sourceRef: "channel_summary", sourceSnapshotId: "snapshot-1", channelId: "channel-1", metric: "views", value: 2800, unit: "count", observedAt: "2026-09-27T16:00:00.000Z", updatedAt: "2026-10-19T00:00:00.000Z", freshness: "stale", epistemicState: "OBSERVED", confidence: 0.8, provenance: { evidenceIds: ["source-evidence-1"], sourceRoute: "/analytics", sourceVersion: "canon-v1" } }] },
     context: { tokensEstimated: 640, sectionsIncluded: ["evidence"], sectionsDropped: [] },
     claims: { fabricated: [], unverifiedDerived: [] },
     promptVersions: { title: "title-v1" },
@@ -325,6 +428,8 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
    capabilityCount: 14,
    listGenerationRecords: () => [{
     id: "generation-record-1",
+    operationId: "operation-1",
+    workflowId: "workflow-1",
     toolId: "video-publisher",
     provider: "google",
     model: "gemini-2.5-pro",
@@ -420,9 +525,14 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
  )
 
  expect(snapshot.provenance.chainCount).toBe(1)
+  expect(snapshot.provenance.recentChains).toHaveLength(1)
+  expect(snapshot.provenance.recentChains[0]?.requestId).toBe("generation_request_1")
  expect(snapshot.provenance.latestChain).toMatchObject({
   requestId: "generation_request_1",
   contextManifestId: "context-1",
+  operationId: "operation-1",
+  workflowId: "workflow-1",
+  operationIdentityMismatch: false,
   receiptId: "tool_receipt_1",
   traceId: "trace-1",
   contentBuildId: build.id,
@@ -449,7 +559,8 @@ it("projects an explicit provenance chain without fuzzy attribution", () => {
  expect(snapshot.provenance.latestChain?.promptVersions).toEqual({ title: "title-v1" })
  expect(snapshot.provenance.latestChain?.modelRequested).toBe("gemini-2.5-pro")
  expect(snapshot.provenance.latestChain?.modelServed).toBe("gemini-2.5-pro")
- expect(snapshot.provenance.latestChain?.evidenceIds).toEqual(["evidence-1", "evidence-2"])
+ expect(snapshot.provenance.latestChain?.evidenceIds).toEqual(["evidence-1", "evidence-2", "analytics:snapshot-1:channel_summary:views", "source-evidence-1"])
+ expect(snapshot.provenance.latestChain?.evidenceRecords).toMatchObject([{ id: "analytics:snapshot-1:channel_summary:views", owner: "analytics-canon", value: 2800, freshness: "stale", observedAt: "2026-09-27T16:00:00.000Z", confidence: 0.8, provenance: { evidenceIds: ["source-evidence-1"], sourceRoute: "/analytics", sourceVersion: "canon-v1" } }])
  expect(snapshot.provenance.latestChain?.selectedAssetIds).toEqual(["asset-script"])
  expect(snapshot.provenance.latestChain?.sourceAssetIds).toEqual(["asset-script"])
  expect(snapshot.provenance.latestChain?.versionIds).toEqual(["version-1", "version-2"])
@@ -535,4 +646,34 @@ it("keeps missing provenance links explicit instead of inferring from project sc
  expect(snapshot.provenance.latestChain?.unresolved).toEqual(
   expect.arrayContaining(["trace", "generation_record", "outcome_attribution_key"]),
  )
+})
+})
+
+
+describe("collectDescendantAlgorithmEvents", () => {
+ it("collects every descendant once even when parent events appear after their children", () => {
+  const events = [
+   { id: "leaf", parentEventIds: ["middle"], createdAt: 3 },
+   { id: "unrelated", parentEventIds: [], createdAt: 0 },
+   { id: "middle", parentEventIds: ["root"], createdAt: 2 },
+   { id: "root", parentEventIds: [], createdAt: 1 },
+   { id: "cycle-a", parentEventIds: ["leaf", "cycle-b"], createdAt: 4 },
+   { id: "cycle-b", parentEventIds: ["cycle-a"], createdAt: 5 },
+  ] as any
+
+  expect(collectDescendantAlgorithmEvents(events, new Set(["root"])).map(event => event.id))
+   .toEqual(["root", "middle", "leaf", "cycle-a", "cycle-b"])
+ })
+
+ it("keeps multiple branches and deduplicates shared descendants", () => {
+  const events = [
+   { id: "shared", parentEventIds: ["left", "right"], createdAt: 4 },
+   { id: "right", parentEventIds: ["root"], createdAt: 3 },
+   { id: "left", parentEventIds: ["root"], createdAt: 2 },
+   { id: "root", parentEventIds: [], createdAt: 1 },
+  ] as any
+
+  expect(collectDescendantAlgorithmEvents(events, new Set(["root"])).map(event => event.id))
+   .toEqual(["root", "left", "right", "shared"])
+ })
 })

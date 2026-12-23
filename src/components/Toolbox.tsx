@@ -12,6 +12,7 @@ import {
   ToolboxHeaderTitle,
 } from './subtoolbox/SubToolboxPrimitives';
 import { persistToolboxOpen, readPersistedToolboxOpen } from '../services/workspaceUiPersistence';
+import { moduleHelpFor } from '../content/guide-v2/moduleHelpRegistry';
 import {
   CONTROL_SHELL,
   MINI_SUBTOOLBOX_DNA,
@@ -84,6 +85,7 @@ interface ToolboxProps {
   onToggle?: () => void;
   unmountWhenClosed?: boolean;
   headerActions?: React.ReactNode;
+  headerActionsPlacement?: "header" | "below";
   indicator?: ToolboxIndicator;
   outerClassName?: string;
   shellClassName?: string;
@@ -113,6 +115,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({
   variant = 'scaffold',
   title,
   subtitle,
+  helpTitle,
   helpText,
   helpGuide,
   icon,
@@ -128,6 +131,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({
   onToggle,
   unmountWhenClosed = true,
   headerActions,
+  headerActionsPlacement = "below",
   indicator = 'symbols',
   outerClassName = '',
   shellClassName = '',
@@ -154,6 +158,11 @@ export const Toolbox: React.FC<ToolboxProps> = ({
   );
   const [showHelpRail, setShowHelpRail] = useState(false);
   const subPaletteCursorRef = useRef(0);
+  const lastPaletteIndexRef = useRef(paletteIndex);
+  if (lastPaletteIndexRef.current !== paletteIndex) {
+    subPaletteCursorRef.current = 0;
+    lastPaletteIndexRef.current = paletteIndex;
+  }
   const open = controlled ? Boolean(isOpen) : internalOpen;
   const [keepClosingContentMounted, setKeepClosingContentMounted] = useState(open);
 
@@ -183,6 +192,14 @@ export const Toolbox: React.FC<ToolboxProps> = ({
   };
 
   const isCollapsible = collapsible || indicator === 'plusminus' || indicator === 'symbols';
+  const registryHelp = moduleHelpFor(variant === 'accordion' ? 'subtoolbox' : 'toolbox', title);
+  const resolvedHelpTitle = helpTitle ?? registryHelp?.title;
+  const resolvedHelpBody = helpText ?? registryHelp?.summary ?? subtitle;
+  const resolvedHelpAction = registryHelp?.nextAction;
+  const resolvedGuideHref = registryHelp?.guidePageId
+    ? `/user-guide#guide-${registryHelp.guidePageId}`
+    : undefined;
+  const hasHelp = Boolean(resolvedHelpBody || resolvedHelpAction || (helpGuide && helpGuide.length > 0));
   const palette = paletteIndex !== undefined && paletteIndex !== null ? getToolboxPaletteColors(paletteIndex) : null;
   const headerStyle = palette ? { backgroundColor: palette.header } : undefined;
   const iconStyle = palette ? { backgroundColor: palette.icon } : undefined;
@@ -310,14 +327,18 @@ export const Toolbox: React.FC<ToolboxProps> = ({
 
           <div
             className={`vt-toolbox-header-actions ${variant === 'accordion' ? 'is-subtoolbox' : 'is-toolbox'}`}
+            style={{
+              ...(palette ? { ["--pair-a" as string]: palette.header, ["--pair-b" as string]: palette.icon } : {}),
+            }}
             onClick={(event) => event.stopPropagation()}
           >
-            {headerActions ? <div className="vt-toolbox-header-extras">{headerActions}</div> : null}
-            {isCollapsible && (subtitle || helpText || (helpGuide && helpGuide.length > 0)) && (
+            {headerActions ? <div className={`vt-toolbox-header-extras ${headerActionsPlacement === "header" ? "is-header-placement" : ""}`}>{headerActions}</div> : null}
+            {hasHelp && (
               <ToolboxHeaderHelpButton
                 level={variant === "accordion" ? "subtoolbox" : "toolbox"}
                 onClick={() => setShowHelpRail((prev) => !prev)}
                 aria-label="Toggle toolbox help"
+                aria-expanded={showHelpRail}
               />
             )}
             {indicator === 'symbols' && isCollapsible && (
@@ -332,7 +353,19 @@ export const Toolbox: React.FC<ToolboxProps> = ({
           </div>
         </header>
 
-        {headerActions && variant !== "accordion" ? (
+        {headerActions && headerActionsPlacement !== "below" && variant !== "accordion" ? (
+          <div
+            className="vt-toolbox-header-secondary-actions is-mobile-header-fallback"
+            style={{
+              ...(palette ? { ["--pair-a" as string]: palette.header, ["--pair-b" as string]: palette.icon } : {}),
+            }}
+            onClick={(event) => event.stopPropagation()}
+            aria-label="Toolbox actions"
+          >
+            {headerActions}
+          </div>
+        ) : null}
+        {headerActions && headerActionsPlacement === "below" && variant !== "accordion" ? (
           <div
             className="vt-toolbox-header-secondary-actions"
             onClick={(event) => event.stopPropagation()}
@@ -342,7 +375,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({
           </div>
         ) : null}
 
-        {(subtitle || helpText || (helpGuide && helpGuide.length > 0)) && (
+        {hasHelp && (
           <div
             className={`grid transition-[grid-template-rows,opacity] ${SHELL_COLLAPSE_TRANSITION} ${
               showHelpRail ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
@@ -350,26 +383,44 @@ export const Toolbox: React.FC<ToolboxProps> = ({
             style={{ marginTop: 0 }}
           >
             <div className="overflow-hidden min-h-0">
-              <div className={`bg-white px-6 py-3 ${open ? "border-b-[4px] border-black" : ""}`}>
-                {(helpText || subtitle) && (
-                  typeof (helpText || subtitle) === "string" ? (
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-black/55">
-                      {helpText || subtitle}
+              <div className={`bg-white px-6 py-4 ${open ? "border-b-[4px] border-black" : ""}`}>
+                {resolvedHelpTitle && (
+                  <p className="text-[13px] font-black leading-tight text-black">{resolvedHelpTitle}</p>
+                )}
+                {resolvedHelpBody && (
+                  typeof resolvedHelpBody === "string" ? (
+                    <p className="mt-1 max-w-3xl text-[12px] font-bold leading-relaxed text-black/70">
+                      {resolvedHelpBody}
                     </p>
                   ) : (
-                    <div className="text-[11px] font-black tracking-[0.02em] text-black/80">
-                      {helpText || subtitle}
+                    <div className="mt-1 max-w-3xl text-[12px] font-bold leading-relaxed text-black/70">
+                      {resolvedHelpBody}
                     </div>
                   )
                 )}
-                {!helpText && helpGuide && helpGuide.length > 0 && (
+                {!resolvedHelpBody && helpGuide && helpGuide.length > 0 && (
                   <ul className="mt-2 space-y-1">
                     {helpGuide.slice(0, 4).map((item, idx) => (
-                      <li key={`${title}-help-${idx}`} className="text-[11px] font-black uppercase tracking-[0.08em] text-black/70">
+                      <li key={`${title}-help-${idx}`} className="text-[12px] font-bold leading-snug text-black/70">
                         {idx + 1}. {item}
                       </li>
                     ))}
                   </ul>
+                )}
+                {resolvedHelpAction && (
+                  <p className="mt-2 max-w-3xl text-[12px] font-bold leading-relaxed text-black/70">
+                    <span className="font-black text-black">Next: </span>
+                    {resolvedHelpAction}
+                  </p>
+                )}
+                {resolvedGuideHref && (
+                  <a
+                    href={resolvedGuideHref}
+                    className="mt-3 inline-flex items-center gap-1 border-b-2 border-black text-[11px] font-black uppercase tracking-[0.08em] text-black"
+                  >
+                    Open the full guide
+                    <span aria-hidden="true">→</span>
+                  </a>
                 )}
               </div>
             </div>
@@ -380,10 +431,10 @@ export const Toolbox: React.FC<ToolboxProps> = ({
           className={`grid transition-[grid-template-rows,opacity] ${collapseTransitionClass} ${fillAvailable ? 'flex-1 min-h-0' : ''} ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
           style={{ marginTop: `calc(var(--vt-toolbox-stroke, ${stroke}px) * -1)` }}
         >
-          <div className={`overflow-hidden min-h-0 ${fillAvailable ? 'h-full' : ''}`}>
+          <div className={`overflow-hidden min-h-0 ${fillAvailable ? 'flex-1 flex flex-col' : ''}`}>
             {shouldRenderContent && (
               <main
-                className={`flex-1 min-h-0 bg-white vt-main-toolbox-content ${fillAvailable ? 'h-full' : ''} ${finalContentClass}`}
+                className={`min-h-0 ${fillAvailable ? 'flex-1' : ''} bg-white vt-main-toolbox-content ${finalContentClass}`}
                 style={
                   {
                     ["--vt-level1-stroke" as any]: "4px",
@@ -487,6 +538,7 @@ interface ToolboxScaffoldProps {
   contentClassName?: string;
   disableCollapseAnimation?: boolean;
   headerActions?: React.ReactNode;
+  headerActionsPlacement?: "header" | "below";
   children: React.ReactNode;
   helpTitle?: string;
   helpText?: React.ReactNode;
@@ -517,6 +569,7 @@ export const ToolboxScaffold: React.FC<ToolboxScaffoldProps> = ({
   contentClassName = "",
   disableCollapseAnimation = false,
   headerActions,
+  headerActionsPlacement = "below",
   children,
   helpTitle,
   helpText,
@@ -546,6 +599,7 @@ export const ToolboxScaffold: React.FC<ToolboxScaffoldProps> = ({
     shellClassName={shellClassName}
     contentClassName={contentClassName || (embedded ? "p-0" : "p-1 flex flex-col gap-1")}
     headerActions={headerActions}
+    headerActionsPlacement={headerActionsPlacement}
     indicator={collapsible ? "symbols" : "none"}
     disableCollapseAnimation={disableCollapseAnimation}
     helpTitle={helpTitle}
@@ -579,7 +633,9 @@ interface SubToolboxProps {
   openUnits?: number;
   heightMode?: "standard" | "compact";
   overflowVisible?: boolean;
+  helpTitle?: string;
   helpText?: React.ReactNode;
+  helpGuide?: string[];
   headerStyle?: React.CSSProperties;
   style?: React.CSSProperties;
 }
@@ -604,12 +660,19 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
   openUnits = 3,
   heightMode = "standard",
   overflowVisible = false,
+  helpTitle,
   helpText,
+  helpGuide,
   headerStyle,
   style,
 }) => {
   const paletteCycle = React.useContext(PaletteCycleContext);
   const allocatedPaletteRef = useRef<number | null>(null);
+  const allocatedPaletteBaseRef = useRef<number | null>(paletteCycle.mainPaletteIndex);
+  if (allocatedPaletteBaseRef.current !== paletteCycle.mainPaletteIndex) {
+    allocatedPaletteRef.current = null;
+    allocatedPaletteBaseRef.current = paletteCycle.mainPaletteIndex;
+  }
   if (allocatedPaletteRef.current === null && paletteCycle.mainPaletteIndex !== null) {
     allocatedPaletteRef.current = paletteCycle.allocateSubPaletteIndex();
   } else if (allocatedPaletteRef.current === null && (paletteIndex === undefined || paletteIndex === null)) {
@@ -634,6 +697,14 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
       : readPersistedToolboxOpen(subPersistenceDescriptor, isOpenInitial)
   );
   const [showHelpRail, setShowHelpRail] = useState(false);
+  const registryHelp = moduleHelpFor("subtoolbox", title);
+  const resolvedHelpTitle = helpTitle ?? registryHelp?.title;
+  const resolvedHelpBody = helpText ?? registryHelp?.summary ?? subtitle;
+  const resolvedHelpAction = registryHelp?.nextAction;
+  const resolvedGuideHref = registryHelp?.guidePageId
+    ? `/user-guide#guide-${registryHelp.guidePageId}`
+    : undefined;
+  const hasHelp = Boolean(resolvedHelpBody || resolvedHelpAction || (helpGuide && helpGuide.length > 0));
   const open = controlled ? Boolean(isOpen) : internalOpen;
   const [keepClosingContentMounted, setKeepClosingContentMounted] = useState(open);
 
@@ -698,7 +769,7 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
       className={`vt-toolbox w-full relative flex flex-col transition-all ${SHELL_COLLAPSE_TRANSITION} ${collapsible && !open ? "self-start" : ""} ${shellClassName}`}
       style={{
         borderRadius: `var(--vt-subtoolbox-radius, ${SUB_TOOLBOX_RADIUS}px)`,
-        boxShadow: `var(--vt-subtoolbox-shadow-offset, ${SUB_TOOLBOX_SHADOW}px) var(--vt-subtoolbox-shadow-offset, ${SUB_TOOLBOX_SHADOW}px) 0 0 var(--vt-subtoolbox-shell-shadow)`,
+        boxShadow: `var(--vt-subtoolbox-shell-box-shadow, var(--vt-subtoolbox-shadow-offset, ${SUB_TOOLBOX_SHADOW}px) var(--vt-subtoolbox-shadow-offset, ${SUB_TOOLBOX_SHADOW}px) 0 0 var(--vt-subtoolbox-shell-shadow))`,
         ["--vt-subtoolbox-header" as any]: headerHex,
         ["--vt-subtoolbox-shell-shadow" as any]: shadowColor,
         ...style,
@@ -707,7 +778,7 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
       <div
         className={`w-full bg-white relative flex flex-col flex-1 min-h-0 ${overflowVisible ? "" : "overflow-hidden"}`}
         style={{
-          border: `var(--vt-subtoolbox-stroke, ${SUB_TOOLBOX_STROKE}px) solid black`,
+          border: `var(--vt-subtoolbox-content-border, var(--vt-subtoolbox-stroke, ${SUB_TOOLBOX_STROKE}px) solid black)`,
           borderRadius: `var(--vt-subtoolbox-radius, ${SUB_TOOLBOX_RADIUS}px)`,
           isolation: "isolate",
         }}
@@ -737,11 +808,12 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
 
         <div className="vt-toolbox-header-actions is-subtoolbox" onClick={e => e.stopPropagation()}>
           {actionButton ? <div className="vt-toolbox-header-extras">{actionButton}</div> : null}
-          {collapsible && (subtitle || helpText) && (
+          {hasHelp && (
             <ToolboxHeaderHelpButton
               level="subtoolbox"
               onClick={() => setShowHelpRail((prev) => !prev)}
               aria-label="Toggle subtoolbox help"
+              aria-expanded={showHelpRail}
             />
           )}
           {collapsible && (
@@ -756,7 +828,7 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
         </div>
       </header>
 
-      {(subtitle || helpText) && (
+      {hasHelp && (
         <div
           className={`grid transition-[grid-template-rows,opacity] ${SHELL_COLLAPSE_TRANSITION} ${
             showHelpRail ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -764,11 +836,40 @@ export const SubToolbox: React.FC<SubToolboxProps> = ({
           style={{ marginTop: 0 }}
         >
           <div className="overflow-hidden min-h-0">
-            <div className="bg-white border-b-[3px] border-black px-4 py-2">
-              {typeof (helpText || subtitle) === "string" ? (
-                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-black/55">{helpText || subtitle}</p>
-              ) : (
-                <div className="text-[10px] font-black tracking-[0.02em] text-black/75">{helpText || subtitle}</div>
+            <div className="bg-white border-b-[3px] border-black px-4 py-3">
+              {resolvedHelpTitle && (
+                <p className="text-[12px] font-black leading-tight text-black">{resolvedHelpTitle}</p>
+              )}
+              {resolvedHelpBody && (
+                typeof resolvedHelpBody === "string" ? (
+                  <p className="mt-1 max-w-3xl text-[11px] font-bold leading-relaxed text-black/70">{resolvedHelpBody}</p>
+                ) : (
+                  <div className="mt-1 max-w-3xl text-[11px] font-bold leading-relaxed text-black/70">{resolvedHelpBody}</div>
+                )
+              )}
+              {!resolvedHelpBody && helpGuide && helpGuide.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {helpGuide.slice(0, 4).map((item, idx) => (
+                    <li key={`${title}-help-${idx}`} className="text-[11px] font-bold leading-snug text-black/70">
+                      {idx + 1}. {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {resolvedHelpAction && (
+                <p className="mt-2 max-w-3xl text-[11px] font-bold leading-relaxed text-black/70">
+                  <span className="font-black text-black">Next: </span>
+                  {resolvedHelpAction}
+                </p>
+              )}
+              {resolvedGuideHref && (
+                <a
+                  href={resolvedGuideHref}
+                  className="mt-2 inline-flex items-center gap-1 border-b-2 border-black text-[10px] font-black uppercase tracking-[0.08em] text-black"
+                >
+                  Open the full guide
+                  <span aria-hidden="true">→</span>
+                </a>
               )}
             </div>
           </div>
@@ -851,6 +952,7 @@ export interface ThumbnailMiniSubToolboxProps extends Omit<MiniSubToolboxProps, 
   src?: string | null;
   alt?: string;
   emptyLabel?: React.ReactNode;
+  overlayLabel?: React.ReactNode;
   previewClassName?: string;
   onDragOver?: React.DragEventHandler<HTMLDivElement>;
   onDragLeave?: React.DragEventHandler<HTMLDivElement>;
@@ -861,6 +963,7 @@ export const ThumbnailMiniSubToolbox: React.FC<ThumbnailMiniSubToolboxProps> = (
   src,
   alt = "Thumbnail",
   emptyLabel = "SELECT A VIDEO TO LOAD THUMBNAIL",
+  overlayLabel,
   previewClassName = "",
   onDragOver,
   onDragLeave,
@@ -888,6 +991,7 @@ export const ThumbnailMiniSubToolbox: React.FC<ThumbnailMiniSubToolboxProps> = (
           <strong>{emptyLabel}</strong>
         </div>
       )}
+      {overlayLabel ? <span className="vt-thumbnail-mini-overlay-label" aria-hidden="true">{overlayLabel}</span> : null}
     </div>
   </MiniSubToolbox>
 );
@@ -1320,7 +1424,7 @@ type SubToolboxRefineButtonStyleProps = {
   borderWidth: 3 | 4;
 };
 
-const SubToolboxRefineButtonBase: React.FC<SubToolboxRefineButtonStyleProps> = ({
+export const SubToolboxRefineButtonBase: React.FC<SubToolboxRefineButtonStyleProps> = ({
   label,
   iconName = "zap",
   showIconSection = false,

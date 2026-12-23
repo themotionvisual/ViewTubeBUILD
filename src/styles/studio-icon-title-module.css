@@ -1,0 +1,111 @@
+/* StudioIconTitleModule — monochromatic split-left icon bay + title/subtitle. */
+
+.vt-studio-icon-title {
+  --vt-icon-title-height: var(--vt-studio-control-height, 44px);
+  --vt-icon-title-stroke: var(--vt-studio-control-stroke, 3px);
+  --vt-icon-title-radius: var(--vt-studio-control-radius, 6px);
+  --vt-icon-title-bay: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --vt-icon-title-fill: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  /* Documented two-line module type scale: title 42%, subtitle 32% of the active control font token. */
+  --vt-icon-title-title-font: calc(var(--vt-studio-control-font-size, 38px) * 0.42);
+  --vt-icon-title-subtitle-font: calc(var(--vt-studio-control-font-size, 38px) * 0.32);
+  display: grid;
+  /* Bay column = inner height + its divider, so the coloured bay is a true square. */
+  grid-template-columns: calc(var(--vt-icon-title-height) - var(--vt-icon-title-stroke)) minmax(0, 1fr);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: var(--vt-icon-title-height);
+  min-height: var(--vt-icon-title-height);
+  border: var(--vt-icon-title-stroke) solid #000;
+  border-radius: var(--vt-icon-title-radius);
+  background: var(--vt-icon-title-fill);
+  overflow: hidden;
+  text-align: left;
+  padding: 0;
+  margin: 0;
+  cursor: default;
+  font: inherit;
+  color: inherit;
+}
+
+.vt-studio-icon-title[data-size="compact"] {
+  --vt-icon-title-height: var(--vt-studio-compact-height, 28px);
+  --vt-icon-title-stroke: var(--vt-studio-compact-stroke, 2px);
+  --vt-icon-title-radius: var(--vt-studio-compact-radius, 4px);
+}
+
+button.vt-studio-icon-title {
+  cursor: pointer;
+}
+
+button.vt-studio-icon-title:focus-visible {
+  outline: calc(var(--vt-icon-title-stroke) * 0.65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+}
+
+.vt-studio-icon-title__bay {
+  display: grid;
+  place-items: center;
+  background: var(--vt-icon-title-bay);
+  border-right: var(--vt-icon-title-stroke) solid #000;
+}
+
+.vt-studio-icon-title__icon,
+.vt-studio-icon-title__icon svg {
+  display: block;
+  width: calc(var(--vt-icon-title-height) - 2 * var(--vt-icon-title-stroke));
+  height: calc(var(--vt-icon-title-height) - 2 * var(--vt-icon-title-stroke));
+  max-width: none;
+  max-height: none;
+  color: #000;
+}
+
+.vt-studio-icon-title__copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.vt-studio-icon-title__title {
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000;
+  font-size: var(--vt-icon-title-title-font);
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #000;
+  -webkit-text-stroke: 0.35px #000;
+}
+
+.vt-studio-icon-title__subtitle {
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 600;
+  font-size: var(--vt-icon-title-subtitle-font);
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: #222;
+  text-transform: none;
+}
+
+/* Spectrum presets matching the design specimens */
+.vt-studio-icon-title--brain {
+  --vt-icon-title-bay: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --vt-icon-title-fill: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-icon-title--analytics {
+  --vt-icon-title-bay: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --vt-icon-title-fill: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-icon-title--quick-action {
+  --vt-icon-title-bay: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --vt-icon-title-fill: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-icon-title--control {
+  --vt-icon-title-bay: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  --vt-icon-title-fill: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}

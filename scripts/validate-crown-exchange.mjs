@@ -29,7 +29,7 @@ for (const file of filesIn(path.join(ROOT, 'missions'))) {
   if (!data.objective) errors.push(`${file}: objective required`);
   if (!Array.isArray(data.acceptance) || data.acceptance.length === 0) errors.push(`${file}: acceptance criteria required`);
   if (!data.authorization || typeof data.authorization !== 'object') errors.push(`${file}: authorization object required`);
-  if (!['draft','approved-for-execution','executing','verification','complete','partial','blocked'].includes(data.state)) errors.push(`${file}: invalid mission state`);
+  if (!['draft','approved-for-execution','executing','in_progress','verification','complete','partial','blocked'].includes(data.state)) errors.push(`${file}: invalid mission state`);
   if (data.missionId) missions.set(data.missionId, data);
 }
 
@@ -72,7 +72,10 @@ for (const [kind, dir] of kinds) {
       if (data.schemaVersion !== 'viewtube.artifact-record.v1') errors.push(`${file}: unsupported artifact schemaVersion`);
       if (!data.artifactId || !data.title || !data.type || !data.status || !data.source) errors.push(`${file}: artifactId/title/type/status/source required`);
       if (typeof data.verified !== 'boolean') errors.push(`${file}: artifact verified must be boolean`);
-      if (typeof data.source === 'string' && !data.source.includes('://') && !fs.existsSync(path.resolve(data.source))) warnings.push(`${file}: local artifact source does not currently exist: ${data.source}`);
+      if (typeof data.source === 'string' && !data.source.includes('://')) {
+        const localSource = data.source.split(/[?#]/, 1)[0];
+        if (!fs.existsSync(path.resolve(localSource))) warnings.push(`${file}: local artifact source does not currently exist: ${data.source}`);
+      }
     }
 
     if (kind === 'handoff') {
@@ -83,7 +86,7 @@ for (const [kind, dir] of kinds) {
 
     if (kind === 'conflict') {
       if (data.schemaVersion !== 'viewtube.conflict.v1') errors.push(`${file}: unsupported conflict schemaVersion`);
-      if (!data.conflictId || !data.level || !data.topic) errors.push(`${file}: conflictId/level/topic required`);
+      if (!data.conflictId || !data.level || !(data.topic || data.question)) errors.push(`${file}: conflictId/level and topic (or legacy question) required`);
       if (!['L0','L1','L2','L3'].includes(data.level)) errors.push(`${file}: conflict level must be L0|L1|L2|L3`);
       if (!['open','resolved','creator-decision-required'].includes(data.state)) errors.push(`${file}: invalid conflict state`);
     }

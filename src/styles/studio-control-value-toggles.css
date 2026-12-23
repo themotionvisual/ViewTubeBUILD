@@ -1,0 +1,612 @@
+/* One chevron button owner shared by counters, arrow toggles, and bar controls. */
+/* Shared value-toggle family. Geometry comes from StudioSplitShell and inherited size tokens. */
+.vt-studio-value-toggle {
+  --vt-toggle-text: #000;
+  --vt-toggle-fill: var(--vt-studio-control-accent, var(--pair-a));
+  --vt-toggle-icon: #000;
+  --vt-toggle-icon-fill: transparent;
+  width: auto; min-width: 0; box-sizing: border-box;
+  color: var(--vt-toggle-text); background: var(--vt-toggle-fill);
+  font-family: var(--vt-studio-control-font-family, Inter, sans-serif);
+  font-weight: 1000; line-height: 1; text-transform: uppercase; letter-spacing: 0;
+}
+.vt-studio-split-shell.vt-studio-value-toggle {
+  display: grid; width: auto; min-width: 0; height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-toggle-fill); color: var(--vt-toggle-text);
+}
+.vt-studio-split-shell.vt-studio-value-toggle[data-vt-studio-split="left"] { grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr); }
+.vt-studio-split-shell.vt-studio-value-toggle[data-vt-studio-split="right"] { grid-template-columns: minmax(0, 1fr) var(--vt-studio-control-height, 44px); }
+.vt-studio-split-shell.vt-studio-value-toggle[data-vt-studio-split="double"] { grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr) var(--vt-studio-control-height, 44px); }
+.vt-studio-split-shell.vt-studio-value-toggle--arrow > [data-vt-studio-split-rail] {
+  width: var(--vt-studio-control-height, 44px); min-width: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b)); border-color: #000;
+}
+.vt-studio-split-shell.vt-studio-value-toggle > [data-vt-studio-split-rail] .vt-studio-value-toggle__arrow {
+  display: grid; place-items: center; width: 100%; min-width: 0; height: 100%; padding: 0;
+  border: 0; border-radius: 0; color: var(--vt-toggle-icon); background: var(--vt-toggle-icon-fill); cursor: pointer;
+}
+.vt-studio-value-toggle__arrow { --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82); --vt-studio-stepper-icon-stroke: 2.5; }
+.vt-studio-value-toggle__arrow svg { display: block; width: var(--vt-studio-stepper-icon-size); height: var(--vt-studio-stepper-icon-size); max-width: 100%; max-height: 100%; }
+.vt-studio-value-toggle__arrow:disabled { opacity: .35; cursor: not-allowed; }
+/* The outer shell alone owns the secondary focus outline (:focus-within); a rail
+   button must not add the browser's default dark focus ring on top of it. */
+.vt-studio-value-toggle button:focus,
+.vt-studio-value-toggle button:focus-visible { outline: none; }
+.vt-studio-split-shell.vt-studio-value-toggle > [data-vt-studio-split-label] {
+  min-width: 0; width: 100%; overflow: hidden; padding: 0 calc(var(--vt-studio-control-stroke, 3px) * 1.33);
+  background: var(--vt-toggle-fill); color: var(--vt-toggle-text);
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+}
+.vt-studio-split-shell.vt-studio-value-toggle .vt-studio-value-toggle__face {
+  display: flex; width: 100%; min-width: 0; height: 100%; align-items: center; justify-content: center;
+  padding-block: 0; overflow: hidden; white-space: nowrap; text-overflow: clip; line-height: 1;
+  color: inherit;
+}
+.vt-studio-value-toggle--side .vt-studio-value-toggle__face { display: grid; place-items: center; align-content: center; justify-content: flex-start; line-height: 1; }
+ .vt-studio-value-toggle--double { display: flex; align-items: stretch; box-sizing: border-box; width: auto; min-width: 0; height: var(--vt-studio-control-height, 44px); border: var(--vt-studio-control-stroke, 3px) solid #000; border-radius: var(--vt-studio-control-radius, 6px); overflow: hidden; }
+.vt-studio-value-toggle__double-side { display: flex; flex: 1 1 0; min-width: 0; }
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Restore vertical dividers between the chevron button rails and the text face.
+   Left rail gets border-right; right rail gets border-left — matches counter parity. */
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell > [data-vt-studio-split-rail] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell[data-vt-studio-split="left"] > [data-vt-studio-split-rail],
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell[data-vt-studio-split="left"] > [data-rail="start"] {
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell[data-vt-studio-split="right"] > [data-vt-studio-split-rail],
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side > .vt-studio-split-shell[data-vt-studio-split="right"] > [data-rail="end"] {
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+.vt-studio-value-toggle__divider { flex: 0 0 var(--vt-studio-control-stroke, 3px); background: #000; }
+.vt-studio-value-toggle--double[data-right-appearance="primary"] .vt-studio-value-toggle__double-side:last-child { --vt-toggle-fill: var(--pair-a); --vt-toggle-text: #000; }
+.vt-studio-value-toggle--double[data-right-appearance="secondary"] .vt-studio-value-toggle__double-side:last-child { --vt-toggle-fill: var(--pair-b); --vt-toggle-text: #000; }
+.vt-studio-value-toggle--double[data-right-appearance="black-primary-text"] .vt-studio-value-toggle__double-side:last-child { --vt-toggle-fill: #000; --vt-toggle-text: var(--pair-a); }
+.vt-studio-value-toggle--double[data-variant="v2"] .vt-studio-value-toggle__divider { display: none; }
+.vt-studio-value-toggle__bars {
+  position: relative;
+  --vt-bar-gap: 3px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 38px) * .75);
+  --vt-bar-width: calc(var(--vt-studio-control-font-size, 38px) * .4);
+  --vt-bar-radius: var(--vt-studio-bar-radius, 2px);
+  --vt-bar-padding-inline: calc(var(--vt-studio-control-stroke, 3px) * 2);
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vt-bar-gap);
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 var(--vt-bar-padding-inline);
+  box-sizing: border-box;
+  overflow: visible;
+}
+.vt-studio-value-toggle[data-size="supreme"] .vt-studio-value-toggle__bars {
+  --vt-bar-gap: 4px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 51.82px) * .75);
+}
+.vt-studio-value-toggle[data-size="standard"] .vt-studio-value-toggle__bars,
+.vt-studio-value-toggle:not([data-size]) .vt-studio-value-toggle__bars {
+  --vt-bar-gap: 3px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 38px) * .75);
+}
+.vt-studio-value-toggle[data-size="compact"] .vt-studio-value-toggle__bars {
+  --vt-bar-gap: 2px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 24px) * .75);
+}
+.vt-studio-value-toggle[data-size="mini"] .vt-studio-value-toggle__bars {
+  --vt-bar-gap: 1.5px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 17.5px) * .75);
+}
+.vt-studio-value-toggle[data-size="micro"] .vt-studio-value-toggle__bars {
+  --vt-bar-gap: 1px;
+  --vt-bar-height: calc(var(--vt-studio-control-font-size, 10px) * .75);
+}
+.vt-studio-value-toggle__bar {
+  position: relative;
+  display: block;
+  flex: 0 0 var(--vt-bar-width);
+  width: var(--vt-bar-width);
+  min-width: var(--vt-bar-width);
+  max-width: var(--vt-bar-width);
+  height: var(--vt-bar-height);
+  border: 0;
+  border-radius: var(--vt-bar-radius);
+  box-sizing: border-box;
+  pointer-events: none;
+  background: color-mix(in srgb, #fff var(--vt-studio-bar-empty-white-mix, 50%), var(--vt-studio-control-accent, var(--pair-a, #36e0f6)));
+}
+.vt-studio-value-toggle__bar[data-active="true"] {
+  background: var(--vt-studio-bar-full-fill, #000000);
+}
+.vt-studio-split-shell.vt-studio-value-toggle--bar,
+.vt-studio-value-toggle--bar {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: visible !important;
+  clip-path: none !important;
+  contain: none;
+  outline: none;
+}
+.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  overflow: visible;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  justify-content: center;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bar { overflow: visible; }
+.vt-studio-value-toggle--bar [data-vt-studio-split-rail] {
+  position: relative;
+  z-index: 1;
+}
+.vt-studio-value-toggle__bar-tooltip {
+  --vt-tooltip-spout: 6px;
+  --vt-tooltip-gap: 5px;
+  position: absolute;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(100% + (var(--vt-studio-control-font-size, 38px) * .125) + 1px);
+  visibility: hidden;
+  opacity: 0;
+  box-sizing: border-box;
+  width: 48px;
+  min-width: 48px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+  color: #000;
+  display: grid;
+  place-items: center;
+  font: 1000 14px/20px Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  transform-origin: bottom center;
+  transition: opacity 120ms ease-out;
+  pointer-events: none;
+}
+.vt-studio-value-toggle__bar-tooltip--empty {
+  bottom: calc(100% + 1px);
+}
+.vt-studio-value-toggle__bars:hover .vt-studio-value-toggle__bar-tooltip,
+.vt-studio-value-toggle--bar:focus-within .vt-studio-value-toggle__bar-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+/* Speech-bubble spout: one rotated square shares the bubble fill so the outline is
+   continuous, and its mouth opens over the bubble's bottom stroke. */
+.vt-studio-value-toggle__bar-tooltip::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: var(--vt-tooltip-spout, 7px);
+  height: var(--vt-tooltip-spout, 7px);
+  box-sizing: border-box;
+  background: inherit;
+  border-right: 2px solid #000;
+  border-bottom: 2px solid #000;
+  border-end-end-radius: 2px;
+  transform: translate(-50%, calc(var(--vt-tooltip-spout, 7px) * -0.5 - 1px)) rotate(45deg);
+  pointer-events: none;
+}
+.vt-studio-value-toggle__bar-tooltip::after { content: none; }
+
+.vt-studio-value-toggle__bar-tooltip::before { content: none; }
+.vt-studio-value-toggle__bar-tooltip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-1 * var(--vt-tooltip-spout, 6px));
+  width: 0;
+  height: 0;
+  border-left: var(--vt-tooltip-spout, 6px) solid transparent;
+  border-right: var(--vt-tooltip-spout, 6px) solid transparent;
+  border-top: var(--vt-tooltip-spout, 6px) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Overflow escape: the bubble must clear the module chrome instead of being cut off by
+   the global overflow defaults. Scoped with :has() so cell clipping stays intact. */
+.vt-studio-value-toggle--bar,
+.vt-studio-value-toggle--bar > [data-vt-studio-split-label],
+.vt-studio-split-shell.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  overflow: visible !important;
+  clip-path: none !important;
+}
+:is(.vt-studio-top-split-module, .vt-studio-collapsing-split-module, .vt-studio-inter-module):has(.vt-studio-value-toggle__bar-tooltip) {
+  overflow: visible !important;
+  clip-path: none !important;
+}
+.vt-studio-word-counter__value {
+  --vt-studio-number-background: var(--vt-studio-control-accent, var(--pair-a));
+  --vt-studio-number-rest-color: color-mix(in srgb, #fff var(--vt-studio-number-default-white-mix, 50%), var(--vt-studio-number-background));
+  display: grid; place-items: center; align-self: stretch; min-width: 0; width: 100%; height: 100%; padding: 0;
+  line-height: 1; text-align: center;
+  color: var(--vt-studio-number-rest-color);
+  -webkit-text-fill-color: var(--vt-studio-number-rest-color);
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) var(--vt-studio-number-rest-color);
+}
+/* SINGLE SOURCE: the double-split chevron action design.
+   The word counter owns it and the numeric double-split counter imports it, so
+   both families share one button face, one chevron box (82% of the control
+   height) and one stroke. Rails are transparent; the centre panel paints the
+   two dividers, which keeps every join a single stroke wide. */
+.vt-studio-word-counter__button,
+.vt-studio-counter__button {
+  --vt-studio-stepper-icon-size: calc(var(--vt-studio-control-height, 44px) * .82);
+  --vt-studio-stepper-icon-stroke: 2.5;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #000;
+}
+.vt-studio-word-counter__button svg,
+.vt-studio-counter__button svg {
+  display: block;
+  flex: 0 0 auto;
+  width: var(--vt-studio-stepper-icon-size);
+  height: var(--vt-studio-stepper-icon-size);
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  stroke-width: var(--vt-studio-stepper-icon-stroke);
+  transform-origin: center;
+}
+/* Double-split counter rails are borderless; its value panel owns both joins. */
+.vt-studio-counter__rail {
+  border: 0;
+}
+.vt-studio-counter__value {
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-value-toggle__arrow svg { animation: none; transition: none; }
+}
+
+/* Shared focus contract: the perimeter and glyph transition use one timing token.
+   Double-side controls keep one outer outline; only the side containing focus changes glyph color. */
+.vt-studio-value-toggle .vt-studio-value-toggle__face,
+.vt-studio-value-toggle .vt-studio-value-toggle__arrow,
+.vt-studio-value-toggle .vt-studio-value-toggle__divider {
+  transition:
+    color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-fill-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-stroke-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    background-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+.vt-studio-value-toggle {
+  outline: 0 solid transparent;
+  outline-offset: 0;
+  transition:
+    outline-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    outline-width var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within {
+  outline: var(--vt-studio-focus-outline-stroke)
+    solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved, 0);
+}
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within .vt-studio-value-toggle__face,
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--double):not(.vt-studio-value-toggle--nested):focus-within .vt-studio-word-counter__value {
+  color: var(--vt-studio-focus-text-color);
+  -webkit-text-fill-color: var(--vt-studio-focus-text-color);
+  -webkit-text-stroke-color: var(--vt-studio-focus-text-stroke-color);
+}
+.vt-studio-value-toggle--double:focus-within {
+  outline: var(--vt-studio-focus-outline-stroke)
+    solid var(--vt-studio-focus-outline-color);
+  outline-offset: var(--vt-studio-focus-outline-offset-resolved, 0);
+}
+.vt-studio-value-toggle--double:focus-within .vt-studio-value-toggle__divider { outline: none; }
+.vt-studio-value-toggle--double .vt-studio-split-shell:focus-within {
+  outline: none;
+}
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side:focus-within .vt-studio-value-toggle__face,
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side:focus-within .vt-studio-word-counter__value {
+  color: var(--vt-studio-number-active-color, #000);
+  -webkit-text-fill-color: var(--vt-studio-number-active-color, #000);
+  -webkit-text-stroke-color: var(--vt-studio-number-active-stroke, #000);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-value-toggle,
+  .vt-studio-value-toggle .vt-studio-value-toggle__face,
+  .vt-studio-value-toggle .vt-studio-value-toggle__arrow,
+  .vt-studio-value-toggle .vt-studio-value-toggle__divider { transition: none; }
+}
+
+
+/* Nested halves never draw their own focus perimeter or repaint their full face.
+   The parent owns the single outline; only the focused half's characters change. */
+.vt-studio-value-toggle--double .vt-studio-value-toggle--nested:focus-within {
+  outline: none;
+}
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side .vt-studio-value-toggle__face,
+.vt-studio-value-toggle--double .vt-studio-value-toggle__double-side .vt-studio-word-counter__value {
+  transition:
+    color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-fill-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out,
+    -webkit-text-stroke-color var(--vt-studio-focus-outline-fade-ms, 500ms) ease-out;
+}
+/* Double-side toggle uses the same unmodified side-counter rails and action cells. */
+
+
+/* Double-split word-counter divider ownership (2026-11-11).
+   Keep one separator at each button/panel join: the center value panel paints
+   both edges, while the two outer action rails remain borderless. */
+.vt-studio-word-counter[data-vt-studio-control="true"] > [data-vt-studio-split-rail] {
+  border: 0;
+}
+.vt-studio-word-counter[data-vt-studio-control="true"] > [data-vt-studio-split-label] {
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+.vt-confirmed-counter-pair > .vt-studio-value-toggle.vt-studio-word-counter {
+  box-sizing: border-box;
+  flex: 0 1 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* Arrow Toggle uses the global value-toggle text defaults in rest and focus states. */
+
+/* Side Toggle and Double Side Toggle use the exact word-counter value class;
+   default paint, focus paint, and fade timing have one shared owner. */
+
+/* Bar meters occupy only the middle split face. Rails retain their own paint
+   and divider edges; the meter's width is bounded by the center grid track. */
+.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  grid-column: 2;
+  min-width: 0;
+  max-width: 100%;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  grid-column: 2;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  justify-self: stretch;
+  overflow: visible;
+  pointer-events: none;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bar {
+  box-sizing: border-box;
+  flex: 0 1 var(--vt-bar-width);
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--vt-bar-radius);
+  pointer-events: none;
+}
+.vt-studio-value-toggle--bar [data-vt-studio-split-rail] {
+  box-sizing: border-box;
+  min-width: var(--vt-studio-control-height, 44px);
+  max-width: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+  z-index: 2;
+}
+
+
+/* Keep the bar visualization inside the center label's grid track.
+   The label is the only center column; side rails remain separate siblings. */
+.vt-studio-split-shell.vt-studio-value-toggle--bar {
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr) var(--vt-studio-control-height, 44px);
+}
+.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.vt-studio-value-toggle--bar > [data-vt-studio-split-rail] {
+  grid-row: 1;
+  box-sizing: border-box;
+  width: var(--vt-studio-control-height, 44px);
+  min-width: var(--vt-studio-control-height, 44px);
+  max-width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  z-index: 2;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 100%;
+  padding-inline: calc(var(--vt-studio-control-stroke, 3px) * 1.5);
+  overflow: hidden;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bar {
+  flex: 0 1 var(--vt-bar-width);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+
+/* Keep the tooltip's vertical escape while clipping the bar track horizontally
+   to the center face. The side rails are sibling grid tracks, never bar space. */
+.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible !important;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  clip-path: inset(-36px 0 -12px 0);
+  pointer-events: none;
+}
+.vt-studio-value-toggle--bar .vt-studio-value-toggle__bar {
+  overflow: visible;
+}
+.vt-studio-value-toggle--bar > [data-vt-studio-split-rail] {
+  grid-row: 1;
+  z-index: 4;
+  overflow: hidden;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+/* Rails sit INSIDE the shell's black border, so their outer corners use the INNER radius
+   (outer radius minus stroke). Using the full outer radius left a sliver of the shell's primary
+   fill showing behind the secondary rails at every corner. */
+.vt-studio-value-toggle--bar > [data-vt-studio-split-rail][data-rail="start"] {
+  border-radius: var(--vt-studio-inner-radius, max(0px, calc(var(--vt-studio-control-radius, 6px) - var(--vt-studio-control-stroke, 3px)))) 0 0 var(--vt-studio-inner-radius, max(0px, calc(var(--vt-studio-control-radius, 6px) - var(--vt-studio-control-stroke, 3px))));
+}
+.vt-studio-value-toggle--bar > [data-vt-studio-split-rail][data-rail="end"] {
+  border-radius: 0 var(--vt-studio-inner-radius, max(0px, calc(var(--vt-studio-control-radius, 6px) - var(--vt-studio-control-stroke, 3px)))) var(--vt-studio-inner-radius, max(0px, calc(var(--vt-studio-control-radius, 6px) - var(--vt-studio-control-stroke, 3px)))) 0;
+}
+
+
+/* ═══ Focus mode imported from the global defaults (2026-12-01) ═══
+   Token chain: STUDIO_GLOBAL_DEFAULTS (src/studio-ui/tokens.ts) → focusOutlineColor
+   "secondary", focusOutlineWidthRatio 0.65, focusOutlineOffset 0, focusTransitionMs
+   500 → defined once as CSS custom properties in studio-control-system.css
+   (:root, [data-vt-studio-control]): --vt-studio-focus-outline-color / -width /
+   -offset / -fade-ms. These rules consume those tokens; no duplicate values. */
+
+/* Bar toggle value tooltip: the secondary-colored speech bubble from the previous
+   branch contract (46ddc82 / 0da3cbe), shown on hover AND on keyboard focus,
+   with black value text on the secondary fill. */
+.vt-studio-value-toggle__bars:hover .vt-studio-value-toggle__bar-tooltip,
+.vt-studio-value-toggle--bar:focus-within .vt-studio-value-toggle__bar-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+.vt-studio-value-toggle--bar:focus-within .vt-studio-value-toggle__bar-tooltip {
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+  color: #000;
+}
+
+/* ── Bar toggle final contract ─────────────────────────────────────────────────
+   1. The value boxes live only in the centre track: fixed-size bars, centred, never
+      shrunk or pushed under either rail (the JS bar count is measured from this
+      box's real inner width, so the row always fits).
+   2. The value tooltip also shows while the value is being adjusted (touch devices do
+      not focus buttons on tap, so :focus-within alone never fired on iPad/iPhone). */
+.vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding-inline: var(--vt-bar-padding-inline, calc(var(--vt-studio-control-stroke, 3px) * 2));
+  gap: var(--vt-bar-gap, 3px);
+}
+.vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bar {
+  flex: 0 0 var(--vt-bar-width);
+  width: var(--vt-bar-width);
+  min-width: var(--vt-bar-width);
+  max-width: var(--vt-bar-width);
+}
+.vt-studio-value-toggle__bars[data-adjusting="true"] .vt-studio-value-toggle__bar-tooltip {
+  visibility: visible;
+  opacity: 1;
+  background: var(--vt-studio-control-secondary, var(--pair-b));
+  color: #000;
+}
+
+
+/* ═══ Shared Focus Mode on the four value toggles (state-driven) ═══
+   The toggles join the same in-use dwell as counters and sliders (useStudioInteractionFocus →
+   data-vt-interaction-focus): active on press/step, held for STUDIO_FOCUS_INTERACTION_TOKENS.holdMs,
+   then faded over --vt-studio-focus-outline-fade-ms. :focus-within alone never fires for pointer
+   taps in Safari / iOS, which do not focus buttons on tap, so the tokens below are applied from the
+   state attribute as well. Outline = secondary colour at 65% of the border, zero offset; text black;
+   face fill 15% primary. The bar toggle takes the same secondary outline. Nested halves of the
+   double side toggle never draw their own perimeter; the parent owns the single outline. */
+.vt-studio-value-toggle:not(.vt-studio-value-toggle--nested)[data-vt-interaction-focus="true"] {
+  outline: var(--vt-studio-focus-outline-width, calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65)))
+    solid var(--vt-studio-focus-outline-color, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)));
+  outline-offset: var(--vt-studio-focus-outline-offset, 0px);
+}
+.vt-studio-value-toggle[data-vt-interaction-focus="true"] .vt-studio-value-toggle__face,
+.vt-studio-value-toggle[data-vt-interaction-focus="true"] .vt-studio-word-counter__value {
+  color: var(--vt-studio-number-active-color, #000);
+  -webkit-text-fill-color: var(--vt-studio-number-active-color, #000);
+  -webkit-text-stroke-color: var(--vt-studio-number-active-stroke, #000);
+}
+/* Focus fill: none. Toggles keep their resting fill in focus, exactly like counters. */
+.vt-studio-value-toggle--double > .vt-studio-value-toggle__double-side .vt-studio-value-toggle--nested[data-vt-interaction-focus="true"] {
+  outline: none;
+}
+
+/* -- Final 2026-12-13 bar-track containment -------------------------------- */
+/* The generic split foundation paints every label as an absolute inset-0 face.
+   On the bar meter that made the centre label start after the leading rail but
+   stretch all the way to the shell's right edge, so the final bars sat beneath
+   the trailing rail button. Restore the label to the real centre grid track;
+   the bars element is then exactly the rail-free space used by the cell count. */
+html body .vt-studio-split-shell.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  position: relative !important;
+  inset: auto !important;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+
+html body .vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}

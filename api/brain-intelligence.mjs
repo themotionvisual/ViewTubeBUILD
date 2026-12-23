@@ -1,9 +1,17 @@
 import { getAccountSnapshotData, getSessionUserId } from "../server/account-store.mjs";
 import {
+  createBrainChannelProfileEnvelope,
+  parseBrainChannelProfileWrite,
+} from "../server/brain-channel-profile-contract.mjs";
+import {
   listPersistedBrainEvents,
   listPersistedLifecycleObservations,
+  listPersistedBrainLearningRecords,
   upsertPersistedBrainEvents,
   upsertPersistedLifecycleObservations,
+  upsertPersistedBrainLearningRecords,
+  getPersistedBrainChannelProfile,
+  savePersistedBrainChannelProfile,
 } from "../server/brain-intelligence-store.mjs";
 
 const SESSION_COOKIE = "vt_session";
@@ -49,36 +57,87 @@ const readJson = async (req) => {
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  let authenticatedUserId = null;
+  let requestedChannelId = null;
+  let requestedMutationId = null;
   try {
     const userId = await requireUser(req);
+    authenticatedUserId = userId;
     const method = String(req.method || "GET").toUpperCase();
     const url = new URL(req.url || "/api/brain-intelligence", `http://${req.headers.host || "localhost"}`);
     const channelId = String(url.searchParams.get("channelId") || "").trim();
+    requestedChannelId = channelId;
     if (!channelId) return res.status(400).json({ error: "CHANNEL_ID_REQUIRED" });
     await requireConnectedChannel(userId, channelId);
 
     if (method === "GET") {
-      const [events, observations] = await Promise.all([
+      const [events, observations, learningRecords, profile] = await Promise.all([
         listPersistedBrainEvents({ userId, channelId }),
         listPersistedLifecycleObservations({ userId, channelId }),
+        listPersistedBrainLearningRecords({ userId, channelId }),
+        getPersistedBrainChannelProfile({ userId, channelId }),
       ]);
-      return res.status(200).json({ channelId, events, observations });
+      return res.status(200).json({
+        channelId,
+        events,
+        observations,
+        learningRecords,
+        creatorProfile: createBrainChannelProfileEnvelope(profile, channelId),
+        // Keep the original field during the client migration window.
+        profile,
+      });
     }
 
     if (method === "PUT") {
       const body = await readJson(req);
-      const [eventCount, observationCount] = await Promise.all([
+      if (body.profile !== undefined || body.schemaVersion !== undefined || body.profileVersion !== undefined || body.expectedRevision !== undefined) {
+        const write = parseBrainChannelProfileWrite(body, channelId);
+        requestedMutationId = write.clientMutationId || null;
+        const stored = await savePersistedBrainChannelProfile({
+          userId,
+          channelId,
+          profile: write.profile,
+          profileVersion: write.profileVersion,
+          expectedRevision: write.expectedRevision,
+        });
+        return res.status(200).json({
+          ok: true,
+          channelId,
+          creatorProfile: createBrainChannelProfileEnvelope(stored, channelId),
+          // Keep the original field during the client migration window.
+          profile: stored,
+          ...(write.clientMutationId ? { clientMutationId: write.clientMutationId } : {}),
+        });
+      }
+      const [eventCount, observationCount, learningRecordCount] = await Promise.all([
         upsertPersistedBrainEvents({ userId, channelId, events: body.events || [] }),
         upsertPersistedLifecycleObservations({ userId, channelId, observations: body.observations || [] }),
+        upsertPersistedBrainLearningRecords({ userId, channelId, records: body.learningRecords || [] }),
       ]);
-      return res.status(200).json({ ok: true, channelId, eventCount, observationCount });
+      return res.status(200).json({ ok: true, channelId, eventCount, observationCount, learningRecordCount });
     }
 
     res.setHeader("Allow", "GET, PUT");
     return res.status(405).json({ error: "METHOD_NOT_ALLOWED" });
   } catch (error) {
-    return res.status(Number(error?.statusCode) || 500).json({
+    const payload = {
+      ...(requestedMutationId ? { clientMutationId: requestedMutationId } : {}),
       error: error instanceof Error ? error.message : "Brain intelligence persistence failed.",
-    });
+      ...(error?.code ? { code: error.code } : {}),
+      ...(error?.expectedRevision !== undefined ? { expectedRevision: error.expectedRevision } : {}),
+      ...(error?.actualRevision !== undefined ? { actualRevision: error.actualRevision } : {}),
+    };
+    if (error?.code === "PROFILE_REVISION_CONFLICT" && authenticatedUserId && requestedChannelId) {
+      try {
+        const latest = await getPersistedBrainChannelProfile({
+          userId: authenticatedUserId,
+          channelId: requestedChannelId,
+        });
+        payload.creatorProfile = createBrainChannelProfileEnvelope(latest, requestedChannelId);
+      } catch {
+        // Preserve the original conflict response if the follow-up read is unavailable.
+      }
+    }
+    return res.status(Number(error?.statusCode) || 500).json(payload);
   }
 }

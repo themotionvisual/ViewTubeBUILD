@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { useBrain } from '../context/useBrain';
 import { CustomIcon } from './CustomIcon';
 import { SubToolbox, ToolboxScaffold } from './Toolbox';
+import { ToolboxBodyModeSwitch } from "./subtoolbox/ToolboxBodyModeSwitch"
 import {
     Calendar,
     Plus,
@@ -18,9 +19,12 @@ import {
     X,
     Image as ImageIcon,
     Layout,
-    LayoutGrid
+    LayoutGrid,
+    FolderKanban,
+    RadioTower
 } from 'lucide-react';
-import { generateProjectStrategy, generateStoryboard } from '../services/gemini';
+import { generateStoryboard } from '../services/gemini';
+import { generateProjectStrategyWithBrain } from '../services/brain/projectStrategyGeneration';
 import type { Project } from '../types';
 
 interface LocalDayTask {
@@ -37,10 +41,14 @@ interface LocalDayTask {
 const PROJECT_COLORS = ['#ff3399', '#ccff00', '#00ccff', '#ffdd00', '#9933FF', '#FF9900'];
 
 export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
-    const { brain, addProject, updateProject, setChannelHub } = useBrain();
+    const { brain, authState, addProject, updateProject, setChannelHub } = useBrain();
+    const latestProjectsRef = useRef(brain.projects);
+    latestProjectsRef.current = brain.projects;
+    const latestActiveProjectIdRef = useRef<string | null>(null);
     const [isMainToolOpen, setIsMainToolOpen] = useState(true);
     const [viewContext, setViewContext] = useState<'channel' | 'projects'>('channel');
     const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+    latestActiveProjectIdRef.current = activeProjectId;
     const [showNewProjectModal, setShowNewProjectModal] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [isGeneratingStoryboard, setIsGeneratingStoryboard] = useState(false);
@@ -151,13 +159,37 @@ export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = fal
         if (!activeProject) return;
         setIsGenerating(true);
         try {
-            const plan = await generateProjectStrategy(
-                activeProject.concept || activeProject.name,
-                activeProject.niche || brain.targetNiche,
-                activeProject.description || "Channel audience",
-                brain,
-            );
-            updateProject(activeProject.id, { plan });
+            const sourceSignature = JSON.stringify({
+                id: activeProject.id,
+                name: activeProject.name,
+                concept: activeProject.concept,
+                niche: activeProject.niche,
+                description: activeProject.description,
+                contentBuildId: activeProject.contentBuildId,
+                plan: activeProject.plan,
+            });
+            const result = await generateProjectStrategyWithBrain({
+                project: activeProject,
+                channelId: authState.channelId,
+                niche: activeProject.niche || brain.targetNiche,
+                targetAudience: activeProject.description || "Channel audience",
+                surface: "project-studio",
+            });
+            const latest = latestProjectsRef.current.find(project => project.id === activeProject.id);
+            const latestSignature = latest ? JSON.stringify({
+                id: latest.id,
+                name: latest.name,
+                concept: latest.concept,
+                niche: latest.niche,
+                description: latest.description,
+                contentBuildId: latest.contentBuildId,
+                plan: latest.plan,
+            }) : null;
+            if (latestActiveProjectIdRef.current !== activeProject.id || latestSignature !== sourceSignature) {
+                console.info("Project Strategy result discarded because the selected project or its source fields changed during generation.");
+                return;
+            }
+            updateProject(activeProject.id, { plan: result.plan });
         } catch (error) {
             console.error('Failed to generate strategy:', error);
         } finally {
@@ -255,34 +287,6 @@ export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = fal
         </button>
     );
 
-    const projectPlanningActions = (
-        <>
-                    {brain.projects.length === 0 ? (
-                        <button
-                            onClick={() => setShowNewProjectModal(true)}
-                            className="px-6 py-3 bg-black text-[#ccff00] font-[1000] uppercase tracking-tighter rounded-xl transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:scale-105"
-                        >
-                            START NEW PROJECT
-                        </button>
-                    ) : (
-                        <div className="flex bg-white border-[4px] border-black p-1 rounded-xl shadow-[3px_3px_0px_0px_black]">
-                            <button
-                                onClick={() => setViewContext('channel')}
-                                className={`px-5 py-2 text-[11px] font-[1000] uppercase tracking-tighter rounded-lg transition-all flex items-center gap-2 ${viewContext === 'channel' ? 'bg-black text-white' : 'text-black/30 hover:text-black'}`}
-                            >
-                                CHANNEL
-                            </button>
-                            <button
-                                onClick={() => setViewContext('projects')}
-                                className={`px-5 py-2 text-[11px] font-[1000] uppercase tracking-tighter rounded-lg transition-all flex items-center gap-2 ${viewContext === 'projects' ? 'bg-black text-white' : 'text-black/30 hover:text-black'}`}
-                            >
-                                PROJECTS
-                            </button>
-                        </div>
-                    )}
-        </>
-    );
-
     return (
         <ToolboxScaffold
             title="PROJECT PLANNING"
@@ -294,12 +298,29 @@ export const ProjectStudio: React.FC<{ embedded?: boolean }> = ({ embedded = fal
             collapsible
             isOpen={isMainToolOpen}
             onToggle={() => setIsMainToolOpen((open) => !open)}
-            headerActions={projectPlanningActions}
             contentClassName="p-0"
             chrome={embedded ? "none" : "full"}
             shellClassName={embedded ? "" : "w-full max-w-[1400px] mx-auto mb-40"}
         >
                 <div className="flex flex-col">
+                    {brain.projects.length === 0 ? (
+                        <button
+                            onClick={() => setShowNewProjectModal(true)}
+                            className="px-6 py-3 bg-black text-[#ccff00] font-[1000] uppercase tracking-tighter rounded-xl transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)] hover:scale-105"
+                        >
+                            START NEW PROJECT
+                        </button>
+                    ) : (
+                        <ToolboxBodyModeSwitch
+                            value={viewContext}
+                            onValueChange={value => setViewContext(value as 'channel' | 'projects')}
+                            ariaLabel="Choose channel or project planning"
+                            options={[
+                                { value: "channel", label: "CHANNEL", icon: <RadioTower aria-hidden="true" /> },
+                                { value: "projects", label: "PROJECTS", icon: <FolderKanban aria-hidden="true" /> },
+                            ]}
+                        />
+                    )}
                     {/* 2. Content Calendar & Daily Planner */}
                     <section className="border-b-[5px] border-black bg-white flex flex-col xl:flex-row">
                         {/* Left: Calendar Grid */}

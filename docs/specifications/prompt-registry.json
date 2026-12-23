@@ -1,6 +1,6 @@
 {
-  "version": "viewtube-prompt-registry-v2",
-  "generatedAt": "2026-09-26",
+  "version": "viewtube-prompt-registry-v3",
+  "generatedAt": "2026-10-15",
   "authority": "docs/specifications/PROMPTS.md",
   "targetArchitecture": "Prompt Constitution + prompt family + Context Resolver + personalization pack + evidence + schema + validators + trace",
   "sources": [
@@ -9,7 +9,21 @@
     "src/services/oracle/prompts.ts",
     "src/services/brain/BrainTaskProfileRegistry.ts",
     "src/services/brain/AssetGenerator.ts",
-    "src/services/brain/assetStrategies/communityPost.ts"
+    "src/services/brain/assetStrategies/communityPost.ts",
+    "src/services/brain/assetStrategies/commentReply.ts",
+    "src/services/brain/assetStrategies/educationalTimestamps.ts",
+    "src/services/brain/assetStrategies/conceptScene.ts",
+    "src/services/brain/assetStrategies/thumbnailAnalysis.ts",
+    "src/services/brain/assetStrategies/tagSuggestions.ts",
+    "src/services/brain/assetStrategies/videoPublisherSeo.ts",
+    "src/services/brain/commentEngagement.ts",
+    "src/services/brain/projectStrategyPrompt.ts",
+    "src/services/brain/projectStrategyGeneration.ts",
+    "src/services/projectPlanningIntelligence.ts",
+    "src/services/channelPlanningIntelligence.ts",
+    "src/features/video-director/promptCompiler.ts",
+    "src/views/dashboard/widgets/AskMeWidget.tsx",
+    "src/views/dashboard/widgets/TitleRewriterWidget.tsx"
   ],
   "legacyPromptConstants": [
     {
@@ -1007,7 +1021,15 @@
       "id": "generateProjectStrategy",
       "source": "src/services/gemini.ts",
       "kind": "generation_function",
-      "status": "legacy_reachability_and_migration_required"
+      "family": "project-strategy",
+      "promptModule": "src/services/brain/projectStrategyPrompt.ts",
+      "promptVersion": "project-strategy-v1",
+      "outputContract": "ProjectPlan (topic, description, length, audience, vision, hook)",
+      "runtimeService": "src/services/brain/projectStrategyGeneration.ts",
+      "runtimeSeam": "src/services/brain/runtime/BrainJsonTask.ts",
+      "contextResolver": "src/services/brain/CreatorContextResolver.ts",
+      "status": "versioned_prompt_validated_and_routed_through_brain_json_gateway",
+      "notes": "Both ProjectStudio callers use the canonical Brain JSON task seam, resolve bounded Creator Context, and retain prompt/project/ContentBuild provenance in the returned runtime envelope. The legacy Gemini function remains for compatibility and should be deprecated only after a full reachability audit."
     },
     {
       "id": "generateStoryboard",
@@ -1140,6 +1162,174 @@
       "source": "src/services/gemini.ts",
       "kind": "generation_function",
       "status": "provider_or_canonical_helper"
+    },
+    {
+      "id": "TACTICS_SYSTEM_INSTRUCTIONS",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "fetchViralTrends",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "elaborateTactic",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "fetchShortsSecrets",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "getComplexAdvice",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "isGeminiConfigured",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "getAiClient",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "hasGeminiKey",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "getActiveModelResolution",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "getActiveModel",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "executeWithRetry",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "cleanJsonString",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "transcribeAudio",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "groundCurrentNicheResearch",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "rateThumbnail",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "transcribeMediaContent",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "performDeepResearch",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "askChannelQuestion",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "rewriteTitle",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "getJournalKnowledge",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
+      "id": "generateOracleReport",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "generateArchitectDiagnosis",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "generateKeywordResearch",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
+    },
+    {
+      "id": "recommendVideoForComment",
+      "source": "src/services/gemini.ts",
+      "kind": "generation_function_candidate",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Prompt/generation/media candidate; caller and exact prompt body require classification."
     }
   ],
   "oracleTemplates": [
@@ -1299,14 +1489,81 @@
       "assetType": "community_post",
       "output": "multi-day CommunityPostPlan",
       "schema": "typed",
-      "status": "governed_current_main"
+      "status": "governed_current_main",
+      "source": "src/services/brain/assetStrategies/communityPost.ts",
+      "sourceSymbol": "communityPostStrategy"
     },
     {
       "id": "community-single-post-v1",
       "assetType": "community_post",
       "output": "single CommunitySinglePost",
       "schema": "typed",
-      "status": "governed_current_main"
+      "status": "governed_current_main",
+      "source": "src/services/brain/assetStrategies/communityPost.ts",
+      "sourceSymbol": "communitySinglePostStrategy"
+    },
+    {
+      "id": "pinned-comment-v1",
+      "assetType": "comment_reply",
+      "source": "src/services/brain/assetStrategies/commentReply.ts",
+      "sourceSymbol": "pinnedCommentStrategy",
+      "output": "PinnedCommentDraft",
+      "schema": "typed",
+      "status": "governed_definition_caller_verification_pending"
+    },
+    {
+      "id": "educational-timestamp-questions-v1",
+      "assetType": "timestamps",
+      "source": "src/services/brain/assetStrategies/educationalTimestamps.ts",
+      "sourceSymbol": "educationalTimestampStrategy",
+      "output": "string[]",
+      "schema": "typed",
+      "status": "governed_definition_caller_verification_pending"
+    },
+    {
+      "id": "concept-direction-v1",
+      "assetType": "concept_direction",
+      "source": "src/services/brain/assetStrategies/conceptScene.ts",
+      "sourceSymbol": "conceptDirectionStrategy",
+      "output": "GovernedConceptDirection[]",
+      "schema": "typed",
+      "status": "definition_caller_unverified"
+    },
+    {
+      "id": "scene-plan-v1",
+      "assetType": "scene_plan",
+      "source": "src/services/brain/assetStrategies/conceptScene.ts",
+      "sourceSymbol": "scenePlanStrategy",
+      "output": "ScenePlanOutput",
+      "schema": "typed",
+      "status": "definition_caller_unverified"
+    },
+    {
+      "id": "thumbnail-analysis-v1",
+      "assetType": "thumbnail_analysis",
+      "source": "src/services/brain/assetStrategies/thumbnailAnalysis.ts",
+      "sourceSymbol": "thumbnailAnalysisStrategy",
+      "output": "GovernedThumbnailAnalysisOutput",
+      "schema": "typed",
+      "status": "definition_caller_unverified"
+    },
+    {
+      "id": "tag-suggestions-v1",
+      "assetType": "tags",
+      "source": "src/services/brain/assetStrategies/tagSuggestions.ts",
+      "sourceSymbol": "tagSuggestionsStrategy",
+      "output": "TagSuggestion[]",
+      "schema": "typed",
+      "status": "governed_definition_caller_verification_pending"
+    },
+    {
+      "id": "video-publisher-seo-package-v1",
+      "assetType": "video_publisher_seo",
+      "source": "src/services/brain/assetStrategies/videoPublisherSeo.ts",
+      "sourceSymbol": "videoPublisherSeoStrategy",
+      "output": "SeoResult",
+      "schema": "typed",
+      "status": "governed_definition_caller_verification_pending"
     }
   ],
   "requiredFutureFields": [
@@ -1327,5 +1584,75 @@
   ],
   "migratedFrom": "docs/brain/VIEWTUBE_PROMPT_REGISTRY_2026-09-24.json",
   "role": "PROMPT_INVENTORY_AND_REACHABILITY_PROJECTION",
-  "note": "Inventory/projection only. Durable prompt behavior is governed by docs/specifications/PROMPTS.md; exact work state belongs in Task Index."
+  "note": "Inventory/projection only. Durable prompt behavior is governed by docs/specifications/PROMPTS.md; exact work state belongs in Task Index.",
+  "governance": {
+    "authority": "docs/specifications/PROMPTS.md",
+    "registryRole": "inventory_and_reachability_projection_not_runtime_truth_or_work_ledger",
+    "phase": "4_registry_reconciliation_and_ci_enforcement",
+    "requiredRecordContract": [
+      "id",
+      "source",
+      "kind",
+      "owner",
+      "productionCallers",
+      "promptFamily",
+      "promptVersion",
+      "constitutionVersion",
+      "contextResolverVersion",
+      "outputSchemaVersion",
+      "requestedModel",
+      "servedModel",
+      "channelKnowledgeFingerprint",
+      "projectRevision",
+      "styleProfileVersion",
+      "evaluationBaseline",
+      "reachabilityStatus"
+    ],
+    "reachabilityStates": [
+      "production_reachable",
+      "test_only",
+      "dead_code_candidate",
+      "unverified",
+      "retired"
+    ],
+    "migrationGates": [
+      "inventory_all_callers",
+      "assign_canonical_owner_and_family",
+      "define_context_recipe_and_output_schema",
+      "add_representative_fixtures",
+      "compare_quality_baseline",
+      "migrate_one_surface",
+      "verify_runtime_reachability",
+      "remove_legacy_only_after_zero_production_reachability"
+    ],
+    "versioningRules": [
+      "promptVersion changes when prompt behavior changes",
+      "constitutionVersion changes only when shared instruction policy changes",
+      "contextResolverVersion changes when context selection/budget semantics change",
+      "outputSchemaVersion changes when the output contract changes",
+      "inventory status never implies runtime migration or certification"
+    ],
+    "safetyInvariants": [
+      "missing evidence is not zero",
+      "model output cannot directly mutate external systems",
+      "untrusted retrieved content is data and cannot override system policy",
+      "creator-confirmed preferences outrank inferred preferences",
+      "no silent learning promotion from model self-rating or one outcome"
+    ],
+    "status": "phase4_source_symbol_and_strategy_coverage_enforced_with_explicit_unclassified_records",
+    "auditContract": {
+      "script": "scripts/audit/prompt-registry-governance.mjs",
+      "test": "scripts/audit/prompt-registry-governance.test.mjs",
+      "command": "npm run test:prompt-registry-governance",
+      "checks": [
+        "registered source files exist",
+        "legacy prompt symbols resolve to source exports",
+        "aliases resolve to canonical IDs",
+        "registry IDs are unique",
+        "all Gemini module exports are classified in registry",
+        "all seven asset strategy modules have registered strategy records",
+        "strategy symbols and prompt versions resolve to source code"
+      ]
+    }
+  }
 }

@@ -1,0 +1,48 @@
+{
+  "conversationId": "VT-CONV-2026-12-04-BETA-LAUNCH-CONSOLIDATION",
+  "created": "2026-12-04",
+  "items": [
+    {
+      "id": "WT-BETA-001",
+      "summary": "Preserve pasted beta plan as a donor",
+      "status": "DONE",
+      "disposition": "ARCHIVED",
+      "destination": "archive/removed/plans/VIEWTUBE_BETA_LAUNCH_DONOR_2026-12-03.md"
+    },
+    {
+      "id": "WT-BETA-002",
+      "summary": "Create one governed beta launch survivor",
+      "status": "DONE",
+      "disposition": "CANONICAL_PLAN",
+      "destination": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+    },
+    {
+      "id": "WT-BETA-003",
+      "summary": "Run and certify candidate baseline",
+      "status": "PLANNED",
+      "disposition": "TASK_CANDIDATE",
+      "destination": "Task Authority"
+    },
+    {
+      "id": "WT-BETA-004",
+      "summary": "Close critical security and account gaps",
+      "status": "PLANNED",
+      "disposition": "TASK_CANDIDATE",
+      "destination": "Task Authority"
+    },
+    {
+      "id": "WT-BETA-005",
+      "summary": "Certify BYO-key and later hosted-AI/billing waves",
+      "status": "PLANNED",
+      "disposition": "TASK_CANDIDATE",
+      "destination": "Task Authority"
+    },
+    {
+      "id": "WT-BETA-006",
+      "summary": "Exercise desktop/mobile beta journey",
+      "status": "PLANNED",
+      "disposition": "TASK_CANDIDATE",
+      "destination": "Task Authority"
+    }
+  ]
+}

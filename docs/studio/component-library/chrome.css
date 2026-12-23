@@ -1,0 +1,52 @@
+/* Layout: quiet reference page around the live Studio catalog; the components carry the visual weight.
+   Single committed look (white ground, black strokes) because the Studio primitives are drawn for it. */
+:root{
+  --lib-paper:#ffffff; --lib-ink:#000000; --lib-muted:#454545; --lib-wash:#f4f4f2; --lib-cyan:#36e0f6; --lib-coral:#ff7b66;
+  --lib-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  /* The live components read their theme pair from an app-level provider; the
+     standalone file has no provider, so the page supplies the same v1 pair the
+     Studio Hub uses. Without it, menu surfaces compute to transparent. */
+  --pair-a:var(--lib-cyan); --pair-b:var(--lib-coral);
+  --lib-gutter-l:max(16px, env(safe-area-inset-left, 0px)); --lib-gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  color-scheme:light;
+}
+body{background:var(--lib-paper);color:var(--lib-ink);font-family:var(--lib-font);font-size:14px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--lib-paper);z-index:60}
+.lib-shell{max-width:1180px;margin:0 auto;min-width:0}
+.lib-head__inner,.lib-bar__inner,.lib-main,.lib-foot{padding-left:var(--lib-gutter-l);padding-right:var(--lib-gutter-r)}
+.lib-head__inner{padding-block:32px 24px}
+.lib-eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lib-muted);margin:0 0 8px}
+.lib-head h1{font-size:clamp(32px,6vw,52px);line-height:1;font-weight:900;letter-spacing:-.03em;text-transform:uppercase;margin:0;text-wrap:balance}
+.lib-lede{max-width:62ch;margin:14px 0 0;font-size:15px;color:var(--lib-muted)}
+.lib-stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 0;padding:0}
+.lib-stats div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lib-stats dt{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lib-muted)}
+.lib-stats dd{margin:0;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.lib-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--lib-paper);border-block:3px solid var(--lib-ink)}
+.lib-bar__inner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding-block:10px}
+.lib-search{display:flex;flex-direction:column;gap:4px;flex:0 1 280px;min-width:min(100%,200px)}
+.lib-search span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lib-muted)}
+.lib-search input{height:44px;border:3px solid var(--lib-ink);border-radius:6px;background:color-mix(in srgb,var(--lib-cyan) 22%,#fff);padding:0 12px;font:800 15px var(--lib-font);color:var(--lib-ink);width:100%}
+.lib-search input::placeholder{color:#3f7f89;font-weight:700}
+.lib-search input:focus-visible,.lib-jump a:focus-visible{outline:3px solid var(--lib-coral);outline-offset:2px}
+.lib-jump{display:flex;gap:8px;flex:1 1 320px;min-width:0;overflow-x:auto;padding-block:4px;scrollbar-width:thin}
+.lib-jump a{flex:none;display:inline-flex;gap:8px;align-items:center;height:32px;padding:0 10px;border:2px solid var(--lib-ink);border-radius:4px;background:var(--lib-paper);color:var(--lib-ink);font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.lib-jump a b{font-variant-numeric:tabular-nums;font-weight:800;background:var(--lib-ink);color:var(--lib-paper);border-radius:3px;padding:0 5px;line-height:18px}
+.lib-jump a:hover{background:var(--lib-cyan)}
+.lib-jump a[hidden]{display:none}
+.lib-main{padding-block:24px 8px;min-width:0}
+.lib-empty{font-weight:800;text-transform:uppercase;padding:24px 0}
+.lib-foot{padding-block:16px 40px;color:var(--lib-muted);font-size:12px;max-width:84ch}
+.lib-foot p{margin:0 0 6px}
+.vt-confirmed-representative-heading{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 120px)}
+@media (max-width:640px){.lib-bar{position:static}.vt-confirmed-representative-heading{scroll-margin-top:12px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+/* The Studio app shell pins html/body/#root to the viewport; this reference page scrolls normally. */
+html,body,#root{height:auto;min-height:0}
+html,body{overflow:visible;max-width:none}
+
+/* ---- reproduction fixes ---- */
+html body button[data-vt-studio-button="true"]:not(.vt-studio-square-icon-button):not([data-vt-studio-split]) { border: 0 !important; }
+html body .vt-confirmed-catalog [data-vt-studio-circle-icon-button="true"] { border-radius: 999px !important; }
+html body .vt-confirmed-catalog .vt-studio-square-icon-button-group { display: inline-flex !important; flex-direction: row !important; flex-wrap: nowrap !important; width: max-content !important; height: auto !important; }
+html body .vt-confirmed-catalog .vt-studio-square-icon-button-group > * { flex: none !important; }

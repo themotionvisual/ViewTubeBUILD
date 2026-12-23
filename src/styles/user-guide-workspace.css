@@ -1,0 +1,52 @@
+/* Keep the guide's studio panel split on desktop and turn the same control into a
+   horizontal, full-width section rail on phones. No duplicated panels or content. */
+@media (max-width: 767px) {
+  .vt-guide-workspace.vt-studio-panel-module {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__rails {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-inline-end: 0;
+    border-bottom: var(--vt-studio-panel-stroke) solid #000;
+    border-top-right-radius: var(--vt-studio-panel-inner-radius);
+    border-bottom-left-radius: 0;
+    scrollbar-width: none;
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__rails::-webkit-scrollbar {
+    display: none;
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__rail {
+    flex: 0 0 var(--vt-studio-panel-rail);
+    border-bottom: 0;
+    border-inline-end: var(--vt-studio-panel-stroke) solid #000;
+    border-top-left-radius: 0;
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__rail:first-child {
+    border-top-left-radius: var(--vt-studio-panel-inner-radius);
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__rail:last-child {
+    border-inline-end: 0;
+    border-top-right-radius: var(--vt-studio-panel-inner-radius);
+    border-bottom-left-radius: 0;
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__panel {
+    padding: var(--vt-studio-panel-ring);
+    border-top-right-radius: 0;
+    border-bottom-left-radius: var(--vt-studio-panel-inner-radius);
+  }
+
+  .vt-guide-workspace .vt-studio-panel-module__textbox {
+    border-top-right-radius: var(--vt-studio-panel-inner-radius);
+    border-bottom-left-radius: var(--vt-studio-panel-inner-radius);
+    border-bottom-right-radius: var(--vt-studio-panel-inner-radius);
+  }
+}

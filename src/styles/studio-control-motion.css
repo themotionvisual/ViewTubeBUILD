@@ -1,0 +1,90 @@
+/* Canonical Studio selection and floating-field motion.
+   Only inner indicators and labels animate; control shells never move or cast shadows.
+   Keep transitions token-neutral so palette changes do not affect motion. */
+.vt-studio-44-switch,
+.vt-studio-44-switch .vt-studio-44-handle,
+.vt-studio-44-choice,
+.vt-studio-44-choice .vt-studio-44-dot,
+.vt-studio-44-choice.is-checkbox svg,
+.vt-studio-44-word-handle {
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out,
+    transform 220ms cubic-bezier(.2, .8, .2, 1),
+    opacity 160ms ease-out;
+}
+
+.vt-studio-44-choice.is-checkbox svg path {
+  transition:
+    stroke-dashoffset 330ms cubic-bezier(.2, .8, .2, 1),
+    stroke 270ms ease-out,
+    opacity 240ms ease-out;
+}
+.vt-studio-44-choice.is-checkbox.is-xwide svg path:nth-child(2) {
+  transition-delay: 330ms, 0ms, 0ms;
+}
+
+.vt-studio-floating-field > .vt-studio-floating-field-label {
+  /* Timing is owned by the floating-label authority block in studio-control-system.css. */
+  transition:
+    top var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    left var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    padding var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    border-radius var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    font-size var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    transform var(--vt-studio-floating-label-rise-duration, 420ms) var(--vt-studio-floating-label-rise-ease, cubic-bezier(.45, 0, .2, 1)),
+    background-color 240ms ease-out,
+    color 240ms ease-out,
+    outline-color 240ms ease-out;
+}
+
+.vt-studio-floating-field > :is(input, textarea) {
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-44-switch,
+  .vt-studio-44-switch .vt-studio-44-handle,
+  .vt-studio-44-choice,
+  .vt-studio-44-choice .vt-studio-44-dot,
+  .vt-studio-44-choice.is-checkbox svg,
+  .vt-studio-44-choice.is-checkbox svg path,
+  .vt-studio-44-word-handle,
+  .vt-studio-floating-field > .vt-studio-floating-field-label,
+  .vt-studio-floating-field > :is(input, textarea) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* Radio selection motions: SVG attributes animate around the fixed 22,22 center.
+   The 44px shell stays stationary; its indicator color follows the checkbox variant contract. */
+.vt-studio-44-choice.is-radio {
+  overflow: hidden;
+  isolation: isolate;
+}
+.vt-studio-44-choice.is-radio .vt-studio-radio-motion {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  overflow: hidden;
+  color: var(--vt-studio-choice-indicator, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)));
+  transition: color 270ms ease-out;
+  pointer-events: none;
+}
+.vt-studio-radio-motion circle,
+.vt-studio-radio-motion path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.vt-studio-radio-motion .vt-studio-radio-core,
+.vt-studio-radio-motion .vt-studio-radio-solid {
+  fill: currentColor;
+  stroke: none;
+}
+/* SVG opacity is driven by requestAnimationFrame; CSS opacity would mask those frames. */

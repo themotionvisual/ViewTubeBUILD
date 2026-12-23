@@ -1,0 +1,460 @@
+/**
+ * STUDIO CONTROLS RECOVERY OVERRIDES
+ * Loaded after the shared field/parity layers; final family sheets still follow.
+ * Size-tier variables are owned by studio-control-system.css and emitted from tokens.ts.
+ */
+[data-vt-studio-control] {
+  --vt-field-inline-stroke: var(--vt-field-primary);
+}
+
+/* Flush buttons, centered icon buttons, and tighter two-line labels. */
+button[data-vt-studio-button="true"] {
+  padding: 0 !important; border: var(--vt-studio-control-stroke) solid #000; border-radius: var(--vt-studio-control-radius);
+  height: var(--vt-studio-control-height); min-height: var(--vt-studio-control-height); font-size: var(--vt-studio-control-font-size);
+  font-weight: 1000; -webkit-text-stroke: var(--vt-studio-control-text-stroke) currentColor; overflow: hidden;
+}
+button[data-vt-studio-button="true"] > [data-vt-studio-button-face] {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 4px; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
+}
+button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"] [data-vt-studio-button-label] {
+  display: grid; grid-template-rows: auto auto; align-content: center; gap: 1px; width: 100%; height: 100%; line-height: 1;
+}
+button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="standard"] { font-size: 16px; }
+button[data-vt-studio-button="true"][data-vt-studio-button-lines="two"][data-size="compact"] { font-size: 11px; }
+[data-vt-studio-square-icon-button="true"], .vt-studio-square-icon-button { display: grid !important; place-items: center !important; width: var(--vt-studio-control-height); height: var(--vt-studio-control-height); padding: 0 !important; }
+[data-vt-studio-square-icon-button="true"] svg, .vt-studio-square-icon-button svg { display: block; margin: 0; } /* Icon size and stroke come from studio-split-icon-section.css. */
+
+/* Bar toggle's center track owns the flexible middle cell; overflow is visible only for its value tooltip. */
+.vt-studio-split-shell.vt-studio-value-toggle--bar {
+  overflow: visible;
+}
+.vt-studio-split-shell.vt-studio-value-toggle--bar > [data-vt-studio-split-label] {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+  position: relative;
+  z-index: 3;
+}
+.vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: visible;
+}
+.vt-studio-split-shell.vt-studio-value-toggle--bar > [data-vt-studio-split-rail] {
+  position: relative;
+  z-index: 2;
+}
+/* Intermodules span the host; closed modules keep one bottom edge only. */
+[data-vt-studio-inter-host="true"] { padding-left: 0 !important; padding-right: 0 !important; width: 100% !important; }
+.vt-studio-inter-module { width: 100% !important; max-width: 100% !important; border-left: 0 !important; border-right: 0 !important; }
+.vt-studio-inter-host--bleed { width: calc(100% + 16px); max-width: none; margin-inline: -8px; }
+.vt-studio-top-split-module[data-size="compact"] > .vt-studio-top-split-module__body > .vt-studio-inter-host--bleed { width: calc(100% + 12px); margin-inline: -6px; }
+.vt-studio-collapsing-split-module:not([open]) > .vt-studio-collapsing-split-module__body,
+.vt-studio-top-split-module[data-open="false"] > .vt-studio-top-split-module__body { display: none !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; }
+
+/* Collapsed header bottom border is owned by the consolidated block later in this file.
+   Do not force transparent here — that caused the misaligned double-edge. */
+
+/* Restore visible toggle/switch silhouettes after the final recovery layer.
+   Scope these fills to the actual interactive primitives so this does not
+   repaint ordinary buttons or alter field surfaces. */
+button[data-vt-studio-control="true"].vt-studio-44-switch,
+button[data-vt-studio-control="true"].vt-studio-44-choice,
+.vt-studio-44-word-toggle,
+.vt-studio-vertical-word-toggle,
+.vt-studio-word-toggle {
+  background-color: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%, white) !important;
+}
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-on,
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-checked,
+button[data-vt-studio-control="true"].vt-studio-44-switch[aria-checked="true"],
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-on,
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-checked,
+button[data-vt-studio-control="true"].vt-studio-44-choice[aria-checked="true"] {
+  background-color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+}
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-color-swap.is-on,
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-color-swap.is-checked,
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-color-swap[aria-checked="true"],
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-color-swap.is-on,
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-color-swap.is-checked,
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-color-swap[aria-checked="true"] {
+  background-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+.vt-studio-44-switch .vt-studio-44-handle,
+.vt-studio-44-choice .vt-studio-44-dot,
+.vt-studio-44-word-toggle .vt-studio-44-word-handle,
+.vt-studio-word-toggle__handle,
+.vt-studio-vertical-word-toggle__handle {
+  background-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+.vt-studio-44-choice.is-on .vt-studio-44-dot,
+.vt-studio-44-choice.is-checked .vt-studio-44-dot,
+.vt-studio-44-choice[aria-checked="true"] .vt-studio-44-dot {
+  opacity: 1;
+}
+
+
+/* Badge shells explicitly reserve square icon rails at the left and, for double badges, both ends. */
+.vt-studio-split-shell.vt-studio-split-left-badge,
+.vt-studio-split-shell.vt-studio-double-split-badge {
+  display: grid !important;
+  align-items: stretch;
+  gap: 0;
+}
+.vt-studio-split-shell.vt-studio-split-left-badge[data-vt-studio-split="left"] {
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr) !important;
+}
+.vt-studio-split-shell.vt-studio-double-split-badge[data-vt-studio-split="double"] {
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr) var(--vt-studio-control-height, 44px) !important;
+}
+.vt-studio-split-shell:is(.vt-studio-split-left-badge, .vt-studio-double-split-badge) > [data-vt-studio-split-rail] {
+  position: relative !important;
+  z-index: 2 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.vt-studio-split-shell:is(.vt-studio-split-left-badge, .vt-studio-double-split-badge) > [data-vt-studio-split-rail] > svg {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Selection-control dimensions are ratios of the 44px standard specimen.
+   The active background is the visible control face, not just the moving handle. */
+button[data-vt-studio-control="true"].vt-studio-44-switch {
+  box-sizing: border-box;
+  width: calc(var(--vt-studio-control-height, 44px) * 1.72) !important;
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.72) !important;
+  max-width: calc(var(--vt-studio-control-height, 44px) * 1.72) !important;
+  height: var(--vt-studio-control-height, 44px) !important;
+  min-height: var(--vt-studio-control-height, 44px) !important;
+  background: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%, white) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-round { border-radius: 999px !important; }
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-rect {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .1666666667) !important;
+}
+.vt-studio-44-switch[data-vt-studio-control="true"] .vt-studio-44-handle {
+  top: calc(var(--vt-studio-control-height, 44px) * .0833333333) !important;
+  left: calc(var(--vt-studio-control-height, 44px) * .0833333333) !important;
+  width: calc(var(--vt-studio-control-height, 44px) * .8333333333) !important;
+  height: calc(var(--vt-studio-control-height, 44px) * .8333333333) !important;
+}
+.vt-studio-44-switch[data-vt-studio-control="true"].is-on .vt-studio-44-handle {
+  transform: translateX(calc(var(--vt-studio-control-height, 44px) * .72)) !important;
+}
+.vt-studio-44-switch[data-vt-studio-control="true"].is-rect .vt-studio-44-handle {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .0833333333);
+}
+
+button[data-vt-studio-control="true"].vt-studio-44-choice {
+  box-sizing: border-box;
+  width: var(--vt-studio-control-height, 44px) !important;
+  min-width: var(--vt-studio-control-height, 44px) !important;
+  max-width: var(--vt-studio-control-height, 44px) !important;
+  height: var(--vt-studio-control-height, 44px) !important;
+  min-height: var(--vt-studio-control-height, 44px) !important;
+  background: color-mix(in srgb, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%, white) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-round { border-radius: 50% !important; }
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-rect {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .1666666667) !important;
+}
+.vt-studio-44-choice[data-vt-studio-control="true"] .vt-studio-44-dot {
+  width: 75% !important;
+  height: 75% !important;
+  max-width: 75%;
+  max-height: 75%;
+}
+button[data-vt-studio-control="true"].vt-studio-44-switch:is(.is-on, .is-checked, [aria-checked="true"]),
+button[data-vt-studio-control="true"].vt-studio-44-choice:is(.is-on, .is-checked, [aria-checked="true"]) {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+}
+button[data-vt-studio-control="true"].vt-studio-44-switch.is-color-swap:is(.is-on, .is-checked, [aria-checked="true"]),
+button[data-vt-studio-control="true"].vt-studio-44-choice.is-color-swap:is(.is-on, .is-checked, [aria-checked="true"]) {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+
+
+/* Regression recovery: icon-button perimeter and selected palette ownership. */
+button[data-vt-studio-square-icon-button="true"]:not(.vt-studio-square-icon-button-group > button),
+button.vt-studio-square-icon-button:not(.vt-studio-square-icon-button-group > button) {
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+}
+button[data-vt-studio-circle-icon-button="true"] {
+  border-radius: 50%;
+}
+.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"][aria-pressed="true"],
+.vt-studio-square-icon-button-group > button[aria-pressed="true"] {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+.vt-studio-square-icon-button-group > [data-vt-studio-square-icon-button="true"][aria-pressed="true"] > [data-vt-studio-button-face],
+.vt-studio-square-icon-button-group > button[aria-pressed="true"] > [data-vt-studio-button-face] {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+
+/* Selected play/pause keeps the icon rail primary; only its text face swaps. */
+button[data-vt-studio-play-pause="true"][aria-pressed="true"] [data-vt-studio-split-rail][data-rail="start"] {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+}
+
+/* Intermodules: NO vertical borders of their own. They bleed full width of the
+   host/container and borrow the parent's vertical edges. Override every
+   horizontal inset the catalog or parent body may apply. */
+[data-vt-studio-inter-host="true"],
+[data-vt-studio-inter-host="true"] > .vt-studio-inter-module,
+.vt-studio-inter-module,
+.vt-studio-intermodule,
+[data-vt-studio-inter-module="true"],
+[data-vt-studio-intermodule="true"] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-radius: 0 !important;
+}
+/* When nested inside a padded module body, cancel that horizontal padding so
+   the intermodule spans the full inner width and uses the parent side borders. */
+.vt-studio-top-split-module__body > .vt-studio-inter-module,
+.vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"],
+.vt-studio-collapsing-split-module__body > .vt-studio-inter-module,
+.vt-studio-collapsing-split-module__body > [data-vt-studio-inter-host="true"],
+.vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"] > .vt-studio-inter-module,
+.vt-studio-collapsing-split-module__body > [data-vt-studio-inter-host="true"] > .vt-studio-inter-module {
+  width: calc(100% + 16px) !important;
+  max-width: none !important;
+  margin-inline: -8px !important;
+  padding-inline: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+.vt-studio-top-split-module[data-size="compact"] > .vt-studio-top-split-module__body > .vt-studio-inter-module,
+.vt-studio-top-split-module[data-size="compact"] > .vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"],
+.vt-studio-top-split-module[data-size="compact"] > .vt-studio-top-split-module__body > [data-vt-studio-inter-host="true"] > .vt-studio-inter-module {
+  width: calc(100% + 12px) !important;
+  margin-inline: -6px !important;
+}
+/* Side-counter divider geometry is defined by its canonical split-shell family. */
+
+
+/* The outer button owns the only perimeter; the inner face never draws a second border. */
+
+/* ===== 2026-11-14 screenshot recovery: content-width + dropdown + modules ===== */
+
+/* Legend multi: +N badge between label and chevron, does not shift text centering contract */
+.vt-studio-legend-trigger {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding-inline: 12px 8px;
+}
+.vt-studio-legend-trigger-text {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  flex: 1 1 auto !important;
+  text-align: center !important;
+}
+.vt-studio-legend-trigger-label {
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.vt-studio-legend-count-badge {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: calc(var(--vt-legend-count-size, 22px));
+  min-width: calc(var(--vt-legend-count-size, 22px));
+  padding: 0 6px;
+  margin: 0 6px;
+  border: 2px solid #000;
+  border-radius: 4px;
+  background: #000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 0;
+  flex: 0 0 auto;
+  justify-self: center;
+  align-self: center;
+}
+.vt-studio-legend-chevron {
+  justify-self: end;
+  margin-left: 0 !important;
+}
+
+/* All dropdown closed labels: centered on the full face */
+.vt-studio-dropdown:not(.is-split-left) [data-vt-studio-dropdown-value],
+.vt-studio-dropdown button[data-dropdown-trigger="true"] [data-vt-studio-dropdown-value] {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+/* Split-left closed label centers on the OUTER shell, not the post-rail remainder.
+   Use absolute centering across the full trigger; rail stays painted on the left. */
+.vt-studio-dropdown.is-split-left button[data-dropdown-trigger="true"] {
+  position: relative;
+}
+.vt-studio-dropdown.is-split-left button[data-dropdown-trigger="true"] [data-vt-studio-split-label] {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  pointer-events: none;
+  z-index: 1;
+}
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-split-rail,
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-chevron {
+  position: relative;
+  z-index: 2;
+}
+
+/* Split-left menu rows mirror split-left closed face (leading secondary rail) */
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-menu [role="option"],
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-option {
+  display: grid !important;
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-option::before,
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-menu [role="option"]::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: var(--vt-studio-control-height, 44px);
+  min-width: var(--vt-studio-control-height, 44px);
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-option[aria-selected="true"]::before,
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-menu [role="option"][aria-selected="true"]::before {
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-option > *,
+.vt-studio-dropdown.is-split-left .vt-studio-dropdown-menu [role="option"] > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 10px;
+}
+
+/* Text box: primary inset flush to outer black border; vertical padding for text */
+.vt-studio-text-box[data-vt-studio-control="true"] {
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px) var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) !important;
+  border: var(--vt-studio-control-stroke, 3px) solid #000 !important;
+  padding-block: calc(var(--vt-studio-control-stroke, 3px) + 6px) !important;
+  padding-inline: calc(var(--vt-studio-control-stroke, 3px) + 8px) !important;
+  line-height: 1.2 !important;
+}
+.vt-studio-text-box[data-vt-studio-control="true"]::before,
+.vt-studio-text-box[data-vt-studio-control="true"]::after {
+  /* kill any gap-producing double ring */
+  content: none !important;
+  display: none !important;
+}
+
+/* Word toggles: intrinsic content width — undo catalog/global full-row stretch */
+.vt-studio-word-toggle,
+.vt-studio-44-word-toggle,
+.vt-studio-vertical-word-toggle {
+  width: max-content !important;
+  max-width: max-content !important;
+  min-width: 0 !important;
+  justify-self: start;
+}
+.vt-studio-vertical-word-toggle {
+  /* restore size-token stroke + type; undo any forced full-width/font overrides */
+  border-width: var(--vt-studio-control-stroke, 3px) !important;
+  font-size: var(--vt-studio-control-font-size, 38px) !important;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor !important;
+}
+
+/* Collapsing module: one stroke only when open (no stacked head border + body top) */
+.vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head,
+.vt-studio-collapsing-split-module[open] > summary.vt-studio-collapsing-split-module__head {
+  border-bottom-width: var(--vt-top-split-stroke, var(--vt-studio-control-stroke, 3px)) !important;
+  border-bottom-style: solid !important;
+  border-bottom-color: #000 !important;
+}
+.vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__head::after,
+.vt-studio-collapsing-split-module[open] > summary.vt-studio-collapsing-split-module__head::after {
+  display: none !important;
+  content: none !important;
+}
+.vt-studio-collapsing-split-module[open] > .vt-studio-collapsing-split-module__body,
+.vt-studio-collapsing-split-module[open] > :not(summary) {
+  border-top: 0 !important;
+}
+
+/* Two-line collapsing: rails paint full header height including vertical dividers */
+.vt-studio-two-line-module > summary.vt-studio-collapsing-split-module__head,
+.vt-studio-two-line-module > .vt-studio-collapsing-split-module__head {
+  align-items: stretch !important;
+  min-height: var(--vt-top-split-size, var(--vt-studio-control-height, 44px));
+}
+.vt-studio-two-line-module .vt-studio-collapsing-split-module__rail,
+.vt-studio-two-line-module .vt-studio-top-split-module__rail {
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 100% !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+.vt-studio-two-line-module .vt-studio-collapsing-split-module__rail[data-rail="start"],
+.vt-studio-two-line-module .vt-studio-top-split-module__rail[data-rail="start"] {
+  border-right: var(--vt-top-split-stroke, var(--vt-studio-control-stroke, 3px)) solid #000 !important;
+}
+.vt-studio-two-line-module .vt-studio-collapsing-split-module__rail[data-rail="end"],
+.vt-studio-two-line-module .vt-studio-top-split-module__rail[data-rail="end"] {
+  border-left: var(--vt-top-split-stroke, var(--vt-studio-control-stroke, 3px)) solid #000 !important;
+}
+
+/* Panel accordion: full vertical divider; selected = secondary; unselected = primary */
+.vt-studio-panel-module__rails {
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000 !important;
+}
+.vt-studio-panel-module__rail {
+  display: grid !important;
+  place-items: center !important;
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+  color: #000 !important;
+}
+.vt-studio-panel-module__rail[data-active="true"] {
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}
+.vt-studio-panel-module__icon,
+.vt-studio-panel-module__icon svg {
+  width: var(--vt-studio-control-icon-size) !important;
+  height: var(--vt-studio-control-icon-size) !important;
+  display: block !important;
+  margin: 0 auto !important;
+}

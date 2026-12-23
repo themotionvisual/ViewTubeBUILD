@@ -1,7 +1,7 @@
 # ViewTube Conversation & Improvement OS
 
 **Production Date:** 2026-09-26  
-**Last Edited:** 2026-09-27  
+**Last Edited:** 2026-10-29  
 **Class:** CONSTITUTION  
 **Status:** ACTIVE  
 **Concern:** cross-agent conversation continuity, prior-art reconciliation, proactive improvement, recommendation and governed handoff  
@@ -315,3 +315,19 @@ Routine engineering and reversible implementation choices should not create unne
 No agent gets its own version of ViewTube work state.
 
 Agents receive projections of the same governed state and return proposals, decisions, evidence and receipts to the same governed systems.
+
+
+## Instruction preservation and action recommendations
+
+For substantial handoffs, preserve each distinct user instruction, request, correction, constraint, preference and prohibition as an individually traceable conversation requirement. The handoff/worklog may track instruction status and evidence, but this does not create one canonical task per sentence or mutate Task Index state.
+
+Keep request completion separate from delivery. Distinguish local implementation, commit, PR inclusion, merge, target-branch presence, application integration and verification. Reconcile branch history independently from PR history, including commits and files added after a PR was opened. Unknown snapshots or missing lineage remain UNKNOWN.
+
+Feature completion reviews reuse Task Authority's maturity axes and vocabulary. A component, API or passing unit test does not establish application integration. Record missing frontend/backend, authorization, persistence, workflow, feedback, runtime, responsive, documentation and release connections where relevant.
+
+The five-idea evolution pass routes proposals through existing Ideas Registry and improvement recommendations. The next-best-action recommendation derives from canonical tasks, Crown missions/work orders, dependencies, blockers and verification receipts. These are recommendations, not a parallel backlog or permission to mutate canonical task state.
+
+
+## Handoff execution contract
+
+For the exact operational sequence, use `docs/governance/CONVERSATION_HANDOFFS.md` and the existing handoff/reconciliation skills. A handoff is not complete merely because a summary exists: the three-file package, instruction register, work-item dispositions, branch/PR lineage, nine-axis integration gaps, artifact links, five routed proposals, validation and next action must all be accounted for. Keep unknown source links and unrecoverable Git lineage explicitly UNKNOWN.

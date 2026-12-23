@@ -1,0 +1,70 @@
+/* Preserve the original badge text geometry while centering it on the pill's centerline. */
+html body .vt-studio-closeable-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  justify-content: flex-start;
+  width: max-content;
+  max-width: 100%;
+}
+html body .vt-studio-closeable-badge .vt-studio-closeable-badge__label {
+  display: block;
+  flex: 0 1 auto;
+  align-self: center;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--vt-badge-h);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: static;
+  inset: auto;
+  line-height: var(--vt-badge-h);
+  font-size: calc(var(--vt-badge-h) * .8);
+  font-weight: 1000;
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+  paint-order: stroke fill;
+  transform: none;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body :is(.vt-studio-tag-editor, .vt-studio-tag-editor__badge) .vt-studio-closeable-badge {
+  margin: 0;
+}
+
+/* Closeable badges break the global height default at EVERY size bracket, using one ratio.
+   Badge height = tier height - 2 x tier stroke (the badge is borderless):
+   supreme 60-6=54 / standard 44-6=38 / compact 28-4=24 / mini 20-3=17 / micro 12-2=10.
+   Placement matches a bordered control: top inset = stroke; bottom = stroke + spacing,
+   where spacing = 15/44 of the tier height (15px at standard).
+   Typography uses the exact same tokens as StudioButton (size, weight, stroke, line-height,
+   tracking, case) so a badge and a button with the same text align in size and position. */
+html body .vt-studio-closeable-badge[data-size] {
+  --vt-badge-h: calc(var(--vt-studio-control-height, 44px) - 2 * var(--vt-studio-control-stroke, 3px));
+  height: var(--vt-badge-h);
+  min-height: var(--vt-badge-h);
+  max-height: var(--vt-badge-h);
+  margin: var(--vt-studio-control-stroke, 3px) 0 calc(var(--vt-studio-control-stroke, 3px) + var(--vt-studio-control-height, 44px) * 15 / 44);
+  font-size: var(--vt-studio-control-font-size);
+  font-weight: var(--vt-studio-control-font-weight, 1000);
+  line-height: var(--vt-studio-control-line-height, 1);
+  letter-spacing: var(--vt-studio-control-letter-spacing, 0);
+}
+html body .vt-studio-closeable-badge[data-size] .vt-studio-closeable-badge__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--vt-badge-h);
+  font-size: var(--vt-studio-control-font-size);
+  font-weight: var(--vt-studio-control-font-weight, 1000);
+  line-height: var(--vt-studio-control-line-height, 1);
+  letter-spacing: var(--vt-studio-control-letter-spacing, 0);
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke) currentColor;
+}
+html body :is(.vt-studio-tag-editor, .vt-studio-tag-editor__badge) .vt-studio-closeable-badge[data-size] {
+  margin: var(--vt-studio-control-stroke, 3px) 0 calc(var(--vt-studio-control-stroke, 3px) + var(--vt-studio-control-height, 44px) * 15 / 44);
+}

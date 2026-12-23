@@ -126,7 +126,7 @@ if (typeof window !== "undefined") {
 
 // Loose component type — routes can be React.FC, React.FC<any>, class
 // components, etc. Whatever React.lazy accepts, so does this.
-export const lazyRoute = <T extends React.ComponentType<any>>(
+export const lazyRoute = <T extends React.ComponentType>(
  factory: () => Promise<{ default: T }>,
 ): React.LazyExoticComponent<T> => React.lazy(() => retryImport(factory))
 

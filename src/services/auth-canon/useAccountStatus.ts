@@ -39,23 +39,37 @@ const readTokenPresent = (): boolean => {
  try { return unifiedAuth.isAuthenticated() } catch { return false }
 }
 
+/**
+ * Task 7: with the browser token gone, the only trustworthy signal about the
+ * Google credential is what the last real call reported. Reads the reconnect
+ * marker so a revoked grant shows a reconnect prompt instead of a "connected"
+ * UI that fails on the next click.
+ */
+const readCredentialState = () => {
+ try { return unifiedAuth.getCredentialState().state } catch { return "disconnected" as const }
+}
+
 export const useAccountStatus = (): AccountStatusPayload => {
  const account = useUnifiedAccount()
  const [tokenPresent, setTokenPresent] = useState<boolean>(readTokenPresent)
+ const [credentialState, setCredentialState] = useState(readCredentialState)
 
  // Keep tokenPresent in sync with vt_auth_changed. UnifiedAccountContext
  // already dispatches this whenever it commits a new snapshot (and
  // unifiedAuth.logout dispatches it directly), so subscribing here
  // guarantees we re-read the token exactly when it might have changed.
  useEffect(() => {
-  const refresh = () => setTokenPresent(readTokenPresent())
+  const refresh = () => {
+   setTokenPresent(readTokenPresent())
+   setCredentialState(readCredentialState())
+  }
   window.addEventListener("vt_auth_changed", refresh)
   return () => window.removeEventListener("vt_auth_changed", refresh)
  }, [])
 
  return useMemo(
-  () => reconcileAccountStatus({ snapshot: account.snapshot, tokenPresent, serverEnabled: account.serverEnabled }),
-  [account.serverEnabled, account.snapshot, tokenPresent],
+  () => reconcileAccountStatus({ snapshot: account.snapshot, tokenPresent, serverEnabled: account.serverEnabled, credentialState }),
+  [account.serverEnabled, account.snapshot, credentialState, tokenPresent],
  )
 }
 

@@ -1,0 +1,74 @@
+export,external_references,verdict,files
+TACTICS_SYSTEM_INSTRUCTIONS,1,in use,views/ActionableTactics.tsx
+fetchViralTrends,0,unused - candidate to delete,
+generateActionableTactics,1,in use,views/ActionableTactics.tsx
+elaborateTactic,1,in use,views/ActionableTactics.tsx
+fetchShortsSecrets,0,unused - candidate to delete,
+getComplexAdvice,0,unused - candidate to delete,
+isGeminiConfigured,4,in use,views/dashboard/widgets/AIJournalWidget.tsx; views/dashboard/widgets/CollabMatchmakerWidget.tsx; components/IntelligenceHub/IntelligenceHub.tsx; components/IntelligenceHub/ultimateReport.ts
+getAiClient,0,unused - candidate to delete,
+hasGeminiKey,13,in use,services/brain/Core.ts; views/SeoGenerator.tsx; views/ThumbnailStudio.tsx; views/VideoManager.tsx; views/AIBrainCommandInterface.tsx; views/PerformanceHub.tsx; views/VideoPublisher.tsx; views/dashboard/widgets/ImageGeneratorWidget.tsx
+getActiveModelResolution,0,unused - candidate to delete,
+getActiveModel,1,in use,services/brain/BrainOrchestrator.ts
+executeWithRetry,0,unused - candidate to delete,
+cleanJsonString,0,unused - candidate to delete,
+generateIdeaSpark,0,unused - candidate to delete,
+generateEducationalTimestampQuestions,0,unused - candidate to delete,
+generateSeoData,1,in use,services/metadataMaster.ts
+generateKeywordAnalysis,0,unused - candidate to delete,
+generateThumbnailConcept,2,in use,views/ThumbnailStudio.tsx; views/ReferenceStudio.tsx
+generateSpeech,2,in use,services/elevenLabsService.ts; services/audioProviderAdapter.ts
+transcribeAudio,0,unused - candidate to delete,
+generateVideo,0,unused - candidate to delete,
+analyzeImage,0,unused - candidate to delete,
+generateImage,0,unused - candidate to delete,
+generateChatResponse,1,in use,components/DailyAdviceWidget.tsx
+generateStructuredBrainResponse,1,in use,services/brain/runtime/BrainModelGateway.ts
+groundCurrentNicheResearch,1,in use,services/brain/BrainOrchestrator.ts
+analyzeVideo,0,unused - candidate to delete,
+generateThumbnail,3,in use,views/ThumbnailStudio.tsx; views/ReferenceStudio.tsx; views/dashboard/widgets/ImageGeneratorWidget.tsx
+rateThumbnail,2,in use,views/ThumbnailStudio.tsx; views/ReferenceStudio.tsx
+generateStrategyResponse,0,unused - candidate to delete,
+analyzeChannelGoals,0,unused - candidate to delete,
+generateTagSuggestions,0,unused - candidate to delete,
+analyzeExistingTags,0,unused - candidate to delete,
+generateVisualImage,1,in use,views/HookGenerator.tsx
+generateVisualVideo,1,in use,views/HookGenerator.tsx
+analyzeMediaContent,1,in use,views/MediaAnalyzer.tsx
+transcribeMediaContent,1,in use,views/MediaAnalyzer.tsx
+generateHook,1,in use,views/HookGenerator.tsx
+analyzeChannelData,2,in use,views/ResearchLab.tsx; views/Channelytics.tsx
+generateAlgorithmDiagnosis,1,in use,views/AlgorithmArchitect.tsx
+generateDailyBrief,1,in use,views/AlgorithmArchitect.tsx
+generateInterestSeeding,1,in use,components/PreLaunchPriming.tsx
+generateProjectStrategy,0,unused - candidate to delete,
+generateStoryboard,3,in use,views/StoryboardStudio.tsx; components/ProjectStudio.tsx; components/projects/ProjectStudioWorkflow.tsx
+generateScript,1,in use,features/script-architect/useScriptArchitect.ts
+generateProjectSuggestions,0,unused - candidate to delete,
+generateOracleAdvice,0,unused - candidate to delete,
+generateTimelinePatch,0,unused - candidate to delete,
+generateChannelTaskSuggestions,0,unused - candidate to delete,
+generateFunnelTeaser,1,in use,components/PreLaunchPriming.tsx
+performDeepResearch,0,unused - candidate to delete,
+generateCommunityPosts,1,in use,services/brain/assetStrategies/communityPost.ts
+generateCommentResponses,0,unused - candidate to delete,
+generateEndScreen,0,unused - candidate to delete,
+generatePerfectReply,0,unused - candidate to delete,
+refineCommunityPost,2,in use,services/brain/creatorAssets.ts; services/brain/assetStrategies/communityPost.ts
+askChannelQuestion,0,unused - candidate to delete,
+rewriteTitle,0,unused - candidate to delete,
+getJournalKnowledge,0,unused - candidate to delete,
+generateJournalFollowUps,1,in use,views/dashboard/widgets/AIJournalWidget.tsx
+generateInfiniteMicroPolls,1,in use,views/dashboard/widgets/AIJournalWidget.tsx
+generateEndScreenConcept,1,in use,components/EndScreenTool.tsx
+generateEndScreenImage,2,in use,views/dashboard/widgets/ImageGeneratorWidget.tsx; components/EndScreenTool.tsx
+generateOracleReport,1,in use,components/IntelligenceHub/ultimateReport.ts
+generateArchitectDiagnosis,1,in use,components/IntelligenceHub/ultimateReport.ts
+generateKeywordResearch,1,in use,components/IntelligenceHub/ultimateReport.ts
+generateEnhancedReply,0,unused - candidate to delete,
+refineUserReply,0,unused - candidate to delete,
+recommendVideoForComment,2,in use,services/brain/commentEngagement.ts; features/creator-engagement/useCommentResponderController.ts
+generateVideoAutopsy,1,in use,views/dashboard/widgets/VideoAutopsyWidget.tsx
+generateCommunityPostSchedule,0,unused - candidate to delete,
+generateBrainJsonObject,1,in use,services/brain/runtime/BrainModelGateway.ts
+generateSchemaJsonObject,1,in use,services/brain/assetModelRunner.ts

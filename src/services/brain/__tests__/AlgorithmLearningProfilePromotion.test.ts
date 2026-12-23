@@ -9,6 +9,11 @@ const mocks = vi.hoisted(() => {
   confidence: "high" as const,
   sourceEventIds: ["outcome-1", "outcome-2", "outcome-3"],
   evidenceIds: ["evidence-1", "evidence-2"],
+  operationIds: ["operation-1"],
+  workflowIds: ["workflow-1"],
+  traceIds: ["trace-1"],
+  outputRefs: ["asset-1"],
+  actionPacketIds: ["packet-1"],
   sampleSize: 3,
   positiveRate: 1,
   status: "candidate" as const,
@@ -31,6 +36,7 @@ const mocks = vi.hoisted(() => {
   readBrainUserControls: vi.fn((_channelId?: string): any => ({ enabled: true, personalization: true, learnFromInteractions: true })),
   shouldBrainLearnFromInteraction: vi.fn((_controls?: any): boolean => true),
   listApprovedAlgorithmLearningCandidates: vi.fn((_channelId?: string): any[] => [{ candidate, sourceEvent, review }]),
+  listAlgorithmIntelligenceEvents: vi.fn((_input?: any): any[] => []),
   recordAlgorithmIntelligenceEvent: vi.fn((input?: any): any => ({ id: input?.id || "promotion-event-1", ...input })),
  }
 })
@@ -49,6 +55,7 @@ vi.mock("../AlgorithmLearningGovernance", () => ({
 }))
 
 vi.mock("../AlgorithmIntelligenceEventLedger", () => ({
+ listAlgorithmIntelligenceEvents: mocks.listAlgorithmIntelligenceEvents,
  recordAlgorithmIntelligenceEvent: mocks.recordAlgorithmIntelligenceEvent,
 }))
 
@@ -61,6 +68,8 @@ describe("AlgorithmLearningProfilePromotion", () => {
   mocks.shouldBrainLearnFromInteraction.mockClear()
   mocks.listApprovedAlgorithmLearningCandidates.mockClear()
   mocks.recordAlgorithmIntelligenceEvent.mockClear()
+  mocks.listAlgorithmIntelligenceEvents.mockReset()
+  mocks.listAlgorithmIntelligenceEvents.mockReturnValue([])
   mocks.shouldBrainLearnFromInteraction.mockReturnValue(true)
   mocks.listApprovedAlgorithmLearningCandidates.mockReturnValue([
    { candidate: mocks.candidate, sourceEvent: mocks.sourceEvent, review: mocks.review },
@@ -104,6 +113,28 @@ describe("AlgorithmLearningProfilePromotion", () => {
   expect(mocks.teachAIBrainExplicitly).not.toHaveBeenCalled()
  })
 
+ it("does not teach the same candidate twice after durable promotion", async () => {
+  const priorPromotion = {
+   id: `algorithm-learning-promoted:${mocks.candidate.id}`,
+   channelId: "channel-1",
+   kind: "LEARNING_PROMOTED",
+   sourceId: mocks.candidate.id,
+   metadata: { durableProfileMutation: true, promotion: { allowed: true, claimId: "existing-claim" } },
+  }
+  mocks.listAlgorithmIntelligenceEvents.mockReturnValue([priorPromotion])
+
+  const result = await promoteApprovedAlgorithmLearningToProfile({
+   channelId: "channel-1",
+   candidateId: mocks.candidate.id,
+   creatorApproved: true,
+  })
+
+  expect(result.status).toBe("already_promoted")
+  expect(result.event).toBe(priorPromotion)
+  expect(mocks.teachAIBrainExplicitly).not.toHaveBeenCalled()
+  expect(mocks.recordAlgorithmIntelligenceEvent).not.toHaveBeenCalled()
+ })
+
  it("reuses the existing Brain teaching path after both approvals", async () => {
   const result = await promoteApprovedAlgorithmLearningToProfile({
    channelId: "channel-1",
@@ -121,6 +152,11 @@ describe("AlgorithmLearningProfilePromotion", () => {
   expect(mocks.recordAlgorithmIntelligenceEvent).toHaveBeenCalledWith(expect.objectContaining({
    kind: "LEARNING_PROMOTED",
    sourceId: mocks.candidate.id,
+   operationId: "operation-1",
+   workflowId: "workflow-1",
+   traceId: "trace-1",
+   outputRef: "asset-1",
+   actionPacketId: "packet-1",
    parentEventIds: expect.arrayContaining(["candidate-event-1", "review-event-1"]),
   }))
  })

@@ -4,6 +4,9 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { execFileSync } from 'node:child_process'
 
+// Crown's runtime projection is regenerated exclusively from .viewtube/exchange/**.
+execFileSync(process.execPath, [path.resolve(__dirname, 'scripts/generate-crown-control-room.mjs')], { stdio: 'inherit' })
+
 const readBuildValue = (environmentName: string, gitArgs: string[], fallback: string): string => {
   const configured = String(process.env[environmentName] || '').trim()
   if (configured) return configured
@@ -152,9 +155,16 @@ export default defineConfig(() => ({
   preview: {
     host: true,
     allowedHosts: [
+      'viewtube-3-ed89.onrender.com',
       'viewtube-project-builder-preview-live.onrender.com',
       'viewtube-pr-429-vault-live.onrender.com',
       'viewtube-vault-wave2-live.onrender.com',
+      'viewtube-bsbw.onrender.com',
+      'viewtube-system-convergence.onrender.com',
+      'publisher-3n7h.onrender.com',
+      'viewtube-2-j88p.onrender.com',
+      'viewtube-em7u.onrender.com',
+      'viewtube-1-tpz3.onrender.com',
     ],
   },
   // Pre-bundle the heavy dependency graphs used on first paint so cold dev

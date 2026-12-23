@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { evaluateAlgorithmEvent } from "../AlgorithmEvaluationEngine"
+import { buildAlgorithmEvaluationLifecycleIdentity, evaluateAlgorithmEvent } from "../AlgorithmEvaluationEngine"
 import type { AlgorithmIntelligenceEvent } from "../AlgorithmIntelligenceEventLedger"
 import type { MetricComparisonContext } from "../../analytics-canon"
 
@@ -146,5 +146,104 @@ describe("AlgorithmEvaluationEngine", () => {
    now: 2_000,
   })
   expect(result.status).toBe("mixed")
+ })
+})
+
+
+describe("AlgorithmEvaluationEngine lifecycle identity", () => {
+ it("preserves exact publication, packet, approved snapshot, and metadata-version lineage", () => {
+  const source = event({
+   projectId: "project-1",
+   videoId: "video-1",
+   operationId: "operation:publish:1",
+   traceId: "trace-generation-1",
+   outputRef: "asset:final-1",
+   actionPacketId: "packet-1",
+   metadata: {
+    contentBuildId: "content-build-1",
+    publicationTransactionId: "publish-1",
+    approvedSnapshotId: "snapshot-1",
+    metadataVersionIds: ["metadata-v2", "metadata-v1"],
+    checkpointId: "checkpoint-1",
+   },
+  })
+  expect(buildAlgorithmEvaluationLifecycleIdentity(source)).toEqual({
+   recommendationId: "recommendation-1",
+   projectId: "project-1",
+   operationId: "operation:publish:1",
+   traceId: "trace-generation-1",
+   outputRef: "asset:final-1",
+   contentBuildId: "content-build-1",
+   videoId: "video-1",
+   actionPacketId: "packet-1",
+   publicationTransactionId: "publish-1",
+   approvedSnapshotId: "snapshot-1",
+   metadataVersionIds: ["metadata-v2", "metadata-v1"],
+   checkpointId: "checkpoint-1",
+  })
+ })
+
+ it("does not invent missing lifecycle identities", () => {
+  expect(buildAlgorithmEvaluationLifecycleIdentity(event())).toEqual({
+   recommendationId: "recommendation-1",
+   projectId: null,
+   operationId: null,
+   traceId: null,
+   outputRef: null,
+   contentBuildId: null,
+   videoId: null,
+   actionPacketId: null,
+   publicationTransactionId: null,
+   approvedSnapshotId: null,
+   metadataVersionIds: [],
+   checkpointId: null,
+  })
+ })
+})
+
+
+describe("AlgorithmEvaluationEngine zero-baseline safeguards", () => {
+ it("does not claim a relative-change outcome when the baseline is zero", () => {
+  const result = evaluateAlgorithmEvent({
+   event: event({
+    evaluationTargets: [{ metric: "views", direction: "increase", baselineValue: 0, minimumRelativeChange: 0.1 }],
+    checkpointAt: 1_000,
+   }),
+   observations: [{ metric: "views", value: 12, observedAt: 2_000, evidenceId: "views-current" }],
+   now: 2_000,
+  })
+
+  expect(result.status).toBe("insufficient_data")
+  expect(result.targetResults[0]).toMatchObject({
+   status: "unavailable",
+   baselineValue: 0,
+   observedValue: 12,
+   relativeChange: null,
+  })
+ })
+
+ it("honors an explicit target value when the baseline is zero", () => {
+  const result = evaluateAlgorithmEvent({
+   event: event({
+    evaluationTargets: [{ metric: "views", direction: "increase", baselineValue: 0, targetValue: 10 }],
+    checkpointAt: 1_000,
+   }),
+   observations: [{ metric: "views", value: 12, observedAt: 2_000 }],
+   now: 2_000,
+  })
+
+  expect(result.status).toBe("positive")
+  expect(result.targetResults[0].status).toBe("met")
+ })
+
+ it("respects an explicitly supplied zero evaluation timestamp", () => {
+  const result = evaluateAlgorithmEvent({
+   event: event({ checkpointAt: 1 }),
+   observations: [{ metric: "ctr", value: 0.05, observedAt: 0 }],
+   now: 0,
+  })
+
+  expect(result.status).toBe("pending")
+  expect(result.evaluatedAt).toBe(0)
  })
 })

@@ -1,0 +1,137 @@
+/* Studio Controls distillation overrides.
+ * Loaded after shared field/parity layers; later family sheets may own final anatomy.
+ * Keep this file focused on cross-family corrections; primitive geometry remains token-owned.
+ */
+
+/* Floating labels use the same raised size across editable field kinds. */
+.vt-studio-floating-field {
+  --vt-studio-floating-label-risen-font-size: 18px;
+  --vt-studio-floating-label-risen-text-stroke: 0.75px;
+}
+.vt-studio-floating-field > :is(input, textarea):is(:focus, :focus-visible) + .vt-studio-floating-field-label,
+.vt-studio-floating-field > :is(input, textarea):not(:placeholder-shown) + .vt-studio-floating-field-label {
+  font-size: var(--vt-studio-floating-label-risen-font-size, 18px) !important;
+  -webkit-text-stroke: var(--vt-studio-floating-label-risen-text-stroke, 0.75px) #000 !important;
+  color: #000 !important;
+  line-height: 1;
+}
+
+/* Value-toggle focus and character treatment are owned by
+   studio-control-value-toggles.css and the shared counter interaction tokens. */
+
+/* Multiselect count is a compact black badge inside the trigger text. */
+.vt-studio-legend-trigger-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.vt-studio-legend-trigger-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+.vt-studio-legend-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 1.25em;
+  height: 1.15em;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #000;
+  color: #fff;
+  font-size: 0.55em;
+  font-weight: 1000;
+  line-height: 1;
+  -webkit-text-stroke: 0;
+  letter-spacing: 0;
+}
+
+/* Choice controls share the same five-tier geometry as the rest of Studio Controls. */
+.vt-studio-44-switch[data-vt-studio-control="true"] {
+  width: calc(var(--vt-studio-control-height, 44px) * 1.72);
+  height: var(--vt-studio-control-height, 44px);
+}
+.vt-studio-44-switch[data-vt-studio-control="true"] .vt-studio-44-handle {
+  top: calc(var(--vt-studio-control-height, 44px) * .0833333333);
+  left: calc(var(--vt-studio-control-height, 44px) * .0833333333);
+  width: calc(var(--vt-studio-control-height, 44px) * .8333333333);
+  height: calc(var(--vt-studio-control-height, 44px) * .8333333333);
+}
+.vt-studio-44-switch[data-vt-studio-control="true"].is-on .vt-studio-44-handle {
+  transform: translateX(calc(var(--vt-studio-control-height, 44px) * .72));
+}
+.vt-studio-44-switch[data-vt-studio-control="true"].is-rect {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .1666666667);
+}
+.vt-studio-44-switch[data-vt-studio-control="true"].is-rect .vt-studio-44-handle {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .0833333333);
+}
+.vt-studio-44-choice[data-vt-studio-control="true"] {
+  width: var(--vt-studio-control-height, 44px);
+  height: var(--vt-studio-control-height, 44px);
+}
+.vt-studio-44-choice[data-vt-studio-control="true"] .vt-studio-44-dot {
+  width: 75%;
+  height: 75%;
+}
+.vt-studio-44-choice[data-vt-studio-control="true"].is-rect {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .1666666667);
+}
+.vt-studio-44-choice[data-vt-studio-control="true"].is-radio.is-rect .vt-studio-44-dot {
+  border-radius: calc(var(--vt-studio-control-height, 44px) * .0416666667);
+}
+.vt-studio-44-switch[data-vt-studio-control="true"]:focus-visible,
+.vt-studio-44-choice[data-vt-studio-control="true"]:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65)) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+
+/* Horizontal word toggle follows the same five-tier tokens; its measured handle remains content-sized. */
+.vt-studio-44-word-toggle[data-vt-word-toggle-size] {
+  box-sizing: border-box;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+}
+.vt-studio-44-word-toggle[data-vt-word-toggle-size] > button {
+  font-size: var(--vt-studio-control-font-size, 38px);
+  line-height: var(--vt-studio-control-line-height, 1);
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) currentColor;
+}
+.vt-studio-44-word-toggle[data-vt-word-toggle-size] .vt-studio-44-word-handle {
+  top: var(--vt-word-toggle-handle-inset, 2.75px);
+  bottom: var(--vt-word-toggle-handle-inset, 2.75px);
+  border-radius: max(1px, calc(var(--vt-studio-control-height, 44px) * .1));
+}
+
+
+/* Vertical word-toggle spacing scales with the selected size without changing its content-driven height. */
+.vt-studio-vertical-word-toggle.is-supreme {
+  --vt-studio-vertical-word-gap: 5px;
+  --vt-studio-vertical-word-padding: 5px;
+  --vt-studio-vertical-word-horizontal-padding: 20px;
+  --vt-studio-vertical-word-handle-inset: 3.75px;
+}
+.vt-studio-vertical-word-toggle.is-mini {
+  --vt-studio-vertical-word-gap: 1.666667px;
+  --vt-studio-vertical-word-padding: 1.666667px;
+  --vt-studio-vertical-word-horizontal-padding: 6.666667px;
+  --vt-studio-vertical-word-handle-inset: 1.25px;
+}
+.vt-studio-vertical-word-toggle:focus-visible {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * var(--vt-studio-focus-outline-width-ratio, .65)) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+
+/* Side and double-side faces inherit their appearance and character tokens
+   from the shared value-toggle primitive; no local !important color layer. */
+

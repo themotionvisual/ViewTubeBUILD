@@ -1,0 +1,133 @@
+/* Upload frame. Palette hooks default to the pair palette; remap them to match your representative. */
+.vt-studio-upload-frame {
+  --vt-upload-mint: var(--pair-a, #7de0c0);
+  --vt-upload-pink: var(--pair-b, #e8708c);
+  --vt-upload-ink: #000;
+  --vt-upload-aspect: 1180 / 650;
+  /* Circle sizes, as a share of the frame rectangle's height (the container below). */
+  --vt-upload-disc-empty: 90cqh;   /* previous 60cqh x 1.5 */
+  --vt-upload-disc-image: 180cqh;  /* 2x the empty size: top and bottom are clipped by the frame */
+  --vt-upload-morph: 380ms;
+  --vt-upload-pop-ms: 240ms;
+  display: grid;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--vt-upload-aspect);
+  padding: 2%;
+  border-radius: 26px;
+  background: linear-gradient(90deg, var(--vt-upload-mint), var(--vt-upload-pink));
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+}
+.vt-studio-upload-frame[aria-disabled="true"] { cursor: default; opacity: .6; }
+.vt-studio-upload-frame:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--vt-upload-ink); }
+.vt-studio-upload-frame[data-dragging] { filter: saturate(1.3) brightness(1.05); }
+
+.vt-studio-upload-frame__shell {
+  display: grid;
+  padding: 2.2%;
+  border: 4px solid var(--vt-upload-ink);
+  border-radius: 16px;
+  background: var(--vt-upload-pink);
+}
+/* The component rectangle: it clips the circle at the top and bottom, and is the cq unit container. */
+.vt-studio-upload-frame__inner {
+  container-type: size;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--vt-upload-mint);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #fbe4ec, #dff5ed);
+}
+.vt-studio-upload-frame__halo {
+  position: absolute;
+  inset: 17% 8%;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f9e3ea, #e0f5ee);
+  box-shadow:
+    0 0 0 1.6cqh rgba(170, 120, 140, .14), 0 0 0 3.2cqh rgba(170, 120, 140, .11),
+    0 0 0 4.8cqh rgba(170, 120, 140, .08), 0 0 0 6.4cqh rgba(170, 120, 140, .06),
+    0 0 0 8cqh rgba(170, 120, 140, .04);
+}
+
+/* Circle: centred with inset:0 + margin:auto, so `transform` stays free for the pop. */
+.vt-studio-upload-frame__disc {
+  --d: var(--vt-upload-disc-empty);
+  --r1: .9cqh; --r2: 2.4cqh; --r3: .7cqh;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 0, var(--vt-upload-mint), transparent 62%),
+    radial-gradient(circle at 50% 100%, var(--vt-upload-pink), transparent 62%),
+    #9aa5a5;
+  box-shadow:
+    0 0 0 var(--r1) var(--vt-upload-ink),
+    0 0 0 calc(var(--r1) + var(--r2)) var(--vt-upload-pink),
+    0 0 0 calc(var(--r1) + var(--r2) + var(--r3)) var(--vt-upload-mint);
+  transition: width var(--vt-upload-morph) cubic-bezier(.2, .7, .2, 1), height var(--vt-upload-morph) cubic-bezier(.2, .7, .2, 1);
+}
+.vt-studio-upload-frame[data-mode="image"] .vt-studio-upload-frame__disc { --d: var(--vt-upload-disc-image); background: #fff; }
+.vt-studio-upload-frame__disc img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity var(--vt-upload-morph);
+}
+.vt-studio-upload-frame[data-mode="image"] .vt-studio-upload-frame__disc img { opacity: 1; }
+.vt-studio-upload-frame__glyph {
+  width: 34%; height: 34%; color: var(--vt-upload-ink); stroke-width: 2.6;
+  transition: opacity var(--vt-upload-morph);
+}
+.vt-studio-upload-frame[data-mode="image"] .vt-studio-upload-frame__glyph { opacity: 0; }
+
+/* Short pop between the click and the file picker */
+.vt-studio-upload-frame[data-popping] .vt-studio-upload-frame__disc {
+  animation: vt-upload-pop var(--vt-upload-pop-ms) cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes vt-upload-pop {
+  0% { transform: scale(1); } 40% { transform: scale(.93); } 72% { transform: scale(1.05); } 100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-upload-frame { --vt-upload-morph: 0ms; }
+  .vt-studio-upload-frame[data-popping] .vt-studio-upload-frame__disc { animation: none; }
+}
+
+/* Badge: same spot in both modes, anchored by its bottom edge so a second line grows upward.
+   It follows the circle in DOM order and has z-index, so it overlaps the circle's lower part. */
+.vt-studio-upload-frame__badge {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 6cqh;
+  width: 66%;
+  transform: translateX(-50%);
+}
+/* (verify) class name of the StudioSplitShell root: grows to two lines instead of a fixed height */
+.vt-studio-upload-frame__badge > .vt-studio-split-shell {
+  width: 100%;
+  height: auto;
+  min-height: var(--vt-studio-control-height);
+  overflow: hidden;
+}
+.vt-studio-upload-frame__badge svg { width: 62%; height: 62%; stroke-width: 2.6; }
+.vt-studio-upload-frame__label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+/* Global two-line style: half size, up to two lines, only when the text does not fit on one. */
+.vt-studio-upload-frame__label[data-two-line="true"] {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  white-space: normal; text-overflow: clip; overflow-wrap: anywhere;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .5);
+}

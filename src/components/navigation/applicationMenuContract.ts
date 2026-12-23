@@ -155,15 +155,6 @@ export const APPLICATION_MENU_DESTINATIONS: readonly ApplicationMenuDestination[
     action: "gemini-settings",
   },
   {
-    id: "crown-control-room",
-    path: "/crown",
-    label: "Crown Control Room",
-    description: "Inspect missions, execution and verification",
-    group: "account",
-    icon: "crown",
-    keywords: ["king", "emperor", "mission", "work order", "receipt", "artifact", "verification", "governance"],
-  },
-  {
     id: "resources",
     path: "/resources",
     label: "Resource Library",

@@ -12,7 +12,13 @@ export type AlgorithmIntelligenceEventKind =
  | "PRIMING_STEP_EXECUTED"
  | "RECOMMENDATION_CREATED"
  | "RECOMMENDATION_EXECUTED"
+ | "RECOMMENDATION_DECISION_RECORDED"
+ | "PUBLICATION_CONFIRMED"
+ | "CREATOR_APPROVAL_RECORDED"
+ | "CREATOR_COMMUNICATION_CLASSIFIED"
+ | "PUBLICATION_CHECKPOINT_RECORDED"
  | "CHECKPOINT_REACHED"
+ | "EVALUATION_BLOCKED"
  | "OUTCOME_MEASURED"
  | "LEARNING_CANDIDATE_CREATED"
  | "LEARNING_CANDIDATE_REVIEWED"
@@ -33,8 +39,12 @@ export interface AlgorithmIntelligenceEvent {
  channelId: string
  projectId?: string | null
  videoId?: string | null
+ /** Join keys back to the originating Brain operation and generated output. */
+ operationId?: string | null
+ traceId?: string | null
+ outputRef?: string | null
  kind: AlgorithmIntelligenceEventKind
- sourceSystem: "anomaly" | "opportunity" | "priming" | "decision" | "workflow" | "evaluation" | "learning"
+ sourceSystem: "anomaly" | "opportunity" | "priming" | "decision" | "communication" | "workflow" | "evaluation" | "learning"
  sourceId?: string | null
  parentEventIds: string[]
  recommendationId?: string | null
@@ -67,10 +77,60 @@ const read = (): AlgorithmIntelligenceEvent[] => {
  }
 }
 
-const write = (events: AlgorithmIntelligenceEvent[]) => {
+const persistDurably = (events: AlgorithmIntelligenceEvent[]) => {
+ if (!events.length || typeof window === "undefined") return
+ // Dynamic import avoids a module-initialization cycle: the persistence adapter
+ // hydrates/upserts this ledger, while writes here trigger an idempotent server sync.
+ void import("./BrainIntelligencePersistence").then(async ({ persistBrainIntelligence }) => {
+  const byChannel = new Map<string, AlgorithmIntelligenceEvent[]>()
+  events.forEach((event) => {
+   if (!event.channelId) return
+   const channelEvents = byChannel.get(event.channelId) || []
+   channelEvents.push(event)
+   byChannel.set(event.channelId, channelEvents)
+  })
+  for (const [channelId, channelEvents] of byChannel) {
+   try {
+    await persistBrainIntelligence({ channelId, events: channelEvents })
+   } catch (error) {
+    // Keep the browser cache available for offline recovery. The caller can
+    // report durable-sync status separately; never fail a creator action solely
+    // because the server is temporarily unreachable.
+    window.dispatchEvent(new CustomEvent("vt_algorithm_intelligence_persistence_error", {
+     detail: { channelId, message: error instanceof Error ? error.message : String(error) },
+    }))
+   }
+  }
+ }).catch(() => undefined)
+}
+
+/**
+ * Privacy redaction is monotonic: once an event has declared that raw creator
+ * communication is not retained, stale hydrated copies or later updates must
+ * never reintroduce the message text.
+ */
+const mergeEventMetadata = (
+ base: Record<string, unknown> | undefined,
+ updates: Record<string, unknown> | undefined,
+): Record<string, unknown> => {
+ const merged = { ...(base || {}), ...(updates || {}) }
+ if (base?.rawCommunicationTextRetained === false || updates?.rawCommunicationTextRetained === false) {
+  delete merged.communicationText
+  merged.rawCommunicationTextRetained = false
+  const fingerprint = updates?.communicationTextFingerprint ?? base?.communicationTextFingerprint
+  if (typeof fingerprint === "string" && fingerprint) merged.communicationTextFingerprint = fingerprint
+  const retentionPolicy = updates?.retentionPolicy ?? base?.retentionPolicy
+  if (typeof retentionPolicy === "string" && retentionPolicy) merged.retentionPolicy = retentionPolicy
+ }
+ return merged
+}
+
+const write = (events: AlgorithmIntelligenceEvent[], durableEvents: AlgorithmIntelligenceEvent[] | null = events) => {
  if (!canUseStorage()) return
- localStorage.setItem(STORAGE_KEY, JSON.stringify(events.slice(0, 2000)))
- window.dispatchEvent(new CustomEvent(ALGORITHM_INTELLIGENCE_EVENT_CHANGED, { detail: events }))
+ const bounded = events.slice(0, 2000)
+ localStorage.setItem(STORAGE_KEY, JSON.stringify(bounded))
+ window.dispatchEvent(new CustomEvent(ALGORITHM_INTELLIGENCE_EVENT_CHANGED, { detail: bounded }))
+ if (durableEvents) persistDurably(durableEvents)
 }
 
 export const recordAlgorithmIntelligenceEvent = (
@@ -88,13 +148,19 @@ export const recordAlgorithmIntelligenceEvent = (
  const event: AlgorithmIntelligenceEvent = {
   ...input,
   id,
+  // Identity fields are monotonic across idempotent rewrites: a later status update
+  // must not sever the original operation/trace/output join by omitting optional keys.
+  operationId: input.operationId ?? existing?.operationId ?? null,
+  traceId: input.traceId ?? existing?.traceId ?? null,
+  outputRef: input.outputRef ?? existing?.outputRef ?? null,
+  workflowId: input.workflowId ?? existing?.workflowId ?? null,
   parentEventIds: [...new Set([...(existing?.parentEventIds || []), ...(input.parentEventIds || [])])],
   evidenceIds: [...new Set([...(existing?.evidenceIds || []), ...(input.evidenceIds || [])])],
   evaluationTargets: input.evaluationTargets || existing?.evaluationTargets || [],
-  metadata: { ...(existing?.metadata || {}), ...(input.metadata || {}) },
-  createdAt: existing?.createdAt || Date.now(),
+  metadata: mergeEventMetadata(existing?.metadata, input.metadata),
+  createdAt: existing?.createdAt ?? Date.now(),
  }
- write([event, ...events.filter((candidate) => candidate.id !== event.id)])
+ write([event, ...events.filter((candidate) => candidate.id !== event.id)], [event])
  return event
 }
 
@@ -126,12 +192,12 @@ export const upsertAlgorithmIntelligenceEvents = (incoming: AlgorithmIntelligenc
    parentEventIds: [...new Set([...(event.parentEventIds || []), ...(current.parentEventIds || [])])],
    evidenceIds: [...new Set([...(event.evidenceIds || []), ...(current.evidenceIds || [])])],
    evaluationTargets: current.evaluationTargets?.length ? current.evaluationTargets : event.evaluationTargets || [],
-   metadata: { ...(event.metadata || {}), ...(current.metadata || {}) },
-   createdAt: Math.min(event.createdAt || Date.now(), current.createdAt || Date.now()),
+   metadata: mergeEventMetadata(event.metadata, current.metadata),
+   createdAt: Math.min(event.createdAt ?? Date.now(), current.createdAt ?? Date.now()),
   } : event)
  })
  const next = [...byId.values()].sort((left, right) => right.createdAt - left.createdAt)
- write(next)
+ write(next, null)
  return incoming.length
 }
 

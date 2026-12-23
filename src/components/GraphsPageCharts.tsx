@@ -3357,9 +3357,9 @@ export const RevenueEfficiency: React.FC<GChartProps> = ({ data }) => {
       activeContext={{
         title: activePoint?.title?.toUpperCase() || "SELECT DATA POINT",
         stats: [
-          { label: "EST REV", value: `$${activePoint?.rev.toFixed(2)}`, tone: "lime" },
-          { label: "WATCH HRS", value: activePoint?.wh.toLocaleString(), tone: "cyan" },
-          { label: "RPM", value: `$${activePoint?.rpm.toFixed(2)}`, tone: "yellow" }
+          { label: "EST REV", value: activePoint ? `$${activePoint.rev.toFixed(2)}` : "—", tone: "lime" },
+          { label: "WATCH HRS", value: activePoint ? activePoint.wh.toLocaleString() : "—", tone: "cyan" },
+          { label: "RPM", value: activePoint ? `$${activePoint.rpm.toFixed(2)}` : "—", tone: "yellow" }
         ]
       }}
       footer={

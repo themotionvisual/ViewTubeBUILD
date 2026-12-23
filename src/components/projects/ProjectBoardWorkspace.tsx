@@ -1,29 +1,32 @@
 import React from "react"
-import { CalendarDays, Columns3 } from "lucide-react"
 import EmbeddedProjectKanbanWorkspace from "./EmbeddedProjectKanbanWorkspace"
 import EmbeddedPublishingSchedule from "./EmbeddedPublishingSchedule"
-import { SubToolboxSection, SubToolboxStack } from "../subtoolbox/SubToolboxLayouts"
-import { SubToolboxSegmentedToggle, SubToolboxSurface } from "../subtoolbox/SubToolboxPrimitives"
+import { SubToolboxStack } from "../subtoolbox/SubToolboxLayouts"
+import { ToolboxHeaderToggle } from "../subtoolbox/SubToolboxPrimitives"
 import { useProjectsWorkspace } from "./ProjectsWorkspaceContext"
 
+export const ProjectBoardViewToggle: React.FC = () => {
+ const { boardView, setBoardView } = useProjectsWorkspace()
+ return (
+  <ToolboxHeaderToggle
+   value={boardView}
+   onValueChange={value => setBoardView(value as "board" | "calendar")}
+   aria-label="Choose Project Board view"
+   options={[
+    { value: "board", label: "Board", ariaLabel: "Show Project Board" },
+    { value: "calendar", label: "Calendar", ariaLabel: "Show publishing calendar" },
+   ]}
+  />
+ )
+}
+
 const ProjectBoardWorkspace: React.FC = () => {
- const { boardView, setBoardView, openProject } = useProjectsWorkspace()
- return <SubToolboxStack density="comfortable">
-  <SubToolboxSurface tone="subtle">
-   <SubToolboxSection label="Project Board view">
-    <SubToolboxSegmentedToggle
-     value={boardView}
-     onValueChange={value => setBoardView(value as "board" | "calendar")}
-     ariaLabel="Choose Project Board view"
-     options={[
-      { value: "board", label: <span className="inline-flex items-center gap-2"><Columns3 size={14}/> Board</span> },
-      { value: "calendar", label: <span className="inline-flex items-center gap-2"><CalendarDays size={14}/> Calendar</span> },
-     ]}
-    />
-   </SubToolboxSection>
-  </SubToolboxSurface>
-  {boardView === "board" ? <EmbeddedProjectKanbanWorkspace/> : <EmbeddedPublishingSchedule onOpenProject={openProject}/>}
- </SubToolboxStack>
+ const { boardView, openProject } = useProjectsWorkspace()
+ return (
+  <SubToolboxStack density="comfortable" className="w-full min-w-0">
+   {boardView === "board" ? <EmbeddedProjectKanbanWorkspace/> : <EmbeddedPublishingSchedule onOpenProject={openProject}/>}
+  </SubToolboxStack>
+ )
 }
 
 export default ProjectBoardWorkspace

@@ -14,7 +14,10 @@ describe("CreatorVaultOS manual collections UI", () => {
 
  it("filters the Explorer by manual collection without changing asset identity", () => {
   expect(source).toContain("activeCollectionId")
-  expect(source).toContain("new Set(collection.assetIds)")
+  expect(source).toContain("resolveGroupAllowList")
+  expect(source).toContain("assetIds: groupAllowList")
+  expect(source).toContain("placeholder=\"ALL GROUPS\"")
+  expect(source).toContain("clearLabel=\"SHOW ALL\"")
  })
 
  it("removes membership and deletes collections independently from assets", () => {

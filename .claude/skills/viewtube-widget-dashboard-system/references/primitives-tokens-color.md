@@ -396,8 +396,6 @@ Therefore each chevron cell is `2:1` (width : height).
 
 Reusable compound/module primitives also include:
 
-- **WidgetAccentRailModule** — Daily Oracle-derived module with a semantic colored rail touching the module edge;
-- **WidgetIconTitleModule** — About VIEWTUBE-derived square colored icon bay plus title/subtitle copy;
 - **WidgetTinySpectrumIcon** + **WIDGET_TINY_ICON_SET** — 50 small reusable icon choices rendered through the ViewTube spectrum;
 - **WidgetRainbowPanel** and **WidgetRainbowDivider** — full-width spectrum surface and edge-to-edge divider;
 - **WidgetModuleFrame** and **WidgetModuleHeader** — generic module shell/header with a control slot for toggles, counters, buttons, dropdowns, and similar primitives.

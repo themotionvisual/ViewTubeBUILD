@@ -9,7 +9,7 @@ import {
   SubToolboxIconButton,
   SubToolboxMetricStrip,
 } from "../../components/subtoolbox/SubToolboxPrimitives"
-import { StudioInput } from "../../studio-ui"
+import { StudioTextInput } from "../../studio-ui"
 
 export interface SettingsAiPanelProps {
   canViewGeminiKey: boolean
@@ -92,7 +92,7 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
         collapsible
         isOpenInitial={false}
         persistenceId="settings-ai-api-key"
-        helpText="Gemini BYOK uses your own provider quota and billing. The existing secure vault remains the storage authority."
+        helpText="Gemini BYOK uses your own provider quota and billing. The key is stored in this browser's local storage; do not use this for a shared or untrusted device."
       >
         <form
           onSubmit={(event) => {
@@ -105,7 +105,7 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
               Gemini API key
             </SubToolboxFieldLabel>
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_48px] gap-2">
-              <StudioInput
+              <StudioTextInput
                 id="settings-gemini-key"
                 sizeVariant="standard"
                 type={showKey ? "text" : "password"}
@@ -133,8 +133,8 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
             {settingsSaveStatus ? (
               <SubToolboxAlert
                 level="l1"
-                tone="success"
-                title="API key"
+                tone={settingsSaveStatus.toLowerCase().includes("failed") ? "warning" : settingsSaveStatus.toLowerCase().includes("validating") ? "info" : "success"}
+                title="Gemini API key"
                 detail={settingsSaveStatus}
               />
             ) : null}

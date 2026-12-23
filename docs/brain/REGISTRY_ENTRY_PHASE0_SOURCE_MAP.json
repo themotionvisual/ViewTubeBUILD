@@ -1,0 +1,21 @@
+{
+  "id": "DOC-AUDIT-BRAIN-FRONTEND-CAPABILITY-SOURCE-MAP",
+  "path": "docs/brain/BRAIN_FRONTEND_CAPABILITY_SOURCE_MAP.md",
+  "class": "AUDIT",
+  "status": "ACTIVE",
+  "concern": "brain-frontend-capability-ui-evidence-prompt-controls-source-map",
+  "owner": "BrainRuntime + Brain UI",
+  "productionDate": "2026-12-23",
+  "lastEdited": "2026-12-23",
+  "lastAuditedMainSha": "a85a8711b83aa24ee41de922f934de562200de4b",
+  "supersedes": [],
+  "relatedAuthorities": [
+    "docs/domains/BRAIN.md",
+    "docs/brain/AI_BRAIN_MASTER_RESOURCE.md",
+    "docs/brain/AI_BRAIN_TOOLBOX_CHAT_REDESIGN_AND_IMPLEMENTATION_PLAN_2026-10-19.md",
+    "docs/brain/AI_BRAIN_HIDDEN_CAPABILITIES_1_TO_4_BUILD_PLAN.md",
+    "docs/audits/VIEWTUBE_UI_COVERAGE_AND_LEGACY_SURFACE_AUDIT_2026-10-30.md",
+    "docs/governance/DOCUMENTATION.md",
+    "docs/governance/VERIFICATION.md"
+  ]
+}

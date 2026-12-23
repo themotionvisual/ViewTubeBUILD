@@ -8,6 +8,7 @@ import {
  fetchVideoContentType,
  fetchDemographicAnalytics,
  fetchDailyAnalytics,
+ fetchMonthlyAnalytics,
  fetchGeographyAnalytics,
  fetchGlobalLifetimeAnalytics,
  fetchDeviceOsAnalytics,
@@ -32,6 +33,7 @@ import {
   type CoreSyncResult,
 } from "./youtube/coreLifetimeSync"
 import { syncTrafficAnalytics } from "./youtube/trafficAnalyticsSync"
+import { maybeRunPostPublicationOutcomePipeline } from "./outcomePipelineScheduler"
 import { SyncMachine } from "./SyncMachine";
 import { googleSearchConsoleService } from "./googleSearchConsoleService"
 import { ga4Service, type GA4Property } from "./ga4Service"
@@ -1687,6 +1689,24 @@ export class SyncCoordinator {
         detail: cacheData.dailyMetricsStatus,
        }),
       )
+      try {
+       const monthlyMetrics = await ytApiQueue.add(() =>
+        fetchMonthlyAnalytics(startDate, endDate, profile.id),
+       )
+       if (monthlyMetrics) {
+        cacheData = upsertLedgerEntry(cacheData, {
+         source: "youtube_analytics_v2",
+         context: "channel",
+         dimensions: ["month"],
+         metrics: (monthlyMetrics.columnHeaders || []).map((h: any) => h.name),
+         payload: monthlyMetrics,
+         window: "lifetime",
+        })
+        cacheData.monthlyMetrics = monthlyMetrics
+       }
+      } catch (e: any) {
+       console.warn("Monthly metrics API ERROR:", e?.message || e)
+      }
      }
     } catch (e: any) {
      console.error("Daily Metrics API ERROR:", e?.message || e)
@@ -1761,6 +1781,17 @@ export class SyncCoordinator {
     localStorage.setItem("yt_analytics_last_sync", new Date().toISOString())
    } catch (e) {
     console.error("Failed to write final sync cache:", e)
+   }
+
+   // Publish-to-learning (VT-007..VT-011): after a completed canonical sync,
+   // run the post-publication outcome pipeline for this channel. Fire-and-
+   // forget: the scheduler enforces a per-channel cooldown and the pipeline
+   // itself is idempotent, so retries and remounts cannot double-write.
+   const outcomeChannelId: string | null = profile?.id || null
+   if (outcomeChannelId) {
+    void maybeRunPostPublicationOutcomePipeline({ channelId: outcomeChannelId }).catch((outcomeError) => {
+     console.warn("Post-publication outcome pipeline failed:", outcomeError)
+    })
    }
 
    window.dispatchEvent(

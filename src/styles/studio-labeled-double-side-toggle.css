@@ -1,0 +1,30 @@
+/* Labeled double side toggle: primary-filled halves with a secondary centre label cell. */
+html body .vt-studio-labeled-double-side-toggle {
+  width: 100%;
+  --vt-toggle-fill: var(--vt-studio-control-accent, var(--pair-a));
+  background: var(--vt-studio-control-accent, var(--pair-a));
+}
+html body .vt-studio-labeled-double-side-toggle .vt-studio-value-toggle__double-side,
+html body .vt-studio-labeled-double-side-toggle .vt-studio-split-shell.vt-studio-value-toggle,
+html body .vt-studio-labeled-double-side-toggle .vt-studio-split-shell.vt-studio-value-toggle > [data-vt-studio-split-label] {
+  --vt-toggle-fill: var(--vt-studio-control-accent, var(--pair-a));
+  background: var(--vt-studio-control-accent, var(--pair-a));
+}
+/* Two-line centre split. Type matches the two-line collapsing module title:
+   one size-bracket band, 0.42 of the control type size, weight 1000, tight line
+   height and the same fine text stroke. Stacking the label narrows the column
+   instead of stretching it for a single wide line. */
+html body .vt-studio-labeled-double-side-toggle__label {
+  flex: 0 0 auto; display: grid; grid-template-rows: auto auto; place-items: center; align-content: center; width: max-content; max-width: 50%;
+  box-sizing: border-box; padding: 0 6px;
+  background: var(--vt-studio-control-secondary, var(--pair-b)); color: #000;
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 1000; line-height: 1; text-transform: uppercase; white-space: nowrap;
+}
+html body .vt-studio-labeled-double-side-toggle__label-line {
+  display: block; font-size: calc(var(--vt-studio-control-font-size, 38px) * 0.42);
+  font-weight: 1000; line-height: 1; letter-spacing: 0; text-transform: uppercase;
+  -webkit-text-stroke: 0.35px #000;
+}

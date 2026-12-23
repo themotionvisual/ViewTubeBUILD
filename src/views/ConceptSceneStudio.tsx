@@ -172,6 +172,10 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
     context: { channelId },
     brief: { ...brief },
     ...(contentContext?.build.legacyProjectId ? { projectId: contentContext.build.legacyProjectId } : {}),
+    ...(prepared ? {
+     contentBuildId: prepared.request.contentBuildId,
+     contextRevision: prepared.request.contextRevision,
+    } : {}),
    })
    const output = generated.record.output
    const conceptsFromBrain: ConceptDirection[] | null = output?.concepts?.length === 3
@@ -232,6 +236,7 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
      versionIds: created.map(item => item.version?.id).filter((id): id is string => Boolean(id)),
      variantGroupId: group.id,
      traceId: generated.trace.id,
+     promptReceipt: generated.record.promptReceipt || null,
      summary: "Generated three governed Concept Forge directions and attached them as ContentBuild variants.",
      metadata: { providerPath: "governed-asset-generator", brainAssetRecordId: generated.record.id },
     })
@@ -283,6 +288,10 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
     sceneCount,
     scriptBeats,
     ...(contentContext?.build.legacyProjectId ? { projectId: contentContext.build.legacyProjectId } : {}),
+    ...(prepared ? {
+     contentBuildId: prepared.request.contentBuildId,
+     contextRevision: prepared.request.contextRevision,
+    } : {}),
    })
    const output = generated.record.output
    const validRoles: ProductionScene["role"][] = ["HOOK","SETUP","PROOF","ESCALATION","PIVOT","PAYOFF"]

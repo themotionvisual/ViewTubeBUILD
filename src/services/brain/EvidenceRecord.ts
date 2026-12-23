@@ -25,12 +25,44 @@ export type EvidenceOwner =
  | "research"
  | "creator-confirmed"
 
-export type EvidenceEpistemicState =
- | "observed"
- | "derived"
- | "creator_confirmed"
- | "stale"
- | "missing"
+export const EVIDENCE_EPISTEMIC_STATES = [
+ "KNOWN",
+ "OBSERVED",
+ "CALCULATED",
+ "USER_PROVIDED",
+ "INFERRED",
+ "HYPOTHESIS",
+ "ESTIMATE",
+ "STALE",
+ "MISSING",
+ "CONFLICTING",
+] as const
+
+export type EvidenceEpistemicState = typeof EVIDENCE_EPISTEMIC_STATES[number]
+
+
+const EVIDENCE_OWNERS: readonly EvidenceOwner[] = [
+ "analytics-canon", "youtube-read", "comments", "transcript", "vault", "project",
+ "publishing", "outcomes", "experiment", "research", "creator-confirmed",
+]
+
+/** Runtime guard for evidence metadata restored from durable conversation turns. */
+export const isEvidenceRecord = (value: unknown): value is EvidenceRecord => {
+ if (!value || typeof value !== "object" || Array.isArray(value)) return false
+ const record = value as Record<string, unknown>
+ if (typeof record.id !== "string" || !record.id.trim()) return false
+ if (typeof record.owner !== "string" || !EVIDENCE_OWNERS.includes(record.owner as EvidenceOwner)) return false
+ if (typeof record.sourceRef !== "string" || !record.sourceRef.trim()) return false
+ if (!["fresh", "stale", "unknown"].includes(String(record.freshness))) return false
+ if (!EVIDENCE_EPISTEMIC_STATES.includes(record.epistemicState as EvidenceEpistemicState)) return false
+ const provenance = record.provenance
+ if (!provenance || typeof provenance !== "object" || Array.isArray(provenance)) return false
+ const evidenceIds = (provenance as Record<string, unknown>).evidenceIds
+ if (!Array.isArray(evidenceIds) || !evidenceIds.every((id) => typeof id === "string")) return false
+ const valueField = record.value
+ if (valueField !== undefined && valueField !== null && !["string", "number", "boolean"].includes(typeof valueField)) return false
+ return true
+}
 
 export interface EvidenceRecord {
  id: string
@@ -81,9 +113,51 @@ export interface EvidenceRecord {
  }
 }
 
+
+/** Render the exact canonical evidence fields available to the model. */
+export const formatEvidenceRecordForPrompt = (record: EvidenceRecord): string =>
+ `Evidence id=${record.id}; owner=${record.owner}; metric=${record.metric || "unspecified"}; value=${record.value === null || record.value === undefined ? "unknown" : String(record.value)}${record.unit ? ` ${record.unit}` : ""}; freshness=${record.freshness}; observedAt=${record.observedAt || "unknown"}; source=${record.sourceRef}; snapshot=${record.sourceSnapshotId || "unknown"}; confidence=${record.confidence ?? "unknown"}; state=${record.epistemicState}; availability=${record.availability || "unknown"}; window=${record.window?.kind || "unknown"}; missingness=${record.missingness?.join(",") || "none"}; refs=${record.provenance.evidenceIds.join(",") || "none"}${record.limitations?.length ? `; limitations=${record.limitations.join("; ")}` : ""}`
+
+/**
+ * Bound the single evidence array before both prompt rendering and quality grading.
+ * The broker must render this array without a second, independent clipping step.
+ */
+/**
+ * Return only records whose complete canonical prompt representation survived
+ * context-section selection. Matching IDs alone is unsafe: an ID can occur in
+ * another section, or at the start of an evidence line clipped by the budget.
+ */
+export const getEvidenceRecordsActuallyRendered = (
+ systemInstruction: string,
+ records: EvidenceRecord[],
+): EvidenceRecord[] => records.filter((record) =>
+ systemInstruction.includes(formatEvidenceRecordForPrompt(record)),
+)
+
+export const selectEvidenceRecordsForPrompt = (
+ records: EvidenceRecord[],
+ options: { maximumRecords?: number; maximumCharacters?: number } = {},
+): EvidenceRecord[] => {
+ const maximumRecords = options.maximumRecords ?? 5
+ const maximumCharacters = options.maximumCharacters ?? 3800
+ const selected: EvidenceRecord[] = []
+ let characters = 0
+ for (const record of records) {
+  if (selected.length >= maximumRecords) break
+  const rendered = formatEvidenceRecordForPrompt(record)
+  const nextCharacters = characters + (selected.length ? 1 : 0) + rendered.length
+  if (nextCharacters > maximumCharacters) break
+  selected.push(record)
+  characters = nextCharacters
+ }
+ return selected
+}
+
 export type DerivedSignalKind =
  | "trend"
  | "comparison"
+ | "material-change"
+ | "contribution"
  | "anomaly"
  | "opportunity"
  | "cohort"
@@ -181,9 +255,9 @@ const freshnessFor = (
 const epistemicStateFor = (
  status: CanonicalIntelligenceDatasetStatus,
 ): EvidenceEpistemicState => {
- if (status === "stale") return "stale"
- if (status === "failed" || status === "unavailable") return "missing"
- return "observed"
+ if (status === "stale") return "STALE"
+ if (status === "failed" || status === "unavailable") return "MISSING"
+ return "OBSERVED"
 }
 
 const availabilityFor = (
@@ -204,8 +278,13 @@ const confidenceFor = (status: CanonicalIntelligenceDatasetStatus): number => {
 export const projectCanonicalEvidenceRecords = (
  bundle: CanonicalIntelligenceEvidenceBundle,
 ): EvidenceRecord[] =>
- bundle.datasets.flatMap((dataset) =>
-  Object.keys(dataset.metrics).flatMap((metric) => {
+ bundle.datasets.flatMap((dataset) => {
+  const provenance = {
+   evidenceIds: [...new Set(dataset.evidenceRefs)],
+   sourceRoute: "/analytics",
+   sourceVersion: bundle.version,
+  }
+  const observedRecords = Object.keys(dataset.metrics).flatMap((metric) => {
    const projected = metricValue(metric, dataset)
    if (!projected) return []
    return [{
@@ -223,8 +302,10 @@ export const projectCanonicalEvidenceRecords = (
     format: null,
     geography: null,
     window: { kind: bundle.selectedWindow },
-    observedAt: bundle.capturedAt,
-    updatedAt: dataset.updatedAt || bundle.generatedAt,
+    // Capture time describes when this projection was copied, not when the
+    // source metric was observed. Do not fabricate observation timestamps.
+    observedAt: null,
+    updatedAt: dataset.updatedAt || null,
     freshness: freshnessFor(dataset.status),
     epistemicState: epistemicStateFor(dataset.status),
     confidence: confidenceFor(dataset.status),
@@ -236,14 +317,40 @@ export const projectCanonicalEvidenceRecords = (
      : dataset.status === "partial"
       ? ["Canonical dataset has partial coverage."]
       : [],
-    provenance: {
-     evidenceIds: [...new Set(dataset.evidenceRefs)],
-     sourceRoute: "/analytics",
-     sourceVersion: bundle.version,
-    },
+    provenance,
    }]
-  }),
- )
+  })
+  const representedMetrics = new Set(observedRecords.map((record) => record.metric))
+  const missingRecords = dataset.missingMetrics
+   .filter((metric) => !representedMetrics.has(metric))
+   .map((metric): EvidenceRecord => ({
+    id: `analytics:${bundle.snapshotId}:${dataset.id}:${metric}:missing`,
+    owner: "analytics-canon",
+    sourceRef: dataset.id,
+    sourceSnapshotId: bundle.snapshotId,
+    channelId: bundle.channelId,
+    datasetId: dataset.id,
+    metric,
+    value: null,
+    unit: metricUnit(metric),
+    aggregation: metricAggregation(metric, metricUnit(metric)),
+    population: null,
+    format: null,
+    geography: null,
+    window: { kind: bundle.selectedWindow },
+    observedAt: null,
+    updatedAt: dataset.updatedAt || null,
+    freshness: freshnessFor(dataset.status),
+    epistemicState: "MISSING",
+    confidence: 0,
+    coverage: null,
+    availability: "unavailable",
+    missingness: [metric],
+    limitations: [`Canonical metric "${metric}" is missing; absence is not zero.`],
+    provenance,
+   }))
+  return [...observedRecords, ...missingRecords]
+ })
 
 const normalizeFormat = (value?: string | null): MetricFormatScope => {
  const format = String(value || "").trim().toLowerCase()
@@ -285,7 +392,7 @@ const canonicalWindow = (record: EvidenceRecord): MetricComparisonContext["windo
 
 const comparisonAvailability = (record: EvidenceRecord): MetricAvailabilityForComparison => {
  if (record.availability) return record.availability
- return record.epistemicState === "missing" ? "unavailable" : "available"
+ return record.epistemicState === "MISSING" ? "unavailable" : "available"
 }
 
 const asMetricContext = (record: EvidenceRecord): MetricComparisonContext | null => {

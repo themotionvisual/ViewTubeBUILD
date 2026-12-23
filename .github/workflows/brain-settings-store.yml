@@ -1,0 +1,30 @@
+name: Brain Settings Store
+
+on:
+  pull_request:
+    paths:
+      - "server/brain-settings-store.*"
+      - ".github/workflows/brain-settings-store.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "server/brain-settings-store.*"
+      - ".github/workflows/brain-settings-store.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  brain-settings-store:
+    name: Revision-checked settings records (memory mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Settings store tests
+        run: node --test server/brain-settings-store.test.mjs

@@ -21,7 +21,9 @@
  * changing callers.
  */
 
-import { recordBrainOutcome } from "./BrainOutcomeLedger"
+import { recordBrainOutcome, updateBrainOutcomePublicationLineage } from "./BrainOutcomeLedger"
+import { enqueueBrainLearningRecord } from "./BrainLearningPersistence"
+import type { ContentBuildPublicationIdentity } from "../asset-engine/contracts"
 import { getGeneratedAsset, type AssetRecord, type AssetType } from "./AssetGenerator"
 import { compareStyleFeatures, extractStyleFeatures, type StyleFeatures } from "./styleMetrics"
 
@@ -64,6 +66,25 @@ export interface AssetOutcome {
  editRatio?: number
  /** Links the outcome back to the generating turn. */
  traceId: string
+ /** Shared orchestration identity from the generation request, when supplied. */
+ operationId?: string
+ workflowId?: string | null
+ contentBuildId?: string | null
+ contextRevision?: number
+ /** Caller-supplied key makes retries of one creator action idempotent. */
+ idempotencyKey?: string
+ /** Canonical publication provenance, attached only after publication is verified. */
+ projectId?: string
+ publishTransactionId?: string
+ approvedSnapshotId?: string
+ approvedSnapshotHash?: string
+ publishedVideoId?: string
+ publicationIdentity?: ContentBuildPublicationIdentity
+ actionPacketId?: string | null
+ recommendationId?: string | null
+ experimentId?: string | null
+ analyticsCheckpointIds?: string[]
+ evidenceIds?: string[]
 }
 
 const STORAGE_KEY = "vt_asset_outcomes_v1"
@@ -124,6 +145,34 @@ export const listAssetOutcomes = (input?: {
   if (input?.assetId && outcome.assetId !== input.assetId) return false
   return true
  })
+
+const persistUpdated = (outcome: AssetOutcome): void => {
+ if (!canUseStorage()) return
+ try {
+  const next = readOutcomes().map((entry) => entry.id === outcome.id ? outcome : entry)
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, MAXIMUM_RETAINED)))
+  window.dispatchEvent(new CustomEvent(ASSET_OUTCOME_EVENT, { detail: outcome }))
+ } catch {
+  // Publication attribution is best-effort in this browser-local ledger.
+ }
+}
+
+export const hydrateAssetOutcomes = (durableRecords: AssetOutcome[]) => {
+ if (!canUseStorage()) return 0
+ const merged = new Map(readOutcomes().map((outcome) => [outcome.id, outcome]))
+ for (const outcome of durableRecords || []) {
+  if (!outcome || typeof outcome.id !== "string" || !outcome.id || !outcome.channelId) continue
+  merged.set(outcome.id, outcome)
+ }
+ const values = [...merged.values()].sort((left, right) => right.createdAt.localeCompare(left.createdAt)).slice(0, MAXIMUM_RETAINED)
+ try {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(values))
+  window.dispatchEvent(new CustomEvent(ASSET_OUTCOME_EVENT, { detail: values }))
+ } catch {
+  return 0
+ }
+ return values.length
+}
 
 const makeId = (): string =>
  typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -191,6 +240,8 @@ const BRAIN_OUTCOME_FOR_KIND = {
 export const recordAssetOutcome = async (input: {
  assetId: string
  kind: AssetOutcomeKind
+ /** Reuse this key when retrying the same logical creator action. */
+ idempotencyKey?: string
  note?: string
  /** Required for `edited`: what the creator changed it to. */
  correctedText?: string
@@ -199,6 +250,16 @@ export const recordAssetOutcome = async (input: {
 }): Promise<AssetOutcome | null> => {
  const asset = getGeneratedAsset(input.assetId) as AssetRecord | null
  if (!asset) return null
+
+ if (input.idempotencyKey) {
+  const existing = readOutcomes().find((entry) =>
+   entry.idempotencyKey === input.idempotencyKey &&
+   entry.assetId === asset.id &&
+   entry.channelId === asset.channelId &&
+   entry.kind === input.kind
+  )
+  if (existing) { void enqueueBrainLearningRecord(existing.channelId, "assetOutcome", existing); return existing }
+ }
 
  const generated = input.generatedText
   ?? (typeof (asset.output as { body?: unknown })?.body === "string"
@@ -223,9 +284,15 @@ export const recordAssetOutcome = async (input: {
     }
    : {}),
   traceId: asset.traceId,
+  ...(asset.operationId ? { operationId: asset.operationId } : {}),
+  ...(asset.workflowId ? { workflowId: asset.workflowId } : {}),
+  ...(asset.contentBuildId ? { contentBuildId: asset.contentBuildId } : {}),
+  ...(asset.contextRevision !== undefined ? { contextRevision: asset.contextRevision } : {}),
+  ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
  }
 
  persist(outcome)
+ void enqueueBrainLearningRecord(outcome.channelId, "assetOutcome", outcome)
 
  const tool = TOOL_FOR_ASSET[asset.assetType] || "creator-canvas-os"
  try {
@@ -236,6 +303,14 @@ export const recordAssetOutcome = async (input: {
    outcome: BRAIN_OUTCOME_FOR_KIND[input.kind],
    summary: `${asset.assetType} ${input.kind}${input.note ? `: ${input.note}` : ""}`,
    evidence: asset.evidenceRefs,
+   sourceRecordId: outcome.id,
+   operationId: outcome.operationId,
+   workflowId: outcome.workflowId,
+   contentBuildId: outcome.contentBuildId,
+   contextRevision: outcome.contextRevision,
+   traceId: outcome.traceId,
+   assetId: asset.id,
+   assetType: asset.assetType,
    // What the creator did is direct evidence; a style score is an inference about it.
    confidence: input.kind === "edited" || input.kind === "rejected" ? "high" : "medium",
   })
@@ -247,6 +322,61 @@ export const recordAssetOutcome = async (input: {
  }
 
  return outcome
+}
+
+/**
+ * Join a recorded asset outcome to the canonical immutable publication identity and,
+ * when available, analytics checkpoint evidence. A selected variant, channel match,
+ * approved snapshot and transaction identity are required; conflicting relinks fail closed.
+ */
+export const linkAssetOutcomeToPublication = (input: {
+ assetId: string
+ channelId: string
+ publicationIdentity: ContentBuildPublicationIdentity
+ analyticsCheckpointIds?: string[]
+ evidenceIds?: string[]
+}): AssetOutcome | null => {
+ const identity = input.publicationIdentity
+ if (
+  identity.channelId !== input.channelId ||
+  !identity.publishTransactionId ||
+  !identity.youtubeVideoId ||
+  !identity.approvedSnapshotId ||
+  !identity.approvedSnapshotHash ||
+  !identity.selectedVariantAssetIds.includes(input.assetId)
+ ) return null
+ const existing = readOutcomes().find((entry) =>
+  entry.assetId === input.assetId && entry.channelId === input.channelId
+ )
+ if (!existing || existing.kind !== "published") return null
+ if (existing.publishTransactionId && existing.publishTransactionId !== identity.publishTransactionId) return null
+ if (existing.publishedVideoId && existing.publishedVideoId !== identity.youtubeVideoId) return null
+ const linked: AssetOutcome = {
+  ...existing,
+  contentBuildId: identity.contentBuildId,
+  projectId: identity.projectId,
+  publishTransactionId: identity.publishTransactionId,
+  approvedSnapshotId: identity.approvedSnapshotId,
+  approvedSnapshotHash: identity.approvedSnapshotHash,
+  publishedVideoId: identity.youtubeVideoId,
+  publicationIdentity: identity,
+  actionPacketId: identity.actionPacketId || existing.actionPacketId || null,
+  workflowId: identity.workflowId || existing.workflowId || null,
+  recommendationId: identity.recommendationId || existing.recommendationId || null,
+  experimentId: identity.experimentId || existing.experimentId || null,
+  analyticsCheckpointIds: [...new Set([...(existing.analyticsCheckpointIds || []), ...(input.analyticsCheckpointIds || [])])],
+  evidenceIds: [...new Set([...(existing.evidenceIds || []), ...(input.evidenceIds || [])])],
+ }
+ persistUpdated(linked)
+ void enqueueBrainLearningRecord(linked.channelId, "assetOutcome", linked)
+ updateBrainOutcomePublicationLineage({
+  channelId: input.channelId,
+  sourceRecordId: existing.id,
+  publicationIdentity: identity,
+  analyticsCheckpointIds: input.analyticsCheckpointIds,
+  evidenceIds: input.evidenceIds,
+ })
+ return linked
 }
 
 export interface AssetOutcomeSummary {

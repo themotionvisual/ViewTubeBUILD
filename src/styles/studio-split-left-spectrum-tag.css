@@ -1,0 +1,85 @@
+/* Icon spectrum tag — owner of the icon-left tag geometry (2026-12-16 notebook, item 5, revised 2026-12-17).
+   Design: the simple Spectrum Tag. One --vt-spectrum-tag-color (set inline from getAlphabeticalSpectrumColor, or
+   overridden by a parent such as the video catalog rows), exactly like StudioSpectrumTag.
+   Recipe: text = tag colour, fill = 35% colour over white, border = 50% text + 50% fill.
+   Brackets: 16px (10px type) and 20px (16px type), 2px border, 4px / 5px radius.
+   Layout: [icon text] in one tinted area. There is no icon section and no divider: the icon uses the text
+   colour (currentColor) and a stroke weight that matches the heavy text. */
+.vt-studio-split-left-spectrum-tag {
+  --vt-sl-tag-h: 16px;
+  --vt-sl-tag-border: 2px;
+  --vt-sl-tag-radius: 4px;
+  --vt-sl-tag-font: 10px;
+  --vt-sl-tag-icon: 10px;
+  --vt-sl-tag-icon-stroke: 2.75;
+  --vt-sl-tag-pad: 4px;
+  --vt-sl-tag-gap: 3px;
+  --vt-spectrum-tag-text: var(--vt-spectrum-tag-color, #36e0f6);
+  --vt-spectrum-tag-fill: color-mix(in srgb, var(--vt-spectrum-tag-color, #36e0f6) 35%, white);
+  --vt-sl-tag-line: color-mix(in srgb, var(--vt-spectrum-tag-text) 50%, var(--vt-spectrum-tag-fill));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vt-sl-tag-gap);
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  height: var(--vt-sl-tag-h);
+  min-height: var(--vt-sl-tag-h);
+  max-height: var(--vt-sl-tag-h);
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--vt-sl-tag-pad);
+  overflow: hidden;
+  border: var(--vt-sl-tag-border) solid var(--vt-sl-tag-line);
+  border-radius: var(--vt-sl-tag-radius);
+  background: var(--vt-spectrum-tag-fill);
+  color: var(--vt-spectrum-tag-text);
+  font-family: var(--vt-studio-control-font-family, Inter, ui-sans-serif, system-ui, sans-serif);
+  font-size: var(--vt-sl-tag-font);
+  font-weight: 1000;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.vt-studio-split-left-spectrum-tag.is-20px {
+  --vt-sl-tag-h: 20px;
+  --vt-sl-tag-radius: 5px;
+  --vt-sl-tag-font: 16px;
+  --vt-sl-tag-icon: 14px;
+  --vt-sl-tag-pad: 5px;
+  --vt-sl-tag-gap: 4px;
+}
+.vt-studio-split-left-spectrum-tag__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--vt-sl-tag-icon);
+  height: var(--vt-sl-tag-icon);
+  background: transparent;
+  color: inherit;
+}
+.vt-studio-split-left-spectrum-tag__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-width: var(--vt-sl-tag-icon-stroke);
+  fill: none;
+}
+.vt-studio-split-left-spectrum-tag__text {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+}
+
+/* Video catalog rows: the badge row keeps natural width; first and third badges are primary, the middle is
+   secondary (same colour rule the catalog already applies to StudioSpectrumTag). */
+html body .vt-studio-video-catalog-option .vt-studio-video-catalog-option__tags > .vt-studio-split-left-spectrum-tag {
+  --vt-spectrum-tag-color: var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+html body .vt-studio-video-catalog-option .vt-studio-video-catalog-option__tags > .vt-studio-split-left-spectrum-tag:nth-child(2) {
+  --vt-spectrum-tag-color: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+}

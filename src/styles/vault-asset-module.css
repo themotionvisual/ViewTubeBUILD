@@ -117,20 +117,19 @@
 .vt-vault-tag-label{display:inline-flex;align-items:center;height:15px;line-height:15px;font-size:9px;font-weight:900;text-transform:uppercase}
 .vt-vault-tag-panel.has-tags .vt-vault-tag-label{display:none}
 .vt-vault-tag-list{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-start;align-content:flex-start}
-.vt-vault-tag-badge{
-  display:inline-flex;align-items:center;height:15px;padding:1px 3px;
-  border:2px solid var(--vt-vault-tag-stroke);border-radius:4px;
-  background:var(--vt-vault-tag-fill);color:var(--vt-vault-tag-stroke);
+.vt-vault-tag-overflow{
+  display:inline-flex;align-items:center;justify-content:center;height:15px;min-height:15px;padding:1px 3px;
+  border:2px solid var(--vt-vault-ink);border-radius:4px;background:#fff;color:var(--vt-vault-ink);
   font-size:8px;line-height:1.3;font-weight:900;text-transform:uppercase;letter-spacing:.3px;
-  cursor:pointer;user-select:none;transition:box-shadow .12s ease,transform .12s ease;
+  cursor:pointer;user-select:none;
 }
-.vt-vault-tag-badge.is-selected{
-  transform:translateY(-1px);
-  box-shadow:
-    0 0 4px #fff,
-    0 0 8px color-mix(in srgb,var(--vt-vault-tag-fill) 92%,#fff),
-    0 0 14px color-mix(in srgb,var(--vt-vault-tag-fill) 78%,#fff),
-    0 0 22px color-mix(in srgb,var(--vt-vault-tag-stroke) 42%,#fff);
+.vt-vault-tag-overflow:focus-visible,
+.vt-vault-add-tag:focus-visible,
+.vt-vault-remove-selected:focus-visible{
+  outline:2px solid var(--vt-vault-ink);
+  outline-offset:2px;
+  position:relative;
+  z-index:2;
 }
 .vt-vault-add-tag{
   width:15px;min-width:15px;height:15px;flex:0 0 15px;padding:0;
@@ -243,7 +242,6 @@
   border-left:var(--vt-vault-stroke) solid var(--vt-vault-ink);background:#111;
 }
 .vt-vault-asset-module.is-half .vt-vault-module-title{padding:7px 8px 5px;font-size:11px}
-.vt-vault-asset-module.is-half .vt-vault-tag-badge{height:13px;font-size:7px;border-width:1.5px}
 .vt-vault-asset-module.is-half .vt-vault-add-tag{width:13px;min-width:13px;height:13px;flex-basis:13px;font-size:9px}
 .vt-vault-audio-preview{display:grid;grid-template-rows:1fr 18px;background:linear-gradient(135deg,#171717,#2a2a2a)}
 .vt-vault-waveform{display:flex;align-items:center;justify-content:center;gap:2px;padding:6px 5px 2px}
@@ -329,3 +327,6 @@
 .vt-vault-half-left .vt-vault-card-meta{
   border-top:var(--vt-vault-stroke) solid var(--vt-vault-ink);
 }
+/* Single-height titles stay on one line; wrapped second lines were vertically clipped. Full title stays available via title/aria. */
+.vt-vault-module-title:not(.is-double){white-space:nowrap;overflow-x:hidden;overflow-y:hidden}
+.vt-vault-module-title:not(.is-double):focus{overflow-x:auto}

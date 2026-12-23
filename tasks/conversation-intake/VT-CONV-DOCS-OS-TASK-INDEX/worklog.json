@@ -2,7 +2,7 @@
   "schemaVersion": "viewtube.conversation-work-log.v1",
   "conversationId": "VT-CONV-DOCS-OS-TASK-INDEX",
   "created": "2026-09-27",
-  "lastEdited": "2026-09-27",
+  "lastEdited": "2026-10-30",
   "sourceHost": "ChatGPT",
   "reviewStatus": "PARTIALLY_RECONCILED",
   "items": [
@@ -387,7 +387,7 @@
       "summary": "Create a cross-agent process for long-thread handoffs and comprehensive conversation work intake.",
       "details": "Current branch adds specification, schemas, workflow, skills, templates, intake workspace and Conversation OS/Documentation wiring.",
       "kind": "WORKFLOW",
-      "conversationState": "STARTED",
+      "conversationState": "PARTIAL",
       "domains": [
         "governance",
         "agents",
@@ -405,16 +405,23 @@
         ".claude/skills/viewtube-conversation-work-reconciliation/"
       ],
       "branchPrRefs": [
-        "docs/conversation-handoff-reconciliation-2026-09-27"
+        "docs/conversation-handoff-reconciliation-2026-09-27",
+        "PR #1170 (merged)",
+        "PR #1177 (merged)"
       ],
       "evidenceRefs": [
-        "branch changes; PR pending"
+        "Historical merge commit e5bbb56fee503c26a1251c6e3643307af12c4632 is present in target; PR-number attribution unresolved.",
+        "https://github.com/viewtube-dev/viewtube/pull/1170",
+        "https://github.com/viewtube-dev/viewtube/commit/0fd1d412758f212d8d6cf34a3a31d22270ea33c4",
+        "https://github.com/viewtube-dev/viewtube/pull/1177"
       ],
       "dependencies": [
         "branch verification",
         "PR review"
       ],
-      "blockers": [],
+      "blockers": [
+        "The final living-log template/update workflow is in PR #1177 and not yet merged."
+      ],
       "similarityKeys": [
         "conversation handoff",
         "work log",
@@ -444,7 +451,7 @@
         "work-log schema",
         "valuation/dedupe/disposition workflow"
       ],
-      "reviewNotes": "This intake package is the first live proof of the new system."
+      "reviewNotes": "Global handoff foundation and living-log update workflow are merged on target (PR #1170 and PR #1177). This branch completes the remaining domain-protocol migration in VT-CWI-DOCS-008. PR #1224 carries that migration; dedicated conversation-handoff contract and document-system tests pass, while audit:documents reports competing authority claims in six unrelated P1 workstream packages."
     },
     {
       "itemId": "VT-CWI-DOCS-008",
@@ -452,7 +459,7 @@
       "summary": "Unify scattered Editor, Toolbox, Vault and other domain handoff/update-log conventions under the global conversation handoff system.",
       "details": "Existing domain masters still contain their own update-log/handoff instructions; these should become projections or references to the global process where possible.",
       "kind": "MIGRATION",
-      "conversationState": "PLANNED",
+      "conversationState": "COMPLETED_IN_CONVERSATION",
       "domains": [
         "editor",
         "toolbox-ui",
@@ -466,13 +473,34 @@
         "docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md",
         "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md"
       ],
-      "changedPaths": [],
-      "branchPrRefs": [],
+      "changedPaths": [
+        "docs/architecture/toolbox-ui-master-resource/HANDOFF_UPDATE_PROTOCOL.md",
+        "docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "Recovery.md",
+        "docs/recovery/Agent.md",
+        "docs/architecture/VIEWTUBE_WIDGET_DASHBOARD_MASTER_RESOURCE.md",
+        "docs/architecture/toolbox-ui-master-resource/README.md",
+        "docs/README.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".github/copilot-instructions.md",
+        "skills/viewtube-youtube-editor-system/SKILL.md",
+        ".claude/skills/viewtube-youtube-editor-system/SKILL.md",
+        ".codex/skills/viewtube-youtube-editor-system/SKILL.md"
+      ],
+      "branchPrRefs": [
+        "docs/complete-conversation-handoff-log-process-2026-10-30",
+        "PR #1224"
+      ],
       "evidenceRefs": [
-        "repo search found scattered handoff/update-log conventions"
+        "Domain-specific update/handoff boundaries aligned with docs/governance/CONVERSATION_HANDOFFS.md; global handoff remains authoritative.",
+        "PR #1224: conversation-handoff-contract and document-system tests passed; audit:documents blocked by unrelated competing-authority records in P1 workstreams."
       ],
       "dependencies": [
-        "merge global handoff system first"
+        "global handoff system merged (PR #1170 and PR #1177)"
       ],
       "blockers": [],
       "similarityKeys": [
@@ -492,17 +520,25 @@
         "implementationRisk": "LOW",
         "rationale": "Prevents parallel handoff protocols from recreating documentation fragmentation."
       },
-      "relationship": "EXPANDS",
-      "suggestedDestination": "Integrated Application Program / future Task Authority proposal",
+      "relationship": "COMPLETED_ALREADY",
+      "suggestedDestination": "Global Conversation Handoffs + domain authority projections",
       "reviewStatus": "RECONCILED",
-      "disposition": "UPDATE_INTEGRATED_APPLICATION_PROGRAM",
+      "disposition": "UPDATE_DOMAIN_AUTHORITY",
       "targetRefs": [
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/architecture/toolbox-ui-master-resource/HANDOFF_UPDATE_PROTOCOL.md",
+        "docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
         "docs/programs/INTEGRATED_APPLICATION.md"
       ],
       "harvestedMaterial": [
-        "domain-specific handoff/update-log patterns to preserve during migration"
+        "one global conversation package",
+        "domain logs remain narrow append-only technical histories",
+        "existing recovery artifacts remain provenance",
+        "single-link update phrase updates package in place"
       ],
-      "reviewNotes": "Do after this system is merged and proven."
+      "reviewNotes": "Completed the remaining domain-protocol migration after global handoff PR #1177 merged. Specialized technical evidence is retained as domain projections; no parallel conversation log/task ledger is created."
     },
     {
       "itemId": "VT-CWI-DOCS-009",
@@ -760,6 +796,44 @@
         "convergence-first creation rule"
       ],
       "reviewNotes": "Built and branch-verified. Canonical production status awaits PR CI/merge. Remaining 33 ideas stay UNREVIEWED rather than becoming tasks."
+    }
+  ],
+  "branchPrReconciliation": [
+    {
+      "branch": "docs/conversation-handoff-reconciliation-2026-09-27",
+      "targetBranch": "master/consolidated-feature-integration",
+      "pullRequest": null,
+      "openedHeadSha": null,
+      "currentHeadSha": null,
+      "commitsAfterPrOpen": [],
+      "postPrChangedPaths": [],
+      "mergeCommitSha": "e5bbb56fee503c26a1251c6e3643307af12c4632",
+      "targetContainsChanges": "YES",
+      "classification": "MERGED_AND_CURRENT",
+      "recoveryDestination": null,
+      "evidenceRefs": [
+        "https://github.com/viewtube-dev/viewtube/commit/e5bbb56fee503c26a1251c6e3643307af12c4632",
+        "GitHub compare: merge commit is an ancestor of master/consolidated-feature-integration at e2e09fd5767cb5782f3bf1d133a0b01462c74bfc"
+      ],
+      "notes": "The merge commit is present in the current target history. Its message says 'Merge PR #503', but current GitHub metadata for PR #503 identifies an unrelated split-stepper PR that is closed and unmerged. Therefore delivery is proven by commit ancestry, while the PR-number attribution is unresolved and intentionally left null. The original branch no longer appears in branch search."
+    },
+    {
+      "branch": "docs/conversation-handoff-complete-register-2026-10-29",
+      "targetBranch": "master/consolidated-feature-integration",
+      "pullRequest": 1170,
+      "openedHeadSha": null,
+      "currentHeadSha": "49918598057dcecf46373e778e8a5a205b5919b2",
+      "commitsAfterPrOpen": [],
+      "postPrChangedPaths": [],
+      "mergeCommitSha": "0fd1d412758f212d8d6cf34a3a31d22270ea33c4",
+      "targetContainsChanges": "YES",
+      "classification": "MERGED_AND_CURRENT",
+      "recoveryDestination": null,
+      "evidenceRefs": [
+        "https://github.com/viewtube-dev/viewtube/pull/1170",
+        "https://github.com/viewtube-dev/viewtube/commit/0fd1d412758f212d8d6cf34a3a31d22270ea33c4"
+      ],
+      "notes": "PR #1170 merged and is present on the target. Compare confirms the original source branch has zero commits ahead of the merge commit and is 22 commits behind. The PR-opening SHA is unavailable; no unique post-PR work needs recovery. The originating October 29 handoff package is tasks/conversation-intake/VT-CONV-2026-10-29-HANDOFF-LIVING-LOG/."
     }
   ]
 }

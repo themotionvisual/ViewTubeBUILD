@@ -1,0 +1,283 @@
+/* Studio Vault compositions — shared control geometry remains on the canonical Studio token ladder. */
+/* Registered exceptions: switch rail = 1.72 × tier height; progress label/value and module title count are content-width. */
+.vt-studio-split-switch-row { width: 100%; }
+.vt-studio-split-switch-row [data-vt-studio-split-rail] { width: calc(var(--vt-studio-control-height, 44px) * 1.72); flex: 0 0 calc(var(--vt-studio-control-height, 44px) * 1.72); }
+.vt-studio-split-switch-row__label { display: block; min-width: 0; width: 100%; text-align: left; }
+.vt-studio-split-switch-row__switch { width: 100%; height: 70%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: flex-start; padding: 2px; border: 2px solid #000; border-radius: 3px; background: var(--pair-b, #fff); transition: background-color 140ms ease; }
+.vt-studio-split-switch-row__switch[data-checked="true"] { justify-content: flex-end; background: var(--pair-a, #fff); }
+.vt-studio-split-switch-row__thumb { width: 70%; height: 100%; min-width: 0; display: grid; place-items: center; border: 1px solid #000; background: #fff; color: #000; }
+.vt-studio-settings-panel__body { display: grid; gap: 8px; padding: 8px; }
+.vt-studio-settings-panel__row, .vt-studio-settings-panel__quality { display: grid; grid-template-columns: minmax(72px, .35fr) minmax(0, 1fr); align-items: center; gap: 8px; }
+.vt-studio-settings-panel__label { font-size: 11px; font-weight: 1000; text-transform: uppercase; }
+.vt-studio-progress-bar { min-width: 0; display: flex; align-items: center; gap: 6px; width: 100%; }
+.vt-studio-progress-bar__label, .vt-studio-progress-bar__value { flex: 0 0 auto; white-space: nowrap; font-size: .82em; font-weight: 900; }
+.vt-studio-progress-bar__lead { flex: 0 0 auto; }
+.vt-studio-progress-bar__track { flex: 1 1 auto; min-width: 24px; height: 10px; overflow: hidden; border: 2px solid #000; background: #fff; }
+.vt-studio-progress-bar__fill { display: block; height: 100%; background: var(--pair-a, #36e0f6); background-image: repeating-linear-gradient(to right, transparent 0 calc(10% - 2px), #000 calc(10% - 2px) 10%); transition: width 180ms ease; }
+.vt-studio-progress-bar[data-tone="secondary"] .vt-studio-progress-bar__fill { background: var(--pair-b, #ff7f6b); }
+.vt-studio-meter-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vt-studio-meter-row > .vt-studio-progress-bar { flex: 1 1 auto; }
+.vt-studio-meter-row__led { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; border: 2px solid #000; background: var(--pair-b, #fff); }
+.vt-studio-meter-row__detail { flex: 0 0 auto; font-size: 11px; font-weight: 900; }
+.vt-studio-asset-module { min-width: 0; }
+.vt-studio-asset-module__body { display: grid; gap: 6px; padding: 8px; }
+.vt-studio-asset-module__preview { min-height: 92px; display: grid; place-items: center; overflow: hidden; border: 2px solid #000; background: color-mix(in srgb, var(--pair-b, #ff7f6b) 20%, white); }
+.vt-studio-asset-module__preview[data-layout="square"] { aspect-ratio: 1; min-height: 0; }
+.vt-studio-asset-module__placeholder { display: grid; justify-items: center; gap: 6px; font-size: 10px; font-weight: 1000; }
+.vt-studio-asset-module__subtitle { margin: 0; font-size: 11px; font-weight: 700; }
+.vt-studio-asset-module__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.vt-studio-asset-module__tags span { padding: 2px 5px; border: 1px solid #000; font-size: 9px; font-weight: 900; }
+.vt-studio-asset-module__title { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 1000; }
+.vt-studio-asset-module__count { flex: 0 0 auto; padding: 2px 5px; border: 1px solid #000; font-size: 10px; line-height: 1; }
+.vt-studio-asset-module__status { display: grid; place-items: center; }
+.vt-studio-asset-module.is-tall, .vt-studio-asset-module.is-half { display: grid; gap: 0; border: 2px solid #000; background: #fff; }
+.vt-studio-asset-module.is-tall .vt-studio-asset-module__preview { min-height: 220px; }
+.vt-studio-asset-module.is-tall .vt-studio-asset-module__title { padding: 8px; border-top: 2px solid #000; }
+.vt-studio-asset-module.is-half .vt-studio-asset-module__preview { min-height: 48px; }
+.vt-studio-asset-module.is-half .vt-studio-asset-module__title { padding: 4px 6px; border-bottom: 2px solid #000; font-size: 12px; }
+.vt-studio-storyboard-reel, .vt-studio-adjustment-sliders, .vt-studio-subtoolbox-maker { display: grid; gap: 8px; min-width: 0; }
+.vt-studio-storyboard-reel__head, .vt-studio-adjustment-sliders__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vt-studio-storyboard-reel__shot { display: grid; gap: 4px; width: 100%; min-width: 0; padding: 4px; border: 2px solid #000; border-radius: 0; background: #fff; color: #000; text-align: left; }
+.vt-studio-storyboard-reel__shot[data-selected="true"] { background: color-mix(in srgb, var(--pair-a, #36e0f6) 30%, white); }
+.vt-studio-storyboard-reel__preview { aspect-ratio: 16 / 9; display: grid; place-items: center; background: color-mix(in srgb, var(--pair-b, #ff7f6b) 22%, white); font-weight: 1000; }
+.vt-studio-storyboard-reel__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; font-weight: 900; }
+.vt-studio-adjustment-sliders__row { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 8px; }
+.vt-studio-adjustment-sliders__label { font-size: 11px; font-weight: 1000; }
+.vt-studio-subtoolbox-maker__item { width: 100%; min-height: 44px; padding: 4px; border: 2px solid #000; border-radius: 0; background: #fff; color: #000; font-size: 10px; font-weight: 1000; }
+.vt-studio-subtoolbox-maker__item[data-selected="true"] { background: var(--pair-a, #36e0f6); }
+@media (prefers-reduced-motion: reduce) { .vt-studio-split-switch-row__switch, .vt-studio-progress-bar__fill { transition: none; } }
+
+
+/* Canonical Vault control chrome refinement (2026-12-19).
+   Every readout is a size-tier control shell: tier height, black perimeter,
+   square split rails and one-pixel-owner dividers come from Studio tokens. */
+.vt-studio-split-switch-row {
+  box-sizing: border-box;
+  min-height: var(--vt-studio-control-height, 44px);
+  height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+}
+.vt-studio-split-switch-row .vt-studio-split-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.vt-studio-split-switch-row [data-vt-studio-split-rail] {
+  width: calc(var(--vt-studio-control-height, 44px) * 1.72);
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.72);
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  box-sizing: border-box;
+}
+.vt-studio-split-switch-row__switch {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: calc(var(--vt-studio-control-stroke, 3px) * .7);
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) 50%, white);
+  transition: none;
+}
+.vt-studio-split-switch-row__switch[data-checked="true"] {
+  justify-content: flex-end;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-split-switch-row__thumb {
+  width: 46%;
+  height: 100%;
+  flex: 0 0 46%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: calc(var(--vt-studio-control-stroke, 3px) * .66) solid #000;
+  border-radius: calc(var(--vt-studio-control-radius, 6px) * .5);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+}
+.vt-studio-split-switch-row__label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding-inline: .3em;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* Progress and meter are complete split-shell controls, not loose inline widgets. */
+.vt-studio-progress-bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  color: #000;
+}
+.vt-studio-progress-bar__label,
+.vt-studio-progress-bar__value {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+  height: 100%;
+  padding-inline: .45em;
+  border-radius: 0;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .55);
+  font-weight: 1000;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+.vt-studio-progress-bar__label {
+  flex: 0 1 auto;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-progress-bar__lead {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--vt-studio-control-height, 44px);
+  width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+.vt-studio-progress-bar__track {
+  position: relative;
+  align-self: stretch;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, white 50%, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) 50%);
+}
+.vt-studio-progress-bar__fill {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  transition: none;
+}
+.vt-studio-progress-bar__value {
+  flex: 0 0 auto;
+  min-width: calc(var(--vt-studio-control-height, 44px) * 1.25);
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-meter-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: var(--vt-studio-control-height, 44px);
+  min-height: var(--vt-studio-control-height, 44px);
+  overflow: hidden;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+}
+.vt-studio-meter-row > .vt-studio-progress-bar {
+  flex: 1 1 0;
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+}
+.vt-studio-meter-row__led {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--vt-studio-control-height, 44px);
+  width: var(--vt-studio-control-height, 44px);
+  height: 100%;
+  border: 0;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: 0;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+}
+.vt-studio-meter-row__detail {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  height: 100%;
+  padding-inline: .45em;
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+  font-size: calc(var(--vt-studio-control-font-size, 38px) * .5);
+  font-weight: 1000;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-studio-split-switch-row__switch,
+  .vt-studio-progress-bar__fill { transition: none; }
+}
+
+
+/* Split switch rows embed the canonical rectangular StudioSwitch directly.
+   The rail owns the 1.72:1 geometry; the primitive fills it with no inset slice. */
+.vt-studio-split-switch-row [data-vt-studio-split-rail] {
+  box-sizing: border-box;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden;
+}
+.vt-studio-split-switch-row .vt-studio-split-switch-row__primitive {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border-radius: 0;
+}
+.vt-studio-split-switch-row .vt-studio-split-shell {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.vt-studio-split-switch-row__label {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-inline: .3em;
+}

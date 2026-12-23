@@ -2,6 +2,8 @@ import React from 'react';
 import {AudioLines,Film,FolderKanban,LayoutTemplate,ScanSearch,Settings as SettingsIcon,Shuffle,SlidersHorizontal,Type,Upload} from 'lucide-react';
 import type {EditorStore} from '../state/editorState';
 import {readClipVisualTransform} from '../state/editorState';
+import {cropToAspectRatio,cropToAspectRatioAtFocalPoint} from '../state/cropPresets';
+import {resolveVtE1FxValue,resetVtE1FxPatch} from '../../../../shared/vtE1FxCatalog';
 import {renderPanelBody} from './PanelBodies';
 import {EditorFeatureManifest} from './EditorFeatureManifest';
 import {EditorViewSwitcher} from './EditorViewSwitcher';
@@ -44,6 +46,9 @@ const StepperField=({label,value,min=-5000,max=5000,step=.01,defaultValue=0,onCh
 
 function Inspector({store}:{store:EditorStore}){
   const[linkedScale,setLinkedScale]=React.useState(true);
+  const project=store.state.project as Record<string,unknown>;
+  const projectAspectRatio=project.aspect==='landscape'||project.aspectRatio==='16:9'?16/9:9/16;
+  const[cropAspectRatio,setCropAspectRatio]=React.useState<number>(projectAspectRatio);
   const clip=store.selectedClips[0];
   const track=store.state.selection.trackId?store.trackById(store.state.selection.trackId):undefined;
   const transition=store.state.selection.transitionId?(store.state.project.transitions??[]).find((t,i)=>String((t as{id?:unknown}).id??`${t.leftClipId}-${t.rightClipId}-${i}`)===store.state.selection.transitionId):undefined;
@@ -51,10 +56,85 @@ function Inspector({store}:{store:EditorStore}){
   if(transition)return <><Section name="Transition"><b>{transition.leftClipId} → {transition.rightClipId}</b></Section><Section name="Transition Controls"><Grid><button style={button} onClick={()=>store.dispatch({type:'openPanel',id:'transitions'})}>Edit</button><button style={{...button,background:PINK}} onClick={()=>store.dispatch({type:'removeTransition',id:store.state.selection.transitionId!})}>Remove</button></Grid></Section></>;
   if(!clip)return <Section name="Clip Inspector"><div style={{fontSize:10,fontWeight:800,opacity:.6,marginBottom:6}}>Select a clip, track, or transition from the timeline or Clips page.</div><CapabilityGrid category="edit"/></Section>;
   const v=readClipVisualTransform(clip),set=(patch:any)=>store.dispatch({type:'updateClipTransform',id:clip.id,patch});
+  const mediaLayer=clip.layerId?store.layerById(String(clip.layerId)):undefined;
+  const mediaPayload=mediaLayer?.payload??{};
+  const mediaKind=mediaPayload.mediaKind;
+  const sourceWidth=Number(mediaPayload.width??0),sourceHeight=Number(mediaPayload.height??0);
+  const hasMediaDimensions=(mediaKind==='image'||mediaKind==='video')&&sourceWidth>0&&sourceHeight>0;
+  const applyAspect=(ratio:number)=>{setCropAspectRatio(ratio);const crop=cropToAspectRatio(sourceWidth,sourceHeight,ratio);if(crop)set(crop);};
+  const patchFx=(patch:Record<string,unknown>)=>{if(mediaLayer)store.dispatch({type:'updateLayerPayload',id:mediaLayer.id,patch});};
+  const projectRatioCrop=hasMediaDimensions?cropToAspectRatio(sourceWidth,sourceHeight,projectAspectRatio):null;
+  const activeRatioCrop=hasMediaDimensions?cropToAspectRatio(sourceWidth,sourceHeight,cropAspectRatio):null;
+  const activeCropIsHorizontal=!!activeRatioCrop&&(activeRatioCrop.cropLeft+activeRatioCrop.cropRight>0);
+  const activeCropIsVertical=!!activeRatioCrop&&(activeRatioCrop.cropTop+activeRatioCrop.cropBottom>0);
+  const applyActiveFocal=(x:number,y:number)=>{const crop=cropToAspectRatioAtFocalPoint(sourceWidth,sourceHeight,cropAspectRatio,x,y);if(crop)set(crop);};
+  const applyProjectRatio=()=>{setCropAspectRatio(projectAspectRatio);if(projectRatioCrop)set(projectRatioCrop);};
   return <>
     <Section name="Clip"><b>{String(clip.id)}</b><div>{clip.start.toFixed(2)}s → {clip.end.toFixed(2)}s · {store.trackById(clip.trackId)?.kind??'clip'}</div></Section>
-    <Section name="Transform"><Grid><StepperField label="X" value={v.x} step={1} defaultValue={0} onChange={x=>set({x})}/><StepperField label="Y" value={v.y} step={1} defaultValue={0} onChange={y=>set({y})}/><StepperField label="SCALE X" value={v.scaleX} min={.05} max={10} step={.01} defaultValue={1} rightSlot={<LinkToggle linked={linkedScale} onChange={setLinkedScale} label="scale"/>} onChange={scaleX=>set(linkedScale?{scaleX,scaleY:scaleX}:{scaleX})}/><StepperField label="SCALE Y" value={v.scaleY} min={.05} max={10} step={.01} defaultValue={1} onChange={scaleY=>set(linkedScale?{scaleY,scaleX:scaleY}:{scaleY})}/><StepperField label="ROTATION" value={v.rotation} min={-3600} max={3600} step={1} defaultValue={0} onChange={rotation=>set({rotation})}/><StepperField label="OPACITY" value={v.opacity} min={0} max={1} step={.01} defaultValue={1} onChange={opacity=>set({opacity})}/></Grid><button style={{...button,width:'100%',marginTop:5}} onClick={()=>store.dispatch({type:'resetClipTransform',id:clip.id})}>Reset Transform</button></Section>
-    <Section name="Crop"><Grid><StepperField label="LEFT" value={v.cropLeft} min={0} max={.95} step={.01} defaultValue={0} onChange={cropLeft=>set({cropLeft})}/><StepperField label="RIGHT" value={v.cropRight} min={0} max={.95} step={.01} defaultValue={0} onChange={cropRight=>set({cropRight})}/><StepperField label="TOP" value={v.cropTop} min={0} max={.95} step={.01} defaultValue={0} onChange={cropTop=>set({cropTop})}/><StepperField label="BOTTOM" value={v.cropBottom} min={0} max={.95} step={.01} defaultValue={0} onChange={cropBottom=>set({cropBottom})}/></Grid></Section>
+    <Section name="Transform">
+      <Grid cols={3}>
+        <button style={button} aria-label="Rotate clockwise 90 degrees" onClick={()=>set({rotation:v.rotation+90})}>Rotate +90°</button>
+        <button style={button} aria-label="Rotate counterclockwise 90 degrees" onClick={()=>set({rotation:v.rotation-90})}>Rotate −90°</button>
+        <button style={button} aria-label="Reset rotation only" onClick={()=>set({rotation:0})}>Reset Rotation</button>
+      </Grid>
+      <Grid>
+        <StepperField label="X" value={v.x} step={1} defaultValue={0} onChange={x=>set({x})}/>
+        <StepperField label="Y" value={v.y} step={1} defaultValue={0} onChange={y=>set({y})}/>
+        <StepperField label="SCALE X" value={v.scaleX} min={.05} max={10} step={.01} defaultValue={1} rightSlot={<LinkToggle linked={linkedScale} onChange={setLinkedScale} label="scale"/>} onChange={scaleX=>set(linkedScale?{scaleX,scaleY:scaleX}:{scaleX})}/>
+        <StepperField label="SCALE Y" value={v.scaleY} min={.05} max={10} step={.01} defaultValue={1} onChange={scaleY=>set(linkedScale?{scaleY,scaleX:scaleY}:{scaleY})}/>
+        <StepperField label="ROTATION" value={v.rotation} min={-3600} max={3600} step={1} defaultValue={0} onChange={rotation=>set({rotation})}/>
+        <StepperField label="OPACITY" value={v.opacity} min={0} max={1} step={.01} defaultValue={1} onChange={opacity=>set({opacity})}/>
+      </Grid>
+      <button style={{...button,width:'100%',marginTop:5}} onClick={()=>store.dispatch({type:'resetClipTransform',id:clip.id})}>Reset Transform</button>
+    </Section>
+    <Section name="Crop">
+      <Grid cols={4}>
+        <button style={button} disabled={!cropToAspectRatio(sourceWidth,sourceHeight,16/9)} aria-label="Crop to landscape 16 by 9" onClick={()=>applyAspect(16/9)}>16:9</button>
+        <button style={button} disabled={!cropToAspectRatio(sourceWidth,sourceHeight,1)} aria-label="Crop to square 1 by 1" onClick={()=>applyAspect(1)}>1:1</button>
+        <button style={button} disabled={!cropToAspectRatio(sourceWidth,sourceHeight,9/16)} aria-label="Crop to portrait 9 by 16" onClick={()=>applyAspect(9/16)}>9:16</button>
+        <button style={button} disabled={!cropToAspectRatio(sourceWidth,sourceHeight,4/5)} aria-label="Crop to portrait 4 by 5" onClick={()=>applyAspect(4/5)}>4:5</button>
+      </Grid>
+      <div style={{fontSize:8,fontWeight:800,opacity:.65,marginBottom:5}}>Aspect presets use source dimensions when available and apply a centered, non-destructive crop.</div>
+      <Grid cols={3}>
+        <button style={button} aria-label="Apply centered 10 percent crop" onClick={()=>set({cropLeft:.1,cropRight:.1,cropTop:.1,cropBottom:.1})}>Center 10%</button>
+        <button style={button} aria-label="Apply centered 20 percent crop" onClick={()=>set({cropLeft:.2,cropRight:.2,cropTop:.2,cropBottom:.2})}>Center 20%</button>
+        <button style={{...button,opacity:projectRatioCrop?1:.4}} aria-label="Crop to project aspect ratio" disabled={!projectRatioCrop} onClick={applyProjectRatio}>Project Ratio</button>
+        <button style={button} aria-label="Reset crop only" onClick={()=>set({cropLeft:0,cropRight:0,cropTop:0,cropBottom:0})}>Reset Crop</button>
+      </Grid>
+      {(activeCropIsHorizontal||activeCropIsVertical)&&<Section name="Crop Focus">
+        <div style={{fontSize:8,fontWeight:800,opacity:.65,marginBottom:5}}>Adjust the active aspect preset ({cropAspectRatio.toFixed(3)}). The crop stays inside source bounds.</div>
+        {activeCropIsHorizontal&&<Grid cols={3}>
+          <button style={button} aria-label="Focus crop left" onClick={()=>applyActiveFocal(.05,.5)}>← Left</button>
+          <button style={button} aria-label="Center crop horizontally" onClick={()=>applyActiveFocal(.5,.5)}>Center</button>
+          <button style={button} aria-label="Focus crop right" onClick={()=>applyActiveFocal(.95,.5)}>Right →</button>
+        </Grid>}
+        {activeCropIsVertical&&<Grid cols={3}>
+          <button style={button} aria-label="Focus crop top" onClick={()=>applyActiveFocal(.5,.05)}>↑ Top</button>
+          <button style={button} aria-label="Center crop vertically" onClick={()=>applyActiveFocal(.5,.5)}>Center</button>
+          <button style={button} aria-label="Focus crop bottom" onClick={()=>applyActiveFocal(.5,.95)}>Bottom ↓</button>
+        </Grid>}
+      </Section>}
+      <Grid>
+        <StepperField label="LEFT" value={v.cropLeft} min={0} max={.95} step={.01} defaultValue={0} onChange={cropLeft=>set({cropLeft})}/>
+        <StepperField label="RIGHT" value={v.cropRight} min={0} max={.95} step={.01} defaultValue={0} onChange={cropRight=>set({cropRight})}/>
+        <StepperField label="TOP" value={v.cropTop} min={0} max={.95} step={.01} defaultValue={0} onChange={cropTop=>set({cropTop})}/>
+        <StepperField label="BOTTOM" value={v.cropBottom} min={0} max={.95} step={.01} defaultValue={0} onChange={cropBottom=>set({cropBottom})}/>
+      </Grid>
+      <div style={{fontSize:8,fontWeight:800,opacity:.65,marginTop:5}}>Non-destructive crop · use edge controls for fine framing. Quick crops preserve the source asset.</div>
+    </Section>
+    {(mediaKind==='image'||mediaKind==='video')&&mediaLayer&&<Section name="Quick Image Adjustments">
+      <Grid>
+        <StepperField label="BRIGHTNESS" value={resolveVtE1FxValue(mediaPayload,'brightness')} min={0} max={3} step={.05} defaultValue={1} onChange={brightness=>patchFx({brightness,fxBypass:false})}/>
+        <StepperField label="CONTRAST" value={resolveVtE1FxValue(mediaPayload,'contrast')} min={0} max={3} step={.05} defaultValue={1} onChange={contrast=>patchFx({contrast,fxBypass:false})}/>
+        <StepperField label="SATURATION" value={resolveVtE1FxValue(mediaPayload,'saturation')} min={0} max={3} step={.05} defaultValue={1} onChange={saturation=>patchFx({saturation,fxBypass:false})}/>
+      </Grid>
+      <Grid cols={3}>
+        <button style={button} onClick={()=>patchFx({brightness:1,contrast:1,saturation:1,fxBypass:false})}>Reset Tone</button>
+        <button style={button} onClick={()=>patchFx(resetVtE1FxPatch())}>Reset All FX</button>
+        <button style={button} onClick={()=>store.dispatch({type:'openPanel',id:'effects'})}>Full FX Panel</button>
+      </Grid>
+      <div style={{fontSize:8,fontWeight:800,opacity:.65,marginTop:5}}>Uses the shared VT_E1 filter contract; edits stay on the selected media layer and remain part of the editor project.</div>
+    </Section>}
   </>;
 }
 

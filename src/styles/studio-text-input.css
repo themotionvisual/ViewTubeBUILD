@@ -1,0 +1,166 @@
+/* Single authority for plain Studio text input typography. */
+
+input.vt-studio-text-input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  /* No right inset: typed text and its caret run straight into the field's right
+     edge, and a right rail or counter divider is the only thing that stops it. */
+  padding: 0 0 0 12px;
+  border-style: solid;
+  border-color: #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  background: var(--vt-field-fill-rest, color-mix(in srgb, white 50%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 50%));
+  color: var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)));
+  -webkit-text-fill-color: var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)));
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-weight: 1000;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6)));
+  letter-spacing: 0;
+  text-transform: uppercase;
+  line-height: normal;
+  outline: none;
+  box-shadow: none;
+  appearance: none;
+}
+
+input.vt-studio-text-input[data-size="supreme"] {
+  height: var(--vt-studio-supreme-height, 60px);
+  border-width: var(--vt-studio-supreme-stroke, 3px);
+  border-radius: var(--vt-studio-supreme-radius, 6px);
+  font-size: var(--vt-studio-supreme-font-size, 52px);
+}
+
+input.vt-studio-text-input,
+input.vt-studio-text-input[data-size="standard"] {
+  height: var(--vt-studio-standard-height, 44px);
+  border-width: var(--vt-studio-standard-stroke, 3px);
+  font-size: var(--vt-studio-standard-font-size, 38px);
+}
+
+input.vt-studio-text-input[data-size="compact"] {
+  height: var(--vt-studio-compact-height, 28px);
+  border-width: var(--vt-studio-compact-stroke, 2px);
+  border-radius: var(--vt-studio-compact-radius, 4px);
+  font-size: var(--vt-studio-compact-font-size, 24px);
+}
+input.vt-studio-text-input[data-size="mini"] {
+  height: var(--vt-studio-mini-height, 20px);
+  border-width: var(--vt-studio-mini-stroke, 1.5px);
+  border-radius: var(--vt-studio-mini-radius, 3px);
+  font-size: var(--vt-studio-mini-font-size, 17.5px);
+}
+
+input.vt-studio-text-input[data-size="micro"] {
+  height: var(--vt-studio-micro-height, 12px);
+  border-width: var(--vt-studio-micro-stroke, 1px);
+  border-radius: var(--vt-studio-micro-radius, 2px);
+  font-size: var(--vt-studio-micro-font-size, 10px);
+}
+
+input.vt-studio-text-input::placeholder {
+  color: inherit;
+  -webkit-text-fill-color: inherit;
+  opacity: 1;
+  font: inherit;
+}
+
+input.vt-studio-text-input:focus,
+input.vt-studio-text-input:focus-visible {
+  background: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 15%));
+  color: #000;
+  -webkit-text-fill-color: #000;
+  -webkit-text-stroke-color: #000;
+}
+
+/* The inset primary stroke uses the browser's rounded inner border geometry.
+ * It follows each field's existing border-radius without square gradient ends.
+ * Keep nested composite inputs excluded: their shell owns the perimeter. */
+html body :is(input.vt-studio-text-input, input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea[data-vt-studio-control="true"]):not(.vt-studio-username-input input):not([data-vt-studio-split-field] > input):not([data-vt-studio-split-label] > input) {
+  --vt-field-inline-primary: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  --vt-field-inline-width: var(--vt-studio-control-stroke, 3px);
+  box-shadow: inset 0 0 0 var(--vt-field-inline-width) var(--vt-field-inline-primary);
+}
+
+
+/* FINAL FIELD CONTRACT
+ * The earlier input base rule intentionally resets box-shadow. Reassert the
+ * primary inset after every field-family rule, including nested split inputs.
+ * Keep the shell's black perimeter; this is an inset color stroke, not a border.
+ */
+html body input.vt-studio-text-input,
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html body [data-vt-studio-control="true"] input.vt-studio-text-input,
+html body [data-vt-studio-control="true"] input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  --vt-field-inline-primary: var(--vt-studio-control-accent, var(--pair-a, #36e0f6));
+  --vt-field-inline-width: var(--vt-studio-control-stroke, 3px);
+  box-shadow: inset 0 0 0 var(--vt-field-inline-width) var(--vt-field-inline-primary) !important;
+}
+
+/* Split badge inputs have a black shell perimeter and a primary inset on the
+ * editable center face. The shell owns the external border and rail dividers.
+ */
+html body .vt-studio-split-text-input input.vt-studio-text-input {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 var(--vt-studio-control-stroke, 3px) var(--vt-studio-control-accent, var(--pair-a, #36e0f6)) !important;
+}
+
+/* Textarea focus mode: retain its primary inset and draw the secondary outline
+ * at 65% of the control stroke. This is intentionally last in the field sheet.
+ */
+html body textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  outline: calc(var(--vt-studio-control-stroke, 3px) * .65) solid var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b)) !important;
+  outline-offset: 0 !important;
+  background: var(--vt-field-fill-focus, color-mix(in srgb, white 85%, var(--vt-field-primary, var(--vt-studio-control-accent, var(--pair-a, #36e0f6))) 15%));
+  color: #000;
+  -webkit-text-fill-color: #000;
+  -webkit-text-stroke-color: #000;
+}
+
+
+/* Final Studio field typography owner. Textareas use black text and black glyph
+   stroke in focus mode for every supported size. TextBox is always black text
+   with black glyph stroke; its primary inset is a separate structural ring. */
+html body textarea[data-vt-studio-control="true"]:is(:focus, :focus-visible),
+html body [data-vt-studio-control="true"] textarea:is(:focus, :focus-visible) {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) #000 !important;
+  -webkit-text-stroke-color: #000 !important;
+}
+html body .vt-studio-text-box[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"].vt-studio-text-box,
+html body .vt-studio-text-box[data-vt-studio-control="true"][data-size="supreme"],
+html body .vt-studio-text-box[data-vt-studio-control="true"][data-size="standard"],
+html body .vt-studio-text-box[data-vt-studio-control="true"][data-size="compact"],
+html body .vt-studio-text-box[data-vt-studio-control="true"][data-size="mini"],
+html body .vt-studio-text-box[data-vt-studio-control="true"][data-size="micro"] {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  -webkit-text-stroke: var(--vt-studio-control-text-stroke, 1px) #000 !important;
+  -webkit-text-stroke-color: #000 !important;
+  text-stroke-color: #000 !important;
+}
+
+/* NO RIGHT INSET
+ * Typed text and its caret run straight into the field's right edge. The left
+ * inset stays so the first glyph clears the perimeter; the right side is 0 so a
+ * full-length value reads as a single line against the field edge. Rail or
+ * counter dividers are the only thing that stops the flow. This is the last
+ * field layer, so it is also the only place the right inset is declared.
+ */
+html body input.vt-studio-text-input,
+html body input.vt-studio-text-input[data-vt-studio-control="true"],
+html body input.vt-studio-text-input[data-vt-studio-control="true"][data-size],
+html body input[data-vt-studio-control="true"]:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+  padding-right: 0 !important;
+}
+
+html body textarea[data-vt-studio-control="true"],
+html body [data-vt-studio-control="true"] textarea {
+  padding-right: 0 !important;
+}

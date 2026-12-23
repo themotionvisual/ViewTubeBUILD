@@ -68,6 +68,7 @@ describe("CreatorContextResolver", () => {
     projectId: "project-1",
     evidenceIds: ["asset-2", "selection-evidence"],
     updatedAt: "2026-09-26T10:01:00.000Z",
+    locked: true,
    },
   }, deps)
 
@@ -79,6 +80,7 @@ describe("CreatorContextResolver", () => {
   expect(result.project?.contentBuildId).toBe("content-1")
   expect(result.surface?.route).toBe("/projects")
   expect(result.selection?.sourceId).toBe("project-1")
+  expect(result.selection?.locked).toBe(true)
   expect(result.evidenceRefs).toEqual(["asset-1", "asset-2", "selection-evidence"])
  })
 
@@ -139,6 +141,56 @@ describe("CreatorContextResolver", () => {
   expect(result.provenance.projectSource).toBe("canonical_project_content_build")
  })
 
+ it("resolves the requested canonical project by exact ID when only projectId is passed", async () => {
+  const indexedProject = {
+   id: "project-target",
+   contentBuildId: "content-target",
+   name: "Indexed canonical project",
+   videoTitle: "Target title",
+   status: "active",
+   plan: { concept: "Target concept", niche: "history" },
+  }
+  const linkedBuild = {
+   id: "content-target",
+   legacyProjectId: "project-target",
+   stage: "package",
+   profile: { topic: "Canonical indexed topic", format: "long" },
+  }
+  const buildProject = vi.fn((input: any) => ({
+   channelId: input.channelId,
+   projectId: input.project.id,
+   contentBuildId: input.contentBuild.id,
+   title: input.project.videoTitle,
+   topic: input.contentBuild.profile.topic,
+   format: input.contentBuild.profile.format,
+   evidenceIds: input.artifactRefs,
+  }))
+  const deps: CreatorContextResolverDependencies = {
+   readControls: () => ({ ...DEFAULT_BRAIN_USER_CONTROLS }),
+   loadProfile: vi.fn(async () => profile),
+   buildKnowledge: vi.fn(() => knowledge as any),
+   resolveStyle: vi.fn(() => null),
+   buildProject,
+   getContentBuild: vi.fn(() => linkedBuild as any),
+  }
+
+  const result = await resolveCreatorContext({
+   channelId: "channel-1",
+   query: "Continue this project",
+   projectId: "project-target",
+   projects: [indexedProject as any, { id: "other-project", name: "Not this project" } as any],
+   visibleContext: { projectId: "project-target", title: "Stale visible title" },
+  }, deps)
+
+  expect(buildProject).toHaveBeenCalledWith(expect.objectContaining({
+   project: indexedProject,
+   contentBuild: linkedBuild,
+   projectId: "project-target",
+  }))
+  expect(result.project?.title).toBe("Target title")
+  expect(result.provenance.projectSource).toBe("canonical_project_content_build")
+ })
+
  it("honors creator controls instead of reconstructing disabled personalization or project context", async () => {
   const deps: CreatorContextResolverDependencies = {
    readControls: () => ({
@@ -187,4 +239,83 @@ describe("CreatorContextResolver", () => {
   expect(result.styleProfile).toBeNull()
   expect(deps.loadProfile).not.toHaveBeenCalled()
  })
+ it("does not borrow visible context from a different or unidentified project", async () => {
+  const buildProject = vi.fn((input: any) => ({
+   channelId: input.channelId,
+   projectId: input.projectId,
+   title: input.visibleContext?.title || null,
+   topic: input.visibleContext?.topic || null,
+   evidenceIds: input.artifactRefs || [],
+  }))
+  const deps: CreatorContextResolverDependencies = {
+   readControls: () => ({ ...DEFAULT_BRAIN_USER_CONTROLS }),
+   loadProfile: vi.fn(async () => profile),
+   buildKnowledge: vi.fn(() => knowledge as any),
+   resolveStyle: vi.fn(() => null),
+   buildProject,
+  }
+
+  await resolveCreatorContext({
+   channelId: "channel-1",
+   query: "Plan active project",
+   projectId: "project-active",
+   project: { id: "project-stale", name: "Stale project" } as any,
+   visibleContext: { projectId: "project-stale", title: "Wrong project title", topic: "Wrong topic" },
+  }, deps)
+  expect(buildProject).toHaveBeenCalledWith(expect.objectContaining({ visibleContext: null, project: null }))
+
+  await resolveCreatorContext({
+   channelId: "channel-1",
+   query: "Plan active project",
+   projectId: "project-active",
+   visibleContext: { title: "Unscoped stale title", topic: "Unscoped stale topic" },
+  }, deps)
+  expect(buildProject).toHaveBeenLastCalledWith(expect.objectContaining({ visibleContext: null }))
+ })
+
+
+ it("includes the channel-scoped creator answers in the resolved context envelope", async () => {
+  const creatorAnswers = {
+   channelDescription: "Documentaries about overlooked history",
+   mainTopicFocus: "Military history",
+   audienceDescription: "Curious adult learners",
+   successDefinition: "Grow returning viewers",
+   mainYoutubeGoal: "Increase returning viewers",
+   recurringSeriesName: "History in Motion",
+   recurringSeriesDescription: "One turning point per episode",
+   biggestWeakness: "Inconsistent publishing",
+   mostSuccessfulVideo: "The Siege of Vienna",
+   signupReason: "Improve channel decisions",
+   whatNext: "Grow returning viewers",
+   primaryGoal: "views",
+   audienceNiche: "Military history",
+   oneMonthGoals: [],
+   completedAt: "2026-10-28T00:00:00.000Z",
+   deferredAt: null,
+   updatedAt: "2026-10-28T00:00:00.000Z",
+   source: "wizard",
+   version: 2,
+   channelContext: {
+    identity: { name: "History Channel", niche: "Military history" },
+    goals: { primaryGoal: "Increase returning viewers" },
+    audience: { idealViewer: "Curious adult learners" },
+    content: {}, brand: {}, intelligence: {},
+   },
+  }
+  const deps: CreatorContextResolverDependencies = {
+   readControls: () => ({ ...DEFAULT_BRAIN_USER_CONTROLS }),
+   loadProfile: vi.fn(async () => profile),
+   loadCreatorAnswers: vi.fn(() => creatorAnswers as any),
+   buildKnowledge: vi.fn(() => knowledge as any),
+   resolveStyle: vi.fn(() => null),
+   buildProject: vi.fn(() => null),
+  }
+
+  const result = await resolveCreatorContext({ channelId: "channel-1", query: "Plan next upload" }, deps)
+
+  expect(result.creatorAnswers?.channelContext.identity.niche).toBe("Military history")
+  expect(result.creatorAnswers?.channelDescription).toBe("Documentaries about overlooked history")
+  expect(deps.loadCreatorAnswers).toHaveBeenCalledWith("channel-1")
+ })
+
 })

@@ -39,6 +39,35 @@ CREATE TABLE IF NOT EXISTS viewtube_ai_credit_ledger (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS viewtube_ai_credit_idempotency_key
   ON viewtube_ai_credit_ledger(viewtube_user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS viewtube_ai_credit_reservations (
+  id TEXT PRIMARY KEY,
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  reserved_credits BIGINT NOT NULL,
+  settled_credits BIGINT,
+  status TEXT NOT NULL DEFAULT 'reserved',
+  unlimited BOOLEAN NOT NULL DEFAULT FALSE,
+  metadata JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(viewtube_user_id, idempotency_key)
+);
+CREATE TABLE IF NOT EXISTS viewtube_ai_provider_usage (
+  id TEXT PRIMARY KEY,
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model_id TEXT NOT NULL,
+  key_source TEXT NOT NULL,
+  input_tokens BIGINT NOT NULL DEFAULT 0,
+  output_tokens BIGINT NOT NULL DEFAULT 0,
+  raw_cost_usd NUMERIC(18,8) NOT NULL DEFAULT 0,
+  usage_source TEXT NOT NULL,
+  metadata JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(viewtube_user_id, idempotency_key)
+);
 CREATE TABLE IF NOT EXISTS viewtube_webhook_events (
   event_id TEXT PRIMARY KEY, event_type TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'processing',
   last_error TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

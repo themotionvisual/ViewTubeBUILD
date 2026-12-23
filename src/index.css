@@ -15,6 +15,9 @@
    legacy performance overrides so this layer remains the visual authority. */
 @import "./styles/subtoolbox-system.css";
 
+/* Global text caret: one wide primary-colour block caret for every editable field. */
+@import "./styles/studio-text-caret.css";
+
 /* Canonical Data Visual canvas geometry. Loaded last of the visual layers so
    the viewport boundary is the final authority on canvas geometry for migrated
    Data Visual modules; unmigrated modules keep their legacy rules. */
@@ -225,32 +228,33 @@ body {
   background: color-mix(in srgb, var(--vt-subtoolbox-fill, #fff) 14%, #fff);
 }
 
-/* Global field normalization: unified placeholder + black-to-blue focus outline */
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input),
-textarea:not(.dashboard-barrier textarea),
-select:not(.dashboard-barrier select) {
+/* Global field normalization for legacy/widget fields only.
+   Canonical Studio fields are explicitly excluded: StudioControls owns their
+   fill, caret, border width, inset stroke, placeholder, and focus appearance. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input):not([data-vt-studio-control="true"]),
+textarea:not(.dashboard-barrier textarea):not([data-vt-studio-control="true"]),
+select:not(.dashboard-barrier select):not([data-vt-studio-control="true"]) {
   outline: none;
-  border: 2px solid var(--widget-color, #000);
+  border: 2px solid #000;
   background-color: #fff;
   transition:
     border-color 0.15s ease,
     box-shadow 0.25s ease,
     background-color 0.25s ease;
-  caret-color: var(--widget-color, #000);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input):focus,
-textarea:not(.dashboard-barrier textarea):focus,
-select:not(.dashboard-barrier select):focus {
-  border-color: var(--widget-color, #000);
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input):not([data-vt-studio-control="true"]):focus,
+textarea:not(.dashboard-barrier textarea):not([data-vt-studio-control="true"]):focus,
+select:not(.dashboard-barrier select):not([data-vt-studio-control="true"]):focus {
+  border-color: #000;
   background-color: color-mix(in srgb, var(--widget-color, #fff) 6%, white);
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--widget-color, #000) 35%, transparent),
     0 0 16px 2px color-mix(in srgb, var(--widget-color, #000) 55%, transparent);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input)::placeholder,
-textarea:not(.dashboard-barrier textarea)::placeholder {
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.dashboard-barrier input):not([data-vt-studio-control="true"])::placeholder,
+textarea:not(.dashboard-barrier textarea):not([data-vt-studio-control="true"])::placeholder {
   color: rgb(0 0 0 / 0.35);
   font-weight: 700;
 }
@@ -554,4 +558,23 @@ textarea:not(.dashboard-barrier textarea)::placeholder {
 :where(.dashboard-barrier) .scrollbar-style-8::-webkit-scrollbar-thumb:hover {
   background: var(--widget-color, #40C6E9) !important;
   background-clip: padding-box !important;
+}
+
+/* --- Mobile overlay safe-area rules (consolidated from mobile-overlay-safe-area.css) --- */
+
+/*
+ * Fixed creator-workspace overlays live in viewport coordinates, while the
+ * mobile navigation occupies its own 70px shell row. Without an explicit
+ * offset, a fixed inset-0 project drawer starts behind the navigation and its
+ * title/actions are hidden. Keep these overlays inside the usable app surface.
+ */
+.vt-adaptive-shell[data-layout="mobile"] [aria-label$="project details"],
+.vt-adaptive-shell[data-layout="mobile"] [aria-label="Create project"] {
+  top: 70px;
+}
+
+/* Preserve the full remaining viewport and scrolling area after the offset. */
+.vt-adaptive-shell[data-layout="mobile"] [aria-label$="project details"] > aside {
+  height: 100%;
+  max-height: calc(100dvh - 70px);
 }

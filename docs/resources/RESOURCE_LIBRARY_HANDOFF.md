@@ -1,904 +1,134 @@
 # ViewTube Resource Library Handoff
 
-**Production date:** 2026-09-26  
-**Last edited:** 2026-09-27  
-**Status:** Active living handoff  
-**Owner:** ViewTube Resource Library / Docs / Creator Education  
-**Current series progress:** 3 of 15 creator reference documents authored and registered  
-**Primary route:** /resources
-
----
+**Last audited:** 2026-10-15  
+**Status:** Active — content convergence and depth remediation underway  
+**Primary route:** `/resources`  
+**Published collection:** 15 registered creator guides
 
 ## Purpose
 
-This document is the handoff for the next agent working on the ViewTube Resource Library.
+The Resource Library is ViewTube's creator-facing knowledge system: source-grounded guides, references, playbooks and checklists rendered through the shared Toolbox/SubToolbox document system.
 
-The Resource Library is the creator-facing knowledge and reusable reference system for ViewTube. It is designed to hold source-grounded guides, references, playbooks, checklists, worksheets, templates, and eventually production resources that can be browsed inside ViewTube and rendered through the Toolbox/SubToolbox UI system.
-
-The current implementation establishes the first complete vertical slice:
-
-~~~text
-Deep research
+```text
+Research and historical comparison
     ↓
-Canonical Markdown
+Canonical runtime Markdown
     ↓
 Resource registry
     ↓
 Resource Library page
     ↓
-Toolbox/SubToolbox document renderer
+Shared document renderer
     ↓
-Responsive creator-facing resource
-~~~
+Creator-facing learning experience
+```
 
-The Markdown file is the content authority. The Resource Library renderer is the presentation authority. PDFs, screenshots, exports, and future alternate layouts should be generated derivatives, not competing source documents.
+## Current assessment
 
----
+All 15 resource IDs are registered, but registration is not the same as editorial completion. Guides 1–3 are detailed creator-first resources of approximately 4,200–5,200 words. Guides 4–15 were substantially shorter at the start of this audit, approximately 600–800 words each, and are being expanded to deliver a comparable practical learning experience.
 
-## Current State
+The goal is not to force every guide to the same word count. In the current convergence branch, guides 4–15 are approximately 1,425–1,909 words each and now include a plain-language mental model, worked examples, creator questions, diagnostic workflows, decision aids, common mistakes, relevant ViewTube handoffs, glossary, and topic-specific sources. Reading-time metadata has been recalculated. The remaining editorial gate is verification of current official-source links and platform-sensitive claims, followed by rendered desktop/mobile review.
 
-The Resource Library is now a real production feature on current main.
+## Source authority
 
-### Completed creator resources
+- **Runtime content authority:** `src/features/resource-library/resources/*.md`, as imported by `src/features/resource-library/resourceLibraryRegistry.ts`.
+- **Registry authority:** `src/features/resource-library/resourceLibraryRegistry.ts`.
+- **Renderer authority:** `src/features/resource-library/ResourceDocumentRenderer.tsx` plus shared CSS.
+- **Editorial mirrors:** `docs/resources/library/` contains copies of the first three guides for historical/editorial continuity. They must not be edited independently; sync them deliberately when changing the corresponding runtime source.
+- **Git history and donor repository:** source of prior versions, not competing runtime authorities.
+- **Older abbreviated drafts for guides 9–15:** seven unregistered files preserved under `docs/resources/archive/legacy-drafts/`. Their unique material was reviewed and carried into the registered guides where useful; the archive is for provenance and is not runtime content.
 
-| # | Resource | ID | Category | Status |
-|---|---|---|---|---|
-| 1 | How YouTube Finds Viewers for Your Videos | youtube-recommendations-discovery | YouTube Strategy | Published |
-| 2 | How to Read YouTube Analytics | youtube-metrics-dimensions-glossary | Analytics | Published |
-| 3 | Shorts vs Long-Form: Different Systems, Different Signals | shorts-vs-long-form-signals | YouTube Strategy | Published |
+Donor repo: [themotionvisual/ViewTubeBUILD](https://github.com/themotionvisual/ViewTubeBUILD). Preserve the September 27 creator-facing rewrites of guides 1–2 as primary learning versions; use earlier technical versions to recover useful detail into optional Advanced Reference sections, not to replace the beginner-first path.
 
-Both seed resources were rewritten on 2026-09-26 around a creator-first editorial contract. Resource #1 now teaches the recommendation system through audience fit, discovery surfaces, packaging, watch behavior, satisfaction, catalog relationships and a ViewTube diagnosis workflow. Resource #2 now teaches metrics, dimensions, filters, time windows, traffic sources, audience, retention, revenue, comparisons and question-driven analysis. Resource #3 was added on 2026-09-27 and applies the same contract to Shorts vs long-form, including the August 24, 2026 view-definition change, format-specific choice/watch signals, cross-format audience behavior, and ViewTube diagnosis flows. API/backend detail remains only as optional advanced reference.
+## Creator-first editorial contract
 
-### Remaining first-series resources
+Every resource should:
 
-4. Publishing Best Practices and Preflight Checklist  
-5. Thumbnail and Title Packaging Handbook  
-6. Audience Retention and Watch Behavior Guide  
-7. Traffic Sources and Discovery Pathways  
-8. Audience, Subscribers and Returning Viewers  
-9. YouTube Revenue and Monetization Fundamentals  
-10. Live Streaming Operations Handbook  
-11. Playlist, Series and Channel Architecture Guide  
-12. Comments, Community and Audience Feedback Playbook  
-13. Content Planning, Experiments and Learning Loops  
-14. Copyright, Rights, Reuse and AI-Generated Media Reference  
-15. Reading Analytics Correctly: Scope, Windows, Missingness and Statistical Traps
+1. Explain the idea in ordinary creator language before introducing jargon.
+2. Explain why it matters to a real channel or video.
+3. Give concrete examples, including contrasting examples where helpful.
+4. Teach the reader what to inspect and how to interpret it.
+5. Separate observation, documented fact, inference, creator anecdote and unknowns.
+6. Offer practical next steps without inventing algorithm weights, thresholds or guarantees.
+7. Connect the lesson to relevant ViewTube tools without claiming an integration exists unless current code confirms it.
+8. Include a concise quick-reference table, useful glossary and sources with a description of what each source supports.
+9. Put API/backend detail in optional Advanced Reference unless creators need it earlier.
+10. Keep reading-time metadata honest and review dates explicit.
 
-The next logical content task is **Resource #4: Publishing Best Practices and Preflight Checklist**.
+### Beginner test
 
----
+Could a YouTuber without an analytics, API or machine-learning background understand the first half, use it to make a better decision, and know what to check next? If not, revise the main learning path.
 
-## Creator-First Editorial Authority
+## Canonical paths
 
-The first two resources exposed an important correction: source-grounded research can still fail as creator education if the primary reading path is organized around engineering architecture, API schemas or analyst terminology.
+- Inventory: `docs/resources/README.md`
+- Template: `docs/resources/templates/VIEWTUBE_RESOURCE_DOCUMENT_TEMPLATE.md`
+- Registry: `src/features/resource-library/resourceLibraryRegistry.ts`
+- Registry/parser tests: `src/features/resource-library/resourceLibraryRegistry.test.ts`
+- Render contract: `src/features/resource-library/ResourceLibrary.contract.test.tsx`
+- Renderer: `src/features/resource-library/ResourceDocumentRenderer.tsx`
+- Runtime resource content: `src/features/resource-library/resources/`
+- Historical source map: `docs/recovery/VIEWTUBE_RESOURCE_LIBRARY_SOURCE_MAP_2026-10-04.md`
 
-All Resource Library authoring now follows this hierarchy:
+## Renderer contract
 
-1. **Explain it like a creator** — plain language, useful mental model, why it matters.
-2. **Show how it affects a channel or video** — recognizable creator situations.
-3. **Teach diagnosis and action** — what to inspect, compare, test or change.
-4. **Connect the lesson to ViewTube** — relevant tools, workflows and Brain questions.
-5. **Prevent bad conclusions** — myths, limitations, missing context and uncertainty.
-6. **Provide advanced reference** — technical/API/model detail only after the creator path.
-7. **Provide sources and maintenance metadata** — evidence remains explicit and reviewable.
+- Each `##` heading becomes a SubToolbox.
+- Standard Markdown, tables, checklists, links and simple Mermaid flows are supported.
+- Blockquotes can receive semantic callout tones based on their wording. A callout is not a verified external quotation; attribute direct quotations explicitly in the document.
+- Avoid advanced Mermaid syntax and nested YAML structures until parser support is verified.
+- Keep tables narrow enough to remain usable on mobile.
 
-### Required creator test
+## Historical convergence workflow
 
-Before publishing a resource, ask:
+Before changing a resource:
+1. Read its current runtime file and registry metadata.
+2. Inspect all path-specific Git history.
+3. Compare any older abbreviated draft against the registered guide.
+4. Check `themotionvisual/ViewTubeBUILD` for donor versions when relevant.
+5. Preserve unique material and record the source/provenance of any recovered detail.
+6. Edit the runtime authority, then update any editorial mirror deliberately.
+7. Keep stable IDs and filenames unless a reviewed migration requires otherwise.
 
-> Could an ordinary YouTuber with no API or machine-learning background understand the first half, use it to make a better decision, and know what to open in ViewTube next?
+## Validation contract
 
-If not, the document is not ready even if the research is technically correct.
+Run or confirm the registry/parser tests, render contract, typecheck, lint, production build, route/source governance, and browser review on desktop and mobile. Compare full-suite failures against the base branch and report pre-existing failures separately. Do not claim a check passed unless it was actually run.
 
-### Technical material
+## Product boundaries
 
-Do not delete valuable technical research merely because it is too advanced for the primary learning path.
+- Resource Library: reusable creator/platform knowledge.
+- Vault: user assets.
+- Research/evidence systems: project-specific evidence.
+- User Guide: how to operate ViewTube.
+- UI Reference Library: internal component/design-system reference.
+- Engineering docs: implementation truth and plans.
 
-Instead:
+Link between these systems when useful; do not duplicate their purpose.
 
-- summarize the creator-relevant implication in the main sections;
-- move field names, schemas, APIs, model architecture and implementation detail to **Advanced Reference**;
-- move ViewTube-internal engineering implementation that does not educate creators into engineering documentation rather than the Resource Library.
+## Completion checklist for the current convergence effort
 
-### Standard ViewTube handoff
+- [ ] Runtime source authority and duplicate-copy policy are explicit.
+- [ ] Guides 1–3 remain creator-first; useful technical history is preserved as optional reference where appropriate.
+- [x] Older drafts for guides 9–15 are compared, their unique material preserved, and the original drafts archived outside the runtime directory.
+- [ ] Guides 4–15 provide substantial beginner-facing explanations and practical application.
+- [ ] Reading times are recalculated from actual content.
+- [ ] Broken or placeholder source URLs are corrected or removed.
+- [ ] Related-resource metadata and cross-links are coherent.
+- [ ] Registry and renderer contracts pass.
+- [ ] Desktop/mobile presentation is reviewed.
+- [ ] A focused PR documents changes and validation results.
 
-Major educational sections should include a practical ViewTube connection whenever useful:
+## Status of the first series
 
-- what to inspect;
-- what the pattern might mean;
-- what not to assume;
-- which ViewTube tool to open;
-- an evidence-aware Brain question when appropriate.
+All 15 IDs remain registered. Guides 4–15 have been expanded substantially, their reading times and registry descriptions corrected, the first two technical donor guides recovered into optional Advanced Reference sections, and the seven short legacy drafts moved to the archive. The collection remains in **content-quality remediation** until tests, source checks, and rendered desktop/mobile review are complete.
 
-The canonical resource template now encodes this creator-first order.
+## Discovery and learning workflow — 2026-10-15
 
----
+The next convergence layer adds six curated learning paths over the existing 15 canonical resource IDs, creator-language synonym search, category/path filtering, browser-local completion tracking, and context-aware links to existing ViewTube workspaces. Learning paths reference the registry; they do not duplicate guide content. Completion is optional and local to the browser. Workspace links are navigation/context handoffs only and do not claim to update a project or publish data.
 
-## Authority and Source-of-Truth Rules
-
-Use this authority order:
-
-1. **Canonical Markdown resource file** — authoritative resource content.
-2. **Resource Library registry** — authoritative app metadata and discoverability.
-3. **Resource Document renderer** — authoritative presentation behavior.
-4. **Resource Library page** — authoritative creator-facing browsing and reader shell.
-5. **PDF/export outputs** — derivatives only.
-6. **Research notes, Gemini outputs, screenshots, draft documents** — donor/reference material only after useful content is incorporated into the canonical Markdown.
-
-Never maintain the same finished resource independently in Markdown and PDF.
-
-When a PDF is needed, generate it from the canonical resource source or from the rendered resource rather than manually editing a separate PDF version.
-
----
-
-## Important Product Boundaries
-
-Do not collapse these systems into one another.
-
-### Resource Library
-
-Creator-facing reusable knowledge, guides, references, playbooks, educational resources, and later reusable production resources.
-
-### Vault
-
-The creator's actual uploaded, generated, saved, and project-linked assets.
-
-### Research / Evidence systems
-
-Research gathered for a particular project, topic, claim, or evidence workflow.
-
-### User Guide
-
-Documentation about how to operate ViewTube itself.
-
-### UI / Component Reference Library
-
-Internal developer/design-system certification and reference material.
-
-### Engineering docs
-
-Architecture, plans, audits, decisions, skills, migrations, and implementation truth.
-
-The Resource Library may link to these systems, but should not become another Vault, another User Guide, or an internal engineering-doc browser.
-
----
-
-## Current File Map
-
-### Resource content
-
-~~~text
-docs/resources/
-├── README.md
-├── RESOURCE_LIBRARY_HANDOFF.md
-├── library/
-│   ├── how-youtube-recommendations-and-discovery-work.md
-│   └── youtube-metrics-and-dimensions-master-glossary.md
-└── templates/
-    └── VIEWTUBE_RESOURCE_DOCUMENT_TEMPLATE.md
-~~~
-
-### Application implementation
-
-~~~text
-src/features/resource-library/
-├── ResourceLibrary.tsx
-├── ResourceDocumentRenderer.tsx
-├── resource-library.css
-├── resourceLibraryRegistry.ts
-├── resourceLibraryRegistry.test.ts
-└── ResourceLibrary.contract.test.tsx
-~~~
-
-### Integration points
-
-~~~text
-src/app/AppRoutes.tsx
-src/app/pageRegistry.ts
-src/components/navigation/navigationContract.ts
-src/components/navigation/applicationMenuContract.ts
-src/components/navigation/navIcons.tsx
-src/components/navigation/routePrefetch.ts
-src/content/guide-v2/featureRegistry.ts
-~~~
-
----
-
-## Canonical Markdown Contract
-
-Start every resource from:
-
-docs/resources/templates/VIEWTUBE_RESOURCE_DOCUMENT_TEMPLATE.md
-
-The template is intentionally semantic rather than visually branded. Research quality and information architecture come first. ViewTube handles visual presentation later.
-
-### Required frontmatter
-
-Each resource should include at least:
-
-~~~yaml
----
-title:
-short_title:
-resource_id:
-resource_type:
-category:
-secondary_categories:
-audience:
-difficulty:
-estimated_read_time:
-production_date:
-last_researched:
-recommended_review_date:
-research_status:
-version:
-official_sources_prioritized:
-viewtube_resource: true
-tags:
-related_viewtube_tools:
-related_resources:
----
-~~~
-
-Keep resource_id stable after publication.
-
-### Heading contract
-
-- # = document title
-- ## = major Resource section / SubToolbox
-- ### = module inside a section
-- #### = use sparingly
-
-A major reason this contract matters is that parseResourceDocument() turns every ## section into a separate rendered SubToolbox.
-
-Do not create one enormous ## section containing the entire document.
-
----
-
-## What the Renderer Supports Today
-
-The current renderer understands ordinary Markdown plus several structured content forms.
-
-### Major sections
-
-Every ## heading becomes a canonical ViewTube SubToolbox.
-
-### Tables
-
-Markdown tables become styled resource tables.
-
-Use tables for:
-
-- comparison matrices;
-- metric registries;
-- definition grids;
-- compatibility matrices;
-- diagnostic references;
-- source/evidence comparisons.
-
-Avoid excessively wide tables when the information can be split into two focused tables.
-
-### Checklists
-
-Markdown task lists become visual checklist modules.
-
-Example:
-
-~~~md
-- [ ] Verify the comparison window.
-- [ ] Confirm the traffic source.
-- [ ] Record the hypothesis.
-~~~
-
-Use them only for real actions.
-
-### Blockquotes / callouts
-
-Quoted blocks are automatically given semantic treatment.
-
-Current tone detection recognizes language such as:
-
-- Unknown
-- Important limitation
-- Do not conclude
-- Officially documented
-- Strong evidence
-- Creator observation
-
-Write important caveats clearly so the renderer can distinguish them.
-
-### Mermaid-style flows
-
-Mermaid flowchart code is converted into a simplified ViewTube process-flow module.
-
-Use Mermaid for:
-
-- workflows;
-- discovery pathways;
-- decision logic;
-- lifecycle diagrams;
-- analytics validation sequences;
-- experimentation loops.
-
-The current renderer is intentionally simple. Do not depend on advanced Mermaid syntax until the renderer is upgraded.
-
-### Standard Markdown
-
-The renderer also styles:
-
-- headings;
-- paragraphs;
-- lists;
-- links;
-- inline code;
-- horizontal rules;
-- strong text.
-
----
-
-## Research and Editorial Standard
-
-Each Resource Library document must be more rigorous than a normal creator blog post.
-
-### Source priority
-
-Prefer:
-
-1. Official YouTube documentation
-2. Official Google documentation
-3. YouTube Help
-4. Creator Insider
-5. Google/YouTube engineering and research publications
-6. Official product announcements
-7. YouTube Analytics / Reporting / Data API documentation
-8. Peer-reviewed or academically credible research
-9. Strong specialist secondary analysis
-10. Creator observations only when clearly labeled
-
-Low-quality SEO content should never override primary sources.
-
-### Evidence labels
-
-Maintain visible distinctions among:
-
-- **Officially documented**
-- **Strong evidence**
-- **Reasonable inference**
-- **Creator observation**
-- **Unknown / not publicly disclosed**
-
-Do not convert creator folklore into platform fact.
-
-### Important editorial rule
-
-Historical YouTube engineering papers are valuable architecture evidence, but must not automatically be described as the exact current production system.
-
-Separate:
-
-- documented historical implementation;
-- current official product behavior;
-- inference;
-- unknown proprietary implementation.
-
----
-
-## Research-to-Resource Workflow
-
-For every new resource:
-
-### 1. Collect the research
-
-Gemini Deep Research or another research process should focus on:
-
-- source quality;
-- completeness;
-- currentness;
-- definitions;
-- contradictions;
-- uncertainty;
-- examples;
-- tables;
-- checklists;
-- workflows;
-- diagrams;
-- creator implications.
-
-Do not ask the research system to spend time reproducing ViewTube's final visual design.
-
-### 2. Audit the research before publication
-
-Before adding it to the app:
-
-- remove duplicated prose;
-- verify high-risk factual claims;
-- remove invented algorithm thresholds;
-- label illustrative numbers;
-- distinguish historical architecture from current behavior;
-- identify weak secondary sources;
-- preserve important caveats;
-- reorganize long prose into semantic sections.
-
-### 3. Normalize into the canonical Markdown template
-
-Use structured elements naturally:
-
-- summary;
-- at-a-glance table;
-- major sections;
-- comparison grids;
-- decision frameworks;
-- checklists;
-- worked examples;
-- myths/misinterpretations;
-- practical actions;
-- quick reference;
-- glossary;
-- related resources;
-- sources;
-- maintenance metadata.
-
-### 4. Save the canonical Markdown
-
-Add it under:
-
-docs/resources/library/
-
-Use a stable descriptive lowercase filename.
-
-### 5. Register the resource
-
-Edit:
-
-src/features/resource-library/resourceLibraryRegistry.ts
-
-Add:
-
-- raw Markdown import;
-- stable ID;
-- title;
-- short title;
-- description;
-- category;
-- secondary categories;
-- tags;
-- difficulty;
-- read time;
-- updated date;
-- source path;
-- accent palette index;
-- Markdown reference.
-
-### 6. Update the Resource Library README
-
-Update:
-
-- Current Collection table;
-- series progress count.
-
-### 7. Update related-resource links
-
-As new resources are added, earlier resources can be updated to point to the newly published related resource.
-
-Do this conservatively; do not rewrite completed documents unnecessarily.
-
----
-
-## Resource Registry Rules
-
-The current registry is:
-
-src/features/resource-library/resourceLibraryRegistry.ts
-
-Each entry follows the ResourceLibraryEntry contract.
-
-### Stable identity
-
-Resource IDs must:
-
-- be lowercase;
-- use hyphens;
-- describe the subject rather than a date;
-- remain stable after release.
-
-Example:
-
-youtube-metrics-dimensions-glossary
-
-### Categories
-
-Use broad creator-facing categories rather than creating a unique category for every document.
-
-Current examples:
-
-- YouTube Strategy
-- Analytics
-
-Planned category families from earlier Resource Library work include:
-
-- Analytics
-- Strategy
-- Content Planning
-- Writing
-- Thumbnails
-- Video Production
-- Publishing
-- Audience / Community
-- AI
-- ViewTube Help
-
-### Tags
-
-Tags are for discovery, not prose.
-
-Use concrete search terms creators might actually type.
-
----
-
-## UI and Design Direction
-
-The Resource Library should stay inside the canonical ViewTube Toolbox UI system.
-
-Do not create an independent visual language for documents.
-
-### Current page structure
-
-The production page contains:
-
-1. Main Toolbox shell — RESOURCE LIBRARY
-2. Overview/status modules
-3. Resource Index SubToolbox
-4. Search
-5. Category filter
-6. Resource cards
-7. Document reader
-8. Document hero
-9. One SubToolbox per major document section
-
-### Design principle
-
-The Markdown is semantic source material.
-
-The UI renderer owns:
-
-- color;
-- typography;
-- Toolbox/SubToolbox framing;
-- spacing;
-- modules;
-- table styling;
-- checklist styling;
-- process visuals;
-- responsive behavior;
-- print/PDF styling.
-
-Do not embed ViewTube CSS, component code, color values, or complex layout markup inside the Markdown.
-
----
-
-## Testing Contract
-
-Two Resource Library tests currently exist.
-
-### Registry/parser tests
-
-src/features/resource-library/resourceLibraryRegistry.test.ts
-
-These verify:
-
-- resources are registered;
-- canonical metadata is correct;
-- Markdown frontmatter parses;
-- major sections are discovered correctly.
-
-### Render contract
-
-src/features/resource-library/ResourceLibrary.contract.test.tsx
-
-This verifies that the creator-facing Resource Library actually renders the canonical Markdown through the Toolbox document system and includes key structured content such as tables, checklists, and process flows.
-
-### Minimum validation for every resource addition
-
-Run or confirm:
-
-- Resource registry/parser tests;
-- Resource Library render contract;
-- route governance;
-- source governance;
-- production build;
-- browser/local smoke;
-- mobile and desktop visual check.
-
----
-
-## Important Repository Baseline Note
-
-Do **not** assume every red repository-wide CI result was caused by the Resource Library.
-
-At the time of this handoff, current main already has unrelated failures in areas including Vault, dashboard/widget tests, and TypeScript contracts.
-
-The Resource Library itself has been observed passing:
-
-- its registry/parser tests;
-- its render contract;
-- production build;
-- focused contracts;
-- source governance;
-- local browser smoke.
-
-When validating future Resource Library changes:
-
-1. compare failures against the current main baseline;
-2. fix every new Resource-specific regression;
-3. do not expand the Resource Library PR into unrelated Vault/dashboard repair unless explicitly requested;
-4. clearly document pre-existing failures if the full suite remains red.
-
----
-
-## Navigation and Product Registration
-
-The Resource Library is a first-class production page.
-
-It must remain registered in all relevant surfaces:
-
-- AppRoutes.tsx
-- pageRegistry.ts
-- primary navigation
-- application menu
-- nav icon registry
-- route prefetch
-- User Guide feature registry
-
-The route is:
-
-/resources
-
-Direct resource selection uses:
-
-/resources?resource=<resource-id>
-
-Example:
-
-/resources?resource=youtube-metrics-dimensions-glossary
-
-Do not add a new production route without updating the page and guide governance registries.
-
----
-
-## Known Limitations of the Current Renderer
-
-The current implementation is intentionally a first production version.
-
-### Mermaid
-
-Complex Mermaid syntax is not fully rendered. Simple arrow-based process flows work best.
-
-### YAML
-
-Frontmatter parsing is deliberately simple: one-line key: value fields.
-
-Do not introduce nested YAML structures or arrays until the parser is upgraded.
-
-### Tables
-
-Tables are horizontally scrollable when necessary, but very wide schemas are still harder to read on mobile.
-
-Prefer semantic table splitting where possible.
-
-### Images
-
-There is not yet a fully developed Resource-image/figure pipeline.
-
-For now, the source document can describe figures or link to authoritative sources, but a canonical image asset contract should be built before relying heavily on images.
-
-### Charts
-
-There is not yet a general Markdown-to-ViewTube chart specification.
-
-Avoid embedding fake chart data. Future work should support structured chart definitions backed by real data.
-
-### PDF
-
-The Markdown and CSS are intentionally print-aware, but a formal automated PDF generation/export workflow remains future work.
-
----
-
-## Near-Term Product Roadmap
-
-After several more resources are ingested, the next agent should consider the following upgrades.
-
-### 1. Related-resource navigation
-
-Turn related_resources metadata into clickable Resource Library relationships.
-
-### 2. Resource deep links
-
-Support stable resource/section URLs beyond the current query-string resource selector.
-
-Potential direction:
-
-/resources/:resourceId#section-id
-
-Do not change routing casually; preserve existing URLs.
-
-### 3. Favorites and recent resources
-
-The page already has the conceptual space for saved/recent resource workflows.
-
-Add only after the core collection is sufficiently populated.
-
-### 4. Contextual help integration
-
-Toolbox and widget ? help controls should be able to open deeper Resource Library documents.
-
-Prefer resource IDs over hard-coded URLs.
-
-### 5. ViewTube Brain integration
-
-Approved Resource Library documents should become trusted educational context available to the AI Brain.
-
-Important distinction:
-
-- Resource Library = general creator/platform knowledge
-- channel/project evidence = creator-specific factual context
-
-Do not allow general guidance to masquerade as channel-specific evidence.
-
-### 6. PDF/export pipeline
-
-Build a renderer that can generate polished PDFs from the same canonical Markdown.
-
-The PDF should remain a derivative.
-
-### 7. Image/figure contract
-
-Create a stable syntax/metadata system for:
-
-- figures;
-- official screenshots;
-- diagrams;
-- original ViewTube illustrations;
-- alt text;
-- captions;
-- source/provenance.
-
-### 8. Structured charts
-
-Create a chart block contract that allows real data or clearly labeled illustrative examples without embedding arbitrary HTML.
-
-### 9. Resource version history
-
-Track meaningful resource changes, source updates, and review dates.
-
-### 10. Resource quality audit
-
-Once 5–8 resources exist, audit:
-
-- duplication;
-- terminology consistency;
-- source quality;
-- category consistency;
-- cross-links;
-- outdated claims;
-- visual density;
-- mobile readability.
-
----
-
-## First-Series Completion Strategy
-
-Do not redesign the Resource Library separately for every new document.
-
-The correct sequence is:
-
-~~~text
-Research resource
-    ↓
-Normalize Markdown
-    ↓
-Register
-    ↓
-Render with existing system
-    ↓
-Notice recurring layout need
-    ↓
-Improve shared renderer/template
-    ↓
-All resources improve together
-~~~
-
-If a new document needs a better comparison module, evidence module, figure block, or chart treatment, add that capability to the shared document system whenever practical rather than hardcoding one-off styling into that resource.
-
-This is the central architectural principle for scaling from 2 documents to 15 and beyond.
-
----
-
-## Acceptance Criteria for Each New Resource
-
-A resource is ready to publish when:
-
-- [ ] It has a stable resource ID.
-- [ ] Its Markdown source is complete.
-- [ ] Important claims are source-grounded.
-- [ ] Fact, inference, anecdote, and unknowns are distinguishable.
-- [ ] Historical information is clearly dated/contextualized.
-- [ ] The document has meaningful ## section boundaries.
-- [ ] Dense comparison material uses tables where appropriate.
-- [ ] Actual workflows use checklists.
-- [ ] Diagrams are used only when they improve understanding.
-- [ ] Illustrative data is labeled.
-- [ ] The document includes creator-facing actions.
-- [ ] The document includes a glossary.
-- [ ] Sources are organized and attributable.
-- [ ] Maintenance/review metadata exists.
-- [ ] The resource is registered in RESOURCE_LIBRARY_ENTRIES.
-- [ ] README progress is updated.
-- [ ] Direct resource selection works.
-- [ ] Resource-specific tests pass.
-- [ ] Production build still passes.
-- [ ] Desktop and mobile rendering have been reviewed.
-- [ ] No unrelated system was duplicated or overwritten.
-
----
-
-## Agent Workflow and Repository Discipline
-
-Follow the established ViewTube process:
-
-1. Work from current main.
-2. Create a focused branch.
-3. Never commit directly to main.
-4. Preserve existing Resource Library files unless there is a clear migration reason.
-5. Use current production code as executable authority.
-6. Use canonical docs/templates as authoring authority.
-7. Add tests when behavior changes.
-8. Verify the final result rather than stopping after code edits.
-9. Use screenshots/browser verification when changing presentation.
-10. Open a focused PR and document known baseline failures separately from new regressions.
-
----
-
-## Next Agent: Recommended Immediate Task
-
-The next content ingestion should be:
-
-**#3 — Shorts vs Long-Form: Different Systems, Different Signals**
-
-Completed execution pattern for Resource #3:
-
-1. Retrieve current official guidance.
-2. Audit factual claims and citations.
-3. Normalize it using the **creator-first** canonical Resource template.
-4. Open with the creator mental model and practical Shorts-vs-long-form differences before any platform/API detail.
-5. Preserve explicit distinctions between Shorts and long-form metrics/discovery.
-6. Add comparison matrices heavily where appropriate.
-7. Add explicit **Use This in ViewTube** diagnosis/handoff sections.
-8. Register it under a stable ID such as shorts-vs-long-form-signals.
-9. Update the README from **2 of 15** to **3 of 15**.
-10. Add or update registry test expectations.
-11. Run Resource Library tests.
-12. Inspect the resulting document in /resources on desktop and mobile.
-13. Improve the shared renderer only if the document reveals a reusable gap.
-
----
-
-## Do Not Lose These Principles
-
-- Research quality comes before visual novelty.
-- Markdown is the content authority.
-- ViewTube's renderer owns design.
-- Major ## sections are SubToolboxes.
-- Do not invent platform thresholds or algorithm weights.
-- Do not treat historical engineering papers as current proprietary truth.
-- Do not duplicate the Vault, Research systems, User Guide, or developer docs.
-- Improve shared rendering primitives instead of creating one-off document styling.
-- Keep every resource searchable, versioned, source-grounded, and maintainable.
-- The first 15 documents are the seed collection, not the limit of the system.
-
-
----
-
-## Next Resource #4
-
-**Publishing Best Practices and Preflight Checklist** is now the next recommended creator-facing resource.
-
-It should continue the creator-first contract and focus on a practical before-publish / publish / after-publish workflow rather than platform implementation details. It should connect directly to ViewTube Publisher, Projects, Packaging Intelligence, checks for titles/thumbnails/descriptions/chapters/playlists/end screens, scheduling, visibility, copyright checks, and post-publish monitoring.
+### Phase 6–8 acceptance
+- [ ] Search finds common creator questions and task synonyms while preserving deterministic order.
+- [ ] Category and path filters compose correctly and can be cleared independently.
+- [ ] All path resource IDs resolve to the canonical registry.
+- [ ] Completion state is deduplicated, validated against current IDs, and resilient to blocked storage.
+- [ ] Workspace links resolve to existing routes and do not imply automatic state mutation.
+- [ ] Focused tests, typecheck, build, full suite, and desktop/mobile visual review pass before certification.

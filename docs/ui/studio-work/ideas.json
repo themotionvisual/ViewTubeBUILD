@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-06",
+  "note": "Two separate lanes. Append only; promote an idea by adding a tasks.json row and setting promotedTo.",
+  "lanes": {
+    "code": {
+      "description": "Primitives, CSS, tokens, components, specimens, runtime behavior",
+      "macro": [
+        {
+          "id": "field-focus",
+          "title": "Field focus",
+          "micro": [
+            "65%/100% secondary outline, 15% focus fill, primary caret, no layout shift"
+          ],
+          "owner": "Production primitive + shared field CSS"
+        },
+        {
+          "id": "collapsing-modules",
+          "title": "Collapsing modules",
+          "micro": [
+            "Icon rails, collapsed labels, border continuity, no icon shift"
+          ],
+          "owner": "Split/module primitive family"
+        },
+        {
+          "id": "layout-builder",
+          "title": "Layout Builder",
+          "micro": [
+            "Supported families, size tiers, variants, compositions"
+          ],
+          "owner": "Confirmed Module Layout Builder"
+        },
+        {
+          "id": "dropdowns",
+          "title": "Dropdowns",
+          "micro": [
+            "Portal z-index",
+            "chevron rails",
+            "menu stacking"
+          ],
+          "owner": "Dropdown primitive family"
+        },
+        {
+          "id": "floating-labels",
+          "title": "Floating labels",
+          "micro": [
+            "Risen label 18px, flush box",
+            "resting size parity"
+          ],
+          "owner": "Field primitive family"
+        },
+        {
+          "id": "selected-states",
+          "title": "Selected states",
+          "micro": [
+            "Resource row: lift + hard shadow + black rail with pair-color icon, single outline",
+            "check marker in rail",
+            "dim unselected rows"
+          ],
+          "owner": "StudioResourceSplitButton",
+          "promotedTo": "STUDIO-25"
+        },
+        {
+          "id": "motion-beta",
+          "title": "Motion beta",
+          "micro": [
+            "Shadow/lift/hover/pressed exception trials"
+          ],
+          "owner": "Explicit override + exception index",
+          "promotedTo": "STUDIO-14"
+        },
+        {
+          "id": "css-debt",
+          "title": "Cascade cleanup",
+          "micro": [
+            "Collapse stacked !important overrides for floating label, split label, resource row into one owner each"
+          ],
+          "owner": "studio-control-system.css",
+          "promotedTo": "STUDIO-22"
+        }
+      ]
+    },
+    "workflow": {
+      "description": "Skills, docs, governance, agents, tooling, standalones, processes",
+      "macro": [
+        {
+          "id": "master-workflow",
+          "title": "Master workflow",
+          "micro": [
+            "Source reconciliation, task selection, pre-log, implementation, tests, screenshots, post-log"
+          ],
+          "owner": "README + AGENT_PROMPT"
+        },
+        {
+          "id": "agent-handoff",
+          "title": "Agent handoff",
+          "micro": [
+            "Prompt, branch, files, task, evidence, blockers, exact next action"
+          ],
+          "owner": "Receipts + global Conversation Handoff"
+        },
+        {
+          "id": "standalone-html",
+          "title": "Standalone HTML",
+          "micro": [
+            "Component library, design ideas, compositional builds, visual tests"
+          ],
+          "owner": "docs/studio/component-library/"
+        },
+        {
+          "id": "skill-consolidation",
+          "title": "Skill/plugin consolidation",
+          "micro": [
+            "One living skill; .codex entry is a pointer only"
+          ],
+          "owner": "viewtube-studio-design skill"
+        },
+        {
+          "id": "receipt-gate",
+          "title": "Receipt gate",
+          "micro": [
+            "Pre-push check that studio code changes carry a receipt",
+            "CI wiring of audit:studio-work -- check"
+          ],
+          "owner": "scripts/audit/studio-work-system.mjs"
+        },
+        {
+          "id": "task-intake",
+          "title": "Task intake",
+          "micro": [
+            "Conversation-requested tasks become STUDIO-* rows; propose canonical IDs to Task Authority"
+          ],
+          "owner": "tasks.json + Task Authority"
+        }
+      ]
+    }
+  }
+}

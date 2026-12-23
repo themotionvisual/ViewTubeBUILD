@@ -1,10 +1,51 @@
 {
   "schemaVersion": 1,
   "productionDate": "2026-09-26",
-  "lastEdited": "2026-09-27",
+  "lastEdited": "2026-12-23",
   "migrationState": "phase-d-brain-prompt-authority-consolidation",
   "authorityRule": "One primary authority per bounded concern. Current executable evidence verifies implementation; registry metadata determines documentation role.",
   "entries": [
+    {
+      "id": "DOC-PLAN-TOP-THREE-CREATOR-CAPABILITIES",
+      "path": "docs/plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md",
+      "class": "PLAN",
+      "status": "PROPOSED",
+      "concern": "unified-creator-lifecycle-durable-project-package-persistence-universal-cross-tool-workflows",
+      "owner": "Integrated Application Program + Projects / ContentBuild + Asset Engine + Account Persistence + Brain / Creator Operations",
+      "productionDate": "2026-12-17",
+      "lastEdited": "2026-12-17",
+      "lastAuditedMainSha": "7a5c1846a1ebcfc2e2e38b336f1fd5b4438e66d3",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "docs/architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md",
+        "docs/brain/UNIVERSAL_TOOL_HANDOFFS_AND_SUGGESTED_CHAINS.md",
+        "docs/specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BETA-LAUNCH",
+      "path": "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+      "class": "PLAN",
+      "status": "NEEDS_REVIEW",
+      "concern": "invite-beta-launch-security-release-and-first-run",
+      "owner": "Integrated Application Program + Release",
+      "productionDate": "2026-12-04",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "c7d0d44c5ac71653f27d1e827acad3ef5843ce89",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VERIFICATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "governance/release-2026-08-22/RELEASE_RUNBOOK.md",
+        "docs/Account.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
     {
       "id": "DOC-GOV-DOCUMENTATION",
       "path": "docs/governance/DOCUMENTATION.md",
@@ -13,13 +54,15 @@
       "concern": "documentation-governance",
       "owner": "Documentation Governance",
       "productionDate": "2026-09-26",
-      "lastEdited": "2026-09-26",
+      "lastEdited": "2026-10-29",
       "lastAuditedMainSha": "ee02fdbd1af2be30e81de7955dad188999a03ac4",
       "supersedes": [
         "docs/DOCUMENTATION_GOVERNANCE.md"
       ],
       "relatedAuthorities": [
-        "docs/registry.json"
+        "docs/registry.json",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/CONVERSATION_OS.md"
       ]
     },
     {
@@ -232,6 +275,32 @@
       ]
     },
     {
+      "id": "DOC-DOMAIN-AI-PLATFORM-MONETIZATION",
+      "path": "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "ai-provider-model-generation-account-settings-credits-billing-stripe",
+      "owner": "AI Platform + Account/Billing",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "b610b6048886e5a7887c85159cbcb9ea6a4ca773",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/Account.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/audits/GEMINI_MODEL_AND_PROVIDER_MODERNIZATION_INVENTORY_2026-12-09.md",
+        "docs/architecture/GEMINI_PROVIDER_GOVERNANCE_AND_VERSION_POLICY.md",
+        "docs/architecture/GEMINI_MODEL_CALLSITE_INVENTORY.md",
+        "docs/plans/VIEWTUBE_BRAIN_MODEL_GATEWAY_CONVERGENCE_PLAN_2026-10-29.md",
+        "docs/plans/VIEWTUBE_AI_PROMPT_MIGRATION_AND_QUALITY_GOVERNANCE_PLAN_2026-10-29.md",
+        "docs/plans/VIEWTUBE_PROVIDER_CREDENTIAL_SECURITY_AND_BYOK_PLAN_2026-10-29.md"
+      ]
+    },
+    {
       "id": "DOC-DOMAIN-AUTH",
       "path": "docs/architecture/SIMPLE_AUTH_V1.md",
       "class": "DOMAIN_AUTHORITY",
@@ -274,7 +343,7 @@
       "concern": "conversation-improvement-operating-system",
       "owner": "Conversation & Improvement OS",
       "productionDate": "2026-09-26",
-      "lastEdited": "2026-09-26",
+      "lastEdited": "2026-10-29",
       "lastAuditedMainSha": "e657cefe83f3f66d5a8316543814d9d18197b338",
       "supersedes": [
         "agent/contracts/herald-in.md",
@@ -296,7 +365,7 @@
       "concern": "task-authority",
       "owner": "Task Authority",
       "productionDate": "2026-09-26",
-      "lastEdited": "2026-09-26",
+      "lastEdited": "2026-12-09",
       "lastAuditedMainSha": "e657cefe83f3f66d5a8316543814d9d18197b338",
       "supersedes": [],
       "relatedAuthorities": [
@@ -349,14 +418,16 @@
       "concern": "conversation-handoff-work-reconciliation",
       "owner": "Conversation & Improvement OS + Documentation Governance",
       "productionDate": "2026-09-27",
-      "lastEdited": "2026-09-27",
+      "lastEdited": "2026-10-30",
       "lastAuditedMainSha": "faa07ed085173f5764db72054f17583ce9a3cb38",
       "supersedes": [],
       "relatedAuthorities": [
         "docs/governance/CONVERSATION_OS.md",
         "docs/governance/DOCUMENTATION.md",
         "docs/governance/TASK_AUTHORITY.md",
-        "docs/programs/INTEGRATED_APPLICATION.md"
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "tasks/conversation-intake/README.md",
+        "tasks/conversation-intake/INDEX.md"
       ]
     },
     {
@@ -395,6 +466,2021 @@
         "docs/architecture/VIEWTUBE_WIDGET_DASHBOARD_MASTER_RESOURCE.md",
         "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md",
         "docs/brain/UNIVERSAL_TOOL_HANDOFFS_AND_SUGGESTED_CHAINS.md"
+      ]
+    },
+    {
+      "id": "DOC-PRODUCT-PRODUCTION-HANDOFF-SPINE",
+      "path": "docs/product/studio-hub/05_PRODUCTION_HANDOFF_SPINE.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "production-handoff-workflow-integration",
+      "owner": "Studio Hub + ActionPacket / Workflow Convergence",
+      "productionDate": "2026-10-15",
+      "lastEdited": "2026-10-15",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/product/studio-hub/04_STUDIO_HUB_INTERACTIONS_WORKFLOWS_HANDOFFS_CONTRACTS.md",
+        "docs/specifications/TOOLBOX_PROMOTION_AND_WORKFLOW_CHAINS.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/analytics/VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md",
+        "docs/domains/BRAIN.md",
+        "docs/architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BRAIN-TOOLBOX-CHAT-REDESIGN",
+      "path": "docs/brain/AI_BRAIN_TOOLBOX_CHAT_REDESIGN_AND_IMPLEMENTATION_PLAN_2026-10-19.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "brain-toolbox-chat-ux-and-studio-controls-integration",
+      "owner": "Brain UI + Studio Controls",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md",
+        "docs/migration/reference/PR241_VIEWTUBE_AI_BRAIN_BRAINSTORM_AND_FRONTEND_DESIGN_2026-09-12.md",
+        "docs/brain/PR241_DONOR_HARVEST_AUDIT_2026-09-24.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BRAIN-CHAT-STUDIO-PRIMITIVES",
+      "path": "docs/brain/AI_BRAIN_CHAT_STUDIO_PRIMITIVES_BUILD_PLAN_2026-10-23.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "brain-chat-studio-primitives-build-execution",
+      "owner": "Brain UI + Studio Controls",
+      "productionDate": "2026-10-23",
+      "lastEdited": "2026-10-23",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/brain/AI_BRAIN_TOOLBOX_CHAT_REDESIGN_AND_IMPLEMENTATION_PLAN_2026-10-19.md",
+        "docs/domains/BRAIN.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/architecture/VIEWTUBE_TOOLBOX_UI_MASTER_RESOURCE.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BRAIN-GEMINI-CONTEXT-GROUNDING",
+      "path": "docs/brain/BRAIN_GEMINI_CONTEXT_GROUNDING_AUDIT_AND_FIX_PLAN.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "brain-gemini-context-grounding-diagnosis-and-fix",
+      "owner": "BrainRuntime",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/AI_BRAIN_QUICK_WINS_MASTER_IMPLEMENTATION_PLAN.md",
+        "docs/brain/AI_BRAIN_FEATURE_MASTER_AND_IMPLEMENTATION_READINESS.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PROGRAM-P1-CANONICAL-INTEGRATION",
+      "path": "tasks/p1-canonical-system-integration/README.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-canonical-system-integration",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-P1-INTEGRATION-INVENTORY",
+      "path": "tasks/p1-canonical-system-integration/inventory.md",
+      "class": "AUDIT",
+      "status": "ACTIVE",
+      "concern": "p1-integration-inventory",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-CANONICAL-INTEGRATION",
+      "path": "tasks/p1-canonical-system-integration/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-integration-execution-plan",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-SPEC-P1-INTEGRATION-VERIFICATION",
+      "path": "tasks/p1-canonical-system-integration/verification.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "p1-integration-verification",
+      "owner": "Verification",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-P1-INTEGRATION-AGENTS",
+      "path": "tasks/p1-canonical-system-integration/agents/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "p1-agent-routing",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-P1-INTEGRATION-TESTS",
+      "path": "tasks/p1-canonical-system-integration/tests/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "p1-test-index",
+      "owner": "Verification",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-P1-INTEGRATION-AUDITS",
+      "path": "tasks/p1-canonical-system-integration/audits/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "p1-audit-templates",
+      "owner": "Verification",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-P1-INTEGRATION-BRANCHES",
+      "path": "tasks/p1-canonical-system-integration/branches/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "p1-branch-donor-index",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-BRAIN-CONTINUITY",
+      "path": "tasks/p1-canonical-system-integration/workstreams/brain-continuity/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-brain-continuity",
+      "owner": "BrainRuntime",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-GEMINI-GOVERNANCE",
+      "path": "tasks/p1-canonical-system-integration/workstreams/gemini-governance/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-gemini-governance",
+      "owner": "BrainModelGateway + Creator Operations",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-UNIFIED-DIAGNOSTICS",
+      "path": "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-unified-diagnostics",
+      "owner": "Diagnostics + Verification",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-PRIORITY25-RUNTIME",
+      "path": "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-priority25-runtime",
+      "owner": "Owning capability + Verification",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-PUBLIC-RESOLVER",
+      "path": "tasks/p1-canonical-system-integration/workstreams/public-resolver/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-public-resolver",
+      "owner": "Public Channel Resolver",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-P1-STUDIO-CONTROLS",
+      "path": "tasks/p1-canonical-system-integration/workstreams/studio-controls/plan.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "p1-studio-controls",
+      "owner": "Toolbox UI + Studio Controls",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-10-29",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-P1-PHASE0-20261030",
+      "path": "tasks/p1-canonical-system-integration/audits/phase-0-reconciliation-2026-10-30.md",
+      "class": "AUDIT",
+      "status": "ACTIVE",
+      "concern": "live target, donor PR, task identity and current-owner reconciliation",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "0135fa33bf5cd59503c9feecce4977072ef60fec",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-SPEC-P1-CROSS-SYSTEM-IDENTITY",
+      "path": "tasks/p1-canonical-system-integration/identity-map.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "existing typed identity and provenance crosswalk for six canonical systems",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/domains/BRAIN.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-P1-TASK-CROSSWALK",
+      "path": "tasks/p1-canonical-system-integration/task-crosswalk.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "crosswalk P1 workstreams to existing VT task identities",
+      "owner": "Task Authority / Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/architecture/capabilities.json"
+      ]
+    },
+    {
+      "id": "DOC-P1-SKILLS-AND-PLUGINS",
+      "path": "tasks/p1-canonical-system-integration/skills-and-plugins.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration program workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-BRAIN-CONTINUITY-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/brain-continuity/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration brain-continuity workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-BRAIN-CONTINUITY-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/brain-continuity/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration brain-continuity workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-BRAIN-CONTINUITY-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/brain-continuity/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration brain-continuity workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-BRAIN-CONTINUITY-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/brain-continuity/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration brain-continuity workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-GEMINI-GOVERNANCE-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/gemini-governance/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration gemini-governance workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-GEMINI-GOVERNANCE-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/gemini-governance/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration gemini-governance workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-GEMINI-GOVERNANCE-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/gemini-governance/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration gemini-governance workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-GEMINI-GOVERNANCE-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/gemini-governance/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration gemini-governance workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-UNIFIED-DIAGNOSTICS-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration unified-diagnostics workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-UNIFIED-DIAGNOSTICS-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration unified-diagnostics workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-UNIFIED-DIAGNOSTICS-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration unified-diagnostics workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-UNIFIED-DIAGNOSTICS-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/unified-diagnostics/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration unified-diagnostics workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PRIORITY-25-RUNTIME-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration priority-25-runtime workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PRIORITY-25-RUNTIME-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration priority-25-runtime workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PRIORITY-25-RUNTIME-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration priority-25-runtime workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PRIORITY-25-RUNTIME-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/priority-25-runtime/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration priority-25-runtime workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PUBLIC-RESOLVER-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/public-resolver/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration public-resolver workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PUBLIC-RESOLVER-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/public-resolver/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration public-resolver workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PUBLIC-RESOLVER-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/public-resolver/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration public-resolver workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-PUBLIC-RESOLVER-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/public-resolver/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration public-resolver workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-STUDIO-CONTROLS-README",
+      "path": "tasks/p1-canonical-system-integration/workstreams/studio-controls/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration studio-controls workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-STUDIO-CONTROLS-AUDIT-CHECKLIST",
+      "path": "tasks/p1-canonical-system-integration/workstreams/studio-controls/audit-checklist.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration studio-controls workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-STUDIO-CONTROLS-TEST-PLAN",
+      "path": "tasks/p1-canonical-system-integration/workstreams/studio-controls/test-plan.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration studio-controls workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-P1-WORKSTREAMS-STUDIO-CONTROLS-AGENT-BRIEF",
+      "path": "tasks/p1-canonical-system-integration/workstreams/studio-controls/agent-brief.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "P1 canonical integration studio-controls workstream execution packet",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-10-30",
+      "lastEdited": "2026-10-30",
+      "lastAuditedMainSha": "d62d0aa4fcb09515a7b0d636a13fc6ee6f47d5e0",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "DOC-STUDIO-WORK-README",
+      "path": "docs/ui/studio-work/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "studio-controls-work-system-operating-guide",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-06",
+      "lastEdited": "2026-12-06",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-STUDIO-WORK-AGENT-PROMPT",
+      "path": "docs/ui/studio-work/AGENT_PROMPT.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "studio-controls-agent-work-protocol",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-06",
+      "lastEdited": "2026-12-06",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-TASK-INDEX-HTML",
+      "path": "docs/recovery/task-index/ViewTube-Task-Index.html",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "shared-human-agent-task-index-workspace",
+      "owner": "Task Authority + Documentation Governance",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PROGRAM-SOVEREIGN-SYSTEM-MASTER",
+      "path": "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+      "class": "PROGRAM",
+      "status": "ACTIVE",
+      "concern": "sovereign-master-program-journal-and-operating-front-door",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CROWN.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PROGRAM-SOVEREIGN-SYSTEM-UPDATE-PLAN",
+      "path": "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_UPDATE_IMPLEMENTATION_PLAN.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "sovereign-master-system-phase-roadmap-and-acceptance",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CROWN.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-SOVEREIGN-SYSTEM-INITIAL",
+      "path": "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+      "class": "PLAN",
+      "status": "REFERENCE",
+      "concern": "sovereign-system-initial-requirements-baseline",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CONVERSATION_OS.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-SOVEREIGN-AI-AGENT-PROMPT",
+      "path": "docs/governance/SOVEREIGN_AI_AGENT_PROMPT.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "sovereign-agent-session-and-task-index-operation-instructions",
+      "owner": "Conversation & Improvement OS + Task Authority",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/CROWN.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-TASK-INDEX-OPERATING-GUIDE",
+      "path": "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "task-index-workspace-operation-and-authority-boundary",
+      "owner": "Task Authority + Documentation Governance",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/recovery/task-index/PROVENANCE.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-TASK-INDEX-AUTHORITY-BIND",
+      "path": "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "task-index-display-state-to-task-authority-mapping",
+      "owner": "Task Authority",
+      "productionDate": "2026-09-26",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-TASK-INDEX-PROVENANCE",
+      "path": "docs/recovery/task-index/PROVENANCE.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "task-index-canonical-artifact-and-source-lineage",
+      "owner": "Task Authority + Documentation Governance",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CONVERSATION-HANDOFF",
+      "path": "docs/governance/conversation-handoff.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "conversation-handoff-record-schema-contract",
+      "owner": "Conversation & Improvement OS",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CONVERSATION-WORK-LOG",
+      "path": "docs/governance/conversation-work-log.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "conversation-work-log-and-agent-session-schema-contract",
+      "owner": "Conversation & Improvement OS",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-DOMAIN-STUDIO-CONTROLS",
+      "path": "docs/domains/STUDIO_CONTROLS.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "studio-controls-primitives-tokens-catalog-and-visual-certification",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md"
+      ]
+    },
+    {
+      "id": "DOC-DOMAIN-BETA-BRANCH-COLLECTION",
+      "path": "docs/domains/BETA_BRANCH_COLLECTION.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "beta-branch-provenance-feature-preservation-and-selective-integration",
+      "owner": "Beta Branch Collection",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-STUDIO-BRANCH-MATRIX",
+      "path": "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+      "class": "AUDIT",
+      "status": "IN_PROGRESS",
+      "concern": "studio-controls-branch-feature-preservation",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-STUDIO-DONOR-RESOURCE-INDEX",
+      "path": "docs/domains/studio-controls/DONOR_RESOURCE_INDEX.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "studio-master-reconciliation-donor-navigation",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/studio-controls/BRANCH_PRESERVATION_MATRIX.md",
+        "docs/governance/DOCUMENTATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-STUDIO-PR1-PATHS",
+      "path": "docs/domains/studio-controls/PR1_STUDIO_SOURCE_DISPOSITION.md",
+      "class": "AUDIT",
+      "status": "INITIAL / PARTIAL",
+      "concern": "pr1-studio-controls-toolbox-source-path-disposition",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_VALUES_TOKENS_STYLES_SETTINGS_HIERARCHY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BETA-FEATURE-MATRIX",
+      "path": "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+      "class": "AUDIT",
+      "status": "IN_PROGRESS",
+      "concern": "beta-branch-commit-level-feature-preservation",
+      "owner": "Beta Branch Collection",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BETA-PR1-PATHS",
+      "path": "docs/domains/beta-branch-collection/PR1_BETA_SOURCE_DISPOSITION.md",
+      "class": "AUDIT",
+      "status": "INITIAL / PARTIAL",
+      "concern": "pr1-beta-release-account-billing-path-disposition",
+      "owner": "Beta Branch Collection",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-SPEC-STUDIO-CONTROLS-AUTHORING-GUIDE",
+      "path": "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "studio-controls-authoring-procedure",
+      "owner": "Studio Controls",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [
+        "docs/Studio-Controls-Authoring-Guide.md"
+      ],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/ui/STUDIO_CONTROLS_GLOBAL_DEFAULTS_AND_EXCEPTION_INDEX.md",
+        "docs/ui/STUDIO_HUB_COMPONENT_LIBRARY_SOURCE_OF_TRUTH.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-DONOR-STUDIO-CONTROLS-AUTHORING-GUIDE",
+      "path": "docs/Studio-Controls-Authoring-Guide.md",
+      "class": "DONOR",
+      "status": "NEEDS_REVIEW",
+      "concern": "historical-studio-controls-authoring-guidance",
+      "owner": "Studio Controls",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/ui/STUDIO_CONTROLS_AUTHORING_GUIDE.md",
+        "docs/domains/STUDIO_CONTROLS.md"
+      ],
+      "productionDate": "2026-10-13"
+    },
+    {
+      "id": "DOC-AUDIT-MASTER-STUDIO-113-PATH-LEDGER",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_113_PATH_PRESERVATION_LEDGER_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "master-studio-113-path-preservation",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-MASTER-STUDIO-CAPABILITY-HOME",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_CAPABILITY_HOME_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "master-studio-capability-home",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-MASTER-STUDIO-SOURCE",
+      "path": "docs/audits/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_SOURCE_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "studio-source-token-css-reconciliation",
+      "owner": "Studio Controls",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-STUDIO-CALENDAR-PROJECTION",
+      "path": "docs/audits/VIEWTUBE_CALENDAR_PROJECTION_AND_PRIMITIVE_RECONCILIATION_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "studio-calendar-projection-primitives",
+      "owner": "Projects / Calendar",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-RESOURCE-LIBRARY-STUDIO-ROWS",
+      "path": "docs/audits/VIEWTUBE_RESOURCE_LIBRARY_STUDIO_ROW_RECONCILIATION_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "resource-library-studio-row-reconciliation",
+      "owner": "Resource Library",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-ANALYTICS-METRIC-RAIL",
+      "path": "docs/audits/VIEWTUBE_ANALYTICS_METRIC_RAIL_RECONCILIATION_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "analytics-visual-context-metric-rail",
+      "owner": "Analytics",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BRAIN-COMPOSER-DOCK",
+      "path": "docs/audits/VIEWTUBE_BRAIN_COMPOSER_DOCK_RECONCILIATION_AUDIT_2026-11-15.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "brain-composer-dock-reconciliation",
+      "owner": "Brain",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-RESOURCE-VAULT-BRAIN-POSTMERGE",
+      "path": "docs/audits/VIEWTUBE_RESOURCE_VAULT_BRAIN_POST_MERGE_BRANCH_AUDIT_2026-11-16.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "resource-vault-brain-post-merge-branch-audit",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-11-16",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BACKEND-OPERATIONAL-RECONCILIATION",
+      "path": "docs/audits/VIEWTUBE_BACKEND_AND_OPERATIONAL_RECONCILIATION_AUDIT_2026-11-16.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "backend-operational-reconciliation",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-11-16",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-MASTER-STUDIO-RECONCILIATION-HANDOFF",
+      "path": "docs/handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md",
+      "class": "REFERENCE",
+      "status": "NEEDS_REVIEW",
+      "concern": "master-studio-reconciliation-handoff",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-11-15",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-STUDIO-CALENDAR-INTEGRATION-HISTORICAL",
+      "path": "docs/plans/VIEWTUBE_STUDIO_CALENDAR_INTEGRATION_PLAN_2026-10-29.md",
+      "class": "PLAN",
+      "status": "NEEDS_REVIEW",
+      "concern": "historical-studio-calendar-integration",
+      "owner": "Projects / Calendar",
+      "productionDate": "2026-10-29",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/governance/CONVERGENCE.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-BETA-LAUNCH-READINESS",
+      "path": "docs/references/VIEWTUBE_BETA_LAUNCH_READINESS_MASTER_RESOURCE.md",
+      "class": "REFERENCE",
+      "status": "NEEDS_REVIEW",
+      "concern": "beta-launch-readiness-40-initiative-source-reference",
+      "owner": "Integrated Application Program",
+      "productionDate": "2026-11-16",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-PR4-SECTIONED-RECONCILIATION",
+      "path": "docs/handoffs/PR4_SECTIONED_DEFAULT_RECONCILIATION_2026-12-09.md",
+      "class": "AUDIT",
+      "status": "COMPLETE",
+      "concern": "pr4-sectioned-reconciliation-to-default-branch",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERGENCE.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-AI-PLATFORM-PHASE0-20261209",
+      "path": "docs/audits/AI_PLATFORM_MONETIZATION_PHASE_0_RECONCILIATION_2026-12-09.md",
+      "class": "AUDIT",
+      "status": "PARTIAL",
+      "concern": "ai-platform-provider-model-credits-stripe-source-reconciliation",
+      "owner": "AI Platform & Monetization",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "103fccd2561cf19db3deab1f52ad9b6b75d13235",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-AI-PLATFORM-BETA-DONOR-20261209",
+      "path": "docs/audits/AI_PLATFORM_MONETIZATION_BETA_DONOR_PORT_MATRIX_2026-12-09.md",
+      "class": "AUDIT",
+      "status": "REVIEWED",
+      "concern": "ai-credit-reservation-and-usage-donor-selective-port",
+      "owner": "AI Platform & Monetization",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "103fccd2561cf19db3deab1f52ad9b6b75d13235",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/domains/beta-branch-collection/FEATURE_PRESERVATION_MATRIX.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-GEMINI-MODEL-MODERNIZATION-20261209",
+      "path": "docs/audits/GEMINI_MODEL_AND_PROVIDER_MODERNIZATION_INVENTORY_2026-12-09.md",
+      "class": "AUDIT",
+      "status": "PARTIAL",
+      "concern": "gemini-model-provider-sdk-api-and-generation-modernization",
+      "owner": "AI Platform + Gemini Provider Governance",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "b610b6048886e5a7887c85159cbcb9ea6a4ca773",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/domains/BRAIN.md",
+        "docs/architecture/GEMINI_PROVIDER_GOVERNANCE_AND_VERSION_POLICY.md",
+        "docs/architecture/GEMINI_MODEL_CALLSITE_INVENTORY.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-DOMAIN-VAULT",
+      "path": "docs/domains/VAULT.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "creator-asset-import-organization-storage-discovery-management-and-production-handoff",
+      "owner": "Vault Domain",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/Vault.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "docs/architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md",
+        "docs/domains/FEATURES.md",
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-VAULT-CORE",
+      "path": "tasks/viewtube-vault/plan.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "vault-library-import-tags-groups-and-creator-asset-workflow-simplification",
+      "owner": "Vault Domain",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/VAULT.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-VAULT-OVERVIEW",
+      "path": "docs/Vault.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "vault-domain-navigation-overview",
+      "owner": "Vault Domain",
+      "productionDate": "2026-09-26",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/VAULT.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "tasks/viewtube-vault/plan.md"
+      ]
+    },
+    {
+      "id": "DOC-DOMAIN-FEATURES",
+      "path": "docs/domains/FEATURES.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "application-feature-inventory-evidence-reconciliation-and-completion-coordination",
+      "owner": "Features Domain",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/FEATURES_RECONCILIATION.md",
+        "docs/domains/FEATURES_IMPLEMENTATION_PLAN.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/recovery/task-index/ViewTube-Task-Index.html",
+        "docs/architecture/VIEWTUBE_PROJECTS_CONTENTBUILD_WORKFLOW_MASTER_RESOURCE.md",
+        "docs/analytics/VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md",
+        "docs/brain/VIEWTUBE_AI_SYSTEMS_MASTER_RESOURCE.md",
+        "docs/architecture/VIEWTUBE_ASSET_ENGINE_MASTER_RESOURCE.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-FEATURES-RECONCILIATION",
+      "path": "docs/domains/FEATURES_RECONCILIATION.md",
+      "class": "AUDIT",
+      "status": "IN_PROGRESS",
+      "concern": "repository-evidence-and-task-index-crosswalk-for-49-central-features",
+      "owner": "Features Domain",
+      "productionDate": "2026-12-10",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/FEATURES.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/recovery/task-index/PROVENANCE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-FEATURES-IMPLEMENTATION",
+      "path": "docs/domains/FEATURES_IMPLEMENTATION_PLAN.md",
+      "class": "ACTIVE_PLAN",
+      "status": "ACTIVE",
+      "concern": "dependency-aware-completion-and-verification-of-49-repository-evidenced-feature-systems",
+      "owner": "Features Domain",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/FEATURES.md",
+        "docs/domains/FEATURES_RECONCILIATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-DOMAIN-PARTNERSHIPS-STRATEGIC-RESOURCES",
+      "path": "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+      "class": "DOMAIN_AUTHORITY",
+      "status": "ACTIVE",
+      "concern": "partnerships-strategic-resources",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/programs/INTEGRATED_APPLICATION.md",
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/domains/BRAIN.md",
+        "docs/plans/VIEWTUBE_BETA_LAUNCH_PLAN.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-STRATEGIC-RESOURCES-SOURCE-MAP",
+      "path": "docs/domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md",
+      "class": "REFERENCE",
+      "status": "IN_PROGRESS",
+      "concern": "partnerships-strategic-resources-source-provenance",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/BETA_BRANCH_COLLECTION.md",
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-PARTNERSHIPS-STRATEGIC-RESOURCES",
+      "path": "docs/domains/partnerships-and-strategic-resources/IMPLEMENTATION_PLAN.md",
+      "class": "PLAN",
+      "status": "ACTIVE",
+      "concern": "partnerships-strategic-resources-consolidation-and-implementation",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-OPPORTUNITY-REGISTER",
+      "path": "docs/domains/partnerships-and-strategic-resources/OPPORTUNITY_REGISTER.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "verified-external-startup-credits-grants-and-funding-opportunities",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/Account.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-HISTORICAL-RECONCILIATION",
+      "path": "docs/domains/partnerships-and-strategic-resources/HISTORICAL_RECONCILIATION.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "historical-partner-pitch-strategy-and-proposal-source-reconciliation",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-HISTORICAL-SOURCE-SNAPSHOTS",
+      "path": "docs/domains/partnerships-and-strategic-resources/historical/README.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "immutable-historical-partner-pitch-strategy-and-proposal-snapshots",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md"
+      ]
+    },
+    {
+      "id": "DOC-OPS-PARTNERSHIPS-PIPELINE-DATA-ROOM",
+      "path": "docs/domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md",
+      "class": "OPERATIONAL_REFERENCE",
+      "status": "ACTIVE",
+      "concern": "partner-program-application-pipeline-pitch-data-room-and-agreement-readiness",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/SOURCE_INVENTORY.md",
+        "docs/domains/partnerships-and-strategic-resources/OPPORTUNITY_REGISTER.md",
+        "docs/domains/partnerships-and-strategic-resources/HISTORICAL_RECONCILIATION.md",
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/Account.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-BETAWORKS-CAMP-STRATEGY",
+      "path": "docs/domains/partnerships-and-strategic-resources/BETAWORKS_CAMP_APPLICATION_STRATEGY.md",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "betaworks-camp-specific-positioning-application-readiness-and-evidence-plan",
+      "owner": "Partnerships & Strategic Resources",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": "NOT_AUDITED — prepared on partnerships domain working branch",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md",
+        "docs/domains/AI_PLATFORM_AND_MONETIZATION.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-REF-PARTNERSHIPS-BETAWORKS-PARTNER-PITCH",
+      "path": "docs/domains/partnerships-and-strategic-resources/BETAWORKS_PARTNER_PITCH.md",
+      "class": "PARTNER_PITCH",
+      "status": "DRAFT_FOUNDER_REVIEW",
+      "concern": "betaworks-camp-external-partner-pitch",
+      "owner": "Founder + Partnerships & Strategic Resources",
+      "productionDate": "2026-12-10",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/BETAWORKS_CAMP_APPLICATION_STRATEGY.md",
+        "docs/domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-PARTNERSHIPS-BETAWORKS-APPLICATION-READINESS",
+      "path": "docs/domains/partnerships-and-strategic-resources/BETAWORKS_APPLICATION_READINESS_PLAN.md",
+      "class": "PLAN",
+      "status": "ACTIVE",
+      "concern": "betaworks-camp-application-readiness",
+      "owner": "Founder + Partnerships & Strategic Resources",
+      "productionDate": "2026-12-10",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/PARTNERSHIPS_AND_STRATEGIC_RESOURCES.md",
+        "docs/domains/partnerships-and-strategic-resources/BETAWORKS_CAMP_APPLICATION_STRATEGY.md",
+        "docs/domains/partnerships-and-strategic-resources/BETAWORKS_PARTNER_PITCH.md",
+        "docs/domains/partnerships-and-strategic-resources/PIPELINE_AND_DATA_ROOM.md",
+        "docs/domains/partnerships-and-strategic-resources/IMPLEMENTATION_PLAN.md",
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-GEN-RESOURCE-DIRECTORY",
+      "path": "docs/generated/RESOURCE_DIRECTORY.md",
+      "class": "GENERATED",
+      "status": "ACTIVE",
+      "concern": "documentation-resource-directory",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-12-11",
+      "lastEdited": "2026-12-11",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/registry.json",
+        "docs/governance/DOCUMENTATION.md",
+        "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-CONVERSATION-OS-REBUILD-MASTER",
+      "path": "docs/governance/CONVERSATION_OS_REBUILD_MASTER.md",
+      "class": "DONOR",
+      "status": "NEEDS_REVIEW",
+      "concern": "conversation-os-reconstruction-donor",
+      "owner": "Conversation & Improvement OS",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/CONVERSATION_OS.md",
+        "docs/governance/CONVERSATION_HANDOFFS.md",
+        "docs/governance/CROWN.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-DEPENDENCY-MAP",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_DEPENDENCY_MAP.md",
+      "class": "REFERENCE",
+      "status": "NEEDS_REVIEW",
+      "concern": "sovereign-system-dependency-map",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md",
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-RESOURCE-INDEX",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "sovereign-resource-navigation",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-11",
+      "lastEdited": "2026-12-11",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md",
+        "docs/registry.json"
+      ]
+    },
+    {
+      "id": "DOC-GOV-MASTER-SYSTEM-RESOURCE-PLAN",
+      "path": "docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_PLAN.md",
+      "class": "DONOR",
+      "status": "NEEDS_REVIEW",
+      "concern": "historical-resource-rebuild-donor",
+      "owner": "ViewTube Sovereign System Program",
+      "productionDate": "2026-12-09",
+      "lastEdited": "2026-12-09",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VIEWTUBE_SOVEREIGN_SYSTEM_INITIAL_IMPLEMENTATION_PLAN.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-PR-BRANCH-PROVENANCE-AUDIT",
+      "path": "docs/governance/PULL_REQUEST_BRANCH_PROVENANCE_AND_MERGE_HISTORY_2026-12-10.md",
+      "class": "AUDIT",
+      "status": "REFERENCE",
+      "concern": "pr-branch-provenance-audit",
+      "owner": "Repository Governance",
+      "productionDate": "2026-12-10",
+      "lastEdited": "2026-12-10",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/VERIFICATION.md",
+        "docs/governance/CONVERGENCE.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CAPABILITY",
+      "path": "docs/governance/capability.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "capability-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/WORK_OBJECTS.md"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-CONSOLIDATION-MANIFEST",
+      "path": "docs/governance/consolidation-manifest.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "consolidation-manifest-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/registry.json"
+      ]
+    },
+    {
+      "id": "DOC-SCHEMA-DOCUMENT-METADATA",
+      "path": "docs/governance/document-metadata.schema.json",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "document-metadata-schema-contract",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-10-19",
+      "lastEdited": "2026-10-19",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/DOCUMENTATION.md",
+        "docs/registry.json"
+      ]
+    },
+    {
+      "id": "DOC-REF-SOVEREIGN-MODULE-TASKS",
+      "path": "docs/recovery/task-index/sovereign-module-tasks.json",
+      "class": "REFERENCE",
+      "status": "ACTIVE",
+      "concern": "sovereign-master-system-35-task-export-vt-2940-through-vt-2974",
+      "owner": "Task Authority",
+      "productionDate": "2026-12-08",
+      "lastEdited": "2026-12-08",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/recovery/task-index/PROVENANCE.md"
+      ]
+    },
+    {
+      "id": "DOC-GOV-TASK-INDEX-OPERATOR-PROCESSES",
+      "path": "docs/governance/TASK_INDEX_OPERATOR_PROCESSES.md",
+      "class": "SPECIFICATION",
+      "status": "ACTIVE",
+      "concern": "task-index-operator-runbook",
+      "owner": "Task Authority + Documentation Governance",
+      "productionDate": "2026-12-14",
+      "lastEdited": "2026-12-14",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/governance/TASK_AUTHORITY.md",
+        "docs/governance/TASK_INDEX_OPERATING_GUIDE.md",
+        "docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md",
+        "docs/governance/VERIFICATION.md",
+        "docs/recovery/task-index/ViewTube-Task-Index.html"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-TEN-DAY-ENGINEERING",
+      "path": "docs/audits/VIEWTUBE_10_DAY_ENGINEERING_AUDIT_2026-12-18.md",
+      "class": "AUDIT",
+      "status": "NEEDS_REVIEW",
+      "concern": "ten-day-engineering-audit",
+      "owner": "Documentation Governance",
+      "productionDate": "2026-12-18",
+      "lastEdited": "2026-12-18",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/domains/STUDIO_CONTROLS.md",
+        "docs/architecture/PRODUCT_ARCHITECTURE.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-VAULT-SELECTION-ACTIONS-RELOCATION-2026-12-20",
+      "path": "docs/domains/VAULT_SELECTION_ACTIONS_RELOCATION_PLAN_2026-12-20.md",
+      "class": "DECISION_RECORD",
+      "status": "ACTIVE",
+      "concern": "removal-of-global-selection-action-panels-and-contextual-relocation-of-asset-actions",
+      "owner": "Vault Domain",
+      "productionDate": "2026-12-20",
+      "lastEdited": "2026-12-20",
+      "lastAuditedMainSha": null,
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/VAULT.md",
+        "docs/vault/VAULT_ASSET_WORKBENCH_MASTER.md",
+        "tasks/viewtube-vault/plan.md",
+        "docs/governance/VERIFICATION.md"
+      ]
+    },
+    {
+      "id": "DOC-AUDIT-BRAIN-TOOLBOX-XRAY-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md",
+      "class": "AUDIT",
+      "status": "IN_PROGRESS",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/EVIDENCE_SYSTEM_REFERENCE.md",
+        "docs/brain/EVIDENCE_SOURCES_REGISTRY.md",
+        "docs/specifications/PROMPTS.md",
+        "docs/governance/TASK_AUTHORITY.md"
+      ]
+    },
+    {
+      "id": "DOC-PLAN-BRAIN-TOOLBOX-REBUILD-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_DEVELOPMENT_TOOLBOX_REBUILD_BLUEPRINT_2026-12-23.md",
+      "class": "PLAN",
+      "status": "PROPOSED",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md",
+        "docs/brain/EVIDENCE_SYSTEM_REFERENCE.md",
+        "docs/specifications/PROMPTS.md"
+      ]
+    },
+    {
+      "id": "DOC-CHECK-BRAIN-CAPABILITY-ROUTE-REPAIR-2026-12-23",
+      "path": "docs/brain/AI_BRAIN_CAPABILITY_ROUTE_REPAIR_CHECKLIST.md",
+      "class": "CHECKLIST",
+      "status": "IN_PROGRESS",
+      "concern": "brain-development-toolbox",
+      "owner": "Brain / Development Toolbox",
+      "productionDate": "2026-12-23",
+      "lastEdited": "2026-12-23",
+      "lastAuditedMainSha": "fdb57ed61f947884cf191321dc27bd65ec192d9e",
+      "supersedes": [],
+      "relatedAuthorities": [
+        "docs/domains/BRAIN.md",
+        "docs/brain/AI_BRAIN_TOOLBOX_DISCOVERY_AUDIT_2026-12-23.md"
       ]
     }
   ],

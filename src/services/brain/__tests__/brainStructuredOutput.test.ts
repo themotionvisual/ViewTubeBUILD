@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { buildGoldenChannelFixture, restorationRichSpec, emptyChannelSpec } from "../fixtures"
 import { fromStructuredOutput, validateBrainResponse } from "../BrainOrchestrator"
 import type { StructuredBrainModelOutput } from "../../gemini"
+import type { EvidenceRecord } from "../EvidenceRecord"
 
 const createStorage = () => {
  const store = new Map<string, string>()
@@ -27,6 +28,18 @@ const baseOutput = (overrides: Partial<StructuredBrainModelOutput> = {}): Struct
  modules: [],
  actions: ["Rewrite one title"],
  ...overrides,
+})
+
+
+const promptEvidenceRecord = (id: string, value: number): EvidenceRecord => ({
+ id,
+ owner: "analytics-canon",
+ sourceRef: "channel_summary",
+ metric: id === "record-views" ? "views" : "clickThroughRate",
+ value,
+ freshness: "fresh",
+ epistemicState: "OBSERVED",
+ provenance: { evidenceIds: ["source-1"] },
 })
 
 describe("structured model output -> CreatorBrainResponse", () => {
@@ -78,6 +91,40 @@ describe("structured model output -> CreatorBrainResponse", () => {
   )
  })
 
+
+ it("keeps claim-to-evidence links only when claims are verbatim and IDs belong to the supplied prompt manifest", () => {
+  const snapshot = buildGoldenChannelFixture(restorationRichSpec).snapshot
+  const output = baseOutput({
+   keyInsight: "Views increased to 12,400 after the title change.",
+   body: "CTR reached 6.8% in the latest window. CTR fell by -12.4%.",
+   claimEvidence: [
+    { claim: "Views increased to 12,400 after the title change.", evidenceIds: ["record-views", "not-in-prompt"] },
+    { claim: "This sentence is not in the response: 12,400.", evidenceIds: ["record-views"] },
+    { claim: "CTR reached 6.8% in the latest window.", evidenceIds: ["record-window"] },
+    { claim: "CTR fell by -12.4%.", evidenceIds: ["record-negative"] },
+   ],
+  } as Partial<StructuredBrainModelOutput>)
+
+  const response = fromStructuredOutput(output, snapshot, [promptEvidenceRecord("record-views", 12400), promptEvidenceRecord("record-window", 6.8), promptEvidenceRecord("record-negative", -12.4)])
+
+  expect(response.claimEvidence).toEqual([
+   { claim: "Views increased to 12,400 after the title change.", evidenceIds: ["record-views"], verification: "direct_value_match" },
+   { claim: "CTR reached 6.8% in the latest window.", evidenceIds: ["record-window"], verification: "direct_value_match" },
+   { claim: "CTR fell by -12.4%.", evidenceIds: ["record-negative"], verification: "direct_value_match" },
+  ])
+ })
+
+ it("drops claim links when linked evidence values do not match the numeric claim", () => {
+  const snapshot = buildGoldenChannelFixture(restorationRichSpec).snapshot
+  const output = baseOutput({
+   keyInsight: "Views reached 9,999.",
+   claimEvidence: [{ claim: "Views reached 9,999.", evidenceIds: ["record-views"] }],
+  } as Partial<StructuredBrainModelOutput>)
+
+  const response = fromStructuredOutput(output, snapshot, [promptEvidenceRecord("record-views", 12400)])
+  expect(response.claimEvidence).toBeUndefined()
+ })
+
  it("rejects invented numbers inside structured data via the number guard", () => {
   const snapshot = buildGoldenChannelFixture(emptyChannelSpec).snapshot
   const output = baseOutput({
@@ -127,5 +174,44 @@ describe("structured model output -> CreatorBrainResponse", () => {
   })
   const response = fromStructuredOutput(output, snapshot)
   expect(response.modules?.[0]?.data).toBeUndefined()
+ })
+
+ it("fails closed when the model output mode does not match the requested task", () => {
+  const snapshot = buildGoldenChannelFixture(restorationRichSpec).snapshot
+  const response = fromStructuredOutput(baseOutput({
+   mode: "analytics_diagnosis",
+   keyInsight: "The channel has a clear opportunity.",
+   body: "Review the latest videos.",
+  }), snapshot)
+
+  const evaluation = validateBrainResponse({
+   response,
+   snapshot,
+   expectedMode: "creator_asset_draft",
+  })
+
+  expect(evaluation.passed).toBe(false)
+  expect(evaluation.repairReasons.some((reason) => reason.includes("does not match"))).toBe(true)
+ })
+
+ it("requires audience insight answers to include a finding, usable language, and an evidence boundary", () => {
+  const snapshot = buildGoldenChannelFixture(restorationRichSpec).snapshot
+  const incomplete = fromStructuredOutput(baseOutput({
+   mode: "audience_insight",
+   keyInsight: "Your audience is interested in restoration.",
+   body: "This could be a useful direction.",
+   actions: ["Make more videos."],
+  }), snapshot)
+
+  const evaluation = validateBrainResponse({
+   response: incomplete,
+   snapshot,
+   expectedMode: "audience_insight",
+  })
+
+  expect(evaluation.passed).toBe(false)
+  expect(evaluation.repairReasons).toContain(
+   "Answer the audience-language task with an audience finding, concrete language guidance, and an evidence boundary.",
+  )
  })
 })

@@ -1,9 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { generatePerfectReply, recommendVideoForComment } from "../../services/gemini"
+import { draftCommentReply, recommendVideoForComment } from "../../services/brain/commentEngagement"
 import { fetchAllSimpleCommentThreads, fetchSimpleOwnedVideo, postSimpleCommentReply, toSimpleVideoDetails } from "../../services/simpleYouTubeApi"
 import { readBrainUserControls } from "../../services/brain/BrainUserControls"
 import type { CommentResponderController, CommentResponderTab, CreatorEngagementContext } from "./types"
+import { audiencePulseSignalToBrainClaim, buildAudiencePulseSignals, projectCommentThreadsToAudienceFeedback } from "./audiencePulse"
+import { buildAudiencePulseProposalPacket } from "./audiencePulseHandoff"
+import { loadViewTubeActionPacket, persistViewTubeActionPacket } from "../../services/viewTubeToolChains"
 
 export const resolveSuggestedVideoId = (
  suggestedVideoId: unknown,
@@ -35,6 +38,7 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
  const [currentIndex, setCurrentIndex] = useState(0)
  const [fetchedVideoData, setFetchedVideoData] = useState<Record<string, any>>({})
  const [inboundImageUrl, setInboundImageUrl] = useState<string | null>(null)
+ const [proposedAudienceSignalIds, setProposedAudienceSignalIds] = useState<Set<string>>(new Set())
  const fetchedRef = useRef<Record<string, any>>({})
  const metadataInFlight = useRef(new Set<string>())
  const requestGeneration = useRef(0)
@@ -125,6 +129,33 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
   return () => window.removeEventListener("vt_dashboard_generated_image", onBridge as EventListener)
  }, [])
 
+ const audienceSignals = useMemo(
+  () => buildAudiencePulseSignals(projectCommentThreadsToAudienceFeedback(threads, context.channelId)),
+  [context.channelId, threads],
+ )
+ const audienceEvidenceClaims = useMemo(
+  () => audienceSignals.map(audiencePulseSignalToBrainClaim),
+  [audienceSignals],
+ )
+
+ const isAudienceSignalProposed = (signalId: string): boolean => {
+  const signal = audienceSignals.find((candidate) => candidate.id === signalId)
+  const packet = signal ? buildAudiencePulseProposalPacket(signal) : null
+  return Boolean(packet && (proposedAudienceSignalIds.has(packet.id) || loadViewTubeActionPacket(packet.id)))
+ }
+
+ const proposeAudienceSignal = (signalId: string): boolean => {
+  const signal = audienceSignals.find((candidate) => candidate.id === signalId)
+  if (!signal) return false
+  const packet = buildAudiencePulseProposalPacket(signal)
+  if (!packet) return false
+
+  // Stable packet IDs include the evidence snapshot, so repeat clicks dedupe but
+  // a refreshed signal with new evidence can be proposed as a new review packet.
+  if (!loadViewTubeActionPacket(packet.id)) persistViewTubeActionPacket(packet)
+  setProposedAudienceSignalIds((current) => new Set(current).add(packet.id))
+  return true
+ }
  const partitions = useMemo(() => partitionCommentThreads(threads, context.channelId), [context.channelId, threads])
  const unreplied = partitions.unreplied
  const replied = partitions.replied
@@ -149,7 +180,7 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
   return { sourceVideoId, sourceTitle, candidateVideos }
  }
 
- const draftReply = async () => {
+ const draftReply = async (mode: "generate" | "refine" = "refine") => {
   if (!currentThread) return
   const controls = readBrainUserControls()
   if (!controls.allowComments) {
@@ -161,14 +192,13 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
   try {
    const comment = currentThread.snippet.topLevelComment.snippet
    const { sourceVideoId, sourceTitle, candidateVideos } = sourceVideoContext()
-   const result = await generatePerfectReply(
-    `${comment.textOriginal}\n\nThis comment was left on: "${sourceTitle}". If recommending another video, choose a DIFFERENT video and only when it genuinely helps the viewer.`,
-    comment.authorDisplayName.replace(/@/g, ""),
-    context.channelName || "Content Creation",
-    candidateVideos.map((video) => ({ title: video.title, id: video.videoId })),
-    context.brain,
-    replyText[currentId]?.trim() || "",
-   )
+   const result = await draftCommentReply({
+    commentText: `${comment.textOriginal}\n\nThis comment was left on: "${sourceTitle}". If recommending another video, choose a DIFFERENT video and only when it genuinely helps the viewer.`,
+    authorName: comment.authorDisplayName.replace(/@/g, ""),
+    channelContext: context.channelName || "Content Creation",
+    availableVideos: candidateVideos.map((video) => ({ title: video.title, id: video.videoId })),
+    existingReply: mode === "refine" ? replyText[currentId]?.trim() || "" : "",
+   })
    const suggestedVideoId = resolveSuggestedVideoId(result.suggestedVideoId, candidateVideos, sourceVideoId)
    const reply = suggestedVideoId
     ? `${result.reply}\n\nCheck this out for more details: https://youtu.be/${suggestedVideoId}`
@@ -195,11 +225,10 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
     setError("No other channel videos are available to recommend.")
     return
    }
-   const recommendation = await recommendVideoForComment(
-    `${comment.textOriginal}\n\nSOURCE VIDEO: "${sourceTitle}". Recommend a DIFFERENT creator-owned video only if it meaningfully answers or extends what this viewer wants.`,
-    candidateVideos.map((video) => ({ title: video.title, id: video.videoId })),
-    context.brain,
-   )
+   const recommendation = await recommendVideoForComment({
+    commentText: `${comment.textOriginal}\n\nSOURCE VIDEO: "${sourceTitle}". Recommend a DIFFERENT creator-owned video only if it meaningfully answers or extends what this viewer wants.`,
+    availableVideos: candidateVideos.map((video) => ({ title: video.title, id: video.videoId })),
+   })
    const suggestedVideoId = resolveSuggestedVideoId(
     recommendation.recommendedVideoId,
     candidateVideos,
@@ -237,7 +266,7 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
  }
 
  return {
-  tab, setTab, loading, error, threads, displayThreads, currentThread, currentIndex: safeIndex, setCurrentIndex,
+  tab, setTab, loading, error, threads, audienceSignals, audienceEvidenceClaims, isAudienceSignalProposed, proposeAudienceSignal, displayThreads, currentThread, currentIndex: safeIndex, setCurrentIndex,
   replyText: currentId ? replyText[currentId] || "" : "",
   setReplyText: (value) => currentId && setReplyTextById((current) => ({ ...current, [currentId]: value })),
   generating: generatingIds.has(currentId), fetchedVideoData, inboundImageUrl,

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { readDiagnostics } from "../diagnostics"
 import {
  applyPlanToEntitlement,
+ createBillingPortalSession,
  canAffordAiTokensFromState,
  consumeEntitlementTokens,
  createDefaultEntitlement,
@@ -13,6 +15,7 @@ import {
  setCustomReferralCodeOnce,
  writeStoredEntitlement,
  tierAtLeast,
+ TOPUP_DEFINITIONS,
 } from "../billingEntitlement"
 
 const createLocalStorageMock = () => {
@@ -33,6 +36,7 @@ const createLocalStorageMock = () => {
 
 describe("billing entitlement runtime", () => {
  beforeEach(() => {
+  vi.unstubAllGlobals()
   const localStorageMock = createLocalStorageMock()
   Object.defineProperty(globalThis, "localStorage", {
    configurable: true,
@@ -40,6 +44,15 @@ describe("billing entitlement runtime", () => {
    value: localStorageMock,
   })
   vi.restoreAllMocks()
+ })
+
+ it("exposes only the fixed governed AI credit packs", () => {
+  expect(TOPUP_DEFINITIONS).toEqual([
+   { sku: "pack_10", priceUsd: 10, creditAmount: 1_000 },
+   { sku: "pack_25", priceUsd: 25, creditAmount: 2_750 },
+   { sku: "pack_50", priceUsd: 50, creditAmount: 5_500 },
+   { sku: "pack_100", priceUsd: 100, creditAmount: 12_500 },
+  ])
  })
 
  it("maps tier ordering correctly", () => {
@@ -171,4 +184,80 @@ describe("billing entitlement runtime", () => {
   expect(next.referralCode).toBe("CUSTOM77")
   expect(next.referralCodeLocked).toBe(true)
  })
+ it("reports billing portal failures with safe entitlement diagnostics", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "Billing portal unavailable" }), {
+   status: 503,
+   headers: { "Content-Type": "application/json" },
+  })))
+
+  await expect(createBillingPortalSession("https://viewtube.example/settings?panel=billing"))
+   .rejects.toThrow("Billing portal unavailable")
+
+  const entry = readDiagnostics().filter((item) => item.tag === "account-billing:billing_portal_failed").at(-1)
+  expect(entry?.details).toMatchObject({
+   source: "billing-entitlement",
+   subsystem: "account",
+   kind: "billing_portal",
+   status: "failed",
+   expected: "Billing portal session is created",
+   actual: "Billing portal request failed (HTTP 503)",
+   recommendedActions: [
+    "Confirm the account session is valid",
+    "Check billing API availability and configuration",
+    "Review the provider response status without logging payment data",
+   ],
+  })
+  expect(JSON.stringify(entry?.details)).not.toContain("Billing portal unavailable")
+ })
+
+
+ it("reports checkout-session failures without recording provider error text or redirect URLs", async () => {
+  vi.stubGlobal("window", { location: { origin: "https://billing.example" } })
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "private provider detail" }), {
+   status: 503,
+   headers: { "Content-Type": "application/json" },
+  })))
+
+  const { createCheckoutSession } = await import("../billingEntitlement")
+  await expect(createCheckoutSession({
+   planId: "creator_plus",
+   successUrl: "https://viewtube.example/success?private=1",
+   cancelUrl: "https://viewtube.example/cancel?private=1",
+  })).rejects.toThrow(/Billing server unavailable/)
+
+  const entry = readDiagnostics().filter((item) => item.tag === "account-billing:checkout_session_failed").at(-1)
+  expect(entry?.details).toMatchObject({
+   source: "billing-entitlement",
+   subsystem: "account",
+   kind: "checkout_session",
+   status: "failed",
+   expected: "Billing checkout session is created",
+   actual: "Checkout request failed (HTTP 503)",
+  })
+  const details = JSON.stringify(entry?.details)
+  expect(details).not.toContain("private provider detail")
+  expect(details).not.toContain("private=1")
+ })
+
+ it("reports entitlement fetch failures with a safe HTTP status", async () => {
+  vi.stubGlobal("window", { location: { origin: "https://billing.example" } })
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "private account detail" }), {
+   status: 502,
+   headers: { "Content-Type": "application/json" },
+  })))
+
+  const { fetchEntitlementFromServer } = await import("../billingEntitlement")
+  await expect(fetchEntitlementFromServer()).rejects.toThrow("Failed to fetch entitlement (502)")
+
+  const entry = readDiagnostics().filter((item) => item.tag === "account-billing:entitlement_fetch_failed").at(-1)
+  expect(entry?.details).toMatchObject({
+   source: "billing-entitlement",
+   subsystem: "account",
+   kind: "entitlement_fetch",
+   status: "failed",
+   actual: "Entitlement request failed (HTTP 502)",
+  })
+  expect(JSON.stringify(entry?.details)).not.toContain("private account detail")
+ })
+
 })

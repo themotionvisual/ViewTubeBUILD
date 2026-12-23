@@ -50,7 +50,9 @@ export interface UnifiedAccountSnapshot {
     contentOwnerSelectionRequired: boolean
   }
   onboarding: {
-    status: "not_started" | "in_progress" | "complete"
+    // "skipped" is a real terminal state: the creator finished onboarding by
+    // choosing sample data rather than connecting a channel (task 16).
+    status: "not_started" | "in_progress" | "complete" | "skipped"
     nextStep: string | null
   }
   billing: {
@@ -191,6 +193,7 @@ export const sanitizeInternalReturnTo = (value: string | null | undefined): stri
     const allowed = [
       "/", "/account", "/settings", "/subscribe", "/studio", "/performance",
       "/local-analytics", "/vt-sync-local", "/ai-brain", "/editor", "/projects",
+      "/vault", "/resources", "/graphs", "/research-lab", "/about",
       "/data-transparency", "/video-publisher", "/media-analyzer", "/seo-generator",
       "/hook-generator", "/reference-studio", "/user-guide",
     ]

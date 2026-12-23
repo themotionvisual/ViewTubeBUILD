@@ -13,16 +13,25 @@ import type {
 } from "../types"
 import {
  getAIBrainConversationTurnDB,
+ getAIBrainConversationThreadDB,
  listAIBrainConversationThreadsDB,
  listAIBrainConversationTurnsDB,
  saveAIBrainConversationThreadDB,
- saveAIBrainConversationTurnDB,
+ saveAIBrainConversationTurnDB as persistAIBrainConversationTurnDB,
 } from "./brain/Persistence"
 import {
  buildConversationAnalyticDigest,
  captureAIBrainLearningEvent,
 } from "./aiBrainSelfImprovement"
 import type { AIBrainContextSnapshot } from "./aiBrainCommandInterface"
+import { buildBrainProfileCoverageItems } from "./brain/profileCoverage"
+
+export const AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT = "vt_brain_conversation_turn_updated"
+
+const saveAIBrainConversationTurnDB = async (turn: AIBrainConversationTurn): Promise<void> => {
+ await persistAIBrainConversationTurnDB(turn)
+ if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(AIBRAIN_CONVERSATION_TURN_UPDATED_EVENT, { detail: turn }))
+}
 
 const nowIso = () => new Date().toISOString()
 
@@ -35,6 +44,34 @@ const makeId = (prefix: string): string => {
 }
 
 const clean = (value: unknown): string => String(value || "").replace(/\s+/g, " ").trim()
+
+export const reconcileBrainLearningQuestions = (
+ questions: CreatorBrainLearningQuestion[],
+ savedAnswers: AIBrainQuestionAnswer[],
+ reopenedQuestionIds: string[] = [],
+): CreatorBrainLearningQuestion[] => {
+ const reopened = new Set(reopenedQuestionIds)
+ const validAnswers = savedAnswers.filter((answer) =>
+  clean(answer.answer) &&
+  !["outdated", "superseded", "rejected"].includes(answer.status || "confirmed") &&
+  !/\b(outdated|superseded|rejected)\b/i.test(answer.answer),
+ )
+ return questions.filter((question) => {
+  if (reopened.has(question.id)) return true
+  const exactAnswer = validAnswers.some((answer) =>
+   answer.questionId === question.id ||
+   (clean(answer.question).toLowerCase() === clean(question.question).toLowerCase() && answer.category === question.category),
+  )
+  if (exactAnswer) return false
+
+  // Preference questions remain answered across regenerated prompt IDs. Facts stay
+  // question-specific because one saved channel fact must not suppress other facts.
+  if (["creator_goal", "content_style", "audience_insight"].includes(question.category)) {
+   return !validAnswers.some((answer) => answer.category === question.category)
+  }
+  return true
+ })
+}
 
 const THREAD_HINT_KEY = (channelId?: string | null): string =>
  `vt_ai_brain_thread_seen_${channelId || "default"}`
@@ -70,7 +107,7 @@ const summarizeThread = (turns: AIBrainConversationTurn[]): string =>
  turns
   .filter((turn) => turn.status !== "pending")
   .slice(-4)
-  .map((turn) => `${turn.userText}: ${turn.response?.keyInsight || turn.assistantText}`)
+  .map((turn) => `${turn.rawUserMessage ?? turn.userText}: ${turn.response?.keyInsight || turn.assistantText}`)
   .join(" ")
   .slice(0, 1400)
 
@@ -114,10 +151,6 @@ export const buildCreatorGrowthContext = (
   .filter((entry) => ["creator_goal", "content_style", "channel_fact", "preference"].includes(entry.category))
   .map((entry) => sanitizeCreatorFacingBrainCopy(entry.summary))
   .slice(0, 8)
- const profileScore =
-  snapshot.inferredProfile.status === "ready" ? 88
-  : profileReady ? Math.min(78, 38 + snapshot.inferredProfile.topicClusters.length * 5 + Math.min(20, snapshot.inferredProfile.videoCount / 50))
-  : 24
  const currentGoal = snapshot.brain.futureStateMap || firstOr(learnedFacts, "Pick one measurable channel goal for this month.")
  const topPatterns = snapshot.inferredProfile.successDrivers.length
   ? snapshot.inferredProfile.successDrivers.map(sanitizeCreatorFacingBrainCopy)
@@ -133,9 +166,12 @@ export const buildCreatorGrowthContext = (
   profileReady ? "Turn the strongest profile lane into one repeatable upload idea." : "Answer one profile question so the Brain can rank opportunities.",
   "Improve one title, hook, thumbnail promise, or end screen today.",
  ]
+ const profileCoverage = buildBrainProfileCoverageItems(snapshot).map(({ id, label, complete }) => ({ id, label, complete }))
+ const confirmedProfileChecks = profileCoverage.filter((item) => item.complete).length
+ const incompleteProfileChecks = profileCoverage.filter((item) => !item.complete).map((item) => item.label)
 
  return {
-  profileConfidenceScore: Math.round(profileScore),
+  profileCoverage,
   currentGoal,
   inferredNiche: snapshot.inferredProfile.niche || "Channel niche still needs stronger creator confirmation.",
   contentPillars: pillars,
@@ -165,10 +201,10 @@ export const buildCreatorGrowthContext = (
   recentConversationFacts: recentFacts,
   capabilities: [
    {
-    id: "profile_confidence",
-    label: "Channel Profile Read",
-    status: statusFor(profileReady, snapshot.inferredProfile.videoCount > 0),
-    summary: profileReady ? "The Brain has enough channel evidence to start with inferred lanes before asking confirmation questions." : "The Brain can still help, but creator confirmation will make recommendations sharper.",
+    id: "profile_coverage",
+    label: "Profile Coverage Checklist",
+    status: statusFor(profileCoverage.length > 0 && confirmedProfileChecks === profileCoverage.length, confirmedProfileChecks > 0),
+    summary: `${confirmedProfileChecks} of ${profileCoverage.length} profile checks confirmed${incompleteProfileChecks.length ? `; still to confirm: ${incompleteProfileChecks.join(", ")}` : ""}.`,
    },
    {
     id: "creator_confirmation",
@@ -231,7 +267,24 @@ export const buildCreatorGrowthContext = (
 export const formatCreatorGrowthModules = (
  response: CreatorBrainResponse,
  growthContext: CreatorGrowthContext,
+ requestText = "",
 ): AIBrainAnswerModule[] => {
+ const request = clean(requestText).toLowerCase()
+ const asksForPlan = /\b(plan|strategy|roadmap|priorit(?:y|ies)|next steps|recommend|what should i|how can i improve|help me grow|30[- ]day|weekly|daily|action plan|steps to)\b/.test(request)
+ const asksForDiagnosis = /\b(diagnos|why (?:are|did|do|is|has|have)|what caused|what changed|root cause|drop|spike|decline|performance|revenue|rpm|ctr|retention|traffic source|analytics)\b/.test(request)
+ const isAssetRequest = response.mode === "creator_asset_draft"
+ const isDiagnosis = response.mode === "analytics_diagnosis" || response.mode === "revenue_levers" || asksForDiagnosis
+ const isStrategyIntent = asksForPlan || [
+  "strategy_brief",
+  "goal_coach",
+  "publishing_checklist",
+  "video_idea_sprint",
+  "seo_keyword_plan",
+  "journal_reflection",
+ ].includes(response.mode)
+ const isDirectFactualQuestion = /^(what|who|when|where|which|how many|how much|is|are|does|do|can|did)\b/.test(request) &&
+  !asksForPlan && !asksForDiagnosis && !isAssetRequest
+
  const modules: AIBrainAnswerModule[] = response.modules?.length ? response.modules : (response.sections || []).map((section) => ({
   id: section.id,
   title: section.title,
@@ -246,10 +299,20 @@ export const formatCreatorGrowthModules = (
    body: sanitizeCreatorFacingBrainCopy(item.body),
   }))
   .filter((item) => !/profile confidence|growth read|content opportunity|what the brain learned|best next action|seo queue/i.test(item.title))
+  .filter((item) => {
+   const title = item.title.toLowerCase()
+   if (/30-day goal path/.test(title)) return isStrategyIntent
+   if (/why this is happening/.test(title)) return isDiagnosis || isStrategyIntent
+   return true
+  })
 
- if (response.mode === "creator_asset_draft" && cleaned.length) return cleaned.slice(0, 4)
-
+ // Asset requests should return the asset itself. Factual answers should stay direct.
+ // Diagnosis keeps only supplied evidence/caveat modules; it must not inherit a plan.
+ if (isAssetRequest) return cleaned.slice(0, 4)
+ if (isDiagnosis) return cleaned.slice(0, 4)
+ if (isDirectFactualQuestion) return cleaned.slice(0, 2)
  if (cleaned.length >= 2) return cleaned.slice(0, 4)
+ if (!isStrategyIntent) return cleaned.slice(0, 4)
 
  const topPattern = firstOr(growthContext.topPerformerPatterns, firstOr(growthContext.contentPillars, growthContext.inferredNiche))
  const goal = sanitizeCreatorFacingBrainCopy(growthContext.currentGoal)
@@ -279,6 +342,45 @@ export const formatCreatorGrowthModules = (
   },
  ]
  return fallbackModules.slice(0, 3)
+}
+
+/** Read a canonical saved turn without creating a second persistence path. */
+export const getAIBrainConversationTurn = async (turnId: string): Promise<AIBrainConversationTurn | null> =>
+ getAIBrainConversationTurnDB(turnId)
+
+/** Append a local interaction receipt to the canonical turn metadata in IndexedDB. */
+export const recordAIBrainTurnInteraction = async (
+ turnId: string,
+ event: { type: string; direction: "inbound" | "outbound" | "local"; detail?: Record<string, unknown> },
+): Promise<AIBrainConversationTurn> => {
+ const existing = await getAIBrainConversationTurnDB(turnId)
+ if (!existing) throw new Error(`AI Brain turn not found: ${turnId}`)
+ const currentLog = Array.isArray(existing.metadata?.interactionLog)
+  ? existing.metadata.interactionLog as Array<Record<string, unknown>>
+  : []
+ const receipt = {
+  id: makeId("brain_interaction"),
+  type: event.type,
+  direction: event.direction,
+  at: nowIso(),
+  ...(event.detail || {}),
+ }
+ const detail = event.detail || {}
+ const snapshot = detail.modelInputSnapshot
+ const rootSnapshotUpdates = event.type === "model_input_snapshot"
+  && !existing.metadata?.originalModelInputSnapshot
+  && snapshot
+  ? { originalModelInputSnapshot: snapshot }
+  : event.type === "retry_model_input_snapshot" && snapshot
+   ? { latestRetryModelInputSnapshot: snapshot }
+   : {}
+ const updated: AIBrainConversationTurn = {
+  ...existing,
+  updatedAt: nowIso(),
+  metadata: { ...(existing.metadata || {}), ...rootSnapshotUpdates, interactionLog: [...currentLog, receipt] },
+ }
+ await saveAIBrainConversationTurnDB(updated)
+ return updated
 }
 
 export const saveAIBrainConversationTurn = async (input: {
@@ -320,6 +422,27 @@ export const beginAIBrainTurn = async (input: {
  const threadId = defaultThreadId(channelId)
  const existingThread = (await listAIBrainConversationThreadsDB(channelId))
   .find((thread) => thread.id === threadId)
+ const suppliedInteractionLog = Array.isArray(input.metadata?.interactionLog)
+  ? input.metadata.interactionLog as Array<Record<string, unknown>>
+  : []
+ const hasInputReceipt = suppliedInteractionLog.some((event) =>
+  event.type === "creator_input" && event.direction === "inbound" && event.text === input.userText,
+ )
+ const source = String(input.metadata?.source || "")
+ const inboundType = source === "feedback"
+  ? "creator_feedback"
+  : source === "question_module"
+   ? "creator_answer"
+   : "creator_input"
+ const interactionLog = hasInputReceipt
+  ? suppliedInteractionLog
+  : [...suppliedInteractionLog, {
+   id: makeId("brain_interaction"),
+   type: inboundType,
+   direction: "inbound",
+   at: createdAt,
+   text: input.userText,
+  }]
  const turn: AIBrainConversationTurn = {
   id: makeId("ai_brain_turn"),
   threadId,
@@ -327,12 +450,14 @@ export const beginAIBrainTurn = async (input: {
   createdAt,
   updatedAt: createdAt,
   status: "pending",
-  userText: sanitizeCreatorFacingBrainCopy(input.userText),
+  rawUserMessage: input.userText,
+  displayUserMessage: sanitizeCreatorFacingBrainCopy(input.userText),
+  userText: input.userText,
   assistantText: "",
   answerModules: [],
   questionAnswers: [],
   learningEntryIds: [],
-  metadata: input.metadata,
+  metadata: { ...(input.metadata || {}), interactionLog },
  }
  const thread: AIBrainConversationThread = existingThread || {
   id: threadId,
@@ -350,6 +475,63 @@ export const beginAIBrainTurn = async (input: {
  markAIBrainThreadSeen(channelId)
  return turn
 }
+
+export const retryAIBrainTurn = async (
+ turnId: string,
+ options: { mode?: "saved" | "fresh"; evidenceIds?: string[] } = {},
+): Promise<AIBrainConversationTurn> => {
+ const existing = await getAIBrainConversationTurnDB(turnId)
+ if (!existing) throw new Error(`AI Brain turn not found: ${turnId}`)
+ if (existing.status !== "interrupted") {
+  throw new Error(`Only interrupted AI Brain turns can be retried: ${turnId}`)
+ }
+
+ const updatedAt = nowIso()
+ const retryCount = Number(existing.metadata?.retryCount || 0) + 1
+ const mode = options.mode || "saved"
+ const retryAttempts = Array.isArray(existing.metadata?.retryAttempts)
+  ? existing.metadata.retryAttempts as Array<Record<string, unknown>>
+  : []
+ const interactionLog = Array.isArray(existing.metadata?.interactionLog)
+  ? existing.metadata.interactionLog as Array<Record<string, unknown>>
+  : []
+ const retryEvent = {
+  id: makeId("brain_interaction"),
+  type: "generation_retry",
+  direction: "local",
+  at: updatedAt,
+  evidenceMode: mode,
+  evidenceIds: (options.evidenceIds || []).slice(0, 100),
+ }
+ const turn: AIBrainConversationTurn = {
+  ...existing,
+  updatedAt,
+  status: "pending",
+  assistantText: "",
+  response: undefined,
+  answerModules: [],
+  citations: undefined,
+  evaluation: undefined,
+  metadata: {
+   ...(existing.metadata || {}),
+   retryCount,
+   lastRetryAt: updatedAt,
+   retryEvidenceMode: mode,
+   retryAttempts: [...retryAttempts, { ...retryEvent }],
+   interactionLog: [...interactionLog, retryEvent],
+  },
+ }
+ await saveAIBrainConversationTurnDB(turn)
+
+ const thread = await getAIBrainConversationThreadDB(existing.threadId)
+ if (thread) {
+  thread.updatedAt = updatedAt
+  thread.selectedTurnId = existing.id
+  await saveAIBrainConversationThreadDB(thread)
+ }
+ return turn
+}
+
 
 export const completeAIBrainTurn = async (input: {
  turnId: string
@@ -369,10 +551,28 @@ export const completeAIBrainTurn = async (input: {
  const updatedAt = nowIso()
  const digest: AIBrainConversationDigest = buildConversationAnalyticDigest({
   channelId: existing.channelId,
-  userText: existing.userText,
+  userText: existing.rawUserMessage ?? existing.userText,
   response: input.response || input.assistantText,
   learningEntryIds: input.learningEntryIds || existing.learningEntryIds,
  })
+ const existingMetadata = existing.metadata || {}
+ const mergedMetadata = { ...existingMetadata, ...(input.metadata || {}) }
+ const interactionLog = Array.isArray(existingMetadata.interactionLog)
+  ? existingMetadata.interactionLog as Array<Record<string, unknown>>
+  : []
+ const outboundEvent = {
+  id: makeId("brain_interaction"),
+  type: "assistant_response",
+  direction: "outbound",
+  at: updatedAt,
+  status: input.status,
+  text: input.assistantText,
+  responseId: input.response?.id || null,
+  evidenceIds: Array.isArray(mergedMetadata.evidenceIds) ? mergedMetadata.evidenceIds : [],
+  promptEvidenceRecordIds: Array.isArray(mergedMetadata.promptEvidenceRecordIds) ? mergedMetadata.promptEvidenceRecordIds : [],
+  creatorAnswerEvidenceRecordIds: Array.isArray(mergedMetadata.creatorAnswerEvidenceRecordIds) ? mergedMetadata.creatorAnswerEvidenceRecordIds : [],
+  evidenceIntegrityStatus: typeof mergedMetadata.evidenceIntegrityStatus === "string" ? mergedMetadata.evidenceIntegrityStatus : "recorded_with_turn_metadata",
+ }
  const turn: AIBrainConversationTurn = {
   ...existing,
   updatedAt,
@@ -386,7 +586,7 @@ export const completeAIBrainTurn = async (input: {
   citations: input.citations,
   evaluation: input.evaluation,
   digest,
-  metadata: { ...(existing.metadata || {}), ...(input.metadata || {}) },
+  metadata: { ...mergedMetadata, interactionLog: [...interactionLog, outboundEvent] },
  }
  await saveAIBrainConversationTurnDB(turn)
 
@@ -421,6 +621,8 @@ export const resumeAIBrainThread = async (
   .filter((turn) => !turn.threadId || turn.threadId === threadId)
   .map((turn) => ({
    ...turn,
+   rawUserMessage: turn.rawUserMessage ?? turn.userText,
+   displayUserMessage: turn.displayUserMessage ?? turn.userText,
    threadId: turn.threadId || threadId,
    updatedAt: turn.updatedAt || turn.createdAt,
    status: turn.status || "complete" as const,
@@ -470,6 +672,8 @@ export const listAIBrainConversationTurns = async (input: {
  const turns = await listAIBrainConversationTurnsDB(input.channelId)
  return turns.map((turn) => ({
   ...turn,
+  rawUserMessage: turn.rawUserMessage ?? turn.userText,
+  displayUserMessage: turn.displayUserMessage ?? turn.userText,
   updatedAt: turn.updatedAt || turn.createdAt,
   status: turn.status || "complete",
   answerModules: turn.answerModules || turn.response?.modules || [],
@@ -483,6 +687,17 @@ export const answerAIBrainQuestionModule = async (input: {
  question: CreatorBrainLearningQuestion
  answer: string
 }): Promise<AIBrainQuestionAnswer> => {
+ const normalizedAnswer = clean(input.answer).toLocaleLowerCase()
+ const priorTurns = await listAIBrainConversationTurnsDB(input.channelId || null)
+ const priorAnswers = priorTurns.flatMap((turn) => turn.questionAnswers || [])
+ const priorAnswer = priorAnswers.find((answer) =>
+  answer.questionId === input.question.id &&
+  clean(answer.answer).toLocaleLowerCase() === normalizedAnswer &&
+  !["outdated", "superseded", "rejected"].includes(answer.status || "confirmed") &&
+  !/\b(outdated|superseded|rejected)\b/i.test(answer.answer),
+ )
+ if (priorAnswer) return priorAnswer
+
  const entry = await captureAIBrainLearningEvent({
   channelId: input.channelId || null,
   source: "copilot",
@@ -497,10 +712,32 @@ export const answerAIBrainQuestionModule = async (input: {
   questionId: input.question.id,
   channelId: input.channelId || null,
   question: input.question.question,
-  answer: sanitizeCreatorFacingBrainCopy(input.answer),
+  answer: input.answer,
   category: input.question.category,
   createdAt: nowIso(),
   learningEntryId: entry.id,
+  status: "confirmed",
+ }
+ const broadPreferenceCategory = ["creator_goal", "content_style", "audience_insight"].includes(input.question.category)
+ for (const turn of priorTurns) {
+  let changed = false
+  const questionAnswers = (turn.questionAnswers || []).map((savedAnswer) => {
+   const sameScope = savedAnswer.questionId === input.question.id ||
+    (broadPreferenceCategory && savedAnswer.category === input.question.category)
+   const savedAnswerIsCurrent = !["outdated", "superseded", "rejected"].includes(savedAnswer.status || "confirmed") &&
+    !/\b(outdated|superseded|rejected)\b/i.test(savedAnswer.answer)
+   if (!sameScope || !savedAnswerIsCurrent || clean(savedAnswer.answer).toLocaleLowerCase() === normalizedAnswer) return savedAnswer
+   changed = true
+   return {
+    ...savedAnswer,
+    status: "superseded" as const,
+    supersededByAnswerId: answer.id,
+    statusReason: "Replaced by a newer creator answer in the same question scope.",
+   }
+  })
+  if (changed) {
+   await saveAIBrainConversationTurnDB({ ...turn, updatedAt: nowIso(), questionAnswers })
+  }
  }
  await saveAIBrainConversationTurn({
   channelId: input.channelId || null,
@@ -508,7 +745,18 @@ export const answerAIBrainQuestionModule = async (input: {
   assistantText: `Saved your answer for: ${input.question.question}`,
   questionAnswers: [answer],
   learningEntryIds: [entry.id],
-  metadata: { source: "question_module" },
+  metadata: {
+   source: "question_module",
+   learningReceiptSnapshot: {
+    entryId: entry.id,
+    summary: entry.summary,
+    detail: entry.detail,
+    category: entry.category,
+    status: entry.status,
+    scope: entry.status === "promoted" ? "durable_knowledge" : "learning_ledger_not_durable",
+    createdAt: entry.createdAt,
+   },
+  },
  })
  return answer
 }

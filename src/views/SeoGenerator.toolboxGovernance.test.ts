@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest"
 const source = readFileSync(new URL("./SeoGenerator.tsx", import.meta.url), "utf8")
 
 describe("SEO Generator Toolbox UI governance", () => {
-  it("uses the canonical Toolbox identity and header controls", () => {
+  it("uses the canonical Toolbox identity and two body mode switches", () => {
     expect(source).toContain('title="SEO GENERATOR"')
-    expect(source).toContain("ToolboxHeaderToggle")
+    expect(source).toContain("ToolboxBodyModeSwitch")
+    expect(source.match(/<ToolboxBodyModeSwitch/g)).toHaveLength(2)
+    expect(source).not.toContain("ToolboxHeaderToggle")
+    expect(source).not.toContain("headerActions={")
     expect(source).not.toContain('title="VIDEO PUBLISHER"')
     expect(source).not.toContain('headerColor="bg-[#CCFF00]"')
     expect(source).not.toContain('iconBoxColor="bg-[#00FF99]"')

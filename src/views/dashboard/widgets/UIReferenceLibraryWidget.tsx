@@ -1,12 +1,10 @@
 import React, { useMemo, useState } from "react"
 import {
-  ArrowRight,
   ExternalLink,
   Award,
   BarChart3,
   Bell,
   BadgeCheck,
-  Brain,
   Bookmark,
   Check,
   Circle,
@@ -28,7 +26,6 @@ import {
   ThumbsUp,
   TrendingUp,
   UploadCloud,
-  Zap,
 } from "lucide-react"
 import { WidgetShell } from "../WidgetShell"
 import {
@@ -78,8 +75,6 @@ import {
   WidgetTinySpectrumIcon,
   WIDGET_TINY_ICON_SET,
   WIDGET_METRIC_ICON_SET,
-  WidgetAccentRailModule,
-  WidgetIconTitleModule,
   WidgetRainbowPanel,
   WidgetRainbowDivider,
   WidgetModuleHeader,
@@ -696,34 +691,6 @@ export default function UIReferenceLibraryWidget({ widget, ...common }: UIRefere
                   />
                 )}
               />
-            </div>
-
-            <div className="widget-reference-family">
-              {familyHeading("Daily Oracle Accent Rail", "Reusable edge-to-edge colored status/action module")}
-              <div className="grid gap-2">
-                <WidgetAccentRailModule
-                  spectrum="rose"
-                  title="Publish cadence needs attention"
-                  detail="The color rail touches the outer module stroke."
-                  action={<WidgetIconButton height={32} tone="secondary" label="Open upload" icon={<UploadCloud />} />}
-                />
-                <WidgetAccentRailModule
-                  spectrum="cyan"
-                  title="Audience signal found"
-                  detail="Use the rail color for a meaningful category or status."
-                  action={<WidgetIconButton height={32} tone="default" label="Open insight" icon={<ArrowRight />} />}
-                />
-              </div>
-            </div>
-
-            <div className="widget-reference-family">
-              {familyHeading("Icon + Title Modules", "About VIEWTUBE-style square icon bay + copy")}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <WidgetIconTitleModule spectrum="cyan" icon={<Brain />} title="Channel Brain" subtitle="Context, memory, and recommendations" />
-                <WidgetIconTitleModule spectrum="royal" icon={<BarChart3 />} title="Analytics" subtitle="Canonical channel performance data" />
-                <WidgetIconTitleModule spectrum="lime" icon={<Zap />} title="Quick Action" subtitle="One-tap creator workflow handoff" />
-                <WidgetIconTitleModule spectrum="purple" icon={<Settings />} title="Control" subtitle="Preferences and system configuration" />
-              </div>
             </div>
 
             <div className="widget-reference-family">

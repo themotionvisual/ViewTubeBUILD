@@ -1,0 +1,254 @@
+/* Brain Capability Browser surface layout.
+ * Keep layout-only styles here; controls retain their approved Studio primitive styles.
+ */
+.vt-brain-tool-surface {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  color: #000;
+}
+
+.vt-brain-tool-surface__header,
+.vt-brain-tool-surface__filters,
+.vt-brain-tool-surface__meta,
+.vt-brain-tool-surface__list,
+.vt-brain-tool-surface__detail {
+  min-width: 0;
+}
+
+.vt-brain-tool-surface__filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+
+.vt-brain-tool-surface__meta {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 1rem;
+}
+
+.vt-brain-tool-surface__list {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.125rem 0.125rem 0.5rem 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.vt-brain-tool-surface__list > li {
+  min-width: 0;
+}
+
+.vt-brain-tool-surface__detail {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 0.625rem;
+  border: 2px solid #000;
+  background: #fff;
+}
+
+.vt-brain-tool-surface__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.vt-brain-tool-surface__actions > * {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .vt-brain-tool-surface__actions.is-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .vt-brain-tool-surface {
+    gap: 0.375rem;
+  }
+
+  .vt-brain-tool-surface__list {
+    gap: 0.5rem;
+  }
+
+  .vt-brain-tool-surface__detail {
+    padding: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-brain-tool-surface *,
+  .vt-brain-tool-surface *::before,
+  .vt-brain-tool-surface *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Capability and prompt discovery refinements.
+ * These rules compose existing Studio primitives; they do not replace control styling.
+ */
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__header,
+[data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__header {
+  min-width: 0;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__filters,
+[data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__filters {
+  padding: 0.25rem 0;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__meta,
+[data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__meta {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+  padding: 0.25rem 0.5rem;
+  border-left: 3px solid #111;
+  background: rgb(17 17 17 / 5%);
+  letter-spacing: 0.015em;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__list > li {
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border: 1px solid rgb(17 17 17 / 20%);
+  background: #fff;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__list > li > p {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__list [data-vt-brain-component="BrainChatStatusBadge"] {
+  max-width: 100%;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__detail {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  overflow-wrap: anywhere;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__detail h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  letter-spacing: 0.025em;
+}
+
+[data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__detail p {
+  overflow-wrap: anywhere;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__filters-row.is-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.375rem;
+  align-items: stretch;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-library-list"] {
+  gap: 0.625rem;
+  padding-right: 0.125rem;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-library-list"] > * {
+  min-width: 0;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-collapsible-module"] {
+  min-width: 0;
+  overflow: clip;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] .brain-prompt-library-prompt {
+  margin-block: 0.25rem;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-complete-text"] {
+  max-height: min(34vh, 18rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem;
+  border-left: 2px solid #111;
+  background: #f8f8f4;
+  line-height: 1.5;
+}
+
+[data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-actions"] {
+  align-items: stretch;
+  gap: 0.375rem;
+  padding-top: 0.125rem;
+}
+
+@media (min-width: 900px) {
+  [data-vt-brain-component="BrainCapabilityBrowser"] {
+    grid-template-columns: minmax(0, 1.1fr) minmax(17rem, 0.9fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.625rem;
+  }
+
+  [data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__header,
+  [data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__filters,
+  [data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__meta {
+    grid-column: 1 / -1;
+  }
+
+  [data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__list {
+    grid-column: 1;
+    grid-row: 4;
+    padding-right: 0.25rem;
+  }
+
+  [data-vt-brain-component="BrainCapabilityBrowser"] .vt-brain-tool-surface__detail {
+    position: sticky;
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+    bottom: auto;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  [data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__filters-row.is-split {
+    grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  [data-vt-brain-component="BrainPromptLibrary"] .vt-brain-tool-surface__filters-row.is-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-vt-brain-component="BrainPromptLibrary"] [data-vt-brain-part="prompt-actions"].is-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-vt-brain-component="BrainCapabilityBrowser"],
+  [data-vt-brain-component="BrainPromptLibrary"] {
+    scroll-behavior: auto;
+  }
+}

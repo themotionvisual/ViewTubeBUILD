@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { generateScript } from "../../services/gemini"
+import { runBrainJsonTask } from "../../services/brain/runtime/BrainRuntime"
+import { buildScriptArchitectBrainTaskRequest } from "./scriptBrainRuntime"
+import { toScriptExportFilename } from "./scriptExport"
+import { formatScriptMarkdown, toScriptMarkdownFilename } from "./scriptMarkdownExport"
+import { buildImportedScript } from "./scriptImport"
+import { createScriptArchitectProjectSeed } from "./scriptProjectHandoff"
 import { createSuperToolActionPacket } from "../../services/superToolActionPackets"
 import { resolveWorkspaceContentBuildToolContext } from "../../services/asset-engine/ToolContext"
 import {
@@ -40,6 +46,7 @@ import type {
  ReferenceLink,
  ScriptFragment,
  ScriptPacing,
+ Project,
  ScriptProject,
 } from "../../types"
 
@@ -106,6 +113,9 @@ export interface ScriptArchitectController {
  matchTargetToScript: () => void
  rebalanceWeightsToScript: () => void
  copyScript: () => Promise<void>
+ downloadScript: () => void
+ downloadMarkdown: () => void
+ importScriptText: (source: string, fileName: string) => void
  savePacket: () => Promise<void>
  saveDraft: () => void
  loadDraft: (id: string) => void
@@ -113,18 +123,25 @@ export interface ScriptArchitectController {
  startNewDraft: () => void
 }
 
-export const useScriptArchitect = (): ScriptArchitectController => {
+export const useScriptArchitect = (
+ sourceProject?: Project,
+ draftScope?: string,
+): ScriptArchitectController => {
  const { brain, emitSignal } = useBrain()
 
- // Restore the autosaved draft on first render so a reload never costs a brief.
- const restored = useRef(readScriptProjectState())
- const [project, setProject] = useState<ScriptProject>(
-  () => restored.current?.project || emptyScriptProject(),
+ // The project scope is stable, so channel identity hydration cannot remount
+ // this editor or discard changes.
+ const [initialSeed] = useState(() =>
+  sourceProject
+   ? createScriptArchitectProjectSeed(sourceProject)
+   : { project: emptyScriptProject(), result: null, draftName: "" },
  )
- const [result, setResult] = useState<GeneratedScript | null>(() => restored.current?.result || null)
- const [restoredFromDraft] = useState(() => Boolean(restored.current))
- const [drafts, setDrafts] = useState<ScriptDraftV1[]>(() => readScriptVault())
- const [draftName, setDraftName] = useState(() => restored.current?.name || "")
+ const [restored] = useState(() => readScriptProjectState(draftScope))
+ const [project, setProject] = useState<ScriptProject>(() => restored?.project || initialSeed.project)
+ const [result, setResult] = useState<GeneratedScript | null>(() => restored ? restored.result : initialSeed.result)
+ const [restoredFromDraft] = useState(() => Boolean(restored))
+ const [drafts, setDrafts] = useState<ScriptDraftV1[]>(() => readScriptVault(draftScope))
+ const [draftName, setDraftName] = useState(() => restored ? restored.name : initialSeed.draftName)
  const [loading, setLoading] = useState(false)
  const [error, setError] = useState<string | null>(null)
  const [status, setStatus] = useState<string | null>(null)
@@ -144,11 +161,11 @@ export const useScriptArchitect = (): ScriptArchitectController => {
  // Debounced autosave: every keystroke would thrash localStorage.
  useEffect(() => {
   const timer = window.setTimeout(
-   () => writeScriptProjectState(project, result),
+   () => writeScriptProjectState(project, result, draftScope),
    AUTOSAVE_DEBOUNCE_MS,
   )
   return () => window.clearTimeout(timer)
- }, [project, result])
+ }, [project, result, draftScope])
 
  const sectionPinOptions = useMemo<SectionPinOption[]>(() => {
   const options: SectionPinOption[] = [{ id: "", label: "Unpinned" }]
@@ -249,7 +266,27 @@ export const useScriptArchitect = (): ScriptArchitectController => {
   setError(null)
   setStatus(null)
   try {
-   const generated = await generateScript(project, budget, brain)
+   const contentContext = resolveWorkspaceContentBuildToolContext(brain, "creator-canvas-os", ["script"])
+   const generated = await generateScript(project, budget, brain, async ({ userText, systemInstruction, responseSchema }) => {
+    const task = buildScriptArchitectBrainTaskRequest({
+     userText,
+     systemInstruction,
+     responseSchema,
+     projectId: brain.activeProjectId || null,
+     contentBuildId: contentContext?.contentBuildId || null,
+     visibleContext: {
+      tool: "script-architect",
+      topic: project.topic,
+      angle: project.angle,
+      niche: project.niche,
+      audience: project.audience,
+      tone: project.tone,
+      contentBuildId: contentContext?.contentBuildId || null,
+     },
+    })
+    const result = await runBrainJsonTask(task)
+    return result.value
+   })
    setResult(generated)
    const checks = verifyLockedFragments(project, generated.sections)
    const broken = checks.filter((entry) => entry.status === "altered").length
@@ -313,11 +350,75 @@ export const useScriptArchitect = (): ScriptArchitectController => {
   }
  }, [result])
 
+ const downloadScript = useCallback(() => {
+  if (!result?.fullScript) return
+  const filename = toScriptExportFilename(project.topic || draftName)
+  try {
+   const blob = new Blob([result.fullScript], { type: "text/plain;charset=utf-8" })
+   const url = window.URL.createObjectURL(blob)
+   const anchor = window.document.createElement("a")
+   anchor.href = url
+   anchor.download = filename
+   anchor.style.display = "none"
+   window.document.body.appendChild(anchor)
+   anchor.click()
+   anchor.remove()
+   window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+   setStatus(`Downloaded "${filename}".`)
+  } catch (error) {
+   console.error("[ScriptArchitect] text export failed", error)
+   setError("Could not export the script. Try copying the script instead.")
+  }
+ }, [result, project.topic, draftName])
+
+ const downloadMarkdown = useCallback(() => {
+  if (!result?.fullScript) return
+  const filename = toScriptMarkdownFilename(project.topic || draftName)
+  try {
+   const markdown = formatScriptMarkdown({
+    title: project.topic || draftName,
+    angle: project.angle,
+    audience: project.audience,
+    tone: project.tone,
+    script: result.fullScript,
+   })
+   const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" })
+   const url = window.URL.createObjectURL(blob)
+   const anchor = window.document.createElement("a")
+   anchor.href = url
+   anchor.download = filename
+   anchor.style.display = "none"
+   window.document.body.appendChild(anchor)
+   anchor.click()
+   anchor.remove()
+   window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+   setStatus(`Downloaded "${filename}".`)
+  } catch (error) {
+   console.error("[ScriptArchitect] Markdown export failed", error)
+   setError("Could not export Markdown. Try copying the script instead.")
+  }
+ }, [result, project.topic, project.angle, project.audience, project.tone, draftName])
+
+ const importScriptText = useCallback((source: string, fileName: string) => {
+  const imported = buildImportedScript(source, fileName)
+  if (!imported) {
+   setError("The selected file is empty or contains only whitespace.")
+   return
+  }
+
+  const name = fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Imported Script"
+  setResult(imported)
+  setProject((prev) => ({ ...prev, topic: prev.topic.trim() ? prev.topic : name }))
+  setDraftName(name)
+  setError(null)
+  setStatus('Imported "' + fileName + '" as one editable section. No scene or caption timing was inferred.')
+ }, [])
+
  const saveDraft = useCallback(() => {
-  const next = saveScriptDraft(draftName, project, result)
+  const next = saveScriptDraft(draftName, project, result, draftScope)
   setDrafts(next)
   setStatus(`Saved "${next[0]?.name || draftName}" to the script vault.`)
- }, [draftName, project, result])
+ }, [draftName, project, result, draftScope])
 
  const loadDraft = useCallback(
   (id: string) => {
@@ -332,17 +433,17 @@ export const useScriptArchitect = (): ScriptArchitectController => {
  )
 
  const deleteDraft = useCallback((id: string) => {
-  setDrafts(removeScriptDraft(id))
- }, [])
+  setDrafts(removeScriptDraft(id, draftScope))
+ }, [draftScope])
 
  const startNewDraft = useCallback(() => {
-  setProject(emptyScriptProject())
+  setProject(initialSeed.project)
   setResult(null)
   setDraftName("")
   setError(null)
-  clearScriptProjectState()
+  clearScriptProjectState(draftScope)
   setStatus("Started a new script. Saved drafts are untouched.")
- }, [])
+ }, [draftScope, initialSeed])
 
  const savePacket = useCallback(async () => {
   if (!result) return
@@ -474,6 +575,9 @@ export const useScriptArchitect = (): ScriptArchitectController => {
   matchTargetToScript,
   rebalanceWeightsToScript,
   copyScript,
+  downloadScript,
+  downloadMarkdown,
+  importScriptText,
   savePacket,
   saveDraft,
   loadDraft,

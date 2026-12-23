@@ -1,3 +1,4 @@
+import type { ChannelContextProfile } from "../context/ChannelContextProfile"
 export type BrainPrimaryGoal =
  | "views"
  | "subscribers"
@@ -54,10 +55,11 @@ export type AiBrainContext = AiBrainCreatorProfile & {
  updatedAt: string | null
  source: "wizard" | "settings_migration" | "legacy" | "system"
  version: 2
+ channelContext: ChannelContextProfile
 }
 
 export type AiBrainContextInput = Partial<AiBrainCreatorProfile> &
- Partial<Pick<AiBrainContext, "whatNext" | "primaryGoal" | "audienceNiche" | "oneMonthGoals" | "deferredAt" | "source">>
+ Partial<Pick<AiBrainContext, "whatNext" | "primaryGoal" | "audienceNiche" | "oneMonthGoals" | "deferredAt" | "source" | "channelContext">>
 
 export const AI_BRAIN_INTAKE_QUESTIONS: Array<{
  id: keyof AiBrainCreatorProfile
@@ -131,6 +133,23 @@ const STORAGE_KEY = "vt_ai_brain_context_v1"
 const COMPLETED_KEY = "vt_ai_brain_context_completed_v1"
 const DISMISSED_KEY = "vt_ai_brain_context_dismissed_v1"
 
+const scopedKey = (key: string, channelId?: string | null): string =>
+ channelId ? `${key}:channel:${encodeURIComponent(channelId.trim().toLocaleLowerCase())}` : key
+
+const readStoredContext = (key: string): AiBrainContext | null => {
+ try {
+  const raw = localStorage.getItem(key)
+  return raw ? normalizeContext(JSON.parse(raw) as Partial<AiBrainContext>) : null
+ } catch {
+  return null
+ }
+}
+
+const sameChannelLabel = (left?: string | null, right?: string | null): boolean => {
+ const normalize = (value?: string | null) => String(value || "").trim().replace(/^@/, "").replace(/\s+/g, " ").toLocaleLowerCase()
+ return Boolean(normalize(left) && normalize(left) === normalize(right))
+}
+
 const defaultGoalTargets = (): AiBrainGoalTarget[] => [
  { metric: "views", label: "Views", currentValue: null, recommendedTarget: null, userTarget: null, rationale: "Set a realistic one-month view target once the Brain sees your current pace.", source: "default" },
  { metric: "subscribers", label: "Subscribers", currentValue: null, recommendedTarget: null, userTarget: null, rationale: "Use a subscriber target that matches your view volume and conversion rate.", source: "default" },
@@ -162,6 +181,7 @@ const defaultContext: AiBrainContext = {
  updatedAt: null,
  source: "system",
  version: 2,
+ channelContext: { identity: {}, goals: {}, audience: {}, content: {}, brand: {}, intelligence: {} },
 }
 
 const clean = (value: unknown): string => String(value || "").replace(/\s+/g, " ").trim()
@@ -218,25 +238,135 @@ const normalizeContext = (parsed: Partial<AiBrainContext> = {}): AiBrainContext 
   updatedAt: parsed.updatedAt || parsed.completedAt || null,
   source: parsed.version === 2 ? parsed.source || "system" : "legacy",
   version: 2,
+  channelContext: parsed.channelContext && typeof parsed.channelContext === "object" ? parsed.channelContext : defaultContext.channelContext,
  }
 }
 
-export const loadAiBrainContext = (): AiBrainContext => {
+/**
+ * Load the profile for one channel. Unscoped and handle-scoped legacy profiles
+ * remain available as recoverable sources, but are never assigned to a channel
+ * without explicit creator confirmation.
+ */
+export const loadAiBrainContext = (
+ channelId?: string | null,
+ _activeChannelLabel?: string | null,
+ _fallbackChannelIds: Array<string | null | undefined> = [],
+): AiBrainContext => {
+ if (!channelId) return readStoredContext(STORAGE_KEY) || defaultContext
+ const scoped = readStoredContext(scopedKey(STORAGE_KEY, channelId))
+ return scoped || defaultContext
+}
+
+/** Read a recoverable legacy profile source without assigning it to any channel. */
+export const getLegacyAiBrainContext = (sourceChannelId?: string | null): AiBrainContext | null =>
+ readStoredContext(sourceChannelId ? scopedKey(STORAGE_KEY, sourceChannelId) : STORAGE_KEY)
+
+export const getUnscopedLegacyAiBrainContext = (): AiBrainContext | null =>
+ getLegacyAiBrainContext()
+
+/**
+ * Copy a legacy profile into the active stable channel scope only after an
+ * explicit creator confirmation. The source record is always retained and an
+ * existing target record is never overwritten.
+ */
+export const copyLegacyAiBrainContextToChannel = (
+ channelId?: string | null,
+ confirmed = false,
+ sourceChannelId?: string | null,
+): AiBrainContext | null => {
+ if (!channelId || !confirmed) return null
+ const targetKey = scopedKey(STORAGE_KEY, channelId)
+ if (localStorage.getItem(targetKey) !== null) return null
+ const sourceKey = sourceChannelId ? scopedKey(STORAGE_KEY, sourceChannelId) : STORAGE_KEY
+ if (sourceKey === targetKey) return null
+ const source = readStoredContext(sourceKey)
+ if (!source) return null
  try {
-  const raw = localStorage.getItem(STORAGE_KEY)
-  if (!raw) return defaultContext
-  return normalizeContext(JSON.parse(raw) as Partial<AiBrainContext>)
+  localStorage.setItem(targetKey, JSON.stringify(source))
+  const sourceCompletedKey = sourceChannelId ? scopedKey(COMPLETED_KEY, sourceChannelId) : COMPLETED_KEY
+  if (source.completedAt || localStorage.getItem(sourceCompletedKey) === "true") {
+   localStorage.setItem(scopedKey(COMPLETED_KEY, channelId), "true")
+  }
  } catch {
-  return defaultContext
+  return null
  }
+ notifyCreatorContextUpdated(source)
+ return source
 }
 
-export const saveAiBrainContext = (next: AiBrainContextInput): AiBrainContext => {
- const previous = loadAiBrainContext()
+/** Notify other Brain surfaces that the canonical local creator profile changed. */
+const notifyCreatorContextUpdated = (context: AiBrainContext): void => {
+ if (typeof window === "undefined") return
+ window.dispatchEvent(new CustomEvent("vt_creator_channel_context_updated", {
+  detail: { updatedAt: context.updatedAt, completedAt: context.completedAt },
+ }))
+}
+
+export const syncLegacyAnswersToChannelContext = (
+ profile: ChannelContextProfile,
+ input: AiBrainContextInput,
+ preserveExisting = false,
+): ChannelContextProfile => {
+ const next: ChannelContextProfile = {
+  ...profile,
+  identity: { ...profile.identity },
+  goals: { ...profile.goals },
+  audience: { ...profile.audience },
+  content: { ...profile.content },
+  intelligence: { ...profile.intelligence },
+  brand: { ...profile.brand },
+ }
+ const fields: Array<{ key: keyof AiBrainCreatorProfile; path: string }> = [
+  { key: "channelDescription", path: "identity.description" },
+  { key: "mainTopicFocus", path: "identity.niche" },
+  { key: "audienceDescription", path: "audience.idealViewer" },
+  { key: "successDefinition", path: "goals.successDefinition" },
+  { key: "mainYoutubeGoal", path: "goals.primaryGoal" },
+  { key: "recurringSeriesName", path: "content.recurringSeriesName" },
+  { key: "recurringSeriesDescription", path: "content.recurringSeriesDescription" },
+  { key: "biggestWeakness", path: "content.biggestWeakness" },
+  { key: "mostSuccessfulVideo", path: "content.mostSuccessfulVideo" },
+  { key: "signupReason", path: "intelligence.signupReason" },
+ ]
+ const inputRecord = input as unknown as Record<string, unknown>
+ fields.forEach(({ key, path }) => {
+  if (!Object.prototype.hasOwnProperty.call(inputRecord, key)) return
+  const [section, field] = path.split(".")
+  const sectionRecord = next[section as keyof ChannelContextProfile] as Record<string, unknown>
+  if (preserveExisting && clean(sectionRecord[field])) return
+  sectionRecord[field] = clean(inputRecord[key])
+ })
+ if (!clean(inputRecord.mainTopicFocus) && clean(inputRecord.audienceNiche) && (!preserveExisting || !clean(next.identity.niche))) {
+  next.identity.niche = clean(inputRecord.audienceNiche)
+ }
+ if (!clean(inputRecord.successDefinition) && clean(inputRecord.whatNext) && (!preserveExisting || !clean(next.goals.successDefinition))) {
+  next.goals.successDefinition = clean(inputRecord.whatNext)
+ }
+ return next
+}
+
+export const saveAiBrainContext = (next: AiBrainContextInput, channelId?: string | null): AiBrainContext => {
+ const previous = loadAiBrainContext(channelId, next.channelContext?.identity?.name)
  const updatedAt = new Date().toISOString()
- const payload = normalizeContext({
+ const migratedProfile = syncLegacyAnswersToChannelContext(previous.channelContext, previous, true)
+ // Legacy intake surfaces sometimes submit a full stale profile object. Only project legacy
+ // fields that actually changed in this save, so unchanged aliases cannot overwrite newer
+ // canonical questionnaire answers.
+ const legacyPatch: AiBrainContextInput = {}
+ const nextRecord = next as unknown as Record<string, unknown>
+ const previousRecord = previous as unknown as Record<string, unknown>
+ const legacyPatchRecord = legacyPatch as unknown as Record<string, unknown>
+ for (const question of AI_BRAIN_INTAKE_QUESTIONS) {
+  const key = question.id
+  if (!Object.prototype.hasOwnProperty.call(next, key)) continue
+  if (clean(nextRecord[key]) === clean(previousRecord[key])) continue
+  legacyPatchRecord[key] = nextRecord[key]
+ }
+ const canonicalProfile = syncLegacyAnswersToChannelContext(next.channelContext || migratedProfile, legacyPatch)
+ const normalized = normalizeContext({
   ...previous,
   ...next,
+  channelContext: canonicalProfile,
   whatNext: clean(next.whatNext ?? next.mainYoutubeGoal ?? previous.whatNext),
   primaryGoal: normalizePrimaryGoal(next.primaryGoal || previous.primaryGoal),
   audienceNiche: clean(next.audienceNiche ?? next.mainTopicFocus ?? previous.audienceNiche),
@@ -247,27 +377,62 @@ export const saveAiBrainContext = (next: AiBrainContextInput): AiBrainContext =>
   source: next.source || "wizard",
   version: 2,
  })
- localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
- localStorage.setItem(COMPLETED_KEY, "true")
- localStorage.removeItem(DISMISSED_KEY)
+ const payload = syncChannelContextToLegacyAnswers(normalized, canonicalProfile)
+ localStorage.setItem(scopedKey(STORAGE_KEY, channelId), JSON.stringify(payload))
+ localStorage.setItem(scopedKey(COMPLETED_KEY, channelId), "true")
+ localStorage.removeItem(scopedKey(DISMISSED_KEY, channelId))
+ notifyCreatorContextUpdated(payload)
  return payload
 }
 
-export const hasCompletedAiBrainContext = (): boolean =>
- localStorage.getItem(COMPLETED_KEY) === "true" || Boolean(loadAiBrainContext().completedAt)
+export const syncChannelContextToLegacyAnswers = (
+ context: AiBrainContext,
+ channelContext: ChannelContextProfile,
+): AiBrainContext => ({
+ ...context,
+ channelContext,
+ channelDescription: clean(channelContext.identity.description),
+ mainTopicFocus: clean(channelContext.identity.niche),
+ audienceDescription: clean(channelContext.audience.idealViewer),
+ successDefinition: clean(channelContext.goals.successDefinition),
+ mainYoutubeGoal: clean(channelContext.goals.primaryGoal),
+ recurringSeriesName: clean(channelContext.content.recurringSeriesName),
+ recurringSeriesDescription: clean(channelContext.content.recurringSeriesDescription),
+ biggestWeakness: clean(channelContext.content.biggestWeakness),
+ mostSuccessfulVideo: clean(channelContext.content.mostSuccessfulVideo),
+ signupReason: clean(channelContext.intelligence.signupReason),
+ whatNext: clean(channelContext.goals.successDefinition),
+ audienceNiche: clean(channelContext.identity.niche),
+})
 
-export const shouldShowAiBrainIntake = (isAuthenticated: boolean): boolean => {
+export const saveChannelContextProfile = (channelContext: ChannelContextProfile, channelId?: string | null): AiBrainContext => {
+ const previous = loadAiBrainContext(channelId, channelContext.identity.name)
+ const normalized = normalizeContext({
+  ...previous,
+  channelContext,
+  updatedAt: new Date().toISOString(),
+ })
+ const payload = syncChannelContextToLegacyAnswers(normalized, channelContext)
+ localStorage.setItem(scopedKey(STORAGE_KEY, channelId), JSON.stringify(payload))
+ notifyCreatorContextUpdated(payload)
+ return payload
+}
+
+export const hasCompletedAiBrainContext = (channelId?: string | null): boolean =>
+ localStorage.getItem(scopedKey(COMPLETED_KEY, channelId)) === "true" || Boolean(loadAiBrainContext(channelId).completedAt)
+
+export const shouldShowAiBrainIntake = (isAuthenticated: boolean, channelId?: string | null): boolean => {
  if (!isAuthenticated) return false
- if (hasCompletedAiBrainContext()) return false
- if (localStorage.getItem(DISMISSED_KEY) === "true") return false
+ if (hasCompletedAiBrainContext(channelId)) return false
+ if (localStorage.getItem(scopedKey(DISMISSED_KEY, channelId)) === "true") return false
  const hasSignupEmail = clean(localStorage.getItem("vt_signup_email")).length > 0
  const hasKnownEmail = clean(localStorage.getItem("vt_known_user_email")).length > 0
  return hasSignupEmail || hasKnownEmail
 }
 
-export const dismissAiBrainIntake = (): void => {
- const current = loadAiBrainContext()
+export const dismissAiBrainIntake = (channelId?: string | null): void => {
+ const current = loadAiBrainContext(channelId)
  const deferredAt = new Date().toISOString()
- localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, deferredAt, updatedAt: deferredAt }))
- localStorage.setItem(DISMISSED_KEY, "true")
+ localStorage.setItem(scopedKey(STORAGE_KEY, channelId), JSON.stringify({ ...current, deferredAt, updatedAt: deferredAt }))
+ localStorage.setItem(scopedKey(DISMISSED_KEY, channelId), "true")
 }

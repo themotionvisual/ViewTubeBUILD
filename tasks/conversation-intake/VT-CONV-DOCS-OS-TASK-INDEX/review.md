@@ -3,7 +3,7 @@
 **Conversation ID:** VT-CONV-DOCS-OS-TASK-INDEX  
 **Reviewed:** 2026-09-27  
 **Reviewer:** ChatGPT / Conversation Work Reconciliation  
-**Status:** PARTIALLY_RECONCILED
+**Status:** PARTIALLY_RECONCILED — VT-CWI-DOCS-008 migration completed in this branch; overall package remains open for Task Index VNext and other unrelated items.
 
 ## Sources reviewed
 
@@ -34,10 +34,22 @@ No runtime implementation claim is being made for Task Index VNext because its t
 | VT-CWI-DOCS-005 | VERIFIED | COMPLETED_ALREADY | High | ATTACH_RECEIPT_EVIDENCE | Brain / Prompts / PR #481 | merged |
 | VT-CWI-DOCS-006 | PARTIAL | CONTINUATION | Critical leverage | ALREADY_TRACKED | Integrated Application Program + Task Authority | resume Phase E |
 | VT-CWI-DOCS-007 | STARTED | EXPANDS | Critical leverage | UPDATE_SPECIFICATION | Conversation Handoffs + Conversation OS | current branch |
-| VT-CWI-DOCS-008 | PLANNED | EXPANDS | High leverage | UPDATE_INTEGRATED_APPLICATION_PROGRAM | Integrated Application Program | migrate domain handoff protocols later |
+| VT-CWI-DOCS-008 | COMPLETED_IN_CONVERSATION | COMPLETED_ALREADY | High leverage | UPDATE_DOMAIN_AUTHORITY | Global Conversation Handoffs + Editor / Toolbox / Vault authorities | Domain-specific handoff protocols consolidated into global process; technical logs retained as narrow projections |
 | VT-CWI-DOCS-009 | PLANNED | ALREADY_TRACKED | Critical leverage | ALREADY_TRACKED | Integrated Application Program | Phase F after Task Index |
 | VT-CWI-DOCS-010 | PLANNED | ALREADY_TRACKED | High leverage | ALREADY_TRACKED | Documentation Governance + Integrated Application Program | family-by-family consolidation |
 | VT-CWI-DOCS-011 | DISCOVERED | NEW | Medium confidence | CREATE_OPPORTUNITY | future opportunity record | defer until workflow proven |
+
+## Domain handoff/update-log migration — completed 2026-10-30
+
+The global Conversation Handoffs system is current on target (PR #1170 and PR #1177 merged). The remaining domain migration is now reflected in the Editor, Toolbox and Vault authorities:
+
+- Editor Update Log / Current Work remain editor-only architecture and evidence projections; they no longer act as per-conversation handoff authority.
+- Toolbox `HANDOFF_UPDATE_PROTOCOL.md` is a domain change-review extension and delegates complete conversation capture/reconciliation to the global package.
+- Toolbox master update log remains append-only for system-level Toolbox changes only.
+- Vault phase/audit records remain technical implementation evidence; global conversation packages own complete instructions, cross-domain work and resumption.
+- Historical recovery/handoff artifacts remain provenance and are not rewritten as active competing handoffs.
+
+Updated in migration branch / PR #1224; merge/delivery remains pending. Dedicated handoff contract and document-system tests passed. Broader audit:documents fails on competing authority metadata across six P1 workstream folders outside this migration's changed files.
 
 ## Plan / task merges
 
@@ -202,3 +214,19 @@ The 17 requested ideas are marked `IMPLEMENTATION_WAVE`; the other 33 remain `UN
 ### Canonical routing
 
 This wave extends Documentation Governance / Conversation OS / Product Architecture / Task Authority through the new `docs/governance/CONVERGENCE.md` authority. It does not create a second Task Index or product-architecture authority.
+
+
+## Historical branch / PR reconciliation — 2026-10-29
+
+The handoff-system merge commit `e5bbb56fee503c26a1251c6e3643307af12c4632` is present in the current `master/consolidated-feature-integration` history: GitHub compare reports the target as 7,684 commits ahead and 0 behind that commit. This proves the merge commit is an ancestor of the inspected target revision.
+
+The merge commit message says `Merge PR #503`, but the current GitHub PR metadata for #503 identifies an unrelated split-stepper change, closed without merging. The PR-number attribution is therefore **UNRESOLVED**; the commit itself remains valid delivery evidence. The original `docs/conversation-handoff-reconciliation-2026-09-27` branch is no longer returned by branch search. No replacement PR number is inferred.
+
+The current target branch is the source of truth for the present implementation. Historical PR linkage must remain marked unknown until an authoritative matching PR record is found.
+
+
+## PR #1170 — follow-up reconciliation
+
+PR #1170 (https://github.com/viewtube-dev/viewtube/pull/1170) merged on 2026-10-29 as `0fd1d412758f212d8d6cf34a3a31d22270ea33c4`. It extends this existing handoff system with per-instruction records, independent branch/PR reconciliation and nine-axis integration-gap tracking. Its source branch has zero commits ahead of the merge commit and is 22 commits behind; no unique post-PR work remains on that branch. The PR-opening SHA is UNKNOWN.
+
+The old handoff's prior statement that the handoff-system branch still needed PR verification/merge is superseded by PR #1170's merged delivery. The originating October 29 conversation now has its own continuation package at `tasks/conversation-intake/VT-CONV-2026-10-29-HANDOFF-LIVING-LOG/`, including its instruction register, artifact links and outstanding verification.

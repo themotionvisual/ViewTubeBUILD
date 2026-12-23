@@ -1,7 +1,7 @@
 # ViewTube Task Authority
 
 **Production Date:** 2026-09-26  
-**Last Edited:** 2026-09-26  
+**Last Edited:** 2026-12-09  
 **Class:** CONSTITUTION  
 **Status:** ACTIVE  
 **Concern:** canonical task identity, work-state mutation, evidence-gated completion and task reconciliation  
@@ -213,14 +213,20 @@ Supported typed relationships include:
 - discoveredBy
 - derivedFrom
 
-## Current Task Index migration
+## Current Task Index projection and writer boundary
 
-Until Task Index VNext structured storage is fully established:
-- resolve the actual current canonical Task Index path before any mutation;
-- never guess a task status from memory or conversation;
-- the Crown task/artifact bridge remains read-only;
-- the old HTML/legacy task corpus is donor/import source and identity history;
-- historic status imported into VNext requires reconciliation against current code/evidence.
+The current repository's versioned Task Index UI/projection is `docs/recovery/task-index/ViewTube-Task-Index.html`. It is the shared source-controlled workspace and presentation surface for the 1,577-task / 36-module corpus. It is not a separate Task Authority or independent lifecycle database.
+
+Until a receipt-backed Task Authority writer and structured canonical storage are implemented and certified:
+- the repository HTML remains the canonical versioned UI/projection artifact; resolve its exact path and branch before editing;
+- its embedded `initialStatus` values are donor/baseline display defaults, not proof of current canonical lifecycle or browser-local saved state;
+- human/agent/developer edits may update non-lifecycle content (task text, notes, tags, links, badges, skill text) under shared-file concurrency and review rules;
+- lifecycle/status/identity changes are READ / RECONCILE / PROPOSE only until Task Authority accepts a mutation proposal and records its history/evidence receipt;
+- after acceptance, the HTML status projection may be updated to reflect the accepted Task Authority state; never use the HTML control itself as the authority decision;
+- the Crown task/artifact bridge remains read-only on canonical lifecycle;
+- preserve legacy donor/source lineage and reconcile imported historical status against current code/evidence before any structured-storage migration.
+
+This policy clarifies the current operational HTML without claiming Task Index VNext structured storage or an automated Task Authority writer already exists.
 
 ## History
 

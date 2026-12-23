@@ -111,4 +111,25 @@ describe("script project persistence", () => {
   const vault = saveScriptDraft("   ", filled(), null)
   expect(vault[0].name).toBe("Why Napoleon really lost at Waterloo")
  })
+
+ it("isolates working drafts and named vaults by stable scope", () => {
+  writeScriptProjectState({ ...filled(), topic: "Project A" }, null, "project:a")
+  writeScriptProjectState({ ...filled(), topic: "Project B" }, null, "project:b")
+  saveScriptDraft("Same name", { ...filled(), topic: "Vault A" }, null, "project:a")
+  saveScriptDraft("Same name", { ...filled(), topic: "Vault B" }, null, "project:b")
+  expect(readScriptProjectState("project:a")?.project.topic).toBe("Project A")
+  expect(readScriptProjectState("project:b")?.project.topic).toBe("Project B")
+  expect(readScriptVault("project:a")[0]?.project.topic).toBe("Vault A")
+  expect(readScriptVault("project:b")[0]?.project.topic).toBe("Vault B")
+  expect(readScriptProjectState()).toBeNull()
+  expect(readScriptVault()).toEqual([])
+ })
+
+ it("clears only the selected project's working draft", () => {
+  writeScriptProjectState(filled(), null, "project:a")
+  writeScriptProjectState({ ...filled(), topic: "Other" }, null, "project:b")
+  clearScriptProjectState("project:a")
+  expect(readScriptProjectState("project:a")).toBeNull()
+  expect(readScriptProjectState("project:b")?.project.topic).toBe("Other")
+ })
 })

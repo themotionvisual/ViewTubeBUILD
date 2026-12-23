@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Studio split foundation — single owner for shared split-shell geometry.
+   --------------------------------------------------------------------------
+   StudioSplitShell and StudioSplitIconSection are the TSX composition owners.
+   This sheet owns only the shared grid, shell perimeter, rail dividers and
+   label placement. Icon section sizing/centering remains in
+   studio-split-icon-section.css. Side-toggle/counter stepper stacks remain
+   in studio-side-rail-unify.css. Family-specific face/field behavior stays
+   with the owning family sheet.
+   ========================================================================== */
+
+[data-vt-studio-control="true"][data-vt-studio-split],
+.vt-studio-split-face[data-vt-studio-split] {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  gap: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+[data-vt-studio-control="true"][data-vt-studio-split="left"],
+.vt-studio-split-face[data-vt-studio-split="left"] {
+  grid-template-columns: var(--vt-studio-control-height, 44px) minmax(0, 1fr);
+}
+
+[data-vt-studio-control="true"][data-vt-studio-split="right"],
+.vt-studio-split-face[data-vt-studio-split="right"] {
+  grid-template-columns: minmax(0, 1fr) var(--vt-studio-control-height, 44px);
+}
+
+[data-vt-studio-control="true"][data-vt-studio-split="double"],
+.vt-studio-split-face[data-vt-studio-split="double"] {
+  grid-template-columns:
+    var(--vt-studio-control-height, 44px)
+    minmax(0, 1fr)
+    var(--vt-studio-control-height, 44px);
+}
+
+/* The outer shell owns one perimeter; inner rails own only their dividers. */
+.vt-studio-split-shell {
+  box-sizing: border-box;
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+  overflow: hidden;
+}
+
+[data-vt-studio-control="true"][data-vt-studio-split]:not(.vt-studio-split-shell):not(.vt-studio-split-face):not([data-vt-studio-button="true"]) {
+  border: var(--vt-studio-control-stroke, 3px) solid #000;
+  border-radius: var(--vt-studio-control-radius, 6px);
+}
+
+[data-vt-studio-control="true"] [data-vt-studio-split-rail] {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  color: #000;
+  background: var(--vt-studio-control-secondary, var(--pair-b, #ff7f6b));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-vt-studio-control="true"] [data-vt-studio-split-rail][data-rail="start"] {
+  grid-column: 1;
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+
+/* The end rail occupies the LAST EXPLICIT track: -2 / -1, never a bare -1.
+   A bare `grid-column: -1` resolves to the end line, so the browser starts the
+   item there and auto-creates an extra implicit column. That pushed the end
+   rail one track past the label, painted the shell's primary background
+   through the empty gap, and made the rail overhang the shell's right border
+   on split-right and double-split text inputs. */
+[data-vt-studio-control="true"] [data-vt-studio-split-rail][data-rail="end"] {
+  grid-column: -2 / -1;
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+
+[data-vt-studio-control="true"] [data-vt-studio-split-label] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-vt-studio-control="true"][data-vt-studio-split]:not([data-vt-studio-split-input="true"]) [data-vt-studio-split-label] {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #000;
+  text-align: center;
+  line-height: var(--vt-studio-control-line-height, .86);
+  pointer-events: none;
+}
+
+/* A face-only split shell is nested inside StudioButton; its parent owns the perimeter. */
+[data-vt-studio-control="true"] [data-vt-studio-split-face] {
+  position: relative;
+  min-width: 0;
+}
+
+[data-vt-studio-control="true"] [data-vt-studio-split-face] [data-vt-studio-split-label] {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-vt-studio-control="true"] [data-vt-studio-split-face] [data-vt-studio-split-rail] {
+  position: relative;
+  z-index: 1;
+  border-radius: 0;
+}
+
+/* Face-only rails need the same one-divider rule without adding a second shell. */
+[data-vt-studio-control="true"] [data-vt-studio-split-face] [data-vt-studio-split-rail][data-rail="start"] {
+  border-right: var(--vt-studio-control-stroke, 3px) solid #000;
+}
+[data-vt-studio-control="true"] [data-vt-studio-split-face] [data-vt-studio-split-rail][data-rail="end"] {
+  border-left: var(--vt-studio-control-stroke, 3px) solid #000;
+}

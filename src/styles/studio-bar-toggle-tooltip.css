@@ -1,0 +1,51 @@
+/* Bar toggle tooltip (importable design) at double size, plus bar-track clipping.
+   Cells are counted in TSX so only cells that fit the centre track render; the clip below is a safety net
+   that lets the doubled bubble escape upward and sideways but never lets cells reach under the rails. */
+html body .vt-studio-bar-tooltip {
+  --vt-tooltip-spout: 12px;
+  width: 96px; min-width: 96px; height: 40px; min-height: 40px; padding: 0 16px;
+  font: 1000 28px/40px Inter, ui-sans-serif, system-ui, sans-serif;
+  bottom: calc(100% + (var(--vt-studio-control-font-size, 38px) * .125) + 2px);
+}
+html body .vt-studio-bar-tooltip.vt-studio-value-toggle__bar-tooltip--empty { bottom: calc(100% + 2px); }
+html body .vt-studio-bar-tooltip::after {
+  bottom: calc(-1 * var(--vt-tooltip-spout, 12px));
+  border-left-width: var(--vt-tooltip-spout, 12px);
+  border-right-width: var(--vt-tooltip-spout, 12px);
+  border-top-width: var(--vt-tooltip-spout, 12px);
+}
+html body .vt-studio-split-shell.vt-studio-value-toggle--bar .vt-studio-value-toggle__bars {
+  clip-path: inset(-120px -64px -12px -64px);
+}
+/* Library specimen: show the bubble permanently, anchored above its parent. */
+html body .vt-studio-bar-tooltip.is-specimen {
+  visibility: visible;
+  opacity: 1;
+}
+
+
+/* -- Slider tooltip: 1–100 readout that rides the range progress ----------- */
+/* The bubble is a sibling of the range input inside the centre field slot, so
+   it can never be covered by a split rail. It stays visible on hover, keyboard
+   focus and pointer drag, and tracks the handle through the progress token. */
+html body .vt-studio-slider-tooltip {
+  left: var(--vt-studio-slider-progress, 50%);
+  bottom: calc(100% + 6px);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease-out, left 80ms linear;
+}
+
+.vt-studio-double-split-slider:hover .vt-studio-slider-tooltip,
+.vt-studio-double-split-slider:focus-within .vt-studio-slider-tooltip,
+.vt-studio-double-split-slider[data-vt-interaction-focus="true"] .vt-studio-slider-tooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* The range tooltip rises above the control, so both the slider shell and its
+   centre field must allow vertical overflow; split rails stay outside its box. */
+html body .vt-studio-double-split-slider,
+html body .vt-studio-double-split-slider > [data-vt-studio-split-field] {
+  overflow: visible;
+}

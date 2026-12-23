@@ -6,27 +6,47 @@ import { SubToolbox } from "../Toolbox"
 import { SubToolboxGrid, SubToolboxSection, SubToolboxStack } from "../subtoolbox/SubToolboxLayouts"
 import { SubToolboxBadge, SubToolboxButton, SubToolboxStatePanel, SubToolboxSurface } from "../subtoolbox/SubToolboxPrimitives"
 import { useProjectsWorkspace } from "./ProjectsWorkspaceContext"
+import { calendarKeyToDate, toCalendarDateKey, todayCalendarKey } from "../../services/calendar/calendarDates"
 
-const dateValue = (value?: string) => value ? new Date(`${value}T12:00:00`).getTime() : Number.POSITIVE_INFINITY
+const shortDate = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })
+const keyTime = (key: string | null) => {
+ const date = key ? calendarKeyToDate(key) : null
+ return date ? date.getTime() : Number.POSITIVE_INFINITY
+}
+const formatKey = (key: string | null) => {
+ const date = key ? calendarKeyToDate(key) : null
+ return date ? shortDate.format(date) : "Unscheduled"
+}
 
 const ProjectScheduleContextSubtoolbox: React.FC<{ project: Project }> = ({ project }) => {
  const { brain } = useBrain()
  const { openCalendar } = useProjectsWorkspace()
+ const todayKey = todayCalendarKey()
+ const publishKey = toCalendarDateKey(project.publishDate)
 
  const nearbyProjects = useMemo(() => {
   const projects = Array.isArray(brain.projects) ? brain.projects : []
-  const target = dateValue(project.publishDate)
+  // Unscheduled projects compare against today so the list still shows what is coming up.
+  const target = keyTime(publishKey ?? todayKey)
   return projects
-   .filter(candidate => candidate.id !== project.id && candidate.publishDate)
-   .sort((a, b) => Math.abs(dateValue(a.publishDate) - target) - Math.abs(dateValue(b.publishDate) - target))
+   .filter(candidate => candidate.id !== project.id)
+   .map(candidate => ({ candidate, key: toCalendarDateKey(candidate.publishDate) }))
+   .filter((entry): entry is { candidate: Project; key: NonNullable<typeof entry.key> } => Boolean(entry.key))
+   .sort((a, b) => Math.abs(keyTime(a.key) - target) - Math.abs(keyTime(b.key) - target) || a.key.localeCompare(b.key))
    .slice(0, 3)
- }, [brain.projects, project.id, project.publishDate])
+ }, [brain.projects, project.id, publishKey, todayKey])
 
  const deadlines = useMemo(() => (project.tasks || [])
-  .filter(task => Boolean(task.dueDate))
-  .slice()
-  .sort((a, b) => dateValue(a.dueDate) - dateValue(b.dueDate))
+  .map(task => ({ task, key: toCalendarDateKey(task.dueDate) }))
+  .filter((entry): entry is { task: NonNullable<Project["tasks"]>[number]; key: NonNullable<typeof entry.key> } => Boolean(entry.key))
+  // Open work first, then by due date.
+  .sort((a, b) => Number(a.task.completed) - Number(b.task.completed) || a.key.localeCompare(b.key))
   .slice(0, 4), [project.tasks])
+
+ const overdueCount = (project.tasks || []).filter(task => {
+  const key = toCalendarDateKey(task.dueDate)
+  return Boolean(key && !task.completed && key < todayKey)
+ }).length
 
  return <SubToolbox
   title="SCHEDULE CONTEXT"
@@ -41,13 +61,13 @@ const ProjectScheduleContextSubtoolbox: React.FC<{ project: Project }> = ({ proj
     <SubToolboxSurface tone="accent">
      <div className="grid gap-1 p-2">
       <span className="text-[9px] font-black uppercase opacity-50">Publish target</span>
-      <strong className="text-[15px] font-[1000] uppercase">{project.publishDate || "UNSCHEDULED"}</strong>
+      <strong className="text-[15px] font-[1000] uppercase">{publishKey ? formatKey(publishKey) : "UNSCHEDULED"}</strong>
      </div>
     </SubToolboxSurface>
     <SubToolboxSurface tone="subtle">
      <div className="grid gap-1 p-2">
-      <span className="text-[9px] font-black uppercase opacity-50">Project deadlines</span>
-      <strong className="text-[15px] font-[1000] uppercase">{deadlines.length}</strong>
+      <span className="text-[9px] font-black uppercase opacity-50">Open deadlines</span>
+      <strong className="text-[15px] font-[1000] uppercase">{deadlines.filter(entry => !entry.task.completed).length}{overdueCount ? ` · ${overdueCount} overdue` : ""}</strong>
      </div>
     </SubToolboxSurface>
    </SubToolboxGrid>
@@ -55,10 +75,10 @@ const ProjectScheduleContextSubtoolbox: React.FC<{ project: Project }> = ({ proj
    <SubToolboxGrid minItemWidth="wide" density="dense">
     <SubToolboxSection label="Nearest project deadlines">
      {deadlines.length ? <SubToolboxStack density="dense">
-      {deadlines.map(task => <SubToolboxSurface key={task.id} tone="subtle">
+      {deadlines.map(({ task, key }) => <SubToolboxSurface key={task.id} tone={!task.completed && key < todayKey ? "accent" : "subtle"}>
        <div className="flex items-center justify-between gap-3 p-1">
-        <span className={`text-[11px] font-black ${task.completed ? "line-through opacity-40" : ""}`}>{task.text}</span>
-        <SubToolboxBadge><Clock3 size={10} className="mr-1 inline"/>{task.dueDate}</SubToolboxBadge>
+        <span className={`min-w-0 truncate text-[11px] font-black ${task.completed ? "line-through opacity-40" : ""}`}>{task.text}</span>
+        <SubToolboxBadge><Clock3 size={10} className="mr-1 inline"/>{!task.completed && key < todayKey ? "Overdue · " : ""}{formatKey(key)}</SubToolboxBadge>
        </div>
       </SubToolboxSurface>)}
      </SubToolboxStack> : <SubToolboxStatePanel state="empty" message="No dated project tasks yet." />}
@@ -66,10 +86,10 @@ const ProjectScheduleContextSubtoolbox: React.FC<{ project: Project }> = ({ proj
 
     <SubToolboxSection label="Nearby scheduled projects">
      {nearbyProjects.length ? <SubToolboxStack density="dense">
-      {nearbyProjects.map(candidate => <SubToolboxSurface key={candidate.id} tone="subtle">
+      {nearbyProjects.map(({ candidate, key }) => <SubToolboxSurface key={candidate.id} tone="subtle">
        <div className="flex items-center justify-between gap-3 p-1">
-        <span className="text-[11px] font-black">{candidate.videoTitle || candidate.name}</span>
-        <SubToolboxBadge>{candidate.publishDate}</SubToolboxBadge>
+        <span className="min-w-0 truncate text-[11px] font-black">{candidate.videoTitle || candidate.name}</span>
+        <SubToolboxBadge>{formatKey(key)}</SubToolboxBadge>
        </div>
       </SubToolboxSurface>)}
      </SubToolboxStack> : <SubToolboxStatePanel state="empty" message="No nearby scheduled projects." />}

@@ -22,12 +22,48 @@ export const VT_SPECTRUM_PALETTE = [
   "#FF7AC8",
 ] as const
 
+
+/**
+ * Family-level component sizes are separate from the structural L0/L1/L2
+ * hierarchy. In particular, the M default is 44px while structural L1 remains
+ * 48px. Use these for catalog/reference families that specify their own size
+ * ladder; do not silently resize structural SubToolbox controls.
+ */
+export const VIEWTUBE_TYPOGRAPHY = {
+  family: 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+  controlWeight: 1000,
+  bodyWeight: 900,
+  controlLetterSpacingEm: -0.035,
+  controlLineHeight: 0.86,
+  uppercaseControls: true,
+} as const
+
+export const COMPONENT_SIZE_DNA = {
+  xs: { height: 20, stroke: 2, radius: 4, shadowOffset: 2, fontSize: 10 },
+  s: { height: 32, stroke: 2, radius: 6, shadowOffset: 4, fontSize: 12 },
+  m: { height: 44, stroke: 3, radius: 8, shadowOffset: 4, fontSize: 32 },
+  l: { height: 56, stroke: 3.5, radius: 9.333333, shadowOffset: 5.833333, fontSize: 24 },
+} as const
+
+export type ComponentSize = keyof typeof COMPONENT_SIZE_DNA
+
+export const getComponentSizeCssVars = (size: ComponentSize) => {
+  const dna = COMPONENT_SIZE_DNA[size]
+  return {
+    "--vt-component-height": `${dna.height}px`,
+    "--vt-component-stroke": `${dna.stroke}px`,
+    "--vt-component-radius": `${dna.radius}px`,
+    "--vt-component-shadow-offset": `${dna.shadowOffset}px`,
+    "--vt-component-font-size": `${dna.fontSize}px`,
+  } as const
+}
+
 export type ToolboxUiLevel = "toolbox" | "l0" | "l1" | "l2"
 export type ToolboxControlLevel = Exclude<ToolboxUiLevel, "toolbox">
 
 export const COMPONENT_LEVEL_DNA = {
   l0: { height: 56, stroke: 4, radius: 12, shadowOffset: 6, fontSize: 24 },
-  l1: { height: 48, stroke: 3, radius: 8, shadowOffset: 5, fontSize: 18 },
+  l1: { height: 44, stroke: 3, radius: 8, shadowOffset: 4, fontSize: 32 },
   l2: { height: 32, stroke: 2, radius: 6, shadowOffset: 4, fontSize: 12 },
 } as const satisfies Record<ToolboxControlLevel, {
   height: number

@@ -20,11 +20,9 @@
 
 /* Component Library only: family SubToolboxes keep the colored header but do
    not draw a second heavy card around the comparison examples. */
-.vt-primitive-migration-catalog .vt-primitive-migration-family [data-vt-subtoolbox="true"]{
-  box-shadow:none!important;
-}
-.vt-primitive-migration-catalog .vt-primitive-migration-family [data-vt-subtoolbox="true"] > div:first-child{
-  border:0!important;
+.vt-primitive-migration-catalog .vt-primitive-migration-family {
+  --vt-subtoolbox-shell-box-shadow: none;
+  --vt-subtoolbox-content-border: 0;
 }
 
 /* The comparison grid owns placement. The primitive owns its own width. */
@@ -109,5 +107,339 @@
   .vt-primitive-migration-catalog .vt-catalog-levels{
     grid-template-columns:repeat(3,minmax(0,max-content));
     gap:8px;
+  }
+}
+
+
+/* Library typography parity: first thirteen primitive families use the exact
+   StudioButton type voice instead of each demo inheriting a legacy label size. */
+.vt-primitive-migration-catalog .vt-primitive-migration-family:is(
+  [data-vt-family="Studio Button Family"],
+  [data-vt-family="Square Icon Button"],
+  [data-vt-family="Split Left Button"],
+  [data-vt-family="Head Tail Action"],
+  [data-vt-family="Split Menu"],
+  [data-vt-family="Dropdown"],
+  [data-vt-family="Top Title Dropdown"],
+  [data-vt-family="Legend Multi Dropdown"],
+  [data-vt-family="Tone / Tension / Cinematic Dropdown"],
+  [data-vt-family="Nested Square Choice"]
+) {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family:is(
+  [data-vt-family="Studio Button Family"],
+  [data-vt-family="Square Icon Button"],
+  [data-vt-family="Split Left Button"],
+  [data-vt-family="Head Tail Action"],
+  [data-vt-family="Split Menu"],
+  [data-vt-family="Dropdown"],
+  [data-vt-family="Top Title Dropdown"],
+  [data-vt-family="Legend Multi Dropdown"],
+  [data-vt-family="Tone / Tension / Cinematic Dropdown"],
+  [data-vt-family="Nested Square Choice"]
+) :is(
+  button, [role="button"], [data-vt-studio-split-label],
+  .vt-subtoolbox-split-dropdown-label, .vt-subtoolbox-top-title-dropdown-title,
+  .vt-subtoolbox-top-title-dropdown-value b, .vt-subtoolbox-menu-label b
+) {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 1000;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Top Title Dropdown"] .vt-subtoolbox-top-title-dropdown-panel {
+  min-width: max-content;
+  max-width: calc(100vw - 16px);
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Top Title Dropdown"] .vt-subtoolbox-top-title-dropdown-panel > button {
+  font-weight: 1000;
+  letter-spacing: -.025em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Top Title Dropdown"] .vt-subtoolbox-top-title-dropdown-check {
+  font-size: 20px;
+  font-weight: 1000;
+}
+
+/* Legend Multi uses the production Studio control in the library: one full-width
+   44px specimen followed by two compact 28px specimens side-by-side. */
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-levels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  align-items: start;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-demo {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-demo.is-l0 {
+  grid-column: 1 / -1;
+  --vt-catalog-level-height: 44px;
+}
+.vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-demo:is(.is-l1,.is-l2) {
+  --vt-catalog-level-height: 28px;
+}
+@media (max-width: 520px) {
+  .vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-levels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vt-primitive-migration-catalog .vt-primitive-migration-family[data-vt-family="Legend Multi Dropdown"] .vt-catalog-demo.is-l0 {
+    grid-column: auto;
+  }
+}
+
+
+/* The choice-control family is one full-width module. Individual controls are
+   grouped as specimens here; the canonical primitives retain all anatomy. */
+.vt-primitive-migration-catalog .vt-primitive-migration-family:has(.vt-catalog-choice-family) {
+  width: 100%;
+  min-width: 0;
+}
+.vt-primitive-migration-catalog .vt-catalog-demo:has(.vt-catalog-choice-family) {
+  width: 100%;
+  max-width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-choice-family {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.vt-primitive-migration-catalog .vt-catalog-choice-specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.vt-primitive-migration-catalog .vt-catalog-choice-specimen > span {
+  font: 1000 10px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.vt-primitive-migration-catalog .vt-catalog-choice-specimen > :not(span) {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .vt-primitive-migration-catalog .vt-catalog-choice-family {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .vt-primitive-migration-catalog .vt-catalog-choice-family {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.vt-primitive-migration-catalog .vt-catalog-word-counter-family {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-variants {
+  max-width: 100%;
+  font: 800 11px/1.3 Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.vt-primitive-migration-catalog .vt-catalog-variants summary {
+  cursor: pointer;
+  font-weight: 1000;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+}
+.vt-primitive-migration-catalog .vt-catalog-variants p {
+  max-width: 34rem;
+  margin: 6px 0 0;
+}
+
+/* Related canonical Studio variants are presented together inside each family module. */
+.vt-catalog-split-button-family,
+.vt-catalog-counter-family,
+.vt-catalog-slider-family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.vt-catalog-split-button-family > button,
+.vt-catalog-counter-family > *,
+.vt-catalog-slider-family > * {
+  min-width: 0;
+  width: 100%;
+}
+.vt-catalog-split-button-family .vt-catalog-variants,
+.vt-catalog-counter-family .vt-catalog-variants,
+.vt-catalog-slider-family .vt-catalog-variants {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) {
+  .vt-catalog-counter-family,
+  .vt-catalog-slider-family {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vt-catalog-counter-family .vt-catalog-variants,
+  .vt-catalog-slider-family .vt-catalog-variants {
+    grid-column: 1 / -1;
+  }
+}
+
+.vt-catalog-dropdown-family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.vt-catalog-dropdown-family > * {
+  width: 100%;
+  min-width: 0;
+}
+.vt-catalog-dropdown-family .vt-catalog-variants {
+  grid-column: 1 / -1;
+}
+@media (min-width: 760px) {
+  .vt-catalog-dropdown-family {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vt-catalog-dropdown-family .vt-catalog-variants {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* Family modules use one shared, full-width specimen grid. */
+.vt-primitive-migration-catalog .vt-catalog-button-family,
+.vt-primitive-migration-catalog .vt-catalog-dropdown-family,
+.vt-primitive-migration-catalog .vt-catalog-counter-family,
+.vt-primitive-migration-catalog .vt-catalog-slider-family,
+.vt-primitive-migration-catalog .vt-catalog-split-button-family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant {
+  display: grid;
+  grid-template-columns: minmax(108px, .65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant > :last-child {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 760px) {
+  .vt-primitive-migration-catalog .vt-catalog-button-family,
+  .vt-primitive-migration-catalog .vt-catalog-dropdown-family,
+  .vt-primitive-migration-catalog .vt-catalog-counter-family,
+  .vt-primitive-migration-catalog .vt-catalog-slider-family,
+  .vt-primitive-migration-catalog .vt-catalog-split-button-family {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .vt-primitive-migration-catalog .vt-catalog-family-variant {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+/* Shared layout for additional variant families in the confirmed catalog. */
+.vt-primitive-migration-catalog .vt-catalog-family-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 760px) {
+  .vt-primitive-migration-catalog .vt-catalog-family-variants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Family modules use one shared, full-width specimen grid. */
+.vt-primitive-migration-catalog .vt-catalog-button-family,
+.vt-primitive-migration-catalog .vt-catalog-dropdown-family,
+.vt-primitive-migration-catalog .vt-catalog-counter-family,
+.vt-primitive-migration-catalog .vt-catalog-slider-family,
+.vt-primitive-migration-catalog .vt-catalog-split-button-family {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant {
+  display: grid;
+  grid-template-columns: minmax(108px, .65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.vt-primitive-migration-catalog .vt-catalog-family-variant > :last-child {
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 760px) {
+  .vt-primitive-migration-catalog .vt-catalog-button-family,
+  .vt-primitive-migration-catalog .vt-catalog-dropdown-family,
+  .vt-primitive-migration-catalog .vt-catalog-counter-family,
+  .vt-primitive-migration-catalog .vt-catalog-slider-family,
+  .vt-primitive-migration-catalog .vt-catalog-split-button-family {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .vt-primitive-migration-catalog .vt-catalog-family-variant {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+/* Shared layout for additional variant families in the confirmed catalog. */
+.vt-primitive-migration-catalog .vt-catalog-family-variants {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 760px) {
+  .vt-primitive-migration-catalog .vt-catalog-family-variants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

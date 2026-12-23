@@ -128,6 +128,43 @@ export interface ContentBuildVariantGroup {
  metadata?: Record<string, unknown>
 }
 
+export const CONTENT_BUILD_PUBLICATION_IDENTITY_SCHEMA_VERSION = 1 as const
+
+export type ContentBuildProjectAssociationStatus = "verified" | "snapshot-only"
+
+/**
+ * Canonical, evidence-carrying identity for one completed external publication.
+ * Project association is explicitly qualified; missing legacy linkage is never
+ * silently promoted to a verified association.
+ */
+export interface ContentBuildPublicationIdentity {
+ schemaVersion: typeof CONTENT_BUILD_PUBLICATION_IDENTITY_SCHEMA_VERSION
+ contentBuildId: string
+ projectId: string
+ projectAssociationStatus: ContentBuildProjectAssociationStatus
+ videoPackageId: string
+ publishTransactionId: string
+ youtubeVideoId: string
+ channelId: string | null
+ approvedSnapshotId: string
+ approvedSnapshotHash: string
+ selectedVariantAssetIds: string[]
+ correlationId: string
+ /** Stable operation identity captured by the publication transaction. */
+ operationId?: string | null
+ /** Decision/action identity that led to this exact publication, when supplied. */
+ actionPacketId?: string | null
+ workflowId?: string | null
+ recommendationId?: string | null
+ experimentId?: string | null
+ /** Stable producer outcome IDs linked to the exact selected assets at publication time. */
+ assetOutcomeRecordIds?: string[]
+ /** Generation traces for the selected assets; missing traces are not fabricated. */
+ generationTraceIds?: string[]
+ idempotencyKey: string
+ publishedAt: string | null
+}
+
 export interface ContentBuildYouTubeBinding {
  channelId?: string | null
  videoId: string
@@ -172,6 +209,32 @@ export interface ContentBuildSnapshot {
  updatedAt: string
 }
 
+export type ContentBuildMetadataOperation = "create" | "refine" | "edit" | "select" | "replace" | "publish" | "restore"
+
+export interface ContentBuildMetadataHistoryEntry {
+ schemaVersion: 1
+ contentBuildId: string
+ metadataVersionId: string
+ operationId: string
+ operation: ContentBuildMetadataOperation
+ fields: Array<{ field: string; before: unknown; after: unknown }>
+ actorType: ContentBuildEvent["actorType"]
+ actorId: string | null
+ sourceToolId: string | null
+ generationRecordId: string | null
+ promptRecipeId: string | null
+ promptRecipeVersion: string | null
+ sourceAssetIds: string[]
+ resultingAssetIds: string[]
+ publishTransactionId: string | null
+ approvedSnapshotId: string | null
+ approvedSnapshotHash: string | null
+ publishedVideoId: string | null
+ analyticsCheckpointIds: string[]
+ evidenceIds: string[]
+ occurredAt: string
+}
+
 export type ContentBuildEventType =
  | "build.created"
  | "profile.updated"
@@ -197,6 +260,8 @@ export type ContentBuildEventType =
  | "youtube.state.changed"
  | "publish.transaction.started"
  | "publish.transaction.step.completed"
+ | "publish.transaction.step.ambiguous"
+ | "publish.transaction.step.reconciled-not-applied"
  | "publish.transaction.failed"
  | "publish.transaction.completed"
  | "analytics.checkpoint"
@@ -205,9 +270,26 @@ export type ContentBuildEventType =
  | "experiment.started"
  | "experiment.completed"
  | "learning.candidate.created"
+ | "metadata.created"
+ | "metadata.refined"
+ | "metadata.replaced"
+ | "metadata.selected"
+ | "package.created"
+ | "package.versioned"
+ | "package.published"
+ | "published.metadata.changed"
+ | "thumbnail.changed"
+ | "title.changed"
+ | "description.changed"
+ | "tags.changed"
+ | "publishing.settings.changed"
+ | "analysis.completed"
+ | "observation.recorded"
+ | "knowledge.promoted"
 
 export interface ContentBuildEvent<T = Record<string, unknown>> {
  id: string
+ idempotencyKey?: string | null
  contentBuildId: string
  timestamp: string
  eventType: ContentBuildEventType
@@ -221,6 +303,8 @@ export interface ContentBuildEvent<T = Record<string, unknown>> {
  inputAssetIds: string[]
  outputAssetIds: string[]
  evidenceIds: string[]
+ /** Explicit causal parents; absent parents are allowed during delayed/out-of-order delivery and reported by diagnostics. */
+ parentEventIds?: string[]
  generationRecordId?: string | null
  actionPacketId?: string | null
  traceId?: string | null
@@ -241,6 +325,7 @@ export interface CreateContentBuildInput {
 }
 
 export interface BindYouTubeVideoInput {
+ idempotencyKey?: string | null
  contentBuildId: string
  videoId: string
  channelId?: string | null

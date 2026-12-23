@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Controls — Confirmed &amp; Tentative Design Register</title>
+<style>
+  /* ============================================================
+     PAGE CHROME
+     ============================================================ */
+  :root {
+    --ink: #000;
+    --paper: #f4f2ec;
+    --white: #fff;
+    --primary: #36e0f6;
+    --secondary: #ff7f6b;
+    --muted: #6b6b66;
+    --stroke: 3px;
+    --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-weight: 1000;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, .mono { font-family: var(--mono); font-weight: 400; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 32px 20px 72px; }
+
+  /* ---------- masthead ---------- */
+  .eyebrow { margin: 0 0 6px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+  h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 50px); line-height: .95; text-transform: uppercase; letter-spacing: -.01em; }
+  .lede { margin: 0 0 20px; max-width: 80ch; font-size: 15px; font-weight: 600; line-height: 1.5; text-transform: none; letter-spacing: 0; }
+  .lede code { font-size: .92em; background: #0000000d; padding: 1px 4px; }
+  .metabar {
+    display: flex; flex-wrap: wrap; gap: 0;
+    border: var(--stroke) solid var(--ink); background: var(--ink);
+    margin: 0 0 26px;
+  }
+  .metabar > div {
+    flex: 1 1 180px; background: var(--white); padding: 10px 12px;
+    border-right: var(--stroke) solid var(--ink);
+  }
+  .metabar > div:last-child { border-right: 0; }
+  .metabar dt { margin: 0 0 3px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .6; }
+  .metabar dd { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .01em; }
+  .metabar dd code { font-size: 10px; }
+  .metabar > div:nth-child(2) { flex: 1.5 1 260px; }
+
+  /* ---------- legend ---------- */
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0 0 28px; }
+  .legend__card {
+    border: var(--stroke) solid var(--ink); background: var(--white); padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .legend__card--confirmed { box-shadow: inset 6px 0 0 var(--primary); padding-left: 20px; }
+  .legend__card--tentative { box-shadow: inset 6px 0 0 var(--secondary); padding-left: 20px; }
+  .legend__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .legend__top h2 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .legend__n { font-size: 26px; line-height: 1; }
+  .legend__card p { margin: 0; font-size: 12px; font-weight: 600; line-height: 1.45; text-transform: none; }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin: 0 0 30px; padding: 12px; border: var(--stroke) solid var(--ink); background: var(--white);
+  }
+  .toolbar label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 240px; }
+  input[type="search"], select {
+    font-family: var(--font); font-weight: 700; font-size: 13px; color: var(--ink);
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 0;
+    padding: 8px 10px; width: 100%; appearance: none;
+  }
+  input[type="search"]:focus-visible, select:focus-visible, .seg button:focus-visible {
+    outline: 3px solid var(--primary); outline-offset: 1px;
+  }
+  .seg { display: flex; border: 2px solid var(--ink); }
+  .seg button {
+    font-family: var(--font); font-weight: 1000; font-size: 11px; letter-spacing: .06em;
+    text-transform: uppercase; background: var(--white); color: var(--ink);
+    border: 0; border-right: 2px solid var(--ink); padding: 9px 12px; cursor: pointer;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+  .count { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-left: auto; }
+
+  /* ---------- sections ---------- */
+  .section { margin: 0 0 40px; }
+  .section__head {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+    margin: 0 0 14px; padding-bottom: 8px; border-bottom: var(--stroke) solid var(--ink);
+  }
+  .section__head h2 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: .01em; }
+  .section__head p { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .65; }
+  .section__head code { font-size: 11px; text-transform: none; letter-spacing: 0; opacity: 1; }
+
+  /* ---------- family blocks ---------- */
+  .family { border: var(--stroke) solid var(--ink); background: var(--white); margin: 0 0 14px; }
+  .family__head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 10px 14px; background: var(--primary); border-bottom: var(--stroke) solid var(--ink);
+  }
+  .family__head h3 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; }
+  .family__count { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 4px 12px; align-items: start;
+    padding: 10px 14px; border-bottom: 2px solid var(--ink);
+  }
+  .row:last-child { border-bottom: 0; }
+  .row__no { font-size: 11px; font-family: var(--mono); padding-top: 2px; opacity: .55; }
+  .row__name { margin: 0; font-size: 13px; line-height: 1.3; letter-spacing: .005em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .chip {
+    font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1.2;
+    background: var(--paper); border: 1.5px solid var(--ink); padding: 2px 6px;
+  }
+  .tag {
+    font-size: 9px; letter-spacing: .1em; text-transform: uppercase; line-height: 1;
+    padding: 5px 7px; border: 2px solid var(--ink); white-space: nowrap;
+  }
+  .tag--confirmed { background: var(--primary); }
+  .tag--tentative { background: var(--secondary); }
+
+  /* ---------- tentative cards ---------- */
+  .tents { display: grid; gap: 14px; }
+  .tent { border: var(--stroke) solid var(--ink); background: var(--white); padding: 14px 16px; box-shadow: inset 6px 0 0 var(--secondary); }
+  .tent__top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .tent__code {
+    font-family: var(--mono); font-size: 11px; background: var(--ink); color: var(--white);
+    padding: 3px 6px; letter-spacing: .04em;
+  }
+  .tent__name { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: .01em; flex: 1 1 auto; }
+  .tent__exports { margin: 0 0 6px; }
+  .tent__exports code { font-size: 12px; background: #0000000d; padding: 2px 5px; }
+  .tent__note { margin: 0 0 10px; font-size: 12px; font-weight: 600; line-height: 1.5; max-width: 90ch; }
+  .tent__meta { margin: 0; padding-top: 8px; border-top: 2px solid var(--ink); display: grid; gap: 6px; }
+  .tent__meta > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+  .tent__meta dt { font-size: 9px; letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+  .tent__meta dd { margin: 0; font-size: 11px; font-weight: 600; line-height: 1.4; }
+  .tent__meta dd code { font-size: 10px; }
+
+  /* ---------- footer ---------- */
+  .notes { border-top: var(--stroke) solid var(--ink); padding-top: 14px; margin-top: 8px; }
+  .notes h2 { margin: 0 0 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .notes ul { margin: 0; padding-left: 18px; }
+  .notes li { font-size: 12px; font-weight: 600; line-height: 1.55; margin-bottom: 5px; max-width: 92ch; }
+  .notes code { font-size: 11px; }
+  .empty { display: none; padding: 18px; border: 2px dashed var(--ink); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .empty.is-on { display: block; }
+  .is-hidden { display: none !important; }
+
+  @media (max-width: 620px) {
+    .row { grid-template-columns: 26px minmax(0, 1fr); }
+    .row .tag { grid-column: 2; justify-self: start; }
+    .tent__meta > div { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .family, .tent { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Studio Controls · Design Register</p>
+    <h1>Confirmed &amp; Tentative Designs</h1>
+    <p class="lede">Every Studio Controls design in one place: the modules confirmed in the Confirmed Primitive Catalog (which is what the generated primitive library renders), and the designs that exist in <code>src/studio-ui</code> but have no catalog module, so they never reach the library. Confirmed entries carry their catalog title and variant coverage verbatim; tentative entries record where the export lives and why it is uncatalogued.</p>
+    <dl class="metabar">
+      <div><dt>Captured</dt><dd>2026-12-11</dd></div>
+      <div><dt>Branch</dt><dd><code>fix/studio-controls-punchlist-2026-12-11</code></dd></div>
+      <div><dt>Confirmed source</dt><dd><code>confirmedCatalogTaxonomy.ts</code></dd></div>
+      <div><dt>Tentative source</dt><dd><code>src/studio-ui/primitives</code></dd></div>
+    </dl>
+  </header>
+
+  <div class="legend">
+    <div class="legend__card legend__card--confirmed">
+      <div class="legend__top"><h2>Confirmed</h2><span class="legend__n">67</span></div>
+      <p>Declared in <code>CONFIRMED_CATALOG_MODULE_INVENTORY</code>, rendered by the Confirmed Primitive Catalog and emitted into the generated library HTML. 16 families, plus the representatives block.</p>
+    </div>
+    <div class="legend__card legend__card--tentative">
+      <div class="legend__top"><h2>Tentative</h2><span class="legend__n">9</span></div>
+      <p>Exported Studio Controls designs with no catalog module. Present in code, absent from the library, and not yet promoted to a confirmed design.</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field">
+      <label for="q">Filter by name, variant or export</label>
+      <input id="q" type="search" placeholder="e.g. badge, slider, StudioNumberInput" autocomplete="off">
+    </div>
+    <div class="field" style="flex:0 1 220px">
+      <label for="fam">Family</label>
+      <select id="fam"><option value="">All families</option><option value="representatives">Representatives</option><option value="text-fields">Text Fields</option><option value="split-text-fields">Split &amp; Icon-Rail Text Fields</option><option value="buttons">Buttons</option><option value="icon-buttons">Icon Buttons</option><option value="badges">Badges</option><option value="tags-status">Tags &amp; Status</option><option value="choice-toggles">Switches / Toggles / Radio / Checkbox</option><option value="counters">Counters</option><option value="steppers-sliders">Steppers &amp; Sliders</option><option value="dropdowns">Dropdowns</option><option value="modules-frames">Modules &amp; Frames</option><option value="accordions-layout">Accordions &amp; Layout</option><option value="chat-meta">Chat &amp; Meta</option><option value="calendar">Calendar</option><option value="compositions">Compositions</option><option value="overlays-feedback">Overlays &amp; Feedback</option></select>
+    </div>
+    <div class="seg" role="group" aria-label="Filter by status">
+      <button type="button" data-status-filter="" aria-pressed="true">All</button>
+      <button type="button" data-status-filter="confirmed" aria-pressed="false">Confirmed</button>
+      <button type="button" data-status-filter="tentative" aria-pressed="false">Tentative</button>
+    </div>
+    <p class="count" id="count" aria-live="polite">Showing 76 of 76 designs</p>
+  </div>
+
+  <main id="register">
+    <section class="section" id="confirmed" data-section="confirmed">
+      <div class="section__head">
+        <h2>Confirmed primitives</h2>
+        <p>67 modules · 16 families · in the catalog and the library</p>
+      </div>
+        <section class="family" data-family-block="representatives">
+          <header class="family__head">
+            <h3>Representatives</h3>
+            <span class="family__count">1 module</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="representatives" data-search="direct imported primitive representatives direct imported primitive representatives · standard representatives">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Direct Imported Primitive Representatives</p>
+              <div class="chips"><span class="chip">Standard</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="text-fields">
+          <header class="family__head">
+            <h3>Text Fields</h3>
+            <span class="family__count">4 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="text-fields" data-search="compatibility field exports compatibility field exports · standard text fields">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Compatibility Field Exports</p>
+              <div class="chips"><span class="chip">Standard</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="text-fields" data-search="studio text input studio text input · standalone + simple + floating + fixed label text fields">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Studio Text Input</p>
+              <div class="chips"><span class="chip">Standalone + Simple + Floating + Fixed Label</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="text-fields" data-search="studio text area studio text area · standalone + simple + floating + fixed label text fields">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Studio Text Area</p>
+              <div class="chips"><span class="chip">Standalone + Simple + Floating + Fixed Label</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="text-fields" data-search="studio text box studio text box · supreme + standard + compact + mini + micro text fields">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Studio Text Box</p>
+              <div class="chips"><span class="chip">Supreme + Standard + Compact + Mini + Micro</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="split-text-fields">
+          <header class="family__head">
+            <h3>Split &amp; Icon-Rail Text Fields</h3>
+            <span class="family__count">6 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiosidetextcounter studiosidetextcounter · editable text + numeric stepper · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">StudioSideTextCounter</p>
+              <div class="chips"><span class="chip">Editable Text + Numeric Stepper</span><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiosidetextcountericon studiosidetextcountericon · editable text + single icon rail · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">StudioSideTextCounterIcon</p>
+              <div class="chips"><span class="chip">Editable Text + Single Icon Rail</span><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiosplittextinput studiosplittextinput · left / right / double · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">StudioSplitTextInput</p>
+              <div class="chips"><span class="chip">Left / Right / Double</span><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiosplitlefttextinput studiosplitlefttextinput · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">StudioSplitLeftTextInput</p>
+              <div class="chips"><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiosplitrighttextinput studiosplitrighttextinput · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">StudioSplitRightTextInput</p>
+              <div class="chips"><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="split-text-fields" data-search="studiodoublesplittextinput studiodoublesplittextinput · five sizes split &amp; icon-rail text fields">
+            <span class="row__no">06</span>
+            <div class="row__body">
+              <p class="row__name">StudioDoubleSplitTextInput</p>
+              <div class="chips"><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="buttons">
+          <header class="family__head">
+            <h3>Buttons</h3>
+            <span class="family__count">6 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="button button · v1–v7 · proportional size grid buttons">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Button</p>
+              <div class="chips"><span class="chip">V1–V7</span><span class="chip">Proportional size grid</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="split button family split button family · all sizes × left / right / double / two-line buttons">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Split Button Family</p>
+              <div class="chips"><span class="chip">All Sizes × Left / Right / Double / Two-Line</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="prominent action prominent action · 60px supreme buttons">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Prominent Action</p>
+              <div class="chips"><span class="chip">60px Supreme</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="split-left button split-left button · standard + compact buttons">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Split-left Button</p>
+              <div class="chips"><span class="chip">Standard + Compact</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="play/pause split-left button play/pause split-left button · 44px + 28px buttons">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">Play/Pause Split-left Button</p>
+              <div class="chips"><span class="chip">44px + 28px</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="buttons" data-search="resource button resource button buttons">
+            <span class="row__no">06</span>
+            <div class="row__body">
+              <p class="row__name">Resource Button</p>
+              
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="icon-buttons">
+          <header class="family__head">
+            <h3>Icon Buttons</h3>
+            <span class="family__count">3 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="icon-buttons" data-search="square icon button square icon button · standard + compact icon buttons">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Square Icon Button</p>
+              <div class="chips"><span class="chip">Standard + Compact</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="icon-buttons" data-search="square icon button groups square icon button groups · five joined squares · standard + compact icon buttons">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Square Icon Button Groups</p>
+              <div class="chips"><span class="chip">Five Joined Squares</span><span class="chip">Standard + Compact</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="icon-buttons" data-search="circle icon button circle icon button · 44px + 28px icon buttons">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Circle Icon Button</p>
+              <div class="chips"><span class="chip">44px + 28px</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="badges">
+          <header class="family__head">
+            <h3>Badges</h3>
+            <span class="family__count">2 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="badges" data-search="split-left badge split-left badge · standard + compact + micro badges">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Split-left Badge</p>
+              <div class="chips"><span class="chip">Standard + Compact + Micro</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="badges" data-search="studiocloseablebadge studiocloseablebadge · size system · 44 / 28 / 20 / 16 / 12 badges">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">StudioCloseableBadge</p>
+              <div class="chips"><span class="chip">Size System</span><span class="chip">44 / 28 / 20 / 16 / 12</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="tags-status">
+          <header class="family__head">
+            <h3>Tags &amp; Status</h3>
+            <span class="family__count">5 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="tags-status" data-search="studio spectrum + metric icons studio spectrum + metric icons · semantic icon system tags &amp; status">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Studio Spectrum + Metric Icons</p>
+              <div class="chips"><span class="chip">Semantic Icon System</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="tags-status" data-search="studiospectrumtag studiospectrumtag · 16px default + 20px bracket tags &amp; status">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">StudioSpectrumTag</p>
+              <div class="chips"><span class="chip">16px Default + 20px Bracket</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="tags-status" data-search="studiotageditor studiotageditor · tokenized actions tags &amp; status">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">StudioTagEditor</p>
+              <div class="chips"><span class="chip">Tokenized Actions</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="tags-status" data-search="studio tag input editor studio tag input editor · closeable + spectrum tags &amp; status">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Studio Tag Input Editor</p>
+              <div class="chips"><span class="chip">Closeable + Spectrum</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="tags-status" data-search="status / navigation status / navigation · led badge and tab system tags &amp; status">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">Status / navigation</p>
+              <div class="chips"><span class="chip">LED badge and tab system</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="choice-toggles">
+          <header class="family__head">
+            <h3>Switches / Toggles / Radio / Checkbox</h3>
+            <span class="family__count">9 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="word toggle word toggle · five sizes × four skins switches / toggles / radio / checkbox">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Word Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes × Four Skins</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="vertical word toggle vertical word toggle · five sizes × four variants switches / toggles / radio / checkbox">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Vertical Word Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes × Four Variants</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="studioradio studioradio · all five sizes switches / toggles / radio / checkbox">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">StudioRadio</p>
+              <div class="chips"><span class="chip">All Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="studiochoice studiochoice · canonical choice face · radio / check / x switches / toggles / radio / checkbox">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">StudioChoice</p>
+              <div class="chips"><span class="chip">Canonical Choice Face</span><span class="chip">Radio / Check / X</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="compatibility control exports compatibility control exports · standard switches / toggles / radio / checkbox">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">Compatibility Control Exports</p>
+              <div class="chips"><span class="chip">Standard</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="arrow toggle arrow toggle · five sizes × left / right / double rails switches / toggles / radio / checkbox">
+            <span class="row__no">06</span>
+            <div class="row__body">
+              <p class="row__name">Arrow Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes × Left / Right / Double Rails</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="side toggle side toggle · five sizes × left / right arrow orientation switches / toggles / radio / checkbox">
+            <span class="row__no">07</span>
+            <div class="row__body">
+              <p class="row__name">Side Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes × Left / Right Arrow Orientation</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="double side toggle double side toggle · five sizes × v1 / v2 × three right faces switches / toggles / radio / checkbox">
+            <span class="row__no">08</span>
+            <div class="row__body">
+              <p class="row__name">Double Side Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes × V1 / V2 × Three Right Faces</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="choice-toggles" data-search="bar toggle bar toggle · five sizes switches / toggles / radio / checkbox">
+            <span class="row__no">09</span>
+            <div class="row__body">
+              <p class="row__name">Bar Toggle</p>
+              <div class="chips"><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="counters">
+          <header class="family__head">
+            <h3>Counters</h3>
+            <span class="family__count">4 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="counters" data-search="studio counters studio counters · split left / split right / double split · five sizes counters">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Studio Counters</p>
+              <div class="chips"><span class="chip">Split Left / Split Right / Double Split</span><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="counters" data-search="studioleftwordcounter studioleftwordcounter · four-state cycle + five sizes counters">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">StudioLeftWordCounter</p>
+              <div class="chips"><span class="chip">Four-State Cycle + Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="counters" data-search="studiodoublesplitwordcounter studiodoublesplitwordcounter · two chevron rails + four-state word cycle counters">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">StudioDoubleSplitWordCounter</p>
+              <div class="chips"><span class="chip">Two Chevron Rails + Four-State Word Cycle</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="counters" data-search="studio double split side counters studio double split side counters · split action rails + circular reset counters">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Studio Double Split Side Counters</p>
+              <div class="chips"><span class="chip">Split Action Rails + Circular Reset</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="steppers-sliders">
+          <header class="family__head">
+            <h3>Steppers &amp; Sliders</h3>
+            <span class="family__count">1 module</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="steppers-sliders" data-search="studio slider studio slider · split left / split right / double split · five sizes steppers &amp; sliders">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Studio Slider</p>
+              <div class="chips"><span class="chip">Split Left / Split Right / Double Split</span><span class="chip">Five Sizes</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="dropdowns">
+          <header class="family__head">
+            <h3>Dropdowns</h3>
+            <span class="family__count">3 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="dropdowns" data-search="dropdown family dropdown family · all sizes × single / simple / split-left / multi-select dropdowns">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Dropdown Family</p>
+              <div class="chips"><span class="chip">All Sizes × Single / Simple / Split-Left / Multi-Select</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="dropdowns" data-search="studio video stand-in studio video stand-in · 16:9 placeholder graphic dropdowns">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Studio Video Stand-In</p>
+              <div class="chips"><span class="chip">16:9 Placeholder Graphic</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="dropdowns" data-search="studio video catalog dropdown studio video catalog dropdown · search + 16:9 thumbnail rows dropdowns">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Studio Video Catalog Dropdown</p>
+              <div class="chips"><span class="chip">Search + 16:9 Thumbnail Rows</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="modules-frames">
+          <header class="family__head">
+            <h3>Modules &amp; Frames</h3>
+            <span class="family__count">10 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="tone icon title information module tone icon title information module · four tones modules &amp; frames">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Tone Icon Title Information Module</p>
+              <div class="chips"><span class="chip">Four Tones</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="studio daily oracle module studio daily oracle module · accent rail information modules &amp; frames">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Studio Daily Oracle Module</p>
+              <div class="chips"><span class="chip">Accent Rail Information</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="studio interactive checklist studio interactive checklist · progress bar modules &amp; frames">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Studio Interactive Checklist</p>
+              <div class="chips"><span class="chip">Progress Bar</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="studio spectrum surface studio spectrum surface · full-bleed gradient modules &amp; frames">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Studio Spectrum Surface</p>
+              <div class="chips"><span class="chip">Full-Bleed Gradient</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="top split module top split module · left / right / double / none modules &amp; frames">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">Top Split Module</p>
+              <div class="chips"><span class="chip">Left / Right / Double / None</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="upload frame upload frame · standard + compact modules &amp; frames">
+            <span class="row__no">06</span>
+            <div class="row__body">
+              <p class="row__name">Upload Frame</p>
+              <div class="chips"><span class="chip">Standard + Compact</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="intermodule intermodule · standard modules &amp; frames">
+            <span class="row__no">07</span>
+            <div class="row__body">
+              <p class="row__name">InterModule</p>
+              <div class="chips"><span class="chip">Standard</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="collapsing split module collapsing split module · standard + compact modules &amp; frames">
+            <span class="row__no">08</span>
+            <div class="row__body">
+              <p class="row__name">Collapsing Split Module</p>
+              <div class="chips"><span class="chip">Standard + Compact</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="multi section module multi section module modules &amp; frames">
+            <span class="row__no">09</span>
+            <div class="row__body">
+              <p class="row__name">Multi Section Module</p>
+              
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="modules-frames" data-search="collapsing two-line module collapsing two-line module · standard modules &amp; frames">
+            <span class="row__no">10</span>
+            <div class="row__body">
+              <p class="row__name">Collapsing Two-Line Module</p>
+              <div class="chips"><span class="chip">Standard</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="accordions-layout">
+          <header class="family__head">
+            <h3>Accordions &amp; Layout</h3>
+            <span class="family__count">4 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="accordions-layout" data-search="component grid component grid · grid / cell / row accordions &amp; layout">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Component Grid</p>
+              <div class="chips"><span class="chip">Grid / Cell / Row</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="accordions-layout" data-search="split accordion split accordion · train motion accordions &amp; layout">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Split Accordion</p>
+              <div class="chips"><span class="chip">Train Motion</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="accordions-layout" data-search="panel module panel module accordions &amp; layout">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Panel Module</p>
+              
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="accordions-layout" data-search="beta button design module beta button design module accordions &amp; layout">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Beta Button Design Module</p>
+              
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="chat-meta">
+          <header class="family__head">
+            <h3>Chat &amp; Meta</h3>
+            <span class="family__count">2 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="chat-meta" data-search="studiochatcomposerdock studiochatcomposerdock · message composer layout chat &amp; meta">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">StudioChatComposerDock</p>
+              <div class="chips"><span class="chip">Message Composer Layout</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="chat-meta" data-search="chat response shell + response metadata row chat response shell + response metadata row chat &amp; meta">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Chat Response Shell + Response Metadata Row</p>
+              
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="calendar">
+          <header class="family__head">
+            <h3>Calendar</h3>
+            <span class="family__count">1 module</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="calendar" data-search="calendar event chips &amp; multi-day bars calendar event chips &amp; multi-day bars · mini representatives calendar">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Calendar Event Chips &amp; Multi-day Bars</p>
+              <div class="chips"><span class="chip">Mini Representatives</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="compositions">
+          <header class="family__head">
+            <h3>Compositions</h3>
+            <span class="family__count">5 modules</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="compositions" data-search="module layout builder module layout builder · compose with confirmed components compositions">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Module Layout Builder</p>
+              <div class="chips"><span class="chip">Compose with Confirmed Components</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="compositions" data-search="layout builder layout builder · module + tool compositions">
+            <span class="row__no">02</span>
+            <div class="row__body">
+              <p class="row__name">Layout Builder</p>
+              <div class="chips"><span class="chip">Module + Tool</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="compositions" data-search="publishing card publishing card · 5:7 compound composition compositions">
+            <span class="row__no">03</span>
+            <div class="row__body">
+              <p class="row__name">Publishing Card</p>
+              <div class="chips"><span class="chip">5:7 Compound Composition</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="compositions" data-search="studio data visual module studio data visual module · split-left header + controller grid + stats bar compositions">
+            <span class="row__no">04</span>
+            <div class="row__body">
+              <p class="row__name">Studio Data Visual Module</p>
+              <div class="chips"><span class="chip">Split-Left Header + Controller Grid + Stats Bar</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          <li class="row" data-status="confirmed" data-family="compositions" data-search="studio recipes studio recipes · metadata editor / search results compositions">
+            <span class="row__no">05</span>
+            <div class="row__body">
+              <p class="row__name">Studio Recipes</p>
+              <div class="chips"><span class="chip">Metadata Editor / Search Results</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+        <section class="family" data-family-block="overlays-feedback">
+          <header class="family__head">
+            <h3>Overlays &amp; Feedback</h3>
+            <span class="family__count">1 module</span>
+          </header>
+          <ol class="rows">
+          <li class="row" data-status="confirmed" data-family="overlays-feedback" data-search="studio overlays &amp; feedback studio overlays &amp; feedback · tooltip, popover, modal, drawer, alert, toast overlays &amp; feedback">
+            <span class="row__no">01</span>
+            <div class="row__body">
+              <p class="row__name">Studio Overlays &amp; Feedback</p>
+              <div class="chips"><span class="chip">Tooltip, Popover, Modal, Drawer, Alert, Toast</span></div>
+            </div>
+            <span class="tag tag--confirmed">Confirmed</span>
+          </li>
+          </ol>
+        </section>
+      <p class="empty" data-empty="confirmed">No confirmed modules match this filter.</p>
+    </section>
+
+    <section class="section" id="tentative" data-section="tentative">
+      <div class="section__head">
+        <h2>Tentative standalone designs</h2>
+        <p>9 designs · exported but not in the catalog</p>
+      </div>
+      <div class="tents">
+        <article class="tent" data-status="tentative" data-search="split-right badge studiosplitrightbadge exported from the control system, but the catalog carries only split-left badge · standard + compact + micro. no split-right module and no double-split module exist.">
+          <div class="tent__top">
+            <span class="tent__code">A1</span>
+            <h3 class="tent__name">Split-right badge</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioSplitRightBadge</code></p>
+          <p class="tent__note">Exported from the control system, but the catalog carries only Split-left Badge · Standard + Compact + Micro. No split-right module and no double-split module exist.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="double-split badge studiodoublesplitbadge same family gap: only the split-left orientation appears in the confirmed inventory, so the double-split geometry is undocumented.">
+          <div class="tent__top">
+            <span class="tent__code">A2</span>
+            <h3 class="tent__name">Double-split badge</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioDoubleSplitBadge</code></p>
+          <p class="tent__note">Same family gap: only the split-left orientation appears in the confirmed inventory, so the double-split geometry is undocumented.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="two-line inter-module studiotwolineintermodule the catalog lists intermodule · standard only; the two-line variant has no module in the inventory.">
+          <div class="tent__top">
+            <span class="tent__code">A3</span>
+            <h3 class="tent__name">Two-line inter-module</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioTwoLineInterModule</code></p>
+          <p class="tent__note">The catalog lists InterModule · Standard only; the two-line variant has no module in the inventory.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioInterModule.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="number input studionumberinput the text fields family lists studio text input, text area and text box, but no numeric input module.">
+          <div class="tent__top">
+            <span class="tent__code">A4</span>
+            <h3 class="tent__name">Number input</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioNumberInput</code></p>
+          <p class="tent__note">The Text Fields family lists Studio Text Input, Text Area and Text Box, but no numeric input module.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="brain status indicator studiobrainstatusindicator status coverage is status / navigation · led badge and tab system plus the spectrum/metric icon module. no brain status indicator module.">
+          <div class="tent__top">
+            <span class="tent__code">A5</span>
+            <h3 class="tent__name">Brain status indicator</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioBrainStatusIndicator</code></p>
+          <p class="tent__note">Status coverage is Status / navigation · LED badge and tab system plus the spectrum/metric icon module. No brain status indicator module.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="brain status badge studiobrainstatusbadge referenced in catalog source but has no dedicated module, so its 20px rectangular led contract is not documented as a design.">
+          <div class="tent__top">
+            <span class="tent__code">A6</span>
+            <h3 class="tent__name">Brain status badge</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioBrainStatusBadge</code></p>
+          <p class="tent__note">Referenced in catalog source but has no dedicated module, so its 20px rectangular LED contract is not documented as a design.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>High</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="calendar media rail studiocalendarmediarail the calendar module is described as calendar event chips &amp; multi-day bars · mini representatives, which does not name a media rail.">
+          <div class="tent__top">
+            <span class="tent__code">B7</span>
+            <h3 class="tent__name">Calendar media rail</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioCalendarMediaRail</code></p>
+          <p class="tent__note">The calendar module is described as Calendar Event Chips &amp; Multi-day Bars · Mini Representatives, which does not name a media rail.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioCalendarPrimitives.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>Medium</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="calendar thumbnail event chip studiocalendarthumbnaileventchip the calendar module names event chips and multi-day bars, not the thumbnail chip variant.">
+          <div class="tent__top">
+            <span class="tent__code">B8</span>
+            <h3 class="tent__name">Calendar thumbnail event chip</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioCalendarThumbnailEventChip</code></p>
+          <p class="tent__note">The calendar module names event chips and multi-day bars, not the thumbnail chip variant.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioCalendarPrimitives.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>Medium</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+        <article class="tent" data-status="tentative" data-search="checkbox and x-checkbox studiocheckbox · studioxcheckbox the catalog covers studiochoice · canonical choice face · radio / check / x and studioradio. the standalone checkbox exports are not separately shown, so they may be represented only through studiochoice.">
+          <div class="tent__top">
+            <span class="tent__code">B9</span>
+            <h3 class="tent__name">Checkbox and X-checkbox</h3>
+            <span class="tag tag--tentative">Tentative</span>
+          </div>
+          <p class="tent__exports"><code>StudioCheckbox · StudioXCheckbox</code></p>
+          <p class="tent__note">The catalog covers StudioChoice · Canonical Choice Face · Radio / Check / X and StudioRadio. The standalone checkbox exports are not separately shown, so they may be represented only through StudioChoice.</p>
+          <dl class="tent__meta">
+            <div><dt>Source</dt><dd><code>src/studio-ui/primitives/StudioControls.tsx</code></dd></div>
+            <div><dt>Confidence</dt><dd>Medium</dd></div>
+            <div><dt>Catalog status</dt><dd>No module in the confirmed inventory, so absent from the generated library</dd></div>
+          </dl>
+        </article>
+      </div>
+      <p class="empty" data-empty="tentative">No tentative designs match this filter.</p>
+    </section>
+  </main>
+
+  <footer class="notes">
+    <h2>How this register was built</h2>
+    <ul>
+      <li>Confirmed entries are read from <code>CONFIRMED_CATALOG_MODULE_INVENTORY</code> in <code>src/components/studio-hub/confirmedCatalogTaxonomy.ts</code>. Each row splits the catalog title into a name and its variant coverage chips, unedited.</li>
+      <li>The generated library is produced from that same inventory, so a confirmed module is present in the library and a tentative design is absent from it. This register is an inventory, not a re-render of the 2 MB library file.</li>
+      <li>Tentative entries come from the source audit of exported <code>Studio*</code> components against the catalog, at three confidence levels: A = no catalog module at all, B = variant gap inside an existing family.</li>
+      <li>Items in the audit's section C (<code>StudioIconBadge</code>, <code>StudioMetricIcon</code>, <code>StudioSpectrumIcon</code>) are excluded here: they exist in catalog source and are likely rendered under different wrappers, so they are leads to verify in a browser rather than confirmed gaps.</li>
+      <li>Compatibility aliases and internal geometry primitives are intentionally not listed: they are composition surfaces, not user-facing designs.</li>
+    </ul>
+  </footer>
+</div>
+<script>
+(function () {
+  var q = document.getElementById("q");
+  var fam = document.getElementById("fam");
+  var segButtons = Array.prototype.slice.call(document.querySelectorAll("[data-status-filter]"));
+  var countEl = document.getElementById("count");
+  var statusFilter = "";
+
+  function statusOf(el) { return el.getAttribute("data-status") || ""; }
+
+  function apply() {
+    var term = (q.value || "").trim().toLowerCase();
+    var family = fam.value;
+    var shown = 0;
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-search]"), function (el) {
+      var hay = el.getAttribute("data-search") || "";
+      var st = statusOf(el);
+      var matchTerm = !term || hay.indexOf(term) !== -1;
+      var matchStatus = !statusFilter || st === statusFilter;
+      var matchFamily = true;
+      if (family && st === "confirmed") {
+        matchFamily = el.getAttribute("data-family") === family;
+      } else if (family && st === "tentative") {
+        matchFamily = false;
+      }
+      var visible = matchTerm && matchStatus && matchFamily;
+      el.classList.toggle("is-hidden", !visible);
+      if (visible) shown++;
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-family-block]"), function (block) {
+      var any = block.querySelectorAll("[data-status]:not(.is-hidden)").length > 0;
+      block.classList.toggle("is-hidden", !any);
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-section]"), function (section) {
+      var key = section.getAttribute("data-section");
+      var any = section.querySelectorAll("[data-status]:not(.is-hidden)").length > 0;
+      var empty = section.querySelector('[data-empty="' + key + '"]');
+      if (empty) empty.classList.toggle("is-on", !any);
+      section.classList.toggle("is-hidden", !any);
+    });
+
+    countEl.textContent = "Showing " + shown + " of " + document.querySelectorAll("[data-status]").length + " designs";
+  }
+
+  q.addEventListener("input", apply);
+  fam.addEventListener("change", apply);
+  segButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      statusFilter = btn.getAttribute("data-status-filter");
+      segButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      apply();
+    });
+  });
+
+  if (window.matchMedia && window.matchMedia("print").matches) {
+    document.querySelectorAll(".is-hidden").forEach(function (el) { el.classList.remove("is-hidden"); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -41,5 +41,36 @@
       "harvestedMaterial": [],
       "reviewNotes": ""
     }
-  ]
+  ],
+  "instructions": [],
+  "branchPrReconciliation": [],
+  "integrationGaps": [],
+  "conversationName": "",
+  "application": "",
+  "sourceApplication": "ChatGPT",
+  "sourceConversationUrl": null,
+  "repository": null,
+  "targetBranch": null,
+  "executiveSummary": [],
+  "documents": [],
+  "agentSession": {
+    "agentId": "",
+    "platform": "",
+    "model": null,
+    "integration": null,
+    "repository": "",
+    "branch": "",
+    "startingCommit": "",
+    "missionId": null,
+    "taskIds": [],
+    "filesInspected": [],
+    "filesModified": [],
+    "decisions": [],
+    "blockers": [],
+    "testsRun": [],
+    "verification": [],
+    "resultingCommit": null,
+    "pullRequest": null,
+    "nextAction": ""
+  }
 }

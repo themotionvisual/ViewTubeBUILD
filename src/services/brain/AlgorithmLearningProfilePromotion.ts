@@ -1,7 +1,7 @@
 import { teachAIBrainExplicitly } from "../aiBrainSelfImprovement"
 import { readBrainUserControls, shouldBrainLearnFromInteraction } from "./BrainUserControls"
 import { listApprovedAlgorithmLearningCandidates } from "./AlgorithmLearningGovernance"
-import { recordAlgorithmIntelligenceEvent } from "./AlgorithmIntelligenceEventLedger"
+import { listAlgorithmIntelligenceEvents, recordAlgorithmIntelligenceEvent } from "./AlgorithmIntelligenceEventLedger"
 
 export interface AlgorithmLearningPromotionRequest {
  channelId: string
@@ -52,6 +52,23 @@ export const promoteApprovedAlgorithmLearningToProfile = async (
  }
 
  const { candidate, sourceEvent, review } = row
+ const scalarIdentity = (values?: string[]): string | null =>
+  values?.length === 1 ? values[0] : null
+ const priorPromotion = listAlgorithmIntelligenceEvents({
+  channelId: input.channelId,
+  kind: "LEARNING_PROMOTED",
+ }).find((event) =>
+  event.sourceId === candidate.id && event.metadata?.durableProfileMutation === true,
+ )
+ if (priorPromotion) {
+  return {
+   status: "already_promoted" as const,
+   candidate,
+   event: priorPromotion,
+   claim: priorPromotion.metadata?.promotion ?? null,
+  }
+ }
+
  const teaching = await teachAIBrainExplicitly({
   channelId: input.channelId,
   summary: candidate.statement,
@@ -66,6 +83,11 @@ export const promoteApprovedAlgorithmLearningToProfile = async (
   kind: "LEARNING_PROMOTED",
   sourceSystem: "learning",
   sourceId: candidate.id,
+  operationId: scalarIdentity(candidate.operationIds),
+  workflowId: scalarIdentity(candidate.workflowIds),
+  traceId: scalarIdentity(candidate.traceIds),
+  outputRef: scalarIdentity(candidate.outputRefs),
+  actionPacketId: scalarIdentity(candidate.actionPacketIds),
   parentEventIds: [sourceEvent.id, review?.eventId].filter(Boolean) as string[],
   evidenceIds: candidate.evidenceIds,
   confidence: candidate.confidence,

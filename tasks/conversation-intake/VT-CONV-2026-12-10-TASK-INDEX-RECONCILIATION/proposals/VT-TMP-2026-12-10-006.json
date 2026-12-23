@@ -1,0 +1,28 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-006",
+  "taskId": "vt-2692",
+  "candidateTitle": null,
+  "reason": "PR #19 added the /development workbench, moved the full component-library tracks there and added a registry-backed Site Path Directory. This is partial progress toward an in-app component catalog/reference route, but the exact intended boundary between Development and a distinct Reference Studio route still needs confirmation.",
+  "proposedChanges": {
+    "lifecycle": "IN_PROGRESS",
+    "taskIndexDisplayStatus": 1,
+    "acceptanceCriteria": [
+      "The /development route is reachable from the intended desktop and mobile navigation controls.",
+      "All three component-library tracks render correctly and remain developer-facing.",
+      "The Site Path Directory covers registered page paths, dynamic route patterns and API/proxy paths.",
+      "Creator decision is recorded on whether Development fully satisfies the Component Catalog / Reference Studio requirement or a distinct route remains necessary.",
+      "Build, route tests and responsive browser verification pass."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/19",
+    "src/views/DevelopmentPage.tsx",
+    "src/app/pageRegistry.ts",
+    "docs/governance/TASK_AUTHORITY.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 19,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": true
+}

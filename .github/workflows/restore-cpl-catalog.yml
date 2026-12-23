@@ -1,0 +1,30 @@
+name: restore-cpl-catalog
+on:
+  workflow_dispatch:
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: fix/studio-controls-regression-recovery-2026-10-31
+      - name: Restore catalog from last good commit
+        run: |
+          git show 0ec51587e54cecb02e07374cfd689d9cf4ea17ca:src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx > src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
+          python3 scripts/restore-cpl-arrowvalue.py
+          wc -c src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
+      - name: Commit and push
+        run: |
+          git config user.name "ViewtubeConor"
+          git config user.email "ViewtubeConor@proton.me"
+          git add src/components/studio-hub/StudioHubConfirmedPrimitiveCatalog.tsx
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "fix(studio-hub): restore full CPL catalog with Data Visual specimen state"
+          git push origin HEAD:fix/studio-controls-regression-recovery-2026-10-31

@@ -1,0 +1,62 @@
+/* Final component-grid ownership layer. Imported after every control family
+   sheet so the grid keeps its perimeter and can lift menus.
+   Contract: right-angle corners on the grid and every child control, and NO
+   secondary focus outline on the perimeter or the interior. */
+.vt-studio-component-grid {
+  --scg-radius: 0px;
+  position: relative;
+  border: var(--scg-stroke) solid #000 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+.vt-studio-component-grid:has(.vt-studio-dropdown[data-open="true"]) {
+  z-index: 1000 !important;
+}
+.vt-studio-component-grid__cell:has(.vt-studio-dropdown[data-open="true"]),
+.vt-studio-component-grid__cell:has([aria-expanded="true"]) {
+  position: relative;
+  z-index: 1010 !important;
+}
+.vt-studio-component-grid .vt-studio-dropdown[data-open="true"] {
+  position: relative;
+  z-index: 1100 !important;
+}
+.vt-studio-component-grid .vt-studio-dropdown[data-open="true"] .vt-studio-dropdown-menu {
+  position: absolute;
+  z-index: 2000 !important;
+}
+
+/* Square corners: grid, cells, controls, faces, menus and options. */
+.vt-studio-component-grid,
+.vt-studio-component-grid *,
+.vt-studio-component-grid *::before,
+.vt-studio-component-grid *::after {
+  border-radius: 0 !important;
+}
+
+/* No focus outline anywhere: not on the grid perimeter, not on cells or controls. */
+.vt-studio-component-grid:is(:focus, :focus-visible, :focus-within),
+.vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within),
+.vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within)::before,
+.vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within)::after {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+html body .vt-studio-component-grid:is(:focus, :focus-visible, :focus-within):not(#vt-studio-grid-focus-suppression),
+html body .vt-studio-component-grid :is(*:focus, *:focus-visible, *:focus-within):not(#vt-studio-grid-focus-suppression) {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Dropdown triggers outside a grid keep their token radius; inside a grid they are square. */
+button[data-dropdown-trigger="true"],
+button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"]) {
+  border-radius: var(--vt-studio-control-radius, 6px) !important;
+}
+.vt-studio-component-grid button[data-dropdown-trigger="true"],
+.vt-studio-component-grid button[data-dropdown-trigger="true"]:is(:hover, :active, :focus, :focus-visible, [aria-expanded="true"]) {
+  border-radius: 0 !important;
+}

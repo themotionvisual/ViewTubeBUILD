@@ -8,12 +8,21 @@ const { Pool } = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
-const DATA_DIR = path.join(ROOT, ".account");
+const DATA_DIR = String(process.env.ACCOUNT_STORE_DIR || path.join(ROOT, ".account")).trim();
 const ACCOUNT_FILE = path.join(DATA_DIR, "account-store.json");
 
 const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
-const NODE_ENV = String(process.env.NODE_ENV || "development");
 const SESSION_TTL_MS = Math.max(15 * 60 * 1000, Number(process.env.ACCOUNT_SESSION_TTL_MS || 30 * 24 * 60 * 60 * 1000));
+const AI_CREDIT_RESERVATION_TTL_MS = Math.max(60_000, Number(process.env.AI_CREDIT_RESERVATION_TTL_MS || 15 * 60 * 1000));
+const reservationExpiry = (value) => {
+  const date = value === undefined ? new Date(Date.now() + AI_CREDIT_RESERVATION_TTL_MS) : new Date(value);
+  if (!Number.isFinite(date.getTime())) throw new Error("AI credit reservation expiry must be a valid date.");
+  return date;
+};
+const isReservationExpired = (reservation, now = Date.now()) => {
+  const expiry = reservation?.expiresAt ? Date.parse(reservation.expiresAt) : (reservation?.createdAt ? Date.parse(reservation.createdAt) + AI_CREDIT_RESERVATION_TTL_MS : Number.POSITIVE_INFINITY);
+  return Number.isFinite(expiry) && expiry <= now;
+};
 
 export const withVerifiedPostgresSslMode = (connectionString) => {
   const value = String(connectionString || "").trim();
@@ -30,7 +39,8 @@ export const withVerifiedPostgresSslMode = (connectionString) => {
 
 const emptyFileDb = () => ({
   users: {}, googleIdentities: {}, sessions: {}, oauthStates: {},
-  onboarding: {}, subscriptions: {}, aiLedger: [], webhookEvents: {},
+  onboarding: {}, subscriptions: {}, aiLedger: [], aiReservations: {}, aiUsageEvents: [], webhookEvents: {},
+  byokGrants: [],
 });
 
 let fileWriteQueue = Promise.resolve();
@@ -82,6 +92,57 @@ CREATE TABLE IF NOT EXISTS viewtube_ai_credit_ledger (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS viewtube_ai_credit_idempotency_key
   ON viewtube_ai_credit_ledger(viewtube_user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS viewtube_ai_credit_reservations (
+  id TEXT PRIMARY KEY,
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  reserved_credits BIGINT NOT NULL,
+  settled_credits BIGINT,
+  status TEXT NOT NULL DEFAULT 'reserved',
+  unlimited BOOLEAN NOT NULL DEFAULT FALSE,
+  metadata JSONB NOT NULL DEFAULT '{}',
+  expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '15 minutes'),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(viewtube_user_id, idempotency_key)
+);
+ALTER TABLE viewtube_ai_credit_reservations ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+UPDATE viewtube_ai_credit_reservations SET expires_at=created_at + INTERVAL '15 minutes' WHERE expires_at IS NULL;
+ALTER TABLE viewtube_ai_credit_reservations ALTER COLUMN expires_at SET DEFAULT (NOW() + INTERVAL '15 minutes');
+ALTER TABLE viewtube_ai_credit_reservations ALTER COLUMN expires_at SET NOT NULL;
+CREATE INDEX IF NOT EXISTS viewtube_ai_credit_reservations_expiry_idx
+  ON viewtube_ai_credit_reservations(status, expires_at) WHERE status='reserved';
+CREATE TABLE IF NOT EXISTS viewtube_ai_provider_usage (
+  id TEXT PRIMARY KEY,
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  idempotency_key TEXT NOT NULL,
+  provider TEXT NOT NULL,
+  model_id TEXT NOT NULL,
+  key_source TEXT NOT NULL,
+  input_tokens BIGINT NOT NULL DEFAULT 0,
+  output_tokens BIGINT NOT NULL DEFAULT 0,
+  raw_cost_usd NUMERIC(18,8) NOT NULL DEFAULT 0,
+  usage_source TEXT NOT NULL,
+  metadata JSONB NOT NULL DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE(viewtube_user_id, idempotency_key)
+);
+CREATE TABLE IF NOT EXISTS viewtube_ai_byok_grants (
+  id TEXT PRIMARY KEY,
+  viewtube_user_id TEXT NOT NULL REFERENCES viewtube_users(id) ON DELETE CASCADE,
+  verified_google_email TEXT NOT NULL,
+  permission TEXT NOT NULL CHECK (permission='byok'),
+  source TEXT NOT NULL,
+  granted_by TEXT NOT NULL,
+  granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  revoked_by TEXT,
+  revoke_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS viewtube_ai_byok_grants_lookup_idx
+  ON viewtube_ai_byok_grants(viewtube_user_id, verified_google_email, granted_at DESC);
 CREATE TABLE IF NOT EXISTS viewtube_webhook_events (
   event_id TEXT PRIMARY KEY, event_type TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'processing',
   last_error TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -118,7 +179,6 @@ const updateFileDb = async (mutator) => {
 export const initAccountStore = async () => {
   if (initialized) return;
   if (!DATABASE_URL) {
-    if (NODE_ENV === "production") throw new Error("DATABASE_URL is required for production account storage.");
     await ensureFileDb();
     initialized = true;
     return;
@@ -403,6 +463,7 @@ export const deleteAccountRecord = async (userId) => {
       if (session.viewtubeUserId === userId) delete db.sessions[tokenHash];
     }
     db.aiLedger = db.aiLedger.filter((entry) => entry.viewtubeUserId !== userId);
+    db.byokGrants = (db.byokGrants || []).filter((grant) => grant.userId !== userId);
     return { deleted: true, reason: null };
   });
 };
@@ -619,6 +680,498 @@ export const consumeAiCredits = async (userId, input) => {
     return { allowed: true, duplicate: false, availableCredits: available - credits, unlimited: false };
   });
 };
+
+const normalizePositiveCredits = (value, fieldName) => {
+  const credits = Number(value);
+  if (!Number.isSafeInteger(credits) || credits <= 0) {
+    throw new Error(`${fieldName} must be a positive safe integer.`);
+  }
+  return credits;
+};
+
+const normalizeIdempotencyKey = (value, fieldName) => {
+  const key = String(value || "").trim().slice(0, 160);
+  if (!key) throw new Error(`${fieldName} requires an idempotency key.`);
+  return key;
+};
+
+const ledgerAvailableCredits = (entries, userId) => Math.max(0, entries
+  .filter((entry) => entry.viewtubeUserId === userId)
+  .reduce((sum, entry) => sum + Number(entry.deltaCredits || 0), 0));
+
+export const reserveAiCredits = async (userId, input = {}) => {
+  await initAccountStore();
+  const credits = normalizePositiveCredits(input.credits, "AI credit reservation");
+  const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey, "AI credit reservation");
+  const reservationId = `air_${crypto.randomUUID().replace(/-/g, "")}`;
+  if (usePostgres()) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
+      const existing = await client.query(
+        "SELECT id,reserved_credits,status,unlimited,expires_at FROM viewtube_ai_credit_reservations WHERE viewtube_user_id=$1 AND idempotency_key=$2 FOR UPDATE",
+        [userId, idempotencyKey],
+      );
+      if (existing.rowCount) {
+        const row = existing.rows[0];
+        if (Number(row.reserved_credits) !== credits) throw new Error("AI credit reservation idempotency key was reused with a different amount.");
+        if (row.status === "reserved" && row.expires_at && new Date(row.expires_at).getTime() <= Date.now()) {
+          if (!row.unlimited) await client.query(
+            "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'reservation_release',$3,$4,$5::jsonb) ON CONFLICT (viewtube_user_id,idempotency_key) DO NOTHING",
+            [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, Number(row.reserved_credits), `expire:${row.id}`, JSON.stringify({ reservationId: row.id, reason: "expired" })],
+          );
+          await client.query("UPDATE viewtube_ai_credit_reservations SET status='released',updated_at=NOW(),metadata=metadata || jsonb_build_object('releaseReason','expired') WHERE id=$1", [row.id]);
+          row.status = "released";
+        }
+        const balance = await client.query(
+          "SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1",
+          [userId],
+        );
+        await client.query("COMMIT");
+        return { allowed: row.status === "reserved" || row.status === "settled", duplicate: true,
+          reservationId: row.id, status: row.status, availableCredits: Math.max(0, Number(balance.rows[0]?.available || 0)),
+          unlimited: Boolean(row.unlimited) };
+      }
+      const account = await client.query(
+        "SELECT s.plan_id,COALESCE(SUM(l.delta_credits),0) AS available FROM viewtube_subscriptions s LEFT JOIN viewtube_ai_credit_ledger l ON l.viewtube_user_id=s.viewtube_user_id WHERE s.viewtube_user_id=$1 GROUP BY s.plan_id",
+        [userId],
+      );
+      const unlimited = account.rows[0]?.plan_id === "executive";
+      const available = Math.max(0, Number(account.rows[0]?.available || 0));
+      if (!unlimited && available < credits) {
+        await client.query("ROLLBACK");
+        return { allowed: false, duplicate: false, reservationId: null, availableCredits: available, unlimited: false };
+      }
+      await client.query(
+        "INSERT INTO viewtube_ai_credit_reservations(id,viewtube_user_id,idempotency_key,reserved_credits,status,unlimited,metadata,expires_at) VALUES($1,$2,$3,$4,'reserved',$5,$6::jsonb,$7)",
+        [reservationId, userId, idempotencyKey, credits, unlimited, JSON.stringify(input.metadata || {}), reservationExpiry(input.expiresAt)],
+      );
+      if (!unlimited) {
+        await client.query(
+          "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'reserve',$3,$4,$5::jsonb)",
+          [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, -credits, `reserve:${idempotencyKey}`, JSON.stringify({ reservationId, ...(input.metadata || {}) })],
+        );
+      }
+      await client.query("COMMIT");
+      return { allowed: true, duplicate: false, reservationId, status: "reserved",
+        availableCredits: unlimited ? available : available - credits, unlimited };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  return updateFileDb((db) => {
+    db.aiReservations ||= {};
+    const existing = Object.values(db.aiReservations).find((item) => item.viewtubeUserId === userId && item.idempotencyKey === idempotencyKey);
+    if (existing) {
+      if (Number(existing.reservedCredits) !== credits) throw new Error("AI credit reservation idempotency key was reused with a different amount.");
+      if (existing.status === "reserved" && isReservationExpired(existing)) {
+        if (!existing.unlimited && !db.aiLedger.some((entry) => entry.viewtubeUserId === userId && entry.idempotencyKey === `expire:${existing.id}`)) {
+          db.aiLedger.push({
+            id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId,
+            entryType: "reservation_release", deltaCredits: Number(existing.reservedCredits),
+            idempotencyKey: `expire:${existing.id}`, metadata: { reservationId: existing.id, reason: "expired" }, createdAt: nowIso(),
+          });
+        }
+        existing.status = "released";
+        existing.metadata = { ...(existing.metadata || {}), releaseReason: "expired" };
+        existing.updatedAt = nowIso();
+      }
+      return { allowed: existing.status === "reserved" || existing.status === "settled", duplicate: true,
+        reservationId: existing.id, status: existing.status, availableCredits: ledgerAvailableCredits(db.aiLedger, userId),
+        unlimited: Boolean(existing.unlimited) };
+    }
+    const unlimited = db.subscriptions[userId]?.planId === "executive";
+    const available = ledgerAvailableCredits(db.aiLedger, userId);
+    if (!unlimited && available < credits) return { allowed: false, duplicate: false, reservationId: null, availableCredits: available, unlimited: false };
+    const createdAt = nowIso();
+    const reservation = { id: reservationId, viewtubeUserId: userId, idempotencyKey, reservedCredits: credits,
+      settledCredits: null, status: "reserved", unlimited, metadata: input.metadata || {},
+      createdAt, expiresAt: reservationExpiry(input.expiresAt).toISOString(), updatedAt: createdAt };
+    db.aiReservations[reservationId] = reservation;
+    if (!unlimited) db.aiLedger.push({ id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId,
+      entryType: "reserve", deltaCredits: -credits, idempotencyKey: `reserve:${idempotencyKey}`,
+      metadata: { reservationId, ...(input.metadata || {}) }, createdAt: nowIso() });
+    return { allowed: true, duplicate: false, reservationId, status: "reserved",
+      availableCredits: unlimited ? available : available - credits, unlimited };
+  });
+};
+
+export const settleAiCreditReservation = async (userId, input = {}) => {
+  await initAccountStore();
+  const reservationId = String(input.reservationId || "").trim();
+  if (!reservationId) throw new Error("AI credit settlement requires a reservation ID.");
+  const actualCredits = input.actualCredits === 0 ? 0 : normalizePositiveCredits(input.actualCredits, "Actual AI usage");
+  const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey, "AI credit settlement");
+  const settlementMetadata = input.metadata && typeof input.metadata === "object" ? input.metadata : {};
+  if (usePostgres()) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
+      const result = await client.query("SELECT * FROM viewtube_ai_credit_reservations WHERE id=$1 AND viewtube_user_id=$2 FOR UPDATE", [reservationId, userId]);
+      if (!result.rowCount) throw new Error("AI credit reservation was not found.");
+      const row = result.rows[0];
+      const balanceResult = await client.query("SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1", [userId]);
+      const available = Math.max(0, Number(balanceResult.rows[0]?.available || 0));
+      if (row.status === "settled") {
+        if (Number(row.settled_credits) !== actualCredits) throw new Error("AI credit reservation was already settled with different usage.");
+        await client.query("COMMIT");
+        return { settled: true, duplicate: true, availableCredits: available, unlimited: Boolean(row.unlimited) };
+      }
+      if (row.status !== "reserved") throw new Error(`AI credit reservation cannot be settled from status: ${row.status}.`);
+      if (row.expires_at && new Date(row.expires_at).getTime() <= Date.now()) {
+        if (!row.unlimited) await client.query(
+          "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'reservation_release',$3,$4,$5::jsonb) ON CONFLICT (viewtube_user_id,idempotency_key) DO NOTHING",
+          [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, Number(row.reserved_credits), `expire:${reservationId}`, JSON.stringify({ reservationId, reason: "expired" })],
+        );
+        await client.query("UPDATE viewtube_ai_credit_reservations SET status='released',updated_at=NOW(),metadata=metadata || jsonb_build_object('releaseReason','expired') WHERE id=$1", [reservationId]);
+        const expiredBalance = await client.query("SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1", [userId]);
+        await client.query("COMMIT");
+        return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: Math.max(0, Number(expiredBalance.rows[0]?.available || 0)), unlimited: Boolean(row.unlimited) };
+      }
+      const reserved = Number(row.reserved_credits);
+      // The initial hold is not an absolute usage cap. Additional usage is
+      // charged only when the account has enough unreserved balance to cover it.
+      const adjustment = reserved - actualCredits;
+      if (!row.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {
+        await client.query("ROLLBACK");
+        return { settled: false, duplicate: false, reason: "insufficient_balance", availableCredits: available, unlimited: false };
+      }
+      if (!row.unlimited && adjustment !== 0) {
+        await client.query(
+          "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'settlement_adjustment',$3,$4,$5::jsonb)",
+          [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, adjustment, `settle:${reservationId}:${idempotencyKey}`, JSON.stringify({ reservationId, reservedCredits: reserved, actualCredits })],
+        );
+      }
+      await client.query("UPDATE viewtube_ai_credit_reservations SET status='settled',settled_credits=$2,metadata=metadata || jsonb_build_object('settlement',$3::jsonb),updated_at=NOW() WHERE id=$1", [reservationId, actualCredits, JSON.stringify(settlementMetadata)]);
+      const finalBalance = await client.query("SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1", [userId]);
+      await client.query("COMMIT");
+      return { settled: true, duplicate: false, availableCredits: Math.max(0, Number(finalBalance.rows[0]?.available || 0)), unlimited: Boolean(row.unlimited) };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  return updateFileDb((db) => {
+    db.aiReservations ||= {};
+    const reservation = db.aiReservations[reservationId];
+    if (!reservation || reservation.viewtubeUserId !== userId) throw new Error("AI credit reservation was not found.");
+    const available = ledgerAvailableCredits(db.aiLedger, userId);
+    if (reservation.status === "settled") {
+      if (Number(reservation.settledCredits) !== actualCredits) throw new Error("AI credit reservation was already settled with different usage.");
+      return { settled: true, duplicate: true, availableCredits: available, unlimited: Boolean(reservation.unlimited) };
+    }
+    if (reservation.status !== "reserved") throw new Error(`AI credit reservation cannot be settled from status: ${reservation.status}.`);
+    if (isReservationExpired(reservation)) {
+      if (!reservation.unlimited) db.aiLedger.push({
+        id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId,
+        entryType: "reservation_release", deltaCredits: Number(reservation.reservedCredits),
+        idempotencyKey: `expire:${reservationId}`, metadata: { reservationId, reason: "expired" }, createdAt: nowIso(),
+      });
+      reservation.status = "released";
+      reservation.metadata = { ...(reservation.metadata || {}), releaseReason: "expired" };
+      reservation.updatedAt = nowIso();
+      return { settled: false, duplicate: false, reason: "reservation_expired", availableCredits: ledgerAvailableCredits(db.aiLedger, userId), unlimited: Boolean(reservation.unlimited) };
+    }
+    // The initial hold is not an absolute usage cap. Additional usage is
+    // charged only when the account has enough unreserved balance to cover it.
+    const adjustment = Number(reservation.reservedCredits) - actualCredits;
+    if (!reservation.unlimited && adjustment < 0 && available < Math.abs(adjustment)) {
+      return { settled: false, duplicate: false, reason: "insufficient_balance", availableCredits: available, unlimited: false };
+    }
+    if (!reservation.unlimited && adjustment !== 0) db.aiLedger.push({
+      id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId,
+      entryType: "settlement_adjustment", deltaCredits: adjustment, idempotencyKey: `settle:${reservationId}:${idempotencyKey}`,
+      metadata: { reservationId, reservedCredits: Number(reservation.reservedCredits), actualCredits }, createdAt: nowIso(),
+    });
+    reservation.status = "settled";
+    reservation.settledCredits = actualCredits;
+    reservation.metadata = { ...(reservation.metadata || {}), settlement: settlementMetadata };
+    reservation.updatedAt = nowIso();
+    return { settled: true, duplicate: false, availableCredits: ledgerAvailableCredits(db.aiLedger, userId), unlimited: Boolean(reservation.unlimited) };
+  });
+};
+
+export const releaseAiCreditReservation = async (userId, input = {}) => {
+  await initAccountStore();
+  const reservationId = String(input.reservationId || "").trim();
+  if (!reservationId) throw new Error("AI credit release requires a reservation ID.");
+  const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey, "AI credit release");
+  if (usePostgres()) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
+      const result = await client.query("SELECT * FROM viewtube_ai_credit_reservations WHERE id=$1 AND viewtube_user_id=$2 FOR UPDATE", [reservationId, userId]);
+      if (!result.rowCount) throw new Error("AI credit reservation was not found.");
+      const row = result.rows[0];
+      const balanceResult = await client.query("SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1", [userId]);
+      const available = Math.max(0, Number(balanceResult.rows[0]?.available || 0));
+      if (row.status === "released") {
+        await client.query("COMMIT");
+        return { released: true, duplicate: true, availableCredits: available, unlimited: Boolean(row.unlimited) };
+      }
+      if (row.status !== "reserved") throw new Error(`AI credit reservation cannot be released from status: ${row.status}.`);
+      if (!row.unlimited) await client.query(
+        "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'reservation_release',$3,$4,$5::jsonb)",
+        [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, Number(row.reserved_credits), `release:${reservationId}:${idempotencyKey}`, JSON.stringify({ reservationId, reason: String(input.reason || "cancelled").slice(0, 120) })],
+      );
+      await client.query("UPDATE viewtube_ai_credit_reservations SET status='released',updated_at=NOW() WHERE id=$1", [reservationId]);
+      const finalBalance = await client.query("SELECT COALESCE(SUM(delta_credits),0) AS available FROM viewtube_ai_credit_ledger WHERE viewtube_user_id=$1", [userId]);
+      await client.query("COMMIT");
+      return { released: true, duplicate: false, availableCredits: Math.max(0, Number(finalBalance.rows[0]?.available || 0)), unlimited: Boolean(row.unlimited) };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+  return updateFileDb((db) => {
+    db.aiReservations ||= {};
+    const reservation = db.aiReservations[reservationId];
+    if (!reservation || reservation.viewtubeUserId !== userId) throw new Error("AI credit reservation was not found.");
+    const available = ledgerAvailableCredits(db.aiLedger, userId);
+    if (reservation.status === "released") return { released: true, duplicate: true, availableCredits: available, unlimited: Boolean(reservation.unlimited) };
+    if (reservation.status !== "reserved") throw new Error(`AI credit reservation cannot be released from status: ${reservation.status}.`);
+    if (!reservation.unlimited) db.aiLedger.push({
+      id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId,
+      entryType: "reservation_release", deltaCredits: Number(reservation.reservedCredits),
+      idempotencyKey: `release:${reservationId}:${idempotencyKey}`,
+      metadata: { reservationId, reason: String(input.reason || "cancelled").slice(0, 120) }, createdAt: nowIso(),
+    });
+    reservation.status = "released";
+    reservation.updatedAt = nowIso();
+    return { released: true, duplicate: false, availableCredits: ledgerAvailableCredits(db.aiLedger, userId), unlimited: Boolean(reservation.unlimited) };
+  });
+};
+
+
+/**
+ * Releases expired reservations in bounded batches. PostgreSQL uses the same
+ * account advisory lock as reserve/settle/release so expiry cannot race a
+ * settlement; the file adapter serializes the whole sweep through updateFileDb.
+ */
+export const expireStaleAiCreditReservations = async ({ now = new Date(), limit = 100 } = {}) => {
+  await initAccountStore();
+  const nowDate = new Date(now);
+  if (!Number.isFinite(nowDate.getTime())) throw new Error("AI credit expiry sweep requires a valid timestamp.");
+  const batchLimit = Math.max(1, Math.min(1000, Math.floor(Number(limit) || 100)));
+  if (usePostgres()) {
+    const users = await pool.query(
+      "SELECT DISTINCT viewtube_user_id FROM viewtube_ai_credit_reservations WHERE status='reserved' AND expires_at <= $1 ORDER BY viewtube_user_id LIMIT $2",
+      [nowDate, batchLimit],
+    );
+    let expiredCount = 0;
+    let releasedCredits = 0;
+    let remaining = batchLimit;
+    for (const { viewtube_user_id: userId } of users.rows) {
+      if (remaining <= 0) break;
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [userId]);
+        const rows = await client.query(
+          "SELECT id,reserved_credits,unlimited FROM viewtube_ai_credit_reservations WHERE viewtube_user_id=$1 AND status='reserved' AND expires_at <= $2 ORDER BY expires_at FOR UPDATE SKIP LOCKED LIMIT $3",
+          [userId, nowDate, remaining],
+        );
+        for (const row of rows.rows) {
+          if (!row.unlimited) {
+            await client.query(
+              "INSERT INTO viewtube_ai_credit_ledger(id,viewtube_user_id,entry_type,delta_credits,idempotency_key,metadata) VALUES($1,$2,'reservation_release',$3,$4,$5::jsonb) ON CONFLICT (viewtube_user_id,idempotency_key) DO NOTHING",
+              [`aic_${crypto.randomUUID().replace(/-/g, "")}`, userId, Number(row.reserved_credits), `expire:${row.id}`, JSON.stringify({ reservationId: row.id, reason: "expired" })],
+            );
+            releasedCredits += Number(row.reserved_credits);
+          }
+          await client.query(
+            "UPDATE viewtube_ai_credit_reservations SET status='released',updated_at=NOW(),metadata=metadata || jsonb_build_object('releaseReason','expired') WHERE id=$1 AND viewtube_user_id=$2 AND status='reserved'",
+            [row.id, userId],
+          );
+          expiredCount += 1;
+          remaining -= 1;
+        }
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+    return { expiredCount, releasedCredits };
+  }
+  return updateFileDb((db) => {
+    db.aiReservations ||= {};
+    let expiredCount = 0;
+    let releasedCredits = 0;
+    for (const reservation of Object.values(db.aiReservations)) {
+      if (expiredCount >= batchLimit) break;
+      if (reservation.status !== "reserved" || !isReservationExpired(reservation, nowDate.getTime())) continue;
+      if (!reservation.unlimited) {
+        const idempotencyKey = `expire:${reservation.id}`;
+        if (!db.aiLedger.some((entry) => entry.viewtubeUserId === reservation.viewtubeUserId && entry.idempotencyKey === idempotencyKey)) {
+          db.aiLedger.push({
+            id: `aic_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: reservation.viewtubeUserId,
+            entryType: "reservation_release", deltaCredits: Number(reservation.reservedCredits),
+            idempotencyKey, metadata: { reservationId: reservation.id, reason: "expired" }, createdAt: nowIso(),
+          });
+          releasedCredits += Number(reservation.reservedCredits);
+        }
+      }
+      reservation.status = "released";
+      reservation.metadata = { ...(reservation.metadata || {}), releaseReason: "expired" };
+      reservation.updatedAt = nowIso();
+      expiredCount += 1;
+    }
+    return { expiredCount, releasedCredits };
+  });
+};
+
+const normalizeByokGrant = (row) => row ? ({
+  id: row.id,
+  userId: row.viewtube_user_id || row.userId,
+  email: String(row.verified_google_email || row.email || "").toLowerCase(),
+  permission: row.permission,
+  source: row.source,
+  grantedBy: row.granted_by || row.grantedBy,
+  grantedAt: row.granted_at ? new Date(row.granted_at).toISOString() : row.grantedAt,
+  expiresAt: row.expires_at ? new Date(row.expires_at).toISOString() : row.expiresAt || null,
+  revokedAt: row.revoked_at ? new Date(row.revoked_at).toISOString() : row.revokedAt || null,
+  revokedBy: row.revoked_by || row.revokedBy || null,
+  revokeReason: row.revoke_reason || row.revokeReason || null,
+}) : null;
+
+export const grantByokPermission = async ({ userId, email, grantedBy, source = "owner_allowlist", expiresAt = null } = {}) => {
+  await initAccountStore();
+  const accountId = String(userId || "").trim();
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  const actor = String(grantedBy || "").trim().toLowerCase();
+  const grantSource = String(source || "").trim().slice(0, 64);
+  if (!accountId || !normalizedEmail || !actor || !grantSource) throw new Error("BYOK grant requires account, verified email, grantor and source.");
+  if (expiresAt !== null && !Number.isFinite(Date.parse(expiresAt))) throw new Error("BYOK grant expiry must be a valid date.");
+  const id = `byok_${crypto.randomUUID().replace(/-/g, "")}`;
+  if (usePostgres()) {
+    const account = await pool.query("SELECT email FROM viewtube_users WHERE id=$1", [accountId]);
+    if (!account.rowCount || String(account.rows[0].email || "").trim().toLowerCase() !== normalizedEmail) {
+      throw new Error("BYOK grant email does not match the account identity.");
+    }
+    const result = await pool.query(
+      `INSERT INTO viewtube_ai_byok_grants(id,viewtube_user_id,verified_google_email,permission,source,granted_by,expires_at)
+       VALUES($1,$2,$3,'byok',$4,$5,$6) RETURNING *`,
+      [id, accountId, normalizedEmail, grantSource, actor, expiresAt],
+    );
+    return normalizeByokGrant(result.rows[0]);
+  }
+  return updateFileDb((db) => {
+    const account = db.users[accountId];
+    if (!account || String(account.email || "").trim().toLowerCase() !== normalizedEmail) {
+      throw new Error("BYOK grant email does not match the account identity.");
+    }
+    db.byokGrants ||= [];
+    const grant = { id, userId: accountId, email: normalizedEmail, permission: "byok", source: grantSource,
+      grantedBy: actor, grantedAt: nowIso(), expiresAt, revokedAt: null, revokedBy: null, revokeReason: null };
+    db.byokGrants.push(grant);
+    return grant;
+  });
+};
+
+export const findActiveByokGrant = async ({ userId, verifiedGoogleEmail, now = new Date() } = {}) => {
+  await initAccountStore();
+  const accountId = String(userId || "").trim();
+  const email = String(verifiedGoogleEmail || "").trim().toLowerCase();
+  if (!accountId || !email) return null;
+  const timestamp = new Date(now).getTime();
+  if (!Number.isFinite(timestamp)) throw new Error("BYOK grant lookup time must be valid.");
+  if (usePostgres()) {
+    const result = await pool.query(
+      `SELECT * FROM viewtube_ai_byok_grants
+       WHERE viewtube_user_id=$1 AND verified_google_email=$2 AND permission='byok'
+       AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > $3)
+       ORDER BY granted_at DESC LIMIT 1`,
+      [accountId, email, new Date(timestamp)],
+    );
+    return normalizeByokGrant(result.rows[0]);
+  }
+  const db = await readFileDb();
+  const grant = (db.byokGrants || []).filter((item) =>
+    item.userId === accountId && item.email === email && item.permission === "byok" &&
+    !item.revokedAt && (!item.expiresAt || Date.parse(item.expiresAt) > timestamp))
+    .sort((a, b) => Date.parse(b.grantedAt) - Date.parse(a.grantedAt))[0];
+  return normalizeByokGrant(grant);
+};
+
+export const revokeByokPermission = async ({ userId, revokedBy, reason = "revoked by owner" } = {}) => {
+  await initAccountStore();
+  const accountId = String(userId || "").trim();
+  const actor = String(revokedBy || "").trim().toLowerCase();
+  const revokeReason = String(reason || "revoked by owner").trim().slice(0, 240);
+  if (!accountId || !actor) throw new Error("BYOK revocation requires account and revoking owner.");
+  if (usePostgres()) {
+    const result = await pool.query(
+      `UPDATE viewtube_ai_byok_grants SET revoked_at=NOW(),revoked_by=$2,revoke_reason=$3
+       WHERE viewtube_user_id=$1 AND permission='byok' AND revoked_at IS NULL RETURNING *`,
+      [accountId, actor, revokeReason],
+    );
+    return normalizeByokGrant(result.rows.sort((a, b) => new Date(b.granted_at) - new Date(a.granted_at))[0]);
+  }
+  return updateFileDb((db) => {
+    const grants = (db.byokGrants || []).filter((item) => item.userId === accountId && item.permission === "byok" && !item.revokedAt);
+    if (!grants.length) return null;
+    const revokedAt = nowIso();
+    for (const grant of grants) {
+      grant.revokedAt = revokedAt;
+      grant.revokedBy = actor;
+      grant.revokeReason = revokeReason;
+    }
+    return grants.sort((a, b) => Date.parse(b.grantedAt) - Date.parse(a.grantedAt))[0];
+  });
+};
+
+export const recordAiProviderUsage = async (userId, input = {}) => {
+  await initAccountStore();
+  const provider = String(input.provider || "").trim().slice(0, 48);
+  const modelId = String(input.modelId || "").trim().slice(0, 120);
+  const keySource = String(input.keySource || "");
+  const usageSource = String(input.usageSource || "");
+  const inputTokens = Number(input.inputTokens ?? 0);
+  const outputTokens = Number(input.outputTokens ?? 0);
+  const rawCostUsd = Number(input.rawCostUsd ?? 0);
+  const idempotencyKey = normalizeIdempotencyKey(input.idempotencyKey, "AI provider usage");
+  if (!provider || !modelId) throw new Error("AI provider usage requires provider and model identifiers.");
+  if (!["byok", "viewtube"].includes(keySource)) throw new Error("AI provider usage keySource must be byok or viewtube.");
+  if (!["provider_reported", "estimate"].includes(usageSource)) throw new Error("AI provider usage source must be provider_reported or estimate.");
+  if (!Number.isSafeInteger(inputTokens) || inputTokens < 0 || !Number.isSafeInteger(outputTokens) || outputTokens < 0) {
+    throw new Error("AI provider usage token counts must be non-negative safe integers.");
+  }
+  if (!Number.isFinite(rawCostUsd) || rawCostUsd < 0) throw new Error("AI provider usage cost must be a finite non-negative number.");
+  const entry = {
+    id: `aiu_${crypto.randomUUID().replace(/-/g, "")}`, viewtubeUserId: userId, idempotencyKey,
+    provider, modelId, keySource, inputTokens, outputTokens, rawCostUsd, usageSource,
+    metadata: input.metadata && typeof input.metadata === "object" ? input.metadata : {}, createdAt: nowIso(),
+  };
+  if (usePostgres()) {
+    const result = await pool.query(
+      "INSERT INTO viewtube_ai_provider_usage(id,viewtube_user_id,idempotency_key,provider,model_id,key_source,input_tokens,output_tokens,raw_cost_usd,usage_source,metadata) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb) ON CONFLICT (viewtube_user_id,idempotency_key) DO NOTHING RETURNING id",
+      [entry.id, userId, idempotencyKey, provider, modelId, keySource, inputTokens, outputTokens, rawCostUsd, usageSource, JSON.stringify(entry.metadata)],
+    );
+    return { ...entry, inserted: result.rowCount > 0 };
+  }
+  return updateFileDb((db) => {
+    db.aiUsageEvents ||= [];
+    if (db.aiUsageEvents.some((item) => item.viewtubeUserId === userId && item.idempotencyKey === idempotencyKey)) {
+      return { ...entry, inserted: false };
+    }
+    db.aiUsageEvents.push(entry);
+    return { ...entry, inserted: true };
+  });
+};
+
 
 export const getAccountSnapshotData = async (userId) => {
   await initAccountStore();

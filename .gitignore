@@ -15,6 +15,10 @@
 !/tests/
 !/.github/
 !/governance/
+!/tasks/
+!/archive/
+!/tasks/**
+!/archive/**
 # Herald conversation runtime. The ledger and thread files are appended by an
 # agent at the end of every turn; if they need `git add -f` they will silently
 # never be committed, which is the exact failure the Herald plan documents (O9).
@@ -38,6 +42,7 @@
 !/README.md
 !/CLAUDE.md
 !/.env.billing.example
+!/.env.example
 !/.vercelignore
 !/skills-lock.json
 
@@ -64,9 +69,22 @@ node_modules/
 # (not `docs/`) is deliberate — git cannot re-include a file whose parent
 # DIRECTORY is excluded, only whose children are excluded.
 docs/*
+# Repo-authored active plans and their lossless consolidation manifests.
+!docs/plans/
+!docs/plans/**
 # Repo-authored migration guides — see docs/migration/README.md.
 !docs/migration/
 !docs/migration/**
+# Repo-authored Studio library evidence and standalone exports.
+!docs/ui/
+!docs/ui/**
+!docs/studio/
+!docs/studio/**
+!docs/platform/
+!docs/platform/**
+# AI generation boundary and model governance notes.
+!docs/ai/
+!docs/ai/**
 # Herald conversation artifacts — screenshots, documents and versioned families
 # saved per conversation. Without this the deny-by-default `docs/*` above drops
 # them silently: the commit succeeds and captures nothing.

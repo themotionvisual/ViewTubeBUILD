@@ -1,0 +1,16 @@
+/* Click pop for every chevron button (2026-12-17). Driven by studioChevronPop.ts, which sets
+   data-vt-chevron-pop on the chevron glyph for ~200ms at pointerdown. This does not depend on :active,
+   which is skipped or too brief on touch browsers, so quick taps still pop. Uses the individual `scale`
+   property so it composes with the open/close rotation and the drop-rise translate. */
+@keyframes vt-studio-chevron-click-pop {
+  0% { scale: 1; }
+  45% { scale: 1.24; }
+  100% { scale: 1; }
+}
+html body svg[data-vt-chevron-pop] {
+  animation: vt-studio-chevron-click-pop 180ms cubic-bezier(.2, .8, .2, 1) !important;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body svg[data-vt-chevron-pop] { animation: none !important; }
+}

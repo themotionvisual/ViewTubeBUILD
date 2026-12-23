@@ -166,6 +166,7 @@ const DEFAULT_AI_BRAIN_CONTEXT: AiBrainContext = {
   updatedAt: null,
   source: "system",
   version: 2,
+  channelContext: { identity: {}, goals: {}, audience: {}, content: {}, brand: {}, intelligence: {} },
 }
 
 const nowIso = () => new Date().toISOString()
@@ -189,7 +190,7 @@ const normalizeHandle = (handle: string): string => {
 }
 
 const topupCreditsForEvent = (): number =>
-  TOPUP_DEFINITIONS.find((item) => item.sku === "topup_10")?.creditAmount || 18_000
+  TOPUP_DEFINITIONS.find((item) => item.sku === "pack_10")?.creditAmount || 1_000
 
 const deriveEntitlementSnapshot = (
   selectedPlanId: SubscriptionPlanId,
@@ -621,14 +622,13 @@ export const applySimulationToRealState = (
   localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(snapshot.authState))
   setStoredEntitlement(snapshot.entitlementState)
 
-  if (snapshot.authToken) {
-    localStorage.setItem(YT_ACCESS_TOKEN_KEY, snapshot.authToken.accessToken)
-    localStorage.setItem(YT_TOKEN_EXPIRY_KEY, snapshot.authToken.expiresAt)
-  } else {
-    localStorage.removeItem(YT_ACCESS_TOKEN_KEY)
-    localStorage.removeItem(YT_TOKEN_EXPIRY_KEY)
-    localStorage.removeItem(YT_REFRESH_TOKEN_KEY)
-  }
+  // Task 7: the simulation no longer writes `yt_access_token`. Nothing read it,
+  // and a fabricated Google token in localStorage is a second session source
+  // that would start working the moment something did read it. The token stays
+  // in the in-memory snapshot for the simulation UI only.
+  localStorage.removeItem(YT_ACCESS_TOKEN_KEY)
+  localStorage.removeItem(YT_TOKEN_EXPIRY_KEY)
+  localStorage.removeItem(YT_REFRESH_TOKEN_KEY)
 
   if (snapshot.lastSyncTimestamp) {
     localStorage.setItem(YT_LAST_SYNC_KEY, snapshot.lastSyncTimestamp)

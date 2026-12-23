@@ -1,5 +1,21 @@
 export type DiagnosticLevel = "info" | "warn" | "error"
 
+export interface DiagnosticDetails {
+ source: string
+ subsystem: string
+ kind: string
+ status: "passed" | "failed" | "blocked" | "skipped" | "degraded" | "unknown"
+ correlationId?: string
+ expected?: string
+ actual?: string
+ evidenceRefs?: readonly string[]
+ recommendedActions?: readonly string[]
+ explanation?: string
+ confidence?: "confirmed" | "high" | "medium" | "low" | "unknown"
+ privacy?: "public" | "sanitized" | "sensitive"
+ metadata?: Record<string, unknown>
+}
+
 export interface DiagnosticEntry {
  t: number
  firstSeen: number
@@ -8,6 +24,7 @@ export interface DiagnosticEntry {
  level: DiagnosticLevel
  tag: string
  message: string
+ details?: DiagnosticDetails
 }
 
 export interface ViewTubeDiagnostic {
@@ -19,6 +36,7 @@ export interface ViewTubeDiagnostic {
  whatToCheck?: readonly string[]
  debugData?: Record<string, unknown>
  error?: unknown
+ details?: DiagnosticDetails
 }
 
 const BUFFER_LIMIT = 60
@@ -142,31 +160,65 @@ const scheduleConsoleSummary = () => {
  consoleFlushTimer = schedule(flushConsoleSummary, 250)
 }
 
-export const recordDiagnostic = (level: DiagnosticLevel, tag: string, message: string): void => {
+export const recordDiagnostic = (level: DiagnosticLevel, tag: string, message: string, details?: DiagnosticDetails): void => {
  const timestamp = now()
  const cleanTag = redactText(String(tag)).slice(0, 80)
  const cleanMessage = redactText(String(message)).slice(0, MAX_MESSAGE_LENGTH)
  const existing = buffer.find((entry) => entry.level === level && entry.tag === cleanTag && entry.message === cleanMessage)
+ const safeDetails = details
+  ? sanitizeDiagnosticData(details as unknown as Record<string, unknown>) as unknown as DiagnosticDetails
+  : undefined
  if (existing) {
   existing.count += 1
   existing.lastSeen = timestamp
+  if (safeDetails) existing.details = safeDetails
  } else {
-  buffer.push({ t: timestamp, firstSeen: timestamp, lastSeen: timestamp, count: 1, level, tag: cleanTag, message: cleanMessage })
+  buffer.push({ t: timestamp, firstSeen: timestamp, lastSeen: timestamp, count: 1, level, tag: cleanTag, message: cleanMessage, details: safeDetails })
   if (buffer.length > BUFFER_LIMIT) buffer.shift()
  }
  if (level !== "info") scheduleConsoleSummary()
 }
 
-export const readDiagnostics = (): readonly DiagnosticEntry[] => buffer.map((entry) => ({ ...entry }))
+export const readDiagnostics = (): readonly DiagnosticEntry[] => buffer.map((entry) => ({
+ ...entry,
+ details: entry.details
+  ? sanitizeDiagnosticData(entry.details as unknown as Record<string, unknown>) as unknown as DiagnosticDetails
+  : undefined,
+}))
+
+const inferDiagnosticSubsystem = (area: string): string => {
+ const normalized = area.toLowerCase()
+ if (/google|youtube-auth|oauth|authorization/.test(normalized)) return "authorization"
+ if (/brain|gemini|model|evidence|capability|creator-context/.test(normalized)) return "brain"
+ if (/analytics|report|sync|query|dataset|storage/.test(normalized)) return "analytics"
+ if (/account|billing|payment|usage|entitlement|subscription/.test(normalized)) return "account"
+ if (/api|backend|server|proxy|route/.test(normalized)) return "backend"
+ if (/frontend|render|browser|ui|boot-timing/.test(normalized)) return "frontend"
+ if (/deploy|health|network|tls|dns/.test(normalized)) return "deployment"
+ return "runtime"
+}
+
+const inferDiagnosticDetails = (input: ViewTubeDiagnostic): DiagnosticDetails => ({
+ source: input.area,
+ subsystem: inferDiagnosticSubsystem(input.area),
+ kind: input.event,
+ status: input.level === "error" ? "failed" : input.level === "warn" ? "degraded" : "unknown",
+ explanation: input.whatItMeans,
+ recommendedActions: input.whatToCheck,
+ privacy: "sanitized",
+ metadata: sanitizeDiagnosticData(input.debugData),
+})
 
 export const reportDiagnostic = (input: ViewTubeDiagnostic): void => {
- recordDiagnostic(input.level, `${input.area}:${input.event}`, input.whatHappened)
+ const details = input.details ?? inferDiagnosticDetails(input)
+ recordDiagnostic(input.level, `${input.area}:${input.event}`, input.whatHappened, details)
  if (!isDeveloperDiagnosticsEnabled()) return
  const payload = {
   WHAT_HAPPENED: redactText(input.whatHappened),
   WHAT_IT_MEANS: input.whatItMeans ? redactText(input.whatItMeans) : undefined,
   WHAT_TO_CHECK: input.whatToCheck?.map(redactText),
   DEBUG_DATA: sanitizeDiagnosticData(input.debugData),
+  DETAILS: sanitizeDiagnosticData(details as unknown as Record<string, unknown>),
   error: input.error ? sanitizeValue(input.error) : undefined,
  }
  const method = input.level === "error" ? "error" : input.level === "warn" ? "warn" : "info"
@@ -175,7 +227,22 @@ export const reportDiagnostic = (input: ViewTubeDiagnostic): void => {
 
 export const formatDiagnostics = (entries: readonly DiagnosticEntry[]): string => {
  if (!entries.length) return "(no diagnostics captured)"
- return entries.map((entry) =>
-  `[${entry.lastSeen.toString().padStart(5, " ")}ms] ${entry.level.toUpperCase()} ${entry.tag}: ${entry.message}${entry.count > 1 ? ` (x${entry.count})` : ""}`,
- ).join("\n")
+ return entries.map((entry) => {
+  const header = `[${entry.lastSeen.toString().padStart(5, " ")}ms] ${entry.level.toUpperCase()} ${entry.tag}: ${entry.message}${entry.count > 1 ? ` (x${entry.count})` : ""}`
+  const details = entry.details
+  if (!details) return header
+  const lines = [
+   details.source ? `  Source: ${details.source}` : undefined,
+   details.status ? `  Status: ${details.status}` : undefined,
+   details.correlationId ? `  Correlation: ${details.correlationId}` : undefined,
+   details.explanation ? `  Explanation: ${details.explanation}` : undefined,
+   details.expected ? `  Expected: ${details.expected}` : undefined,
+   details.actual ? `  Actual: ${details.actual}` : undefined,
+   details.evidenceRefs?.length ? `  Evidence: ${details.evidenceRefs.join(", ")}` : undefined,
+   details.recommendedActions?.length ? `  Next steps: ${details.recommendedActions.join(" | ")}` : undefined,
+   details.confidence ? `  Confidence: ${details.confidence}` : undefined,
+   details.privacy ? `  Privacy: ${details.privacy}` : undefined,
+  ].filter((line): line is string => Boolean(line))
+  return [header, ...lines].join("\n")
+ }).join("\n")
 }

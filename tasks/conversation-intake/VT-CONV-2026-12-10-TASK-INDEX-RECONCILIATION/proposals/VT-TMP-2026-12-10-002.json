@@ -1,0 +1,27 @@
+{
+  "proposalId": "VT-TMP-2026-12-10-002",
+  "taskId": "vt-1853",
+  "candidateTitle": null,
+  "reason": "PR #36 merged checkout enforcement for the existing VT_KILL_LIVE_BILLING and VT_KILL_AI_TOPUP switches. This is partial progress on the broader feature/beta/kill-switch task; test execution, typecheck, build, HTTP-level checkout proof and wider system coverage remain outstanding. The HTML initialStatus value is not canonical lifecycle.",
+  "proposedChanges": {
+    "lifecycle": "IN_PROGRESS",
+    "taskIndexDisplayStatus": 1,
+    "acceptanceCriteria": [
+      "Live-billing kill switch blocks new subscription and top-up checkout before any Stripe request.",
+      "AI-top-up switch blocks top-up checkout while preserving allowed subscription checkout.",
+      "Webhook and customer portal reconciliation remain available during checkout shutdown.",
+      "Focused and full tests, typecheck and build pass on exact default-branch HEAD.",
+      "Runtime/operator verification covers documented kill-switch states."
+    ]
+  },
+  "evidenceRefs": [
+    "https://github.com/ViewtubeConor/Viewtube/pull/36",
+    "tasks/ai-platform-monetization/todo.md",
+    "docs/governance/TASK_AUTHORITY.md"
+  ],
+  "sourceConversationId": "VT-CONV-2026-12-10-TASK-INDEX-RECONCILIATION",
+  "missionId": null,
+  "pullRequest": 36,
+  "confidence": "SUPPORTED",
+  "creatorReviewRequired": false
+}

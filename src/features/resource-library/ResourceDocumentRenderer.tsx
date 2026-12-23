@@ -16,6 +16,8 @@ import {
   Workflow,
 } from "lucide-react"
 import { SubToolbox } from "../../components/Toolbox"
+import { StudioSpectrumTag } from "../../studio-ui"
+import { StudioResourceChecklist } from "../../studio-ui/primitives/StudioResourceChecklist"
 import type {
   ParsedResourceSection,
   ResourceLibraryEntry,
@@ -144,7 +146,7 @@ const InlineMarkdown: React.FC<{ children: string }> = ({ children }) => (
   <ReactMarkdown
     components={{
       p: ({ children: paragraphChildren }) => <>{paragraphChildren}</>,
-      a: ({ children: linkChildren, node: _node, ...props }) => (
+      a: ({ children: linkChildren, ...props }) => (
         <a {...props} target="_blank" rel="noreferrer" className="vt-resource-inline-link">
           {linkChildren}
         </a>
@@ -165,7 +167,7 @@ const MarkdownContent: React.FC<{ value: string }> = ({ value }) => (
       ol: ({ children }) => <ol className="vt-resource-list vt-resource-list--ordered">{children}</ol>,
       li: ({ children }) => <li>{children}</li>,
       strong: ({ children }) => <strong className="vt-resource-strong">{children}</strong>,
-      a: ({ children, node: _node, ...props }) => (
+      a: ({ children, ...props }) => (
         <a {...props} target="_blank" rel="noreferrer" className="vt-resource-inline-link">
           {children}
         </a>
@@ -208,22 +210,21 @@ const ResourceTable: React.FC<Extract<MarkdownBlock, { kind: "table" }>> = ({
   </div>
 )
 
+const plainChecklistText = (text: string): string =>
+  text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "")
+
 const ResourceChecklist: React.FC<Extract<MarkdownBlock, { kind: "checklist" }>> = ({
   items,
 }) => (
-  <div className="vt-resource-checklist" role="list">
-    {items.map((item, index) => (
-      <div className="vt-resource-checklist-row" role="listitem" key={`check-${index}`}>
-        <span
-          className={`vt-resource-checkmark ${item.checked ? "is-checked" : ""}`}
-          aria-hidden="true"
-        >
-          {item.checked ? "✓" : ""}
-        </span>
-        <span><InlineMarkdown>{item.text}</InlineMarkdown></span>
-      </div>
-    ))}
-  </div>
+  <StudioResourceChecklist
+    title="CHECKLIST"
+    items={items.map((item, index) => ({
+      id: `resource-check-${index}`,
+      checked: item.checked,
+      ariaLabel: plainChecklistText(item.text),
+      label: <InlineMarkdown>{item.text}</InlineMarkdown>,
+    }))}
+  />
 )
 
 const flowLabels = (code: string): string[] => {
@@ -268,20 +269,65 @@ const ResourceFlow: React.FC<{ value: string }> = ({ value }) => {
   )
 }
 
-const quoteTone = (value: string): string => {
-  const normalized = value.toLocaleLowerCase()
-  if (normalized.includes("unknown")) return "unknown"
-  if (normalized.includes("important limitation") || normalized.includes("do not conclude")) return "warning"
-  if (normalized.includes("officially documented") || normalized.includes("strong evidence")) return "evidence"
-  if (normalized.includes("creator observation")) return "observation"
-  return "note"
+type ResourceQuoteKind =
+  | "direct-quotation"
+  | "platform-guidance"
+  | "evidence"
+  | "creator-takeaway"
+  | "caution"
+  | "unknown"
+  | "note"
+
+const RESOURCE_QUOTE_LABELS: Record<ResourceQuoteKind, string> = {
+  "direct-quotation": "Direct quotation",
+  "platform-guidance": "Platform guidance",
+  evidence: "Evidence",
+  "creator-takeaway": "Creator takeaway",
+  caution: "Caution",
+  unknown: "Unknown",
+  note: "Creator note",
 }
 
-const ResourceQuote: React.FC<{ value: string }> = ({ value }) => (
-  <blockquote className={`vt-resource-quote is-${quoteTone(value)}`}>
-    <InlineMarkdown>{value}</InlineMarkdown>
-  </blockquote>
-)
+const RESOURCE_QUOTE_PALETTE_SLOT: Record<ResourceQuoteKind, number> = {
+  "direct-quotation": 8,
+  "platform-guidance": 7,
+  evidence: 4,
+  "creator-takeaway": 9,
+  caution: 3,
+  unknown: 10,
+  note: 0,
+}
+
+const parseResourceQuote = (value: string): { kind: ResourceQuoteKind; body: string } => {
+  const match = value.match(
+    /^\s*\*\*(Direct quotation|Platform guidance|Evidence|Creator takeaway|Caution|Unknown):\*\*\s*/i,
+  )
+  if (!match) return { kind: "note", body: value }
+  const label = (match[1] || "").toLocaleLowerCase()
+  const kind = label === "direct quotation"
+    ? "direct-quotation"
+    : label === "platform guidance"
+      ? "platform-guidance"
+      : label === "creator takeaway"
+        ? "creator-takeaway"
+        : label as Exclude<ResourceQuoteKind, "note">
+  return { kind, body: value.slice(match[0].length) }
+}
+
+const ResourceQuote: React.FC<{ value: string }> = ({ value }) => {
+  const quote = parseResourceQuote(value)
+  const accent = RESOURCE_QUOTE_PALETTE_SLOT[quote.kind]
+  return (
+    <blockquote
+      className={`vt-resource-quote is-${quote.kind}`}
+      style={{ "--vt-resource-quote-accent": `var(--vt-spectrum-${accent})` } as React.CSSProperties}
+      aria-label={RESOURCE_QUOTE_LABELS[quote.kind]}
+    >
+      <span className="vt-resource-quote-label">{RESOURCE_QUOTE_LABELS[quote.kind]}</span>
+      <div className="vt-resource-quote-body"><InlineMarkdown>{quote.body}</InlineMarkdown></div>
+    </blockquote>
+  )
+}
 
 const SectionBlocks: React.FC<{ body: string }> = ({ body }) => {
   const blocks = React.useMemo(() => parseMarkdownBlocks(body), [body])
@@ -331,8 +377,12 @@ export const ResourceDocumentRenderer: React.FC<ResourceDocumentRendererProps> =
   return (
     <article className="vt-resource-document" data-resource-id={resource.id}>
       <header className="vt-resource-document-hero">
-        <div className="vt-resource-document-kicker">
-          {resource.category} · {resource.format.toUpperCase()} · {resource.status.toUpperCase()}
+        <div className="vt-resource-document-kicker" aria-label="Resource category, format, and publication status">
+          <StudioSpectrumTag label={resource.category} spectrumKey={resource.category} selected size="20px" />
+          <span aria-hidden="true">·</span>
+          <StudioSpectrumTag label={resource.format} spectrumKey={resource.format} selected size="20px" />
+          <span aria-hidden="true">·</span>
+          <StudioSpectrumTag label={resource.status} spectrumKey={resource.status} selected size="20px" />
         </div>
         <h1>{parsed.title}</h1>
         <p>{resource.description}</p>
@@ -344,7 +394,7 @@ export const ResourceDocumentRenderer: React.FC<ResourceDocumentRendererProps> =
         </div>
         <div className="vt-resource-tag-row">
           {resource.tags.slice(0, 8).map((tag) => (
-            <span key={tag}>{tag}</span>
+            <StudioSpectrumTag key={tag} label={tag} spectrumKey={tag} size="16px" />
           ))}
         </div>
       </header>

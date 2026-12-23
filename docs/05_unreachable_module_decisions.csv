@@ -1,0 +1,16 @@
+module,finding,recommendation,action,beta_relevance
+AlgorithmIntelligenceLedgerRetention.ts,No importers anywhere,REVIEW,Retention plan helper; wire into ledger housekeeping or retire,Post-beta
+AlgorithmWorkflowOutcomeBridge.ts,Test-only,KEEP+WIRE,Part of outcome loop VT-006..011,Beta (outcome loop)
+BrainAnalyticsEvidence.ts,No importers; named in SKILL.md as the analytics-evidence integration point (quick win 4),WIRE,Hook readiness/analytics explanation into the evidence pack path,Beta
+BrainAnswerQuality.ts,Test-only golden-answer harness,KEEP (tooling),Run in CI as the golden-QA suite,Beta (quality gate)
+BrainAttributionChain.ts,Test-only,KEEP+WIRE,Needed for recommendation->outcome lineage,Beta (outcome loop)
+BrainAudienceBridge.ts,Test-only (BrainEvidenceOwnership.test),REVIEW,Likely superseded by EvidenceIntelligenceResolver; confirm then retire,Post-beta
+BrainCheckpointPolicy.ts,No importers,REVIEW,Overlaps AlgorithmMonitoringSchedule; retire if so,Post-beta
+BrainHandoffInbox.ts,"Duplicate of live src/services/brainHandoffInbox.ts (similarity 0.84, 0 importers)",RETIRE,Keep the live inbox; delete this copy after diffing,Now
+BrainHealthSnapshot.ts,Used only by unreachable components/brain/BrainHealthPanel.tsx,DECIDE,Mount BrainHealthPanel on the Brain page or retire both,Post-beta
+BrainRecommendationDecisionLedger.ts,Test-only,KEEP+WIRE,Accept/reject/modify decisions feed learning,Beta (outcome loop)
+BrainStatisticsBridge.ts,Test-only; calls buildBrainEvidenceIntelligence,REVIEW,Retire in favor of EvidenceIntelligenceResolver if parity confirmed,Post-beta
+BrainWorkflowRecipes.ts,No importers; overlaps AlgorithmWorkflowRecipes and brainWorkflowRecommendations,RETIRE (verify),Parallel recipe registry; confirm then delete,Now
+ChannelIntelligenceWorkflowPlanner.ts,Only AlgorithmPlanningRecovery.test imports it,DECIDE,Wire into planning surface or retire,Post-beta
+resolveActiveBrainProject.ts,"Duplicate of live src/views/brainProjectContext.ts (similarity 0.95, 0 importers)",RETIRE,Delete after diff; live copy is imported by AIBrainCommandInterface,Now
+runtime/index.ts,Barrel with 0 importers; consumers import runtime files directly,REVIEW,Delete or adopt as the single public import path,Now

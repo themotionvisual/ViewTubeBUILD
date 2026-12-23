@@ -23,7 +23,7 @@ For any audit, plan, implementation, review, merge, status, product/system desig
 - `docs/governance/TASK_AUTHORITY.md`
 - `.claude/skills/viewtube-conversation-os/SKILL.md` for substantial audit/plan/build/fix/research/continuation work
 
-The Product Completion Constitution defines what complete ViewTube means. Product Architecture defines the product/capability topology. Integrated Application owns cross-system convergence. Exact work/status belongs in the Task Index. Scoped domain authorities remain primary for bounded internals. Current code/tests/runtime verify implementation claims.
+The Product Completion Constitution defines what complete ViewTube means. Product Architecture defines the product/capability topology. Integrated Application owns cross-system convergence. Task Authority owns canonical task identity and lifecycle mutation; the Task Index is the human-facing projection/continuity cache mapped by `docs/governance/TASK_INDEX_TASK_AUTHORITY_BIND.md`. Scoped domain authorities remain primary for bounded internals. Current code/tests/runtime verify implementation claims.
 
 Conversation OS handles continuity, prior-art reconciliation and proactive improvement. Crown coordinates substantial missions. Task Authority alone commits canonical task-state mutations. Convergence Governance prevents parallel plan/tool/system creation by routing work through capability homes, plan families, Ideas Registry and Existing Work Checked.
 
@@ -32,6 +32,10 @@ The legacy One Goal / dated Finish Program / Master Product documents remain pre
 For code changes, completion requires task-appropriate verification. User-visible work must be exercised in runtime and visually inspected; screenshot capture without analysis is insufficient.
 
 ---
+
+## Studio Controls work system
+
+Any Studio Controls work (primitives, `studio-control-*.css`, tokens, confirmed catalog, Layout Builder, Resource Library rows, standalone library): follow `docs/ui/studio-work/AGENT_PROMPT.md`. Ledger `docs/ui/studio-work/tasks.json`, ideas `ideas.json`, a receipt per pass in `docs/ui/studio-work/receipts/` (OPEN before edits, CLOSED with analyzed screenshots). Run `npm run audit:studio-work -- check` before pushing.
 
 ## Deployment topology
 
@@ -105,7 +109,7 @@ For any work touching the desktop/mobile editor, editor project state, timeline,
 - docs/editor/VIEWTUBE_YOUTUBE_EDITOR_SYSTEM_MASTER_RESOURCE.md
 - .claude/skills/viewtube-youtube-editor-system/SKILL.md
 
-The master resource is the shared current-state, plan, reference/resource, branch-donor and update-log authority for the editor program. Every editor-related agent/conversation must append its work to the Update Log before handoff. Desktop and mobile remain one product with one project model; AI routes through BrainRuntime, generative media through Video Director, generated assets through Asset Engine/Vault, and deterministic output through Remotion.
+The master resource is the shared current-state, plan, reference/resource, branch-donor and Editor-domain update-log authority. Material Editor changes update its Current Work and append-only Update Log as a domain projection. Long-thread continuity, the complete user-instruction register, all-domain work capture and reconciliation use the single global process in `docs/governance/CONVERSATION_HANDOFFS.md` and `tasks/conversation-intake/`; do not create an Editor-only conversation log. Desktop and mobile remain one product with one project model; AI routes through BrainRuntime, generative media through Video Director, generated assets through Asset Engine/Vault, and deterministic output through Remotion.
 
 ## Loss-safety pattern for big consolidations
 

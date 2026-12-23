@@ -79,7 +79,6 @@
   width: 100%;
   padding-inline: 9px;
   color: var(--widget-ink, var(--widget-border, var(--widget-ink, #243247)));
-  caret-color: currentColor;
 }
 
 /* Match the Community Post input focus behavior exactly: widget-color
@@ -1133,7 +1132,7 @@
 }
 
 /* Canonical textarea mirrors the Community Post input geometry and palette. */
-.widget-text-area{
+.widget-text-area {
   width:100%;
   box-sizing:border-box;
   border-width:2px;
@@ -1142,7 +1141,6 @@
   border-radius:var(--vt-primitive-radius,6px);
   background:var(--bg-input,#fff);
   color:var(--widget-ink,var(--widget-border,#243247));
-  caret-color:var(--widget-color,#34cdea);
   padding:8px 9px;
   font:inherit;
   resize:vertical;
@@ -1167,14 +1165,13 @@
 
 /* Final canonical text-field ownership: input and textarea share the same
    stroke/radius/surface/focus treatment in every widget. */
-:where(.dashboard-barrier) :is(.widget-text-input,.widget-text-area){
+:where(.dashboard-barrier) :is(.widget-text-input,.widget-text-area) {
   box-sizing:border-box;
   width:100%;
   border:2px solid var(--widget-field-rest-stroke)!important;
   border-radius:var(--vt-primitive-radius,6px)!important;
   background:var(--bg-input,#fff)!important;
   color:var(--widget-ink,var(--widget-border,#243247))!important;
-  caret-color:var(--widget-color,#34cdea)!important;
   outline:none!important;
   box-shadow:none;
 }

@@ -240,3 +240,21 @@ Governance treatment:
 - reconcile each opportunity against existing capabilities, current main and Task Index before task allocation;
 - route duplicates to existing capabilities/tasks;
 - only accepted concrete gaps become task mutation proposals.
+
+
+## Current default-branch integration refresh — 2026-12-10
+
+**Target:** `fix/studio-controls-regression-recovery-2026-10-31`  
+**Inspected code baseline HEAD:** `ab21f8260a18034fb8bb09db51d7d94df9153f27`  
+**Task Index:** 1,584 rendered unique tasks across 36 modules; zero duplicate IDs (1,577 base ROADMAP tasks + seven unique code-audit additions).
+
+The current source inventory and workstream crosswalk are recorded in `ACTIVE-WORK-CROSSWALK-2026-12-10.md`. It covers the Finish Program, One-Goal projection, AI Platform, Brain Quality, AI Systems Management, System Convergence, Vault, Toolbox Workflow, Studio Controls audit/regression/token cleanup, UI System Convergence, P1 integration, documentation integration, Priority-25 scaffolds, the Studio local workbook, and historical Settings/UI task donors.
+
+The Task Index was updated with 26 AI Platform/Gemini task-detail expansions against existing identities. All 1,577 task IDs and all lifecycle/display-default fields were preserved. No permanent IDs were allocated and no lifecycle changes were applied.
+
+The 2026-12-10 Task Authority proposals remain unaccepted: six lifecycle proposals for existing tasks and one AI Control Center candidate. The Task Authority writer/storage path remains unresolved; status/identity mutation remains proposal-only.
+
+PR #37 is included in the inspected HEAD. The associated Tasks 20/22/27 findings report is source-inspection evidence only and explicitly says no repository caller-audit, Vitest, typecheck or build was run in that pass.
+
+
+A Task Index integrity correction also replaced per-module task-addition dedupe with global ID dedupe. The prior merge produced 1,633 rendered rows with 49 duplicate IDs; the corrected merge produces 1,584 rows / 1,584 unique IDs and preserves all seven distinct code-audit additions. No status or lifecycle values changed.

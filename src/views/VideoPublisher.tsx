@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react"
-import { BarChart3, Check, Copy, FileText, ImageIcon, RefreshCcw, Send, ShieldCheck, Sparkles, Type, Upload, Zap } from "lucide-react"
+import { BarChart3, Check, Copy, FileText, RefreshCcw, Send, ShieldCheck, Sparkles, Type, Upload, Zap } from "lucide-react"
 import JSZip from "jszip"
 import { useBrain } from "../context/useBrain"
-import { generateSeoData, hasGeminiKey } from "../services/gemini"
+import { hasGeminiKey } from "../services/gemini"
+import { generateVideoPublisherSeoPackage } from "../services/brain/creatorAssets"
 import {
  addAssetVariant,
  createAssetVariantGroup,
@@ -16,7 +17,7 @@ import {
  recordToolReceipt,
 } from "../services/asset-engine/GenerationWorkflow"
 import { nexusSyncService } from "../services/nexusSyncService"
-import { listVideoPackages } from "../services/video-package/VideoPackageRepository"
+import { findVideoPackageByProject } from "../services/video-package/VideoPackageRepository"
 import { projectPublishingPackage } from "../services/asset-engine/PublishingPackageProjection"
 import {
   applyPublishCaptions,
@@ -25,28 +26,46 @@ import {
   applyPublishSchedulePrivacy,
   applyPublishThumbnail,
   beginYouTubePublishing,
+  publishAndTrackVideo,
   skipOptionalPublishStep,
   uploadPublishTransactionVideo,
   verifyPublishTransactionRemoteState,
 } from "../services/youtube/PublishTransactionYouTubeBridge"
-import { completePublishTransaction, listPublishTransactions } from "../services/asset-engine/PublishTransaction"
+import { completePublishTransaction, listPublishTransactions, resolveAmbiguousPublishStepAsApplied, resolveAmbiguousPublishStepAsNotApplied, type PublishTransactionStep } from "../services/asset-engine/PublishTransaction"
+import { recordPostPublishIdentity } from "../services/asset-engine/PostPublishAnalyticsBridge"
+import { recordContentBuildMetadataChange } from "../services/asset-engine/ContentBuildRepository"
 import { sheetsService } from "../services/sheetsService"
 import type { SeoResult } from "../types"
 import BrainLiveToolInbox from "../components/brain/BrainLiveToolInbox"
+import { ViewTubeHandoffReceiver } from "../components/ViewTubeHandoffReceiver"
+import type { ViewTubeActionPacket } from "../services/viewTubeToolChains"
 import { PostActionReflection } from "../components/PostActionReflection"
+import { CanonicalMetadataSections, YOUTUBE_CATEGORY_OPTIONS } from "../components/metadata/CanonicalMetadataSections"
+import { fetchSimplePlaylists, type SimplePlaylist } from "../services/simpleYouTubeApi"
+import { savePublisherMetadataToProject } from "../services/publisherMetadataProjectPersistence"
+import { listVaultAssets } from "../services/vaultAdapter"
+import PublisherMetadataPackageOptions from "../components/PublisherMetadataPackageOptions"
+import MetadataMaster from "./MetadataMaster"
+import ProjectManifestation from "../components/projects/ProjectManifestation"
 import { SubToolbox, SubToolboxGridActionButton, ToolboxScaffold } from "../components/Toolbox"
 import { SubToolboxActions, SubToolboxGrid, SubToolboxStack } from "../components/subtoolbox/SubToolboxLayouts"
+import { ToolboxBodyModeSwitch } from "../components/subtoolbox/ToolboxBodyModeSwitch"
 import {
   SubToolboxButton,
   SubToolboxFileTarget,
   SubToolboxInput,
   SubToolboxLinkButton,
   SubToolboxOutputCard,
-  SubToolboxSelect,
   SubToolboxStatePanel,
   SubToolboxTextArea,
-  ToolboxHeaderToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
+
+const fileToDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
+  const reader = new FileReader()
+  reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the selected thumbnail file."))
+  reader.onerror = () => reject(reader.error || new Error("Could not read the selected thumbnail file."))
+  reader.readAsDataURL(file)
+})
 
 const CopyBox: React.FC<{
   label: string
@@ -113,7 +132,7 @@ interface VideoPublisherProps {
 
 const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, collapsible = false, isOpenInitial = true, paletteIndex }) => {
   const basePalette = paletteIndex ?? 0
-  const { brain, updateBrain, registerProvider, unregisterProvider, setSeoState, authState } = useBrain()
+  const { brain, updateBrain, updateProject, setActiveProject, registerProvider, unregisterProvider, setSeoState, authState } = useBrain()
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<SeoResult | null>(null)
   const [isExporting, setIsExporting] = useState(false)
@@ -129,24 +148,216 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
   const [durationStats, setDurationStats] = useState("Avg. Views")
   const [formatMode, setFormatMode] = useState<"longform" | "shorts">("longform")
   const [isOpen, setIsOpen] = useState(isOpenInitial)
+  const [workspaceMode, setWorkspaceMode] = useState<"write" | "create">("write")
   const [missingFields, setMissingFields] = useState({ concept: false, niche: false })
   const [insightsImported, setInsightsImported] = useState(false)
   const [publishRefresh, setPublishRefresh] = useState(0)
+  const [publishHandoffIdentity, setPublishHandoffIdentity] = useState<Pick<ViewTubeActionPacket, "operationId" | "workflowId" | "id" | "recommendationId" | "experimentId"> | null>(null)
   const [publishBusy, setPublishBusy] = useState(false)
   const [publishError, setPublishError] = useState<string | null>(null)
+  const [manualRecoveryVideoId, setManualRecoveryVideoId] = useState("")
+  const [manualRecoveryOperator, setManualRecoveryOperator] = useState("")
+  const [manualRecoveryEvidence, setManualRecoveryEvidence] = useState("")
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null)
+  const [publisherThumbnailAsset, setPublisherThumbnailAsset] = useState<{ id: string; name: string; url?: string | null; previewUrl?: string | null; mimeType?: string | null } | null>(null)
+  const [savedThumbnailPreview, setSavedThumbnailPreview] = useState<string | null>(null)
   const [captionFile, setCaptionFile] = useState<File | null>(null)
   const [publishTitle, setPublishTitle] = useState("")
   const [publishDescription, setPublishDescription] = useState("")
   const [publishTags, setPublishTags] = useState("")
   const [playlistIds, setPlaylistIds] = useState("")
+  const [channelPlaylists, setChannelPlaylists] = useState<SimplePlaylist[]>([])
+  const [channelPlaylistsLoading, setChannelPlaylistsLoading] = useState(false)
   const [privacyStatus, setPrivacyStatus] = useState<"public"|"private"|"unlisted">("private")
   const [publishAt, setPublishAt] = useState("")
+  const [publishCategory, setPublishCategory] = useState("22")
+  const [publishAudience, setPublishAudience] = useState<boolean | null>(null)
+  const [publishTimestamps, setPublishTimestamps] = useState("")
+  const [publishLocation, setPublishLocation] = useState("")
+  const [publishCommunity, setPublishCommunity] = useState(false)
+  const [publishAiUse, setPublishAiUse] = useState(true)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [projectSaveStatus, setProjectSaveStatus] = useState<string | null>(null)
+  const [projectSaveBusy, setProjectSaveBusy] = useState(false)
+
+  const handleVideoFileChange = (file: File | null) => {
+    setVideoFile(file)
+    if (!file) {
+      setFormatMode("longform")
+      return
+    }
+
+    // Infer Shorts from the actual uploaded media, not a user-facing mode toggle.
+    // YouTube Shorts can be square or portrait and this tool's requested limit is < 3:00.
+    const objectUrl = URL.createObjectURL(file)
+    const media = document.createElement("video")
+    media.preload = "metadata"
+    const cleanup = () => URL.revokeObjectURL(objectUrl)
+    media.onloadedmetadata = () => {
+      const isShort = Number.isFinite(media.duration)
+        && media.duration < 180
+        && media.videoHeight >= media.videoWidth
+      setFormatMode(isShort ? "shorts" : "longform")
+      cleanup()
+    }
+    media.onerror = () => {
+      setFormatMode("longform")
+      cleanup()
+    }
+    media.src = objectUrl
+  }
+
+  const handleProjectManifestLoad = (project: typeof brain.projects[number]) => {
+    setActiveProject(project.id)
+    setConcept(project.plan?.concept || project.concept || project.videoTitle || project.name || "")
+    setNiche(project.plan?.niche || project.niche || brain.targetNiche || "")
+    setAudience(project.plan?.targetAudience || "")
+    setScript(project.script || "")
+    setPublishTitle(project.videoTitle || "")
+    setPublishDescription(project.description || "")
+    setPublishTags(project.tags || "")
+    setInsightsImported(true)
+    setPublisherThumbnailAsset(null)
+    setThumbnailFile(null)
+    setSavedThumbnailPreview(null)
+    setPublishRefresh(value => value + 1)
+  }
+
+  const persistPublisherProject = async (
+    project: typeof brain.projects[number],
+    mode: "current" | "option" = "current",
+  ) => {
+    const channelId = (authState as any)?.channelId || null
+    setProjectSaveBusy(true)
+    setProjectSaveStatus(null)
+    try {
+      const selectedThumbnail = publishState.videoPackage?.packaging.thumbnailVariants.find(
+        item => item.id === publishState.videoPackage?.packaging.selectedThumbnailId,
+      ) || null
+      let selectedThumbnailAsset = publisherThumbnailAsset
+      if (thumbnailFile && !selectedThumbnailAsset) {
+        const dataUrl = await fileToDataUrl(thumbnailFile)
+        const created = createVersionedAsset({
+          sourceToolId: "video-publisher",
+          sourceKind: "studio-tool",
+          payloadKind: "thumbnail",
+          name: thumbnailFile.name || "Publisher thumbnail",
+          summary: `Selected publisher thumbnail (${thumbnailFile.type || "image"}, ${thumbnailFile.size} bytes)`,
+          kind: "image",
+          url: dataUrl,
+          mimeType: thumbnailFile.type || "image/*",
+          tags: ["thumbnail", "publishing", "content-build", "publisher"],
+          slot: "thumbnail",
+          label: thumbnailFile.name || "Publisher thumbnail",
+          context: {
+            contentBuildId: project.contentBuildId,
+            projectId: project.id,
+            projectName: project.name,
+            stage: "metadata",
+          },
+          metadata: { fileName: thumbnailFile.name, byteSize: thumbnailFile.size, locallyPersistedDataUrl: true },
+        })
+        selectedThumbnailAsset = {
+          id: created.asset.id,
+          name: created.asset.name,
+          url: created.asset.url || dataUrl,
+          previewUrl: created.asset.previewUrl || created.asset.url || dataUrl,
+          mimeType: created.asset.mimeType || thumbnailFile.type || null,
+        }
+        setPublisherThumbnailAsset(selectedThumbnailAsset)
+        setSavedThumbnailPreview(dataUrl)
+      }
+      if (!selectedThumbnailAsset && selectedThumbnail?.vaultAssetId) {
+        selectedThumbnailAsset = {
+          id: selectedThumbnail.vaultAssetId,
+          name: selectedThumbnail.label,
+          url: typeof selectedThumbnail.metadata?.url === "string" ? selectedThumbnail.metadata.url : null,
+          previewUrl: typeof selectedThumbnail.metadata?.previewUrl === "string" ? selectedThumbnail.metadata.previewUrl : null,
+          mimeType: typeof selectedThumbnail.metadata?.mimeType === "string" ? selectedThumbnail.metadata.mimeType : null,
+        }
+      }
+      const finalVideoAssetId = publishState.projection?.finalRenderAssetId || null
+      const finalVideoVaultAsset = finalVideoAssetId
+        ? listVaultAssets().find(asset => asset.id === finalVideoAssetId) || null
+        : null
+      const result = savePublisherMetadataToProject(project, channelId, {
+        title: publishTitle,
+        description: publishDescription,
+        tags: publishTags,
+        category: publishCategory,
+        visibility: publishAt ? "scheduled" : privacyStatus,
+        publishAt: publishAt || null,
+        audience: publishAudience,
+        timestamps: publishTimestamps,
+        location: publishLocation,
+        community: publishCommunity,
+        aiUse: publishAiUse,
+        playlistIds,
+        thumbnailAssetId: selectedThumbnailAsset?.id || null,
+        finalVideoAssetId: publishState.projection?.finalRenderAssetId || null,
+      }, {
+        mode,
+        sourceToolId: "video-publisher",
+        thumbnailAsset: selectedThumbnailAsset,
+        finalVideoAsset: finalVideoVaultAsset ? {
+          id: finalVideoVaultAsset.id,
+          name: finalVideoVaultAsset.name,
+          url: finalVideoVaultAsset.url,
+          previewUrl: finalVideoVaultAsset.previewUrl,
+          mimeType: finalVideoVaultAsset.mimeType,
+        } : null,
+      })
+      if (mode === "current") {
+        updateProject(project.id, {
+        videoTitle: publishTitle,
+        description: publishDescription,
+        tags: publishTags,
+        script,
+        thumbnailUrl: publishState.videoPackage?.packaging.thumbnailVariants.find(
+          item => item.id === publishState.videoPackage?.packaging.selectedThumbnailId,
+        )?.metadata?.previewUrl as string | undefined || project.thumbnailUrl,
+        plan: {
+          ...(project.plan || {}),
+          concept: project.plan?.concept || concept,
+          niche: project.plan?.niche || niche,
+          targetAudience: audience,
+          publishingMetadata: {
+            category: publishCategory,
+            visibility: publishAt ? "scheduled" : privacyStatus,
+            publishAt: publishAt || null,
+            audience: publishAudience,
+            timestamps: publishTimestamps,
+            location: publishLocation,
+            community: publishCommunity,
+            aiUse: publishAiUse,
+            playlistIds,
+          },
+        },
+        })
+        setActiveProject(project.id)
+      }
+      setProjectSaveStatus(mode === "option"
+        ? "Metadata option saved to this Project, including its canonical thumbnail asset reference."
+        : "Metadata saved to this Project, including its canonical thumbnail asset reference.")
+      setPublishRefresh(value => value + 1)
+      return result
+    } catch (error) {
+      setProjectSaveStatus(error instanceof Error ? error.message : String(error))
+      throw error
+    } finally {
+      setProjectSaveBusy(false)
+    }
+  }
+
+  const saveProjectManifestState = (project: typeof brain.projects[number]) => {
+    void persistPublisherProject(project, "current").catch(() => undefined)
+  }
 
   const publishState = React.useMemo(() => {
-    const videoPackage = listVideoPackages()[0] || null
+    const videoPackage = brain.activeProjectId
+      ? findVideoPackageByProject(brain.activeProjectId, brain.projects?.find(project => project.id === brain.activeProjectId)?.contentBuildId || null)
+      : null
     if (!videoPackage) return { videoPackage: null, projection: null, transaction: null }
     try {
       const projection = projectPublishingPackage(videoPackage)
@@ -161,17 +372,25 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
   }, [publishState.videoPackage?.id])
 
   useEffect(() => {
-    if (!result) return
-    setPublishTitle(result.titleSets[0]?.title || publishTitle)
-    setPublishDescription(result.description || "")
-    setPublishTags(result.tags || "")
-  }, [result])
-
+    let active = true
+    setChannelPlaylistsLoading(true)
+    fetchSimplePlaylists()
+      .then(items => { if (active) setChannelPlaylists(items) })
+      .catch(() => { if (active) setChannelPlaylists([]) })
+      .finally(() => { if (active) setChannelPlaylistsLoading(false) })
+    return () => { active = false }
+  }, [(authState as any)?.channelId])
 
   const beginOrResumePublishing = () => {
     if (!publishState.projection) return
     try {
-      beginYouTubePublishing(publishState.projection)
+      beginYouTubePublishing(publishState.projection, publishHandoffIdentity ? {
+        operationId: publishHandoffIdentity.operationId || `legacy:${publishHandoffIdentity.id}`,
+        workflowId: publishHandoffIdentity.workflowId || `legacy:${publishHandoffIdentity.id}`,
+        actionPacketId: publishHandoffIdentity.id,
+        recommendationId: publishHandoffIdentity.recommendationId || null,
+        experimentId: publishHandoffIdentity.experimentId || null,
+      } : undefined)
       setPublishError(null)
       setPublishRefresh(value => value + 1)
     } catch (error) {
@@ -197,6 +416,35 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       setPublishBusy(false)
     }
   }
+
+  const ambiguousPublishStep = publishState.transaction
+    ? Object.entries(publishState.transaction.steps).find(([, step]) => step?.status === "ambiguous")?.[0] as PublishTransactionStep | undefined
+    : undefined
+
+  const resolveAmbiguousPublishAsApplied = () => runPublishAction(async () => {
+    const transaction = requireTransaction()
+    if (!ambiguousPublishStep) throw new Error("No ambiguous publishing step is awaiting recovery.")
+    resolveAmbiguousPublishStepAsApplied({
+      transactionId: transaction.id,
+      step: ambiguousPublishStep,
+      checkedBy: manualRecoveryOperator,
+      evidence: manualRecoveryEvidence,
+      youtubeVideoId: manualRecoveryVideoId.trim() || undefined,
+    })
+    setManualRecoveryEvidence("")
+  })
+
+  const resolveAmbiguousPublishAsNotApplied = () => runPublishAction(async () => {
+    const transaction = requireTransaction()
+    if (!ambiguousPublishStep) throw new Error("No ambiguous publishing step is awaiting recovery.")
+    resolveAmbiguousPublishStepAsNotApplied({
+      transactionId: transaction.id,
+      step: ambiguousPublishStep,
+      checkedBy: manualRecoveryOperator,
+      evidence: manualRecoveryEvidence,
+    })
+    setManualRecoveryEvidence("")
+  })
 
   const uploadVideo = () => runPublishAction(async () => {
     const transaction = requireTransaction()
@@ -230,6 +478,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     else await skipOptionalPublishStep(transaction.id, "apply-routing", "No playlists selected.")
   })
   const applySchedule = () => runPublishAction(async () => {
+    if (publishAt && new Date(publishAt).getTime() <= Date.now()) throw new Error("Choose a future publication date and time.")
     await applyPublishSchedulePrivacy(requireTransaction().id, {
       title: publishTitle,
       description: publishDescription,
@@ -239,13 +488,65 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     })
   })
 
+  const oneClickPublish = () => runPublishAction(async () => {
+    const transaction = requireTransaction()
+    if (!videoFile && !transaction.youtubeVideoId) throw new Error("Choose the final video file before uploading.")
+    if (publishAt && new Date(publishAt).getTime() <= Date.now()) throw new Error("Choose a future publication date and time.")
+    await publishAndTrackVideo({
+      transactionId: transaction.id,
+      file: videoFile!,
+      metadata: { title: publishTitle || publishState.videoPackage?.identity.workingTitle || "ViewTube video", description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), privacyStatus: "private" },
+      onProgress: setUploadProgress,
+      metadataDetails: { title: publishTitle, description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), privacyStatus: "private" },
+      thumbnailFile,
+      captions: captionFile ? { file: captionFile } : null,
+      playlistIds: playlistIds.split(/[\n,]/).map(value => value.trim()).filter(Boolean),
+      schedule: { privacyStatus, publishAt: publishAt ? new Date(publishAt).toISOString() : null, title: publishTitle, description: publishDescription, tags: publishTags.split(",").map(tag => tag.trim()).filter(Boolean), categoryId: publishCategory || undefined },
+    })
+  })
+
   const verifyAndCompletePublishing = async () => {
     if (!publishState.transaction) return
     setPublishBusy(true)
     try {
       await verifyPublishTransactionRemoteState(publishState.transaction.id)
-      completePublishTransaction(publishState.transaction.id)
+      const completed = completePublishTransaction(publishState.transaction.id)
       setPublishError(null)
+      if (completed.youtubeVideoId) {
+        try {
+          const receipt = recordPostPublishIdentity({
+            transactionId: completed.id,
+            videoId: completed.youtubeVideoId,
+            correlationId: completed.id,
+          })
+          recordContentBuildMetadataChange({
+            contentBuildId: receipt.contentBuildId,
+            metadataVersionId: `published-metadata:${completed.id}`,
+            operationId: `publish-metadata:${completed.id}`,
+            operation: "publish",
+            actorType: "creator",
+            sourceToolId: "video-publisher",
+            sourceAssetIds: receipt.selectedVariantAssetIds,
+            resultingAssetIds: receipt.selectedVariantAssetIds,
+            publishTransactionId: completed.id,
+            approvedSnapshotId: receipt.approvedSnapshotId,
+            approvedSnapshotHash: receipt.approvedSnapshotHash,
+            publishedVideoId: receipt.videoId,
+            analyticsCheckpointIds: [],
+            evidenceIds: [receipt.event.id],
+            fields: [
+              { field: "title", before: null, after: publishTitle },
+              { field: "description", before: null, after: publishDescription },
+              { field: "tags", before: null, after: publishTags.split(",").map(tag => tag.trim()).filter(Boolean) },
+              { field: "category", before: null, after: publishCategory },
+            ],
+            occurredAt: completed.completedAt || new Date().toISOString(),
+          })
+        } catch (identityError) {
+          const message = identityError instanceof Error ? identityError.message : String(identityError)
+          setPublishError(`Publication completed, but ContentBuild lineage receipt failed: ${message}`)
+        }
+      }
       setPublishRefresh(value => value + 1)
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : String(error))
@@ -258,6 +559,16 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     registerProvider("VIDEO_PUBLISHER")
     return () => unregisterProvider("VIDEO_PUBLISHER")
   }, [])
+
+  const handleMetadataMasterHandoff = (packet: ViewTubeActionPacket) => {
+    if (packet.sourceToolId !== "metadata-master") return
+    setPublishHandoffIdentity(packet)
+    const payload = packet.payload as { title?: string; description?: string; tags?: string[] }
+    if (payload.title) setPublishTitle(payload.title)
+    if (payload.description) setPublishDescription(payload.description)
+    if (payload.tags) setPublishTags(payload.tags.join(", "))
+    setPublishRefresh(value => value + 1)
+  }
 
   const applyPrefill = (payload: Record<string, unknown>) => {
     const prefill = payload as Record<string, any>
@@ -285,8 +596,8 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     return () => window.removeEventListener("vt_media_analysis_insights_ready", onInsights as EventListener)
   }, [])
 
-  const handleGenerate = async () => {
-    if (!concept || !niche) {
+  const handleGenerate = async (targetField?: string) => {
+    if ((!concept || !niche) && !targetField) {
       setMissingFields({ concept: !concept, niche: !niche })
       return
     }
@@ -317,7 +628,40 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
           })
         : null
 
-      const data = await generateSeoData(concept, niche, script, "", videoLength, channelHandle, resourceLinks, formatMode === "longform" ? "Longform" : "Shorts", undefined, brain)
+      const suppliedHandle = channelHandle.trim()
+      const publicHandleIdentity = suppliedHandle && !/yourchannel/i.test(suppliedHandle)
+        ? `public-channel:${suppliedHandle.toLowerCase()}`
+        : ""
+      const channelId = contentContext?.build.channelId || (authState as any)?.channelId || publicHandleIdentity
+      const generated = await generateVideoPublisherSeoPackage({
+        context: {
+          channelId,
+          channelName: channelHandle.trim() || undefined,
+          recentVideoTitles: [publishTitle].filter(Boolean),
+        },
+        instruction: "Generate the complete Video Publisher SEO package for the active video. Preserve all requested package sections and ground channel-specific claims in supplied evidence.",
+        inputs: {
+          concept: concept || publishTitle || "",
+          niche: niche || "general audience",
+          audience,
+          script: script || publishDescription,
+          videoLength,
+          channelHandle,
+          resourceLinks,
+          stats: durationStats,
+          videoFormat: formatMode === "longform" ? "Longform" : "Shorts",
+          videoTitle: publishTitle,
+        },
+        projectId: contentContext?.build.legacyProjectId || undefined,
+        contentBuildId: contentContext?.contentBuildId,
+        contextRevision: contentContext?.build.revision,
+        operationId: generationRequest?.request.operationId,
+        workflowId: generationRequest?.request.workflowId,
+      })
+      const data = generated.output
+      if (targetField === "title" && data.titleSets[0]?.title) setPublishTitle(data.titleSets[0].title)
+      if (targetField === "description" && data.description) setPublishDescription(data.description)
+      if (targetField === "tags" && data.tags) setPublishTags(data.tags)
       setResult(data)
       setSeoState({ winningTitle: data.titleSets[0].title, winningKeywords: data.tags.split(",").map((keyword) => keyword.trim()).slice(0, 5), descriptionDraft: data.description })
 
@@ -412,10 +756,12 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
           versionIds: versionIds,
           variantGroupId: titleGroup.id,
           relationshipIds: [],
-          traceId: null,
+          traceId: generated.record.traceId,
+          promptReceipt: generated.record.promptReceipt || null,
           summary: `Created ${titleAssets.length} title variants plus description and tags for the active ContentBuild.`,
           metadata: {
-            providerPath: "legacy-generateSeoData",
+            providerPath: "creator-asset-generator",
+            assetRecordId: generated.record.id,
             titleVariantGroupId: titleGroup.id,
           },
         })
@@ -482,18 +828,170 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       helpText="Create a full metadata package for your video. Generate titles, descriptions, tags, and packaging prompts from your concept."
       shellClassName="animate-fade-in"
       contentClassName={embedded ? "p-0" : "p-8"}
-      headerActions={
-        <ToolboxHeaderToggle
-          value={formatMode}
-          aria-label="Video format"
-          options={[
-            { value: "longform", label: "Longform" },
-            { value: "shorts", label: "Shorts" },
-          ]}
-          onValueChange={(value) => setFormatMode(value === "shorts" ? "shorts" : "longform")}
-        />
-      }
     >
+      <ToolboxBodyModeSwitch
+        value={workspaceMode}
+        ariaLabel="Video Publisher page"
+        options={[
+          { value: "write", label: "Write", icon: <FileText aria-hidden="true" /> },
+          { value: "create", label: "Create / Generate", icon: <Sparkles aria-hidden="true" /> },
+        ]}
+        onValueChange={(value) => setWorkspaceMode(value === "create" ? "create" : "write")}
+      />
+      <ViewTubeHandoffReceiver targetToolId="video-publisher" onPacket={handleMetadataMasterHandoff} />
+      <ProjectManifestation
+       projects={brain.projects || []}
+       activeProjectId={brain.activeProjectId}
+       onLoadProject={handleProjectManifestLoad}
+       onSaveProject={saveProjectManifestState}
+       paletteIndex={basePalette}
+      />
+      {workspaceMode === "write" ? (
+        <>
+              <CanonicalMetadataSections
+                showFieldActions={true}
+                title={publishTitle}
+                description={publishDescription}
+                tags={publishTags}
+                category={publishCategory}
+                categoryOptions={YOUTUBE_CATEGORY_OPTIONS.map(option => ({ value: option.value, label: option.label }))}
+                playlists={playlistIds}
+                playlistOptions={channelPlaylists.map(playlist => ({ value: playlist.id, label: playlist.title, disabled: false }))}
+                playlistLoading={channelPlaylistsLoading}
+                selectedPlaylistIds={playlistIds.split(/[\n,]/).map(value => value.trim()).filter(id => channelPlaylists.some(playlist => playlist.id === id))}
+                onPlaylistToggle={(playlistId) => setPlaylistIds(current => {
+                  const ids = current.split(/[\n,]/).map(value => value.trim()).filter(Boolean)
+                  return (ids.includes(playlistId) ? ids.filter(id => id !== playlistId) : [...ids, playlistId]).join(",")
+                })}
+                videoFile={videoFile}
+                thumbnailFile={thumbnailFile}
+                thumbnailPreview={savedThumbnailPreview}
+                visibility={publishAt ? "scheduled" : privacyStatus}
+                showScheduledVisibility
+                publishAt={publishAt}
+                onPublishAtChange={setPublishAt}
+                audience={publishAudience}
+                timestamps={publishTimestamps}
+                location={publishLocation}
+                community={publishCommunity}
+                aiUse={publishAiUse}
+                onTitleChange={setPublishTitle}
+                onDescriptionChange={setPublishDescription}
+                onTagsChange={setPublishTags}
+                onCategoryChange={setPublishCategory}
+                onPlaylistsChange={setPlaylistIds}
+                onVideoFileChange={handleVideoFileChange}
+                onThumbnailFileChange={(file) => { setThumbnailFile(file); setPublisherThumbnailAsset(null); if (file) setSavedThumbnailPreview(null) }}
+                onVisibilityChange={(value) => {
+                  if (value === "scheduled") {
+                    setPrivacyStatus("private")
+                    setPublishAt(current => current || new Date(Date.now() + 60 * 60 * 1000 - new Date().getTimezoneOffset() * 60 * 1000).toISOString().slice(0, 16))
+                  } else {
+                    setPrivacyStatus(value as "public" | "private" | "unlisted")
+                    setPublishAt("")
+                  }
+                }}
+                onAudienceChange={setPublishAudience}
+                onTimestampsChange={setPublishTimestamps}
+                onLocationChange={setPublishLocation}
+                onCommunityChange={setPublishCommunity}
+                onAiUseChange={setPublishAiUse}
+                onGenerate={(field) => { if (["title", "description", "tags"].includes(field)) void handleGenerate(field) }}
+                onRefine={(field) => { if (["title", "description", "tags"].includes(field)) void handleGenerate(field) }}
+                onAnalyze={(field) => { if (field === "tags") void handleGenerate("tags"); else if (field === "title" || field === "description") setSeoState({ winningTitle: publishTitle, winningKeywords: publishTags.split(",").map(tag => tag.trim()).filter(Boolean).slice(0, 5), descriptionDraft: publishDescription }) }}
+                actionFields={["title", "description", "tags"]}
+                videoUploadLabel={videoFile ? <>{videoFile.name}<br />FINAL VIDEO SELECTED</> : <>DROP FILE OR CLICK<br />UPLOAD FINAL VIDEO</>}
+                thumbnailActions={
+                  <SubToolboxButton level="l2" onClick={() => undefined} disabled={!thumbnailFile}>
+                    SELECTED
+                  </SubToolboxButton>
+                }
+              />
+              <SubToolboxActions columns={2} forceRow>
+                <SubToolboxButton
+                  tone="success"
+                  disabled={projectSaveBusy || !brain.activeProjectId}
+                  onClick={() => {
+                    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+                    if (project) void persistPublisherProject(project, "current").catch(() => undefined)
+                  }}
+                >
+                  {projectSaveBusy ? "SAVING…" : "SAVE TO PROJECT"}
+                </SubToolboxButton>
+                <SubToolboxButton
+                  tone="neutral"
+                  disabled={projectSaveBusy || !brain.activeProjectId}
+                  onClick={() => {
+                    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+                    if (project) void persistPublisherProject(project, "option").catch(() => undefined)
+                  }}
+                >
+                  SAVE AS OPTION
+                </SubToolboxButton>
+              </SubToolboxActions>
+              {projectSaveStatus ? <SubToolboxStatePanel state={projectSaveStatus.includes("saved") ? "ready" : "error"} message={projectSaveStatus} /> : null}
+
+              <PublisherMetadataPackageOptions
+                contentBuildId={(brain.projects || []).find(item => item.id === brain.activeProjectId)?.contentBuildId || null}
+                onSelected={(option) => {
+                  const payload = option.payload
+                  setPublishTitle(payload.title || "")
+                  setPublishDescription(payload.description || "")
+                  setPublishTags(payload.tags || "")
+                  setPublishCategory(payload.category || "22")
+                  setPrivacyStatus((payload.visibility === "public" || payload.visibility === "unlisted" ? payload.visibility : "private"))
+                  setPublishAt(payload.publishAt || "")
+                  setPublishAudience(payload.audience ?? null)
+                  setPublishTimestamps(payload.timestamps || "")
+                  setPublishLocation(payload.location || "")
+                  setPublishCommunity(Boolean(payload.community))
+                  setPublishAiUse(payload.aiUse !== false)
+                  setPlaylistIds(payload.playlistIds || "")
+                  const savedThumbnailAsset = payload.thumbnailAssetId
+                    ? listVaultAssets().find(asset => asset.id === payload.thumbnailAssetId) || null
+                    : null
+                  const savedThumbnailUrl = savedThumbnailAsset?.previewUrl || savedThumbnailAsset?.url || payload.thumbnailPreviewUrl || null
+                  setPublisherThumbnailAsset(savedThumbnailAsset ? {
+                    id: savedThumbnailAsset.id,
+                    name: savedThumbnailAsset.name,
+                    url: savedThumbnailAsset.url,
+                    previewUrl: savedThumbnailAsset.previewUrl || savedThumbnailAsset.url,
+                    mimeType: savedThumbnailAsset.mimeType,
+                  } : null)
+                  setSavedThumbnailPreview(savedThumbnailUrl)
+                  setThumbnailFile(null)
+                  const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+                  if (project) {
+                    updateProject(project.id, {
+                      videoTitle: payload.title || "",
+                      description: payload.description || "",
+                      tags: payload.tags || "",
+                      plan: {
+                        ...(project.plan || {}),
+                        concept: project.plan?.concept || "",
+                        niche: project.plan?.niche || "",
+                        publishingMetadata: {
+                          category: payload.category || "22",
+                          visibility: payload.visibility || "private",
+                          audience: payload.audience ?? null,
+                          timestamps: payload.timestamps || "",
+                          location: payload.location || "",
+                          community: Boolean(payload.community),
+                          aiUse: payload.aiUse !== false,
+                          playlistIds: payload.playlistIds || "",
+                        },
+                      },
+                    })
+                  }
+                  setProjectSaveStatus("Metadata set selected. Review the fields before publishing.")
+                  setPublishRefresh(value => value + 1)
+                }}
+              />
+
+        </>
+      ) : null}
+      {workspaceMode === "write" ? (
+        <>
       {publishState.projection ? (
         <SubToolboxStack density="comfortable">
           <SubToolbox title="Publishing Control" icon={<Send size={20} strokeWidth={3} />} paletteIndex={basePalette + 1} collapsible isOpenInitial>
@@ -509,32 +1007,18 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
                 </SubToolboxOutputCard>
               </SubToolboxGrid>
 
-              <SubToolbox title="Publication Files" icon={<Upload size={20} />} collapsible isOpenInitial>
-                <SubToolboxGrid minItemWidth="compact">
-                  <SubToolboxFileTarget label={videoFile ? videoFile.name : <>Final video<br/>Select file</>} icon={<Upload size={24}/>} accept="video/*" minHeight={150} onFiles={files => setVideoFile(files?.[0] || null)} />
-                  <SubToolboxFileTarget label={thumbnailFile ? thumbnailFile.name : <>Thumbnail<br/>Select image</>} icon={<ImageIcon size={24}/>} accept="image/jpeg,image/png,image/webp" minHeight={150} onFiles={files => setThumbnailFile(files?.[0] || null)} />
-                  <SubToolboxFileTarget label={captionFile ? captionFile.name : <>Captions<br/>VTT / SRT optional</>} icon={<FileText size={24}/>} accept=".vtt,.srt,text/vtt,application/x-subrip,text/plain" minHeight={150} onFiles={files => setCaptionFile(files?.[0] || null)} />
-                </SubToolboxGrid>
-              </SubToolbox>
-
-              <SubToolbox title="YouTube Metadata" icon={<Type size={20}/>} collapsible isOpenInitial>
-                <SubToolboxStack>
-                  <SubToolboxInput value={publishTitle} onChange={event=>setPublishTitle(event.target.value)} placeholder="YouTube title" aria-label="YouTube title" />
-                  <SubToolboxTextArea value={publishDescription} onChange={event=>setPublishDescription(event.target.value)} placeholder="Description" aria-label="YouTube description" />
-                  <SubToolboxInput value={publishTags} onChange={event=>setPublishTags(event.target.value)} placeholder="Tags, comma separated" aria-label="YouTube tags" />
-                  <SubToolboxInput value={playlistIds} onChange={event=>setPlaylistIds(event.target.value)} placeholder="Playlist IDs, comma separated" aria-label="Playlist IDs" />
-                </SubToolboxStack>
-              </SubToolbox>
-
-              <SubToolbox title="Privacy + Schedule" icon={<ShieldCheck size={20}/>} collapsible isOpenInitial>
-                <SubToolboxGrid minItemWidth="compact">
-                  <SubToolboxSelect value={privacyStatus} onChange={event=>setPrivacyStatus(event.target.value as "public"|"private"|"unlisted")} aria-label="Privacy status">
-                    <option value="private">Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option>
-                  </SubToolboxSelect>
-                  <SubToolboxInput type="datetime-local" value={publishAt} onChange={event=>setPublishAt(event.target.value)} aria-label="Scheduled publish time" disabled={privacyStatus !== "private"} />
-                </SubToolboxGrid>
-              </SubToolbox>
-
+              {ambiguousPublishStep ? (
+                <SubToolbox title="Manual Publish Recovery" icon={<ShieldCheck size={18} />} collapsible isOpenInitial>
+                  <SubToolboxStatePanel state="error" message={`The ${ambiguousPublishStep.replaceAll("-", " ")} step has an ambiguous provider result. Check YouTube/provider state before resolving; do not blindly retry.`} />
+                  <SubToolboxInput aria-label="Recovery operator" value={manualRecoveryOperator} onChange={(event) => setManualRecoveryOperator(event.target.value)} placeholder="Operator / creator identity" />
+                  <SubToolboxInput aria-label="Recovered YouTube video ID" value={manualRecoveryVideoId} onChange={(event) => setManualRecoveryVideoId(event.target.value)} placeholder="YouTube video ID (required for upload recovery)" />
+                  <SubToolboxTextArea aria-label="Recovery evidence" value={manualRecoveryEvidence} onChange={(event) => setManualRecoveryEvidence(event.target.value)} placeholder="Describe the remote check and evidence used to establish the outcome" height="standard" />
+                  <SubToolboxActions columns={2}>
+                    <SubToolboxButton tone="success" disabled={publishBusy || !manualRecoveryOperator.trim() || !manualRecoveryEvidence.trim() || (ambiguousPublishStep === "upload-video" && !manualRecoveryVideoId.trim())} onClick={() => void resolveAmbiguousPublishAsApplied()}>CONFIRM APPLIED</SubToolboxButton>
+                    <SubToolboxButton tone="warning" disabled={publishBusy || !manualRecoveryOperator.trim() || !manualRecoveryEvidence.trim()} onClick={() => void resolveAmbiguousPublishAsNotApplied()}>CONFIRM NOT APPLIED</SubToolboxButton>
+                  </SubToolboxActions>
+                </SubToolbox>
+              ) : null}
               {publishError ? <SubToolboxStatePanel state="error" message={publishError} /> : null}
               {uploadProgress > 0 && uploadProgress < 100 ? <SubToolboxStatePanel state="loading" message={"VIDEO UPLOAD " + Math.round(uploadProgress) + "%"} /> : null}
 
@@ -557,6 +1041,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
                 <SubToolboxButton disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={()=>void applyRouting()}>{playlistIds.trim() ? "PLAYLISTS" : "SKIP ROUTING"}</SubToolboxButton>
                 <SubToolboxButton disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={()=>void applySchedule()}>PRIVACY / SCHEDULE</SubToolboxButton>
                 <SubToolboxButton tone="success" disabled={!publishState.transaction?.youtubeVideoId || publishBusy} onClick={() => void verifyAndCompletePublishing()}>{publishBusy ? "WORKING…" : "VERIFY + COMPLETE"}</SubToolboxButton>
+                <SubToolboxButton tone="success" disabled={publishBusy || (!videoFile && !publishState.transaction?.youtubeVideoId)} onClick={() => void oneClickPublish()}>PUBLISH &amp; TRACK</SubToolboxButton>
                 <SubToolboxButton tone="neutral" onClick={() => setPublishRefresh(value => value + 1)}>REFRESH</SubToolboxButton>
               </SubToolboxActions>
             </SubToolboxStack>
@@ -565,13 +1050,17 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       ) : (
         <SubToolboxStatePanel state="empty" message="No canonical Publishing Package is available. Finish the active Project package before publishing." />
       )}
+        </>
+      ) : null}
+      {workspaceMode === "create" ? (
+        <>
       {!result ? (
         <SubToolboxStack density="comfortable">
-          <BrainLiveToolInbox destinationToolId="video-publisher" channelId={(authState as any)?.channelId ?? null} onPrefill={applyPrefill} />
+      <BrainLiveToolInbox destinationToolId="video-publisher" channelId={(authState as any)?.channelId ?? null} onPrefill={applyPrefill} />
           {insightsImported ? <SubToolboxStatePanel state="ready" message="Incoming Brain/tool context loaded. Review before generating or publishing." /> : null}
           <SubToolboxGrid minItemWidth="wide">
             <SubToolbox title="Video Upload" icon={<Upload size={20} strokeWidth={3} />} collapsible isOpenInitial>
-              <SubToolboxFileTarget label={videoFile ? <>{videoFile.name}<br />Final video selected</> : <>Drop files or click to upload<br />Upload video</>} icon={<Upload size={28} strokeWidth={3} />} accept="video/*" onFiles={files => setVideoFile(files?.[0] || null)} />
+              <SubToolboxFileTarget label={videoFile ? <>{videoFile.name}<br />Final video selected</> : <>Drop files or click to upload<br />Upload video</>} icon={<Upload size={28} strokeWidth={3} />} accept="video/*" onFiles={files => handleVideoFileChange(files?.[0] || null)} />
             </SubToolbox>
             <SubToolbox title="Video Script" icon={<FileText size={20} strokeWidth={3} />} collapsible isOpenInitial>
               <SubToolboxTextArea aria-label="Video script" value={script} onChange={(event) => setScript(event.target.value)} placeholder="Paste your script here..." height="standard" className="text-base" />
@@ -617,6 +1106,11 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
           <PostActionReflection toolId="VIDEO_PUBLISHER" />
         </SubToolboxStack>
       )}
+          <SubToolbox title="ADVANCED METADATA INTELLIGENCE" icon={<Sparkles size={20} strokeWidth={3} />} paletteIndex={basePalette + 2} collapsible isOpenInitial={false}>
+            <MetadataMaster embedded collapsible={false} paletteIndex={basePalette + 2} />
+          </SubToolbox>
+        </>
+      ) : null}
     </ToolboxScaffold>
   )
 }
