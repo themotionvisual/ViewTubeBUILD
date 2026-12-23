@@ -1,87 +1,75 @@
 # Vault asset import system
 
 **Branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
-**Date:** 2026-12-23
+**Updated:** 2026-12-23
 
 ## Goal
 
-One import path geared for YouTubers: drop media → optional review → tags + **one** group + project links → library assets.
+YouTuber-friendly import: drop a **shoot folder** or files → optional review → tags + **one** group + projects → library.
 
 ## Modules
 
 | File | Role |
 | --- | --- |
-| `src/services/vaultImport.ts` | Kind inference, pending rows, stage, tag/group helpers |
-| `src/services/vaultImportCommit.ts` | **Materialize** pending → Vault assets (`groupId`, `projectIds`) |
-| `src/views/vault/VaultImportTray.tsx` | Drop zone, apply-to-all, ingest |
-| `src/views/vault/VaultSimplifiedModules.tsx` | Hosts Import + Group Builder + Text Editor |
+| `src/services/vaultImport.ts` | Kind inference, pending rows, stage helpers |
+| `src/services/vaultImportFiles.ts` | **Folder drop** via `webkitGetAsEntry` |
+| `src/services/vaultImportCommit.ts` | Materialize → assets with exclusive `groupId` |
+| `src/views/vault/useVaultImport.ts` | **Hook**: stage / progress / commit |
+| `src/views/vault/VaultImportTray.tsx` | UI tray |
+| `src/views/vault/VaultSimplifiedModules.tsx` | Import + Group Builder + Text Editor host |
 
 ## Flow
 
 ```
-Files
-  → stageVaultFiles()          // hash, duplicate, preview, kind
-  → [optional] set tags / groupId / projectIds on pending
-  → materializePendingVaultImports()
-       → createImportedVaultAssets
-       → setVaultAssetGroup (exclusive)
-       → setVaultAssetProjectIds
-       → optional legacy collection sync
-  → Asset Library refresh
+DataTransfer or FileList
+  → collectFilesFromDataTransfer (folders expanded)
+  → stageVaultFiles (hash, duplicate, preview, kind)
+  → [review] tags / groupId / projectIds
+  → materializePendingVaultImports
+  → library refresh
 ```
 
-## CreatorVaultOS migration (local)
+## Progress phases
 
-Replace `createImportedRecords` body with:
+`idle` → `collecting` (folder walk) → `staging` → `committing` → `idle`
 
-```ts
+## CreatorVaultOS (minimal adoption)
+
+```tsx
+import { useVaultImport } from "./vault/useVaultImport"
 import { materializePendingVaultImports, importSummaryLine } from "../services/vaultImportCommit"
 
-const createImportedRecords = (items: PendingVaultImport[], mode: "direct" | "staged") => {
-  const { created } = materializePendingVaultImports(items, mode, {
+const importApi = useVaultImport({
+  onImported: () => setRefreshTick((v) => v + 1),
+  materializeContext: {
     resolveProjectName: (id) => brain.projects.find((p) => p.id === id)?.name || null,
-  })
-  if (created.length) setManualCollectionRefresh((v) => v + 1)
-  return created
-}
+  },
+})
 
-const ingestAll = () => {
-  const { created, held } = materializePendingVaultImports(pending, "staged", {
-    resolveProjectName: (id) => brain.projects.find((p) => p.id === id)?.name || null,
-  })
-  ready cleanup…
-  setPending(held)
-  setImportSummary(importSummaryLine(created.length, held))
-  setRefreshTick((v) => v + 1)
-}
+onDrop={(e) => {
+  e.preventDefault()
+  void importApi.stageFromDataTransfer(e.dataTransfer)
+}}
 ```
 
-When staging, set **one** group:
+Staging should use **one** group only:
 
 ```ts
 groupId: (overrides.groupIds ?? importGroupIds)[0] ?? null
 ```
 
-Mount the simplified host next to the library if desired:
+Bulk group UI should be **single-select**, not multi legend.
 
-```tsx
-import { VaultSimplifiedModules } from "./vault/VaultSimplifiedModules"
+## Organization on import
 
-<VaultSimplifiedModules
-  selectedAssetIds={selectedAssetIds}
-  onLibraryRefresh={() => setRefreshTick((v) => v + 1)}
-/>
-```
-
-## Organization rules on import
-
-- **Tags:** many; case-insensitive merge
-- **Group:** at most one (`groupId`); legacy `groupIds[0]` is used if present
-- **Projects:** many (`projectIds` + optional `projectId` / `projectName`)
+| Field | Rule |
+| --- | --- |
+| tags | many, case-insensitive merge |
+| groupId | **one** exclusive location |
+| projectIds | many, tag-like links |
 
 ## Verify
 
-1. Drop a PNG + MP4 into `VaultImportTray`
-2. Apply tags + one group → Ingest all
-3. Assets appear with `source: "imported"`, correct `kind`, `groupId` set
-4. Duplicate content hash holds the second file in the tray
+1. Drop a folder of mixed media into the tray — collecting count increases, then staging.
+2. Apply tags + one group → Ingest all.
+3. Duplicates stay in the tray; good files appear in the library with `source: "imported"`.
