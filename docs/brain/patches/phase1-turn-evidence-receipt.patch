@@ -1,0 +1,26 @@
+From 2dd14c2dade5a5c843693b818b30693e690d3181 Mon Sep 17 00:00:00 2001
+From: ViewtubeConor <ViewtubeConor@proton.me>
+Date: Wed, 23 Dec 2026 15:56:01 +0000
+Subject: [PATCH] feat(brain): persist and surface turn evidence receipt in chat
+
+---
+ src/components/brain/BrainTurnEvidenceRibbon.tsx | 122 +++++++++++++++++++++-
+ src/services/brain/BrainOrchestrator.ts          |   4 +
+ src/views/AIBrainCommandInterface.tsx            |  25 ++++
+ 3 files changed, 148 insertions(+), 3 deletions(-)
+
+diff --git a/src/services/brain/BrainOrchestrator.ts b/src/services/brain/BrainOrchestrator.ts
+index c805e0b..f0bb357 100644
+--- a/src/services/brain/BrainOrchestrator.ts
++++ b/src/services/brain/BrainOrchestrator.ts
+@@ -1073,6 +1073,10 @@ export const runBrainTurn = async (input: RunBrainTurnInput): Promise<BrainOrche
+     repairSucceeded: repairOutcome.succeeded,
+     repaired: repairOutcome.attempted,
+     ...(retryContextContinuity ? { retryContextContinuity, retryEvidenceMode: input.retryEvidenceMode || "saved" } : {}),
++    evidenceSourceReads: evidenceIntake.sources,
++    evidenceAssessment,
++    evidenceQuestionPlan,
++    researchEvidenceRecords,
+    },
+   })
+   try {
