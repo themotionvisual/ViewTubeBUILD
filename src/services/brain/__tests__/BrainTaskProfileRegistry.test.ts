@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { resolveBrainTaskProfile } from "../BrainTaskProfileRegistry"
+import { BRAIN_TASK_PROFILE_IDS, resolveBrainTaskProfile } from "../BrainTaskProfileRegistry"
 
 describe("BrainTaskProfileRegistry", () => {
  const routingTable = [
@@ -20,6 +20,12 @@ describe("BrainTaskProfileRegistry", () => {
 
  it.each(routingTable)("routes %s to %s", (request, expected) => {
   expect(resolveBrainTaskProfile(request).id).toBe(expected)
+ })
+
+ it("publishes the complete canonical task profile id set used by the resolver", () => {
+  expect(BRAIN_TASK_PROFILE_IDS).toHaveLength(14)
+  expect(new Set(routingTable.map(([, expected]) => expected))).toEqual(new Set(BRAIN_TASK_PROFILE_IDS.filter((id) => id !== "journal"))
+  expect(resolveBrainTaskProfile("Give me ideas for new videos").id).toBe("content_analysis")
  })
 
  it("lets an explicit creation task outrank incidental analytics and revenue words", () => {
