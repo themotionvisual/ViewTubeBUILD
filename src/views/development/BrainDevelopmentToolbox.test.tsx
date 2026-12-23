@@ -55,6 +55,16 @@ describe("BrainDevelopmentToolbox", () => {
     expect(source).toContain("not the canonical runtime capability registry")
   })
 
+  it("shows selectable and candidate model metadata without treating registration as availability", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
+
+    expect(source).toContain('title="MODEL CATALOGUE"')
+    expect(source).toContain("AVAILABILITY")
+    expect(source).toContain("SELECTABLE")
+    expect(source).toContain("CANDIDATE MODEL")
+    expect(source).toContain("legacy-app-estimate")
+  })
+
   it("exposes prompt family contracts without claiming prompt editing is wired", () => {
     const source = readFileSync(resolve(process.cwd(), "src/views/development/BrainDevelopmentToolbox.tsx"), "utf8")
 
