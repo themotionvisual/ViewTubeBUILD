@@ -58,5 +58,8 @@ describe("canonical metadata section hierarchy", () => {
     expect(manager).not.toContain("HIDE FIELD ACTIONS")
     expect(manager).not.toContain("SHOW FIELD ACTIONS")
     expect(manager).not.toContain("Apply All")
+    expect(manager).not.toContain("SAVE PACKAGE")
+    expect(manager).not.toContain("REAPPLY LAST SAVE")
+    expect(manager).not.toContain("PublisherMetadataPackageOptions")
   })
 })
