@@ -12,6 +12,8 @@ describe("Metadata Master Studio Hub contract", () => {
     expect(source).toContain("SubToolboxGrid")
     expect(source).toContain("SubToolboxOutputCard")
     expect(source).toContain("createViewTubeActionPacket")
+    expect(source).toContain("SendToMenu")
+    expect(source).toContain("data-metadata-send-to")
     expect(source).not.toContain("vt-subtoolbox-stroke")
   })
 

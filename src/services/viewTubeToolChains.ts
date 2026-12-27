@@ -40,7 +40,7 @@ export const VIEWTUBE_TOOL_CAPABILITIES: ViewTubeToolCapability[] = [
  {id:"hook-generator",label:"Hook Generator",kind:"studio-tool",route:"/studio",accepts:["script","video","analysis","tactic","metadata"],produces:["hook","script"],status:"ready",description:"Generate opening hooks from context, evidence and strategy."},
  {id:"opportunity-radar",label:"Opportunity Radar",kind:"studio-tool",route:"/studio",accepts:["video","analysis","evidence"],produces:["evidence"],status:"partial",description:"Discover and rank candidates from governed evidence; the dashboard widget remains independently registered."},
  {id:"tactics-engine",label:"Tactics Engine",kind:"studio-tool",route:"/studio",accepts:["analysis","evidence","video","metadata"],produces:["tactic","project"],status:"ready",description:"Convert channel evidence and strategy into concrete creator actions."},
- {id:"project-calendar",label:"Projects + Calendar",kind:"project",route:"/projects",accepts:["script","storyboard","project","calendar-item","tactic","asset"],produces:["project","calendar-item"],status:"ready",description:"Schedule and organize production work."},
+ {id:"project-calendar",label:"Projects + Calendar",kind:"project",route:"/projects",accepts:["script","storyboard","project","calendar-item","tactic","asset","evidence"],produces:["project","calendar-item"],status:"ready",description:"Schedule and organize production work."},
  {id:"storyboard-studio",label:"Storyboard Studio",kind:"project",route:"/storyboard-studio",accepts:["script","project","image","asset"],produces:["storyboard","image","asset"],status:"ready",description:"Turn scripts and project context into visual scene plans."},
  {id:"vault",label:"Creator Vault",kind:"vault",route:"/vault",accepts:["thumbnail","image","script","storyboard","metadata","asset","json"],produces:["asset"],status:"ready",description:"Persist reusable creator assets with provenance."},
  {id:"video-editor",label:"VT_E1 Video Editor",kind:"editor",route:"/editor",accepts:["video","script","storyboard","image","thumbnail","asset","timeline"],produces:["timeline","video","asset"],status:"partial",description:"Assemble creator assets and plans on the canonical editing timeline."},
@@ -61,6 +61,12 @@ export const VIEWTUBE_SUGGESTED_TOOL_CHAINS: ViewTubeSuggestedToolChain[] = [
 export const getViewTubeToolCapability=(id:string)=>VIEWTUBE_TOOL_CAPABILITIES.find(tool=>tool.id===id)||null
 export const getCompatibleHandoffTargets=(packet:Pick<ViewTubeActionPacket,"sourceToolId"|"payloadKind">)=>VIEWTUBE_TOOL_CAPABILITIES.filter(tool=>tool.id!==packet.sourceToolId&&tool.accepts.includes(packet.payloadKind))
 export const getSuggestedChainsForTool=(toolId:string)=>VIEWTUBE_SUGGESTED_TOOL_CHAINS.filter(chain=>chain.startsWith.includes(toolId)||chain.steps.some(step=>step.toolId===toolId))
+export const routeWithPacket = (route: string, packetId: string, sourceToolId: string) => {
+ const [pathAndQuery, hash = ""] = route.split("#")
+ const separator = pathAndQuery.includes("?") ? "&" : "?"
+ const next = `${pathAndQuery}${separator}handoff=${encodeURIComponent(packetId)}&handoffSource=${encodeURIComponent(sourceToolId)}`
+ return hash ? `${next}#${hash}` : next
+}
 export const createViewTubeActionPacket=<T,>(input:Omit<ViewTubeActionPacket<T>,"id"|"version"|"createdAt"|"suggestedTargets"|"identityMode">&{suggestedTargets?:string[]}):ViewTubeActionPacket<T>=>{const compatible=VIEWTUBE_TOOL_CAPABILITIES.filter(tool=>tool.id!==input.sourceToolId&&tool.accepts.includes(input.payloadKind)).map(tool=>tool.id);return{...input,id:crypto.randomUUID(),version:1,workflowId:input.workflowId||crypto.randomUUID(),operationId:input.operationId||crypto.randomUUID(),intent:input.intent||"prepare",approvalState:input.approvalState||"not-required",identityMode:"canonical",suggestedTargets:input.suggestedTargets||compatible,createdAt:Date.now()}}
 /** Convert an accepted Radar packet to the canonical, review-required action-packet envelope. */
 export const createOpportunityTacticsActionPacket = (
