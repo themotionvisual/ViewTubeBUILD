@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from "react"
 import {
   ArrowRight,
   BarChart3,
-  Check,
   CheckCircle2,
   FileText,
   FlaskConical,
@@ -64,6 +63,7 @@ import {
   createViewTubeActionPacket,
   persistViewTubeActionPacket,
 } from "../services/viewTubeToolChains"
+import SendToMenu from "../components/SendToMenu"
 
 interface MetadataMasterProps {
   embedded?: boolean
@@ -242,7 +242,8 @@ const MetadataMaster: React.FC<MetadataMasterProps> = ({
 
       const generationOperationId = "metadata-generation-" + Date.now()
       const suppliedHandle = channelHandle.trim()
-      const channelId = workspaceContext?.build.channelId || (brain as any)?.channelId || (suppliedHandle ? "public-channel:" + suppliedHandle.toLowerCase() : "")
+      const brainChannelId = typeof (brain as unknown as { channelId?: unknown }).channelId === "string" ? (brain as unknown as { channelId: string }).channelId : ""
+      const channelId = workspaceContext?.build.channelId || brainChannelId || (suppliedHandle ? "public-channel:" + suppliedHandle.toLowerCase() : "")
       if (!channelId) throw new Error("Connect a channel or enter its public handle before generating governed metadata.")
       const generatedAsset = await generateVideoPublisherSeoPackage({
         context: { channelId, channelName: suppliedHandle || undefined },
@@ -421,6 +422,23 @@ const MetadataMaster: React.FC<MetadataMasterProps> = ({
     setLastAction(`Publication Package handed off to ${targetToolId}.`)
     setError(null)
   }
+
+  const sendPacket = useMemo(() => createViewTubeActionPacket({
+    sourceToolId: "metadata-master",
+    sourceKind: "studio-tool",
+    payloadKind: "metadata",
+    title: packageDraft.title || "Metadata Master publication package",
+    summary: `Publication Package v${packageDraft.version} ready for the next tool. No publish or live-video mutation has been executed.`,
+    payload: packageToHandoffPayload(packageDraft),
+    projectId: packageDraft.projectId,
+    contentBuildId: packageDraft.contentBuildId,
+    videoId: packageDraft.videoId || publishedVideoId || null,
+    evidence: packageDraft.provenance,
+    provenance: ["Metadata Master", "Publication Package"],
+    suggestedTargets: ["video-publisher", "video-manager", "thumbnail-studio", "vault", "ai-brain"],
+    intent: "prepare",
+    approvalState: "pending",
+  }), [packageDraft, publishedVideoId])
 
   const reset = () => {
     setSets([])
@@ -744,6 +762,10 @@ const MetadataMaster: React.FC<MetadataMasterProps> = ({
             <SubToolboxButton tone="neutral" icon={<ImageIcon size={18} />} onClick={() => handoff("thumbnail-studio")}>SEND THUMBNAIL BRIEF</SubToolboxButton>
             <SubToolboxButton tone="warning" icon={<ArrowRight size={18} />} onClick={() => handoff("video-manager")} disabled={!publishedVideoId}>PROPOSE LIVE UPDATE</SubToolboxButton>
           </SubToolboxActions>
+          <div data-metadata-send-to className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[3px] border-black bg-white p-3">
+            <p className="text-[10px] font-black uppercase">Send this package to a compatible receiver. Destinations display or prefill context and still require creator approval before any external write.</p>
+            <SendToMenu packet={sendPacket} compact />
+          </div>
           <SubToolboxActions columns={2}>
             <SubToolboxButton tone="success" icon={<PackageCheck size={18} />} onClick={savePackage}>SAVE PACKAGE</SubToolboxButton>
             <SubToolboxButton tone="neutral" icon={<RefreshCcw size={18} />} onClick={reset}>RESET WORKING PACKAGE</SubToolboxButton>
