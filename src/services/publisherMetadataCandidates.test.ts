@@ -11,6 +11,7 @@ import {
   createPublisherMetadataCompleteSetsFromSeoResult,
   estimatePublisherMetadataCandidateScores,
   listPublisherMetadataCandidates,
+  rebuildPublisherMetadataCompleteSets,
   recordPublisherMetadataCandidates,
 } from "./publisherMetadataCandidates"
 
@@ -150,5 +151,27 @@ describe("Publisher metadata candidates", () => {
 
   it("does not invent a complete set when no source set id is available", () => {
     expect(createPublisherMetadataCompleteSetsFromSeoResult({ result: seoResult() })).toEqual([])
+  })
+
+  it("rebuilds complete sets from persisted field candidates without applying them", () => {
+    const title = createPublisherMetadataCandidatesFromSeoResult({
+      result: seoResult(),
+      field: "title",
+      sourceSetId: "set-rebuild-1",
+    })
+    const description = createPublisherMetadataCandidatesFromSeoResult({
+      result: seoResult(),
+      field: "description",
+      sourceSetId: "set-rebuild-1",
+    })
+    const tags = createPublisherMetadataCandidatesFromSeoResult({
+      result: seoResult(),
+      field: "tags",
+      sourceSetId: "set-rebuild-1",
+    })
+    const rebuilt = rebuildPublisherMetadataCompleteSets([...title, ...description, ...tags])
+    expect(rebuilt.length).toBeGreaterThan(0)
+    expect(rebuilt[0].sourceSetId).toBe("set-rebuild-1")
+    expect(rebuilt[0].title).toBeTruthy()
   })
 })

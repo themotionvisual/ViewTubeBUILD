@@ -71,6 +71,19 @@ export const listPublisherMetadataPackageOptions = (
   })
 }
 
+export const getLastSavedPublisherMetadataPackage = (
+  contentBuildId: string,
+): PublisherMetadataPackageOption | null => {
+  const options = listPublisherMetadataPackageOptions(contentBuildId)
+  if (!options.length) return null
+  const selected = options.find(option => option.selected)
+  if (selected) return selected
+  const currentSaves = options
+    .filter(option => option.label === "Current package")
+    .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
+  return currentSaves[currentSaves.length - 1] || options[options.length - 1] || null
+}
+
 export const selectPublisherMetadataPackageOption = (
   contentBuildId: string,
   assetId: string,
@@ -154,7 +167,7 @@ export const selectPublisherMetadataPackageOption = (
       version: videoPackage.version + 1,
       identity: {
         ...videoPackage.identity,
-        workingTitle: payload.title ?? videoPackage.identity.workingTitle,
+        workingTitle: payload.title?.trim() ? payload.title : videoPackage.identity.workingTitle,
         updatedAt: new Date().toISOString(),
       },
       packaging: {

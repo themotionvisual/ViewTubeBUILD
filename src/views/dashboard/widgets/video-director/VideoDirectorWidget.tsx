@@ -6,7 +6,6 @@ import {
   WidgetBadge,
   WidgetFooter,
   WidgetHeaderActionButton,
-  WidgetProgressBar,
   WidgetScrollArea,
   WidgetSection,
   WidgetSizedButton,
@@ -25,12 +24,10 @@ import {
   applyVideoDirectorConflicts,
   autoFillVideoDirectorProject,
   buildVideoDirectorStoryboard,
-  cancelVideoDirectorJob,
   compileSemanticDirectorPacket,
   createEmptyVideoDirectorProject,
   deriveVideoDirectorCategoryStatus,
   ensureVideoDirectorVariants,
-  listVideoDirectorJobs,
   listVideoDirectorScopeOptions,
   parseVideoDirectorScopeKey,
   readVideoDirectorState,
@@ -44,9 +41,9 @@ import {
   type VideoDirectorCategoryId,
   type VideoDirectorMode,
   type VideoDirectorProject,
-  type VideoDirectorRemoteJob,
   type VideoDirectorScope,
 } from "../../../../features/video-director"
+import { VideoDirectorJobsDrawer } from "../../../../components/video-director/VideoDirectorJobsDrawer"
 import {
   DirectorWidgetAudioStage,
   DirectorWidgetCameraPath,
@@ -143,8 +140,6 @@ export const VideoDirectorWidget: React.FC<
   const [page, setPage] = useState<Page>("direct")
   const [scopeKey, setScopeKey] = useState("project")
   const [variantId, setVariantId] = useState("")
-  const [jobs, setJobs] = useState<VideoDirectorRemoteJob[]>([])
-  const [jobsLoading, setJobsLoading] = useState(false)
   const [autoFillLoading, setAutoFillLoading] = useState(false)
   const [notice, setNotice] = useState("")
 
@@ -217,29 +212,6 @@ export const VideoDirectorWidget: React.FC<
     commit(VideoDirectorProjectSchema.parse({ ...project, activeCategoryId: categoryId }))
     setPage("direct")
   }, [commit, project])
-
-  const refreshJobs = useCallback(async () => {
-    setJobsLoading(true)
-    try {
-      setJobs(await listVideoDirectorJobs({ projectId: project.id, limit: 12 }))
-    } catch {
-      setJobs([])
-    } finally {
-      setJobsLoading(false)
-    }
-  }, [project.id])
-
-  useEffect(() => {
-    if (page !== "generate") return
-    void refreshJobs()
-  }, [page, refreshJobs])
-
-  useEffect(() => {
-    if (page !== "generate") return
-    if (!jobs.some((job) => job.status === "queued" || job.status === "running" || job.status === "post-processing")) return
-    const timer = window.setInterval(() => { void refreshJobs() }, 4_000)
-    return () => window.clearInterval(timer)
-  }, [jobs, page, refreshJobs])
 
   const runAutoFill = useCallback(async () => {
     const brief = project.categories["concept-direction"].payload.brief.trim()
@@ -778,23 +750,9 @@ export const VideoDirectorWidget: React.FC<
             const packet = compileSemanticDirectorPacket(project)
             setNotice(`PLAN READY · ${packet.prompt.split("\n").length} DIRECTING LINES · PROVIDER EXECUTION STILL GATED.`)
           }}>PREVIEW PLAN</DirectorButton>
-          <DirectorButton height={24} tone="secondary" disabled={jobsLoading} onClick={() => void refreshJobs()}>{jobsLoading ? "REFRESHING…" : "REFRESH JOBS"}</DirectorButton>
         </div>
       </WidgetSection>
-      {jobs.length ? <WidgetSection>
-        <div className="vtdw-shot-strip">
-          {jobs.slice(0, 8).map((job) => (
-            <div className="vtdw-shot" key={job.id}>
-              <span>{job.status.toUpperCase()}</span>
-              <strong>{job.stage}</strong>
-              <WidgetProgressBar height={24} value={Math.round(job.progress * 100)} label="Progress" />
-              {(job.status === "queued" || job.status === "running" || job.status === "post-processing") ? (
-                <DirectorButton height={24} tone="secondary" onClick={async () => { await cancelVideoDirectorJob(job.id); await refreshJobs() }}>CANCEL</DirectorButton>
-              ) : null}
-            </div>
-          ))}
-        </div>
-      </WidgetSection> : null}
+      <VideoDirectorJobsDrawer projectId={project.id} surface="widget" limit={12} />
     </>
   )
 

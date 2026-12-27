@@ -1,10 +1,12 @@
+// @vitest-environment jsdom
+
 import { beforeEach, describe, expect, it } from "vitest"
 import { createContentBuild, getContentBuild, resetContentBuildRepositoryForTests } from "./asset-engine/ContentBuildRepository"
 import { ensureVideoPackageForProject } from "./video-package/ProjectVideoPackageBridge"
 import { findVideoPackageByProject, resetVideoPackageRepositoryForTests } from "./video-package/VideoPackageRepository"
 import { savePublisherMetadataToProject } from "./publisherMetadataProjectPersistence"
 import { createVersionedAsset } from "./assetEngine"
-import { listPublisherMetadataPackageOptions, selectPublisherMetadataPackageOption } from "./publisherMetadataPackageOptions"
+import { getLastSavedPublisherMetadataPackage, listPublisherMetadataPackageOptions, selectPublisherMetadataPackageOption } from "./publisherMetadataPackageOptions"
 
 const project = {
   id: "project-publisher-options",
@@ -52,6 +54,21 @@ describe("Publisher metadata package options", () => {
     expect(options).toHaveLength(2)
     expect(options.find(option => option.assetId === current.packageOptionAssetId)?.selected).toBe(true)
     expect(options.some(option => option.payload.title === "Alternative")).toBe(true)
+    expect(getLastSavedPublisherMetadataPackage(project.contentBuildId)?.assetId).toBe(current.packageOptionAssetId)
+  })
+
+  it("lists saved options without requiring a selection write", () => {
+    ensureVideoPackageForProject(project, { channelId: "channel-options", sourceToolId: "video-publisher" })
+    const current = savePublisherMetadataToProject(project, "channel-options", {
+      title: "Current", description: "Current description", tags: "current",
+    }, { mode: "current" })
+    savePublisherMetadataToProject(project, "channel-options", {
+      title: "Browse only", description: "Browsing must not select", tags: "browse",
+    }, { mode: "option" })
+
+    const listed = listPublisherMetadataPackageOptions(project.contentBuildId)
+    expect(listed).toHaveLength(2)
+    expect(getContentBuild(project.contentBuildId)?.selections["metadata-package"]).toBe(current.packageOptionAssetId)
   })
 
   it("restores intentionally blank fields without retaining the previous option's asset selections", () => {

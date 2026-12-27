@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useCallback, useMemo, useState } from "react"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ChevronLeft, ChevronRight, ExternalLink, Link2, Loader2, MessagesSquare, RefreshCw, Send, Sparkles } from "lucide-react"
 import { buildYouTubeCommentUrl } from "../services/youtube/commentHandoff"
@@ -8,6 +8,8 @@ import { useCommentResponderController, useCreatorEngagementContext } from "../f
 import { ViewTubeHandoffReceiver } from "./ViewTubeHandoffReceiver"
 import { CommentModerationActions } from "./creator-engagement/CommentModerationActions"
 import { describeCommentModerationEvidence } from "../features/creator-engagement/commentModerationEvidence"
+import SendToMenu from "./SendToMenu"
+import { createViewTubeActionPacket, type ViewTubeActionPacket } from "../services/viewTubeToolChains"
 
 const plainText = (value: string) => {
  if (typeof document === "undefined") return value
@@ -47,6 +49,47 @@ export const CommentResponder: React.FC = () => {
   ...replies.map((reply: { id?: string }) => String(reply?.id || "")),
  ].filter(Boolean)
  const commentUrl = thread ? buildYouTubeCommentUrl(videoId, thread.snippet?.topLevelComment?.id || thread.id) : null
+ const [incomingPacket, setIncomingPacket] = useState<ViewTubeActionPacket | null>(null)
+ const commentText = snippet ? plainText(snippet.textDisplay || snippet.textOriginal || "") : ""
+ const sendPacket = useMemo(() => {
+  if (!thread || !originalCommentId) return null
+  return createViewTubeActionPacket({
+   sourceToolId: "comment-responder",
+   sourceKind: "studio-tool",
+   payloadKind: "comment",
+   title: `Comment on ${videoTitle}`,
+   summary: commentText.slice(0, 240) || "Selected audience comment ready for review.",
+   payload: {
+    commentId: originalCommentId,
+    videoId,
+    videoTitle,
+    author: plainText(snippet?.authorDisplayName || "Viewer"),
+    text: commentText,
+    replyDraft: comments.replyText || null,
+   },
+   channelId: context.channelId || null,
+   videoId: videoId || null,
+   evidence: [originalCommentId, videoId].filter(Boolean).map((id) => `comment-responder:${id}`),
+   provenance: ["comment-responder", "studio-hub"],
+   suggestedTargets: ["ai-brain", "vault"],
+   intent: "prepare",
+   approvalState: "pending",
+  })
+ }, [thread, originalCommentId, videoTitle, commentText, snippet?.authorDisplayName, comments.replyText, context.channelId, videoId])
+ const handleIncomingPacket = useCallback((packet: ViewTubeActionPacket) => {
+  setIncomingPacket(packet)
+  const payload = packet.payload && typeof packet.payload === "object" ? packet.payload as { replyDraft?: unknown; text?: unknown; commentId?: unknown } : null
+  const draft = typeof payload?.replyDraft === "string" ? payload.replyDraft.trim() : ""
+  if (draft && !comments.replyText.trim()) comments.setReplyText(draft)
+  const incomingCommentId = typeof payload?.commentId === "string" ? payload.commentId : ""
+  const incomingVideoId = packet.videoId || ""
+  const matchIndex = comments.displayThreads.findIndex((candidate) => {
+   const candidateId = String(candidate?.snippet?.topLevelComment?.id || candidate?.id || "")
+   const candidateVideoId = String(candidate?.snippet?.videoId || "")
+   return (incomingCommentId && candidateId === incomingCommentId) || (incomingVideoId && candidateVideoId === incomingVideoId)
+  })
+  if (matchIndex >= 0) comments.setCurrentIndex(matchIndex)
+ }, [comments])
  const dataState = !context.connected ? "disconnected" : comments.loading ? "loading" : comments.error ? "error" : comments.displayThreads.length ? "ready" : "empty"
  const queueStatus = dataState === "disconnected"
   ? "Connect your YouTube channel to load comments."
@@ -59,7 +102,14 @@ export const CommentResponder: React.FC = () => {
      : `${comments.currentIndex + 1} of ${comments.displayThreads.length}`
 
  return <div data-vt-comment-responder data-state={dataState} className="flex w-full flex-col items-stretch gap-3 bg-white p-1 sm:p-3 lg:p-5">
-  <ViewTubeHandoffReceiver targetToolId="comment-responder" />
+  <ViewTubeHandoffReceiver targetToolId="comment-responder" onPacket={handleIncomingPacket} onDismiss={() => setIncomingPacket(null)} />
+  {incomingPacket ? <div data-comment-handoff-prefill="review-only" className="rounded-xl border-[3px] border-black bg-white p-3 shadow-[4px_4px_0_#000]">
+   <div className="text-[9px] font-black uppercase tracking-[.16em] opacity-50">Incoming context · review only</div>
+   <div className="text-sm font-[1000] uppercase">{incomingPacket.title}</div>
+   <p className="mt-1 text-xs font-bold">{incomingPacket.summary}</p>
+   <p className="mt-2 text-[10px] font-black uppercase">This packet can prefill the selected comment or reply draft. It does not post, moderate, or mutate YouTube.</p>
+   {incomingPacket.evidence.length ? <p className="mt-1 break-words text-[10px] font-bold">Evidence IDs: {incomingPacket.evidence.join(", ")}</p> : null}
+  </div> : null}
   <SubToolbox title="Comment Responder" icon={<MessagesSquare />} collapsible isOpenInitial>
    <div data-comment-queue-controls className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
     <div role="group" aria-label="Comment queue filter" className="grid min-w-0 flex-1 grid-cols-2 gap-1">
@@ -110,6 +160,7 @@ export const CommentResponder: React.FC = () => {
      <StudioSplitLeftButton type="button" icon={<Sparkles size={14} />} sizeVariant="compact" tone="warning" disabled={!context.connected || !thread || comments.generating} onClick={() => comments.draftReply("generate")}>Generate</StudioSplitLeftButton>
      <StudioSplitLeftButton type="button" icon={<Link2 size={14} />} sizeVariant="compact" tone="accent" disabled={!context.connected || !thread || comments.generating} onClick={comments.suggestVideo}>Suggest Videos</StudioSplitLeftButton>
     </div>
+    {sendPacket ? <div data-comment-send-to className="mt-3 flex justify-end"><SendToMenu packet={sendPacket} compact /></div> : null}
    </div>
    {comments.error && context.connected && <div role="alert" className="mt-3 rounded-lg border-[3px] border-black bg-[#FFB158] p-3 text-xs font-black">{comments.error}</div>}
   </SubToolbox>

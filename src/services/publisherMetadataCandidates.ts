@@ -462,6 +462,46 @@ export const connectedCompleteSetForCandidate = (
   ) || sets.find(set => set.sourceSetId === candidate.sourceSetId && Boolean(set.title && set.description && set.tags)) || null
 }
 
+/** Rebuild connected complete sets from persisted field candidates. Does not apply them. */
+export const rebuildPublisherMetadataCompleteSets = (
+  candidates: PublisherMetadataCandidate[],
+): PublisherMetadataCompleteSet[] => {
+  const grouped = new Map<string, PublisherMetadataCandidate[]>()
+  for (const candidate of candidates) {
+    if (!candidate.sourceSetId) continue
+    const members = grouped.get(candidate.sourceSetId) || []
+    members.push(candidate)
+    grouped.set(candidate.sourceSetId, members)
+  }
+  const sets = [...grouped.entries()].flatMap(([sourceSetId, members]) => {
+    const titles = members.filter(member => member.field === "title")
+    const descriptions = members.filter(member => member.field === "description")
+    const tags = members.filter(member => member.field === "tags")
+    return titles.flatMap((title, index) => {
+      const description = descriptions[index] || descriptions[0]
+      const tagSet = tags[index] || tags[0]
+      if (!title.value || !description?.value || !tagSet?.value) return []
+      return [{
+        id: `${sourceSetId}:${index}`,
+        sourceSetId,
+        rank: index + 1,
+        title: title.value,
+        description: description.value,
+        tags: tagSet.value,
+        style: title.style,
+        scores: estimatePublisherMetadataCompleteSetScores(title.value, description.value, tagSet.value),
+        projectId: title.projectId,
+        contentBuildId: title.contentBuildId,
+        provenance: title.provenance,
+        titleCandidateId: title.id,
+        descriptionCandidateId: description.id,
+        tagsCandidateId: tagSet.id,
+      }]
+    })
+  })
+  return rankPublisherMetadataCompleteSets(sets)
+}
+
 /** Apply All / Select Fields copy chosen values into working inputs only. */
 export const applyPublisherMetadataCompleteSetToWorkingInputs = (
   set: PublisherMetadataCompleteSet,
