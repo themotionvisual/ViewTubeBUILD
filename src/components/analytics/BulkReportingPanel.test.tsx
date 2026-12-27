@@ -16,6 +16,8 @@ const createReportingJob = vi.fn()
 const listReportingReports = vi.fn()
 const deleteReportingJob = vi.fn()
 const getReportingReportDownloadUrl = vi.fn()
+const fetchReportingCsvText = vi.fn()
+const ingestDownloadedReportingCsv = vi.fn()
 
 vi.mock("../../services/youtube/reportingJobsClient", async () => {
   const actual = await vi.importActual<typeof import("../../services/youtube/reportingJobsClient")>(
@@ -31,6 +33,11 @@ vi.mock("../../services/youtube/reportingJobsClient", async () => {
     getReportingReportDownloadUrl: (...args: unknown[]) => getReportingReportDownloadUrl(...args),
   }
 })
+
+vi.mock("../../services/analytics/reportingCsvIngest", () => ({
+  fetchReportingCsvText: (...args: unknown[]) => fetchReportingCsvText(...args),
+  ingestDownloadedReportingCsv: (...args: unknown[]) => ingestDownloadedReportingCsv(...args),
+}))
 
 const waitFor = async (assertion: () => void, timeoutMs = 1000) => {
   const started = Date.now()
@@ -96,6 +103,8 @@ describe("BulkReportingPanel", () => {
     deleteReportingJob.mockReset()
     getReportingReportDownloadUrl.mockReset()
     getReportingReportDownloadUrl.mockReturnValue("/api/youtube/reporting/jobs/job-1/reports/report-ready/download")
+    fetchReportingCsvText.mockReset()
+    ingestDownloadedReportingCsv.mockReset()
   })
 
   afterEach(() => {
@@ -113,6 +122,8 @@ describe("BulkReportingPanel", () => {
     expect(container.textContent).toContain("content-owner accounts")
     expect(listReportingJobs).not.toHaveBeenCalled()
     expect(listReportingReportTypes).not.toHaveBeenCalled()
+    expect(container.textContent).not.toContain("Ingest analytics")
+    expect(ingestDownloadedReportingCsv).not.toHaveBeenCalled()
   })
 
   it("loads jobs for content owners and shows empty, pending, and ready report states", async () => {
@@ -181,6 +192,7 @@ describe("BulkReportingPanel", () => {
       expect(container.querySelector("[data-bulk-reporting-reports]")?.getAttribute("data-bulk-reporting-reports")).toBe("pending")
     })
     expect(container.textContent).toContain("still generating")
+    expect(container.textContent).not.toContain("Ingest analytics")
 
     await act(async () => {
       refreshReports?.click()
@@ -189,6 +201,7 @@ describe("BulkReportingPanel", () => {
       expect(container.querySelector("[data-bulk-reporting-reports]")?.getAttribute("data-bulk-reporting-reports")).toBe("ready")
     })
     expect(container.textContent).toContain("Download CSV")
+    expect(container.textContent).toContain("Ingest analytics")
   })
 
   it("creates a reporting job after the owner chooses a report type", async () => {
@@ -327,5 +340,60 @@ describe("BulkReportingPanel", () => {
         expect.objectContaining({ credentials: "include" }),
       )
     })
+  })
+
+  it("ingests a ready report through canonical analytics and skips pending files", async () => {
+    listReportingReportTypes.mockResolvedValue({
+      reportTypes: [{ id: "channel_basic_a2", name: "Channel basic", systemManaged: false }],
+      nextPageToken: "",
+    })
+    listReportingJobs.mockResolvedValue({
+      jobs: [{
+        id: "job-1",
+        reportTypeId: "channel_basic_a2",
+        name: "Daily basics",
+        createTime: "",
+        expireTime: "",
+        systemManaged: false,
+      }],
+      nextPageToken: "",
+    })
+    listReportingReports.mockResolvedValue({
+      jobId: "job-1",
+      reports: [{
+        id: "report-ready",
+        jobId: "job-1",
+        startTime: "2026-12-22T00:00:00Z",
+        endTime: "2026-12-23T00:00:00Z",
+        createTime: "2026-12-24T00:00:00Z",
+        jobExpireTime: "",
+        downloadUrl: "https://example.test/report",
+        downloadable: true,
+      }],
+      state: "ready",
+      nextPageToken: "",
+    })
+    fetchReportingCsvText.mockResolvedValue("date,views\n2026-12-22,12\n")
+    ingestDownloadedReportingCsv.mockResolvedValue({ ok: true, status: 200, partial: true })
+
+    await act(async () => {
+      root.render(<BulkReportingPanel accountContext="content_owner" channelId="channel-1" />)
+    })
+    await waitFor(() => {
+      expect(container.textContent).toContain("Ingest analytics")
+    })
+    const ingest = Array.from(container.querySelectorAll("button")).find((button) => button.textContent?.includes("Ingest analytics"))
+    await act(async () => {
+      ingest?.click()
+    })
+    await waitFor(() => {
+      expect(ingestDownloadedReportingCsv).toHaveBeenCalledWith(expect.objectContaining({
+        csvText: "date,views\n2026-12-22,12\n",
+        channelId: "channel-1",
+        jobId: "job-1",
+        reportId: "report-ready",
+      }))
+    })
+    expect(container.textContent).toContain("canonical analytics")
   })
 })

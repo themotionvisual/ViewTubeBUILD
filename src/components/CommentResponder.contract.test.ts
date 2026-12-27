@@ -44,6 +44,16 @@ describe("Comment Responder Studio Hub contract", () => {
   expect(view).toContain('Select to edit as a new reply draft')
   expect(view).toContain('event.key === "Enter" && !event.shiftKey')
  })
+ it("records moderation outcomes as Audience Pulse evidence without treating them as replies", () => {
+  expect(view).toContain("data-audience-pulse-moderation-evidence")
+  expect(view).toContain("They are not replies")
+  expect(view).toContain("comments.recordModerationReceipts")
+  expect(view).toContain("comments.moderationEvidence")
+  expect(view).toContain('data-treated-as-reply="false"')
+  expect(controller).toContain("recordCommentModerationEvidence")
+  expect(controller).not.toContain("postSimpleCommentReply(receipt")
+ })
+
  it("renders inspectable Audience Pulse signals without implying a handoff was executed", () => {
   expect(view).toContain('SubToolbox title="Audience Pulse"')
   expect(view).toContain("comments.audienceSignals")

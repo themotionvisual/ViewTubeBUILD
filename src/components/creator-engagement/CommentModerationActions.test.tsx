@@ -93,6 +93,31 @@ describe("CommentModerationActions", () => {
     expect(container.textContent).toContain("heldForReview")
   })
 
+  it("emits per-comment receipts after confirmation without treating them as replies", async () => {
+    const onReceipts = vi.fn()
+    moderateComment.mockResolvedValue({
+      commentId: "comment-1",
+      action: "moderate",
+      ok: true,
+      moderationStatus: "heldForReview",
+      banAuthor: false,
+    })
+
+    await act(async () => {
+      root.render(<CommentModerationActions commentId="comment-1" onReceipts={onReceipts} />)
+    })
+    await clickButton(container, "Hold")
+    expect(onReceipts).not.toHaveBeenCalled()
+    await clickButton(container, "Confirm")
+    await waitFor(() => {
+      expect(onReceipts).toHaveBeenCalledWith([expect.objectContaining({
+        commentId: "comment-1",
+        ok: true,
+        moderationStatus: "heldForReview",
+      })])
+    })
+  })
+
   it("shows the ban-author checkbox only after Reject is chosen", async () => {
     await act(async () => {
       root.render(<CommentModerationActions commentId="comment-1" />)
