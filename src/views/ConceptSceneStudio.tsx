@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import {
  ArrowDown,
  ArrowUp,
@@ -46,6 +47,12 @@ import {
  type ConceptDirection,
  type ProductionScene,
 } from "../features/concept-scene-studio/model"
+import {
+ buildStoryEngineRoute,
+ opportunityWorkflowLimitations,
+ parseOpportunityWorkflowSearch,
+ seedTextIfEmpty,
+} from "../services/studioHub/studioHubWorkflowComposition"
 
 interface ConceptSceneStudioProps {
  embedded?: boolean
@@ -104,6 +111,12 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
  paletteIndex = 11,
 }) => {
  const { brain, setStoryboardState, authState } = useBrain()
+ const navigate = useNavigate()
+ const [searchParams] = useSearchParams()
+ const incomingOpportunity = useMemo(
+  () => parseOpportunityWorkflowSearch(searchParams.toString()),
+  [searchParams],
+ )
  const initial = useMemo(() => readDraft(), [])
  const [brief, setBrief] = useState<ConceptBrief>(initial?.brief || {
   ...defaultBrief,
@@ -136,6 +149,18 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
   }, 180)
   return () => window.clearTimeout(timer)
  }, [brief, concepts, selectedConceptId, scenes, scriptBeatsText])
+
+ useEffect(() => {
+  if (!incomingOpportunity) return
+  setBrief((current) => ({
+   ...current,
+   idea: seedTextIfEmpty(current.idea, incomingOpportunity.title),
+   evidenceNotes: seedTextIfEmpty(
+    current.evidenceNotes === defaultBrief.evidenceNotes ? "" : current.evidenceNotes,
+    `Opportunity Radar candidate ${incomingOpportunity.videoId || incomingOpportunity.title} remains a ${incomingOpportunity.kind}. ${opportunityWorkflowLimitations(incomingOpportunity.kind === "catalog_gap" ? "catalog_gap" : "performance_candidate").join(" ")}`,
+   ) || current.evidenceNotes,
+  }))
+ }, [incomingOpportunity])
 
  const updateBrief = <K extends keyof ConceptBrief>(key: K, value: ConceptBrief[K]) =>
   setBrief(current => ({ ...current, [key]: value }))
@@ -450,6 +475,28 @@ const ConceptSceneStudio: React.FC<ConceptSceneStudioProps> = ({
     helpText="One connected creative workflow: define the viewer promise, compare distinct concepts, select one direction, design scenes, then hand the same Project/ContentBuild context to Storyboard, Video Director, Asset Engine, or Editor."
     contentClassName="p-2 sm:p-3"
    >
+    {incomingOpportunity ? (
+     <div className="mb-2 rounded-[8px] border-[2px] border-black bg-[#EEF2F7] p-2">
+      <div className={compactLabel}>INCOMING OPPORTUNITY RADAR CANDIDATE</div>
+      <p className="mt-1 text-[11px] font-[1000] uppercase text-[#26324A]">{incomingOpportunity.title}</p>
+      <p className="mt-1 text-[10px] font-bold leading-snug text-[#26324A]">
+       Kind {incomingOpportunity.kind}. {incomingOpportunity.kind === "audience_signal" ? "This is inferred audience context, not a measured Radar performance candidate." : "Content Architect owns concept selection; this candidate is not a validated catalog gap unless that kind was already persisted."}
+      </p>
+      <div className="mt-2">
+       <SubToolboxInnerActionButton
+        label="CONTINUE IN STORY ENGINE"
+        iconName="video"
+        tone="yellow"
+        onClick={() => navigate(buildStoryEngineRoute({
+         ...incomingOpportunity,
+         title: selectedConcept?.label || brief.idea || incomingOpportunity.title,
+        }, "content-architect"))}
+        className="w-full"
+       />
+      </div>
+     </div>
+    ) : null}
+
     <div className="mb-2 grid grid-cols-2 gap-1.5 md:grid-cols-4">
      {[
       ["1", "BRIEF", brief.idea.trim() ? "READY" : "NEEDS IDEA"],

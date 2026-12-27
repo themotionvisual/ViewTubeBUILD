@@ -69,6 +69,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/services/brain/OpportunityIntelligence.ts",
       "src/services/brain/OpportunityEvidenceAdapter.ts",
       "src/services/brain/BrainEvidenceContract.ts",
+      "src/services/studioHub/studioHubWorkflowComposition.ts",
       "src/views/OpportunityRadarWorkspace.tsx",
       "src/views/dashboard/widgets/OpportunityRadarWidget.tsx",
     ],
@@ -90,6 +91,10 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
         path: "src/views/dashboard/widgets/OpportunityRadarWidget.tsx",
         note: "Dashboard widget remains independently registered and is reused by the workspace, not merged into it.",
       },
+      {
+        path: "src/services/studioHub/studioHubWorkflowComposition.ts",
+        note: "Selected radar candidates continue into Content Architect and Story Engine on existing /studio and /script-architect routes.",
+      },
     ],
   },
   {
@@ -108,6 +113,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/services/asset-engine/ProjectContentBuildBridge.ts",
       "src/views/ConceptSceneStudio.tsx",
       "src/views/ScriptArchitect.tsx",
+      "src/services/studioHub/studioHubWorkflowComposition.ts",
     ],
     persistenceOwner: "src/features/script-architect/scriptProjectStore.ts",
     evidence: [
@@ -127,6 +133,10 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
         path: "src/features/creator-engagement/audiencePulse.ts",
         note: "Audience Pulse records that Content Architect is not a registered handoff receiver.",
       },
+      {
+        path: "src/views/ConceptSceneStudio.tsx",
+        note: "Concept Scene Studio consumes Opportunity Radar query context on /studio without a new route or store.",
+      },
     ],
   },
   {
@@ -143,6 +153,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/services/longformOptimization.ts",
       "src/services/analytics-canon/contracts.ts",
       "src/services/brain/BrainEvidenceContract.ts",
+      "src/services/studioHub/videoGenomeAdapter.ts",
     ],
     persistenceOwner: "src/services/analytics-canon/currentEvidence.ts",
     evidence: [
@@ -157,6 +168,10 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       {
         path: "src/services/viewTubeToolChains.ts",
         note: "content-analysis is the registered operational capability for analysis handoffs.",
+      },
+      {
+        path: "src/services/studioHub/videoGenomeAdapter.ts",
+        note: "Video Genome is a pattern adapter over Media Analyzer outputs; it does not add a genome store or route.",
       },
     ],
   },
@@ -175,6 +190,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/features/video-director/storyboard.ts",
       "src/services/asset-engine/ContentBuildRepository.ts",
       "src/services/productionHandoffContracts.ts",
+      "src/services/studioHub/studioHubWorkflowComposition.ts",
     ],
     persistenceOwner: "src/features/script-architect/scriptProjectStore.ts",
     evidence: [
@@ -189,6 +205,10 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       {
         path: "src/views/StoryboardStudio.tsx",
         note: "Storyboard Studio is the existing scene-plan surface on /storyboard-studio.",
+      },
+      {
+        path: "src/views/ScriptArchitect.tsx",
+        note: "Script Architect seeds an empty topic from the composed Opportunity Radar / Content Architect query on /script-architect.",
       },
     ],
   },
@@ -240,6 +260,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/features/creator-engagement/useCommunityPostController.ts",
       "src/features/creator-engagement/communityPostStore.ts",
       "src/services/brain/AudienceIntelligence.ts",
+      "src/services/studioHub/studioHubWorkflowComposition.ts",
     ],
     persistenceOwner: "src/features/creator-engagement/communityPostStore.ts",
     evidence: [
@@ -254,6 +275,10 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       {
         path: "src/services/brain/phaseOneIntegration.ts",
         note: "Brain phase-one binding audience-pulse points at /studio community and comment surfaces.",
+      },
+      {
+        path: "src/services/studioHub/studioHubWorkflowComposition.ts",
+        note: "Audience Pulse follow-up stays review-only and continues through /ai-brain, /opportunity-radar, and existing Studio Hub owners.",
       },
     ],
   },
@@ -307,6 +332,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/services/brain/BrainEvaluationLoop.ts",
       "src/services/brain/BrainOutcomeLedger.ts",
       "src/services/productionHandoffContracts.ts",
+      "src/services/studioHub/experimentExposure.ts",
     ],
     persistenceOwner: "src/services/brain/BrainOutcomeLedger.ts",
     evidence: [
@@ -330,13 +356,17 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
         path: "src/services/brain/BrainWorkflowRecipes.ts",
         note: "retentionToProjectRevision hands retention findings to project-command-kanban, which maps onto the project-calendar receiver.",
       },
+      {
+        path: "src/services/studioHub/experimentExposure.ts",
+        note: "Queued retention experiments stay unattributed until an exposed variant, baseline, and sample exist.",
+      },
     ],
   },
   {
     id: "causal-intelligence",
     name: "Causal Intelligence",
     disposition: "Compose / extend",
-    status: "missing",
+    status: "partial",
     routes: ["/analytics", "/performance", "/ai-brain"],
     superToolIds: ["cinematic-analytics-lab", "brain-command-center"],
     toolChainIds: ["ai-brain", "content-analysis"],
@@ -346,6 +376,7 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       "src/services/brain/BrainEvidenceContract.ts",
       "src/services/brain/BrainEvaluationLoop.ts",
       "src/services/longformOptimizationComparison.ts",
+      "src/services/studioHub/causalGrading.ts",
     ],
     persistenceOwner: "src/services/brain/BrainEvidenceContract.ts",
     evidence: [
@@ -355,11 +386,15 @@ export const STUDIO_HUB_CAPABILITY_MAP: readonly StudioHubCapabilityMapEntry[] =
       },
       {
         path: "src/services/analytics-canon/metricComparability.ts",
-        note: "Comparability helpers exist for measured windows; no causal-strength grading service is present.",
+        note: "Comparability helpers exist for measured windows; causal grading now sits beside them as a read-only strength label.",
       },
       {
         path: "src/services/brain/BrainEvidenceContract.ts",
         note: "Claim projections can carry confidence and provenance, but they are not a causal engine.",
+      },
+      {
+        path: "src/services/studioHub/causalGrading.ts",
+        note: "Causal grading labels correlation, temporal association, hypothesis, and experiment-backed strength without adding a route.",
       },
     ],
   },

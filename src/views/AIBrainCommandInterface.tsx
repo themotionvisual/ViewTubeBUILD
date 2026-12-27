@@ -26,6 +26,7 @@ import {
 } from "lucide-react"
 import { Toolbox } from "../components/Toolbox"
 import { ViewTubeHandoffReceiver } from "../components/ViewTubeHandoffReceiver"
+import { buildAudiencePulseFollowUpRoutes } from "../services/studioHub/studioHubWorkflowComposition"
 import type { ViewTubeActionPacket } from "../services/viewTubeToolChains"
 import { BrainComposerDock } from "../components/brain/BrainComposerDock"
 import { BrainHubUtilityRow } from "../components/brain/brain-hub-redesign/BrainHubUtilityRow"
@@ -2137,6 +2138,26 @@ const AIBrainCommandInterface: React.FC = () => {
        <p className="mt-2 break-words text-[10px] font-bold opacity-70">Evidence IDs: {incomingHandoff.evidence.join(", ") || "none"} · Provenance preserved for review.</p>
       )}
       <p className="mt-2 text-[10px] font-black uppercase">Review only. This packet does not send a reply, publish, or change external state.</p>
+      {incomingHandoff.payloadKind === "evidence" ? (() => {
+       const payload = incomingHandoff.payload && typeof incomingHandoff.payload === "object"
+        ? incomingHandoff.payload as { interpretation?: unknown; intent?: unknown; videoId?: unknown }
+        : null
+       const intent = payload?.intent
+       const routes = buildAudiencePulseFollowUpRoutes({
+        intent: intent === "request" || intent === "confusion" || intent === "praise" || intent === "complaint" || intent === "desire" || intent === "unknown"
+         ? intent
+         : "unknown",
+        videoId: incomingHandoff.videoId || (typeof payload?.videoId === "string" ? payload.videoId : null),
+        interpretation: typeof payload?.interpretation === "string" ? payload.interpretation : incomingHandoff.title,
+       }, incomingHandoff.id)
+       return (
+       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <a href={routes.opportunityRadar} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Open Opportunity Radar</a>
+        <a href={routes.contentArchitect} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Continue in Content Architect</a>
+        <a href={routes.commentResponder} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Back to Audience Pulse</a>
+       </div>
+       )
+      })() : null}
      </section>
     ) : null}
    </div>

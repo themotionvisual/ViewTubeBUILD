@@ -30,4 +30,10 @@ describe("Concept + Scene Studio production surface", () => {
   expect(hub).toContain('import ConceptSceneStudio from "./ConceptSceneStudio"')
   expect(hub).toContain("<ConceptSceneStudio")
  })
+
+ it("consumes Opportunity Radar workflow context without adding a store", () => {
+  expect(source).toContain("parseOpportunityWorkflowSearch")
+  expect(source).toContain("CONTINUE IN STORY ENGINE")
+  expect(hub).toContain('id="concept-scene-studio"')
+ })
 })

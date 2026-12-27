@@ -40,6 +40,9 @@ import {
 import { getToolboxPaletteColors } from "../styles/toolboxPalette"
 import type { FragmentMode, Project } from "../types"
 import { StudioSplitLeftButton } from "../studio-ui"
+import {
+ parseOpportunityWorkflowSearch,
+} from "../services/studioHub/studioHubWorkflowComposition"
 
 interface ScriptArchitectProps {
  embedded?: boolean
@@ -69,10 +72,21 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
  const architect = useScriptArchitect(sourceProject, draftScope)
  const { updateProject, setActiveProject } = useBrain()
  const navigate = useNavigate()
+ const [searchParams] = useSearchParams()
+ const incomingOpportunity = parseOpportunityWorkflowSearch(searchParams.toString())
  const importInputRef = useRef<HTMLInputElement>(null)
+ const seededOpportunityKey = useRef<string | null>(null)
  const [importError, setImportError] = useState<string | null>(null)
  const [isOpen, setIsOpen] = useState(isOpenInitial)
  const { project, budget, result } = architect
+
+ useEffect(() => {
+  if (!incomingOpportunity?.title) return
+  const seedKey = `${incomingOpportunity.videoId}:${incomingOpportunity.title}`
+  if (seededOpportunityKey.current === seedKey) return
+  seededOpportunityKey.current = seedKey
+  if (!project.topic.trim()) architect.setField("topic", incomingOpportunity.title)
+ }, [architect, incomingOpportunity, project.topic])
  const scriptText = result?.fullScript ?? ""
  const attached = Boolean(scriptText.trim()) && sourceProject?.script === scriptText
 
@@ -208,6 +222,11 @@ const ScriptArchitect: React.FC<ScriptArchitectProps> = ({
       collapsible
       isOpenInitial>
       <div className="space-y-4">
+       {incomingOpportunity ? (
+        <p className="text-[10px] font-black uppercase tracking-wide opacity-60">
+         Incoming {(incomingOpportunity.kind || "performance_candidate").replaceAll("_", " ")} · {incomingOpportunity.title}. Story Engine owns narrative structure; the Radar candidate is context, not a finished script.
+        </p>
+       ) : null}
        <div>
         <label htmlFor="sa-topic" className={fieldLabel}>
          Topic
