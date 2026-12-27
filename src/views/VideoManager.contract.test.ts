@@ -92,4 +92,12 @@ describe("Video Manager canonical Studio Hub contract", () => {
  it("does not turn playlist membership failure into video metadata failure", () => {
   expect(source).toContain("Video details loaded, but playlist membership sync failed.")
  })
+
+ it("shows playlist membership loading, titles, and failure without changing add/remove calls", () => {
+  expect(source).toContain("data-playlist-membership-visibility")
+  expect(source).toContain("playlistLoading={playlistMembershipState === \"loading\"}")
+  expect(source).toContain("describePlaylistMembershipVisibility")
+  expect(source).toContain("addSimpleVideoToPlaylist(id, selectedVideoId)")
+  expect(source).toContain("removeSimpleVideoFromPlaylist(m.playlistItemId)")
+ })
 })

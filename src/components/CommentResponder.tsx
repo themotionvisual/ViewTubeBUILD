@@ -7,6 +7,7 @@ import { StudioButton, StudioSquareIconButton, StudioSplitLeftButton, StudioText
 import { useCommentResponderController, useCreatorEngagementContext } from "../features/creator-engagement"
 import { ViewTubeHandoffReceiver } from "./ViewTubeHandoffReceiver"
 import { CommentModerationActions } from "./creator-engagement/CommentModerationActions"
+import { describeCommentModerationEvidence } from "../features/creator-engagement/commentModerationEvidence"
 
 const plainText = (value: string) => {
  if (typeof document === "undefined") return value
@@ -80,7 +81,7 @@ export const CommentResponder: React.FC = () => {
    {thread && snippet ? <div role="region" tabIndex={0} aria-label="Comment conversation thread" className="max-h-[min(48vh,560px)] space-y-3 overflow-y-auto p-1">
     <article className="flex min-w-0 items-start gap-2 sm:gap-3" data-comment-message="original">
      <CommentAvatar name={plainText(snippet.authorDisplayName || "Viewer")} src={snippet.authorProfileImageUrl} />
-     <div className="min-w-0 flex-1"><div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase"><span className="break-words">{plainText(snippet.authorDisplayName || "Viewer")}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(snippet.publishedAt || snippet.updatedAt)}</span><span className="ml-auto shrink-0 opacity-50">{Number(snippet.likeCount || 0).toLocaleString()} likes</span></div><div className="comment-responder-message-bubble w-fit max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-[#FFF9E8] px-3 py-3 text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{plainText(snippet.textDisplay || snippet.textOriginal || "")}</div><div className="mt-1 text-[9px] font-black uppercase tracking-wide opacity-45">Original comment</div>{originalCommentId ? <CommentModerationActions commentId={originalCommentId} disabled={!context.connected} onReconnect={comments.reconnect} /> : null}</div>
+     <div className="min-w-0 flex-1"><div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase"><span className="break-words">{plainText(snippet.authorDisplayName || "Viewer")}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(snippet.publishedAt || snippet.updatedAt)}</span><span className="ml-auto shrink-0 opacity-50">{Number(snippet.likeCount || 0).toLocaleString()} likes</span></div><div className="comment-responder-message-bubble w-fit max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-[#FFF9E8] px-3 py-3 text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{plainText(snippet.textDisplay || snippet.textOriginal || "")}</div><div className="mt-1 text-[9px] font-black uppercase tracking-wide opacity-45">Original comment</div>{originalCommentId ? <CommentModerationActions commentId={originalCommentId} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}</div>
     </article>
     {replies.map((reply: any, index: number) => {
      const replySnippet = reply.snippet || {}
@@ -91,12 +92,12 @@ export const CommentResponder: React.FC = () => {
       <CommentAvatar name={authorName} src={replySnippet.authorProfileImageUrl || (isCreatorReply ? context.channelThumbnail : undefined)} creator={isCreatorReply} />
       <div className={"min-w-0 flex-1 " + (isCreatorReply ? "text-right" : "")}><div className={"mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase " + (isCreatorReply ? "justify-end" : "")}><span className="break-words">{authorName}{isCreatorReply ? " · You" : ""}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(replySnippet.publishedAt || replySnippet.updatedAt)}</span></div>
        {isCreatorReply ? <button type="button" aria-label="Load previous reply into composer" onClick={() => comments.setReplyText(replyText)} className="comment-responder-message-bubble inline-block max-w-full rounded-2xl rounded-tr-sm border-2 border-black bg-[#DDF4FF] px-3 py-3 text-left text-sm font-bold leading-relaxed whitespace-pre-wrap break-words hover:bg-[#c8ebff]">{replyText}<span className="mt-1 block text-[9px] font-black uppercase opacity-50">Select to edit as a new reply draft</span></button> : <div className="comment-responder-message-bubble inline-block max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-white px-3 py-3 text-left text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{replyText}</div>}
-       {!isCreatorReply && reply.id ? <CommentModerationActions commentId={String(reply.id)} disabled={!context.connected} onReconnect={comments.reconnect} /> : null}
+       {!isCreatorReply && reply.id ? <CommentModerationActions commentId={String(reply.id)} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}
       </div>
      </article>
     })}
     {replies.length === 0 && <p className="ml-11 text-[10px] font-bold uppercase tracking-wide opacity-45">No replies yet — start the conversation below.</p>}
-    {threadCommentIds.length > 1 ? <CommentModerationActions commentIds={threadCommentIds} disabled={!context.connected} onReconnect={comments.reconnect} /> : null}
+    {threadCommentIds.length > 1 ? <CommentModerationActions commentIds={threadCommentIds} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}
    </div> : <div className="grid min-h-24 place-items-center rounded-lg border-2 border-dashed border-black/30 bg-white/60 p-4 text-center text-xs font-black uppercase opacity-60">{dataState === "disconnected" ? "Connect your channel to load comments." : dataState === "loading" ? "Loading conversation…" : dataState === "error" ? "Conversation unavailable. Refresh and try again." : "No comment selected."}</div>}
    <div data-comment-reply-composer className="mt-3 border-t-2 border-black pt-3">
     <label htmlFor="comment-reply-copy" className="mb-1 block text-[10px] font-black uppercase">Reply · Enter to post</label>
@@ -114,6 +115,16 @@ export const CommentResponder: React.FC = () => {
   </SubToolbox>
    <SubToolbox title="Audience Pulse" icon={<Sparkles />} collapsible isOpenInitial={false}>
     <p className="mb-3 text-[10px] font-bold uppercase opacity-60">Read-only patterns from the loaded comment records. Intent is inferred, not verified.</p>
+    <div data-audience-pulse-moderation-evidence className="mb-3 space-y-2">
+     <p className="text-[10px] font-black uppercase tracking-wide opacity-50">Moderation evidence</p>
+     <p className="text-[10px] font-bold opacity-70">Confirmed comment moderation outcomes are reviewable evidence. They are not replies, and AI drafts never moderate comments.</p>
+     {comments.moderationEvidence.length ? <ul className="space-y-2">
+      {comments.moderationEvidence.map((record) => <li key={record.id} data-moderation-evidence-id={record.id} data-treated-as-reply="false" className="rounded-xl border-2 border-black bg-white p-3">
+       <p className="text-xs font-bold">{describeCommentModerationEvidence(record)}</p>
+       <p className="mt-1 text-[10px] font-bold opacity-60">Comment ID: {record.commentId} · {record.recordedAt}</p>
+      </li>)}
+     </ul> : <p className="rounded-xl border-2 border-dashed border-black/30 p-3 text-[10px] font-bold">No comment moderation outcomes recorded yet.</p>}
+    </div>
     {comments.audienceSignals.length ? <div className="space-y-2">
      {comments.audienceSignals.map((signal) => <article key={signal.id} data-audience-pulse-signal={signal.id} className="min-w-0 rounded-xl border-2 border-black bg-white p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">

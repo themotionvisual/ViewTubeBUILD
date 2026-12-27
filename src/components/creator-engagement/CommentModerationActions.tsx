@@ -19,6 +19,7 @@ export interface CommentModerationActionsProps {
   commentIds?: string[]
   disabled?: boolean
   onReconnect?: () => void
+  onReceipts?: (receipts: CommentModerationReceipt[]) => void
 }
 
 const STATUS_LABELS: Record<CommentModerationStatus, string> = {
@@ -48,6 +49,7 @@ export const CommentModerationActions: React.FC<CommentModerationActionsProps> =
   commentIds,
   disabled = false,
   onReconnect,
+  onReceipts,
 }) => {
   const ids = useMemo(() => uniqueIds(commentId, commentIds), [commentId, commentIds])
   const idsKey = ids.join("|")
@@ -107,6 +109,7 @@ export const CommentModerationActions: React.FC<CommentModerationActionsProps> =
         })))
       }
       setReceipts(nextReceipts)
+      onReceipts?.(nextReceipts)
       const reconnect = nextReceipts.find((receipt) => receipt.error?.reconnectRequired)
       if (reconnect?.error) setError(reconnect.error.message)
       const scope = nextReceipts.find((receipt) => receipt.error?.code === "SCOPE_REQUIRED")
@@ -116,7 +119,7 @@ export const CommentModerationActions: React.FC<CommentModerationActionsProps> =
     } catch (cause) {
       const mapped = mapCommentModerationError(cause)
       setError(mapped.message)
-      setReceipts([{
+      const failedReceipts: CommentModerationReceipt[] = [{
         commentId: activeIds[0] || "",
         action: intent.kind === "markSpam" ? "markSpam" : "moderate",
         ok: false,
@@ -128,7 +131,9 @@ export const CommentModerationActions: React.FC<CommentModerationActionsProps> =
           status: mapped.status,
           reconnectRequired: mapped.reconnectRequired,
         },
-      }])
+      }]
+      setReceipts(failedReceipts)
+      onReceipts?.(failedReceipts)
     } finally {
       setBusy(false)
     }

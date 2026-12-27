@@ -20,6 +20,10 @@ import {
   type ReportingReportsState,
 } from "../../services/youtube/reportingJobsClient"
 import { beginSimpleLogin } from "../../auth/session"
+import {
+  fetchReportingCsvText,
+  ingestDownloadedReportingCsv,
+} from "../../services/analytics/reportingCsvIngest"
 
 export const REPORTING_JOBS_CAPABILITY_KEY = "reporting.jobs.manage"
 
@@ -34,6 +38,7 @@ export type BulkReportingPanelStatus =
 
 export interface BulkReportingPanelProps {
   accountContext?: AccountContext
+  channelId?: string | null
   onReconnect?: () => void
 }
 
@@ -120,8 +125,9 @@ const reportsStateCopy: Record<ReportingReportsState, string> = {
 
 const BulkReportingPanelView: React.FC<{
   accountContext: AccountContext
+  channelId?: string | null
   onReconnect: () => void
-}> = ({ accountContext, onReconnect }) => {
+}> = ({ accountContext, channelId, onReconnect }) => {
   const allowed = isReportingJobsAllowedForAccount(accountContext)
   const [status, setStatus] = useState<BulkReportingPanelStatus>(allowed ? "loading" : "blocked")
   const [message, setMessage] = useState(
@@ -251,6 +257,44 @@ const BulkReportingPanelView: React.FC<{
     try {
       await triggerReportingCsvDownload(report.jobId, report.id)
       setMessage(`Download started for ${report.id}.csv.`)
+    } catch (error) {
+      applyError(error)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handleIngest = async (report: ReportingReport) => {
+    if (!report.downloadable) {
+      setMessage("This report is still pending. YouTube has not generated a downloadable CSV yet.")
+      return
+    }
+    if (!channelId) {
+      setStatus("error")
+      setMessage("Connect a channel before importing analytics.")
+      return
+    }
+    setBusy(true)
+    try {
+      const csvText = await fetchReportingCsvText(report.jobId, report.id)
+      const result = await ingestDownloadedReportingCsv({
+        csvText,
+        channelId,
+        jobId: report.jobId,
+        reportId: report.id,
+        startTime: report.startTime,
+        endTime: report.endTime,
+        fetchedAt: report.createTime && Number.isFinite(Date.parse(report.createTime))
+          ? report.createTime
+          : new Date().toISOString(),
+      })
+      if (!result.ok) {
+        setStatus("error")
+        setMessage(result.error || "The reporting CSV could not be ingested.")
+        return
+      }
+      setStatus("ready")
+      setMessage(`Ingested ${report.id} into canonical analytics${result.partial ? " with missing metrics left unreported" : ""}.`)
     } catch (error) {
       applyError(error)
     } finally {
@@ -415,10 +459,15 @@ const BulkReportingPanelView: React.FC<{
                         </p>
                       </div>
                       {report.downloadable ? (
-                        <StudioButton type="button" sizeVariant="compact" tone="accent" disabled={busy} onClick={() => void handleDownload(report)}>
-                          <Download size={14} />
-                          Download CSV
-                        </StudioButton>
+                        <div className="flex flex-wrap gap-2">
+                          <StudioButton type="button" sizeVariant="compact" tone="accent" disabled={busy} onClick={() => void handleDownload(report)}>
+                            <Download size={14} />
+                            Download CSV
+                          </StudioButton>
+                          <StudioButton type="button" sizeVariant="compact" tone="neutral" disabled={busy} onClick={() => void handleIngest(report)}>
+                            Ingest analytics
+                          </StudioButton>
+                        </div>
                       ) : (
                         <span className="text-[10px] font-black uppercase opacity-60">Pending</span>
                       )}
@@ -438,7 +487,7 @@ const BulkReportingPanelView: React.FC<{
   )
 }
 
-const ConnectedBulkReportingPanel: React.FC<Omit<BulkReportingPanelProps, "accountContext">> = ({ onReconnect }) => {
+const ConnectedBulkReportingPanel: React.FC<Omit<BulkReportingPanelProps, "accountContext">> = ({ onReconnect, channelId }) => {
   const account = useUnifiedAccount()
   const accountContext = resolveBulkReportingAccountContext({
     activeContentOwnerId: account.snapshot.google.activeContentOwnerId,
@@ -448,21 +497,23 @@ const ConnectedBulkReportingPanel: React.FC<Omit<BulkReportingPanelProps, "accou
   return (
     <BulkReportingPanelView
       accountContext={accountContext}
+      channelId={channelId || account.snapshot.google.channelId}
       onReconnect={onReconnect || (() => beginSimpleLogin())}
     />
   )
 }
 
-export const BulkReportingPanel: React.FC<BulkReportingPanelProps> = ({ accountContext, onReconnect }) => {
+export const BulkReportingPanel: React.FC<BulkReportingPanelProps> = ({ accountContext, channelId, onReconnect }) => {
   if (accountContext) {
     return (
       <BulkReportingPanelView
         accountContext={accountContext}
+        channelId={channelId}
         onReconnect={onReconnect || (() => beginSimpleLogin())}
       />
     )
   }
-  return <ConnectedBulkReportingPanel onReconnect={onReconnect} />
+  return <ConnectedBulkReportingPanel onReconnect={onReconnect} channelId={channelId} />
 }
 
 export default BulkReportingPanel
