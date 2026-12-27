@@ -3,6 +3,7 @@ import { startVideoDirectorWorkerLoop } from "../server/video-director-worker-ho
 const worker = await startVideoDirectorWorkerLoop({
   workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `video-director-worker-${process.pid}`,
   intervalMs: Number(process.env.VIDEO_DIRECTOR_WORKER_INTERVAL_MS || 2_000),
+  keepAlive: true,
 });
 
 if (!worker.started) {

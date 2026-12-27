@@ -1608,8 +1608,10 @@ server.listen(PORT, async () => {
   await ensureStore();
   await recoverInterruptedJobs();
   void processQueue();
-  await startVideoDirectorWorkerLoop({
-    workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `vt-e1-video-director-worker-${process.pid}`,
-  });
+  if (String(process.env.VIDEO_DIRECTOR_WORKER || "").trim() === "1") {
+    await startVideoDirectorWorkerLoop({
+      workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `vt-e1-video-director-worker-${process.pid}`,
+    });
+  }
   console.log(`[vt-e1-render] listening on port ${PORT}`);
 });

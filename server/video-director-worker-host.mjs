@@ -42,6 +42,15 @@ export const drainVideoDirectorJobs = async ({
 } = {}) => {
   const capability = assertVideoDirectorWorkerRuntime();
   const resolvedWorkerId = String(workerId || `video-director-worker-${process.pid}`).trim();
+  if (!registry.listIds().length) {
+    return {
+      capability,
+      recovered: 0,
+      results: [],
+      processed: 0,
+      skipped: "NO_PROVIDER_ADAPTERS",
+    };
+  }
   const recovered = await recoverStaleVideoDirectorJobs();
   const results = [];
   const limit = Math.max(1, Math.min(100, Math.trunc(Number(maxJobs) || 8)));
@@ -72,6 +81,7 @@ export const startVideoDirectorWorkerLoop = async ({
   registry = createDefaultVideoDirectorWorkerRegistry(),
   intervalMs = 2_000,
   maxJobsPerTick = 4,
+  keepAlive = false,
   logger = console,
 } = {}) => {
   if (isVideoDirectorServerlessRuntime()) {
@@ -98,6 +108,15 @@ export const startVideoDirectorWorkerLoop = async ({
     logger.warn?.(`[video-director-worker] ${capability.reason}`);
   }
 
+  if (!registry.listIds().length) {
+    process.env.VIDEO_DIRECTOR_WORKER_ACTIVE = "0";
+    logger.warn?.(
+      "[video-director-worker] provider adapters are not registered; queued jobs will stay queued.",
+    );
+  } else {
+    process.env.VIDEO_DIRECTOR_WORKER_ACTIVE = "1";
+  }
+
   const resolvedWorkerId = String(workerId || `video-director-worker-${process.pid}`).trim();
   let stopped = false;
   let timer = null;
@@ -120,7 +139,7 @@ export const startVideoDirectorWorkerLoop = async ({
     } catch (error) {
       logger.error?.(
         "[video-director-worker] drain failed",
-        error instanceof Error ? error.message : error,
+        error instanceof Error ? error.stack || error.message : error,
       );
     } finally {
       ticking = false;
@@ -131,7 +150,7 @@ export const startVideoDirectorWorkerLoop = async ({
   timer = setInterval(() => {
     void tick();
   }, Math.max(500, Number(intervalMs) || 2_000));
-  timer.unref?.();
+  if (!keepAlive) timer.unref?.();
 
   logger.info?.(
     `[video-director-worker] draining jobs as ${resolvedWorkerId} (${capability.mode}${capability.durable ? ", durable" : ", non-durable"})`,
@@ -143,6 +162,7 @@ export const startVideoDirectorWorkerLoop = async ({
     capability,
     stop() {
       stopped = true;
+      process.env.VIDEO_DIRECTOR_WORKER_ACTIVE = "0";
       if (timer) clearInterval(timer);
       timer = null;
     },

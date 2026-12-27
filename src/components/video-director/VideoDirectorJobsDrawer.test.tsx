@@ -207,4 +207,33 @@ describe("VideoDirectorJobsDrawer", () => {
     expect(view.container.textContent).not.toContain("No generation jobs have been submitted")
     view.unmount()
   })
+
+  it("keeps polling active jobs after a transient refresh error", async () => {
+    let listCalls = 0
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes("/capabilities")) return jsonResponse(durableCapabilities)
+      listCalls += 1
+      if (listCalls === 2) {
+        return jsonResponse({ error: { code: "VIDEO_DIRECTOR_ERROR", message: "temporary failure" } }, 500)
+      }
+      return jsonResponse({
+        jobs: [remoteJob({ status: listCalls > 2 ? "completed" : "running", progress: listCalls > 2 ? 1 : 0.2 })],
+      })
+    })
+
+    const view = await renderDrawer(
+      <VideoDirectorJobsDrawer projectId="project-1" surface="studio" pollIntervalMs={1_000} />,
+    )
+    expect(view.container.textContent).toContain("Running")
+
+    await act(async () => { vi.advanceTimersByTime(1_000) })
+    await flush()
+    await act(async () => { vi.advanceTimersByTime(1_000) })
+    await flush()
+
+    expect(listCalls).toBeGreaterThan(2)
+    expect(view.container.textContent).toContain("Succeeded")
+    view.unmount()
+  })
 })

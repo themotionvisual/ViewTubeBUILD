@@ -128,12 +128,14 @@ export const VideoDirectorJobsDrawer: React.FC<VideoDirectorJobsDrawerProps> = (
   }, [refresh])
 
   const hasActiveJobs = jobs.some((job) => isActiveVideoDirectorJobStatus(job.status))
+  const storeUnavailable = Boolean(capabilities && !capabilities.persistence.available)
 
   useEffect(() => {
-    if (!hasActiveJobs || signedOut || loadError) return
+    if (signedOut || storeUnavailable) return
+    if (!hasActiveJobs && !loadError) return
     const timer = window.setInterval(() => { void refresh() }, Math.max(1_000, pollIntervalMs))
     return () => window.clearInterval(timer)
-  }, [hasActiveJobs, loadError, pollIntervalMs, refresh, signedOut])
+  }, [hasActiveJobs, loadError, pollIntervalMs, refresh, signedOut, storeUnavailable])
 
   const cancelJob = useCallback(async (jobId: string) => {
     setCancelingId(jobId)

@@ -66,3 +66,27 @@ test("drainVideoDirectorJobs runs the next queued job through the worker runtime
   assert.equal(drained.results[0].status, "completed");
   assert.equal(drained.capability.mode, "local-file");
 });
+
+test("drain leaves queued jobs untouched when no provider adapters are registered", async () => {
+  await store.resetVideoDirectorJobStoreForTests();
+  const queued = await store.enqueueVideoDirectorJob({
+    viewtubeUserId: "user-1",
+    projectId: "project-1",
+    idempotencyKey: "host-empty-registry",
+    request: { prompt: "test" },
+    providerId: "primary",
+    modelId: "model-a",
+    maxAttempts: 1,
+  });
+
+  const drained = await host.drainVideoDirectorJobs({
+    workerId: "host-worker",
+    registry: host.createDefaultVideoDirectorWorkerRegistry(),
+    maxJobs: 2,
+  });
+
+  const current = await store.getVideoDirectorJob(queued.id);
+  assert.equal(drained.processed, 0);
+  assert.equal(drained.skipped, "NO_PROVIDER_ADAPTERS");
+  assert.equal(current.status, "queued");
+});
