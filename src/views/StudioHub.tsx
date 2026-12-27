@@ -15,6 +15,7 @@ import { CommentResponder } from "../components/CommentResponder"
 import { EndScreenTool } from "../components/EndScreenTool"
 import StudioPublishingCockpit from "../components/studio-hub/StudioPublishingCockpit"
 import MetadataMaster from "./MetadataMaster"
+import { VideoDirectorJobsDrawer } from "../components/video-director/VideoDirectorJobsDrawer"
 
 const VideoDirector = React.lazy(() => import("./VideoDirector"))
 
@@ -44,6 +45,7 @@ const StudioHub: React.FC = () => {
     {/* Natively Supported Tools */}
     <VideoManager collapsible isOpenInitial={true} paletteIndex={9} />
     <ConceptSceneStudio collapsible isOpenInitial={false} paletteIndex={10} />
+    <VideoDirectorJobsDrawer surface="hub" defaultOpen={false} />
     <React.Suspense fallback={null}>
      <VideoDirector collapsible isOpenInitial={false} paletteIndex={11} />
     </React.Suspense>

@@ -63,4 +63,20 @@ describe("Video Director Studio Hub contract", () => {
     expect(source).toContain("Generate — Provider Layer Next")
     expect(source).toContain('disabled title="Provider adapters, cost reservation and persistent generation queue are the next execution layer."')
   })
+
+  it("mounts the shared Video Director jobs drawer instead of a private job list", () => {
+    const source = readFileSync(resolve(process.cwd(), "src/views/VideoDirector.tsx"), "utf8")
+    const studioHub = readFileSync(resolve(process.cwd(), "src/views/StudioHub.tsx"), "utf8")
+    const widget = readFileSync(resolve(process.cwd(), "src/views/dashboard/widgets/video-director/VideoDirectorWidget.tsx"), "utf8")
+
+    expect(source).toContain("VideoDirectorJobsDrawer")
+    expect(source).toContain('surface="studio"')
+    expect(studioHub).toContain("VideoDirectorJobsDrawer")
+    expect(studioHub).toContain('surface="hub"')
+    expect(readFileSync(resolve(process.cwd(), "src/components/video-director/VideoDirectorJobsDrawer.tsx"), "utf8")).toContain("ToolboxScaffold")
+    expect(widget).toContain("VideoDirectorJobsDrawer")
+    expect(widget).toContain('surface="widget"')
+    expect(source).not.toContain("listVideoDirectorJobs")
+    expect(widget).not.toContain("listVideoDirectorJobs")
+  })
 })

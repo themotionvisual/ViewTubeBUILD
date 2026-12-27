@@ -9,6 +9,7 @@ import { chromium } from 'playwright';
 import { expandCompoundClips } from '../shared/vtE1CompoundClips.js';
 import { VT_E1_ACCEPTED_TRANSITION_TYPES } from '../shared/vtE1TransitionCatalog.js';
 import { VT_E1_ANIMATED_FX_KEYS } from '../shared/vtE1FxCatalog.js';
+import { startVideoDirectorWorkerLoop } from '../../server/video-director-worker-host.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1607,5 +1608,8 @@ server.listen(PORT, async () => {
   await ensureStore();
   await recoverInterruptedJobs();
   void processQueue();
+  await startVideoDirectorWorkerLoop({
+    workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `vt-e1-video-director-worker-${process.pid}`,
+  });
   console.log(`[vt-e1-render] listening on port ${PORT}`);
 });

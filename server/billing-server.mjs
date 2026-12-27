@@ -9,6 +9,8 @@ import { handleVaultMediaBinaryGetRoute, handleVaultMediaBinaryUploadRoute } fro
 import { handleVaultOperationStore } from "./vault-operation-store.mjs";
 import { handleVaultCapabilitiesRoute, handleVaultSuggestTagsRoute, handleVaultTranscribeRoute } from "./vault-intelligence.mjs";
 import { handleYouTubeAcquireRoute } from "./youtube-acquisition.mjs";
+import { routeVideoDirector } from "../api/video-director/_route.mjs";
+import { startVideoDirectorWorkerLoop } from "./video-director-worker-host.mjs";
 import { getReleaseMetadata } from "./release-metadata.mjs";
 import { checkBillingKillSwitches } from "./ai-spend-guard.mjs";
 import { COMPLIMENTARY_BILLING_PLAN_ID, isComplimentaryBillingAccount, shouldCancelExistingStripeSubscription } from "./complimentary-billing.mjs";
@@ -913,6 +915,11 @@ const server = http.createServer(async (req, res) => {
       return await handleVaultMediaBinaryGetRoute(req, res, mediaId, userId);
     }
 
+    if (pathname === "/api/video-director" || pathname.startsWith("/api/video-director/")) {
+      await routeVideoDirector(req, res);
+      return;
+    }
+
     if (pathname === "/api/vault/capabilities" || pathname === "/api/vault/transcribe" || pathname === "/api/vault/suggest-tags") {
       const userId = await getAuthenticatedViewtubeUserId(req);
       if (!userId) return json(res, 401, { error: "Authentication required for Vault intelligence." });
@@ -986,6 +993,9 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, async () => {
   await initAccountStore();
   await ensureDataFiles();
+  await startVideoDirectorWorkerLoop({
+    workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `billing-video-director-worker-${process.pid}`,
+  });
   const sweepExpiredReservations = async () => {
     try {
       const result = await expireStaleAiCreditReservations({ limit: 500 });

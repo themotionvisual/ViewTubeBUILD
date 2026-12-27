@@ -2,9 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   VideoDirectorApiError,
   cancelVideoDirectorJob,
+  getVideoDirectorCapabilities,
   getVideoDirectorJob,
   listVideoDirectorJobs,
   submitVideoDirectorJob,
+  toVideoDirectorDrawerJobState,
 } from "./jobClient"
 import { VideoDirectorGenerationRequestSchema } from "./generationContracts"
 
@@ -125,5 +127,31 @@ describe("Video Director job client", () => {
       status: 400,
       code: "INVALID_VIDEO_DIRECTOR_PAYLOAD",
     } satisfies Partial<VideoDirectorApiError>)
+  })
+
+  it("loads truthful persistence and worker capability state", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      jsonResponse({
+        persistence: {
+          mode: "unavailable",
+          durable: false,
+          available: false,
+          reason: "DATABASE_URL is required for durable Video Director jobs in production and on Vercel. Local JSON files are not durable storage on those hosts.",
+          code: "VIDEO_DIRECTOR_DURABLE_STORE_UNAVAILABLE",
+        },
+        worker: {
+          runsInServerless: true,
+          host: "external-non-vercel",
+          available: false,
+          reason: "Video Director jobs are drained by a non-Vercel worker.",
+        },
+        jobs: { list: false, poll: false, cancel: false },
+      }),
+    )
+
+    const capabilities = await getVideoDirectorCapabilities()
+    expect(capabilities.persistence.available).toBe(false)
+    expect(capabilities.worker.runsInServerless).toBe(true)
+    expect(toVideoDirectorDrawerJobState("completed")).toBe("succeeded")
   })
 })

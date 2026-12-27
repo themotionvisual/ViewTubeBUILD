@@ -218,6 +218,56 @@ export const isTerminalVideoDirectorJobStatus = (
   status: VideoDirectorRemoteJob["status"],
 ) => status === "completed" || status === "failed" || status === "dead-letter" || status === "cancelled"
 
+export const isActiveVideoDirectorJobStatus = (
+  status: VideoDirectorRemoteJob["status"],
+) => status === "queued" || status === "running" || status === "post-processing"
+
+export type VideoDirectorDrawerJobState = "queued" | "running" | "succeeded" | "failed" | "canceled"
+
+export const toVideoDirectorDrawerJobState = (
+  status: VideoDirectorRemoteJob["status"],
+): VideoDirectorDrawerJobState => {
+  if (status === "queued") return "queued"
+  if (status === "running" || status === "post-processing") return "running"
+  if (status === "completed") return "succeeded"
+  if (status === "cancelled") return "canceled"
+  return "failed"
+}
+
+export const VideoDirectorJobStoreCapabilitySchema = z.object({
+  mode: z.enum(["postgres", "local-file", "unavailable"]),
+  durable: z.boolean(),
+  available: z.boolean(),
+  reason: z.string().nullable(),
+  code: z.string().nullable(),
+}).strict()
+
+export const VideoDirectorCapabilitiesSchema = z.object({
+  persistence: VideoDirectorJobStoreCapabilitySchema,
+  worker: z.object({
+    runsInServerless: z.boolean(),
+    host: z.string(),
+    available: z.boolean(),
+    reason: z.string().nullable(),
+  }).strict(),
+  jobs: z.object({
+    list: z.boolean(),
+    poll: z.boolean(),
+    cancel: z.boolean(),
+  }).strict(),
+}).strict()
+
+export type VideoDirectorCapabilities = z.infer<typeof VideoDirectorCapabilitiesSchema>
+
+export const getVideoDirectorCapabilities = async (
+  signal?: AbortSignal,
+): Promise<VideoDirectorCapabilities> =>
+  requestJson(
+    "/api/video-director/capabilities",
+    { method: "GET", signal },
+    (value) => VideoDirectorCapabilitiesSchema.parse(value),
+  )
+
 
 export interface WatchVideoDirectorJobOptions {
   intervalMs?: number
