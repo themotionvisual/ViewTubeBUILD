@@ -1,6 +1,7 @@
 import {
   cancelOwnedVideoDirectorJob,
   getOwnedVideoDirectorJob,
+  getVideoDirectorCapabilities,
   listOwnedVideoDirectorJobs,
   submitVideoDirectorJob,
   toVideoDirectorApiError,
@@ -25,6 +26,10 @@ export const routeVideoDirector = async (req, res) => {
     : (parsedUrl.pathname.replace(/\/$/, "") || "/");
 
   try {
+    if (pathname === "/api/video-director/capabilities" && method === "GET") {
+      return json(res, 200, await getVideoDirectorCapabilities());
+    }
+
     if (pathname === "/api/video-director/jobs" && method === "POST") {
       return json(res, 202, await submitVideoDirectorJob({ req }));
     }

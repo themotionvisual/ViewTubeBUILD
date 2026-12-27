@@ -10,11 +10,57 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 
-const DATABASE_URL = String(process.env.DATABASE_URL || "").trim();
+const readDatabaseUrl = () => String(process.env.DATABASE_URL || "").trim();
 const FILE_PATH = String(
   process.env.VIDEO_DIRECTOR_JOB_STORE_FILE ||
   path.join(ROOT, ".video-director", "job-store.json"),
 ).trim();
+
+const isTruthyEnv = (value) => ["1", "true", "yes"].includes(String(value || "").trim().toLowerCase());
+
+export const isVideoDirectorServerlessRuntime = () =>
+  Boolean(String(process.env.VERCEL || "").trim()) || isTruthyEnv(process.env.VERCEL_ENV);
+
+export const requiresDurableVideoDirectorJobStore = () =>
+  isVideoDirectorServerlessRuntime() || String(process.env.NODE_ENV || "").trim() === "production";
+
+export const getVideoDirectorJobStoreCapability = () => {
+  const databaseUrl = readDatabaseUrl();
+  if (databaseUrl) {
+    return {
+      mode: "postgres",
+      durable: true,
+      available: true,
+      reason: null,
+      code: null,
+    };
+  }
+
+  if (requiresDurableVideoDirectorJobStore()) {
+    return {
+      mode: "unavailable",
+      durable: false,
+      available: false,
+      reason: "DATABASE_URL is required for durable Video Director jobs in production and on Vercel. Local JSON files are not durable storage on those hosts.",
+      code: "VIDEO_DIRECTOR_DURABLE_STORE_UNAVAILABLE",
+    };
+  }
+
+  return {
+    mode: "local-file",
+    durable: false,
+    available: true,
+    reason: "Video Director jobs are using a local JSON file. This is development-only storage and is not durable in production.",
+    code: "VIDEO_DIRECTOR_LOCAL_FILE_STORE",
+  };
+};
+
+const unavailableStoreError = (capability = getVideoDirectorJobStoreCapability()) => {
+  const error = new Error(capability.reason || "Video Director durable job storage is unavailable.");
+  error.statusCode = 503;
+  error.code = capability.code || "VIDEO_DIRECTOR_DURABLE_STORE_UNAVAILABLE";
+  return error;
+};
 
 const JOB_STATUSES = new Set([
   "queued",
@@ -183,14 +229,20 @@ const rowToJob = (row) => normalizeJob(row);
 export const initVideoDirectorJobStore = async () => {
   if (initialized) return;
 
-  if (!DATABASE_URL) {
+  const capability = getVideoDirectorJobStoreCapability();
+  if (!capability.available) {
+    throw unavailableStoreError(capability);
+  }
+
+  const databaseUrl = readDatabaseUrl();
+  if (!databaseUrl) {
     await ensureFileDb();
     initialized = true;
     return;
   }
 
   const candidatePool = new Pool({
-    connectionString: withVerifiedPostgresSslMode(DATABASE_URL),
+    connectionString: withVerifiedPostgresSslMode(databaseUrl),
     ssl:
       process.env.DATABASE_SSL === "false"
         ? false

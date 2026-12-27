@@ -31,3 +31,10 @@ URL or `localhost:3001`.
 
 The worker resumes jobs left in `rendering` after a restart by returning them
 to the queue. It uses `PORT` so common hosted platforms can assign the port.
+
+The same long-running render process also starts the Video Director job drain
+loop (`runNextVideoDirectorJob`) because Vercel serverless functions cannot host
+that worker. Durable Video Director jobs require `DATABASE_URL`. Local
+development may use a JSON file store; production and Vercel must not treat that
+file as durable storage. A standalone drain is also available with
+`npm run video-director:worker`.
