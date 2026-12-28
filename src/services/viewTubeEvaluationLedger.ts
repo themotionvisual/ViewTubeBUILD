@@ -93,8 +93,15 @@ export interface WorkflowCandidate {
 
 const EVAL_KEY = "viewtube:evaluation-ledger:v1"
 const CANDIDATE_KEY = "viewtube:workflow-candidates:v1"
+export const VIEWTUBE_EVALUATION_LEDGER_CHANGED = "viewtube:evaluation-ledger-changed"
 const read = <T,>(key: string): T[] => { if (typeof window === "undefined") return []; try { return JSON.parse(window.localStorage.getItem(key) || "[]") as T[] } catch { return [] } }
-const write = <T,>(key: string, values: T[]) => { if (typeof window !== "undefined") window.localStorage.setItem(key, JSON.stringify(values)) }
+const write = <T,>(key: string, values: T[]) => {
+ if (typeof window === "undefined") return
+ window.localStorage.setItem(key, JSON.stringify(values))
+ if (key === EVAL_KEY && typeof window.dispatchEvent === "function") {
+  window.dispatchEvent(new CustomEvent(VIEWTUBE_EVALUATION_LEDGER_CHANGED))
+ }
+}
 
 /** Merge server-authoritative rows into the existing evaluation and candidate ledgers. */
 export const hydrateBrainLearningRecords = (input: {

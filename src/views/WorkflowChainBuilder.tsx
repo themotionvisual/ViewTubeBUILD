@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react"
-import { Blocks, CheckCircle2, CircleDot, Link2, Network, Plus, Workflow, XCircle } from "lucide-react"
+import React, { useEffect, useMemo, useState } from "react"
+import { Blocks, CheckCircle2, CircleDot, History, Link2, Network, Plus, Workflow, XCircle } from "lucide-react"
 import { AssistantCommandContextBanner } from "../components/AssistantCommandContextBanner"
 import SuperToolShell, { type SuperToolMountProps } from "./supertools/SuperToolShell"
 import { useBrain } from "../context/useBrain"
@@ -12,6 +12,7 @@ import {
  updateWorkflowStep,
 } from "../services/workflowEngine"
 import type { SuperToolId, SuperToolSurface, WorkflowChain, WorkflowStepStatus } from "../types"
+import { projectWorkflowChainHistory, type WorkflowChainHistoryProjection } from "../services/viewTubeWorkflowChainHistory"
 import SuperToolPrototypeWorkspace, {
  type PrototypeWorkspaceConfig,
 } from "./supertools/SuperToolPrototypeWorkspace"
@@ -206,12 +207,41 @@ const WorkflowChainBuilder: React.FC<WorkflowChainBuilderProps> = (props) => {
  const [selectedChainId, setSelectedChainId] = useState<string | null>(null)
  const [refreshTick, setRefreshTick] = useState(0)
  const [status, setStatus] = useState<string | null>(null)
+ const [selectedHistoryWorkflowId, setSelectedHistoryWorkflowId] = useState<string | null>(null)
 
- const workflows = useMemo(() => listWorkflowChains(), [refreshTick])
+ const workflows = useMemo(() => {
+  void refreshTick
+  return listWorkflowChains()
+ }, [refreshTick])
+ const chainHistory = useMemo<WorkflowChainHistoryProjection>(() => {
+  void refreshTick
+  try {
+   return projectWorkflowChainHistory()
+  } catch {
+   return { runs: [], packetCount: 0, handoffEventCount: 0, outcomeCount: 0, evaluationCount: 0 }
+  }
+ }, [refreshTick])
+ const selectedHistoryRun = chainHistory.runs.find((run) => run.workflowId === selectedHistoryWorkflowId) || chainHistory.runs[0] || null
  const superTools = useMemo(() => listSuperTools(), [])
  const railTools = useMemo(() => listSuperToolsByIds([...WORKFLOW_TOOL_IDS]), [])
  const selectedTemplate = chainTemplates.find((template) => template.id === selectedTemplateId) || chainTemplates[0]
  const selectedChain = workflows.find((workflow) => workflow.id === selectedChainId) || workflows[0] || null
+
+ useEffect(() => {
+  const refreshHistory = () => setRefreshTick((value) => value + 1)
+  window.addEventListener("storage", refreshHistory)
+  window.addEventListener("vt_content_build_repository_changed", refreshHistory)
+  window.addEventListener("vt_brain_outcome_ledger_changed", refreshHistory)
+  window.addEventListener("viewtube:action-packets-changed", refreshHistory)
+  window.addEventListener("viewtube:evaluation-ledger-changed", refreshHistory)
+  return () => {
+   window.removeEventListener("storage", refreshHistory)
+   window.removeEventListener("vt_content_build_repository_changed", refreshHistory)
+   window.removeEventListener("vt_brain_outcome_ledger_changed", refreshHistory)
+   window.removeEventListener("viewtube:action-packets-changed", refreshHistory)
+   window.removeEventListener("viewtube:evaluation-ledger-changed", refreshHistory)
+  }
+ }, [])
 
  const surfaceCounts = workflows.reduce<Record<string, number>>((acc, workflow) => {
   workflow.steps.forEach((step) => {
@@ -521,6 +551,139 @@ const WorkflowChainBuilder: React.FC<WorkflowChainBuilderProps> = (props) => {
         )}
        </div>
       </div>
+     </div>
+    </div>
+   </section>
+
+   <section className="rounded-[22px] border-[4px] border-black bg-white shadow-[8px_8px_0px_0px_black]" data-workflow-chain-history>
+    <div className="border-b-[4px] border-black bg-[#FFEA5A] px-6 py-5">
+     <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+       <div className="text-[10px] font-black uppercase tracking-[0.22em] text-black/55">
+        Persisted Packet Receipts
+       </div>
+       <div className="text-3xl font-[1000] uppercase tracking-[-0.05em]">
+        Chain History
+       </div>
+      </div>
+      <button
+       type="button"
+       onClick={() => setRefreshTick((value) => value + 1)}
+       className="inline-flex h-11 items-center gap-2 rounded-[12px] border-[3px] border-black bg-white px-4 text-[10px] font-black uppercase tracking-[0.14em] shadow-[3px_3px_0px_0px_black]"
+      >
+       <History size={16} />
+       Refresh history
+      </button>
+     </div>
+     <p className="mt-2 max-w-3xl text-xs font-bold leading-5 text-black/65">
+      History is projected from existing ActionPacket receipts, ContentBuild handoff.created events, and recorded outcomes. Missing identities stay marked missing.
+     </p>
+    </div>
+    <div className="grid gap-4 p-5 md:grid-cols-4">
+     {[
+      { label: "Packets", value: chainHistory.packetCount },
+      { label: "Handoff events", value: chainHistory.handoffEventCount },
+      { label: "Outcomes", value: chainHistory.outcomeCount },
+      { label: "Evaluations", value: chainHistory.evaluationCount },
+     ].map((metric) => (
+      <div key={metric.label} className="rounded-[14px] border-[3px] border-black bg-[#f8f7f1] p-4">
+       <div className="text-[10px] font-black uppercase tracking-[0.16em] text-black/55">{metric.label}</div>
+       <div className="mt-2 text-2xl font-[1000]">{metric.value}</div>
+      </div>
+     ))}
+    </div>
+    <div className="grid items-start gap-4 border-t-[3px] border-black p-5 xl:grid-cols-[0.9fr_1.1fr]">
+     <div className="grid content-start gap-3">
+      {chainHistory.runs.length ? chainHistory.runs.map((run) => (
+       <button
+        key={run.workflowId}
+        type="button"
+        onClick={() => setSelectedHistoryWorkflowId(run.workflowId)}
+        className={`rounded-[16px] border-[4px] border-black px-4 py-3 text-left ${
+         selectedHistoryRun?.workflowId === run.workflowId ? "bg-[#CCFF00]" : "bg-[#f8f7f1]"
+        }`}
+       >
+        <div className="text-sm font-[1000] uppercase tracking-[-0.03em]">{run.recipeTitle || "Unmatched packet chain"}</div>
+        <div className="mt-1 break-all text-[10px] font-black uppercase tracking-[0.12em] text-black/55">{run.workflowId}</div>
+        <div className="mt-2 text-[10px] font-black uppercase tracking-[0.12em] text-black/70">
+         {run.hops.length} hops · {run.reviewOnly ? "review only" : "approval recorded"}
+        </div>
+       </button>
+      )) : (
+       <div className="rounded-[16px] border-[4px] border-dashed border-black/35 bg-[#f8f7f1] px-5 py-8 text-center text-[11px] font-black uppercase tracking-[0.2em] text-black/55">
+        No persisted ActionPacket receipts yet. Send a packet from a producer tool to populate chain history.
+       </div>
+      )}
+     </div>
+     <div className="grid gap-3">
+      {selectedHistoryRun ? (
+       <>
+        <div className="grid gap-3 md:grid-cols-2">
+         {[
+          { label: "Project ID", value: selectedHistoryRun.identities.projectId || "Missing" },
+          { label: "ContentBuild ID", value: selectedHistoryRun.identities.contentBuildId || "Missing" },
+          { label: "Video ID", value: selectedHistoryRun.identities.videoId || "Missing" },
+          { label: "Evidence IDs", value: selectedHistoryRun.identities.evidenceIds.join(", ") || "Missing" },
+         ].map((item) => (
+          <div key={item.label} className="rounded-[14px] border-[3px] border-black bg-[#f8f7f1] p-4">
+           <div className="text-[10px] font-black uppercase tracking-[0.16em] text-black/55">{item.label}</div>
+           <code className="mt-2 block break-all text-xs font-black">{item.value}</code>
+          </div>
+         ))}
+        </div>
+        <div className="rounded-[14px] border-[3px] border-black bg-white p-4">
+         <div className="text-[10px] font-black uppercase tracking-[0.16em] text-black/55">Identity continuity</div>
+         <div className="mt-2 flex flex-wrap gap-2">
+          {([
+           ["Project", selectedHistoryRun.identityContinuity.project],
+           ["ContentBuild", selectedHistoryRun.identityContinuity.contentBuild],
+           ["Video", selectedHistoryRun.identityContinuity.video],
+           ["Evidence", selectedHistoryRun.identityContinuity.evidence],
+          ] as const).map(([label, ok]) => (
+           <span key={label} className={`rounded-[9px] border-[3px] border-black px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${ok ? "bg-[#CCFF00]" : "bg-[#FF4FD8] text-white"}`}>
+            {label}: {ok ? "survived" : "broken"}
+           </span>
+          ))}
+          <span className={`rounded-[9px] border-[3px] border-black px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${selectedHistoryRun.reviewOnly ? "bg-[#00F0FF]" : "bg-[#FFEA5A]"}`}>
+           {selectedHistoryRun.reviewOnly ? "Review only" : "Contains approved or execute hops"}
+          </span>
+         </div>
+         {selectedHistoryRun.missing.length ? (
+          <p className="mt-3 text-xs font-bold leading-5 text-black/70">Missing: {selectedHistoryRun.missing.join(", ")}</p>
+         ) : (
+          <p className="mt-3 text-xs font-bold leading-5 text-black/70">No missing identities on this projected chain.</p>
+         )}
+         <p className="mt-2 text-[10px] font-black uppercase tracking-[0.12em] text-black/55">
+          Run outcomes: {selectedHistoryRun.outcomeIds.length} · evaluations: {selectedHistoryRun.evaluationIds.length}
+         </p>
+        </div>
+        <div className="grid gap-3">
+         {selectedHistoryRun.hops.map((hop, index) => (
+          <article key={hop.packetId} className="rounded-[14px] border-[3px] border-black bg-[#f8f7f1] p-4">
+           <div className="text-[10px] font-black uppercase tracking-[0.16em] text-black/55">
+            Hop {index + 1} · {hop.sourceToolId} → {hop.destinationToolIds[0] || "unspecified"}
+           </div>
+           <div className="mt-1 text-lg font-[1000] uppercase tracking-[-0.03em]">{hop.title}</div>
+           <p className="mt-2 text-xs font-bold leading-5 text-black/70">{hop.summary}</p>
+           <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-[0.12em]">
+            <span className="rounded-[9px] border-[3px] border-black bg-white px-3 py-1">{hop.payloadKind}</span>
+            <span className="rounded-[9px] border-[3px] border-black bg-white px-3 py-1">{hop.intent}</span>
+            <span className="rounded-[9px] border-[3px] border-black bg-white px-3 py-1">{hop.approvalState}</span>
+            <span className="rounded-[9px] border-[3px] border-black bg-white px-3 py-1">{hop.contentBuildEventIds.length} handoff {hop.contentBuildEventIds.length === 1 ? "event" : "events"}</span>
+            <span className="rounded-[9px] border-[3px] border-black bg-white px-3 py-1">{hop.outcomeIds.length} {hop.outcomeIds.length === 1 ? "outcome" : "outcomes"}</span>
+           </div>
+           {hop.missing.length ? (
+            <p className="mt-2 text-[10px] font-black uppercase tracking-[0.12em] text-black/55">Missing on hop: {hop.missing.join(", ")}</p>
+           ) : null}
+          </article>
+         ))}
+        </div>
+       </>
+      ) : (
+       <div className="rounded-[16px] border-[4px] border-dashed border-black/35 bg-[#f8f7f1] px-5 py-8 text-center text-[11px] font-black uppercase tracking-[0.2em] text-black/55">
+        Select a persisted chain to inspect identities, events, and outcomes.
+       </div>
+      )}
      </div>
     </div>
    </section>

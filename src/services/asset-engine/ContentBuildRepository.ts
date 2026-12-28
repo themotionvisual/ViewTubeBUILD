@@ -229,6 +229,9 @@ export const listContentBuildEvents = (contentBuildId: string): ContentBuildEven
   .filter(event => event.contentBuildId === contentBuildId)
   .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
 
+export const listAllContentBuildEvents = (): ContentBuildEvent[] =>
+ readEvents().slice().sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+
 export interface RecordContentBuildMetadataChangeInput {
  contentBuildId: string
  metadataVersionId: string
