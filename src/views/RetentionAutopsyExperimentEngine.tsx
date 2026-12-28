@@ -7,6 +7,8 @@ import { createWorkflowChain, createWorkflowStep, listWorkflowChains } from "../
 import SuperToolPrototypeWorkspace, {
  type PrototypeWorkspaceConfig,
 } from "./supertools/SuperToolPrototypeWorkspace"
+import { gradeQueuedRetentionExperiment } from "../services/studioHub/experimentExposure"
+import { gradeCausalEvidence } from "../services/studioHub/causalGrading"
 
 type RetentionVideoSignal = {
  id: string
@@ -616,6 +618,20 @@ const RetentionAutopsyExperimentEngine: React.FC<RetentionAutopsyExperimentEngin
            {experiment.title}
           </div>
           <p className="mt-2 text-xs font-bold leading-5 text-white/65">{experiment.intervention}</p>
+          {(() => {
+           const exposure = gradeQueuedRetentionExperiment(experiment)
+           const causal = gradeCausalEvidence({
+            experimentLinked: exposure.validity === "reviewable",
+            hasComparableBaseline: exposure.validity === "reviewable",
+            hasExposureWindow: Boolean(exposure.attributedVariantId),
+            observedAssociation: exposure.validity === "reviewable",
+           })
+           return (
+            <p className="mt-2 text-[10px] font-black uppercase tracking-[0.12em] text-white/55">
+             Exposure {exposure.validity.replaceAll("_", " ")} · causal grade {causal.strength.replaceAll("_", " ")} · {causal.causalConclusion || "no causal conclusion"}
+            </p>
+           )
+          })()}
          </article>
         ))
        ) : (

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { Radar, RefreshCw, Sparkles } from "lucide-react"
 import { WidgetShell } from "../WidgetShell"
 import {
@@ -97,7 +97,11 @@ const OpportunityCompass: React.FC<{
   </div>
 )
 
-export const OpportunityRadarWidget: React.FC<CommonWidgetProps & { data: DashboardData; onNavigate?: (to: string) => void }> = ({ data, onNavigate, ...common }) => {
+export const OpportunityRadarWidget: React.FC<CommonWidgetProps & {
+  data: DashboardData
+  onNavigate?: (to: string) => void
+  onSelectedCandidateChange?: (candidate: OpportunityCandidate | null) => void
+}> = ({ data, onNavigate, onSelectedCandidateChange, ...common }) => {
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const candidates = useMemo<OpportunityCandidate[]>(() => {
@@ -143,6 +147,12 @@ export const OpportunityRadarWidget: React.FC<CommonWidgetProps & { data: Dashbo
 
   const selected = candidates.find((candidate) => candidate.id === selectedId) || candidates[0] || null
   const top = candidates[0]
+  const onSelectedCandidateChangeRef = useRef(onSelectedCandidateChange)
+  onSelectedCandidateChangeRef.current = onSelectedCandidateChange
+
+  useEffect(() => {
+    onSelectedCandidateChangeRef.current?.(selected)
+  }, [selected])
   const radarSignals = [
     { id: "performance", label: "Performance", value: top ? `${Math.round(top.performance * 100)}` : "---", direction: "up" as const, intensity: top?.performance || 0 },
     { id: "recency", label: "Recency", value: top ? `${Math.round(top.recency * 100)}` : "---", direction: "neutral" as const, intensity: top?.recency || 0 },

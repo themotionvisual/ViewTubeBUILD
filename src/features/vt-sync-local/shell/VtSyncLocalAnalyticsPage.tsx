@@ -40,6 +40,7 @@ import { VtSyncIntelligenceHubGate } from "./VtSyncIntelligenceHubGate"
 import "./VtSyncLocalAnalyticsPage.css"
 import { claimVtSyncSyncRequest } from "./vtSyncProgressModel"
 import { BrainEvidenceHandoff } from "./BrainEvidenceHandoff"
+import { gradeCausalEvidence } from "../../../services/studioHub/causalGrading"
 
 const EMPTY_MANUAL_IMPORTS: VtSyncManualImportState = { rowsByTableId: {}, capturedAtByTableId: {} }
 const EMPTY_PERSISTED_API_ROWS: VtSyncPersistedApiState = { rowsByTableId: {}, capturedAtByTableId: {} }
@@ -523,6 +524,20 @@ const refreshManualImports = useCallback(async (payload?: {
      onViewProgress={() => scrollToPanel(syncToolboxRef.current)}
     />
     <BrainEvidenceHandoff search={typeof window === "undefined" ? "" : window.location.search} />
+    {(() => {
+     const causal = gradeCausalEvidence({
+      observedAssociation: Boolean(consumerSnapshot.videos?.length),
+      temporalOrderKnown: Boolean(consumerSnapshot.videos?.length),
+     })
+     return (
+      <section aria-label="Causal Intelligence boundary" className="rounded-xl border-[3px] border-black bg-white p-4">
+       <p className="text-[10px] font-black uppercase tracking-[0.18em] text-black/50">Causal Intelligence</p>
+       <p className="mt-2 text-sm font-bold">
+        Current analytics grade: {causal.strength.replaceAll("_", " ")} · uncertainty {causal.uncertainty}. {causal.causalConclusion || "Observed analytics stay below a causal claim until a comparable baseline, exposure window, and experiment link exist."}
+       </p>
+      </section>
+     )
+    })()}
 
     <section ref={syncToolboxRef} className="min-w-0">
      <VtSyncUnifiedSyncToolbox

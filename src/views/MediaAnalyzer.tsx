@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react"
+import React, { useState, useRef, useEffect, useMemo } from "react"
 import { useBrain } from "../context/useBrain"
 import { analyzeMediaContent, transcribeMediaContent } from "../services/gemini"
 import { compressMediaForAnalysis, formatAnalysisCompressionError } from "../services/analysisCompression"
@@ -21,6 +21,8 @@ import {
  SubToolboxInput,
  SubToolboxTextArea,
 } from "../components/subtoolbox/SubToolboxPrimitives"
+import { adaptMediaAnalysisToVideoGenome } from "../services/studioHub/videoGenomeAdapter"
+import { gradeCausalEvidence } from "../services/studioHub/causalGrading"
 
 interface MediaAnalyzerProps {
  embedded?: boolean
@@ -142,6 +144,27 @@ const MediaAnalyzer: React.FC<MediaAnalyzerProps> = ({
  const [transcriptResult, setTranscriptResult] = useState("")
  const [script, setScript] = useState("")
  const [videoConcept, setVideoConcept] = useState("")
+ const genomeProjection = useMemo(
+  () => analysisResult
+   ? adaptMediaAnalysisToVideoGenome({
+    title: videoConcept || file?.name || null,
+    analysis: analysisResult.analysis,
+    strategicAnalysis: analysisResult.strategicAnalysis,
+    suggestions: analysisResult.suggestions,
+    retentionCurve: analysisResult.retentionCurve,
+    retentionSource: "predicted",
+    sourceOwner: "media-analyzer",
+   })
+   : null,
+  [analysisResult, file?.name, videoConcept],
+ )
+ const genomeCausalGrade = useMemo(
+  () => gradeCausalEvidence({
+   observedAssociation: false,
+   temporalOrderKnown: false,
+  }),
+  [],
+ )
  const [targetNiche, setTargetNiche] = useState("")
  const [intendedAudience, setIntendedAudience] = useState("")
  const [isAnalyzing, setIsAnalyzing] = useState(false)
@@ -582,6 +605,37 @@ const MediaAnalyzer: React.FC<MediaAnalyzerProps> = ({
         ))}
        </div>
       )}
+
+      {genomeProjection ? (
+       <SubToolbox
+        title="VIDEO GENOME PATTERNS"
+        icon={<Target size={20} strokeWidth={3} className="text-black" />}
+        collapsible
+        contentClassName="p-6"
+       >
+        <p className="text-xs font-black uppercase tracking-widest text-black/50">
+         Adapter projection · {genomeProjection.patterns.length} pattern{genomeProjection.patterns.length === 1 ? "" : "s"} · causal claim none
+        </p>
+        <p className="mt-2 text-sm font-bold">
+         Causal grade: {genomeCausalGrade.strength.replaceAll("_", " ")} · uncertainty {genomeCausalGrade.uncertainty}. {genomeCausalGrade.causalConclusion || "No causal conclusion is claimed."}
+        </p>
+        {genomeProjection.patterns.length ? (
+         <ul className="mt-3 space-y-2">
+          {genomeProjection.patterns.map((pattern) => (
+           <li key={pattern.id} className="rounded-xl border-[3px] border-black bg-white p-3">
+            <p className="text-[10px] font-black uppercase">{pattern.kind} · {pattern.epistemicState}</p>
+            <p className="mt-1 text-sm font-bold">{pattern.observation}</p>
+           </li>
+          ))}
+         </ul>
+        ) : (
+         <p className="mt-3 text-sm font-bold">No comparable patterns could be projected from this analysis.</p>
+        )}
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-xs font-bold opacity-70">
+         {genomeProjection.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}
+        </ul>
+       </SubToolbox>
+      ) : null}
 
       {analysisResult.retentionCurve &&
        analysisResult.retentionCurve.length > 0 && (

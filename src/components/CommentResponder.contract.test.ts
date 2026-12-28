@@ -62,6 +62,8 @@ describe("Comment Responder Studio Hub contract", () => {
   expect(view).toContain("not verified intent")
   expect(view).toContain("comments.proposeAudienceSignal(signal.id)")
   expect(view).toContain("Queue a pending evidence proposal for review")
+  expect(view).toContain("Review in Brain")
+  expect(view).toContain("Continue in Content Architect")
   const handoff = read("src/features/creator-engagement/audiencePulseHandoff.ts")
   expect(handoff).toContain('approvalState: "pending"')
   expect(controller).toContain("loadViewTubeActionPacket(packet.id)")
