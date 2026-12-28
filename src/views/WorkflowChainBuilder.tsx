@@ -232,10 +232,14 @@ const WorkflowChainBuilder: React.FC<WorkflowChainBuilderProps> = (props) => {
   window.addEventListener("storage", refreshHistory)
   window.addEventListener("vt_content_build_repository_changed", refreshHistory)
   window.addEventListener("vt_brain_outcome_ledger_changed", refreshHistory)
+  window.addEventListener("viewtube:action-packets-changed", refreshHistory)
+  window.addEventListener("viewtube:evaluation-ledger-changed", refreshHistory)
   return () => {
    window.removeEventListener("storage", refreshHistory)
    window.removeEventListener("vt_content_build_repository_changed", refreshHistory)
    window.removeEventListener("vt_brain_outcome_ledger_changed", refreshHistory)
+   window.removeEventListener("viewtube:action-packets-changed", refreshHistory)
+   window.removeEventListener("viewtube:evaluation-ledger-changed", refreshHistory)
   }
  }, [])
 
@@ -649,6 +653,9 @@ const WorkflowChainBuilder: React.FC<WorkflowChainBuilderProps> = (props) => {
          ) : (
           <p className="mt-3 text-xs font-bold leading-5 text-black/70">No missing identities on this projected chain.</p>
          )}
+         <p className="mt-2 text-[10px] font-black uppercase tracking-[0.12em] text-black/55">
+          Run outcomes: {selectedHistoryRun.outcomeIds.length} · evaluations: {selectedHistoryRun.evaluationIds.length}
+         </p>
         </div>
         <div className="grid gap-3">
          {selectedHistoryRun.hops.map((hop, index) => (

@@ -190,6 +190,33 @@ describe("workflow identity-continuity certification", () => {
     expect(certification.issues.some((issue) => issue.includes("video ID"))).toBe(true)
   })
 
+  it("rejects disconnected packets that only share a workflow ID and identities", () => {
+    const workflowId = "workflow:comment-to-new-video"
+    persistHop(
+      { sourceToolId: "comment-responder", payloadKind: "comment", title: "Collect source comments", suggestedTargets: ["ai-brain"] },
+      workflowId,
+      null,
+    )
+    persistHop(
+      { sourceToolId: "ai-brain", payloadKind: "analysis", title: "Cluster repeated requests", suggestedTargets: ["opportunity-radar"] },
+      workflowId,
+      null,
+    )
+    const certification = certifyWorkflowChainIdentityContinuity(workflowId, IDENTITIES)
+    expect(certification.ok).toBe(false)
+    expect(certification.issues.some((issue) => issue.includes("not linked"))).toBe(true)
+  })
+
+  it("rejects certification when required evidence IDs are empty", () => {
+    const { workflowId } = walkRecipe("comment-to-new-video", [
+      { sourceToolId: "comment-responder", payloadKind: "comment", title: "Collect source comments", suggestedTargets: ["ai-brain"] },
+      { sourceToolId: "ai-brain", payloadKind: "analysis", title: "Cluster repeated requests", suggestedTargets: ["opportunity-radar"] },
+    ])
+    const certification = certifyWorkflowChainIdentityContinuity(workflowId, { ...IDENTITIES, evidenceIds: [] })
+    expect(certification.ok).toBe(false)
+    expect(certification.issues).toContain("Certification requires originating evidence IDs.")
+  })
+
   it("keeps review-only approval boundaries and refuses auto-publish or auto-moderate execution", () => {
     const publisher = getViewTubeToolCapability("video-publisher")
     const commentResponder = getViewTubeToolCapability("comment-responder")

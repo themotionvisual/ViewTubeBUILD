@@ -109,5 +109,116 @@ describe("workflow chain history projection", () => {
     const run = projectWorkflowChainHistory().runs[0]
     expect(run?.missing).toEqual(expect.arrayContaining(["projectId", "contentBuildId", "videoId", "evidenceIds"]))
     expect(run?.identityContinuity.project).toBe(false)
+    expect(run?.identityContinuity.evidence).toBe(false)
+  })
+
+  it("does not treat empty evidence as surviving continuity", () => {
+    const first = createViewTubeActionPacket({
+      sourceToolId: "comment-responder",
+      sourceKind: "studio-tool",
+      payloadKind: "comment",
+      title: "No evidence hop",
+      summary: "Missing evidence",
+      payload: {},
+      projectId: "project-1",
+      contentBuildId: "build-1",
+      videoId: "video-1",
+      evidence: [],
+      provenance: ["comment-responder"],
+      suggestedTargets: ["ai-brain"],
+      workflowId: "workflow-empty-evidence",
+      intent: "prepare",
+      approvalState: "pending",
+    })
+    persistViewTubeActionPacket(first)
+    const second = createViewTubeActionPacket({
+      sourceToolId: "ai-brain",
+      sourceKind: "brain",
+      payloadKind: "analysis",
+      title: "Still no evidence",
+      summary: "Missing evidence",
+      payload: {},
+      projectId: "project-1",
+      contentBuildId: "build-1",
+      videoId: "video-1",
+      evidence: [],
+      provenance: ["ai-brain"],
+      suggestedTargets: ["opportunity-radar"],
+      workflowId: "workflow-empty-evidence",
+      parentPacketId: first.id,
+      intent: "prepare",
+      approvalState: "pending",
+    })
+    persistViewTubeActionPacket(second)
+    const run = projectWorkflowChainHistory().runs[0]
+    expect(run?.identityContinuity.evidence).toBe(false)
+    expect(run?.missing).toEqual(expect.arrayContaining(["evidence continuity", "evidenceIds"]))
+  })
+
+  it("groups parent-linked hops even when producers assign different workflow IDs", () => {
+    const first = createViewTubeActionPacket({
+      sourceToolId: "comment-responder",
+      sourceKind: "studio-tool",
+      payloadKind: "comment",
+      title: "Collect source comments",
+      summary: "First hop",
+      payload: { commentId: "c1" },
+      projectId: "project-1",
+      contentBuildId: "build-1",
+      videoId: "video-1",
+      evidence: ["comment:c1"],
+      provenance: ["comment-responder"],
+      suggestedTargets: ["ai-brain"],
+      workflowId: "workflow-a",
+      intent: "prepare",
+      approvalState: "pending",
+    })
+    persistViewTubeActionPacket(first)
+    const second = createViewTubeActionPacket({
+      sourceToolId: "ai-brain",
+      sourceKind: "brain",
+      payloadKind: "analysis",
+      title: "Cluster repeated requests",
+      summary: "Second hop",
+      payload: { cluster: true },
+      projectId: "project-1",
+      contentBuildId: "build-1",
+      videoId: "video-1",
+      evidence: ["comment:c1"],
+      provenance: ["ai-brain"],
+      suggestedTargets: ["opportunity-radar"],
+      workflowId: "workflow-b",
+      parentPacketId: first.id,
+      intent: "prepare",
+      approvalState: "pending",
+    })
+    persistViewTubeActionPacket(second)
+    const history = projectWorkflowChainHistory()
+    expect(history.runs).toHaveLength(1)
+    expect(history.runs[0]?.hops.map((hop) => hop.packetId)).toEqual([first.id, second.id])
+  })
+
+  it("leaves a hinted recipe unmatched when hops do not follow that recipe", () => {
+    const packet = createViewTubeActionPacket({
+      sourceToolId: "vault",
+      sourceKind: "vault",
+      payloadKind: "asset",
+      title: "Unrelated vault hop",
+      summary: "Does not follow Comment to New Video",
+      payload: { assetId: "asset-1" },
+      projectId: "project-1",
+      contentBuildId: "build-1",
+      videoId: "video-1",
+      evidence: ["asset:1"],
+      provenance: ["vault"],
+      suggestedTargets: ["thumbnail-studio"],
+      workflowId: "workflow:comment-to-new-video",
+      intent: "prepare",
+      approvalState: "pending",
+    })
+    persistViewTubeActionPacket(packet)
+    const run = projectWorkflowChainHistory().runs[0]
+    expect(run?.recipeId).toBeNull()
+    expect(run?.recipeTitle).toBeNull()
   })
 })

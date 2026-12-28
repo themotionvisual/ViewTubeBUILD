@@ -57,6 +57,8 @@ export interface WorkflowChainHistoryRun {
   }
   reviewOnly: boolean
   missing: string[]
+  outcomeIds: string[]
+  evaluationIds: string[]
 }
 
 export interface WorkflowChainHistoryProjection {
@@ -82,7 +84,7 @@ const sameIdentity = (left: string | null, right: string | null) =>
   Boolean(left) && left === right
 
 const evidenceSurvives = (origin: string[], later: string[]) =>
-  origin.every((id) => later.includes(id))
+  origin.length > 0 && origin.every((id) => later.includes(id))
 
 const hopMissing = (
   packet: ViewTubeActionPacket,
@@ -106,20 +108,28 @@ const orderedRecipeScore = (recipe: ViewTubeWorkflowRecipe, hops: WorkflowChainH
   if (!hops.length) return 0
   const recipeTools = recipe.steps.map((step) => step.toolId)
   if (hops.some((hop) => !recipeTools.includes(hop.sourceToolId))) return 0
-  let score = recipe.startsWith.includes(hops[0].sourceToolId) ? 2 : 0
+  if (!recipe.startsWith.includes(hops[0].sourceToolId)) return 0
+  let score = 2
   let cursor = 0
   for (const hop of hops) {
     const index = recipe.steps.findIndex((step, stepIndex) => stepIndex >= cursor && step.toolId === hop.sourceToolId)
-    if (index === -1) return 0
-    score += 3
-    cursor = index + 1
+    if (index >= 0) {
+      score += 3
+      cursor = index + 1
+      continue
+    }
+    if (recipe.steps.some((step) => step.toolId === hop.sourceToolId)) {
+      score += 1
+      continue
+    }
+    return 0
   }
   return score
 }
 
 const matchRecipe = (workflowId: string, hops: WorkflowChainHistoryHop[]): ViewTubeWorkflowRecipe | null => {
   const hinted = recipeIdHint(workflowId)
-  if (hinted) return hinted
+  if (hinted) return orderedRecipeScore(hinted, hops) > 0 ? hinted : null
   const scored = listViewTubeWorkflowRecipes()
     .map((recipe) => ({ recipe, score: orderedRecipeScore(recipe, hops) }))
     .filter((entry) => entry.score > 0)
@@ -138,7 +148,8 @@ const continuityFor = (hops: WorkflowChainHistoryHop[]) => {
     project: hops.every((hop) => sameIdentity(first.identities.projectId, hop.identities.projectId)),
     contentBuild: hops.every((hop) => sameIdentity(first.identities.contentBuildId, hop.identities.contentBuildId)),
     video: hops.every((hop) => sameIdentity(first.identities.videoId, hop.identities.videoId)),
-    evidence: hops.every((hop) => evidenceSurvives(first.identities.evidenceIds, hop.identities.evidenceIds)),
+    evidence: first.identities.evidenceIds.length > 0
+      && hops.every((hop) => evidenceSurvives(first.identities.evidenceIds, hop.identities.evidenceIds)),
   }
 }
 
@@ -175,6 +186,59 @@ const outcomeMatchesHop = (outcome: BrainOutcomeRecord, packet: ViewTubeActionPa
 const evaluationMatchesHop = (record: EvaluationRecord, packet: ViewTubeActionPacket) =>
   record.actionPacketId === packet.id
 
+const uniqueEvents = (events: ContentBuildEvent[]): ContentBuildEvent[] => {
+  const seen = new Set<string>()
+  const next: ContentBuildEvent[] = []
+  for (const event of events) {
+    const key = event.actionPacketId || event.id
+    if (seen.has(key)) continue
+    seen.add(key)
+    next.push(event)
+  }
+  return next
+}
+
+const runMatchesLineage = (
+  hops: WorkflowChainHistoryHop[],
+  workflowId?: string | null,
+  contentBuildId?: string | null,
+) =>
+  hops.some((hop) =>
+    (Boolean(workflowId) && hop.workflowId === workflowId)
+    || (Boolean(contentBuildId) && hop.identities.contentBuildId === contentBuildId),
+  )
+
+const groupHistoryHops = (hops: WorkflowChainHistoryHop[]): Map<string, WorkflowChainHistoryHop[]> => {
+  const parent = new Map(hops.map((hop) => [hop.packetId, hop.packetId]))
+  const find = (id: string): string => {
+    const current = parent.get(id) || id
+    if (current === id) return id
+    const root = find(current)
+    parent.set(id, root)
+    return root
+  }
+  const union = (left: string, right: string) => {
+    const leftRoot = find(left)
+    const rightRoot = find(right)
+    if (leftRoot !== rightRoot) parent.set(leftRoot, rightRoot)
+  }
+  const byWorkflow = new Map<string, string>()
+  for (const hop of hops) {
+    const existing = byWorkflow.get(hop.workflowId)
+    if (existing) union(hop.packetId, existing)
+    else byWorkflow.set(hop.workflowId, hop.packetId)
+    if (hop.parentPacketId && parent.has(hop.parentPacketId)) union(hop.packetId, hop.parentPacketId)
+  }
+  const grouped = new Map<string, WorkflowChainHistoryHop[]>()
+  for (const hop of hops) {
+    const key = find(hop.packetId)
+    const current = grouped.get(key) || []
+    current.push(hop)
+    grouped.set(key, current)
+  }
+  return grouped
+}
+
 export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection => {
   const packets = listViewTubeActionPackets().slice().sort((left, right) => left.createdAt - right.createdAt)
   const handoffEvents = readHandoffEvents()
@@ -182,7 +246,7 @@ export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection =>
   const evaluations = readEvaluations()
 
   const hops: WorkflowChainHistoryHop[] = packets.map((packet) => {
-    const events = handoffEvents.filter((event) => event.actionPacketId === packet.id)
+    const events = uniqueEvents(handoffEvents.filter((event) => event.actionPacketId === packet.id))
     const hopOutcomes = outcomes.filter((outcome) => outcomeMatchesHop(outcome, packet))
     const hopEvaluations = evaluations.filter((record) => evaluationMatchesHop(record, packet))
     return {
@@ -206,17 +270,19 @@ export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection =>
     }
   })
 
-  const grouped = new Map<string, WorkflowChainHistoryHop[]>()
-  for (const hop of hops) {
-    const current = grouped.get(hop.workflowId) || []
-    current.push(hop)
-    grouped.set(hop.workflowId, current)
-  }
+  const grouped = groupHistoryHops(hops)
 
   const runs: WorkflowChainHistoryRun[] = [...grouped.entries()]
-    .map(([workflowId, runHops]) => {
+    .map(([groupId, runHops]) => {
       const ordered = runHops.slice().sort((left, right) => left.createdAt - right.createdAt)
+      const workflowId = ordered[0]?.workflowId || groupId
       const recipe = matchRecipe(workflowId, ordered)
+      const runOutcomes = outcomes.filter((outcome) =>
+        !outcome.actionPacketId && runMatchesLineage(ordered, outcome.workflowId, outcome.contentBuildId),
+      )
+      const runEvaluations = evaluations.filter((record) =>
+        !record.actionPacketId && runMatchesLineage(ordered, record.workflowId, record.contentBuildId),
+      )
       const first = ordered[0]
       const identities: WorkflowChainHistoryIdentities = {
         projectId: first?.identities.projectId || null,
@@ -235,7 +301,7 @@ export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection =>
       ])
       return {
         workflowId,
-        recipeId: recipe?.id || getViewTubeWorkflowRecipe(workflowId)?.id || null,
+        recipeId: recipe?.id || null,
         recipeTitle: recipe?.title || null,
         approvalBoundary: recipe?.approvalBoundary || null,
         hops: ordered,
@@ -243,6 +309,14 @@ export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection =>
         identityContinuity,
         reviewOnly: reviewOnlyRun(ordered),
         missing,
+        outcomeIds: unique([
+          ...ordered.flatMap((hop) => hop.outcomeIds),
+          ...runOutcomes.map((outcome) => outcome.id),
+        ]),
+        evaluationIds: unique([
+          ...ordered.flatMap((hop) => hop.evaluationIds),
+          ...runEvaluations.map((record) => record.id),
+        ]),
       }
     })
     .sort((left, right) => (right.hops.at(-1)?.createdAt || 0) - (left.hops.at(-1)?.createdAt || 0))
@@ -250,7 +324,7 @@ export const projectWorkflowChainHistory = (): WorkflowChainHistoryProjection =>
   return {
     runs,
     packetCount: packets.length,
-    handoffEventCount: handoffEvents.length,
+    handoffEventCount: uniqueEvents(handoffEvents).length,
     outcomeCount: outcomes.length,
     evaluationCount: evaluations.length,
   }
@@ -269,13 +343,31 @@ export const certifyWorkflowChainIdentityContinuity = (
   run: WorkflowChainHistoryRun | null
   issues: string[]
 } => {
-  const run = projectWorkflowChainHistory().runs.find((item) => item.workflowId === workflowId) || null
+  const run = projectWorkflowChainHistory().runs.find((item) =>
+    item.workflowId === workflowId || item.hops.some((hop) => hop.workflowId === workflowId),
+  ) || null
   const issues: string[] = []
   if (!run) {
     return { ok: false, run: null, issues: [`No persisted chain history for workflow ${workflowId}.`] }
   }
   if (run.hops.length < 2) issues.push("Identity continuity requires at least two persisted handoff hops.")
-  for (const hop of run.hops) {
+  if (!required.evidenceIds.length) issues.push("Certification requires originating evidence IDs.")
+  for (const [index, hop] of run.hops.entries()) {
+    if (index > 0) {
+      const previous = run.hops[index - 1]
+      if (hop.parentPacketId !== previous.packetId) {
+        issues.push(`Hop ${hop.packetId} is not linked to preceding packet ${previous.packetId}.`)
+      }
+      if (!previous.destinationToolIds.includes(hop.sourceToolId)) {
+        issues.push(`Hop ${previous.packetId} did not hand off to ${hop.sourceToolId}.`)
+      }
+    }
+    if (hop.identities.contentBuildId && !hop.contentBuildEventIds.length) {
+      issues.push(`Hop ${hop.packetId} has no ContentBuild handoff.created receipt.`)
+    }
+    if (!hop.identities.evidenceIds.length) {
+      issues.push(`Hop ${hop.packetId} is missing evidence IDs.`)
+    }
     if (hop.identities.projectId !== required.projectId) {
       issues.push(`Hop ${hop.packetId} lost Project ID ${required.projectId}.`)
     }
