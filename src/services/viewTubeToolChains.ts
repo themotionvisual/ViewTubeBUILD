@@ -23,7 +23,9 @@ export interface ViewTubeSuggestedToolChain { id:string; title:string; descripti
 const PACKET_KEY = "viewtube:action-packets:v1"
 const readPackets = (): ViewTubeActionPacket[] => { if(typeof window==="undefined") return []; try{return JSON.parse(window.localStorage.getItem(PACKET_KEY)||"[]") as ViewTubeActionPacket[]}catch{return []} }
 const cachePacket = (packet:ViewTubeActionPacket) => { if(typeof window!=="undefined") window.localStorage.setItem(PACKET_KEY, JSON.stringify([packet,...readPackets().filter(p=>p.id!==packet.id)].slice(0,250))) }
-export const loadViewTubeActionPacket = (id:string) => { const packet=readPackets().find(item=>item.id===id); if(!packet) return null; return { ...packet, workflowId:packet.workflowId||`legacy:${packet.id}`, operationId:packet.operationId||`legacy:${packet.id}`, intent:packet.intent||"prepare", approvalState:packet.approvalState||"not-required", identityMode:packet.identityMode||"legacy-derived" } }
+const normalizeViewTubeActionPacket = (packet:ViewTubeActionPacket): ViewTubeActionPacket => ({ ...packet, workflowId:packet.workflowId||`legacy:${packet.id}`, operationId:packet.operationId||`legacy:${packet.id}`, intent:packet.intent||"prepare", approvalState:packet.approvalState||"not-required", identityMode:packet.identityMode||"legacy-derived" })
+export const loadViewTubeActionPacket = (id:string) => { const packet=readPackets().find(item=>item.id===id); if(!packet) return null; return normalizeViewTubeActionPacket(packet) }
+export const listViewTubeActionPackets = (): ViewTubeActionPacket[] => readPackets().map(normalizeViewTubeActionPacket)
 export const removeViewTubeActionPacket = (id:string) => { if(typeof window!=="undefined") window.localStorage.setItem(PACKET_KEY, JSON.stringify(readPackets().filter(packet=>packet.id!==id))) }
 
 export const VIEWTUBE_TOOL_CAPABILITIES: ViewTubeToolCapability[] = [
