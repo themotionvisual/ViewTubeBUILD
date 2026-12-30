@@ -87,6 +87,31 @@ describe("metadata Video Package identity gate", () => {
     })).toThrow(/identity or revision changed/i)
   })
 
+  it("rejects stale Video Package identity at the AssetGenerator dispatch boundary", () => {
+    const saved = saveVideoPackage(createVideoPackage({
+      id: "vp-metadata-dispatch",
+      contentBuildId: "cb-metadata-dispatch",
+      channelId: "channel-metadata-dispatch",
+      projectId: "project-metadata-dispatch",
+      workingTitle: "Metadata dispatch",
+      format: "long",
+    }))
+    const request = {
+      projectId: saved.projectId,
+      contentBuildId: saved.contentBuildId,
+      videoPackageId: saved.id,
+      videoPackageVersion: saved.version,
+      videoPackageContentBuildRevision: saved.contentBuildRevision,
+      videoId: saved.videoId,
+    }
+
+    expect(() => assertAssetRequestVideoPackageIdentityCurrent(request)).not.toThrow()
+    expect(() => assertAssetRequestVideoPackageIdentityCurrent({
+      ...request,
+      videoPackageVersion: saved.version + 1,
+    })).toThrow(/Video Package identity or revision is stale/i)
+  })
+
   it("fails closed when a partial package identity is supplied", () => {
     expect(() => assertVideoPackageIdentityCurrent({
       projectId: "project-metadata-missing",
