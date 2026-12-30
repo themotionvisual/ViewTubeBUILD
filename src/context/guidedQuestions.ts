@@ -11,7 +11,10 @@ export interface HypothesisConfidence {
   source?: "creator" | "analytics" | "model"
 }
 
-const CREATOR_INTENT_QUESTIONS = new Set(["primary_goal", "ideal_viewer"])
+const CREATOR_INTENT_QUESTIONS = new Set([
+  "primary_goal", "ideal_viewer", "success_definition", "blocked_themes",
+  "brand_voice", "signup_reason",
+])
 const PRIORITY_ORDER = [
   "primary_goal", "ideal_viewer", "primary_niche", "biggest_weakness",
   "success_definition", "content_types", "publish_frequency", "brand_voice",
