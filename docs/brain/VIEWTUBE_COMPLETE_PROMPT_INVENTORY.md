@@ -305,7 +305,7 @@ The generation candidates require individual classification as prompt-bearing, m
 | Title Rewriter | `TitleRewriterWidget.tsx` | Title rewrite system instruction → Brain JSON gateway |
 | Actionable Tactics | `ActionableTactics.tsx` | `TACTICS_SYSTEM_INSTRUCTIONS` → legacy Gemini generation function |
 | SEO/metadata package | `SeoGenerator.tsx`, `MetadataMaster.tsx`, `VideoPublisher.tsx`, `VideoUploaderWidget.tsx` | `generateVideoPublisherSeoPackage` → creatorAssets → AssetGenerator → videoPublisherSeo strategy |
-| Publisher field candidates | `VideoPublisher.tsx` | `generateVideoPublisherSeoField` → creatorAssets → AssetGenerator → `publisherMetadataField` strategy; one field-specific schema and review rubric for title, description or tags |
+| Publisher and Uploader field actions | `VideoPublisher.tsx`, `VideoUploaderWidget.tsx` | `generateVideoPublisherSeoField` → creatorAssets → AssetGenerator → `publisherMetadataField` strategy; one field-specific schema and review rubric for title, description or tags |
 | Pinned comment draft | `VideoCommentOperatorWidget.tsx` | `generatePinnedCommentDraft` → AssetGenerator → commentReply strategy |
 | Tag suggestions | `VideoManager.tsx`, `TagGeneratorWidget.tsx`, `VideoUploaderWidget.tsx` | `generateGovernedTagSuggestions` → AssetGenerator → tagSuggestions strategy |
 | Educational timestamp questions | `VideoManagerWidget.tsx`, `VideoUploaderWidget.tsx` | `generateGovernedTimestampQuestions` → AssetGenerator → educationalTimestamps strategy |
