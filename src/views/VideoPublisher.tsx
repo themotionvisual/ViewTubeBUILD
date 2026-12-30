@@ -845,7 +845,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
           videoPackageId: activeVideoPackage?.id || null,
           videoPackageVersion: activeVideoPackage?.version,
           videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
-          videoId: activeVideoPackage?.videoId || contentContext?.build.youtube?.videoId || null,
+          videoId: activeVideoPackage ? (activeVideoPackage.videoId || contentContext?.build.youtube?.videoId || null) : null,
         })
         assertMetadataGenerationSelectable(generatedFieldResult.record)
         assertMetadataGenerationContextCurrent(generatedFieldResult.record)
@@ -909,7 +909,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
         videoPackageId: activeVideoPackage?.id || null,
         videoPackageVersion: activeVideoPackage?.version,
         videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
-        videoId: activeVideoPackage?.videoId || contentContext?.build.youtube?.videoId || null,
+        videoId: activeVideoPackage ? (activeVideoPackage.videoId || contentContext?.build.youtube?.videoId || null) : null,
       })
       assertMetadataGenerationSelectable(generated.record)
       assertMetadataGenerationContextCurrent(generated.record)
