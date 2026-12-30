@@ -32,6 +32,8 @@ export interface FirstRunState {
   completed: FirstRunStep[]
   /** Set when the creator picked sample data, so the UI can never forget it. */
   sampleModeChosenAt: string | null
+  /** Explicit first-run consent to read audience comment threads for channel intelligence. */
+  commentReadConsent?: boolean
   updatedAt: string
 }
 
@@ -43,6 +45,7 @@ export const createFirstRunState = (at: string = nowIso()): FirstRunState => ({
   mode: null,
   completed: [],
   sampleModeChosenAt: null,
+  commentReadConsent: false,
   updatedAt: at,
 })
 
@@ -103,6 +106,7 @@ export const deserializeFirstRunState = (value: unknown): FirstRunState | null =
     mode,
     completed,
     sampleModeChosenAt: typeof raw.sampleModeChosenAt === "string" ? raw.sampleModeChosenAt : null,
+    commentReadConsent: raw.commentReadConsent === true,
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : nowIso(),
   }
 }
@@ -110,6 +114,7 @@ export const deserializeFirstRunState = (value: unknown): FirstRunState | null =
 export interface ServerOnboardingHint {
   status?: string | null
   nextStep?: string | null
+  context?: Record<string, unknown> | null
 }
 
 /**
@@ -123,17 +128,19 @@ export const resumeFirstRunState = (
   at: string = nowIso(),
 ): FirstRunState => {
   const baseline = local ?? createFirstRunState(at)
+  const serverConsent = server?.context?.commentReadConsent
+  const mergedBaseline = typeof serverConsent === "boolean" ? { ...baseline, commentReadConsent: serverConsent } : baseline
 
   if (server) {
     if (server.status === "complete" || server.status === "skipped") {
-      return { ...baseline, step: "complete", completed: [...FIRST_RUN_STEPS].slice(0, -1), updatedAt: at }
+      return { ...mergedBaseline, step: "complete", completed: [...FIRST_RUN_STEPS].slice(0, -1), updatedAt: at }
     }
     if (isStep(server.nextStep) && stepIndex(server.nextStep) > stepIndex(baseline.step)) {
-      return { ...baseline, step: server.nextStep, updatedAt: at }
+      return { ...mergedBaseline, step: server.nextStep, updatedAt: at }
     }
   }
 
-  return baseline
+  return mergedBaseline
 }
 
 /** What to persist to the server. `complete` and `skipped` are the terminal ones. */
@@ -148,6 +155,7 @@ export const serverOnboardingPayload = (state: FirstRunState): {
     mode: state.mode,
     sampleModeChosenAt: state.sampleModeChosenAt,
     completed: state.completed,
+    commentReadConsent: state.commentReadConsent === true,
   },
 })
 
@@ -206,3 +214,14 @@ export const CHANNEL_PERMISSION_EXPLANATIONS = [
     required: false,
   },
 ] as const
+
+/** Reads only the explicit consent captured by the first-run permissions step. */
+export const readFirstRunCommentConsent = (): boolean => {
+  try {
+    if (typeof localStorage === "undefined") return false
+    const parsed = JSON.parse(localStorage.getItem("vt_first_run_draft_v1") || "null")
+    return parsed?.commentReadConsent === true
+  } catch {
+    return false
+  }
+}
