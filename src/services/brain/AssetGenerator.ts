@@ -516,6 +516,14 @@ export const generateAsset = async <TOutput>(input: {
   if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
   }
+  if (request.scope) {
+   if (build.channelId !== request.channelId) {
+    throw new Error(`Provider dispatch denied: scoped metadata request has missing or mismatched channel identity for ContentBuild ${build.id}.`)
+   }
+   if ((request.projectId || build.legacyProjectId) && build.legacyProjectId !== request.projectId) {
+    throw new Error(`Provider dispatch denied: scoped metadata request has missing or mismatched Project identity for ContentBuild ${build.id}.`)
+   }
+  }
   assertContentBuildCapability(build, "generate")
   if (build.revision !== request.contextRevision) {
    throw new Error(`Provider dispatch denied: ContentBuild ${build.id} revision is stale; expected current revision ${build.revision}, received ${request.contextRevision}.`)
