@@ -264,7 +264,7 @@ const MetadataMaster: React.FC<MetadataMasterProps> = ({
         videoPackageId: activeVideoPackage?.id || null,
         videoPackageVersion: activeVideoPackage?.version,
         videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
-        videoId: activeVideoPackage?.videoId || workspaceContext?.build.youtube?.videoId || null,
+        videoId: activeVideoPackage ? (activeVideoPackage.videoId || workspaceContext?.build.youtube?.videoId || null) : null,
       })
       assertMetadataGenerationSelectable(generatedAsset.record)
       assertMetadataGenerationContextCurrent(generatedAsset.record)
