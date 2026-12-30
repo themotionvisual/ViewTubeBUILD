@@ -20,7 +20,9 @@ import {
  type VtSyncVideoItem,
 } from "../../features/vt-sync-local"
 import { getBrainMemory, saveBrainMemory } from "./Core"
-import { buildBrainAudienceEvidencePacket } from "./AudienceEvidenceCollector"
+import { buildBrainAudienceEvidencePacket, collectBrainAudienceEvidenceWithYouTube } from "./AudienceEvidenceCollector"
+import { evaluateViewTubeControl } from "../viewTubeUserControls"
+import { youtubeApiClient } from "../youtube/youtubeApiClient"
 import * as db from "./Persistence"
 
 const PROMPT_VERSION = "brain-onboarding-bootstrap-v2"
@@ -1028,6 +1030,8 @@ export const runFirstRunBrainOnboardingBootstrap = async (
     vtSyncSnapshot?: VtSyncSnapshot
     force?: boolean
     source?: "auth_boot" | "manual_sync" | "event"
+    /** True only after the creator explicitly confirms comment-thread reading for this run. */
+    confirmCommentRead?: boolean
   } = {},
 ): Promise<BrainOnboardingSnapshot> => {
   const cache = options.cache || readYouTubeAnalyticsCache()
@@ -1095,6 +1099,53 @@ export const runFirstRunBrainOnboardingBootstrap = async (
     try {
       await db.saveBootstrapRunDB(run)
       const evidencePacket = buildEvidencePacket(runId, sourceBundle)
+      const commentPermission = evaluateViewTubeControl("comments")
+      if (options.confirmCommentRead === true && commentPermission.allowed) {
+        const audienceEvidence = await collectBrainAudienceEvidenceWithYouTube({
+          channelId,
+          videos: sourceBundle.videos.map((video) => ({
+            id: video.videoId,
+            videoId: video.videoId,
+            title: video.title,
+            publishedAt: video.publishedAt,
+            durationSeconds: typeof video.durationSeconds === "number" ? video.durationSeconds : null,
+            isShort: typeof video.isShort === "boolean" ? video.isShort : null,
+            format: video.format,
+            views: readMetric(video, "views"),
+            statistics: video.statistics,
+          })),
+          requestYouTube: async (endpoint, params) => {
+            const query = new URLSearchParams(
+              Object.entries(params).map(([key, value]) => [key, String(value)]),
+            )
+            return youtubeApiClient.requestYouTube(`/${endpoint}?${query.toString()}`)
+          },
+        })
+        evidencePacket.audienceEvidence = audienceEvidence
+        evidencePacket.sourceCounts.comments = audienceEvidence.coverage.commentsCollected
+        evidencePacket.skippedInputs = evidencePacket.skippedInputs.filter((input) => input.source !== "comments_and_replies")
+        if (!audienceEvidence.coverage.commentsCollected) {
+          evidencePacket.skippedInputs.push({
+            source: "comments_and_replies",
+            reason: "Comment permission was confirmed, but YouTube returned no readable comment threads for the selected videos.",
+            consentRequired: false,
+          })
+        }
+      } else {
+        evidencePacket.skippedInputs = evidencePacket.skippedInputs.map((input) =>
+          input.source === "comments_and_replies"
+            ? { ...input, reason: commentPermission.allowed ? "Awaiting explicit creator confirmation before reading comment threads." : commentPermission.reason, consentRequired: true }
+            : input,
+        )
+      }
+      // YouTube does not expose a verified community-post read producer in the current integration.
+      if (!evidencePacket.skippedInputs.some((input) => input.source === "community_posts")) {
+        evidencePacket.skippedInputs.push({
+          source: "community_posts",
+          reason: "No supported community-post read producer is currently wired; do not substitute unrelated channel activities.",
+          consentRequired: true,
+        })
+      }
       await db.saveChannelEvidencePacketDB(evidencePacket)
 
       run = {
