@@ -13,6 +13,9 @@ export interface BrainJsonGenerationInput {
  systemInstruction: string
  responseSchema?: Record<string, unknown>
  capability?: "analysis" | "thinking"
+ /** Optional model preference, resolved by the provider's canonical governance. */
+ model?: string
+ generation?: { temperature?: number; maxOutputTokens?: number }
  history?: any[]
  tools?: Array<Record<string, unknown>>
 }
