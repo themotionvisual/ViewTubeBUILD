@@ -4989,12 +4989,20 @@ export const generateBrainJsonObject = async (input: {
  systemInstruction: string
  responseSchema?: Record<string, unknown>
  capability?: "analysis" | "thinking"
+ /** Optional model preference; always resolved through canonical capability governance. */
+ model?: string
+ /** Per-task JSON generation controls, forwarded only when explicitly supplied. */
+ generation?: { temperature?: number; maxOutputTokens?: number }
  history?: any[]
  tools?: Array<Record<string, unknown>>
 }): Promise<unknown> => {
+  const capability = input.capability || "thinking"
+  const modelId = input.model
+   ? resolveGeminiModel({ preference: input.model, capability }).served
+   : getActiveModel(capability)
   return executeWithRetry(async () => {
    const response = await getAiClient().models.generateContent({
-    model: getActiveModel(input.capability || "thinking"),
+    model: modelId,
     contents: [
      ...(input.history || []).slice(-6),
      { role: "user", parts: [{ text: input.userText }] },
@@ -5005,6 +5013,7 @@ export const generateBrainJsonObject = async (input: {
       parts: [{ text: input.systemInstruction }],
      },
      responseMimeType: "application/json",
+      ...(input.generation || {}),
       ...(input.responseSchema ? { responseSchema: input.responseSchema as Schema } : {}),
       ...(input.tools?.length ? { tools: input.tools as any } : {}),
     },
