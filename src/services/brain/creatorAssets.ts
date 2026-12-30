@@ -248,7 +248,9 @@ export const assertVideoPackageIdentityCurrent = (input: {
  videoPackageContentBuildRevision?: number
  videoId?: string | null
 }): void => {
- const hasPackageIdentity = Boolean(input.videoPackageId) || input.videoPackageVersion !== undefined
+ const hasPackageIdentity = Boolean(input.videoPackageId)
+  || input.videoPackageVersion !== undefined
+  || input.videoPackageContentBuildRevision !== undefined
  if (!hasPackageIdentity) return
  if (!input.projectId
   || !input.contentBuildId
