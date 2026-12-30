@@ -474,6 +474,9 @@ export const generateGovernedTagSuggestions = async (input: {
   request: {
    channelId: input.context.channelId,
    assetType: "tags",
+   scope: "field",
+   ...(mode === "generate" ? { operationType: "generate" as const } : {}),
+   targetField: "tags",
    instruction: mode === "analyze"
     ? "Assess the supplied YouTube tags against the supplied video metadata."
     : "Suggest relevant YouTube tags for the supplied video metadata.",
@@ -486,7 +489,8 @@ export const generateGovernedTagSuggestions = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
- if (result.record.status === "failed" || result.record.status === "needs_review" || !result.record.output?.length) {
+ assertMetadataGenerationSelectable(result.record)
+ if (!result.record.output?.length) {
   throw new Error("ViewTube could not produce verified tag suggestions. Review the generation trace and try again.")
  }
  return { suggestions: result.record.output, record: result.record }
