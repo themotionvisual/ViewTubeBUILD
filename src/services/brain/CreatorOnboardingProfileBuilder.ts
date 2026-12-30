@@ -79,7 +79,7 @@ export const computeDeterministicFacts = (input: ProfileBuilderInput, nowMs = Da
   const withViews = vids.filter(v => typeof v.views === "number") as (ProfileVideoFact & { views: number })[]
   const med = median(withViews.map(v => v.views))
   const sorted = [...withViews].sort((a, b) => b.views - a.views)
-  const recentVideos = [...vids].filter(v => v.publishedAt && !Number.isNaN(Date.parse(v.publishedAt))).sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string)).slice(0, 10)
+  const recentVideos = [...dated].sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string)).slice(0, 10)
   const formatted = vids.filter(v => v.format)
 
   // Trajectory comes only from validated deterministic findings on views/watch time.
