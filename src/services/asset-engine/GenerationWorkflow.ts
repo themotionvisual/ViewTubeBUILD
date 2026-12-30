@@ -20,6 +20,9 @@ export type GenerationMode =
  | "new-version"
  | "transform"
 
+export type GenerationScope = "field" | "package"
+export type GenerationOperationType = "generate" | "refine"
+
 export interface GenerationContextManifest {
  schemaVersion: typeof GENERATION_WORKFLOW_SCHEMA_VERSION
  id: string
@@ -47,6 +50,12 @@ export interface GenerationRequest {
  projectId: string | null
  channelId: string | null
  toolId: string
+ /** Field-level action or coordinated package generation. Optional for legacy callers. */
+ scope?: GenerationScope
+ /** Generate new candidates or refine the targeted field. */
+ operationType?: GenerationOperationType
+ /** Exact metadata field for field-scoped operations. */
+ targetField?: string | null
  operation: string
  targetSlot: string
  mode: GenerationMode
@@ -147,6 +156,9 @@ export const prepareGenerationRequest = (input: {
  channelId?: string | null
  projectId?: string | null
  toolId: string
+ scope?: GenerationScope
+ operationType?: GenerationOperationType
+ targetField?: string | null
  operation: string
  targetSlot: string
  mode: GenerationMode
@@ -219,6 +231,9 @@ export const prepareGenerationRequest = (input: {
   projectId,
   channelId,
   toolId: input.toolId,
+  ...(input.scope ? { scope: input.scope } : {}),
+  ...(input.operationType ? { operationType: input.operationType } : {}),
+  ...(input.targetField !== undefined ? { targetField: input.targetField } : {}),
   operation: input.operation,
   targetSlot: input.targetSlot,
   mode: input.mode,

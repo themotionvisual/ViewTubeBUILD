@@ -110,8 +110,17 @@ export const EMPTY_ASSET_EVIDENCE: AssetEvidence = {
  summary: "",
 }
 
+export type AssetRequestScope = "field" | "package"
+export type AssetOperationType = "generate" | "refine"
+
 export interface AssetRequest {
  channelId: string
+ /** Whether this request targets one metadata field or a coordinated package. */
+ scope?: AssetRequestScope
+ /** Creator-selected operation for the requested scope. */
+ operationType?: AssetOperationType
+ /** Exact field targeted by a field-scoped request. */
+ targetField?: string | null
  /** Canonical lifecycle identity for provider-side stage/revision revalidation. */
  contentBuildId?: string
  /** Captured ContentBuild revision; required whenever contentBuildId is supplied. */
@@ -174,6 +183,10 @@ export interface AssetRecord<TOutput = unknown> {
  /** Stable id. This is what an outcome is joined to. */
  id: string
  channelId: string
+ /** Request scope and target are copied onto the durable generation record. */
+ scope?: AssetRequestScope
+ operationType?: AssetOperationType
+ targetField?: string | null
  projectId?: string
  /** Canonical lifecycle and orchestration identity carried from the request. */
  contentBuildId?: string
@@ -409,6 +422,9 @@ export const generateAsset = async <TOutput>(input: {
  const baseRecord: AssetRecord<TOutput> = {
   id: assetId,
   channelId: request.channelId,
+  ...(request.scope ? { scope: request.scope } : {}),
+  ...(request.operationType ? { operationType: request.operationType } : {}),
+  ...(request.targetField !== undefined ? { targetField: request.targetField } : {}),
   ...(request.projectId ? { projectId: request.projectId } : {}),
   ...(request.contentBuildId ? { contentBuildId: request.contentBuildId } : {}),
   ...(request.contextRevision !== undefined ? { contextRevision: request.contextRevision } : {}),
