@@ -500,8 +500,8 @@ export const generateAsset = async <TOutput>(input: {
   },
  }
 
- const assertProviderDispatchAllowed = () => {
-  assertAssetRequestVideoPackageIdentityCurrent(request)
+ const assertProviderDispatchAllowed = (checkVideoPackageIdentity = true) => {
+  if (checkVideoPackageIdentity) assertAssetRequestVideoPackageIdentityCurrent(request)
   // Non-ContentBuild previews remain supported. Once a request claims a canonical
   // lifecycle identity, however, both its ID and captured revision are mandatory.
   if (!request.contentBuildId && request.contextRevision === undefined) return
@@ -516,7 +516,6 @@ export const generateAsset = async <TOutput>(input: {
   if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
   }
-  assertAssetRequestVideoPackageIdentityCurrent(request)
   assertContentBuildCapability(build, "generate")
   if (build.revision !== request.contextRevision) {
    throw new Error(`Provider dispatch denied: ContentBuild ${build.id} revision is stale; expected current revision ${build.revision}, received ${request.contextRevision}.`)
@@ -589,13 +588,19 @@ export const generateAsset = async <TOutput>(input: {
   // A provider response is not eligible if its canonical ContentBuild identity or
   // revision changed while the model was running. This post-flight check closes the
   // race between pre-dispatch validation and candidate promotion.
-  assertProviderDispatchAllowed()
+  assertProviderDispatchAllowed(false)
 
   const status: AssetStatus = assessment.blocking.length
    ? "needs_review"
    : assessment.unverifiedDerived.length || assessment.rubricFindings.length
     ? "delivered_with_warnings"
     : "delivered"
+
+  // A review-blocked record remains available for diagnostics, but a record that
+  // could become selectable must still match the captured Video Package revision.
+  if (status === "delivered" || status === "delivered_with_warnings") {
+   assertAssetRequestVideoPackageIdentityCurrent(request)
+  }
 
   trace.recordClaims({
    fabricated: assessment.fabricated,
