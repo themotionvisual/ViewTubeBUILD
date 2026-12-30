@@ -172,6 +172,7 @@ const readMetric = (video: Record<string, any>, metric: keyof typeof metricAlias
   const containers = [
     video,
     video.metrics,
+    video.statistics,
     video.dataApiStats,
     video.metricsByWindow?.lifetime,
     video.metricsByWindow?.["365d"],
@@ -480,7 +481,7 @@ const buildEvidencePacket = (
       format ? `Format: ${format}` : "",
       category ? `Category: ${category}` : "",
       description ? `Description: ${description}` : "",
-      tags.length ? `Tags: ${tags.slice(0, 8).join(", ")}` : "",
+      tags.length ? `Tags: ${tags.slice(0, 12).join(", ")}` : "",
       viewCount !== null ? `${viewCount.toLocaleString()} views` : "",
       watchTime !== null ? `${Math.round(watchTime).toLocaleString()} watch time` : "",
       subscribersGained !== null ? `${subscribersGained.toLocaleString()} subscribers` : "",
