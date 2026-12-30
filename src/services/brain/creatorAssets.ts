@@ -396,13 +396,13 @@ export const generateVideoPublisherSeoPackage = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
+ // Enforce review eligibility before returning output to any consumer, so review
+ // findings remain visible even when a concurrent context change also occurred.
+ assertMetadataGenerationSelectable(result.record)
  assertMetadataGenerationRequestIdentityCurrent({
   channelId: input.context.channelId,
   ...input,
  })
- // Enforce review eligibility at the shared service boundary so every caller,
- // including legacy SEO Generator and uploader consumers, receives the same gate.
- assertMetadataGenerationSelectable(result.record)
  if (!result.record.output) {
   throw new Error("ViewTube could not produce a valid governed SEO package. Review the generation trace and try again.")
  }
@@ -480,11 +480,11 @@ export const generateVideoPublisherSeoField = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
+ assertMetadataGenerationSelectable(result.record)
  assertMetadataGenerationRequestIdentityCurrent({
   channelId: input.context.channelId,
   ...input,
  })
- assertMetadataGenerationSelectable(result.record)
  if (!result.record.output) {
   throw new Error(`ViewTube could not produce valid ${input.field} candidates. Review the generation trace and try again.`)
  }
