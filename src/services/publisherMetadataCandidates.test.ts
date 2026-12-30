@@ -8,6 +8,7 @@ import {
   applyPublisherMetadataCompleteSetToWorkingInputs,
   connectedCompleteSetForCandidate,
   createPublisherMetadataCandidatesFromSeoResult,
+  createPublisherMetadataCandidatesFromValues,
   createPublisherMetadataCompleteSetsFromSeoResult,
   estimatePublisherMetadataCandidateScores,
   listPublisherMetadataCandidates,
@@ -36,6 +37,22 @@ describe("Publisher metadata candidates", () => {
   beforeEach(() => {
     localStorage.clear()
     resetContentBuildRepositoryForTests()
+  })
+
+  it("builds candidates directly from field-only model values", () => {
+    const candidates = createPublisherMetadataCandidatesFromValues({
+      values: ["A better title", "The overlooked detail", "What the evidence reveals"],
+      field: "title",
+      operation: "refine",
+      operationId: "op-field-only",
+      contentBuildId: "cb-field-only",
+      now: "2026-12-30T10:00:00.000Z",
+    })
+
+    expect(candidates).toHaveLength(3)
+    expect(candidates.every(candidate => candidate.field === "title")).toBe(true)
+    expect(candidates.every(candidate => candidate.provenance.operation === "refine")).toBe(true)
+    expect(candidates.every(candidate => candidate.provenance.operationId === "op-field-only")).toBe(true)
   })
 
   it("builds field candidates with estimate-marked scores, style, source set, and identity", () => {

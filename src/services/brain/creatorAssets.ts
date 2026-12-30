@@ -16,6 +16,8 @@ import {
  generateAsset,
  type AssetEvidence,
  type AssetRecord,
+ type AssetOperationType,
+ type AssetRequestScope,
 } from "./AssetGenerator"
 import { geminiAssetModelRunner } from "./assetModelRunner"
 import { pinnedCommentStrategy, type PinnedCommentDraft } from "./assetStrategies/commentReply"
@@ -27,6 +29,9 @@ import {
 } from "./assetStrategies/publisherMetadataField"
 import { tagSuggestionsStrategy, type TagSuggestion } from "./assetStrategies/tagSuggestions"
 import { educationalTimestampStrategy } from "./assetStrategies/educationalTimestamps"
+import { findVideoPackageByProject } from "../video-package/VideoPackageRepository"
+import { getContentBuild } from "../asset-engine/ContentBuildRepository"
+import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabilities"
 import type { SeoResult } from "../../types"
 import {
  communityPostStrategy,
@@ -237,6 +242,97 @@ export const assertMetadataGenerationSelectable = (record: Pick<AssetRecord<SeoR
  throw new Error(`Metadata generation failed and cannot be selected or handed off.${explanation}`)
 }
 
+export const assertVideoPackageIdentityCurrent = (input: {
+ projectId?: string
+ contentBuildId?: string
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
+}): void => {
+ const hasPackageIdentity = Boolean(input.videoPackageId)
+  || input.videoPackageVersion !== undefined
+  || input.videoPackageContentBuildRevision !== undefined
+ if (!hasPackageIdentity) return
+ if (!input.projectId
+  || !input.contentBuildId
+  || !input.videoPackageId
+  || input.videoPackageVersion === undefined
+  || input.videoPackageContentBuildRevision === undefined
+ ) {
+  throw new Error("Metadata generation requires the complete Project, ContentBuild and Video Package identity/revisions.")
+ }
+ const build = getContentBuild(input.contentBuildId)
+ const current = findVideoPackageByProject(input.projectId, input.contentBuildId)
+ const currentVideoId = current?.videoId || current?.publishing.publishedVideoId || null
+ if (!build
+  || build.legacyProjectId !== input.projectId
+  || build.revision !== input.videoPackageContentBuildRevision
+  || !current
+  || current.id !== input.videoPackageId
+  || current.projectId !== input.projectId
+  || current.contentBuildId !== input.contentBuildId
+  || current.version !== input.videoPackageVersion
+  || current.contentBuildRevision !== input.videoPackageContentBuildRevision
+  || (input.videoId && currentVideoId !== input.videoId)
+ ) {
+  throw new Error("Metadata generation context is stale: the active Video Package identity or revision changed. Refresh the package and try again.")
+ }
+}
+
+const assertMetadataGenerationRequestIdentityCurrent = (input: {
+ channelId: string
+ projectId?: string
+ contentBuildId?: string
+ contextRevision?: number
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
+}): void => {
+ if (input.contentBuildId || input.contextRevision !== undefined) {
+  if (!input.contentBuildId || input.contextRevision === undefined) {
+   throw new Error("Metadata generation is missing its canonical ContentBuild identity or revision.")
+  }
+  const build = getContentBuild(input.contentBuildId)
+  if (!build) throw new Error("Metadata generation context is stale: the ContentBuild no longer exists.")
+  if (build.channelId !== input.channelId) {
+   throw new Error("Metadata generation context is stale: the channel identity is missing or changed.")
+  }
+  if ((input.projectId || build.legacyProjectId) && build.legacyProjectId !== input.projectId) {
+   throw new Error("Metadata generation context is stale: the Project identity is missing or changed.")
+  }
+  if (build.revision !== input.contextRevision) {
+   throw new Error(`Metadata generation context is stale: ContentBuild revision changed from ${input.contextRevision} to ${build.revision}.`)
+  }
+  assertContentBuildCapability(build, "generate")
+ }
+ assertVideoPackageIdentityCurrent(input)
+}
+
+/** Revalidate canonical identity immediately before candidate promotion or handoff. */
+export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord,
+ | "channelId"
+ | "projectId"
+ | "contentBuildId"
+ | "contextRevision"
+ | "videoPackageId"
+ | "videoPackageVersion"
+ | "videoPackageContentBuildRevision"
+ | "videoId"
+>): void => {
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: record.channelId,
+  projectId: record.projectId,
+  contentBuildId: record.contentBuildId,
+  contextRevision: record.contextRevision,
+  videoPackageId: record.videoPackageId,
+  videoPackageVersion: record.videoPackageVersion,
+  videoPackageContentBuildRevision: record.videoPackageContentBuildRevision,
+  videoId: record.videoId,
+ })
+}
+
 /** Generate the full Video Publisher SEO package through the shared asset governance path. */
 export const generateVideoPublisherSeoPackage = async (input: {
  context: CreatorChannelContext
@@ -261,10 +357,18 @@ export const generateVideoPublisherSeoPackage = async (input: {
  scope?: AssetRequestScope
  operationType?: AssetOperationType
  targetField?: string | null
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
 }): Promise<{ output: SeoResult; record: AssetRecord<SeoResult> }> => {
  if (!input.context.channelId.trim()) {
   throw new Error("Connect a YouTube channel before generating governed publishing metadata.")
  }
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  const evidence = buildChannelAssetEvidence({
   ...input.context,
   recentVideoTitles: input.inputs.videoTitle
@@ -278,6 +382,10 @@ export const generateVideoPublisherSeoPackage = async (input: {
    ...(input.scope ? { scope: input.scope } : {}),
    ...(input.operationType ? { operationType: input.operationType } : {}),
    ...(input.targetField !== undefined ? { targetField: input.targetField } : {}),
+   ...(input.videoPackageId ? { videoPackageId: input.videoPackageId } : {}),
+   ...(input.videoPackageVersion !== undefined ? { videoPackageVersion: input.videoPackageVersion } : {}),
+   ...(input.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: input.videoPackageContentBuildRevision } : {}),
+   ...(input.videoId ? { videoId: input.videoId } : {}),
    instruction: input.instruction,
    ...(input.projectId ? { projectId: input.projectId } : {}),
    ...(input.contentBuildId ? { contentBuildId: input.contentBuildId } : {}),
@@ -290,8 +398,15 @@ export const generateVideoPublisherSeoPackage = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
- if (result.record.status === "failed" || !result.record.output) {
-  throw new Error("ViewTube could not generate a governed SEO package. Review the generation trace and try again.")
+ // Enforce review eligibility before returning output to any consumer, so review
+ // findings remain visible even when a concurrent context change also occurred.
+ assertMetadataGenerationSelectable(result.record)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
+ if (!result.record.output) {
+  throw new Error("ViewTube could not produce a valid governed SEO package. Review the generation trace and try again.")
  }
  return {
   output: {
@@ -330,10 +445,18 @@ export const generateVideoPublisherSeoField = async (input: {
  contextRevision?: number
  operationId?: string
  workflowId?: string
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
 }): Promise<{ output: PublisherMetadataFieldOutput; record: AssetRecord<PublisherMetadataFieldOutput> }> => {
  if (!input.context.channelId.trim()) {
   throw new Error("Connect a YouTube channel before generating governed publishing metadata.")
  }
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  const strategy = createPublisherMetadataFieldStrategy(input.field)
  const evidence = buildChannelAssetEvidence(input.context, strategy.evidenceClasses)
  const result = await generateAsset<PublisherMetadataFieldOutput>({
@@ -343,6 +466,10 @@ export const generateVideoPublisherSeoField = async (input: {
    scope: "field",
    operationType: input.operationType,
    targetField: input.field,
+   ...(input.videoPackageId ? { videoPackageId: input.videoPackageId } : {}),
+   ...(input.videoPackageVersion !== undefined ? { videoPackageVersion: input.videoPackageVersion } : {}),
+   ...(input.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: input.videoPackageContentBuildRevision } : {}),
+   ...(input.videoId ? { videoId: input.videoId } : {}),
    instruction: input.instruction || `Generate only the ${input.field} field candidates.`,
    ...(input.projectId ? { projectId: input.projectId } : {}),
    ...(input.contentBuildId ? { contentBuildId: input.contentBuildId } : {}),
@@ -355,8 +482,16 @@ export const generateVideoPublisherSeoField = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
+ assertMetadataGenerationSelectable(result.record)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
+ if (!result.record.output) {
+  throw new Error(`ViewTube could not produce valid ${input.field} candidates. Review the generation trace and try again.`)
+ }
  return {
-  output: result.record.output || { values: [] },
+  output: result.record.output,
   record: result.record,
  }
 }
@@ -381,6 +516,9 @@ export const generateGovernedTagSuggestions = async (input: {
   request: {
    channelId: input.context.channelId,
    assetType: "tags",
+   scope: "field",
+   ...(mode === "generate" ? { operationType: "generate" as const } : {}),
+   targetField: "tags",
    instruction: mode === "analyze"
     ? "Assess the supplied YouTube tags against the supplied video metadata."
     : "Suggest relevant YouTube tags for the supplied video metadata.",
@@ -393,7 +531,8 @@ export const generateGovernedTagSuggestions = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
- if (result.record.status === "failed" || result.record.status === "needs_review" || !result.record.output?.length) {
+ assertMetadataGenerationSelectable(result.record)
+ if (!result.record.output?.length) {
   throw new Error("ViewTube could not produce verified tag suggestions. Review the generation trace and try again.")
  }
  return { suggestions: result.record.output, record: result.record }

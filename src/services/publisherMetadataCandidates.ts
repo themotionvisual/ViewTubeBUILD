@@ -127,8 +127,8 @@ const valuesForField = (result: SeoResult, field: PublisherMetadataCandidateFiel
   return uniqueValues([result.tags, ...result.titleSets.map(item => item.tags)])
 }
 
-export const createPublisherMetadataCandidatesFromSeoResult = (input: {
-  result: SeoResult
+const createCandidatesFromValues = (input: {
+  values: string[]
   field: PublisherMetadataCandidateField
   operation?: PublisherMetadataCandidateOperation
   sourceSetId?: string | null
@@ -144,7 +144,7 @@ export const createPublisherMetadataCandidatesFromSeoResult = (input: {
 }): PublisherMetadataCandidate[] => {
   const styles = getMetadataCandidateStyles(input.preferredStyle || "channel-native")
   const createdAt = input.now || new Date().toISOString()
-  return valuesForField(input.result, input.field).map((value, index) => ({
+  return uniqueValues(input.values).map((value, index) => ({
     id: uuid(),
     field: input.field,
     value,
@@ -168,6 +168,41 @@ export const createPublisherMetadataCandidatesFromSeoResult = (input: {
     variantGroupId: null,
   }))
 }
+
+export const createPublisherMetadataCandidatesFromValues = (input: {
+  values: string[]
+  field: PublisherMetadataCandidateField
+  operation?: PublisherMetadataCandidateOperation
+  sourceSetId?: string | null
+  projectId?: string | null
+  contentBuildId?: string | null
+  operationId?: string | null
+  workflowId?: string | null
+  traceId?: string | null
+  provider?: string | null
+  model?: string | null
+  preferredStyle?: MetadataMasterStyle
+  now?: string
+}): PublisherMetadataCandidate[] => createCandidatesFromValues(input)
+
+export const createPublisherMetadataCandidatesFromSeoResult = (input: {
+  result: SeoResult
+  field: PublisherMetadataCandidateField
+  operation?: PublisherMetadataCandidateOperation
+  sourceSetId?: string | null
+  projectId?: string | null
+  contentBuildId?: string | null
+  operationId?: string | null
+  workflowId?: string | null
+  traceId?: string | null
+  provider?: string | null
+  model?: string | null
+  preferredStyle?: MetadataMasterStyle
+  now?: string
+}): PublisherMetadataCandidate[] => createCandidatesFromValues({
+  ...input,
+  values: valuesForField(input.result, input.field),
+})
 
 export const recordPublisherMetadataCandidates = (
   candidates: PublisherMetadataCandidate[],

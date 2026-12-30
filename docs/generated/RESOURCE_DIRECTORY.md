@@ -13,9 +13,9 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 147  
-**Concerns:** 126  
-**Primary authorities:** 33
+**Registered documents:** 148  
+**Concerns:** 127  
+**Primary authorities:** 34
 
 ## Categories
 
@@ -71,6 +71,7 @@
 - [master studio 113 path preservation](#master-studio-113-path-preservation) — 1 document(s) · no active authority
 - [master studio capability home](#master-studio-capability-home) — 1 document(s) · no active authority
 - [master studio reconciliation handoff](#master-studio-reconciliation-handoff) — 1 document(s) · no active authority
+- [metadata strategy generation package coherence publishing optimization and outcome learning](#metadata-strategy-generation-package-coherence-publishing-optimization-and-outcome-learning) — 1 document(s) · authority: DOC-DOMAIN-METADATA-INTELLIGENCE
 - [multi agent mission coordination](#multi-agent-mission-coordination) — 1 document(s) · authority: DOC-GOV-CROWN
 - [P1 canonical integration brain continuity workstream execution packet](#p1-canonical-integration-brain-continuity-workstream-execution-packet) — 4 document(s) · no active authority
 - [P1 canonical integration gemini governance workstream execution packet](#p1-canonical-integration-gemini-governance-workstream-execution-packet) — 4 document(s) · no active authority
@@ -558,6 +559,11 @@
 **Supporting documents and provenance:**
 
 - [DOC-REF-MASTER-STUDIO-RECONCILIATION-HANDOFF](../handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md) — REFERENCE · NEEDS_REVIEW · Owner: Documentation Governance
+
+
+## metadata strategy generation package coherence publishing optimization and outcome learning
+
+**Primary authority:** [DOC-DOMAIN-METADATA-INTELLIGENCE](../domains/METADATA_INTELLIGENCE.md) — DOMAIN_AUTHORITY · ACTIVE · Owner: Metadata Intelligence
 
 
 ## multi agent mission coordination

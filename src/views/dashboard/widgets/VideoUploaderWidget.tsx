@@ -17,7 +17,7 @@ import {
   updateVideoThumbnail,
   uploadVideo,
 } from "../../../services/youtubeService"
-import { generateGovernedTagSuggestions, generateGovernedTimestampQuestions, generateVideoPublisherSeoPackage } from "../../../services/brain/creatorAssets"
+import { generateGovernedTagSuggestions, generateGovernedTimestampQuestions, generateVideoPublisherSeoField } from "../../../services/brain/creatorAssets"
 import { useUnifiedAccount } from "../../../context/UnifiedAccountContext"
 import type { DashboardData } from "../useDashboardData"
 import type { CommonWidgetProps } from "../types"
@@ -221,9 +221,12 @@ export const VideoUploaderWidget = ({ data, ...common }: WidgetProps) => {
     try {
       const channelId = account.snapshot.google.channelId
       if (!channelId) throw new Error("Connect a YouTube channel before generating publishing metadata.")
-      const generated = await generateVideoPublisherSeoPackage({
+      const generated = await generateVideoPublisherSeoField({
         context: { channelId, channelName: account.snapshot.google.channelTitle || undefined },
-        instruction: "Generate a ready-to-paste description and the supporting SEO package for this video. Ground channel-specific claims only in the supplied context.",
+        field: "description",
+        operationType: "generate",
+        currentValue: description,
+        instruction: "Generate only a ready-to-paste description for this video. Do not generate titles, tags or a complete package.",
         inputs: {
           concept,
           niche: String(data.brain?.targetNiche || "General").trim() || "General",
@@ -238,7 +241,7 @@ export const VideoUploaderWidget = ({ data, ...common }: WidgetProps) => {
         operationId: "video-uploader-description-" + Date.now(),
         workflowId: "workflow:video-uploader:" + channelId,
       })
-      setDescription(String(generated.output.description || "").slice(0, 5000))
+      setDescription(String(generated.output.values[0] || "").slice(0, 5000))
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to generate a description.")
     } finally {
