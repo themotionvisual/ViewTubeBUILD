@@ -17,7 +17,30 @@ describe("guided onboarding", () => {
     const q = selectGuidedQuestions([])
     expect(q.length).toBeGreaterThanOrEqual(2); expect(q.length).toBeLessThanOrEqual(6)
   })
-  it("skips questions evidence already answers", () => {
+  it("does not mistake analytics confidence for creator-stated intent", () => {
+    const q = selectGuidedQuestions([
+      { questionId: "primary_goal", confidence: "high", source: "analytics" },
+      { questionId: "ideal_viewer", confidence: "high", source: "model" },
+    ])
+    expect(q.some(x => x.id === "primary_goal")).toBe(true)
+    expect(q.some(x => x.id === "ideal_viewer")).toBe(true)
+  })
+  it("skips intent questions already confirmed by the creator", () => {
+    const q = selectGuidedQuestions([
+      { questionId: "primary_goal", confidence: "high", source: "creator" },
+      { questionId: "ideal_viewer", confidence: "high", source: "creator" },
+      { questionId: "primary_niche", confidence: "high", source: "analytics" },
+    ])
+    expect(q.some(x => x.id === "primary_goal")).toBe(false)
+    expect(q.some(x => x.id === "ideal_viewer")).toBe(false)
+    expect(q.some(x => x.id === "primary_niche")).toBe(false)
+    expect(q.length).toBeGreaterThanOrEqual(2)
+  })
+  it("clamps the requested question count to the 2–6 range", () => {
+    expect(selectGuidedQuestions([], 1).length).toBe(2)
+    expect(selectGuidedQuestions([], 20).length).toBe(6)
+  })
+  it("skips questions evidence already answers",
     const q = selectGuidedQuestions([{ questionId: "primary_niche", confidence: "high" }])
     expect(q.find(x => x.id === "primary_niche")).toBeUndefined()
   })
