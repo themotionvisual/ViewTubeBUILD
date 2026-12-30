@@ -266,7 +266,7 @@ const pickChannelId = (cache: Record<string, any>, vtSyncSnapshot?: VtSyncSnapsh
     cleanText(profile.id) ||
     cleanText(profile.channelId) ||
     cleanText(cache.channelId) ||
-    cleanText(vtSyncSnapshot?.channelCustomUrl) ||
+    cleanText(vtSyncSnapshot?.channelId) ||
     null
   )
 }
