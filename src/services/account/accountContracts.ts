@@ -54,6 +54,8 @@ export interface UnifiedAccountSnapshot {
     // choosing sample data rather than connecting a channel (task 16).
     status: "not_started" | "in_progress" | "complete" | "skipped"
     nextStep: string | null
+    /** Private account-scoped progress/artifacts for resumable first-run setup. */
+    context?: Record<string, unknown>
   }
   billing: {
     status: "inactive" | "trialing" | "active" | "past_due" | "unavailable"
@@ -97,6 +99,7 @@ export const ANONYMOUS_ACCOUNT_SNAPSHOT: UnifiedAccountSnapshot = {
   onboarding: {
     status: "not_started",
     nextStep: null,
+    context: {},
   },
   billing: {
     status: "inactive",

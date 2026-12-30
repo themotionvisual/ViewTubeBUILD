@@ -5,10 +5,9 @@ import { FirstRunOnboarding } from "./FirstRunOnboarding"
 /**
  * Decides whether first run is due and hosts it as an overlay.
  *
- * It opens only for a signed-in account whose server onboarding row is
- * `not_started`, and a dismissal is remembered for the session so the flow
- * cannot trap someone who wants to look around first. It never opens for an
- * account that already finished or skipped it (see `resumeFirstRunState`).
+ * It opens for signed-in accounts whose onboarding row is not_started or
+ * in_progress. Dismissal is remembered for the session so the flow cannot trap
+ * someone who wants to look around first. Completed/skipped accounts stay closed.
  */
 
 const DISMISS_KEY = "vt_first_run_dismissed"
@@ -40,7 +39,7 @@ export const FirstRunOnboardingHost: React.FC = () => {
     !dismissed &&
     !finished &&
     Boolean(account.snapshot.viewtubeUserId) &&
-    (onboarding?.status ?? "not_started") === "not_started"
+    ["not_started", "in_progress"].includes(onboarding?.status ?? "not_started")
 
   if (!due) return null
 

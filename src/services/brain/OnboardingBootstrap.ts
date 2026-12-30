@@ -512,6 +512,76 @@ const buildEvidencePacket = (
   const thumbnails = videos.filter((video: any) => video.thumbnailUrl || video.thumbnail).length
   const tagCount = videos.reduce((total: number, video: any) => total + normalizeTags(video.tags).length, 0)
   const descriptionCount = videos.filter((video: any) => firstThreeSentences(video.description)).length
+  const audienceAnalytics: NonNullable<ChannelEvidencePacket["audienceAnalytics"]> = []
+  const ageRows = vtSyncSnapshot.demographicsByAge.length
+    ? vtSyncSnapshot.demographicsByAge
+    : vtSyncSnapshot.demographics.filter(row => Boolean(row.ageGroup))
+  const genderRows = vtSyncSnapshot.demographicsByGender.length
+    ? vtSyncSnapshot.demographicsByGender
+    : vtSyncSnapshot.demographics.filter(row => Boolean(row.gender))
+  const geographyRows = [...vtSyncSnapshot.geography]
+    .sort((left, right) => toNumber(right.views) - toNumber(left.views))
+    .slice(0, 8)
+  const newReturningRows = [...vtSyncSnapshot.newReturningViewers]
+    .sort((left, right) => toNumber(right.views) - toNumber(left.views))
+    .slice(0, 4)
+  const formatShare = (value: unknown): string => {
+    if (value === null || value === undefined || value === "") return ""
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? `${parsed.toFixed(1)}%` : ""
+  }
+  const addAudienceRows = (
+    rows: Array<Record<string, unknown>>,
+    source: "demographics",
+    labelFor: (row: Record<string, unknown>) => string,
+  ) => {
+    rows.slice(0, 12).forEach(row => {
+      const label = labelFor(row)
+      if (!label) return
+      const share = formatShare(row.viewerPercentage)
+      audienceAnalytics.push({
+        id: `audience:${source}:${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        source,
+        label,
+        summary: share ? `${label}: ${share} of reported viewers.` : label,
+        confidence: "high",
+        observedAt: createdAt,
+      })
+    })
+  }
+  addAudienceRows(ageRows, "demographics", row => cleanText(row.ageGroup || row.ageGroupLabel))
+  addAudienceRows(genderRows, "demographics", row => cleanText(row.gender))
+  if (geographyRows.length) {
+    const places = geographyRows.map(row => {
+      const country = cleanText(row.country || row.countryName || row.countryCode || row.country_name)
+      const views = toNumber(row.views)
+      return country ? `${country}${views ? ` (${views.toLocaleString()} views)` : ""}` : ""
+    }).filter(Boolean)
+    if (places.length) audienceAnalytics.push({
+      id: "audience:geography:top-countries",
+      source: "geography",
+      label: "Top audience countries",
+      summary: places.join("; "),
+      confidence: "high",
+      observedAt: createdAt,
+    })
+  }
+  if (newReturningRows.length) {
+    const segments = newReturningRows.map(row => {
+      const audienceType = cleanText(row.audienceType || row.viewerType)
+      const views = toNumber(row.views)
+      return audienceType ? `${audienceType}${views ? ` (${views.toLocaleString()} views)` : ""}` : ""
+    }).filter(Boolean)
+    if (segments.length) audienceAnalytics.push({
+      id: "audience:new-returning-viewers",
+      source: "new_returning_viewers",
+      label: "New and returning viewers",
+      summary: segments.join("; "),
+      confidence: "high",
+      observedAt: createdAt,
+    })
+  }
+
   const audienceEvidence = buildBrainAudienceEvidencePacket({
     channelId,
     videos: videos.map((video: OnboardingVideo) => ({
@@ -544,6 +614,8 @@ const buildEvidencePacket = (
       comments: 0,
       transcripts: 0,
       mediaAnalyses: 0,
+      demographics: ageRows.length + genderRows.length,
+      geography: geographyRows.length,
     },
     skippedInputs: [
       {
@@ -563,6 +635,7 @@ const buildEvidencePacket = (
       },
     ],
     evidence,
+    audienceAnalytics,
     audienceEvidence,
   }
 }
