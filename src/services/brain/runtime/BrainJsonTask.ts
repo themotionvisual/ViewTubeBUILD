@@ -10,6 +10,8 @@ export interface BrainJsonTaskRequest {
   surface?: string
   assetType?: string
   capability?: "analysis" | "thinking"
+  model?: string
+  generation?: { temperature?: number; maxOutputTokens?: number }
   userText: string
   systemInstruction: string
   responseSchema?: Record<string, unknown>
@@ -123,6 +125,8 @@ export const runBrainJsonTask = async <T = unknown>(
     systemInstruction,
     responseSchema: request.responseSchema,
     capability: request.capability,
+    model: request.model,
+    generation: request.generation,
     history: [],
   })
 
