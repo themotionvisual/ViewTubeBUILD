@@ -585,20 +585,17 @@ export const generateAsset = async <TOutput>(input: {
    }
   }
 
-  // A provider response is not eligible if its canonical ContentBuild identity or
-  // revision changed while the model was running. This post-flight check closes the
-  // race between pre-dispatch validation and candidate promotion.
-  assertProviderDispatchAllowed(false)
-
   const status: AssetStatus = assessment.blocking.length
    ? "needs_review"
    : assessment.unverifiedDerived.length || assessment.rubricFindings.length
     ? "delivered_with_warnings"
     : "delivered"
 
-  // A review-blocked record remains available for diagnostics, but a record that
-  // could become selectable must still match the captured Video Package revision.
+  // Review-blocked records remain available for diagnostics. Only an otherwise
+  // eligible result must pass the post-flight ContentBuild and Video Package checks
+  // before it can be persisted as a delivered record and promoted by a caller.
   if (status === "delivered" || status === "delivered_with_warnings") {
+   assertProviderDispatchAllowed(false)
    assertAssetRequestVideoPackageIdentityCurrent(request)
   }
 
