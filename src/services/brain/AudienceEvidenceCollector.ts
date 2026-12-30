@@ -17,6 +17,7 @@ export type BrainAudienceEvidenceVideoInput = {
  format?: string | null
  views?: number | null
  viewCount?: number | null
+ performanceScore?: number | null
  statistics?: {
   viewCount?: string | number | null
  }
@@ -90,7 +91,7 @@ export const selectBrainAudienceEvidenceTargets = (
 ): BrainAudienceEvidenceVideoTarget[] => {
  const usable = videos.filter((video) => videoIdFor(video))
  const topPerformers = [...usable]
-  .sort((left, right) => (viewCountFor(right) || 0) - (viewCountFor(left) || 0))
+  .sort((left, right) => (toNumber(right.performanceScore) ?? viewCountFor(right) ?? 0) - (toNumber(left.performanceScore) ?? viewCountFor(left) ?? 0))
   .slice(0, 10)
   .map((video) => mapTarget(video, "top_performer"))
  const mostRecent = [...usable]
@@ -149,7 +150,7 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
  return {
   id: clean(item?.id) || `comment_${videoId}_${Math.random().toString(36).slice(2)}`,
   videoId,
-  author: clean(snippet.authorDisplayName) || null,
+  author: null,
   text: clean(snippet.textOriginal || snippet.textDisplay),
   likeCount: toNumber(snippet.likeCount),
   publishedAt: clean(snippet.publishedAt) || null,
@@ -158,7 +159,7 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
    const replySnippet = reply?.snippet || {}
    return {
     id: clean(reply?.id),
-    author: clean(replySnippet.authorDisplayName) || null,
+    author: null,
     text: clean(replySnippet.textOriginal || replySnippet.textDisplay),
     likeCount: toNumber(replySnippet.likeCount),
     publishedAt: clean(replySnippet.publishedAt) || null,
