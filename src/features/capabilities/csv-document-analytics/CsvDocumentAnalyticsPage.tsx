@@ -1,53 +1,23 @@
 /**
  * Roadmap item 14: CSV / Document Analytics
- * Scaffold page — wire into real Studio primitives (`src/studio-ui`) and
- * replace the generic panel once the audit footholds are confirmed.
+ *
+ * The YouTube Studio CSV import workspace: upload a Studio export, see how its
+ * files group into report packages, check which CSV-critical statistics it
+ * supplies, and confirm both the merge result and the master table columns the
+ * data unlocks. All parsing and merging is delegated to the canonical services;
+ * this page is presentation plus upload orchestration.
  */
 import React from "react"
 import { CapabilityPageShell } from "../shared/CapabilityPageShell"
-import { AsyncStateView } from "../shared/AsyncStateView"
-import { useCsvDocumentAnalytics } from "./useCsvDocumentAnalytics"
 import { CAPABILITY_BY_SLUG } from "../../capabilities/registry"
+import StudioCsvImportWorkspace from "./StudioCsvImportWorkspace"
 
 const capability = CAPABILITY_BY_SLUG["csv-document-analytics"]
 
 export default function CsvDocumentAnalyticsPage() {
-  const { snapshot, load, reset } = useCsvDocumentAnalytics({})
   return (
     <CapabilityPageShell capability={capability}>
-      <div className="flex flex-col gap-3">
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={load}
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            Load (stub API)
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-black/5 dark:hover:bg-white/10"
-          >
-            Reset
-          </button>
-        </div>
-
-        <AsyncStateView
-          snapshot={snapshot}
-          renderData={(data) => (
-            <pre className="overflow-auto rounded-md bg-black/5 p-3 text-xs dark:bg-white/10">
-              {JSON.stringify(data, null, 2)}
-            </pre>
-          )}
-          emptyHint={`Expected fields when wired: ["importId", "schema", "rowsAnalyzed", "provenance"]`}
-        />
-
-        <p className="text-xs opacity-60">
-          TODO list for this capability lives in the scaffold README under “Per-capability TODOs”
-          (item 14).
-        </p>
-      </div>
+      <StudioCsvImportWorkspace />
     </CapabilityPageShell>
   )
 }

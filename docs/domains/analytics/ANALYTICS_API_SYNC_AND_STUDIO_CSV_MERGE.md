@@ -230,7 +230,36 @@ Coverage states are part of the contract, not a UI detail:
 
 ---
 
-## 6. Code map
+## 6. Front-end surfaces
+
+The import flow is exposed on the capability route `/capabilities/csv-document-analytics`, whose page now renders the Studio CSV import workspace instead of the original scaffold.
+
+| Layer | Module | Responsibility |
+| --- | --- | --- |
+| Page | `src/features/capabilities/csv-document-analytics/CsvDocumentAnalyticsPage.tsx` | Mounts the workspace inside the capability shell (flag gate, audit banner) |
+| Workspace | `.../StudioCsvImportWorkspace.tsx` | Drop zone, file picker, window selector, package cards, merge result table, column reveal panel |
+| Import plan | `.../studioCsvImportSummary.ts` | Groups files into report packages and reports per-file shape, surface, priority metrics, mapped metric count, unmapped headers, warnings |
+| Column reveal | `src/services/analytics/masterTableColumnReveal.ts` | Decides which master columns can be filled from the current rows, and which an upload newly revealed |
+
+Uploads are written into the shared CSV store (`channelyticsState.csvFiles`, mirrored to `researchLabState`), which is the same store the master data tables and Performance Hub read from. An upload therefore feeds the master tables immediately rather than living only inside this page.
+
+Upload orchestration stays on the canonical path: `expandCsvAndZipFiles` expands a ZIP or file list, `buildCsvFilesWithTags` parses and tags each file, `getMasterRows(window, "hybrid", csvFiles)` produces the merged canonical rows, and `canonicalRowsToMasterTableRows` projects them into master table rows. The page performs no parsing or merging of its own.
+
+### 6.1 What the workspace shows
+
+1. **Organised packages.** One card per Studio export, with sibling files (table data, chart data, totals, retention) listed under the package they belong to, primary table data first.
+2. **Per-file classification.** Detected tag, category, report shape, content surface (Shorts, long-form, mixed), window, row and column counts, mapped metric count, and any unmapped Studio columns.
+3. **CSV-critical coverage.** Which of Stayed to watch, thumbnail CTR, impressions, and average percentage viewed the upload supplies, and in how many files.
+4. **Merge result.** For each CSV-critical metric: the contract authority, how many rows took the API value, how many took the CSV value, how many are missing, and coverage percentage of the inspected row set.
+5. **Column reveal.** Which master columns are fillable at the selected window, which of them this upload reveals, and which remain hidden. A CSV-only metric such as Stayed to watch appears here only once a Studio export supplies it.
+
+### 6.2 Column reveal contract
+
+`evaluateMasterColumnReveal` reads column identity from `MASTER_VIDEO_COLUMNS` in `src/services/performanceHubTableRegistry.ts` and checks each row for a renderable value against the column header, its aliases, its canonical metric key, and `__metricCells`. `0` counts as data; null, empty strings, `-`, `N/A`, and `==` do not. Identity columns (title, id, date, length, format) always stay visible. `diffMasterColumnReveal` reports the headers an import unlocked, which is how the UI can state that this upload revealed Stayed to watch rather than only that data exists.
+
+Because the reveal is driven by row values rather than by a static column list, a statistic arriving later - an API sync adding impressions, or a CSV upload adding Stayed to watch - makes its column appear without any manual column configuration.
+
+## 7. Code map
 
 | Concern | Module |
 | --- | --- |
@@ -245,11 +274,16 @@ Coverage states are part of the contract, not a UI detail:
 | API report matrix and fetching | `src/services/youtube/analyticsReportMatrix.ts`, `youtubeAnalyticsFetcher.ts`, `analyticsMetricSanitizer.ts` |
 | Server-side canonical sync | `src/services/canonicalSync/*` |
 | Reporting API CSV canonical ingest | `src/services/analytics/reportingCsvIngest.ts` |
+| Master column reveal | `src/services/analytics/masterTableColumnReveal.ts` |
+| CSV import workspace (UI) | `src/features/capabilities/csv-document-analytics/StudioCsvImportWorkspace.tsx` |
+| Import plan model (UI) | `src/features/capabilities/csv-document-analytics/studioCsvImportSummary.ts` |
 
-## 7. Verification
+## 8. Verification
 
 ```bash
 npx vitest run src/services/analytics/studio-csv
+npx vitest run src/services/analytics/masterTableColumnReveal.test.ts \
+  src/features/capabilities/csv-document-analytics
 npx vitest run src/services/analytics src/services/canonicalSync \
   src/services/__tests__/analyticsSelectors.masterVisibility.test.ts \
   src/services/__tests__/csvImportDetector.test.ts \
@@ -258,7 +292,7 @@ npx vitest run src/services/analytics src/services/canonicalSync \
 
 The `studio-csv` suite pins the behaviours this document promises: sub-1% CTR survives as 0.42, `0:42` becomes 42 seconds, `Stayed to watch (%)` maps to `stw` with CSV authority, missing columns stay unavailable instead of zero, non-Studio CSVs fall back to generic inference, and the audit reports which source won each CSV-critical metric.
 
-## 8. Known limits
+## 9. Known limits
 
 1. **Percent assumption.** Studio CSVs are assumed to be percent-scaled. A third-party CSV that writes fractions for percent columns will be under-scaled; such files are not Studio exports and should route through their own adapter.
 2. **Window mismatch.** A CSV covering a different range than the synced window is merged as-is; `analyticsWindow` is inferred from the filename, so a renamed export without a date hint lands in the lifetime window.
