@@ -371,6 +371,20 @@ export const rankChannelEvidenceVideos = (
   return Array.from(byId.values()).slice(0, limit)
 }
 
+/** First-run representative set: ten strongest performers plus ten newest uploads, deduplicated by video ID. */
+export const selectFirstRunCreatorVideos = (videos: OnboardingVideo[]): OnboardingVideo[] => {
+  const byPerformance = [...videos].sort((left, right) => performanceScore(right) - performanceScore(left))
+  const byRecency = [...videos].sort((left, right) =>
+    cleanText(right.publishedAt || right.uploadDate).localeCompare(cleanText(left.publishedAt || left.uploadDate)),
+  )
+  const selected = new Map<string, OnboardingVideo>()
+  ;[...byPerformance.slice(0, 10), ...byRecency.slice(0, 10)].forEach((video) => {
+    const id = cleanText(video.videoId || video.id)
+    if (id && !selected.has(id)) selected.set(id, video)
+  })
+  return Array.from(selected.values())
+}
+
 export const getBrainOnboardingGuardKey = (channelId: string | null): string =>
   `${GUARD_PREFIX}::${channelId || "unknown"}`
 
@@ -436,7 +450,7 @@ const buildEvidencePacket = (
     })
   }
 
-  const representativeVideos = rankChannelEvidenceVideos(videos, 120)
+  const representativeVideos = selectFirstRunCreatorVideos(videos)
   representativeVideos.forEach((video: OnboardingVideo, index: number) => {
     const videoId = cleanText(video.videoId || video.id) || `video-${index}`
     const title = cleanText(video.title)
