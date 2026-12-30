@@ -1,4 +1,4 @@
-import type { BrainAudienceEvidencePacket } from "../../types"
+import type { BrainAudienceAnalyticsEvidence, BrainAudienceEvidencePacket, BrainEvidenceItem } from "../../types"
 // src/services/brain/CreatorOnboardingProfileBuilder.ts
 // Two layers: deterministic facts (no LLM) -> LLM interpretation (structured, evidence-bound) -> validation -> fallback.
 import type { DeterministicAnalyticsInsight } from "./DeterministicAnalyticsInsights"
@@ -24,6 +24,7 @@ export interface ProfileVideoFact {
   publishedAt?: string
   format?: "short" | "long" | string
   views?: number
+  performanceScore?: number
   avgViewDurationSec?: number
   ctrPercent?: number
   impressions?: number
@@ -43,6 +44,10 @@ export interface ProfileBuilderInput {
   answers: GuidedAnswer[]                          // 2-6 onboarding answers
   questionText?: Record<string, string>            // questionId -> prompt, gives answers meaning
   knownEvidenceIds?: string[]                      // ids from ChannelEvidencePacket
+  evidenceItems?: BrainEvidenceItem[]
+  audienceAnalytics?: BrainAudienceAnalyticsEvidence[]
+  evidenceLimitations?: string[]
+  syncStatus?: string
   audienceEvidence?: BrainAudienceEvidencePacket | null
   gateway?: BrainJsonTaskRequest["gateway"]
   now?: () => string
@@ -80,7 +85,10 @@ export const computeDeterministicFacts = (input: ProfileBuilderInput, nowMs = Da
   const latest = dated.length ? Math.max(...dated.map(t)) : null
   const withViews = vids.filter(v => typeof v.views === "number") as (ProfileVideoFact & { views: number })[]
   const med = median(withViews.map(v => v.views))
-  const sorted = [...withViews].sort((a, b) => b.views - a.views)
+  const sorted = [...withViews].sort((a, b) =>
+    (Number.isFinite(b.performanceScore) ? b.performanceScore as number : b.views) -
+    (Number.isFinite(a.performanceScore) ? a.performanceScore as number : a.views),
+  )
   const recentVideos = [...dated].sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string)).slice(0, 10)
   const formatted = vids.filter(v => v.format)
 
@@ -145,6 +153,8 @@ export const PROFILE_RESPONSE_SCHEMA = {
 const buildEvidenceIndex = (input: ProfileBuilderInput, facts: DeterministicFacts) => {
   const ids = new Set<string>(input.knownEvidenceIds || [])
   input.videos.forEach(v => ids.add(`video:${v.videoId}`))
+  input.evidenceItems?.forEach(item => ids.add(item.id))
+  input.audienceAnalytics?.forEach(item => ids.add(item.id))
   input.findings.forEach(f => { ids.add(f.id); f.evidenceRefs.forEach(r => ids.add(r)) })
   input.answers.forEach(a => ids.add(`answer:${a.questionId}`))
   facts.trajectoryEvidence.forEach(r => ids.add(r))
@@ -203,6 +213,16 @@ export const buildCreatorOnboardingProfile = async (input: ProfileBuilderInput):
 
   const evidencePayload = {
     facts,
+    syncStatus: input.syncStatus || "unknown",
+    limitations: input.evidenceLimitations || [],
+    channelEvidence: (input.evidenceItems || []).slice(0, 80).map(item => ({
+      id: item.id, source: item.source, label: item.label, summary: item.summary,
+      confidence: item.confidence, videoId: item.videoId, observedAt: item.observedAt,
+    })),
+    audienceAnalytics: (input.audienceAnalytics || []).slice(0, 40).map(item => ({
+      id: item.id, source: item.source, label: item.label, summary: item.summary,
+      confidence: item.confidence, observedAt: item.observedAt,
+    })),
     findings: input.findings.map(f => ({ id: f.id, label: f.label, metric: f.metric, observedFact: f.observedFact, trend: f.trend, evidenceRefs: f.evidenceRefs, limitations: f.limitations })),
     videos: Array.from(new Map([...facts.topVideos, ...facts.recentVideos].map(video => [video.videoId, video])).values()),
     channel: { id: input.channelId, title: input.channelTitle, description: input.channelDescription?.slice(0, 600) },

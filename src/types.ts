@@ -1751,6 +1751,15 @@ export interface BrainEvidenceItem {
  observedAt: string
 }
 
+export interface BrainAudienceAnalyticsEvidence {
+ id: string
+ source: "demographics" | "geography" | "new_returning_viewers"
+ label: string
+ summary: string
+ confidence: BrainConfidenceLevel
+ observedAt: string
+}
+
 export interface ChannelEvidencePacket {
  id: string
  runId: string

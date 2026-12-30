@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { createGuidedState, advanceGuided, resumeGuided, recordAnswer, questionsComplete, setGuidedQuestions } from "../guidedOnboarding"
+import { createGuidedState, advanceGuided, resumeGuided, recordAnswer, questionsComplete, setGuidedQuestions, deserializeGuidedState } from "../guidedOnboarding"
 import { selectGuidedQuestions } from "../../../context/guidedQuestions"
 import { validateProfile } from "../../brain/CreatorOnboardingProfile"
 
@@ -40,10 +40,26 @@ describe("guided onboarding", () => {
     expect(selectGuidedQuestions([], 1).length).toBe(2)
     expect(selectGuidedQuestions([], 20).length).toBe(6)
   })
-  it("skips questions evidence already answers",
+  it("skips questions evidence already answers", () => {
     const q = selectGuidedQuestions([{ questionId: "primary_niche", confidence: "high" }])
     expect(q.find(x => x.id === "primary_niche")).toBeUndefined()
   })
+  it("restores only selected, well-formed questions and strips invalid report artifacts", () => {
+    const restored = deserializeGuidedState({
+      ...setGuidedQuestions(createGuidedState("connected", "2026-12-30T10:00:00Z", "UC123"), ["primary_goal", "ideal_viewer"]),
+      step: "questions",
+      questions: [
+        { questionId: "primary_goal", text: "What matters most?", chips: ["Growth"], evidenceIds: [] },
+        { questionId: "unknown", text: "Injected question", chips: [], evidenceIds: [] },
+      ],
+      artifacts: { profile: { injected: true }, gamePlan: { steps: [] } },
+    })
+    expect(restored?.questions).toHaveLength(1)
+    expect(restored?.questions?.[0].questionId).toBe("primary_goal")
+    expect(restored?.artifacts).toBeUndefined()
+    expect(restored?.channelId).toBe("UC123")
+  })
+
   it("tracks completion", () => {
     let s = setGuidedQuestions(createGuidedState("sample"), ["a", "b"])
     expect(questionsComplete(s)).toBe(false)

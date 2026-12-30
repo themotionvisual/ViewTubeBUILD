@@ -224,3 +224,34 @@ describe("accountFetch failure normalization", () => {
  // out of scope for this file. The snapshot tests above prove the
  // helper does the right thing.
 })
+
+
+describe("account snapshot onboarding context", () => {
+ it("preserves private guided onboarding progress returned by the account API", async () => {
+  const { ANONYMOUS_ACCOUNT_SNAPSHOT } = await import("./accountContracts")
+  const { normalizeAccountSnapshot } = await import("./accountCoordinator")
+  const guidedState = {
+   version: 1,
+   channelId: "UC123",
+   step: "questions",
+   mode: "connected",
+   syncStatus: "complete",
+   syncedCategories: ["video_metadata"],
+   questionIds: ["primary_goal", "ideal_viewer"],
+   answers: [{ questionId: "primary_goal", value: "Build a loyal audience", answeredAt: "2026-12-30T10:00:00.000Z" }],
+   profileId: null,
+   reportId: null,
+   updatedAt: "2026-12-30T10:00:00.000Z",
+  }
+  const snapshot = normalizeAccountSnapshot({
+   ...ANONYMOUS_ACCOUNT_SNAPSHOT,
+   viewtubeUserId: "user-1",
+   onboarding: {
+    status: "in_progress",
+    nextStep: "creator_conversation",
+    context: { guidedState },
+   },
+  })
+  expect(snapshot.onboarding.context?.guidedState).toEqual(guidedState)
+ })
+})
