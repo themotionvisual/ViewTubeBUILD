@@ -1,12 +1,11 @@
-// src/services/brain/CreatorOnboardingProfile.ts
 export type Confidence = "high" | "medium" | "low"
 export type Trajectory = "growing" | "flat" | "declining" | "recovering" | "insufficient_data"
 
 export interface ProfileClaim {
   text: string
-  evidenceIds: string[]      // required, non-empty
+  evidenceIds: string[]
   confidence: Confidence
-  isHypothesis: boolean      // true for inferred reasons/purpose
+  isHypothesis: boolean
 }
 
 export interface CreatorOnboardingProfile {
@@ -18,8 +17,8 @@ export interface CreatorOnboardingProfile {
   contentStyle: ProfileClaim
   audience: ProfileClaim
   goals: ProfileClaim
-  recentActivity: ProfileClaim[]       // what they did lately
-  inferredReasons: ProfileClaim[]      // why (always hypotheses)
+  recentActivity: ProfileClaim[]
+  inferredReasons: ProfileClaim[]
   trajectory: { label: Trajectory; claim: ProfileClaim }
   userCorrections: { field: string; value: string; at: string }[]
 }
@@ -27,26 +26,45 @@ export interface CreatorOnboardingProfile {
 export interface FirstReportStep {
   id: string
   title: string
-  studioTool: string          // e.g. "Studio > Content > Test & compare"
-  action: string              // concrete step
+  studioTool: string
+  action: string
   successMetric: string
   impact: 1 | 2 | 3
   effort: 1 | 2 | 3
   evidenceIds: string[]
-  insightId?: string          // maps to INITIAL_CREATOR_INSIGHT_DEFINITIONS
+  insightId?: string
 }
 
-export const validateProfile = (p: CreatorOnboardingProfile, known: Set<string>) => {
-  const claims = [p.creatorType, p.channel, p.contentStyle, p.audience, p.goals,
-    ...p.recentActivity, ...p.inferredReasons, p.trajectory.claim]
+/** Strictly validates profile claims against the evidence index supplied by the caller. */
+export const validateProfile = (profile: CreatorOnboardingProfile, known: Set<string>) => {
   const problems: string[] = []
-  for (const c of claims) {
-    if (!c.evidenceIds.length) problems.push(`no evidence: ${c.text.slice(0, 40)}`)
-    else if (c.evidenceIds.some(id => !known.has(id))) problems.push(`unknown evidence id: ${c.text.slice(0, 40)}`)
+  if (!profile || typeof profile !== "object") return { ok: false, problems: ["profile is not an object"] }
+  if (!profile.channelId?.trim()) problems.push("missing channel scope")
+  const claims = [
+    profile.creatorType, profile.channel, profile.contentStyle, profile.audience,
+    profile.goals, ...(profile.recentActivity || []), ...(profile.inferredReasons || []),
+    profile.trajectory?.claim,
+  ].filter(Boolean) as ProfileClaim[]
+  claims.forEach((item, index) => {
+    const label = item.text?.slice(0, 40) || "claim " + (index + 1)
+    if (!item.text?.trim()) problems.push("empty claim: " + label)
+    const ids = Array.isArray(item.evidenceIds) ? item.evidenceIds : []
+    if (!ids.length) problems.push("no evidence: " + label)
+    else if (ids.some(id => typeof id !== "string" || !known.has(id))) problems.push("unknown evidence id: " + label)
+    if (!["high", "medium", "low"].includes(item.confidence)) problems.push("invalid confidence: " + label)
+  })
+  ;(profile.inferredReasons || []).forEach(item => {
+    if (!item.isHypothesis) problems.push("reason must be hypothesis")
+    if (item.confidence === "high") problems.push("inferred reason cannot have high confidence")
+  })
+  if (profile.trajectory && !["growing", "flat", "declining", "recovering", "insufficient_data"].includes(profile.trajectory.label)) {
+    problems.push("invalid trajectory label")
   }
-  p.inferredReasons.forEach(c => { if (!c.isHypothesis) problems.push("reason must be hypothesis") })
   return { ok: problems.length === 0, problems }
 }
 
+/** Stable impact/effort ranking; malformed zero-effort values cannot divide by zero. */
 export const rankSteps = (steps: FirstReportStep[], limit = 5) =>
-  [...steps].sort((a, b) => (b.impact / b.effort) - (a.impact / a.effort)).slice(0, limit)
+  [...steps]
+    .sort((a, b) => (b.impact / Math.max(1, b.effort)) - (a.impact / Math.max(1, a.effort)) || a.id.localeCompare(b.id))
+    .slice(0, Math.max(0, Math.floor(limit)))
