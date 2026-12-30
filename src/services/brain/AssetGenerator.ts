@@ -469,10 +469,10 @@ export const generateAsset = async <TOutput>(input: {
   }
   const build = getContentBuild(request.contentBuildId)
   if (!build) throw new Error(`Provider dispatch denied: unknown ContentBuild ${request.contentBuildId}.`)
-  if (build.channelId !== request.channelId) {
-   throw new Error(`Provider dispatch denied: channel scope is missing or mismatched for ContentBuild ${build.id}.`)
+  if (build.channelId && build.channelId !== request.channelId) {
+   throw new Error(`Provider dispatch denied: channel scope mismatch for ContentBuild ${build.id}.`)
   }
-  if ((request.projectId || build.legacyProjectId) && build.legacyProjectId !== request.projectId) {
+  if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
   }
   assertContentBuildCapability(build, "generate")
