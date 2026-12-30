@@ -70,6 +70,7 @@ import {
 import { applyVtSyncPrivacyFilters } from "../features/vt-sync-local/adapters/privacyPolicy"
 import { getVtSyncSnapshot } from "../features/vt-sync-local/adapters/snapshot"
 import { resolveChannelConnectionSnapshot } from "../services/connectionState"
+import { readFirstRunCommentConsent } from "../services/onboarding/firstRunState"
 import type {
  ChannelBootPhase,
  ChannelIdentitySnapshot,
@@ -478,6 +479,7 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
      cache,
      vtSyncSnapshot: applyVtSyncPrivacyFilters(getVtSyncSnapshot()),
      source,
+     confirmCommentRead: readFirstRunCommentConsent(),
     })
     if (snapshot.toolContextPack) {
      await refreshToolContextPack(snapshot.toolContextPack.channelId)
