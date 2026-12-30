@@ -168,16 +168,6 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
  }
 }
 
-const normalizeActivity = (item: any): BrainAudienceEvidenceActivity => {
- const snippet = item?.snippet || {}
- return {
-  id: clean(item?.id) || `activity_${Math.random().toString(36).slice(2)}`,
-  type: clean(snippet.type || item?.kind) || "activity",
-  title: clean(snippet.title),
-  text: clean(snippet.description) || null,
-  publishedAt: clean(snippet.publishedAt) || null,
- }
-}
 
 export const collectBrainAudienceEvidenceWithYouTube = async (
  input: BrainAudienceEvidenceRequest & BrainAudienceEvidenceYouTubeClient,
@@ -201,20 +191,9 @@ export const collectBrainAudienceEvidenceWithYouTube = async (
    continue
   }
  }
+ // Community posts and general channel activities are deliberately not inferred from this endpoint.
+ // The supported producer for YouTube community-post reads has not been verified.
  const activities: BrainAudienceEvidenceActivity[] = []
- if (input.channelId) {
-  try {
-   const response = await input.requestYouTube("activities", {
-    part: "snippet,contentDetails",
-    channelId: input.channelId,
-    maxResults: activityCap,
-   })
-   const items = Array.isArray((response as any)?.items) ? (response as any).items : []
-   activities.push(...items.slice(0, activityCap).map(normalizeActivity))
-  } catch {
-   // Best-effort read path only. Coverage is recorded internally.
-  }
- }
  return buildBrainAudienceEvidencePacket({
   ...input,
   comments,
