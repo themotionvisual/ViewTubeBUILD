@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { createGuidedState, advanceGuided, resumeGuided, recordAnswer, questionsComplete } from "../guidedOnboarding"
+import { createGuidedState, advanceGuided, resumeGuided, recordAnswer, questionsComplete, setGuidedQuestions } from "../guidedOnboarding"
 import { selectGuidedQuestions } from "../../../context/guidedQuestions"
 import { validateProfile } from "../../brain/CreatorOnboardingProfile"
 
@@ -45,10 +45,23 @@ describe("guided onboarding", () => {
     expect(q.find(x => x.id === "primary_niche")).toBeUndefined()
   })
   it("tracks completion", () => {
-    let s = { ...createGuidedState("sample"), questionIds: ["a"] }
+    let s = setGuidedQuestions(createGuidedState("sample"), ["a", "b"])
     expect(questionsComplete(s)).toBe(false)
-    s = recordAnswer(s, { questionId: "a", value: "x", answeredAt: "t" })
+    s = recordAnswer(s, { questionId: "a", value: "x", answeredAt: "2026-12-30T10:00:00Z" })
+    expect(questionsComplete(s)).toBe(false)
+    s = recordAnswer(s, { questionId: "b", value: "y", answeredAt: "2026-12-30T10:01:00Z" })
     expect(questionsComplete(s)).toBe(true)
+  })
+  it("merges answers and sync coverage when resuming across devices", () => {
+    const server = { ...createGuidedState("connected"), step: "questions" as const, questionIds: ["a", "b"], answers: [{ questionId: "a", value: "server answer", answeredAt: "2026-12-30T09:00:00Z" }], syncedCategories: ["channel_metadata"] }
+    const local = { ...createGuidedState("connected"), step: "questions" as const, questionIds: ["a", "b"], answers: [{ questionId: "b", value: "local answer", answeredAt: "2026-12-30T09:01:00Z" }], syncedCategories: ["video_metadata"], updatedAt: "2026-12-30T09:01:00Z" }
+    const resumed = resumeGuided(server, local)!
+    expect(resumed.answers.map(answer => answer.questionId).sort()).toEqual(["a", "b"])
+    expect(resumed.syncedCategories.sort()).toEqual(["channel_metadata", "video_metadata"])
+  })
+  it("rejects answers for questions outside the selected set", () => {
+    const state = setGuidedQuestions(createGuidedState("sample"), ["a", "b"])
+    expect(() => recordAnswer(state, { questionId: "other", value: "x", answeredAt: "2026-12-30T10:00:00Z" })).toThrow()
   })
   it("rejects claims without evidence", () => {
     const c = { text: "x", evidenceIds: [], confidence: "low" as const, isHypothesis: false }
