@@ -782,3 +782,12 @@ This is how it becomes genuinely integrated rather than another isolated Studio 
 **Architectural priority:** finish the existing system by connecting existing code and contracts before creating new infrastructure. The existing metadata generation strategy, Brain context broker, evidence resolver, creator StyleProfile, Asset Engine and Publishing Package projection are the foundation.
 
 The specification describes the target product and design; it does not assert that the screens or integrations are already implemented.
+
+
+## Implementation control — PR 1 review and request scope
+
+PR 1 is the first executable slice of the five-PR completion roadmap. Its shared contract must distinguish field-scoped and package-scoped requests, operation type, target field, and relevant canonical identities/revisions while preserving existing `SeoResult` consumers. Field actions must request and validate only their target field and must preserve unrelated manual edits.
+
+**Eligibility invariant:** `needs_review` is diagnostic-only. Findings remain available in the trace/receipt, but blocked output cannot become a selectable candidate, versioned candidate asset, complete package option, or handoff. Failed generation/repair, malformed output and stale context are likewise ineligible. Only `delivered` and `delivered_with_warnings` can be promoted; warnings remain visible.
+
+The initial PR 1 code slice adds a shared eligibility assertion in `creatorAssets.ts` and enforces it in Video Publisher and Metadata Master before consuming generated output. This is not completion of PR 1: targeted field generation, scope-aware validation, stale-revision checks and auditing every promotion/handoff boundary remain merge requirements. See `IMPLEMENTATION_PLAN.md` for the detailed implementation record and merge gate.
