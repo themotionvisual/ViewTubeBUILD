@@ -100,6 +100,8 @@ export const validatePromptRegistry = (registry, rootDir = ROOT) => {
     const literalPromptVersionDeclared =
       source.includes('promptVersion: "' + entry.id + '"') ||
       source.includes("promptVersion: '" + entry.id + "'");
+    // Some governed strategies intentionally specialize one source factory into
+    // several field-specific prompt versions; the registry records that template.
     const patternedPromptVersionDeclared = Boolean(
       entry.promptVersionPattern &&
       source.includes("promptVersion: \`" + entry.promptVersionPattern + "\`")
