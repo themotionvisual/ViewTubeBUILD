@@ -31,6 +31,13 @@ export interface GenerationContextManifest {
  projectId: string | null
  channelId: string | null
  toolId: string
+ scope?: GenerationScope
+ operationType?: GenerationOperationType
+ targetField?: string | null
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  requestedSlots: string[]
  selectedAssetIds: string[]
  sourceAssetIds: string[]
@@ -56,6 +63,10 @@ export interface GenerationRequest {
  operationType?: GenerationOperationType
  /** Exact metadata field for field-scoped operations. */
  targetField?: string | null
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  operation: string
  targetSlot: string
  mode: GenerationMode
@@ -159,6 +170,10 @@ export const prepareGenerationRequest = (input: {
  scope?: GenerationScope
  operationType?: GenerationOperationType
  targetField?: string | null
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  operation: string
  targetSlot: string
  mode: GenerationMode
@@ -209,6 +224,13 @@ export const prepareGenerationRequest = (input: {
   projectId,
   channelId,
   toolId: input.toolId,
+  ...(input.scope ? { scope: input.scope } : {}),
+  ...(input.operationType ? { operationType: input.operationType } : {}),
+  ...(input.targetField !== undefined ? { targetField: input.targetField } : {}),
+  ...(input.videoPackageId ? { videoPackageId: input.videoPackageId } : {}),
+  ...(input.videoPackageVersion !== undefined ? { videoPackageVersion: input.videoPackageVersion } : {}),
+  ...(input.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: input.videoPackageContentBuildRevision } : {}),
+  ...(input.videoId ? { videoId: input.videoId } : {}),
   requestedSlots,
   selectedAssetIds: unique(
    Object.values(context.selectedAssets).map((asset) => asset?.id),
@@ -234,6 +256,10 @@ export const prepareGenerationRequest = (input: {
   ...(input.scope ? { scope: input.scope } : {}),
   ...(input.operationType ? { operationType: input.operationType } : {}),
   ...(input.targetField !== undefined ? { targetField: input.targetField } : {}),
+  ...(input.videoPackageId ? { videoPackageId: input.videoPackageId } : {}),
+  ...(input.videoPackageVersion !== undefined ? { videoPackageVersion: input.videoPackageVersion } : {}),
+  ...(input.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: input.videoPackageContentBuildRevision } : {}),
+  ...(input.videoId ? { videoId: input.videoId } : {}),
   operation: input.operation,
   targetSlot: input.targetSlot,
   mode: input.mode,
