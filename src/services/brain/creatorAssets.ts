@@ -259,7 +259,7 @@ export const assertVideoPackageIdentityCurrent = (input: {
   || current.version !== input.videoPackageVersion
   || (input.videoPackageContentBuildRevision !== undefined
    && current.contentBuildRevision !== input.videoPackageContentBuildRevision)
-  || (input.videoId && current.videoId && current.videoId !== input.videoId)
+  || (input.videoId && current.videoId !== input.videoId)
  ) {
   throw new Error("Metadata generation context is stale: the active Video Package identity or revision changed. Refresh the package and try again.")
  }
@@ -282,10 +282,10 @@ export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord,
   }
   const build = getContentBuild(record.contentBuildId)
   if (!build) throw new Error("Metadata generation context is stale: the ContentBuild no longer exists.")
-  if (build.channelId && build.channelId !== record.channelId) {
-   throw new Error("Metadata generation context is stale: the channel identity changed.")
+  if (build.channelId !== record.channelId) {
+   throw new Error("Metadata generation context is stale: the channel identity is missing or changed.")
   }
-  if (record.projectId && build.legacyProjectId && record.projectId !== build.legacyProjectId) {
+  if (record.projectId && build.legacyProjectId !== record.projectId) {
    throw new Error("Metadata generation context is stale: the Project identity changed.")
   }
   if (build.revision !== record.contextRevision) {
