@@ -372,3 +372,413 @@ Do not optimize one metric at the expense of viewer satisfaction or trust.
 ## 20. Operating rule
 
 Before any implementation: inspect current canonical authorities, search Task Index for existing task IDs, classify work as continuation/expansion/duplicate/new, identify the owning code and tests, then implement the smallest end-to-end vertical slice. Preserve prior documents and provenance. Report verified facts separately from design proposals and remaining unknowns.
+
+
+---
+
+# Product & Experience Specification — The Metadata Intelligence Command Center
+
+**Added:** 2026-12-30  
+**Purpose:** Preserve the complete product vision, interaction model, integration design and creator experience brief developed for the Metadata Intelligence domain.  
+**Status:** Product/design specification; described capabilities are target-state requirements, not claims of existing implementation.
+
+## 1. Product vision
+
+Metadata Intelligence is ViewTube's unified AI-powered publishing intelligence system. It helps YouTube creators understand their content, identify its strongest audience and discovery opportunities, develop compelling creative strategies, generate coordinated metadata packages, publish confidently, and learn from actual performance.
+
+It combines the capabilities of a YouTube strategist, SEO researcher, creative director, thumbnail consultant, metadata specialist, channel analyst, and publishing assistant into one connected experience.
+
+Its purpose is not simply to generate more titles or descriptions. Its purpose is to improve the entire process through which a video is positioned, discovered, selected, watched, and connected to the rest of a channel.
+
+The system should help creators answer five essential questions:
+
+1. What makes this video valuable and interesting?
+2. Who is most likely to want to watch it?
+3. How should it be positioned to attract those viewers?
+4. What complete publishing package gives it the strongest opportunity?
+5. What can we learn after publication to improve the next video?
+
+The system should be powerful enough for professional creator teams while remaining understandable and useful to an independent creator.
+
+## 2. The central experience
+
+Metadata Intelligence is a dedicated domain within Studio Hub, accessible as a first-class workspace and integrated throughout the rest of ViewTube.
+
+It has two complementary modes:
+
+- **Strategic Workspace:** research, planning, generation, comparison, evaluation and learning.
+- **Publishing Workspace:** prepare, edit, approve and hand off the selected package to Video Publisher or Video Manager.
+
+The creator retains the ability to work manually. AI is an intelligent assistant, not a requirement or an authority over creator decisions.
+
+## 3. Main interface and navigation
+
+The primary Metadata Intelligence screen is a sophisticated, information-dense creator workspace with a clear visual hierarchy.
+
+### Global workspace header
+
+Show:
+
+- Current project and video identity.
+- Connected YouTube channel.
+- ContentBuild and package status.
+- Current publishing stage.
+- Last context and analytics refresh.
+- AI generation status and usage where relevant.
+
+The user should always understand which video, project, channel and package they are working with.
+
+### Primary navigation
+
+**Overview**
+- Video readiness and metadata health.
+- Recommended strategy.
+- Important research findings.
+- Strongest package candidate.
+- Outstanding decisions and actions.
+- Publishing readiness.
+
+**Strategy & Research**
+- Audience and viewer intent.
+- Topic and keyword opportunities.
+- Research dossier.
+- Competitor and comparable-video analysis.
+- Creative styles and positioning.
+- Evidence and confidence.
+
+**Package Studio**
+- Complete metadata package generation.
+- Multiple strategic concepts.
+- Title and thumbnail pairing.
+- Descriptions, tags, chapters and other publishing fields.
+- Editing, alternatives, refinement and comparison.
+- Package scoring and selection.
+
+**Visual Creative**
+- Thumbnail concepts.
+- Image and asset generation.
+- Composition and visual hierarchy.
+- Title–thumbnail alignment.
+- Asset Engine integration.
+- Thumbnail variants and testing.
+
+**Performance Intelligence**
+- Impressions and click-through rate.
+- Views and traffic sources.
+- Audience retention.
+- New versus returning viewers where available.
+- Historical comparisons.
+- Optimization recommendations.
+
+**History & Learning**
+- Generated and published package versions.
+- Manual changes.
+- AI recommendations.
+- Publication events.
+- Performance outcomes.
+- Learned channel patterns and strategy history.
+
+## 4. Intelligent generation workflow
+
+### Stage A — Understand the video
+
+Automatically retrieve relevant information from the existing ContentBuild and canonical Video Package.
+
+Inputs include:
+- Video topic and premise.
+- Script and transcript.
+- Actual video or relevant visual assets.
+- Content analysis.
+- Key subjects, events, people, places and terminology.
+- Intended audience and creator objectives.
+- Existing metadata and publishing decisions.
+
+Gemini first produces a concise understanding of the video's strongest selling points, factual boundaries and distinctive value.
+
+### Stage B — Understand the opportunity
+
+Combine the video's content with channel and audience intelligence.
+
+Retrieve:
+- Creator profile and voice.
+- Channel profile and channel context.
+- Audience characteristics and interests.
+- Relevant channel history.
+- Historical metadata performance.
+- Available YouTube analytics.
+- Relevant evidence and research.
+- Comparable public videos and topic trends.
+
+Identify possible search, browse, suggested-video, audience and positioning opportunities. Distinguish actual evidence from hypotheses. Do not represent predictions as guaranteed outcomes.
+
+### Stage C — Develop creative strategies
+
+Before generating individual fields, develop several different complete packaging strategies.
+
+Each strategy defines:
+- Target viewer.
+- Primary objective.
+- Central creative angle.
+- Desired emotional or intellectual response.
+- Title approach.
+- Thumbnail concept.
+- Description positioning.
+- Search terminology.
+- Supporting metadata approach.
+- Risks and factual limitations.
+
+The creator can select a strategy or ask Gemini to explore more alternatives.
+
+### Stage D — Generate complete packages
+
+Generate several coherent packages, not disconnected lists of titles and descriptions.
+
+Every package should include relevant publishing fields:
+- Title.
+- Thumbnail concept and associated asset.
+- Description.
+- Tags.
+- Chapters and timestamps.
+- Category.
+- Playlist recommendations.
+- Relevant location and other applicable metadata.
+- Supporting community or pinned-comment copy when requested.
+
+The system should generate different approaches, such as documentary, suspenseful, curiosity-driven, educational, authoritative, cinematic, historical, provocative and search-focused.
+
+Creator voice, creative style and generation purpose remain separate controls.
+
+### Stage E — Evaluate and rank
+
+Evaluate packages using multiple independent dimensions:
+- Factual accuracy.
+- Content alignment.
+- Audience relevance.
+- Search relevance.
+- Browse appeal.
+- Title clarity.
+- Thumbnail strength.
+- Title–thumbnail coherence.
+- Description quality.
+- Keyword relevance.
+- Novelty and differentiation.
+- Creator voice alignment.
+- Evidence strength.
+- Risk of misleading expectations.
+
+Show explanations for recommendations, not just unexplained scores.
+
+Allow the creator to compare packages and choose the final direction.
+
+### Stage F — Approve and publish
+
+Once selected, the package becomes the approved publishing version. Pass it to the existing Video Publisher workflow, preserving canonical ContentBuild, package identity and publication state.
+
+Do not create a competing publishing engine.
+
+## 5. Gemini intelligence system
+
+Gemini is the primary creative and reasoning engine, coordinated through the existing AI Brain and governed model infrastructure.
+
+Its specialist responsibilities are:
+1. Content understanding.
+2. Context and evidence planning.
+3. Audience and search-intent analysis.
+4. Topic and positioning research.
+5. Creative strategy development.
+6. Complete metadata generation.
+7. Thumbnail concept development.
+8. Package evaluation.
+9. Factual and consistency validation.
+10. Performance analysis and optimization recommendations.
+
+Each operation uses structured inputs and outputs, identifiable prompt versions, model attribution and recorded provenance.
+
+Extend the existing specialist video-publisher SEO strategy and AssetGenerator architecture rather than replacing them.
+
+## 6. Intelligence connections
+
+Metadata Intelligence consumes existing ViewTube capabilities through their established interfaces.
+
+### AI Brain
+- Coordinates specialist tasks.
+- Retrieves relevant creator and channel context.
+- Constructs generation context.
+- Selects models and prompts.
+- Records operations and provenance.
+- Makes intelligence available throughout Studio Hub.
+
+### Evidence Intelligence
+- Retrieves video-specific facts and sources.
+- Scores relevance and confidence.
+- Distinguishes verified facts from inference.
+- Supplies evidence to generation and evaluation.
+- Records which evidence supports important recommendations.
+
+### Channel Profile and Channel Context
+- Supplies channel identity, niche, audience, goals, creator preferences and channel positioning.
+- Identifies missing or contradictory context.
+- Improves recommendations as the channel profile evolves.
+
+### YouTube Account Integration
+- Uses the authenticated channel connection.
+- Retrieves authorized channel, video and analytics information.
+- Associates publishing actions with the correct channel.
+- Preserves account permissions and approval boundaries.
+
+### ContentBuild and Asset Engine
+- Supplies authoritative content and source assets.
+- Connects generated thumbnail and creative assets to the correct project.
+- Maintains associations between assets, metadata and package versions.
+
+### Content Analysis
+- Identifies the video's strongest facts, moments, narrative structure and audience-relevant themes.
+- Provides insights for package creation and post-publication review.
+
+### Video Publisher
+- Receives the approved new-video package.
+- Handles publishing configuration, review and publication.
+
+### Video Manager
+- Applies the same intelligence to already-published videos.
+- Supports carefully reviewed metadata changes and optimization.
+
+### Analytics and History
+- Associates published package versions with subsequent outcomes.
+- Makes performance evidence available to future generation and strategy decisions.
+
+## 7. Visual design direction
+
+The interface should feel like a professional creator operating system rather than a conventional AI chatbot.
+
+Use the existing ViewTube and Studio Controls design language, canonical primitives, sizing rules, typography, controls and shared components. Avoid creating a second design system.
+
+Emphasize:
+- Strong information hierarchy.
+- Compact, readable data presentation.
+- Clear section organization.
+- Consistent split controls and field geometry.
+- Reusable elements and compositions.
+- Precise status indicators.
+- Minimal unnecessary decoration.
+- Responsive layouts for desktop and mobile.
+
+The most important screen is the **Package Studio**. Its central region shows complete creative package candidates in a comparison-oriented workspace. Each candidate communicates its strategy, title, thumbnail, description opening and evaluation results without requiring navigation through unrelated tools.
+
+Selecting a candidate opens its complete editable package. The creator can refine one field, regenerate selected fields, or regenerate the entire package while preserving the chosen strategy and relevant context.
+
+## 8. Performance and learning
+
+After publication, the system continues working.
+
+Monitor available YouTube performance information and compare results against the exact package version that was published.
+
+Help distinguish:
+- Low impressions from weak click-through performance.
+- Strong click-through from weak retention.
+- Search discovery from browse and suggested-video discovery.
+- Audience mismatch from packaging problems.
+- Temporary fluctuations from meaningful performance patterns.
+
+Recommend specific actions only when sufficient evidence exists.
+
+Where YouTube's available experimentation capabilities permit, support controlled title and thumbnail experiments. Historical learning must be contextual: a successful title pattern for one topic must not automatically become a rule for every video.
+
+## 9. Technical and architectural principles
+
+Reuse existing canonical ViewTube architecture:
+
+- Project owns project identity.
+- ContentBuild owns source content and content identity.
+- The canonical Video Package owns the structured video package.
+- Asset Engine owns generated assets and variants.
+- Publishing Package represents the approved publication package and its versions.
+- Video Publisher owns new-video publishing.
+- Video Manager owns already-published video changes.
+- AI Brain coordinates intelligence.
+- Evidence Intelligence supplies grounded context.
+- Analytics remains the measurement authority.
+- History preserves immutable provenance and events.
+- Toolbox and Studio Controls provide the shared UI system.
+
+Do not introduce a competing metadata database, separate channel profile, duplicate analytics store or independent AI orchestration layer.
+
+Use the existing Gemini credentials arrangement and governance unless a separate change is explicitly approved.
+
+Every state-changing operation must be auditable. Publication and changes to live videos require the appropriate user approval.
+
+## 10. Exceptional end-to-end experience
+
+A creator opens a video project. ViewTube already understands the video, its assets, the channel, its audience and relevant history.
+
+Metadata Intelligence identifies the video's strongest opportunity, explains the reasoning and proposes several distinctive strategies.
+
+Gemini generates complete packages. The system evaluates them, checks factual accuracy, aligns thumbnails and titles, and identifies the strongest alternatives.
+
+The creator compares the options, makes adjustments and approves a package.
+
+Video Publisher takes over and publishes it.
+
+After publication, Metadata Intelligence monitors performance, identifies opportunities and records what was learned.
+
+That learning improves the next video.
+
+The result is a continuous publishing intelligence system that becomes more useful as the creator uses ViewTube.
+
+## 11. Definition of success
+
+A successful implementation should:
+- Reduce the time required to prepare high-quality publishing packages.
+- Produce more accurate and distinctive metadata.
+- Improve the consistency of title and thumbnail concepts.
+- Make channel and video intelligence available across Studio Hub.
+- Give creators clear reasons for AI recommendations.
+- Improve the quality of publishing decisions.
+- Connect publication history to actual performance.
+- Make the system progressively more knowledgeable about each channel.
+- Preserve creator control and existing application architecture.
+
+**Ultimate vision:** ViewTube should not merely help creators upload videos. It should help them make better publishing decisions, reach the right audiences and continuously improve their ability to grow their channels.
+
+## 12. Signature product experiences
+
+Three experiences should define the product:
+
+### A. Opportunity Briefing
+Before generation, show the creator what makes this particular video worth clicking on, who it should reach, and which positioning opportunities have evidence behind them.
+
+### B. Package Studio
+Compare complete strategies side by side. This is the signature experience: a creator choosing between fully developed publishing concepts, not scrolling through 30 AI-generated titles.
+
+### C. Growth Intelligence Loop
+Connect published packages to actual performance, identify what needs attention, and use validated learning to make future recommendations more relevant.
+
+## 13. Competitive capability benchmarks
+
+The following products were identified as useful capability references, not mandatory dependencies:
+
+- **TubeIQ** — channel DNA, competitor outliers and evidence-backed topic opportunities. https://tubeiq.org
+- **Thumbalyze** — thumbnail evaluation, visual suggestions and mobile readability. https://www.thumbalyze.com
+- **TitleGen** — channel-aligned titles, descriptions, tags and timestamps. https://titlegen.ai
+- **Viewlytics** — channel diagnostics, CTR patterns and prioritized recommendations. https://www.viewlytics.co.in
+
+The objective is to deliver useful capabilities through ViewTube's existing systems wherever possible, rather than introduce unnecessary external dependencies.
+
+## 14. Product decision: a destination and a capability
+
+Metadata Intelligence is both a dedicated destination and a shared capability.
+
+It has its own sophisticated workspace, but its intelligence appears contextually wherever creators work:
+
+- ContentBuild: discover the strongest content angle.
+- Asset Engine: develop the visual packaging.
+- Video Publisher: prepare and approve the package.
+- Video Manager: improve existing videos.
+- AI Brain: understand and coordinate.
+- Analytics: learn and recommend.
+
+This is how it becomes genuinely integrated rather than another isolated Studio Hub page.
+
+**Architectural priority:** finish the existing system by connecting existing code and contracts before creating new infrastructure. The existing metadata generation strategy, Brain context broker, evidence resolver, creator StyleProfile, Asset Engine and Publishing Package projection are the foundation.
+
+The specification describes the target product and design; it does not assert that the screens or integrations are already implemented.
