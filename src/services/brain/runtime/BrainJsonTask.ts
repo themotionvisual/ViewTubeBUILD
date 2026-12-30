@@ -125,8 +125,8 @@ export const runBrainJsonTask = async <T = unknown>(
     systemInstruction,
     responseSchema: request.responseSchema,
     capability: request.capability,
-    model: request.model,
-    generation: request.generation,
+    ...(request.model ? { model: request.model } : {}),
+    ...(request.generation ? { generation: request.generation } : {}),
     history: [],
   })
 
