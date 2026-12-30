@@ -250,15 +250,25 @@ export const assertVideoPackageIdentityCurrent = (input: {
 }): void => {
  const hasPackageIdentity = Boolean(input.videoPackageId) || input.videoPackageVersion !== undefined
  if (!hasPackageIdentity) return
- if (!input.projectId || !input.videoPackageId || input.videoPackageVersion === undefined) {
-  throw new Error("Metadata generation requires a complete Video Package identity and version.")
+ if (!input.projectId
+  || !input.contentBuildId
+  || !input.videoPackageId
+  || input.videoPackageVersion === undefined
+  || input.videoPackageContentBuildRevision === undefined
+ ) {
+  throw new Error("Metadata generation requires the complete Project, ContentBuild and Video Package identity/revisions.")
  }
+ const build = getContentBuild(input.contentBuildId)
  const current = findVideoPackageByProject(input.projectId, input.contentBuildId)
- if (!current
+ if (!build
+  || build.legacyProjectId !== input.projectId
+  || build.revision !== input.videoPackageContentBuildRevision
+  || !current
   || current.id !== input.videoPackageId
+  || current.projectId !== input.projectId
+  || current.contentBuildId !== input.contentBuildId
   || current.version !== input.videoPackageVersion
-  || (input.videoPackageContentBuildRevision !== undefined
-   && current.contentBuildRevision !== input.videoPackageContentBuildRevision)
+  || current.contentBuildRevision !== input.videoPackageContentBuildRevision
   || (input.videoId && current.videoId !== input.videoId)
  ) {
   throw new Error("Metadata generation context is stale: the active Video Package identity or revision changed. Refresh the package and try again.")
