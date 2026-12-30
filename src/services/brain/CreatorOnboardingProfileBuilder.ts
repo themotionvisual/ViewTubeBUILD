@@ -71,9 +71,9 @@ const median = (xs: number[]) => {
 
 export const computeDeterministicFacts = (input: ProfileBuilderInput, nowMs = Date.now()): DeterministicFacts => {
   const vids = input.videos
-  const dated = vids.filter(v => v.publishedAt && !Number.isNaN(Date.parse(v.publishedAt)))
+  const dated = vids.filter(v => v.publishedAt && !Number.isNaN(Date.parse(v.publishedAt)) && Date.parse(v.publishedAt) <= nowMs)
   const t = (v: ProfileVideoFact) => Date.parse(v.publishedAt as string)
-  const last30 = dated.filter(v => nowMs - t(v) <= 30 * DAY).length
+  const last30 = dated.filter(v => nowMs - t(v) >= 0 && nowMs - t(v) <= 30 * DAY).length
   const prev30 = dated.filter(v => nowMs - t(v) > 30 * DAY && nowMs - t(v) <= 60 * DAY).length
   const latest = dated.length ? Math.max(...dated.map(t)) : null
   const withViews = vids.filter(v => typeof v.views === "number") as (ProfileVideoFact & { views: number })[]
