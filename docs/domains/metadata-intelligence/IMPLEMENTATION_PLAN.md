@@ -249,3 +249,40 @@ Parallelize only independent audits or documentation/test inventory. Do not para
 - Focused tests, typecheck/build, architecture audits and real UI journeys pass.
 - Task Index status and completion claims are updated only with evidence under Task Authority.
 - A final receipt records exact branch/commit, files, tests, UI evidence, PRs and remaining limitations.
+
+
+## PR 1 — Enforce review and request scope (implementation record)
+
+**Branch:** `feature/metadata-pr1-review-scope-2026-12-30`  
+**Status:** In progress; do not merge until the full PR 1 gate below is satisfied.
+
+### Required contract
+Extend the shared metadata request/result contract with:
+- `scope: "field" | "package"`;
+- operation type (generate/refine/repair, using the existing operation vocabulary where available);
+- requested field for field-scoped work;
+- applicable Project, ContentBuild, Video Package and context revisions/identities.
+
+Keep legacy `SeoResult` consumers source-compatible. Field-scoped requests must instruct and validate only the requested field, must not silently fall back to package generation, and must preserve unrelated/manual edits. Package-scoped requests may produce coordinated complete candidates.
+
+### Review eligibility rule
+`needs_review` is diagnostic-only. Its findings remain visible in the trace/receipt, but its output must not enter selectable candidate state, versioned candidate assets, complete package options or handoffs. Failed generation, failed repair, malformed output and stale identity/revision context are also ineligible. Only `delivered` and `delivered_with_warnings` may proceed, with warnings retained for display.
+
+### Initial implementation in this branch
+- Added `assertMetadataGenerationSelectable` in `src/services/brain/creatorAssets.ts`.
+- Applied the gate before Publisher consumes generated output in `src/views/VideoPublisher.tsx`.
+- Applied the same gate before Metadata Master creates package options in `src/views/MetadataMaster.tsx`.
+- Added `creatorAssets.reviewGate.test.ts` for delivered, warning, needs-review and failed states.
+
+This is the first safety slice only. It does **not** yet complete field/package request scope, targeted-field schema/validation, stale-context revalidation, or all candidate/handoff entry points. Those remain required before merge.
+
+### Remaining PR 1 work
+1. Add the backwards-compatible request/result scope and operation contract at the shared AssetGenerator boundary.
+2. Implement genuinely field-targeted prompts/output validation; do not generate a full SEO package and filter it afterward.
+3. Ensure Publisher field actions call only the targeted field and preserve all unrelated/manual working values.
+4. Audit candidate creation, versioned asset persistence, complete-set creation and handoff consumers so review-ineligible records are blocked at every boundary, not only the two primary views.
+5. Ensure repair failure, malformed output and stale ContentBuild/context revisions remain diagnostic and cannot be promoted.
+6. Add regression tests for package action traceability, targeted field requests, manual edit preservation, malformed output, failed repair, stale context and Metadata Master parity.
+
+### PR 1 merge gate
+One Publisher package action yields traceable eligible candidates; one field action requests only that field; malformed output, failed repair and stale context cannot become selectable candidates or handoffs; Metadata Master enforces the same eligibility rule. Existing `SeoResult` consumers remain compatible. Run focused tests and the repository's required CI checks before merge.
