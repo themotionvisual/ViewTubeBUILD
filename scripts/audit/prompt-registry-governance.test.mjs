@@ -116,5 +116,6 @@ test("the checked-in prompt registry passes source, symbol, alias and strategy c
   assert.deepEqual(result.issues, []);
   assert.equal(result.summary.legacyPromptConstantCount, 49);
   assert.equal(result.summary.geminiExportCount, 74);
-  assert.equal(result.summary.assetStrategyFileCount, 7);
+  assert.equal(result.summary.assetStrategyFileCount, 8);
+  assert.ok(registry.governedAssetStrategies.some((entry) => entry.id === "publisher-metadata-field-v1"));
 });
