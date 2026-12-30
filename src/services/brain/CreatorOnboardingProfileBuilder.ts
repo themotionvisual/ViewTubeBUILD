@@ -13,7 +13,7 @@ import {
 } from "./CreatorOnboardingProfile"
 import type { GuidedAnswer } from "../onboarding/guidedOnboarding"
 import { PROFILE_SYSTEM } from "./onboarding/OnboardingPrompts"
-import { createOnboardingGateway } from "./onboarding/onboardingGeminiConfig"
+import { createOnboardingGateway, ONBOARDING_GENERATION_SETTINGS, ONBOARDING_GEMINI_MODEL } from "./onboarding/onboardingGeminiConfig"
 
 export const PROFILE_PROMPT_VERSION = "creator-onboarding-profile-v1"
 
@@ -25,6 +25,11 @@ export interface ProfileVideoFact {
   views?: number
   avgViewDurationSec?: number
   ctrPercent?: number
+  impressions?: number
+  comments?: number
+  likes?: number
+  description?: string
+  thumbnailUrl?: string
   tags?: string[]
 }
 
@@ -49,6 +54,7 @@ export interface DeterministicFacts {
   daysSinceLastUpload: number | null
   medianViews: number | null
   topVideos: ProfileVideoFact[]
+  recentVideos: ProfileVideoFact[]
   bottomVideos: ProfileVideoFact[]
   outliers: { videoId: string; multipleOfMedian: number }[]
   trajectory: Trajectory
@@ -73,6 +79,7 @@ export const computeDeterministicFacts = (input: ProfileBuilderInput, nowMs = Da
   const withViews = vids.filter(v => typeof v.views === "number") as (ProfileVideoFact & { views: number })[]
   const med = median(withViews.map(v => v.views))
   const sorted = [...withViews].sort((a, b) => b.views - a.views)
+  const recentVideos = [...vids].filter(v => v.publishedAt && !Number.isNaN(Date.parse(v.publishedAt))).sort((a, b) => Date.parse(b.publishedAt as string) - Date.parse(a.publishedAt as string)).slice(0, 10)
   const formatted = vids.filter(v => v.format)
 
   // Trajectory comes only from validated deterministic findings on views/watch time.
@@ -92,7 +99,8 @@ export const computeDeterministicFacts = (input: ProfileBuilderInput, nowMs = Da
     uploadsPrev30d: prev30,
     daysSinceLastUpload: latest === null ? null : Math.floor((nowMs - latest) / DAY),
     medianViews: med,
-    topVideos: sorted.slice(0, 5),
+    topVideos: sorted.slice(0, 10),
+    recentVideos,
     bottomVideos: sorted.slice(-3),
     outliers: med ? sorted.filter(v => v.views >= med * 3).slice(0, 5).map(v => ({ videoId: v.videoId, multipleOfMedian: Math.round((v.views / med) * 10) / 10 })) : [],
     trajectory,
@@ -189,7 +197,7 @@ export const buildCreatorOnboardingProfile = async (input: ProfileBuilderInput):
   const evidencePayload = {
     facts,
     findings: input.findings.map(f => ({ id: f.id, label: f.label, metric: f.metric, observedFact: f.observedFact, trend: f.trend, evidenceRefs: f.evidenceRefs, limitations: f.limitations })),
-    videos: input.videos.slice(0, 40),
+    videos: Array.from(new Map([...facts.topVideos, ...facts.recentVideos].map(video => [video.videoId, video])).values()),
     channel: { id: input.channelId, title: input.channelTitle, description: input.channelDescription?.slice(0, 600) },
     answers: input.answers.filter(a => !a.skipped).map(a => ({ id: `answer:${a.questionId}`, question: input.questionText?.[a.questionId], answer: a.value })),
     evidenceIds: [...known],
@@ -206,6 +214,8 @@ export const buildCreatorOnboardingProfile = async (input: ProfileBuilderInput):
         "Describe the creator, channel, content style, audience, goals, recent activity, likely reasons, and trajectory.",
         repairNote ? `REPAIR: ${repairNote}` : "", "EVIDENCE:", JSON.stringify(evidencePayload)].join("\n"),
       responseSchema: PROFILE_RESPONSE_SCHEMA,
+      model: ONBOARDING_GEMINI_MODEL,
+      generation: ONBOARDING_GENERATION_SETTINGS.profile,
       gateway: input.gateway ?? createOnboardingGateway(),
     })
     const v = res.value
