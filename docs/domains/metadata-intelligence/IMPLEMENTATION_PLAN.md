@@ -253,8 +253,9 @@ Parallelize only independent audits or documentation/test inventory. Do not para
 
 ## PR 1 — Enforce review and request scope (implementation record)
 
-**Branch:** `feature/metadata-pr1-review-scope-2026-12-30`  
-**Status:** In progress; do not merge until the full PR 1 gate below is satisfied.
+**Branch:** `feature/metadata-pr1-clean-default-2026-12-30`  
+**PR:** [#369 — Complete field-scoped metadata generation and review gates](https://github.com/ViewtubeConor/Viewtube/pull/369)  
+**Status:** Draft; do not merge until the full PR 1 gate below is satisfied.
 
 ### Required contract
 Extend the shared metadata request/result contract with:
