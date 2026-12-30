@@ -47,6 +47,18 @@ describe("Video Publisher workspaces", () => {
     expect(source).toContain("recordToolReceipt")
   })
 
+  it("sends field actions through the dedicated single-field generation path", () => {
+    const source = read("src/views/VideoPublisher.tsx")
+    const strategy = read("src/services/brain/assetStrategies/publisherMetadataField.ts")
+    expect(source).toContain("generateVideoPublisherSeoField")
+    expect(source).toContain('scope: generatedField ? "field" : "package"')
+    expect(source).toContain("requestedSlots: generatedField")
+    expect(source).toContain("createPublisherMetadataCandidatesFromValues")
+    expect(source).toContain("currentValue")
+    expect(strategy).toContain("Generate ONLY the")
+    expect(source).toContain("targetField: generatedField || null")
+  })
+
   it("wires Write field-action visibility, candidate dropdowns, and complete-set apply", () => {
     const source = read("src/views/VideoPublisher.tsx")
     expect(source).toContain("HIDE FIELD ACTIONS")
