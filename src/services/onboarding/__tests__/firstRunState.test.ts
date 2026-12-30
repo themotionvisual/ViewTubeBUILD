@@ -100,7 +100,8 @@ describe("resume", () => {
   it("preserves explicit audience comment consent through local and server resume", () => {
     const local = { ...createFirstRunState(), commentReadConsent: true }
     expect(deserializeFirstRunState(local)?.commentReadConsent).toBe(true)
-    expect(resumeFirstRunState(local, { status: "in_progress", context: { commentReadConsent: false } }).commentReadConsent).toBe(false)
+    expect(resumeFirstRunState(local, { status: "in_progress", context: { commentReadConsent: false } }).commentReadConsent).toBe(true)
+    expect(resumeFirstRunState(null, { status: "in_progress", context: { commentReadConsent: true } }).commentReadConsent).toBe(true)
     expect(serverOnboardingPayload(local).context.commentReadConsent).toBe(true)
   })
 
