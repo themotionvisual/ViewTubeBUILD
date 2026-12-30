@@ -276,8 +276,38 @@ export const assertVideoPackageIdentityCurrent = (input: {
  }
 }
 
+const assertMetadataGenerationRequestIdentityCurrent = (input: {
+ channelId: string
+ projectId?: string
+ contentBuildId?: string
+ contextRevision?: number
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
+}): void => {
+ if (input.contentBuildId || input.contextRevision !== undefined) {
+  if (!input.contentBuildId || input.contextRevision === undefined) {
+   throw new Error("Metadata generation is missing its canonical ContentBuild identity or revision.")
+  }
+  const build = getContentBuild(input.contentBuildId)
+  if (!build) throw new Error("Metadata generation context is stale: the ContentBuild no longer exists.")
+  if (build.channelId !== input.channelId) {
+   throw new Error("Metadata generation context is stale: the channel identity is missing or changed.")
+  }
+  if ((input.projectId || build.legacyProjectId) && build.legacyProjectId !== input.projectId) {
+   throw new Error("Metadata generation context is stale: the Project identity is missing or changed.")
+  }
+  if (build.revision !== input.contextRevision) {
+   throw new Error(`Metadata generation context is stale: ContentBuild revision changed from ${input.contextRevision} to ${build.revision}.`)
+  }
+  assertContentBuildCapability(build, "generate")
+ }
+ assertVideoPackageIdentityCurrent(input)
+}
+
 /** Revalidate canonical identity immediately before candidate promotion or handoff. */
-export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord, 
+export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord,
  | "channelId"
  | "projectId"
  | "contentBuildId"
@@ -287,26 +317,11 @@ export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord,
  | "videoPackageContentBuildRevision"
  | "videoId"
 >): void => {
- if (record.contentBuildId || record.contextRevision !== undefined) {
-  if (!record.contentBuildId || record.contextRevision === undefined) {
-   throw new Error("Metadata generation is missing its canonical ContentBuild identity or revision.")
-  }
-  const build = getContentBuild(record.contentBuildId)
-  if (!build) throw new Error("Metadata generation context is stale: the ContentBuild no longer exists.")
-  if (build.channelId !== record.channelId) {
-   throw new Error("Metadata generation context is stale: the channel identity is missing or changed.")
-  }
-  if ((record.projectId || build.legacyProjectId) && build.legacyProjectId !== record.projectId) {
-   throw new Error("Metadata generation context is stale: the Project identity changed.")
-  }
-  if (build.revision !== record.contextRevision) {
-   throw new Error(`Metadata generation context is stale: ContentBuild revision changed from ${record.contextRevision} to ${build.revision}.`)
-  }
-  assertContentBuildCapability(build, "generate")
- }
- assertVideoPackageIdentityCurrent({
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: record.channelId,
   projectId: record.projectId,
   contentBuildId: record.contentBuildId,
+  contextRevision: record.contextRevision,
   videoPackageId: record.videoPackageId,
   videoPackageVersion: record.videoPackageVersion,
   videoPackageContentBuildRevision: record.videoPackageContentBuildRevision,
@@ -346,7 +361,10 @@ export const generateVideoPublisherSeoPackage = async (input: {
  if (!input.context.channelId.trim()) {
   throw new Error("Connect a YouTube channel before generating governed publishing metadata.")
  }
- assertVideoPackageIdentityCurrent(input)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  const evidence = buildChannelAssetEvidence({
   ...input.context,
   recentVideoTitles: input.inputs.videoTitle
@@ -376,7 +394,10 @@ export const generateVideoPublisherSeoPackage = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
- assertVideoPackageIdentityCurrent(input)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  // Enforce review eligibility at the shared service boundary so every caller,
  // including legacy SEO Generator and uploader consumers, receives the same gate.
  assertMetadataGenerationSelectable(result.record)
@@ -428,7 +449,10 @@ export const generateVideoPublisherSeoField = async (input: {
  if (!input.context.channelId.trim()) {
   throw new Error("Connect a YouTube channel before generating governed publishing metadata.")
  }
- assertVideoPackageIdentityCurrent(input)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  const strategy = createPublisherMetadataFieldStrategy(input.field)
  const evidence = buildChannelAssetEvidence(input.context, strategy.evidenceClasses)
  const result = await generateAsset<PublisherMetadataFieldOutput>({
@@ -454,7 +478,10 @@ export const generateVideoPublisherSeoField = async (input: {
   evidence,
   runner: geminiAssetModelRunner,
  })
- assertVideoPackageIdentityCurrent(input)
+ assertMetadataGenerationRequestIdentityCurrent({
+  channelId: input.context.channelId,
+  ...input,
+ })
  assertMetadataGenerationSelectable(result.record)
  if (!result.record.output) {
   throw new Error(`ViewTube could not produce valid ${input.field} candidates. Review the generation trace and try again.`)
