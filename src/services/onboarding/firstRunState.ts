@@ -128,7 +128,9 @@ export const resumeFirstRunState = (
   at: string = nowIso(),
 ): FirstRunState => {
   const baseline = local ?? createFirstRunState(at)
-  const serverConsent = server?.context?.commentReadConsent
+  // Existing local consent is authoritative, especially for revocation. Server consent
+  // seeds a new device only when there is no local onboarding record yet.
+  const serverConsent = local ? undefined : server?.context?.commentReadConsent
   const mergedBaseline = typeof serverConsent === "boolean" ? { ...baseline, commentReadConsent: serverConsent } : baseline
 
   if (server) {
