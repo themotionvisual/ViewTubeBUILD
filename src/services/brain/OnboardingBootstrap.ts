@@ -1112,6 +1112,7 @@ export const runFirstRunBrainOnboardingBootstrap = async (
             isShort: typeof video.isShort === "boolean" ? video.isShort : null,
             format: video.format,
             views: readMetric(video, "views"),
+            performanceScore: performanceScore(video),
             statistics: video.statistics,
           })),
           requestYouTube: async (endpoint, params) => {
