@@ -84,28 +84,25 @@ const mapTarget = (
  publishedAt: clean(video.publishedAt) || null,
 })
 
-const topByViews = (
- videos: BrainAudienceEvidenceVideoInput[],
- format: BrainAudienceEvidenceVideoFormat,
- limit: number,
-): BrainAudienceEvidenceVideoInput[] =>
- videos
-  .filter((video) => detectBrainAudienceVideoFormat(video) === format)
-  .sort((left, right) => (viewCountFor(right) || 0) - (viewCountFor(left) || 0))
-  .slice(0, limit)
-
 export const selectBrainAudienceEvidenceTargets = (
  videos: BrainAudienceEvidenceVideoInput[],
- now: Date = new Date(),
+ _now: Date = new Date(),
 ): BrainAudienceEvidenceVideoTarget[] => {
  const usable = videos.filter((video) => videoIdFor(video))
- const topLong = topByViews(usable, "long", 3).map((video) => mapTarget(video, "top_long"))
- const topShort = topByViews(usable, "short", 3).map((video) => mapTarget(video, "top_short"))
- const recentVideos = usable.filter((video) => isWithinDays(video.publishedAt, 90, now))
- const recentLong = topByViews(recentVideos, "long", 2).map((video) => mapTarget(video, "recent_top_long"))
- const recentShort = topByViews(recentVideos, "short", 2).map((video) => mapTarget(video, "recent_top_short"))
+ const topPerformers = [...usable]
+  .sort((left, right) => (viewCountFor(right) || 0) - (viewCountFor(left) || 0))
+  .slice(0, 10)
+  .map((video) => mapTarget(video, "top_performer"))
+ const mostRecent = [...usable]
+  .filter((video) => {
+   const timestamp = Date.parse(clean(video.publishedAt))
+   return Number.isFinite(timestamp)
+  })
+  .sort((left, right) => Date.parse(clean(right.publishedAt)) - Date.parse(clean(left.publishedAt)))
+  .slice(0, 10)
+  .map((video) => mapTarget(video, "recent_upload"))
  const byId = new Map<string, BrainAudienceEvidenceVideoTarget>()
- ;[...topLong, ...topShort, ...recentLong, ...recentShort].forEach((target) => {
+ ;[...topPerformers, ...mostRecent].forEach((target) => {
   if (!byId.has(target.videoId)) byId.set(target.videoId, target)
  })
  return Array.from(byId.values())
