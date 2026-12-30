@@ -16,6 +16,8 @@ import {
  generateAsset,
  type AssetEvidence,
  type AssetRecord,
+ type AssetOperationType,
+ type AssetRequestScope,
 } from "./AssetGenerator"
 import { geminiAssetModelRunner } from "./assetModelRunner"
 import { pinnedCommentStrategy, type PinnedCommentDraft } from "./assetStrategies/commentReply"
