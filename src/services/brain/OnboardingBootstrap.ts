@@ -161,6 +161,10 @@ const metricAliases: Record<string, string[]> = {
   subscribers: ["subscribers", "subscribersGained", "netSubscribers"],
   ctr: ["ctr", "impressionClickThroughRate", "impressionsClickThroughRate"],
   retention: ["averagePercentageViewed", "avgPercentageViewed", "retention"],
+  likes: ["likes", "likeCount", "likesGained"],
+  comments: ["comments", "commentCount", "commentsGained"],
+  shares: ["shares", "sharesGained"],
+  impressions: ["impressions", "impressionCount"],
 }
 
 const readMetric = (video: Record<string, any>, metric: keyof typeof metricAliases): number | null => {
@@ -413,9 +417,9 @@ const buildEvidencePacket = (
   const evidence: BrainEvidenceItem[] = []
 
   const channelTitle = cleanText(profile.title || profile.name || vtSyncSnapshot.channelName)
-  const channelDescription = firstThreeSentences(
+  const channelDescription = cleanText(
     profile.description || profile.snippet?.description || profile.brandingSettings?.channel?.description || vtSyncSnapshot.channelDescription,
-  )
+  ).slice(0, 2400)
   const channelKeywords = cleanText(
     profile.keywords || profile.brandingSettings?.channel?.keywords,
   )
@@ -456,7 +460,7 @@ const buildEvidencePacket = (
   representativeVideos.forEach((video: OnboardingVideo, index: number) => {
     const videoId = cleanText(video.videoId || video.id) || `video-${index}`
     const title = cleanText(video.title)
-    const description = firstThreeSentences(video.description)
+    const description = cleanText(video.description).slice(0, 1400)
     const tags = normalizeTags(video.tags)
     const category = cleanText(video.categoryName || video.categoryId)
     const format = cleanText(video.format || (video.isShort ? "shorts" : "long"))
@@ -464,6 +468,12 @@ const buildEvidencePacket = (
     const watchTime = readMetric(video, "watchTime")
     const subscribersGained = readMetric(video, "subscribers")
     const revenue = readMetric(video, "revenue")
+    const likes = readMetric(video, "likes")
+    const commentCount = readMetric(video, "comments")
+    const shares = readMetric(video, "shares")
+    const impressions = readMetric(video, "impressions")
+    const ctr = readMetric(video, "ctr")
+    const retention = readMetric(video, "retention")
     const thumbnail = cleanText(video.thumbnailUrl || video.thumbnail)
     const summaryParts = [
       title,
@@ -474,8 +484,14 @@ const buildEvidencePacket = (
       viewCount !== null ? `${viewCount.toLocaleString()} views` : "",
       watchTime !== null ? `${Math.round(watchTime).toLocaleString()} watch time` : "",
       subscribersGained !== null ? `${subscribersGained.toLocaleString()} subscribers` : "",
-      revenue !== null ? `$${revenue.toLocaleString()} revenue` : "",
-      thumbnail ? "Thumbnail URL available" : "",
+      revenue !== null ? `${revenue.toLocaleString()} revenue` : "",
+      likes !== null ? `${likes.toLocaleString()} likes` : "",
+      commentCount !== null ? `${commentCount.toLocaleString()} comments` : "",
+      shares !== null ? `${shares.toLocaleString()} shares` : "",
+      impressions !== null ? `${impressions.toLocaleString()} impressions` : "",
+      ctr !== null ? `CTR: ${ctr}` : "",
+      retention !== null ? `Average viewed: ${retention}` : "",
+      thumbnail ? `Thumbnail: ${thumbnail}` : "",
     ].filter(Boolean)
 
     if (summaryParts.length === 0) return
