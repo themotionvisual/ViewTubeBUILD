@@ -274,9 +274,9 @@ Keep legacy `SeoResult` consumers source-compatible. Field-scoped requests must 
 - Added a backwards-compatible `scope`, `operationType` and `targetField` contract to the shared GenerationWorkflow request/context manifest and AssetGenerator request/result record. Existing callers may omit these optional fields.
 - Captured optional Video Package ID, version, ContentBuild revision and video ID alongside Project, channel, ContentBuild ID and ContentBuild revision. The shared creatorAssets entry points validate the Video Package identity before and after provider generation.
 - Added a dedicated field strategy with a field-specific schema, prompt and rubric for title, description and tags. Publisher field actions and Video Uploader description generation now request only the targeted field; they do not call the complete-package strategy. Governed tag suggestions also carry field scope and use the shared review gate.
-- Publisher resolves only the script plus targeted field context for field actions, records only that field's candidate versions and receipt, and leaves working values untouched until the creator explicitly applies a candidate.
+- Publisher resolves only the script plus targeted field context for field actions, records only that field's candidate versions and receipt, and leaves working values untouched until the creator explicitly applies a candidate. Video Uploader description generation updates only the target description after the creator explicitly invokes that action.
 - Package generation remains on the existing `SeoResult` path. Metadata Master explicitly marks its request as package-scoped.
-- Added focused tests for review eligibility, field strategy prompts/rubrics, field candidate mapping and GenerationWorkflow field-scope identity/revision propagation.
+- Added focused tests for review eligibility, field strategy prompts/rubrics, field candidate mapping, GenerationWorkflow field-scope identity/revision propagation and Video Uploader's field-only path. Registered the field strategy in the governed prompt registry and source inventory.
 
 ### Remaining PR 1 work
 1. Audit every candidate, versioned-asset, complete-set, saved-option and handoff promotion boundary, including consumers outside the known package-generator call sites and any direct AssetGenerator consumers.
