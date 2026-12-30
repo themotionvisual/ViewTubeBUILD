@@ -24,7 +24,7 @@ import { selectVtSyncBaseRetentionVideos } from "../adapters/retentionSelection"
 // QW#2 — classify LOGIN_ABORTED / AbortError / popup-closed rejections so
 // mid-flow user cancels don't propagate as unhandled promise rejections.
 import { isLoginAbortError } from "../../../services/auth/loginErrors"
-import { resolveVtSyncRequestedCategoryIds } from "../upstream/syncCategoryRegistry"
+import { getVtSyncFirstRunCategoryIds, resolveVtSyncRequestedCategoryIds } from "../upstream/syncCategoryRegistry"
 import {
  VT_SYNC_GROUP_LABELS,
  VT_SYNC_GROUP_ORDER,
@@ -136,7 +136,7 @@ export const VtSyncUnifiedSyncToolbox: React.FC<{
  const selectedQueryCount = useMemo(() => countVtSyncUnderlyingQueries(selected), [selected])
  const allCategoryIds = useMemo(() => [...new Set(availableUnits.flatMap((unit) => unit.categoryIds))], [availableUnits])
  const coreCategoryIds = useMemo(() => [...new Set(availableUnits.filter((unit) => unit.defaultEnabled).flatMap((unit) => unit.categoryIds))], [availableUnits])
- const recommendedCategoryIds = useMemo(() => [...new Set(getVtSyncDefaultUnitIds().flatMap(getVtSyncUnitCategoryIds))], [])
+ const recommendedCategoryIds = useMemo(() => getVtSyncFirstRunCategoryIds(), [])
  const selectionMatches = (target: string[]) => target.length === selected.length && target.every((id) => selectedSet.has(id))
  const retentionSelectedSet = useMemo(() => new Set(retentionVideoIds), [retentionVideoIds])
  const retentionEnabled = selectedSet.has("retention")

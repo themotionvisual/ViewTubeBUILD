@@ -1784,11 +1784,7 @@ export interface BrainAudienceEvidenceVideoTarget {
  videoId: string
  title: string
  format: BrainAudienceEvidenceVideoFormat
- reason:
-  | "top_long"
-  | "top_short"
-  | "recent_top_long"
-  | "recent_top_short"
+ reason: "top_performer" | "recent_upload"
  views: number | null
  publishedAt: string | null
 }

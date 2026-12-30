@@ -97,6 +97,14 @@ describe("resume", () => {
     expect(resumeFirstRunState(null, { status: "skipped" }).step).toBe("complete")
   })
 
+  it("preserves explicit audience comment consent through local and server resume", () => {
+    const local = { ...createFirstRunState(), commentReadConsent: true }
+    expect(deserializeFirstRunState(local)?.commentReadConsent).toBe(true)
+    expect(resumeFirstRunState(local, { status: "in_progress", context: { commentReadConsent: false } }).commentReadConsent).toBe(true)
+    expect(resumeFirstRunState(null, { status: "in_progress", context: { commentReadConsent: true } }).commentReadConsent).toBe(true)
+    expect(serverOnboardingPayload(local).context.commentReadConsent).toBe(true)
+  })
+
   it("ignores junk from storage", () => {
     expect(deserializeFirstRunState(null)).toBeNull()
     expect(deserializeFirstRunState("nope")).toBeNull()
@@ -107,6 +115,7 @@ describe("resume", () => {
       completed: ["welcome"],
       mode: null,
       sampleModeChosenAt: null,
+      commentReadConsent: false,
       updatedAt: expect.any(String),
     })
   })

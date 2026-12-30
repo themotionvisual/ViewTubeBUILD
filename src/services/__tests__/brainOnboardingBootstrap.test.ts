@@ -4,6 +4,7 @@ import {
  buildBrainEvidenceFingerprint,
  buildBrainOnboardingArtifactsForTest,
  rankChannelEvidenceVideos,
+ selectFirstRunCreatorVideos,
 } from "../brain/OnboardingBootstrap"
 
 describe("Brain onboarding bootstrap channel profiling", () => {
@@ -90,6 +91,21 @@ describe("Brain onboarding bootstrap channel profiling", () => {
 
   expect(ranked[0]?.videoId).toBe("video-3")
   expect(ranked[0]?.title).toContain("Creator workflow")
+ })
+
+ it("selects the ten strongest performers and ten most recent uploads without duplicate video IDs", () => {
+  const videos = Array.from({ length: 25 }, (_, index) => ({
+   videoId: `seed-${index}`,
+   title: `Video ${index}`,
+   publishedAt: new Date(Date.UTC(2026, 0, index + 1)).toISOString(),
+   metrics: { views: index < 10 ? 100000 - index * 1000 : 100 + index },
+  }))
+  const selected = selectFirstRunCreatorVideos(videos as any)
+  const ids = selected.map((video) => video.videoId)
+  expect(ids).toHaveLength(20)
+  expect(new Set(ids).size).toBe(20)
+  expect(ids.slice(0, 10)).toEqual(Array.from({ length: 10 }, (_, index) => `seed-${index}`))
+  expect(ids.slice(10)).toEqual(Array.from({ length: 10 }, (_, index) => `seed-${index + 15}`))
  })
 
  it("changes the evidence fingerprint when richer account data arrives", () => {

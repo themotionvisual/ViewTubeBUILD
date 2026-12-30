@@ -1,6 +1,6 @@
 # Guided Creator Onboarding: Flat Upload Package
 
-All files in this package sit in ONE folder with no subfolders, so you can upload them together to the top level of the repository on `main`. Nothing here is organized into the repo's structure yet. A coding agent (prompt in Section 4) moves each file to its real location.
+All files in this package sit in ONE folder with no subfolders, so you can upload them together to the the canonical source locations on the actual default branch. Nothing here is organized into the repo's structure yet. A coding agent (prompt in Section 4) moves each file to its real location.
 
 This README is named `ONBOARDING_INTEGRATION_README.md` so it does not overwrite the repository's own `README.md`.
 
@@ -50,7 +50,7 @@ Not built yet: the chat UI, sync progress wiring, `FirstReport.tsx`, the game-pl
 Copy everything in the block below into a coding agent that has write access to this repository.
 
 ```
-You are a coding agent with write access to this repository. Work on a new branch off main named `feature/guided-onboarding-integration`. Do not push to main directly and do not force-push.
+You are a coding agent with write access to this repository. Work on a new branch off `fix/studio-controls-regression-recovery-2026-10-31` named `feature/guided-creator-onboarding-foundation-2026-12-30`. Do not push to main directly and do not force-push.
 
 GOAL
 Integrate the staged files that were uploaded flat (no subfolders) at the repository root into the real source tree, apply three small edits to existing files, make the type-check and tests pass, and then make sure no staged files remain at the repo root.
@@ -88,3 +88,8 @@ REPORT BACK
 - Registry marks the model availability as `unverified`: certify with one live call per prompt before launch.
 - Prompts: welcome and questions, profile, game plan, correction, chart captions (all in `OnboardingPrompts.ts`).
 - Full details: `docs/guided-onboarding/ONBOARDING_REFERENCE.md`.
+
+
+## 6. Integration record
+
+The staging files are relocated to canonical source locations on the actual default branch. This package is an implementation foundation, not proof of a complete production flow. The first connected sync must reuse canonical VT-SYNC and Brain evidence systems. Community-post ingestion remains blocked on a verified supported producer; comment-thread ingestion must honor the existing explicit user-control confirmation. Do not promote inferred audience or creator traits to facts. Keep model availability marked unverified until a real key has passed a live smoke test for each prompt.

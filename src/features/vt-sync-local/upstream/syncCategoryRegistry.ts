@@ -1,3 +1,4 @@
+import { FIRST_RUN_SYNC_CATEGORIES } from "./firstRunSyncPreset"
 import type { VtSyncCategoryDefinition } from "../adapters/contracts"
 
 const disabledUnvalidated = (reason: string): Pick<VtSyncCategoryDefinition, "syncStatus" | "disabledReason" | "defaultEnabled"> => ({
@@ -169,6 +170,10 @@ export const getVtSyncCoreCategoryIds = (): string[] =>
 
 export const getVtSyncDefaultCategoryIds = (): string[] =>
  VT_SYNC_CATEGORY_OPTIONS.filter((category) => category.defaultEnabled).map((category) => category.id)
+
+/** First-run Brain dataset preset, intersected with the currently validated/visible registry. */
+export const getVtSyncFirstRunCategoryIds = (): string[] =>
+ filterVtSyncVisibleCategoryIds([...FIRST_RUN_SYNC_CATEGORIES])
 
 export const filterVtSyncVisibleCategoryIds = (categoryIds: string[]): string[] => {
  const visibleIds = new Set(getVtSyncVisibleCategoryIds())
