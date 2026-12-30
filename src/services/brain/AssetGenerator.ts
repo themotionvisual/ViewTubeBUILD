@@ -32,6 +32,7 @@ import { auditNumericClaims } from "./numericClaims"
 import type { ModelResolution } from "./modelRouting"
 import { getContentBuild } from "../asset-engine/ContentBuildRepository"
 import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabilities"
+import { findVideoPackageByProject } from "../video-package/VideoPackageRepository"
 import { buildBrainPromptRunReceipt, promptFamilyForAsset, validateBrainPromptFamilyContext, validateBrainPromptRunReceipt, type BrainPromptRunReceipt } from "./BrainPromptGovernance"
 import { formatBrainOutputValidationIssues, validateBrainStructuredOutput } from "./BrainOutputValidation"
 import {
@@ -183,6 +184,45 @@ export type AssetStatus =
  | "needs_review"
  /** The model or runner failed. */
  | "failed"
+
+/** Validate an optional Video Package binding before dispatch and again after the model returns. */
+export const assertAssetRequestVideoPackageIdentityCurrent = (request: Pick<AssetRequest,
+ | "projectId"
+ | "contentBuildId"
+ | "videoPackageId"
+ | "videoPackageVersion"
+ | "videoPackageContentBuildRevision"
+ | "videoId"
+>): void => {
+ const hasIdentity = Boolean(request.videoPackageId)
+  || request.videoPackageVersion !== undefined
+  || request.videoPackageContentBuildRevision !== undefined
+ if (!hasIdentity) return
+ if (!request.projectId
+  || !request.contentBuildId
+  || !request.videoPackageId
+  || request.videoPackageVersion === undefined
+  || request.videoPackageContentBuildRevision === undefined
+ ) {
+  throw new Error("Provider dispatch denied: complete Project, ContentBuild and Video Package identity/revisions are required.")
+ }
+ const build = getContentBuild(request.contentBuildId)
+ const current = findVideoPackageByProject(request.projectId, request.contentBuildId)
+ const currentVideoId = current?.videoId || current?.publishing.publishedVideoId || null
+ if (!build
+  || build.legacyProjectId !== request.projectId
+  || build.revision !== request.videoPackageContentBuildRevision
+  || !current
+  || current.id !== request.videoPackageId
+  || current.projectId !== request.projectId
+  || current.contentBuildId !== request.contentBuildId
+  || current.version !== request.videoPackageVersion
+  || current.contentBuildRevision !== request.videoPackageContentBuildRevision
+  || (request.videoId && currentVideoId !== request.videoId)
+ ) {
+  throw new Error("Provider dispatch denied: Video Package identity or revision is stale.")
+ }
+}
 
 export interface AssetRecord<TOutput = unknown> {
  /** Stable id. This is what an outcome is joined to. */
@@ -475,6 +515,7 @@ export const generateAsset = async <TOutput>(input: {
   if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
   }
+  assertAssetRequestVideoPackageIdentityCurrent(request)
   assertContentBuildCapability(build, "generate")
   if (build.revision !== request.contextRevision) {
    throw new Error(`Provider dispatch denied: ContentBuild ${build.id} revision is stale; expected current revision ${build.revision}, received ${request.contextRevision}.`)
