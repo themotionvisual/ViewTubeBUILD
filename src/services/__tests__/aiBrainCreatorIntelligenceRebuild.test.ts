@@ -22,6 +22,7 @@ import type { ChannelContextProfile } from "../../context/ChannelContextProfile"
 import { buildCreatorAnswerEvidenceRecords } from "../brain/CreatorAnswerEvidence"
 import {
  buildBrainAudienceEvidencePacket,
+ collectBrainAudienceEvidenceWithYouTube,
  selectBrainAudienceEvidenceTargets,
 } from "../brain/AudienceEvidenceCollector"
 
@@ -121,6 +122,25 @@ describe("AI Brain creator intelligence rebuild", () => {
   expect(new Set(ids).size).toBe(20)
   expect(ids.slice(0, 10)).toEqual(Array.from({ length: 10 }, (_, index) => `audience-${index}`))
   expect(ids.slice(10)).toEqual(Array.from({ length: 10 }, (_, index) => `audience-${index + 15}`))
+ })
+
+ it("collects comment threads and replies without retaining commenter identities", async () => {
+  const packet = await collectBrainAudienceEvidenceWithYouTube({
+   channelId: "channel-1",
+   videos: [{ videoId: "video-1", title: "Video 1", views: 500, publishedAt: "2026-12-01T00:00:00Z" }],
+   requestYouTube: async (path) => path === "commentThreads" ? ({
+    items: [{
+     id: "thread-1",
+     snippet: { totalReplyCount: 1, topLevelComment: { id: "comment-1", snippet: { authorDisplayName: "Viewer", textOriginal: "Please make another video about this." } } },
+     replies: { comments: [{ id: "reply-1", snippet: { authorDisplayName: "Creator", textOriginal: "Thanks for watching." } }] },
+    }],
+   }) : { items: [] },
+  })
+  expect(packet.comments).toHaveLength(1)
+  expect(packet.comments[0].text).toContain("Please make another video")
+  expect(packet.comments[0].author).toBeNull()
+  expect(packet.comments[0].replies[0].author).toBeNull()
+  expect(packet.coverage.repliesCollected).toBe(1)
  })
 
  it("defines the full 30-insight opening library and returns creator-facing starter insights", () => {
