@@ -472,7 +472,7 @@ export const generateAsset = async <TOutput>(input: {
   if (build.channelId !== request.channelId) {
    throw new Error(`Provider dispatch denied: channel scope is missing or mismatched for ContentBuild ${build.id}.`)
   }
-  if (request.projectId && build.legacyProjectId !== request.projectId) {
+  if ((request.projectId || build.legacyProjectId) && build.legacyProjectId !== request.projectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
   }
   assertContentBuildCapability(build, "generate")
