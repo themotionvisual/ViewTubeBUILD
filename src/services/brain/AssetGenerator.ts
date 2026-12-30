@@ -501,6 +501,7 @@ export const generateAsset = async <TOutput>(input: {
  }
 
  const assertProviderDispatchAllowed = () => {
+  assertAssetRequestVideoPackageIdentityCurrent(request)
   // Non-ContentBuild previews remain supported. Once a request claims a canonical
   // lifecycle identity, however, both its ID and captured revision are mandatory.
   if (!request.contentBuildId && request.contextRevision === undefined) return
