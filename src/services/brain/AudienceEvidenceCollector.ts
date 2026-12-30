@@ -65,14 +65,6 @@ export const detectBrainAudienceVideoFormat = (
  return "unknown"
 }
 
-const isWithinDays = (publishedAt: string | null | undefined, days: number, now: Date): boolean => {
- const raw = clean(publishedAt)
- if (!raw) return false
- const timestamp = Date.parse(raw)
- if (!Number.isFinite(timestamp)) return false
- return now.getTime() - timestamp <= days * 24 * 60 * 60 * 1000
-}
-
 const mapTarget = (
  video: BrainAudienceEvidenceVideoInput,
  reason: BrainAudienceEvidenceVideoTarget["reason"],
