@@ -296,7 +296,7 @@ export const assertMetadataGenerationContextCurrent = (record: Pick<AssetRecord,
   if (build.channelId !== record.channelId) {
    throw new Error("Metadata generation context is stale: the channel identity is missing or changed.")
   }
-  if (record.projectId && build.legacyProjectId !== record.projectId) {
+  if ((record.projectId || build.legacyProjectId) && build.legacyProjectId !== record.projectId) {
    throw new Error("Metadata generation context is stale: the Project identity changed.")
   }
   if (build.revision !== record.contextRevision) {
