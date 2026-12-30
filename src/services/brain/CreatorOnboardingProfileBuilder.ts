@@ -1,3 +1,4 @@
+import type { BrainAudienceEvidencePacket } from "../../types"
 // src/services/brain/CreatorOnboardingProfileBuilder.ts
 // Two layers: deterministic facts (no LLM) -> LLM interpretation (structured, evidence-bound) -> validation -> fallback.
 import type { DeterministicAnalyticsInsight } from "./DeterministicAnalyticsInsights"
@@ -42,6 +43,7 @@ export interface ProfileBuilderInput {
   answers: GuidedAnswer[]                          // 2-6 onboarding answers
   questionText?: Record<string, string>            // questionId -> prompt, gives answers meaning
   knownEvidenceIds?: string[]                      // ids from ChannelEvidencePacket
+  audienceEvidence?: BrainAudienceEvidencePacket | null
   gateway?: BrainJsonTaskRequest["gateway"]
   now?: () => string
 }
@@ -146,6 +148,11 @@ const buildEvidenceIndex = (input: ProfileBuilderInput, facts: DeterministicFact
   input.findings.forEach(f => { ids.add(f.id); f.evidenceRefs.forEach(r => ids.add(r)) })
   input.answers.forEach(a => ids.add(`answer:${a.questionId}`))
   facts.trajectoryEvidence.forEach(r => ids.add(r))
+  input.audienceEvidence?.comments.forEach(comment => {
+    ids.add(`comment:${comment.id}`)
+    comment.replies.forEach(reply => ids.add(`reply:${reply.id}`))
+  })
+  input.audienceEvidence?.activities.forEach(activity => ids.add(`activity:${activity.id}`))
   ids.add(`channel:${input.channelId}`)
   return ids
 }
@@ -200,6 +207,15 @@ export const buildCreatorOnboardingProfile = async (input: ProfileBuilderInput):
     videos: Array.from(new Map([...facts.topVideos, ...facts.recentVideos].map(video => [video.videoId, video])).values()),
     channel: { id: input.channelId, title: input.channelTitle, description: input.channelDescription?.slice(0, 600) },
     answers: input.answers.filter(a => !a.skipped).map(a => ({ id: `answer:${a.questionId}`, question: input.questionText?.[a.questionId], answer: a.value })),
+    audienceEvidence: input.audienceEvidence ? {
+      comments: input.audienceEvidence.comments.map(comment => ({
+        id: `comment:${comment.id}`, videoId: comment.videoId, text: comment.text,
+        likeCount: comment.likeCount, publishedAt: comment.publishedAt,
+        replies: comment.replies.map(reply => ({ id: `reply:${reply.id}`, text: reply.text, likeCount: reply.likeCount, publishedAt: reply.publishedAt })),
+      })),
+      activities: input.audienceEvidence.activities.map(activity => ({ id: `activity:${activity.id}`, type: activity.type, title: activity.title, text: activity.text, publishedAt: activity.publishedAt })),
+      coverage: input.audienceEvidence.coverage,
+    } : null,
     evidenceIds: [...known],
   }
 
