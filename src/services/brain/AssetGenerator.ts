@@ -121,6 +121,11 @@ export interface AssetRequest {
  operationType?: AssetOperationType
  /** Exact field targeted by a field-scoped request. */
  targetField?: string | null
+ /** Optional canonical Video Package identity captured for scoped metadata generation. */
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  /** Canonical lifecycle identity for provider-side stage/revision revalidation. */
  contentBuildId?: string
  /** Captured ContentBuild revision; required whenever contentBuildId is supplied. */
@@ -187,6 +192,11 @@ export interface AssetRecord<TOutput = unknown> {
  scope?: AssetRequestScope
  operationType?: AssetOperationType
  targetField?: string | null
+ /** Optional canonical Video Package identity captured for scoped metadata generation. */
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  projectId?: string
  /** Canonical lifecycle and orchestration identity carried from the request. */
  contentBuildId?: string
@@ -425,6 +435,10 @@ export const generateAsset = async <TOutput>(input: {
   ...(request.scope ? { scope: request.scope } : {}),
   ...(request.operationType ? { operationType: request.operationType } : {}),
   ...(request.targetField !== undefined ? { targetField: request.targetField } : {}),
+  ...(request.videoPackageId ? { videoPackageId: request.videoPackageId } : {}),
+  ...(request.videoPackageVersion !== undefined ? { videoPackageVersion: request.videoPackageVersion } : {}),
+  ...(request.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: request.videoPackageContentBuildRevision } : {}),
+  ...(request.videoId ? { videoId: request.videoId } : {}),
   ...(request.projectId ? { projectId: request.projectId } : {}),
   ...(request.contentBuildId ? { contentBuildId: request.contentBuildId } : {}),
   ...(request.contextRevision !== undefined ? { contextRevision: request.contextRevision } : {}),
@@ -529,6 +543,11 @@ export const generateAsset = async <TOutput>(input: {
     assessment = repairedAssessment
    }
   }
+
+  // A provider response is not eligible if its canonical ContentBuild identity or
+  // revision changed while the model was running. This post-flight check closes the
+  // race between pre-dispatch validation and candidate promotion.
+  assertProviderDispatchAllowed()
 
   const status: AssetStatus = assessment.blocking.length
    ? "needs_review"
