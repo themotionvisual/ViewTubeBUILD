@@ -1,0 +1,3048 @@
+VIEWTUBE ANALYTICS REFERENCE BUNDLE 01 — SIX MASTER DOCUMENTS
+Repository: ViewtubeConor/Viewtube
+Branch: fix/studio-controls-regression-recovery-2026-10-31
+Commit: d5e5850748decf3c818c16babec5928cc9e3c9a7
+Generated: 2026-12-24
+
+This bundle concatenates the six requested analytics reference documents. Source paths are preserved before each file. Original source contents follow without intentional edits.
+
+================================================================================
+SOURCE FILE 1: docs/analytics/VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md
+================================================================================
+
+# ViewTube Analytics / VT-SYNC — Master Resource
+
+**Status:** Canonical living analytics architecture / migration authority  
+**Created:** 2026-09-24  
+**Last audited main:** `0c4610629bfba98ffc0703a42e422352d5f31514`  
+**Canonical owner / concern:** Analytics data ownership, VT-SYNC dataset/sync contracts, analytics-canon consumer boundary, time-window semantics, Data Visual contract boundaries, and legacy analytics migration state.  
+**Executable authorities:** `src/features/vt-sync-local/**`, `src/services/analytics-canon/**`, `src/services/analytics/windows.ts`, and their contract tests.  
+**Related scoped authorities:** `docs/migration/data-visual-canvas-contract.md` owns bounded Data Visual canvas geometry; `docs/MOBILE_VISUAL_RESPONSIVE_CONTRACT.md` owns Analytics Data Visual responsive composition; controller and mark-scale documents remain active implementation plans.
+
+## 1. Governing architecture
+
+ViewTube analytics has four distinct layers. They must not be collapsed into parallel stores or competing registries.
+
+```text
+YouTube / imported evidence
+        ↓
+VT-SYNC Local
+raw rows + manifests + sync registries
+        ↓
+analytics-canon
+normalized public consumer API
+        ↓
+Dashboard / Analytics / Brain / tools
+        ↓
+Data Visual contracts
+presentation only; never a metric store
+```
+
+### Canonical ownership
+
+| Concern | Owner |
+| --- | --- |
+| Raw synced analytics evidence | VT-SYNC Local |
+| Selectable/visible dataset definitions | `VT_SYNC_VISIBLE_TABLE_DEFINITIONS` |
+| Sync operations and dataset ownership | VT-SYNC sync/category/report registries |
+| Consumer-facing normalized analytics | `services/analytics-canon` public barrel |
+| Analytics window vocabulary/ranges | `src/services/analytics/windows.ts` |
+| Intelligence evidence manifest | `analytics-canon/intelligenceEvidence.ts` |
+| Data Visual bounded canvas | `data-visual-canvas-contract.md` + production `DataVisualCanvas` |
+| Data Visual phone/desktop responsive intent | `MOBILE_VISUAL_RESPONSIVE_CONTRACT.md` + `VtSyncVisualFrame` |
+| Data Visual controller migration | `data-visual-controller-unification-plan.md` until complete |
+| Dashboard widget identity | Dashboard `WidgetRegistry.ts`, not Analytics docs |
+
+No page, widget, Brain service, or visualization should invent another analytics truth store.
+
+## 2. Audited production state
+
+The following is code-backed on main `0c4610629bfba98ffc0703a42e422352d5f31514`.
+
+### Dataset and evidence system
+
+- `VT_SYNC_VISIBLE_TABLE_DEFINITIONS` is the canonical visible-table registry.
+- The Intelligence evidence boundary currently enforces **34 active datasets** through `CANONICAL_INTELLIGENCE_DATASET_COUNT`.
+- A versioned Analytics report registry exists in production: **registry v1 with 27 report definitions** on the audited main.
+- Table/category/sync registries derive visible and selectable Analytics behavior instead of requiring copied documentation inventories.
+- Dataset expansion is additive. The current 34-dataset Intelligence compatibility contract must not be silently renumbered or replaced.
+
+### Window system
+
+The canonical production window vocabulary is:
+
+```text
+7d · 28d · 90d · 365d · lifetime
+```
+
+`src/services/analytics/windows.ts` owns that vocabulary and the complete-row end-date rule.
+
+Implemented foundations include:
+
+- VT-SYNC re-exports the canonical AnalyticsWindow type instead of redeclaring it.
+- VT-SYNC Local IndexedDB v2 adds the analytics window to persisted dataset identity.
+- `VtSyncSnapshot.datasetsByWindow` stores non-lifetime aggregate windows without corrupting lifetime compatibility fields.
+- video records can carry `metricsByWindow`.
+- analytics-canon projects requested-window video metrics and explicitly labels `window_exact`, `lifetime_fallback`, or `unavailable`.
+- `getCurrentCanonicalIntelligenceEvidence()` now provides a public imperative analytics-canon evidence entry point for non-React consumers such as BrainRuntime, so Brain services do not need to reach into VT-SYNC internals.
+- selected Analytics time-window state is present in the VT-SYNC snapshot/tooling.
+
+Still open:
+
+- `custom` is **not** part of the canonical `AnalyticsWindow` type.
+- not every legacy consumer reads the canonical per-window path.
+- legacy Analytics selectors/cache consumers remain in production code.
+- dataset-specific window coverage still varies and must respect API/report capabilities.
+
+### Data Visual system
+
+Production currently includes:
+
+- `DataVisualCanvas`;
+- **8 registered Data Visual canvas contracts** in `DATA_VISUAL_MODULE_CONTRACTS`;
+- `VtSyncVisualFrame` as the responsive boundary;
+- reusable mobile responsive presets;
+- shared `VisualControllerRail` placement for the declarative Analytics shells.
+
+Migration is not finished:
+
+- the legacy `data-visual-preview-16x9.js` compatibility layer is still loaded;
+- the legacy `controllerSpec` shell prop has been removed in favor of direct module-authored controller rows; legacy preview compatibility and controller vocabulary/orientation migration remain open;
+- not every visualization is fully registry-native;
+- controller vocabulary/orientation cleanup and mark-scale migration remain active work.
+
+## 3. Analytics consumer rule
+
+All new analytics consumers should use `services/analytics-canon`.
+
+New code must not:
+
+- read `yt_analytics_cache` as canonical analytics truth;
+- import legacy `services/analytics/Selectors` or `DataStore` for new functionality;
+- infer dataset support from UI labels;
+- treat an unavailable/missing window as numeric zero;
+- filter video analytics by upload date as a substitute for metric-window data;
+- merge rows from different windows into one anonymous array.
+
+Legacy consumers remain a migration problem, not permission for new legacy reads.
+
+## 4. Dataset expansion contract
+
+`YOUTUBE_ANALYTICS_DATASET_EXPANSION_PLAN.md` remains the active expansion plan.
+
+Current boundaries:
+
+1. keep the 34-dataset Intelligence compatibility contract stable while adding registry capabilities;
+2. use the v1 report registry as the production foundation;
+3. add/validate datasets through explicit scope, dimensions, metrics, window strategy, capability, pagination and provenance;
+4. distinguish channel, selected-video and content-owner capability;
+5. preserve successful existing rows when another page/window fails;
+6. never present capability-required or unsupported reports as empty data;
+7. require real-account validation for combinations that public documentation alone cannot prove.
+
+The supporting CSV matrix is a planning/reference matrix, not production truth.
+
+## 5. Time-window migration contract
+
+`TIME_WINDOW_IMPLEMENTATION_PLAN_2026-09-11.md` remains an implementation program because its foundation is partly shipped and its consumer migration is incomplete.
+
+Current rule:
+
+- **day-grained facts** may derive shorter windows from canonical dated facts when mathematically valid;
+- **aggregate/ranked/ratio reports** require an exact window query or an explicitly labeled fallback;
+- **window-invariant/restricted datasets** declare that fact rather than fabricating unsupported windows;
+- percentages/ratios are never summed across windows.
+
+The production range resolver ends at the latest complete Analytics day rather than a partial "today" row.
+
+## 6. Data Visual authority boundaries
+
+### Canvas
+
+`data-visual-canvas-contract.md` is the canonical scoped canvas contract. One component owns a visual canvas. Migrated renderers must not fight parent shells, preview CSS, and renderer-local pixel heights simultaneously.
+
+### Responsive composition
+
+`MOBILE_VISUAL_RESPONSIVE_CONTRACT.md` is the canonical scoped phone/desktop responsive contract for Analytics Data Visuals.
+
+It does **not** define Studio Toolbox geometry, Dashboard widget buckets, or arbitrary page-level mobile rules.
+
+### Controller
+
+`data-visual-controller-unification-plan.md` remains active until controller rows have one vocabulary/rendering path, orientation-specific composition is registry-driven, dead controller metadata is removed, row width/density ownership is singular, and custom escape hatches no longer create parallel layout behavior.
+
+### Mark scale
+
+`data-visual-mobile-mark-scale-plan.md` remains active until priority visuals have explicit registry-native mark density/scale behavior and legacy title/MutationObserver sizing can be removed safely.
+
+## 7. Historical migration documents
+
+The following are evidence/history, not current architecture authority:
+
+- `docs/migration/README.md` — original analytics/auth migration program and PR history;
+- `docs/DATA_VISUAL_MODULE_UNIFICATION.md` — early DataVisualCanvas migration bridge;
+- `docs/DATA_VISUAL_MODULE_UNIFICATION_STATUS.md` — point-in-time status;
+- `docs/MOBILE_VISUAL_PHASE2_CHANGELOG.md` — implementation changelog;
+- mobile Analytics controller correction/acceptance/test notes — September 14 evidence;
+- `docs/migration/reference/**` — migration-era snapshots and merge references;
+- Herald Data Visual artifacts — branch/run evidence.
+
+Historical documents may explain why the system changed but must not override current code or this master.
+
+## 8. Open migration priorities
+
+1. Remove remaining production consumers of legacy Analytics selectors/cache APIs.
+2. Finish exact per-window consumption for all datasets/consumers that claim window support.
+3. Complete the active dataset-expansion plan without breaking the 34-dataset Intelligence compatibility boundary.
+4. Validate and gate content-owner-only report families separately from normal channels.
+5. Finish Data Visual controller vocabulary/orientation migration.
+6. Finish registry-native mark scale/density migration.
+7. Remove `data-visual-preview-16x9.js` only after the priority visual set is contract-native and certified.
+8. Complete Master Data floating/portal behavior without creating another overlay authority.
+9. Keep Analytics/Brain evidence bounded, source-linked, freshness-aware and channel-scoped.
+10. Update this master whenever a migration plan changes from active to complete.
+
+## 9. Acceptance criteria
+
+Analytics consolidation is complete when:
+
+- VT-SYNC is the only raw analytics truth owner;
+- analytics-canon is the only supported normalized consumer boundary;
+- all production analytics consumers have left legacy selectors/cache truth;
+- every visible dataset resolves through canonical registries;
+- window semantics are exact or explicitly unavailable/fallback;
+- Data Visuals have one canvas owner and one responsive contract;
+- controller/mark-scale migration no longer depends on compatibility title matching;
+- Brain/Intelligence evidence cites canonical datasets rather than copied metric stores;
+- historical migration docs can be read without being mistaken for present state.
+
+
+## 10. Analytics page feature opportunity intake — 2026-09-27
+
+**Canonical catalog:** \`docs/architecture/PRODUCT_ARCHITECTURE.md#analytics-opportunities\`  
+**Status:** OPPORTUNITY / FUTURE DEVELOPMENT INPUT.
+
+1. **IDEA-AN-001 — Analytics Explorer:** flexible query workspace constrained by real metric/dimension/window/report capability.
+2. **IDEA-AN-002 — Performance Decomposition:** explain measurable contributors to change without presenting correlation as causation.
+3. **IDEA-AN-003 — Audience Journey Map:** visualize supported discovery/watch/continuation/subscription/return/playlist transitions and mark unavailable links explicitly.
+4. **IDEA-AN-004 — Video Lifecycle Analyzer:** compare launch/growth/plateau/revival/long-tail shapes with truthful window semantics.
+5. **IDEA-AN-005 — Retention Intelligence Lab:** hooks, dips, spikes, rewatch, abandonment, chapters, duration patterns and recurring structures.
+6. **IDEA-AN-006 — Traffic Intelligence:** deep source exploration across supported browse/suggested/search/Shorts/external/playlists/channel/notification/end-screen families.
+7. **IDEA-AN-007 — Content Pattern Discovery:** correlation discovery across content/packaging/format/timing traits with explicit causal limits.
+8. **IDEA-AN-008 — Comparative Cohorts:** creator-defined compatible cohorts by topic, format, duration, thresholds, period and other governed dimensions.
+9. **IDEA-AN-009 — Experiment Analytics:** hypothesis/exposure/outcome/limitations view for packaging, workflow, publishing and content experiments.
+10. **IDEA-AN-010 — Analytics-to-Brain Learning Pipeline:** convert validated findings into structured evidence/learning candidates rather than silent model memory.
+
+### Analytics integration rule
+
+All ten ideas read through VT-SYNC + analytics-canon and the Analytics Capability Registry/contracts. No idea may infer arbitrary dimension × metric compatibility, treat missing as zero, substitute upload date for metric windows, or create a parallel analytics truth store. Brain-facing outputs remain evidence-linked and scope/freshness aware.
+
+
+================================================================================
+SOURCE FILE 2: docs/analytics/YOUTUBE_ANALYTICS_DATASET_EXPANSION_PLAN.md
+================================================================================
+
+# YouTube Analytics Dataset, Window, and Video Deep-Dive Expansion Plan
+
+**Status:** ACTIVE EXPANSION PLAN — partially implemented
+**Authoritative product surface:** `/analytics` / VT-SYNC
+**Runtime data policy:** real YouTube responses and user imports only; no mock, estimated, or fabricated runtime rows
+**Last audited:** 2026-09-24 against main `0c4610629bfba98ffc0703a42e422352d5f31514`
+**Current authority:** `VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md` summarizes shipped vs open state; this file owns the detailed expansion backlog.
+
+**2026-09-24 code-backed status:** the standard five-window vocabulary is production, VT-SYNC has window-aware persistence/projections, Analytics report registry v1 exists with 27 definitions, and Intelligence remains on the 34-visible-dataset compatibility contract. `custom` is not yet a canonical AnalyticsWindow; content-owner-only expansion remains separately gated; do not read the original gap list as if none of its foundations have landed.
+
+## Outcome
+
+Expand VT-SYNC from its current 34 visible-table intelligence contract into a window-aware analytics system that covers:
+
+- playback-location type and embedded playback-location detail;
+- playback-detail dimensions (`creatorContentType`, `liveOrOnDemand`, `subscribedStatus`, and `youtubeProduct`);
+- every traffic-source type returned by YouTube, with source-detail reports only where Google actually supports them;
+- selected-video deep-dive tables;
+- standard `7d`, `28d`, `90d`, `365d`, `lifetime`, and custom windows wherever the underlying report supports a date range;
+- a separately authorized content-owner lane for `uploaderType` + `claimedStatus`.
+
+This is an additive migration. Existing VT-SYNC datasets, the 200-video Analytics batches, one-switch-per-dataset behavior, canonical imports, navigation, animations, and stored rows remain intact.
+
+The machine-readable implementation inventory is in [`youtube-analytics-dataset-expansion-matrix.csv`](./youtube-analytics-dataset-expansion-matrix.csv).
+
+## Impact, risk, and verification
+
+### Impact
+
+- Gives every supported analytics table a consistent time-window context.
+- Adds missing playback and video-investigation workflows without turning the global Videos sync into a dependency of unrelated datasets.
+- Makes overview-only traffic sources such as Notifications visible without pretending Google returned unavailable referrer details.
+- Connects the data to creator workflows: strategy uses traffic/search/video trends; packaging uses reach and source movement; scripting and production use retention/playback; Shorts uses content type, sound pages, and remix traffic; distribution uses traffic and playback locations.
+
+### Risk
+
+- Google documents some `insightTrafficSourceDetail` values at the dimension level while the channel-report contract explicitly rejects several of them. Activation therefore requires a real-account capability probe, not documentation alone.
+- `liveOrOnDemand` cannot be combined with `averageViewPercentage`; these must remain separate metric bundles.
+- Top-N detail reports require `sort` and `maxResults <= 25`. Pagination must preserve previously stored pages if a later page fails.
+- Applying every window to every physical table would multiply storage and requests unnecessarily. Window applicability must be explicit.
+- `uploaderType` is a content-owner filter, not a normal channel dimension. It must never appear for ordinary channel accounts.
+
+### Verification
+
+- Registry and query-shape tests for every dataset, capability, window strategy, metric bundle, and incompatible combination.
+- Real authenticated contract probes before a category changes from `disabled_unvalidated` to `stable`.
+- Merge tests proving partial pages, empty responses, and failed windows never clear prior rows.
+- Browser tests proving one switch starts one dataset process and closed tables perform no work.
+- Comparison against YouTube Studio for representative channel, video, traffic, playback, and time-window totals.
+- Protected Vercel preview before a separate production approval.
+
+## Current-state audit
+
+### Already present and reusable
+
+| Capability | Current owner | Current state | Required follow-up |
+| --- | --- | --- | --- |
+| Standard windows | `VtSyncAnalyticsWindow`, analytics-canon | `7d`, `28d`, `90d`, `365d`, `lifetime` exist | Add `custom`; expose one shared picker and propagate window identity to all applicable tables |
+| Channel totals | `channel_totals` | Queries all five standard windows | Keep as the window reference implementation |
+| Video catalog + per-video metrics | `videos` | One table switch owns uploads, metadata, and Analytics phases | Preserve 200-video Analytics batching and non-destructive merges |
+| Playback location type | `playback_location` / `locations` | Stable `insightPlaybackLocationType` query | Add windows, optional selected-video scope, and `day` breakdown |
+| Creator content type | `creator_content_type` / `creator` | Stable monthly `creatorContentType` rows | Generalize to shared playback-detail query contracts and windows |
+| Subscriber status | `subscription_status` / `subs` | Stable `subscribedStatus` rows | Add windows and selected-video scope |
+| Traffic overview | `traffic_overview` / `traffic` | Stable `insightTrafficSourceType` query | Preserve unknown source values; add every returned source to presentation registry |
+| Traffic by day | `traffic_day` | Stable day × source rows | Use as the preferred derivation source for additive traffic windows |
+| Active traffic details | traffic-detail registry | Advertising, external sites, hashtags, subscriber paths, other pages, search, related videos, sound pages, channel pages | Add window identity and live capability evidence |
+| Retention | `retention` / `retentions` | Selected-video workflow exists | Reuse inside Video Deep Dive; do not auto-run it |
+| Daily/monthly facts | `daily_metrics`, `monthly_metrics` | Stable | Derive weekly and standard additive windows without duplicate API calls |
+
+### Gaps confirmed by the audit
+
+1. The table shell knows the standard windows, but it does not expose one first-class window picker across the dataset system.
+2. `insightPlaybackLocationDetail` has no dataset, table, storage key, or sync unit.
+3. `youtubeProduct` and `liveOrOnDemand` have no dedicated dataset/table contracts.
+4. Playback-detail combinations are hard-coded into a few segment queries instead of generated from a validated report registry.
+5. Several traffic source types have dormant table labels but no validated query or honest overview-only state.
+6. The selected-video workflow is spread across the Videos table and Retention rather than presented as a complete deep-dive toolbox.
+7. `uploaderType` is absent—which is correct for normal channels—but there is no documented content-owner implementation lane.
+8. The 34-dataset Intelligence contract cannot simply be changed in place; expansion needs a versioned registry contract and compatibility period.
+
+## Non-negotiable API boundaries
+
+### Targeted YouTube Analytics API
+
+Use for interactive channel, selected-video, playback, traffic, audience, and window queries.
+
+- Channel requests use `ids=channel==MINE` or the owned channel ID.
+- Playback-location detail uses `dimensions=insightPlaybackLocationDetail`, requires `insightPlaybackLocationType==EMBEDDED`, requires sorting, and caps each request at 25 rows.
+- Traffic-source detail uses `dimensions=insightTrafficSourceDetail`, requires an `insightTrafficSourceType` filter, requires sorting, and caps each request at 25 rows.
+- `liveOrOnDemand` and `averageViewPercentage` must be fetched in different metric bundles.
+- For traffic overview with multiple videos, enforce Google's `video count x day count <= 50,000` limit by splitting video filters and/or date ranges.
+
+### YouTube Data API v3
+
+Use only for resource identity and enrichment:
+
+- channel and uploads-playlist identity;
+- complete video catalog;
+- video metadata and public statistics in batches of at most 50 IDs;
+- title/channel/playlist enrichment for Analytics identifiers.
+
+The Data API must not be treated as a substitute for private Analytics metrics.
+
+### YouTube Reporting API
+
+Add only after the targeted-query expansion is stable. It is the scalable lane for bulk daily facts and the 2026 channel reach reports (`channel_reach_basic_a1`, `channel_reach_combined_a1`). Do not mix bulk-report jobs into the interactive targeted-query queue.
+
+### Content-owner reports
+
+`uploaderType` and `claimedStatus` belong to content-owner reporting. They require explicit partner capability and content-owner selection. Normal channel accounts receive an unavailable/capability-required state, not an empty table.
+
+### Membrane
+
+Membrane may be used as an operator-only contract-discovery harness when a READY YouTube Analytics connection exists. It does not replace ViewTube's canonical server-owned Google OAuth, proxy, storage, or production query engine.
+
+## Canonical architecture
+
+### 1. Versioned report registry
+
+Add a canonical `VtSyncAnalyticsReportDefinition` registry that owns:
+
+```ts
+type VtSyncAnalyticsReportDefinition = {
+  datasetId: string
+  tableId: string
+  scope: "channel" | "selected_video" | "content_owner"
+  dimensions: string[]
+  metricBundles: Array<{ id: string; metrics: string[] }>
+  requiredFilters?: Record<string, string>
+  optionalFilters?: string[]
+  sort?: string
+  pageSize?: number
+  pagination: "none" | "start_index_until_empty"
+  windows: Array<"7d" | "28d" | "90d" | "365d" | "lifetime" | "custom">
+  strategy: "derive_daily" | "query_each_window" | "metadata_freshness" | "unsupported"
+  capability?: "channel" | "content_owner" | "monetary"
+  conflicts?: Array<{ dimension: string; metric: string }>
+}
+```
+
+The category registry, sync-unit registry, table registry, progress rail, evidence manifest, exports, and query engine derive from this contract. Static tests prevent a visible table from existing without an owning dataset, query strategy, and sync unit.
+
+### 2. Window identity, not dataset duplication
+
+Use one canonical key:
+
+```text
+channelId + datasetId + scopeType + scopeId + windowId + dimensionsHash
+```
+
+Window rules:
+
+- **Derive from daily facts:** daily, weekly, channel additive metrics, and traffic-by-day.
+- **Query each window:** ranked/top-N traffic details, playback-location detail, demographics percentages, average-duration/percentage metrics, selected-video ranked breakdowns.
+- **Metadata freshness only:** channel metadata, uploads catalog, and video metadata. These are not date-window analytics datasets.
+- **Custom:** inclusive start/end dates using YouTube's Pacific-day semantics.
+- **Lifetime:** channel start date through the latest complete Analytics date, not the browser's current partial day.
+
+Never sum ratios or percentages. Recompute from additive numerators/denominators or query the window directly.
+
+### 3. Non-destructive persistence
+
+For every dataset/window/scope:
+
+- commit each successful page or metric bundle incrementally;
+- merge by a stable row identity that includes dimensions and scope;
+- preserve fields omitted by later responses;
+- preserve prior successful windows when another window fails;
+- distinguish legitimate zero, unavailable, anonymized/thresholded, partial, permission-blocked, and not-applicable;
+- retain request ID, query shape, API family, window, page index, source, freshness, and coverage in the manifest;
+- never replace real rows with placeholders, fallback estimates, or mock data.
+
+### 4. One switch per dataset/table/process
+
+- One user switch owns one dataset/table process.
+- A dataset may have internal metric bundles or pages, but those remain one progress unit.
+- Video Deep Dive actions are scoped to the selected video and never trigger the global video catalog/analytics process.
+- Unrelated dataset runs must not auto-run video metadata, video analytics, retention, or another table's process.
+
+## Dataset workstreams
+
+### A. Playback locations
+
+1. Upgrade the existing Playback Locations table with shared windows, selected-video filtering, and optional daily breakdown.
+2. Add **Embedded Playback Detail**:
+   - dimension: `insightPlaybackLocationDetail`;
+   - filter: `insightPlaybackLocationType==EMBEDDED`;
+   - metrics: `engagedViews`, `views`, `estimatedMinutesWatched` in compatible bundles;
+   - sort: `-views` by default, optionally `-estimatedMinutesWatched`;
+   - page size: 25; request `startIndex=1,26,51...` until an empty page, repeated-page guard, or explicit terminal response;
+   - preserve partial pages if YouTube fails after page one;
+   - selected-video filter is optional but first-class.
+
+### B. Playback details
+
+Add independently selectable tables:
+
+- Content Type (`creatorContentType`) — migrate the current query to the shared registry.
+- Live vs On Demand (`liveOrOnDemand`).
+- Subscriber Status (`subscribedStatus`) — migrate the current query.
+- YouTube Product (`youtubeProduct`: CORE, GAMING, KIDS, MUSIC, UNKNOWN).
+- Content Type × Subscriber Status.
+- Content Type × YouTube Product.
+- Device × YouTube Product.
+- Country/Province × selected playback detail, only through validated combinations.
+
+Maintain two metric bundles:
+
+- `playback_live_bundle`: includes `liveOrOnDemand`, excludes `averageViewPercentage`.
+- `playback_avp_bundle`: includes `averageViewPercentage`, excludes `liveOrOnDemand`.
+
+The table UI joins compatible bundles by dimension key and labels unavailable fields; it never issues an invalid combined query.
+
+### C. Traffic source coverage
+
+#### Overview coverage
+
+The overview table must accept every `insightTrafficSourceType` value returned by Google, including unknown future values. Add labels for currently missing/dormant types such as `ANNOTATION`, `END_SCREEN`, `LIVE_REDIRECT`, `NO_LINK_EMBEDDED`, `NO_LINK_OTHER`, `NOTIFICATION`, `PLAYLIST`, `PRODUCT_PAGE`, `PROMOTED`, `SHORTS`, `VIDEO_REMIXES`, `WATCH_WITH`, and current playlist-page variants.
+
+These are overview rows. They do not automatically imply a detail report.
+
+#### Detail coverage
+
+Keep active detail queries registry-driven. Before enabling a source, run both channel-scope and selected-video contract probes. The channel-report documentation explicitly lists `VIDEO_REMIXES`, `NOTIFICATION`, `END_SCREEN`, `CAMPAIGN_CARD`, and `NO_LINK_EMBEDDED` among unsupported detail filters even though the dimensions reference describes some detail values.
+
+Classification:
+
+- **Stable channel detail:** keep the nine currently working source families.
+- **Probe selected-video detail:** `WATCH_WITH` and any source where dimension docs and report docs disagree.
+- **Overview-only:** Notifications, End Screens, Video Remixes, Shorts, no-link sources, and any rejected source. Give these honest overview/window tables instead of issuing invalid detail queries.
+- **Content-owner-only:** Campaign Cards and future CMS-only sources.
+
+For supported details, retain 25-row pages and `startIndex` pagination. A later-page 5xx marks the run partial and keeps earlier pages.
+
+### D. Video Deep Dive toolbox
+
+Add a lazy, closed-by-default toolbox attached to a selected canonical video ID. Its independent tables are:
+
+1. Summary by `7d`, `28d`, `90d`, `365d`, `lifetime`, custom.
+2. Daily/monthly timeline.
+3. Playback Details.
+4. Playback Locations.
+5. Embedded Playback Detail.
+6. Traffic Overview.
+7. Supported Traffic Details.
+8. Device × OS × YouTube Product.
+9. Geography.
+10. Audience Retention (reuse the current retention dataset and controller).
+
+Every query is filtered by the selected video. Changing the selected video cancels the old controller and prevents cross-video writes. The previous successful deep dive remains visible when a refresh fails.
+
+### E. Content-owner uploader type
+
+Implement only after partner capability validation:
+
+- filters: supported combinations of `uploaderType` and `claimedStatus`;
+- content-owner ID required;
+- separate storage namespace and manifests;
+- no silent fallback to channel scope;
+- hidden or capability-required for ordinary channel users;
+- Campaign Card and other CMS reports activate only in this lane.
+
+### F. Reporting API and reach
+
+After targeted-query parity:
+
+- register and ingest bulk channel report jobs separately;
+- add `channel_reach_basic_a1` and `channel_reach_combined_a1` for thumbnail impressions and CTR;
+- reconcile bulk daily facts with targeted windows using provenance and report completion dates;
+- expose reach evidence to Packaging and Intelligence Hub without replacing targeted-query data silently.
+
+## Implementation phases
+
+### Phase 0 — contract freeze and probes
+
+- Add the versioned report registry and matrix-backed audit test.
+- Record real-account capability probe results without storing tokens or raw credentials.
+- Add compatibility mapping from the existing 34 visible datasets.
+- Exit gate: every current table maps exactly once and no currently stable dataset changes behavior.
+
+Implementation checkpoint (2026-08-27):
+
+- Registry version 1 and its 34-table compatibility freeze are implemented in `src/features/vt-sync-local/upstream/analyticsReportRegistry.ts`.
+- The audit covers exact table ownership, sync-unit alignment, checked-in matrix references, the existing 200-video batch contract, 25-row detail pagination, and redacted probe records.
+- Query execution remains on the existing sync engine in Phase 0, so this checkpoint changes no runtime fetch, persistence, switch, or table behavior.
+- Real-account probe evidence is still pending because the local account snapshot was unauthenticated during validation. No capability result was fabricated.
+
+### Phase 1 — shared window system
+
+- Add `custom` to the window contract.
+- Add a shared window picker to the VT-SYNC table shell and deep links.
+- Implement window-aware persistence keys, freshness, progress, exports, and Intelligence evidence.
+- Exit gate: `7/28/90/365/lifetime/custom` works on reference tables without duplicate React/data work.
+
+### Phase 2 — playback locations and details
+
+- Add Embedded Playback Detail.
+- Add Live vs On Demand and YouTube Product.
+- Migrate existing Content Type and Subscriber Status to the report registry.
+- Add compatible cross-tabs and metric-bundle guards.
+- Exit gate: all playback tables reconcile with Studio for at least two windows and one selected video.
+
+### Phase 3 — traffic parity
+
+- Accept every overview source returned by Google.
+- Activate only capability-proven detail sources.
+- Add overview-only window tables for Notification, End Screen, Remix, Shorts, and no-link traffic.
+- Preserve 25-row pages across partial pagination.
+- Exit gate: unsupported details issue zero invalid requests and display a documented availability reason.
+
+### Phase 4 — Video Deep Dive
+
+- Add the lazy toolbox and independent selected-video controllers.
+- Reuse canonical video identity, table definitions, retention, and enrichment services.
+- Exit gate: opening one deep-dive tab only loads/runs that dataset; changing video cancels cleanly.
+
+### Phase 5 — content-owner lane
+
+- Add `uploaderType` + `claimedStatus` contracts and CMS-only datasets.
+- Exit gate: ordinary channels cannot execute or store content-owner queries.
+
+### Phase 6 — bulk Reporting API and reach
+
+- Add report-job lifecycle, daily fact ingestion, reach reports, and reconciliation.
+- Exit gate: bulk data and targeted-query data have explicit provenance and do not overwrite one another silently.
+
+## Test and acceptance plan
+
+### Contract tests
+
+- Every visible dataset has one table, one sync unit, one report definition, one storage key strategy, and one availability state.
+- Every dimension/metric/filter combination is allowlisted.
+- Invalid `liveOrOnDemand + averageViewPercentage` requests cannot be constructed.
+- Detail reports always include sort and page size <= 25.
+- Content-owner filters cannot run in channel scope.
+
+### Persistence tests
+
+- Failed pages/windows do not clear prior rows.
+- Legitimate zero replaces an older nonzero value; omitted values do not.
+- Page and window identities prevent duplicate or cross-window rows.
+- Channel/video/snapshot changes cancel writes.
+- Imports remain first-class and retain provenance.
+
+### Performance tests
+
+- Closed tables and Video Deep Dive modules do not mount, fetch, subscribe, or animate.
+- One dataset switch starts one controller.
+- Window changes reuse daily facts where allowed and do not refetch metadata.
+- Progress rendering remains coalesced and does not rerender the complete analytics table.
+
+### Real-data acceptance
+
+- Validate at least one long video, one Short, and one live/on-demand case where available.
+- Compare `7d`, `28d`, `90d`, `365d`, lifetime, and one custom window with YouTube Studio.
+- Validate embedded playback and at least three supported traffic-detail sources.
+- Record anonymized/thresholded or absent results as unavailable, not zero.
+- Run authenticated local validation, protected preview validation, then request production approval separately.
+
+## Rollback points
+
+- Every new dataset starts `disabled_unvalidated` behind registry capability state.
+- The shared window picker can ship first with only current reference tables enabled.
+- Video Deep Dive is lazy and additive; removing its gate leaves existing tables unchanged.
+- Content-owner and Reporting API lanes are independently feature-gated.
+- No phase deletes existing snapshots, imports, tables, or compatibility adapters.
+
+## Official references
+
+- [YouTube Analytics API channel reports](https://developers.google.com/youtube/analytics/channel_reports)
+- [YouTube Analytics dimensions](https://developers.google.com/youtube/analytics/dimensions)
+- [Reports.query reference](https://developers.google.com/youtube/analytics/reference/reports/query)
+- [YouTube Analytics sample requests](https://developers.google.com/youtube/analytics/sample-requests)
+- [YouTube Reporting API channel reports](https://developers.google.com/youtube/reporting/v1/reports/channel_reports)
+- [YouTube Reporting API available reports](https://developers.google.com/youtube/reporting/v1/reports/full_report_list)
+- [YouTube Analytics revision history](https://developers.google.com/youtube/analytics/revision_history)
+- [YouTube Data API v3 reference](https://developers.google.com/youtube/v3/docs)
+
+
+================================================================================
+SOURCE FILE 3: docs/analytics/youtube-analytics-dataset-expansion-matrix.csv
+================================================================================
+
+dataset_id,display_name,api,scope,current_state,target_state,dimensions_or_endpoint,required_filters,window_strategy,page_contract,availability,phase,notes
+channel_totals,Channel Totals,Analytics targeted,channel,stable,retain,"none","none",query_each_window,"single row",channel,0,"Reference implementation for 7d 28d 90d 365d lifetime"
+daily_metrics,Daily Stats,Analytics targeted,channel,stable,retain,"day","none",derive_daily,"paginated rows",channel,0,"Canonical additive fact source"
+monthly_metrics,Monthly Stats,Analytics targeted,channel,stable,retain,"month","none",native_month,"paginated rows",channel,0,"Month requests use first day of month"
+video_catalog,Video Catalog,Data API,channel,stable,retain,"playlistItems.list + videos.list","owned uploads playlist",metadata_freshness,"50 video IDs per videos.list",channel,0,"No analytics time window; preserve complete inventory"
+video_analytics,Video Analytics,Analytics targeted,channel,stable,retain,"video","owned video IDs",query_each_window,"existing 200-video Analytics batches",channel,1,"Do not auto-run from unrelated datasets"
+playback_location_type,Playback Locations,Analytics targeted,channel,stable,expand,"insightPlaybackLocationType","optional video/group/geography/playback filters",query_each_window,"standard analytics paging",channel,2,"Add shared windows and selected-video scope"
+playback_location_detail,Embedded Playback Detail,Analytics targeted,channel,missing,add,"insightPlaybackLocationDetail","insightPlaybackLocationType==EMBEDDED; optional video/group",query_each_window,"maxResults=25; sort required; startIndex until terminal",channel,2,"Preserve successful pages on later-page failure"
+playback_content_type,Content Type,Analytics targeted,channel,stable,migrate,"creatorContentType","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Move current query into shared report registry"
+playback_live_on_demand,Live vs On Demand,Analytics targeted,channel,missing,add,"liveOrOnDemand","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Cannot share a request with averageViewPercentage"
+playback_subscribed_status,Subscriber Status,Analytics targeted,channel,stable,migrate,"subscribedStatus","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Move current query into shared report registry"
+playback_youtube_product,YouTube Product,Analytics targeted,channel,missing,add,"youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"CORE GAMING KIDS MUSIC UNKNOWN"
+playback_content_subscribed,Content Type x Subscriber Status,Analytics targeted,channel,stable,formalize,"creatorContentType,subscribedStatus","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Existing format-subscriber table becomes registry-driven"
+playback_content_product,Content Type x YouTube Product,Analytics targeted,channel,missing,add,"creatorContentType,youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Validated combination only"
+playback_device_product,Device x YouTube Product,Analytics targeted,channel,missing,add,"deviceType,youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Can extend to OS through validated query shapes"
+traffic_overview,Traffic Overview,Analytics targeted,channel,stable,expand,"insightTrafficSourceType","optional video/group/geography/playback filters",derive_daily,"standard analytics paging",channel,3,"Accept all returned source enums plus unknown future values"
+traffic_detail_stable,Traffic Detail Stable Sources,Analytics targeted,channel,stable,retain,"insightTrafficSourceDetail","supported insightTrafficSourceType",query_each_window,"maxResults=25; sort required; startIndex until terminal",channel,3,"Advertising external hashtags subscriber other search related sound channel"
+traffic_notification_overview,Notification Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==NOTIFICATION",derive_daily,"standard analytics paging",channel,3,"Google channel report says detail is unsupported"
+traffic_end_screen_overview,End Screen Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==END_SCREEN",derive_daily,"standard analytics paging",channel,3,"Do not issue insightTrafficSourceDetail query unless probe succeeds"
+traffic_video_remix_overview,Video Remix Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==VIDEO_REMIXES",derive_daily,"standard analytics paging",channel,3,"Detail contract conflicts across Google documentation"
+traffic_watch_with,Watch With Traffic,Analytics targeted,selected_video,disabled,probe,"insightTrafficSourceDetail","video==ID; insightTrafficSourceType==WATCH_WITH",query_each_window,"maxResults=25; sort required",probe_required,3,"Enable only after real selected-video contract validation"
+traffic_shorts_overview,Shorts Feed Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==SHORTS",derive_daily,"standard analytics paging",channel,3,"Traffic detail is not populated for SHORTS"
+traffic_no_link_overview,No-Link Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","NO_LINK_EMBEDDED or NO_LINK_OTHER",derive_daily,"standard analytics paging",channel,3,"No-link embedded detail is unsupported"
+traffic_playlist_overview,Playlist Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","PLAYLIST or playlist-page variant",derive_daily,"standard analytics paging",channel,3,"Preserve unknown/current enum values from API"
+traffic_product_promoted_overview,Product and Promoted Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","PRODUCT_PAGE or PROMOTED",derive_daily,"standard analytics paging",channel,3,"Separate rows by source type"
+video_deep_summary,Video Deep Dive Summary,Analytics targeted,selected_video,missing,add,"none","video==ID",query_each_window,"single row per bundle/window",channel,4,"Independent from global video sync"
+video_deep_timeline,Video Deep Dive Timeline,Analytics targeted,selected_video,missing,add,"day or month","video==ID",derive_daily,"standard analytics paging",channel,4,"Canonical source for video windows"
+video_deep_playback,Video Deep Dive Playback Details,Analytics targeted,selected_video,missing,add,"creatorContentType/liveOrOnDemand/subscribedStatus/youtubeProduct","video==ID",query_each_window,"standard analytics paging",channel,4,"Separate incompatible live and AVP bundles"
+video_deep_locations,Video Deep Dive Playback Locations,Analytics targeted,selected_video,missing,add,"insightPlaybackLocationType","video==ID",query_each_window,"standard analytics paging",channel,4,"Reuse playback location report definition"
+video_deep_embeds,Video Deep Dive Embedded Players,Analytics targeted,selected_video,missing,add,"insightPlaybackLocationDetail","video==ID; insightPlaybackLocationType==EMBEDDED",query_each_window,"maxResults=25; sort required",channel,4,"Lazy tab and controller"
+video_deep_traffic,Video Deep Dive Traffic,Analytics targeted,selected_video,missing,add,"insightTrafficSourceType/Detail","video==ID",query_each_window,"detail maxResults=25; sort required",channel,4,"Only capability-proven detail sources"
+video_deep_device_os_product,Video Deep Dive Device OS Product,Analytics targeted,selected_video,missing,add,"deviceType,operatingSystem,youtubeProduct","video==ID",query_each_window,"standard analytics paging",channel,4,"Use validated dimension combinations"
+video_deep_geography,Video Deep Dive Geography,Analytics targeted,selected_video,missing,add,"country or province","video==ID; country==US for province",query_each_window,"standard analytics paging",channel,4,"Respect anonymization and missing rows"
+video_deep_retention,Video Deep Dive Retention,Analytics targeted,selected_video,stable,reuse,"elapsedVideoTimeRatio","video==ID",query_each_window,"retention curve",channel,4,"Reuse existing retention dataset; never auto-run"
+content_owner_uploader,Uploader Type and Claimed Status,Analytics targeted,content_owner,missing,add_gated,"uploaderType filter","content owner ID; supported uploaderType+claimedStatus",query_each_window,"standard analytics paging",content_owner_only,5,"Never expose or run for ordinary channel accounts"
+content_owner_campaign_card,Campaign Card Traffic,Analytics targeted,content_owner,disabled,add_gated,"insightTrafficSourceDetail","content owner ID; CAMPAIGN_CARD",query_each_window,"maxResults=25; sort required",content_owner_only,5,"Separate CMS storage and manifests"
+reporting_channel_basic,Channel Bulk Daily Facts,Reporting API,channel,missing,add_later,"channel_basic_a3","reporting job",bulk_daily,"download completed report",channel,6,"Do not mix with targeted interactive queue"
+reporting_reach_basic,Channel Reach,Reporting API,channel,missing,add_later,"channel_reach_basic_a1","reporting job",bulk_daily,"download completed report",channel,6,"Thumbnail impressions and CTR for packaging"
+reporting_reach_combined,Channel Reach Combined,Reporting API,channel,missing,add_later,"channel_reach_combined_a1","reporting job",bulk_daily,"download completed report",channel,6,"Fine-grained reach dimensions with provenance"
+
+
+================================================================================
+SOURCE FILE 4: docs/resources/library/youtube-metrics-and-dimensions-master-glossary.md
+================================================================================
+
+---
+title: How to Read YouTube Analytics
+short_title: Analytics Guide
+resource_id: youtube-metrics-dimensions-glossary
+resource_type: creator-guide
+category: Analytics
+secondary_categories: Metrics, Dimensions, Filters, Traffic Sources, Audience, Revenue
+audience: YouTube creators
+difficulty: Beginner to Intermediate
+estimated_read_time: 25–35 minutes
+production_date: 2026-09-26
+last_researched: 2026-09-26
+recommended_review_date: 2026-12-26
+research_status: creator-first and source-grounded
+version: 2.1
+official_sources_prioritized: true
+viewtube_resource: true
+tags: analytics, metrics, dimensions, filters, traffic-sources, retention, audience, revenue, shorts, comparisons
+related_viewtube_tools: Analytics, VT-SYNC, Intelligence Hub, AI Brain, Content Analysis, Projects
+related_resources: How YouTube Finds Viewers for Your Videos; Shorts vs Long-Form; Traffic Sources and Discovery Pathways; Audience Retention and Watch Behavior; Reading Analytics Correctly
+---
+
+# How to Read YouTube Analytics
+
+YouTube Analytics becomes useful when it helps you answer a creator question.
+
+It becomes confusing when it turns into a wall of numbers.
+
+This guide teaches the system from the creator's point of view: **what each kind of data means, how metrics and dimensions fit together, how filters change the answer, how to compare performance correctly, and how to use the result inside ViewTube.**
+
+You do not need to memorize every field. You need to know how to ask the data a good question.
+
+> **Creator principle:** A metric is a measurement. A dimension tells you how that measurement is broken down. A filter narrows the data. A time window tells you when. Together, they form a useful question.
+
+---
+
+## Metrics, Dimensions, Filters and Time Windows
+
+These four ideas are the foundation of YouTube analytics.
+
+### Metric — What are you measuring?
+
+A **metric** is a number.
+
+Examples:
+
+- views;
+- watch time;
+- average view duration;
+- average percentage viewed;
+- impressions;
+- CTR;
+- subscribers gained;
+- estimated revenue.
+
+If you ask, “How many views did I get?” **views** is the metric.
+
+### Dimension — How do you want to break it apart?
+
+A **dimension** groups a metric.
+
+Examples:
+
+- day;
+- video;
+- country;
+- traffic source;
+- device;
+- age group;
+- gender;
+- subscription status.
+
+If you ask, “How many views did each video get?” then:
+
+- metric = views;
+- dimension = video.
+
+If you ask, “Where did my views come from?” then:
+
+- metric = views;
+- dimension = traffic source.
+
+### Filter — Which part should be included?
+
+A **filter** removes data you do not want in the answer.
+
+Examples:
+
+- only Shorts;
+- only one video;
+- only United States viewers;
+- only YouTube Search traffic;
+- only subscribers;
+- only a project group.
+
+A filter does not create a new metric. It narrows the data being measured.
+
+### Time window — When are we measuring?
+
+Examples:
+
+- today;
+- last 7 days;
+- last 28 days;
+- first 24 hours;
+- first 7 days after publishing;
+- this month;
+- lifetime.
+
+The exact same video can look excellent or weak depending on the window you choose.
+
+### One complete analytics question
+
+**“How many views did this long-form video get from YouTube Search in its first 28 days?”**
+
+| Analytics part | Value |
+|---|---|
+| Metric | Views |
+| Dimension | Day or traffic source, depending on the chart |
+| Filter | One video + YouTube Search |
+| Time window | First 28 days |
+| Scope | Long-form video |
+
+That is much more useful than simply opening a dashboard and staring at “views.”
+
+---
+
+## The Creator Analytics Map
+
+Most creator analytics fit into a simple journey:
+
+```mermaid
+flowchart LR
+    A[People Encounter the Video] --> B[Some Choose It]
+    B --> C[They Watch]
+    C --> D[They React and Continue or Leave]
+    D --> E[Some Return or Subscribe]
+    E --> F[Some Viewing Produces Revenue]
+```
+
+Different metrics help you understand each stage.
+
+| Creator stage | Useful evidence |
+|---|---|
+| Exposure | Impressions, shown in feed, traffic sources |
+| Choice | CTR, chose to view / swiped away |
+| Viewing | Views, watch time, AVD, APV, retention |
+| Response | Likes, comments, shares, subscribers |
+| Audience relationship | Unique viewers, new/returning viewers, subscriber status |
+| Business outcome | Revenue, RPM, CPM, monetized playbacks |
+
+You should rarely diagnose a video from one stage alone.
+
+---
+
+## Start With the Question, Not the Metric
+
+A common analytics mistake is choosing a number first.
+
+Instead, start with the creator question.
+
+### “Why did this video get more views?”
+
+Inspect:
+
+- views over time;
+- traffic sources;
+- impressions;
+- CTR;
+- audience type;
+- publication timing.
+
+### “Why did this video stop growing?”
+
+Inspect:
+
+- impressions over time;
+- dominant traffic source;
+- CTR by source;
+- topic interest;
+- retention;
+- audience expansion;
+- competition/seasonality where relevant.
+
+### “Did my new thumbnail help?”
+
+Inspect:
+
+- thumbnail change time;
+- impressions before/after;
+- CTR before/after;
+- traffic-source mix;
+- views;
+- watch behavior.
+
+Do not conclude from CTR alone if the audience changed at the same time.
+
+### “Which videos create loyal viewers?”
+
+Inspect:
+
+- returning-viewer behavior;
+- repeat audience;
+- subscriber conversion;
+- catalog pathways;
+- Suggested traffic;
+- series performance.
+
+### “Which traffic source is best?”
+
+There is no universal answer.
+
+One source might bring:
+
+- more views;
+- deeper watch time;
+- more subscribers;
+- more revenue;
+- stronger repeat viewing.
+
+Decide what “best” means before ranking sources.
+
+---
+
+## Views, Reach and Exposure
+
+### Views
+
+Views are the basic count of qualifying viewing activity under YouTube's current definitions.
+
+A view tells you **that viewing happened**, not why it happened.
+
+Pair views with:
+
+- traffic source;
+- date;
+- video;
+- format;
+- audience type;
+- watch behavior.
+
+### Impressions
+
+Impressions measure eligible thumbnail displays on supported YouTube surfaces.
+
+They do **not** represent every possible exposure to your content.
+
+For example, some external and other surfaces do not create counted thumbnail impressions in the same way.
+
+Use impressions to ask:
+
+- Is YouTube showing this video?
+- Is exposure growing?
+- Did exposure fall?
+- Did a title/thumbnail change occur while exposure was stable?
+
+### Impressions CTR
+
+CTR answers:
+
+**Of the counted impressions, what percentage became views?**
+
+It is useful for packaging, but it is contextual.
+
+CTR can change because:
+
+- the thumbnail/title changed;
+- the audience changed;
+- the traffic source changed;
+- distribution widened;
+- topic relevance changed;
+- competition changed.
+
+Do not treat CTR as a channel-wide quality score.
+
+### Shorts exposure
+
+For Shorts, creator-facing analytics include different choice signals such as:
+
+- shown in feed;
+- chose to view / viewed;
+- swiped away.
+
+Do not force long-form thumbnail-impression logic onto Shorts Feed behavior.
+
+> **Use this in ViewTube:** When a video is weak, first separate **exposure problems** from **choice problems**. Low views alone does not tell you which one you have.
+
+---
+
+## Watch Time, AVD, APV and Retention
+
+These metrics describe different parts of viewing behavior.
+
+### Watch time
+
+**Watch time** is the total amount of time viewers spent watching.
+
+A large channel or broadly distributed video can generate high watch time even with modest percentage retention.
+
+### Average View Duration
+
+**AVD** tells you the average amount of time watched per view.
+
+Example:
+
+A 20-minute video with 8-minute AVD means the average view contributed about 8 minutes of watch time.
+
+### Average Percentage Viewed
+
+**APV** expresses viewing depth relative to the video's length.
+
+This is useful when comparing videos of different lengths, but it still needs context.
+
+A 50-minute documentary and a 90-second explainer should not be judged by the same expectation.
+
+### Audience retention
+
+The retention curve shows **where viewing behavior changes during the video**.
+
+Look for:
+
+- steep early drops;
+- stable sections;
+- gradual decline;
+- sudden dips;
+- spikes;
+- repeated high-interest moments.
+
+Retention is most useful as a map, not just one score.
+
+### Example
+
+| Video | Length | AVD | APV |
+|---|---:|---:|---:|
+| A | 20 min | 8 min | 40% |
+| B | 3 min | 2 min | 67% |
+
+Video B has higher APV. Video A creates more average watch time.
+
+Neither number alone tells you which video better served its intended audience.
+
+---
+
+## Traffic Sources
+
+Traffic sources tell you **how viewers arrived**.
+
+This is one of the most useful dimensions in YouTube analytics because different sources represent different viewer situations.
+
+### Browse features
+
+Often includes Home and related browse experiences.
+
+Useful creator question:
+
+**Is YouTube surfacing this video as a discovery option to viewers who were not explicitly searching for it?**
+
+### Suggested videos
+
+Viewers encounter the video around another watch experience.
+
+Useful creator questions:
+
+- Which videos send this traffic?
+- Are my own videos feeding each other?
+- Does this video belong in a stronger series?
+
+### YouTube Search
+
+Viewers typed or selected a search intent.
+
+Useful creator questions:
+
+- Which queries are working?
+- Is the video evergreen?
+- Does the title/topic match an actual need?
+- Is Search driving a different audience than Home?
+
+### Shorts Feed
+
+Swipe-based short-form discovery.
+
+Useful creator questions:
+
+- Is the opening stopping the swipe?
+- Does the Short satisfy quickly?
+- Are repeat/return viewers developing?
+- Does it connect to the rest of the catalog?
+
+### Channel pages
+
+Views coming through channel surfaces.
+
+This can indicate deliberate catalog exploration.
+
+### Playlists
+
+Playlist traffic can reveal:
+
+- series behavior;
+- sequential viewing;
+- educational/course usage;
+- deliberate binge pathways.
+
+### Notifications
+
+Notification traffic reflects viewers who receive and act on alerts.
+
+It should not be treated as a measure of the entire subscriber audience.
+
+### External
+
+Traffic from websites, apps, search engines, social platforms and other off-YouTube sources.
+
+External traffic can be valuable, but evaluate the behavior of those viewers.
+
+### End screens
+
+End-screen traffic is especially useful for studying:
+
+- intentional next-video pathways;
+- series continuation;
+- catalog design.
+
+### Direct or unknown
+
+Some visits cannot be attributed to a more specific source.
+
+Do not assume unknown means suspicious or worthless traffic.
+
+---
+
+## Traffic Source Diagnosis
+
+| Pattern | Useful interpretation |
+|---|---|
+| Search high, Browse low | Video may be strong for explicit intent but less broad as a Home recommendation |
+| Suggested suddenly rises | A relationship with another video may have strengthened |
+| Browse grows and CTR falls | Audience may be broadening |
+| External spikes | Identify the external event/source before judging the video's organic behavior |
+| Playlist traffic grows | Series or catalog structure may be working |
+| End-screen traffic is weak | The next-video offer or pathway may be poor |
+| Shorts Feed dominates | Analyze with Shorts-specific choice/watch behavior |
+
+> **Use this in ViewTube:** Traffic sources should be visible beside performance metrics, not hidden as a secondary report. The source often explains why CTR, retention and audience behavior changed.
+
+---
+
+## Audience Metrics
+
+Analytics can tell you more than how a video performed. It can help explain **who is forming a relationship with the channel**.
+
+### Unique viewers
+
+Useful for estimating the size of the active audience more directly than subscriber count alone.
+
+### New viewers
+
+People who are new to your channel in the relevant analytics framework.
+
+Use this to study discovery and audience expansion.
+
+### Returning viewers
+
+People who have watched before and came back.
+
+Use this to study audience loyalty and channel habit.
+
+### Casual and regular viewers
+
+YouTube Studio includes audience segmentation designed to help creators understand different levels of repeat viewing.
+
+These are especially useful for questions like:
+
+- Is the channel attracting people once, or building a repeat audience?
+- Which formats create loyalty?
+- Does one content pillar bring viewers back more consistently?
+
+### Subscribers versus non-subscribers
+
+This dimension can help explain whether a video is:
+
+- mostly serving the existing subscriber base;
+- reaching people outside it;
+- converting new viewers into subscribers.
+
+Do not equate non-subscriber views with low-quality views.
+
+### Geography
+
+Country and regional data can explain:
+
+- language;
+- topic relevance;
+- time-zone patterns;
+- advertiser/revenue differences;
+- local seasonality.
+
+### Device
+
+Device can matter because viewer behavior differs across:
+
+- mobile;
+- desktop;
+- television;
+- tablet;
+- game console and other supported categories.
+
+A long-form video may perform differently on television than on a phone.
+
+---
+
+## Subscribers
+
+Subscriber analytics should answer more than “Did I gain subscribers?”
+
+Useful measurements include:
+
+- subscribers gained;
+- subscribers lost;
+- net subscriber change;
+- video-level subscriber contribution where available.
+
+### Common mistake
+
+A creator publishes a video, gains 100 subscribers and assumes the video was therefore superior to another that gained 60.
+
+But those videos may have had very different:
+
+- view counts;
+- audience types;
+- topics;
+- formats;
+- traffic sources.
+
+Use rates and context where appropriate.
+
+### Better questions
+
+- Which videos gain subscribers relative to views?
+- Which videos attract viewers who later return?
+- Which topics create one-time views but little channel relationship?
+- Which series deepen loyalty?
+
+---
+
+## Engagement Metrics
+
+Engagement includes actions such as:
+
+- likes;
+- dislikes where surfaced to the creator;
+- comments;
+- shares;
+- subscribers gained;
+- playlist additions in relevant reporting contexts.
+
+These actions are useful evidence of viewer response, but do not treat them as fixed “algorithm points.”
+
+A share may mean something very different from a like. A comment-heavy controversy may not mean the audience is satisfied. Interpret actions with the content context.
+
+---
+
+## Revenue and Monetization
+
+Revenue metrics require another layer of context.
+
+### Estimated revenue
+
+The creator's estimated revenue for the selected scope/window.
+
+### RPM
+
+Revenue per thousand views from the creator's perspective.
+
+RPM is useful for comparing monetization efficiency, but format and audience differences matter.
+
+### CPM
+
+Advertiser-oriented cost per thousand ad impressions, not the same thing as creator revenue per thousand video views.
+
+### Monetized playbacks
+
+Viewing sessions where at least one ad impression was shown, under the relevant reporting definition.
+
+### Revenue comparisons
+
+Do not compare revenue performance without considering:
+
+- geography;
+- content format;
+- season;
+- advertiser demand;
+- video length;
+- monetization eligibility;
+- Shorts vs long-form;
+- Premium and other revenue components where relevant.
+
+> **Use this in ViewTube:** A video with lower views can still be strategically valuable if it produces unusually strong revenue, subscriptions, repeat viewing or catalog continuation.
+
+---
+
+## Shorts Analytics
+
+Shorts has creator-facing metrics and viewer behavior that do not map perfectly to long-form.
+
+Useful Shorts evidence includes:
+
+- views under the current Shorts definition;
+- engaged views where available;
+- shown in feed;
+- chose to view / swiped away;
+- watch time;
+- average percentage viewed;
+- likes;
+- subscribers;
+- traffic sources;
+- repeat/return audience behavior.
+
+### Do not do this
+
+Do not compare:
+
+- long-form CTR directly to Shorts Feed choice rate;
+- long-form AVD directly to a 20-second Short;
+- raw Shorts views to long-form views without understanding the view definitions and viewer experience.
+
+### Better comparison
+
+Compare Shorts against:
+
+- your other Shorts;
+- similar durations;
+- similar topics;
+- similar time since publication;
+- similar audience/traffic contexts.
+
+---
+
+## Live Analytics
+
+Live content introduces additional creator questions.
+
+Useful areas include:
+
+- concurrent viewers;
+- peak concurrent viewers;
+- average watch behavior;
+- chat/activity where available;
+- replay performance after the live event;
+- traffic source;
+- subscribers gained;
+- revenue for eligible streams.
+
+A live stream can become a VOD asset afterward, so separate:
+
+**live-event performance** from **post-live archive performance**.
+
+---
+
+## Dimensions You Will Use Most
+
+A creator does not need to memorize every available dimension.
+
+Start with these:
+
+| Dimension | What it lets you ask |
+|---|---|
+| Day | When did performance change? |
+| Video | Which content caused the result? |
+| Traffic source | Where did viewers come from? |
+| Country | Where are viewers located? |
+| Device | What are they watching on? |
+| Subscription status | Subscribers or non-subscribers? |
+| Content type / format where available | Shorts, VOD, live or other supported categories |
+| Age / gender where available | Which demographic segments are represented? |
+| Playlist | Which playlist or series contributes? |
+
+### Dimension stacking
+
+Adding more dimensions creates a more detailed question, but can also make the data sparse.
+
+For example:
+
+views by video
+
+is simple.
+
+views by video + country + traffic source + device
+
+is far more detailed and may become difficult to interpret.
+
+Use the minimum detail needed to answer the question.
+
+---
+
+## Filters You Will Use Most
+
+Useful creator filters include:
+
+- video;
+- group of videos;
+- country;
+- traffic source;
+- subscription status;
+- format/content type where available;
+- playlist;
+- date range.
+
+### Filter example
+
+Question:
+
+**How did my Napoleon long-form videos perform from Suggested traffic in the United States during the last 90 days?**
+
+Possible setup:
+
+- content group = Napoleon long-form;
+- traffic source = Suggested;
+- geography = United States;
+- time window = 90 days.
+
+Then choose metrics such as:
+
+- views;
+- watch time;
+- AVD;
+- subscribers;
+- revenue.
+
+That is far more actionable than a channel-wide average.
+
+---
+
+## Comparisons
+
+Comparisons turn isolated numbers into evidence.
+
+Useful comparisons include:
+
+- video vs video;
+- first 24 hours vs first 24 hours;
+- first 7 days vs first 7 days;
+- current 28 days vs previous 28 days;
+- Shorts vs Shorts;
+- long-form vs long-form;
+- topic group vs topic group;
+- new viewers vs returning viewers;
+- Search vs Suggested;
+- before vs after a packaging change.
+
+### Fair-comparison checklist
+
+- [ ] Same or comparable time window.
+- [ ] Similar format.
+- [ ] Similar age since publication.
+- [ ] Similar content purpose.
+- [ ] Traffic-source differences considered.
+- [ ] Major topic/seasonality differences considered.
+- [ ] No missing-data/privacy issue mistaken for zero.
+- [ ] Revenue comparisons account for geography/season where relevant.
+
+---
+
+## Answer Creator Questions by Combining Data
+
+The strongest analysis combines multiple fields to test a hypothesis.
+
+### Why did this video suddenly start growing?
+
+Use:
+
+- Views
+- Day
+- Traffic source
+
+Then inspect the source that changed.
+
+If Suggested rose sharply, find the referring videos.  
+If Search rose, inspect queries/topic demand.  
+If Browse rose, inspect audience expansion and packaging response.
+
+### Did the thumbnail change help?
+
+Use:
+
+- Impressions
+- CTR
+- Views
+- Traffic source
+- Change timestamp
+
+Compare periods around the change, but watch for changes in distribution.
+
+A CTR increase with collapsing impressions is not automatically a win.
+
+### Which videos bring viewers back?
+
+Use:
+
+- Video
+- Audience segments / returning behavior
+- Subscriber outcomes
+- Suggested/catalog pathways
+
+Then group videos by:
+
+- topic;
+- format;
+- series;
+- narrative style.
+
+### Where do my most valuable viewers come from?
+
+Define “valuable” first.
+
+Possible definitions:
+
+- deepest watch time;
+- highest subscriber conversion;
+- strongest return behavior;
+- highest revenue;
+- most catalog continuation.
+
+Then compare traffic sources against that outcome.
+
+### Is a topic worth repeating?
+
+Combine:
+
+- views;
+- traffic source;
+- watch behavior;
+- audience growth;
+- subscribers;
+- revenue;
+- repeat-viewer behavior;
+- performance of related videos.
+
+One viral view count should not be the only signal.
+
+---
+
+## The Scope Problem
+
+Every analytics number has a scope.
+
+Scope includes:
+
+- channel or video;
+- format;
+- audience segment;
+- date range;
+- traffic source;
+- geography;
+- filter set.
+
+Two people can look at “CTR” and be discussing different data.
+
+### Before interpreting a number, say the scope out loud
+
+Example:
+
+> “This is the CTR for one 30-minute long-form video, from Browse impressions, during its first seven days.”
+
+That is a meaningful statement.
+
+> “My CTR is 4%.”
+
+By itself, that is much less useful.
+
+---
+
+## Time Windows
+
+Different windows answer different questions.
+
+### First 24 hours
+
+Good for:
+
+- launch behavior;
+- packaging response;
+- initial audience;
+- early traffic mix.
+
+### First 7 days
+
+Good for:
+
+- early distribution pattern;
+- comparison across uploads;
+- launch-to-expansion behavior.
+
+### 28 / 90 days
+
+Good for:
+
+- channel trends;
+- content-group comparisons;
+- audience development;
+- revenue patterns.
+
+### Lifetime
+
+Good for:
+
+- long-tail discovery;
+- evergreen value;
+- catalog contribution;
+- total revenue and reach.
+
+Do not compare a two-year-old video's lifetime views to a one-week-old upload and call one “better.”
+
+---
+
+## Missing Data Is Not Always Zero
+
+Some analytics are limited by:
+
+- privacy protections;
+- low-volume thresholds;
+- unavailable combinations;
+- processing delays;
+- unsupported dimensions;
+- deleted/private content;
+- different Studio/API availability.
+
+If a row disappears, do not automatically conclude nothing happened.
+
+> **Important limitation:** Missing, suppressed or unavailable data should be represented in ViewTube as missing/unknown—not silently converted to zero.
+
+---
+
+## YouTube Studio and Advanced Mode
+
+YouTube Studio is the creator-facing analytics workspace.
+
+Advanced Mode allows creators to:
+
+- select metrics;
+- break data down by dimensions;
+- apply filters;
+- compare videos/groups/time periods;
+- change date ranges;
+- save views;
+- export data.
+
+YouTube's current help documentation also notes an updated Studio experience rolling out during 2026, so exact interface placement may change while the analytical concepts remain similar.
+
+### The creator mental model for Advanced Mode
+
+Think:
+
+**Scope → Metric → Breakdown → Filter → Compare**
+
+Example:
+
+1. Choose your channel or video.
+2. Choose the date window.
+3. Choose views and watch time.
+4. Break down by traffic source.
+5. Filter to long-form.
+6. Compare this 28-day period with the previous one.
+
+That is analysis—not just browsing charts.
+
+---
+
+## How ViewTube Should Improve on Raw Analytics
+
+ViewTube should help creators move from numbers to decisions.
+
+### ViewTube should preserve
+
+- exact metric meaning;
+- time window;
+- dimension;
+- filter;
+- source;
+- missingness;
+- sync date;
+- format.
+
+### ViewTube should add
+
+- explanations;
+- baselines;
+- comparisons;
+- anomaly detection;
+- related-video context;
+- packaging history;
+- title/thumbnail change history;
+- project context;
+- AI interpretation with evidence;
+- next-step tools.
+
+### Example ViewTube response
+
+Instead of:
+
+> “CTR = 3.8%”
+
+ViewTube should be able to say:
+
+> “Browse impressions expanded 62% this week. CTR fell from 5.1% to 3.8% while views increased, suggesting the video reached a broader audience. Early retention remained above this video's comparable-channel baseline. A thumbnail change is not clearly supported by the current evidence.”
+
+That is the difference between analytics display and creator intelligence.
+
+---
+
+## Use This in ViewTube
+
+### When views are down
+
+Inspect:
+
+- impressions / exposure;
+- traffic-source shifts;
+- topic/seasonality;
+- CTR;
+- watch behavior;
+- audience mix.
+
+### When CTR is down
+
+Inspect:
+
+- traffic source;
+- impressions scale;
+- new vs returning viewers;
+- packaging history;
+- competing topic context.
+
+Open:
+
+- Packaging Intelligence;
+- Thumbnail Studio;
+- change/experiment history.
+
+### When retention is weak
+
+Inspect:
+
+- first drop;
+- major dips;
+- spikes;
+- length/context;
+- similar-video baseline.
+
+Open:
+
+- Content Analysis;
+- retention diagnostics;
+- script/hook tools.
+
+### When subscribers are growing but views are not
+
+Inspect:
+
+- unique viewers;
+- returning viewers;
+- subscriber watch behavior;
+- upload/topic fit;
+- notification/subscription traffic.
+
+### When revenue changes
+
+Inspect:
+
+- geography;
+- format;
+- views;
+- monetized playbacks;
+- RPM;
+- seasonal differences;
+- revenue mix where available.
+
+### Ask the Brain
+
+Useful prompt:
+
+> “Analyze this video using the correct scope, metrics, dimensions and filters. Explain what changed, what evidence supports each conclusion, what is unknown, and which ViewTube tool I should open next.”
+
+---
+
+## Quick Metric Dictionary
+
+| Metric | Plain-English meaning |
+|---|---|
+| Views | Qualifying viewing activity under the current YouTube definition |
+| Watch time | Total time viewers spent watching |
+| AVD | Average time watched per view |
+| APV | Average percentage of the video viewed |
+| Impressions | Eligible thumbnail displays on supported YouTube surfaces |
+| CTR | Percentage of counted impressions that became views |
+| Unique viewers | Estimate of distinct people who watched |
+| Subscribers gained | Subscriptions attributed within the selected analytics scope |
+| Subscribers lost | Unsubscriptions within the selected scope |
+| Likes | Positive like actions |
+| Comments | Comments associated with the content/scope |
+| Shares | Share actions |
+| Estimated revenue | Creator's estimated revenue for the selected scope |
+| RPM | Creator revenue per 1,000 views under YouTube's definition |
+| CPM | Advertiser-oriented cost per 1,000 ad impressions |
+| Peak concurrent viewers | Highest simultaneous live audience where available |
+
+---
+
+## Quick Dimension Dictionary
+
+| Dimension | Plain-English meaning |
+|---|---|
+| Day | Break results apart by date |
+| Month | Break results apart by month |
+| Video | Break results apart by video |
+| Playlist | Break results apart by playlist |
+| Country | Break results apart by viewer country |
+| Traffic source | Break results apart by discovery path |
+| Device | Break results apart by device category |
+| Subscription status | Separate subscriber and non-subscriber activity |
+| Age group | Audience age category where available |
+| Gender | Audience gender category where available |
+| Search term | Query detail where supported |
+| Referring video | Suggested-video detail where supported |
+
+---
+
+## Quick Filter Dictionary
+
+| Filter | Example creator use |
+|---|---|
+| Video | Study one upload |
+| Group | Study a content pillar or series |
+| Country | Study one market |
+| Traffic source | Study Search, Suggested, Browse, etc. |
+| Subscription status | Compare subscribers and non-subscribers |
+| Playlist | Study a series/collection |
+| Format/content type | Compare Shorts, VOD, live where supported |
+
+---
+
+## Advanced Reference: Analytics Systems Behind ViewTube
+
+Creators can use the entire guide without this section.
+
+ViewTube's backend must understand that YouTube data comes from several related systems.
+
+### YouTube Studio
+
+The creator-facing product.
+
+Best for:
+
+- interactive exploration;
+- standard charts;
+- retention;
+- audience views;
+- creator workflows.
+
+### YouTube Analytics API
+
+Supports targeted reports using concepts such as:
+
+- metrics;
+- dimensions;
+- filters;
+- date ranges;
+- sorting.
+
+Official documentation defines metrics as measurements and dimensions as criteria used to aggregate those measurements.
+
+### YouTube Reporting API
+
+Designed for scheduled bulk reporting with predefined report schemas.
+
+Useful for:
+
+- warehouses;
+- daily ingestion;
+- large-scale historical reporting.
+
+### YouTube Data API
+
+Provides video/channel/playlist metadata and management capabilities.
+
+It is not a replacement for performance analytics.
+
+### Why creators should care
+
+Usually, they should not have to.
+
+ViewTube should hide backend schema complexity while preserving:
+
+- provenance;
+- accurate definitions;
+- supported combinations;
+- missingness;
+- freshness;
+- privacy constraints.
+
+The creator should see one coherent analytics system even when several official APIs are involved underneath.
+
+---
+
+### Important technical caveats recovered from the earlier glossary
+
+The creator-facing path above is the primary reading experience. These implementation details explain why a Studio number, API response, and stored report may not be interchangeable.
+
+- **YouTube Studio is not a raw-schema browser.** Some creator-facing charts and insights do not have a direct one-to-one public API field. Do not promise that every visible Studio metric can be retrieved through a single API.
+- **Analytics API and Reporting API serve different workflows.** The Analytics API supports targeted queries with documented metric, dimension, filter and date-range combinations. The Reporting API is designed for scheduled bulk reports with predefined schemas. It is not an arbitrary-query version of the same interface.
+- **The Data API is not a performance-analytics substitute.** It provides resource metadata and management capabilities—such as video, channel and playlist information—that may enrich an analytics dataset. It does not provide every performance metric.
+- **Supported combinations matter.** A metric being documented does not mean it can be queried with every dimension. Check the current compatibility documentation before building a report.
+- **Synchronous does not mean instantaneous.** A query returning immediately describes request behavior, not necessarily zero delay in the underlying analytics data. Reporting exports are asynchronous and should be designed to tolerate delayed arrival.
+- **Missing, delayed, anonymized and not-applicable values are different states.** Preserve the distinction rather than converting every absent field to zero. A pipeline should also record the source, retrieval time, reporting window, filters and definition version where available.
+- **Authorization and privacy are part of correctness.** Use the currently documented OAuth and API Services requirements, request only needed scopes, and follow current policies for storing or refreshing YouTube resource metadata. Do not assume service-account access works for a creator's channel data.
+
+These are durable design cautions, but API names, schemas, supported combinations, retention rules and policies can change. Verify current official documentation before implementation.
+
+## Analytics Myths
+
+### “One metric tells me whether a video is good”
+
+No. Different metrics describe different stages.
+
+### “Higher CTR is always better”
+
+Not necessarily. CTR often changes as reach and audience composition change.
+
+### “Missing equals zero”
+
+No. Data can be suppressed, unavailable or incompatible.
+
+### “Subscribers are my active audience”
+
+Not necessarily. Use unique and returning-viewer evidence too.
+
+### “RPM and CPM are basically the same”
+
+No. They answer different monetization questions.
+
+### “Every Studio number can be retrieved through the same API field”
+
+No. Studio, Analytics API and Reporting systems do not expose every concept identically.
+
+### “Shorts and long-form should use the same benchmarks”
+
+No. Their viewer experiences and measurement contexts differ.
+
+---
+
+## Creator Analytics Checklist
+
+Before making a decision:
+
+- [ ] Write the question you are trying to answer.
+- [ ] Identify the metric.
+- [ ] Identify the dimension.
+- [ ] Apply only the filters needed.
+- [ ] Choose the correct time window.
+- [ ] Confirm the format: Shorts, long-form or live.
+- [ ] Check the traffic source.
+- [ ] Compare against a fair baseline.
+- [ ] Look for missing/suppressed data.
+- [ ] Separate correlation from cause.
+- [ ] Record a hypothesis before making a change.
+- [ ] Measure what happens after the change.
+
+---
+
+## Glossary
+
+**Metric** — A measurement such as views, watch time or revenue.
+
+**Dimension** — A category used to break a metric into groups, such as video, day or country.
+
+**Filter** — A rule that limits analysis to selected dimension values.
+
+**Scope** — The full context of a report: content, audience, filters, date range and other boundaries.
+
+**Time window** — The period included in analysis.
+
+**Breakdown** — A creator-facing term for viewing a metric across a dimension.
+
+**Traffic source** — The path through which a viewer arrived.
+
+**Impression** — An eligible thumbnail display on supported YouTube surfaces.
+
+**CTR** — Click-through rate for counted impressions.
+
+**AVD** — Average View Duration.
+
+**APV** — Average Percentage Viewed.
+
+**Unique viewers** — YouTube's estimate of distinct viewers.
+
+**Returning viewer** — A viewer categorized as having watched the channel previously under YouTube's current audience framework.
+
+**RPM** — Revenue per thousand views from the creator perspective.
+
+**CPM** — Advertiser cost per thousand ad impressions.
+
+**Missingness** — Data that is absent, suppressed, unavailable or incompatible rather than truly zero.
+
+---
+
+## Related ViewTube Resources
+
+- How YouTube Finds Viewers for Your Videos
+- Shorts vs Long-Form: Different Systems, Different Signals
+- Traffic Sources and Discovery Pathways
+- Audience Retention and Watch Behavior
+- YouTube Revenue and Monetization Fundamentals
+- Reading Analytics Correctly
+
+---
+
+## Sources and Further Reading
+
+### Current official creator guidance
+
+**YouTube Help — Advanced Mode for analytics reports**  
+Creator-facing explanation of metrics, breakdowns, filters, comparisons, groups, date controls and exports.  
+https://support.google.com/youtube/answer/9717005
+
+**YouTube Help — Tips for Advanced Mode on Analytics**  
+Creator guidance for groups, filters, saved views and performance comparisons.  
+https://support.google.com/youtube/answer/16766491
+
+**YouTube Help — New, casual and regular viewers**  
+Official definitions and creator-facing use of audience segments.  
+https://support.google.com/youtube/answer/13615784
+
+**YouTube Help — Shorts Analytics**  
+Official Shorts creator analytics guidance.  
+https://support.google.com/youtube/answer/12942217
+
+### Official analytics definitions
+
+**Google Developers — YouTube Analytics API Data Model**  
+Defines metrics, dimensions, filters and report scope.  
+https://developers.google.com/youtube/analytics/data_model
+
+**Google Developers — Analytics API Dimensions**  
+Official dimension and filter definitions.  
+https://developers.google.com/youtube/analytics/dimensions
+
+**Google Developers — Analytics API Metrics**  
+Official metric reference.  
+https://developers.google.com/youtube/analytics/metrics
+
+**Google Developers — reports.query**  
+Official reporting query model using metrics, dimensions, filters and dates.  
+https://developers.google.com/youtube/analytics/reference/reports/query
+
+**Google Developers — YouTube Analytics & Reporting APIs**  
+Architecture/reference for query and bulk reporting systems.  
+https://developers.google.com/youtube/reporting
+
+---
+
+## Document Maintenance
+
+| Attribute | Value |
+|---|---|
+| Document version | 2.0 |
+| Resource classification | Creator Education / Analytics |
+| Research checked | 2026-09-26 |
+| Primary audience | Everyday YouTube creators |
+| Technical depth | Creator-first with optional advanced reference |
+| Review cadence | Quarterly |
+
+### Maintenance Checklist
+
+- [ ] Recheck YouTube Studio Advanced Mode guidance.
+- [ ] Recheck metric and dimension definitions.
+- [ ] Recheck Shorts analytics definitions.
+- [ ] Recheck audience segmentation terminology.
+- [ ] Recheck traffic-source terminology.
+- [ ] Recheck monetization metric definitions.
+- [ ] Keep API/authentication implementation detail out of the primary creator learning path.
+- [ ] Preserve stable resource ID and links.
+
+
+================================================================================
+SOURCE FILE 5: docs/analytics/ANALYTICS_INTELLIGENCE_HUB_DETERMINISTIC_EVIDENCE_MASTER_PLAN_2026-10-15.md
+================================================================================
+
+# Analytics Intelligence Hub + Deterministic Evidence — Master Plan and Phases 0–10 Implementation Record
+
+**Status:** Phases 0–10 and live canonical trend/UI integration are merged via PRs #241, #248, #250, and #251. Completion follow-up is implemented on draft PR #254 and is not yet merged. It wires explicit creator-approved ActionPacket handoff, publication/metadata-version checkpoint identity, due Brain evaluation scheduling for exactly linked ContentBuild/video recommendations, and the existing authenticated Brain PostgreSQL persistence owner. Remaining release gates are current-head CI reconciliation, authenticated persistence round-trip, real VT-SYNC-to-outcome browser E2E, and final release certification.  
+**Date:** 2026-10-15  
+**Implementation branch:** Phases 0–10 implementation slices and live trend/UI integration are merged into `master/consolidated-feature-integration`  
+**Implementation PRs:** [#241 — deterministic findings phases 0–4](https://github.com/viewtube-dev/viewtube/pull/241), [#248 — Intelligence Hub workflow and Brain context phases 5–8](https://github.com/viewtube-dev/viewtube/pull/248), and [#250 — lifecycle outcomes, learning review, and convergence phases 7–10](https://github.com/viewtube-dev/viewtube/pull/250), and [#251 — live canonical findings integration](https://github.com/viewtube-dev/viewtube/pull/251) are merged into this integration branch.  
+**Target integration branch:** `master/consolidated-feature-integration`  
+**Scope:** Build the Analytics Intelligence Hub and deterministic analytics findings/evidence without introducing a second analytics store or allowing AI-generated prose to become metric truth.
+
+## Executive outcome
+
+The complete goal is to turn synchronized analytics into reproducible, source-linked findings that a creator can understand and act on. Analytics must calculate facts deterministically; Intelligence Hub may explain them; Brain may contextualize them against creator goals; Projects may carry approved actions forward; later analytics must measure outcomes. Facts, derived calculations, hypotheses, recommendations, and causal claims remain distinct.
+
+This document consolidates the prior audit/plan and records the implementation phases, acceptance gates, current known gaps, and next work. It is the program-level source for this initiative; the narrower canonical analytics and Brain integration contracts remain authoritative for their own concerns.
+
+## Existing documentation and implementation audit (Phase 0)
+
+### Canonical owners to preserve
+
+| Concern | Current owner / source | Audit disposition |
+|---|---|---|
+| Raw synced analytics rows and sync freshness | `src/features/vt-sync-local/**` | Keep as acquisition and raw evidence owner. |
+| Visible/selectable dataset registry | `VT_SYNC_VISIBLE_TABLE_DEFINITIONS` in VT-SYNC | Use the registry; never maintain a parallel dataset list as runtime truth. |
+| Normalized consumer boundary | `src/services/analytics-canon/**` and its public barrel | Sole canonical consumer-facing analytics API. |
+| Dataset evidence manifest and bounded context | `src/services/analytics-canon/intelligenceEvidence.ts` | Existing versioned manifest; audited code declares 34 active datasets. Verify count against the registry in tests. |
+| Current snapshot entry point | `src/services/analytics-canon/currentEvidence.ts` | Existing non-React entry point used by Brain. |
+| Reporting-window vocabulary | `src/services/analytics/windows.ts` and `CANONICAL_ANALYTICS_WINDOWS` | Canonical vocabulary is `7d`, `28d`, `90d`, `365d`, `lifetime`; do not silently invent a custom window. |
+| Deterministic statistics | `src/services/brain/StatisticsIntelligence.ts` | Existing calculations over canonical metric summaries; no model call. |
+| Evidence record and derived signal contracts | `src/services/brain/EvidenceRecord.ts`; `tasks/system-convergence/EVIDENCE-RECORD-DERIVED-SIGNAL-CONTRACT.md` | Reuse and extend only where necessary; no competing record store. |
+| Evidence fitness / Brain projection | `src/services/brain/BrainEvidenceQuality.ts`, `EvidenceIntelligenceResolver.ts`, `BrainStatisticsBridge.ts` | Reuse for quality, specialist projection, and Brain integration. |
+| Intelligence Hub report and preflight | `src/components/IntelligenceHub/ultimateReport.ts`, `EvidencePreflightPanel.tsx` | Preserve existing surface; deterministic evidence should be consumable without letting generated prose override facts. |
+| Page-level Analytics contract | `docs/Analytics.md` | Defines Sync Controller, Intelligence Hub, Master Data Tables, Data Visuals and the Brain/Projects handoff. |
+
+### Relevant master resources, audits, and plans
+
+1. [Analytics / VT-SYNC Master Resource](VIEWTUBE_ANALYTICS_VT_SYNC_MASTER_RESOURCE.md) — canonical data ownership, dataset/window contracts, migration status.
+2. [VT-SYNC Analytics Architecture Master Reference](../migration/reference/VIEWTUBE_VT_SYNC_ANALYTICS_ARCHITECTURE_MASTER_REFERENCE_2026-09-03.md) — historical architecture reference for datasets, metrics, windows, provenance and deterministic insights; verify old claims against current source before using them as present-day status.
+3. [YouTube Analytics Dataset Expansion Plan](YOUTUBE_ANALYTICS_DATASET_EXPANSION_PLAN.md) — capability-aware additive dataset expansion and real-account validation.
+4. [Evidence & Intelligence Convergence Audit](../../tasks/system-convergence/EVIDENCE-INTELLIGENCE-AUDIT.md) — canonical analytics, quality, statistics, audience, channel, opportunity, anomaly and resolver ownership.
+5. [Evidence Record & Derived Signal Contract](../../tasks/system-convergence/EVIDENCE-RECORD-DERIVED-SIGNAL-CONTRACT.md) — evidence versus derived signal, comparability dimensions and provenance.
+6. [AI Brain Evidence Contract](../../tasks/ai-brain-quality/SPEC-evidence-contract.md) — known/observed/calculated/inferred/stale/missing/conflicting semantics.
+7. [Canonical Analytics → Brain Runtime Integration](../../tasks/ai-brain-quality/CANONICAL-ANALYTICS-BRAIN-INTEGRATION.md) — resolver window/scope forwarding and remaining Brain certification boundaries.
+8. [Integrated Content Lifecycle, Analytics & Studio Hub Master Plan](../architecture/VIEWTUBE_INTEGRATED_CONTENT_LIFECYCLE_ANALYTICS_STUDIO_HUB_MASTER_PLAN.md) — Project → ContentBuild → assets → publishing → publication → analytics → outcome → evaluation → governed learning.
+9. [Analytics page specification](../Analytics.md) — page-level tools and data handoffs.
+10. `src/services/brain/__tests__/StatisticsIntelligence.test.ts` and `src/services/analytics-canon/intelligenceEvidence.test.ts` — current deterministic-statistics and canonical-evidence regression coverage.
+
+### Phase 0 findings
+
+- Canonical analytics evidence and basic deterministic metric summaries already exist; this is a convergence and extension task, not a greenfield data store.
+- The canonical bundle contains bounded sample rows and dataset-level summaries. A sample must never be presented as a complete distribution or total. Contribution calculations require complete canonical dataset rows and a completeness guard.
+- A single selected-window summary is not, by itself, a reporting-period comparison. Comparisons must carry explicit start/end boundaries for both periods and must verify channel, metric, unit/aggregation, window semantics, dataset availability and source provenance.
+- Missing, failed, unavailable, stale, partial, unsupported, zero, and incompatible are different states. Never replace absent evidence with numeric zero.
+- Relative change is undefined when the baseline is zero; return null rather than infinity or a fabricated percentage.
+- “Material change” can use a deterministic declared threshold, but it must not be called statistical significance without a statistical test and appropriate sampling assumptions.
+- Brain/LLM consumers must receive computed values, formulas, evidence references and limitations. They must not recompute or invent the numbers.
+- The repository already has adjacent canonical Analytics → Brain integration work (including PRs #213 and #215 and post-publication lifecycle work such as PRs #220/#223). Their CI/merge status and exact branch heads must be checked before integration; this branch does not claim those PRs are merged or release-certified.
+- No direct edit to `main`, no production deployment, and no external YouTube mutation is part of this work.
+
+## System objective and end-to-end flow
+
+```text
+YouTube / imported records
+  → VT-SYNC Local
+  → analytics-canon canonical rows, summaries, freshness and provenance
+  → deterministic insights (formulas + compatible periods + evidence refs)
+  → Intelligence Hub (fact / interpretation / hypothesis separation)
+  → Brain (creator goal and context, bounded by evidence quality)
+  → creator-approved opportunity / Project / action
+  → publication and outcome checkpoint
+  → comparable follow-up analytics and evaluation
+  → governed learning (review and approval; never automatic promotion from one correlation)
+```
+
+## Phase 1 — Canonical insight/evidence contract
+
+The canonical analytics owners remain unchanged. The deterministic insight layer adds a small, typed projection over canonical evidence, not a new ingestion path or database.
+
+Every insight should carry:
+- stable deterministic ID derived from source identities, metric and explicit period bounds;
+- kind and creator-readable label;
+- channel and dataset identity;
+- metric, value, unit/aggregation semantics and declared formula/version;
+- current and baseline period labels/bounds when comparison is involved;
+- absolute delta and relative delta (nullable if undefined);
+- evidence references to canonical source datasets/snapshots;
+- confidence/quality bounded by source availability and completeness;
+- limitations and missingness;
+- a clear epistemic category: observed source fact, deterministic calculation, bounded interpretation, or hypothesis/recommendation.
+
+Comparisons are blocked unless:
+1. channel identity is known and matches;
+2. current and baseline use the same canonical reporting-window semantics;
+3. each period has explicit valid start/end dates, and periods do not overlap;
+4. dataset and metric exist in both bundles;
+5. dataset statuses are usable and metric summaries are finite;
+6. metric aggregation semantics are consistent;
+7. the baseline is not silently replaced with zero.
+
+For contribution analysis, use complete canonical dataset rows (not bounded report samples), require an explicit matching row count plus a dimension and numeric metric for every included row, and do not report shares when the denominator is zero or invalid. The current summary contract does not provide sufficient denominator metadata for CTR, rates, ratios, RPM/CPM, percentages, or average/duration metrics; the initial engine fails closed for those non-additive metrics rather than averaging or summing them incorrectly.
+
+## Phase 2 — Deterministic Analytics Insights engine
+
+First supported insight families:
+1. **Reporting-period metric comparison** — compare matching canonical dataset/metric values across explicit non-overlapping periods. Formulas: `delta = current - baseline`; `relativeDeltaPercent = (delta / abs(baseline)) × 100` only when baseline ≠ 0.
+2. **Traffic-source contribution** — group complete traffic rows by canonical traffic-source dimension, sum the chosen additive metric per source, and calculate `sharePercent = sourceSum / totalSum × 100` only when total > 0. Require a matching expected row count. Ratio/average metrics remain blocked until the canonical contract exposes the correct denominators/aggregation semantics.
+3. **Material metric change** — emit a threshold-based signal only when the relative change is defined and meets the configured threshold. Label it as threshold-based materiality, not statistical significance.
+4. **Coverage/freshness warnings** — make missingness and evidence fitness explicit; never infer performance from a missing dataset.
+
+Engine requirements:
+- no LLM/model calls;
+- same source evidence + same inputs + same algorithm version produce identical insight IDs and values;
+- deterministic ordering and bounded outputs;
+- formulas and source refs travel with every result;
+- channel, period, scope, dataset status and completeness checks fail closed;
+- confidence is bounded and explainable;
+- no causal conclusions from before/after association;
+- tests include normal, zero baseline, absent metrics, stale/partial/failed evidence, channel mismatch, overlapping periods, incomplete traffic rows, zero denominator and repeatability.
+
+## Remaining phases (3–9)
+
+### Phase 3 — Unified findings and derived-signal contract
+Reconcile engine output with `DerivedSignal` and specialist-intelligence contracts. Avoid parallel types when existing contracts can safely express the result. Keep evidence records immutable and derived signals reproducible.
+
+### Phase 4 — Trend, comparison and anomaly integration
+Route period comparisons through the same comparability guard. Reuse the existing anomaly service and bridge rather than building a duplicate detector. Expose threshold/configuration and avoid false precision for sparse samples. **Implemented:** least-squares descriptive trends over explicit, unique, valid dated canonical rows; no absent-date-to-zero imputation; minimum-observation and completeness guards; stable adapters for existing `ViewTubeAnomaly` records and sorted anomaly batches. Anomaly scores/detector semantics are preserved, not recalculated.
+
+### Phase 5 — Intelligence Hub interpretation
+**Implemented service projection:** `src/services/brain/AnalyticsIntelligenceWorkflow.ts` exposes `presentAnalyticsFindings`, keeping deterministic fact, existing interpretation, hypothesis, and recommendation separate. It carries formula/version, source snapshots, evidence refs, bounded confidence, and limitations; it filters invalid and cross-channel findings and sorts output deterministically.
+
+**Implemented follow-up:** `src/components/IntelligenceHub/DeterministicAnalyticsFindingsPanel.tsx` renders validated findings with facts, formula/version, snapshot IDs, evidence refs, confidence heuristic, limitations, and separate interpretation/hypothesis/recommendation slots. It deliberately reports no findings when full canonical rows cannot support a valid series and does not use bounded report samples. Accessible/mobile browser verification remains a release gate.
+
+### Phase 6 — Brain integration
+**Implemented runtime seam:** `EvidenceIntelligenceResolver` accepts optional deterministic findings and returns an exact-channel guarded `analyticsFindingContext`. `BrainOrchestrator` forwards it through both `BrainContextBroker` builds. The broker adds a bounded `DETERMINISTIC ANALYTICS FINDINGS` prompt section only when analytics access is enabled, scope is usable, and findings exist; instructions explicitly prohibit recalculating or overwriting facts.
+
+**Implemented follow-up (PR #251 merged):** `CurrentCanonicalAnalyticsInsights.ts` builds descriptive trends from full canonical `daily` rows (currently supported additive metrics: views, engaged views, watch time, likes, comments, subscribers gained), and `BrainOrchestrator` opts into these findings for statistics/algorithm-intelligence requests. The resolver verifies channel scope and the expected snapshot; the broker keeps the model from overwriting facts. Multi-period comparisons still require explicit canonical period evidence and are not inferred from a single snapshot.
+
+### Phase 7 — Creator-goal recommendations and Projects
+**Implemented contract:** `buildAnalyticsRecommendationAction` creates a proposed-only, goal-aware action with channel/project identity, finding IDs, evidence refs, metric, baseline, expected direction, canonical evaluation window, baseline snapshot IDs, and a null causal claim. Invalid or cross-channel findings are rejected; proposal does not mean approved or executed.
+
+**Implemented follow-up (PR #251 merged):** the Intelligence Hub findings panel now accepts a creator goal, proposed action, optional existing Project ID, expected direction, and evaluation window; it records a proposed-only `RECOMMENDATION_CREATED` event through the existing ledger adapter. It explicitly says the action is not approved/executed and does not silently create or modify a Project. **Still open:** a real Project/ActionPacket handoff and creator approval state must be connected to their canonical workflow owners.
+
+### Phase 8 — Outcome measurement and governed learning
+**Implemented contract:** `evaluateAnalyticsOutcome` requires matching channel, metric and canonical window; distinct snapshots; valid explicit inclusive period dates; non-overlapping chronological equal-window periods; finite values; and a later follow-up timestamp. Missing/incompatible evidence blocks evaluation, zero baseline leaves percent change null, and all outcomes remain descriptive-association-only with `causalConclusion: null`. `buildLearningCandidateReview` requires at least three evaluated outcomes by default and always produces review-required candidates with promotion disabled.
+
+**Still open:** the service-level evaluation/event adapters are implemented, but live publication transaction and metadata-version identities are not yet sourced automatically from canonical publication/checkpoint writers; the browser UI does not yet perform a complete source-backed follow-up evaluation; server-durable persistence and confounder capture from actual records remain open.
+
+### Phase 9 — UX, reliability and end-to-end certification
+**Implemented:** a deterministic golden-path contract test now exercises finding presentation → creator-goal recommendation → linked project/ContentBuild/video/publication transaction/metadata versions → three comparable follow-up evaluations → review-only learning candidate. It checks that evidence and identity survive the entire path and that causality/promotion remain disabled.
+
+**Still required:** extend the fixture through real canonical dataset builders, live Intelligence Hub rendering, Brain request/response, actual Project/ActionPacket handoff, publish transaction and analytics checkpoint producers; add browser assertions for desktop/mobile. This is a service-contract golden path, not yet a full application E2E certification.
+
+## Acceptance gates
+
+- [ ] Canonical owner boundaries preserved; no new analytics truth store.
+- [ ] Explicit period/window/filter semantics and stable evidence references.
+- [ ] Missing values never become zero.
+- [ ] Comparison fails closed for incompatible channels, periods, datasets or metrics.
+- [ ] Traffic contributions only use complete canonical rows and valid denominators.
+- [ ] Every result records formula/version, provenance, confidence and limitations.
+- [ ] Deterministic repeatability tests pass.
+- [ ] Intelligence Hub and Brain consume findings without recalculating metrics.
+- [ ] Project/action handoff preserves creator goals and validation criteria.
+- [ ] Outcome/evaluation and governed learning are tested end-to-end.
+- [ ] Focused tests, typecheck, lint, full suite, production build and relevant browser smoke are run on the final head.
+- [ ] CI and branch/PR conflicts are checked; no merge/deployment claim without evidence.
+
+## Phase 0–10 implementation receipt
+
+Code paths, validation results and remaining integration gates are recorded below. Service contracts and prompt plumbing are implemented; the end-to-end creator workflow is not complete until the listed caller/UI/persistence seams are connected.
+
+- Phase 0: audit and ownership reconciliation recorded above; existing canonical source, Brain bridge, historical plans, adjacent PR boundaries and validation gaps are documented.
+- Phase 1: `src/services/brain/DeterministicAnalyticsInsights.ts` defines explicit inclusive period bounds, stable source-linked findings, formula/version, confidence and limitations; it fails closed on unknown/mismatched channels, mismatched windows, invalid/overlapping/non-chronological or unequal-length periods, same snapshot IDs, unavailable datasets, missing metrics and non-finite values.
+- Phase 2: period comparisons, threshold-based material-change signals and complete-row traffic-source contributions are implemented. Unsupported denominator-dependent metrics are rejected; zero baselines preserve null relative change; missing/partial rows and zero contribution denominators fail closed. Tests are in `src/services/brain/__tests__/DeterministicAnalyticsInsights.test.ts` and included in `npm run test:focused`.
+- Phase 3: unified finding fields and `toDerivedSignal` adapter are implemented in `src/services/brain/DeterministicAnalyticsInsights.ts`; existing `DerivedSignalKind` now includes `material-change` and `contribution`. No parallel evidence store was added.
+- Phase 4: descriptive linear trends and existing-anomaly adapters are implemented in the same service. Trend calculation rejects invalid/duplicate dates, unsupported metrics, unavailable evidence, incomplete series and too few observations; it never imputes missing dates as zero. Anomaly records retain detector-produced values/scores and source evidence.
+- Runtime integration / release verification: PR #251 now wires full-row canonical daily trends into the Brain request path and renders them in the Intelligence Hub; the broader follow-up is pending review. On PR #251 tested head `2bd5b3e8fb7fef878993669d985dd5a1c1c6e02b`, focused contracts (including the workflow and resolver tests), TypeScript typecheck, production build, and local smoke passed. The full suite failed on many existing cross-repository assertions (including Studio component/catalog assertions and the dashboard `max-width: 46%` assertion); source-governance failed on Studio confirmed-library layout assertions (`translateY(-75%) scale(.75)` and the Studio Text Input catalog contract). This merge is not final release certification; the remaining Project/publication/server-persistence/browser-E2E gates remain open.
+
+
+### Phase 5–8 implementation receipt (merged via PR #248; extended by PR #250 and PR #251)
+
+- Added `src/services/brain/AnalyticsIntelligenceWorkflow.ts`:
+  - Phase 5: evidence-linked presentation projection keeps fact, interpretation, hypothesis, and recommendation as separate layers.
+  - Phase 6: exact-channel Brain finding context with validated deterministic values, formula/version, source snapshot IDs, evidence refs, limitations, and a bounded list.
+  - Phase 7: creator-goal-aware proposed action contract retains finding/evidence/project linkage, baseline, expected direction, and declared evaluation window; proposals are not approved or executed.
+  - Phase 8: comparability-guarded before/after evaluation; zero baseline produces null percent change; causal conclusion stays null; learning candidate requires repeated evaluations and remains review-only.
+- Added `src/services/brain/AnalyticsIntelligenceWorkflow.test.ts` for layer separation, scope blocking, finding filtering, recommendation provenance, metric mismatch rejection, zero-baseline behavior, and learning-review safeguards.
+- Added the workflow test to `npm run test:focused`.
+- Extended `src/services/brain/EvidenceIntelligenceResolver.ts` with an optional deterministic finding input and scope-guarded context projection. Existing callers may omit it without changing their current behavior.
+- **Validation and release boundary:** the PR #248 tested head passed focused contracts, typecheck, build, source governance and local smoke; its full suite failed on an unrelated dashboard CSS assertion and repo-wide lint had existing errors. PR #250 added lifecycle identity and event-ledger adapters. PR #251 now wires current canonical trends and the Hub panel; its focused contracts, typecheck, build and local smoke passed on the tested head, but full-suite/static-quality status was still pending and source-governance failed on unrelated Studio catalog assertions at the last check. Period comparisons still require explicit multi-period canonical evidence; Project/ActionPacket approval, live publication/checkpoint outcome producers, server-durable event persistence and full browser E2E remain open.
+
+
+### Phase 10 — Documentation convergence receipt
+
+- `docs/Analytics.md` points to this master plan and now clarifies the implementation/release boundary.
+- `docs/architecture/VIEWTUBE_INTEGRATED_CONTENT_LIFECYCLE_ANALYTICS_STUDIO_HUB_MASTER_PLAN.md` records the analytics recommendation → existing event ledger → comparable outcome → review-only learning path and its open server-durability/runtime gates.
+- This master plan remains the scoped Analytics authority; Projects/ContentBuild, Asset Engine, PublishTransaction, Analytics Canon, Algorithm Intelligence events and governed learning remain their own authorities. No competing database or lifecycle was added.
+
+
+### Live runtime and Intelligence Hub integration follow-up
+
+- Added `getCurrentCanonicalIntelligenceDatasetRows` to the public `analytics-canon` barrel. It returns full rows from the current VT-SYNC snapshot for deterministic consumers; it does not return the report's bounded sample rows.
+- Added `src/services/brain/CurrentCanonicalAnalyticsInsights.ts`. It computes bounded least-squares trend findings from the full canonical `daily` dataset, requiring exact channel and expected-snapshot identity. It does not impute missing dates and only attempts the declared additive metric set.
+- Updated `EvidenceIntelligenceResolver` and `BrainOrchestrator` to opt into those trends for statistics/algorithm-intelligence requests. The existing `BrainContextBroker` prompt section remains scope-gated and bounded.
+- Added `src/components/IntelligenceHub/DeterministicAnalyticsFindingsPanel.tsx` and mounted it in `IntelligenceHub.tsx`. It renders source-linked facts, formula/version, confidence heuristic, limitations and separate interpretation/hypothesis/recommendation layers.
+- Added a creator-goal proposal form to the findings panel. The completion follow-up on draft PR #254 adds a separate explicit approval step that creates and persists the existing canonical ActionPacket/handoff and records a `CREATOR_APPROVAL_RECORDED` event. Approval scope is internal Project review only; it does not authorize publishing or external mutation.
+- Added a resolver regression test for the opt-in runtime trend path.
+- **Boundaries still open:** period-to-period comparisons are not synthesized from a single snapshot. Draft PR #254 adds a publication `analytics.checkpoint` with transaction ID, approved snapshot, and canonical metadata-version IDs; it schedules the existing Brain evaluation loop only for recommendations with explicit creator approval and exact ContentBuild/video identity, and copies lifecycle identity onto measured outcome events. The event ledger dynamically syncs through the existing authenticated `/api/brain-intelligence` owner to PostgreSQL and hydrates on Intelligence Hub mount; local storage remains an offline recovery cache. PR #254 is not merged, and current-head CI, authenticated server round-trip, full browser E2E, and release certification remain open.
+
+
+================================================================================
+SOURCE FILE 6: docs/migration/reference/VIEWTUBE_VT_SYNC_ANALYTICS_ARCHITECTURE_MASTER_REFERENCE_2026-09-03.md
+================================================================================
+
+# ViewTube VT-SYNC + YouTube Analytics
+## Data Architecture Master Resource & Reference
+
+**Date:** 2026-09-03  
+**Scope:** VT-SYNC, analytics datasets, data tables, sync controllers, metrics, dimensions, windows, queries, pagination, storage, CSV, visuals, insights, missing/planned datasets, and Deep Dive architecture.
+
+**Important:** This document is independent of PR #77 merge mechanics. Current-state sections reflect the active ViewTube codebase and the VT-SYNC implementation visible in the consolidation branch. Planned/recommended sections are explicitly labeled.
+
+---
+
+## 1. What VT-SYNC Is
+
+VT-SYNC is ViewTube's canonical YouTube data acquisition and persistence layer.
+
+Its responsibility is to turn multiple sources into stable, provenance-aware datasets that every analytics table, visual, Brain feature and intelligence system can trust.
+
+```text
+YouTube Data API
+YouTube Analytics API
+YouTube Reporting / partner exports
+YouTube Studio CSV
+ViewTube CSV
+manual import sources
+        |
+        v
+query / import adapters
+        |
+        v
+raw records
+        |
+        v
+canonical normalized dataset rows
+        |
+        v
+IndexedDB / packed storage / snapshot projections
+        |
+        v
+analytics-canon
+        |
+        +--> Data Tables
+        +--> Data Visuals
+        +--> deterministic Insights
+        +--> Brain Evidence
+        +--> Anomaly Intelligence
+        +--> Algorithm Momentum
+```
+
+VT-SYNC should not own Brain memory, project intent, creator preferences, Channel Profile durable learnings, or UI-local display state.
+
+## 2. Data Sources and Provenance
+
+Every value should be traceable to a source.
+
+Recommended source vocabulary:
+
+```text
+youtube_data_v3
+youtube_analytics_v2
+youtube_reporting
+youtube_studio_csv
+viewtube_csv
+manual_import
+derived
+simulated
+```
+
+Each canonical field or row should retain source, dataset ID, captured/synced time, date range, channel ID, video ID where relevant, provenance/version and availability status.
+
+### Provenance precedence
+
+For the same fact:
+
+1. direct canonical API source;
+2. trusted Studio/Reporting import;
+3. ViewTube canonical export/import;
+4. derived calculation;
+5. simulated data never merges into production truth.
+
+## 3. Current Time-Window Model
+
+Current VT-SYNC analytics windows include `7d`, `28d`, `90d`, `365d`, and `lifetime`. A snapshot may carry `selectedTimeWindow`.
+
+### Recommended distinction
+
+Stored grain and selected UI window are separate concepts.
+
+For day-grained datasets, store lifetime daily history where practical and derive 7/28/90/365/custom filters locally. For aggregate window datasets, one row per aggregate window is valid.
+
+### Planned window modes
+
+- custom start/end;
+- previous-period comparison;
+- previous-year comparison;
+- upload-relative age;
+- first 24h;
+- first 48h;
+- first 72h;
+- first 7 days;
+- first 28 days.
+
+## 4. Dates, Time Zones and Date Filters
+
+Canonical daily dates should use a stable date key such as `YYYY-MM-DD`. UI date filters should not mutate stored facts.
+
+Recommended shared context:
+
+```ts
+type AnalyticsViewContext = {
+  datasetIds: string[]
+  metricKeys: string[]
+  dimensions: string[]
+  window: "7d" | "28d" | "90d" | "365d" | "lifetime" | "custom"
+  startDate?: string
+  endDate?: string
+  comparison?: "none" | "previous_period" | "previous_year"
+  filters: Record<string, string[]>
+  sort?: { key: string; direction: "asc" | "desc" }
+  limit?: number
+  aggregation?: "total" | "average" | "weighted"
+  provenance?: "all" | "api" | "csv"
+}
+```
+
+Data Tables, Data Visuals, top-right controllers, deterministic insight calculations and Brain evidence requests should consume the same context.
+
+## 5. Query Construction
+
+The YouTube Analytics query path can use `ids`, `startDate`, `endDate`, `metrics`, `dimensions`, `sort`, `maxResults`, `filters`, and `startIndex`.
+
+Canonical process:
+
+```text
+sync unit / dataset registry
+ -> choose dataset
+ -> choose time grain/range
+ -> choose dimensions
+ -> choose compatible metric bundle
+ -> add required sort metric
+ -> add filters
+ -> execute Analytics v2
+ -> map column headers + row arrays
+ -> normalize field names
+ -> preserve raw report
+ -> compile canonical rows
+ -> persist
+ -> update freshness/provenance
+```
+
+If a query sorts by a metric such as `-views`, that metric must also be selected to avoid Analytics API errors.
+
+## 6. Metric x Dimension Compatibility
+
+YouTube Analytics does not support every metric with every dimension. ViewTube should use an explicit compatibility registry instead of repeatedly learning incompatibility from failed requests.
+
+Recommended definition:
+
+```ts
+type QueryDefinition = {
+  datasetId: string
+  dimensions: string[]
+  metricBundles: string[][]
+  filters?: string[]
+  timeGrain: "aggregate" | "day" | "month" | "retention"
+  pagination: "none" | "rows" | "date_windows" | "video_batches"
+  quotaClass?: string
+  requiresContentOwner?: boolean
+  availability?: string[]
+  fallbackPolicy?: string
+}
+```
+
+Special/blocked metric families include revenue/CPM, playback CPM, monetized playbacks, ad impressions, Premium/Red, cards and annotation families.
+
+## 7. Pagination: Four Separate Concepts
+
+### A. Data API page-token pagination
+
+Video inventory uses `maxResults=50`, `pageToken`, and `nextPageToken`. Initial catalog acquisition may traverse the uploads playlist. Incremental catalog sync can stop after enough overlap with known videos.
+
+### B. Analytics row pagination
+
+Analytics reports use `startIndex` and `maxResults`. The engine can request fixed-size pages, advance the start index, stop on a short page, detect repeated pages and preserve partial results if a later page fails.
+
+### C. Date-window pagination
+
+Large time ranges can be broken into bounded date windows. Current code includes an analytics window size around 500 days for bounded requests.
+
+### D. Video batching
+
+Per-video analytics can be queried in video ID batches; current batch size is around 200 videos.
+
+### Rule
+
+Never merge row pages, date windows or video batches without a dataset-specific deterministic key.
+
+## 8. Raw Data
+
+Raw data is the direct API/import representation: Analytics API columns and rows, Data API responses, Studio CSV rows, Reporting exports. Preserve it for audit, debugging, future re-normalization, provenance and repair. UI components should not repeatedly decode raw API arrays during render.
+
+## 9. Compiled / Canonical Data
+
+Canonical rows use stable ViewTube field names and stable grain, such as `date`, `videoId`, `views`, `watchTimeMinutes`, `averageViewDuration`, `averageViewPercentage`, `trafficSource`, `trafficDetail`, `country`, `deviceType`, and `subscribedStatus`.
+
+Canonical data powers Data Tables, visual data bridges, analytics-canon, anomaly detection, deterministic insights and Brain evidence.
+
+A dataset is defined by grain, not merely by metric names.
+
+Examples:
+
+```text
+daily = day
+traffic_day = day x traffic source
+video_daily = video x day
+country = country
+video_country = video x country
+```
+
+## 10. Formatted / Presentation Data
+
+Formatting belongs after canonical calculation. Examples: compact numbers, duration strings, percentages, localized dates, title/thumbnail display. Formatted values should never overwrite canonical raw numbers. Exports should distinguish raw/canonical from presentation/formatted exports.
+
+## 11. Simulated Metrics and Demo Data
+
+Simulated data is valid for UI prototypes, component labs, promo visuals and empty-state demos. It must be explicitly marked `simulated`, `demo`, or `placeholder`. Production analytics should reject simulated values unless the UI is explicitly in demo mode. Never silently fill a missing metric with mock data.
+
+## 12. Local Analytics Database
+
+Current database: `ViewTubeVtSyncLocalDB`, version `3`.
+
+Current store families include:
+
+- `channel_index`
+- `channel_dimensions`
+- `video_inventory`
+- `video_dimensions`
+- `sync_runs`
+- `sync_cursors`
+- `dataset_raw_reports`
+- `dataset_table_rows`
+- `dataset_manifests`
+- `dataset_chunks`
+- `raw_report_blobs`
+
+Indexes/dimensions own stable identity and metadata; sync runs/cursors own acquisition state; raw reports preserve source truth; table rows preserve product-ready canonical facts; manifests/chunks store large packed datasets; blobs preserve raw source efficiently.
+
+## 13. Packed Dataset Architecture
+
+Large datasets can be stored as manifest, schema, chunks, generation ID, logical size, encoded size and compression diagnostics.
+
+Use a lightweight snapshot for fast boot/common projections while large full datasets live in packed persistent storage. Do not let one in-memory snapshot become a duplicate database of every historical row.
+
+## 14. Current Dataset / Data Table Families
+
+### Videos
+- Video Metadata & Metrics
+
+### Time
+- Daily Stats
+- Weekly Stats
+- Monthly Stats
+- Traffic x Day
+
+### Channel
+- Channel Totals
+- Subscriber Status
+
+### Traffic Sources
+- Traffic Overview
+- Traffic Details
+- Search Terms
+- External Websites
+- Suggested Videos
+- Hashtags
+- Sound Pages
+- Channel Pages
+- Shorts Feed
+- Browse Features
+- Shorts Content Links
+- Campaign Cards
+- Info Cards
+- End Screens
+- Live Redirects
+- Notifications
+- Embedded Players
+- Direct / Unknown
+- Playlist Traffic
+- YouTube Playlist Pages
+- Other Features
+- Advertising
+- Subscriber Detail
+- Playback Locations
+- source-specific traffic detail datasets
+
+### Demographics
+- Age x Gender
+- Age
+- Gender
+- Audience Behavior
+- New vs Returning
+
+### Geography
+- Countries
+- Cities
+- US States
+- DMA
+- Continents / sub-regions
+
+### Devices
+- Device Types
+- Operating Systems
+- Device x OS
+
+### Content
+- Content Type
+- Format x Subscribers
+- Retention
+- Sharing Services
+
+### Playlists
+- Playlist Statistics
+
+### Revenue
+- Revenue Overview
+- Ad Types
+
+## 15. Data Table Registry Responsibilities
+
+Each table definition can declare table ID, category, title/description, canonical dataset ID, snapshot keys, sync unit, columns, default sort, pinned/collapsed groups, export file name, layout density, presentation mode, export mode, scroll behavior and summary behavior.
+
+The table registry should remain the single structural owner of analytics table definitions.
+
+## 16. Core Video Dimensions
+
+Examples include thumbnail, title, video ID/URL, upload date/day/time, description preview, tags/topics, category, title length, format, duration, privacy, definition and captions.
+
+## 17. Core Metrics
+
+Examples include views, engaged views, engagement rate, watch time, average percentage viewed, average view duration, comments, shares, likes/dislikes, playlist adds/removes, subscribers gained/lost/net, estimated revenue, RPM, CPM, playback CPM, monetized playbacks, ad impressions, Premium metrics, cards, card clicks/rates, teasers and teaser clicks/rates.
+
+Derived per-100-view metrics can include subscribers, likes, comments, shares, saves and revenue per 100 views.
+
+## 18. Important Dimensions
+
+Examples include day, month, aggregate window, video, traffic source/detail, country, city, state/province, DMA, age group, gender, device type, operating system, content type, subscribed status, sharing service, playback location, playlist, ad type and retention position.
+
+## 19. Sync Unit Registry
+
+The unified VT-SYNC controller is driven by a sync-unit registry rather than hardcoded buttons. User-facing groups include Channel, Time, Traffic, Audience, Geography and Revenue. A sync unit can own label, description, group/category, dependencies, default selection, data outcome, freshness/status, progress and special selectors such as retention video or content owner.
+
+Any other sync-control UI should project the same registry.
+
+## 20. Sync Controller States
+
+Useful states include idle, queued, syncing, partial, available, stale, failed, unsupported, blocked by scope, blocked by quota, requires content owner, and needs video selection. Do not collapse these into generic "no data."
+
+## 21. CSV Taxonomy
+
+Current CSV taxonomy classifies uploads into Video Data, Daily Metrics, Search Intelligence, Traffic, Geography, Audience, Surfaces & Discovery, Revenue & Monetization and Unknown.
+
+A taxonomy record can define detected category, major family, merge target, merge-key strategy, upload hint, default tag, subtable, capability sources and freshness class.
+
+## 22. YouTube CSV vs ViewTube CSV
+
+### YouTube CSV
+
+Typically contains Studio/export column names, possible localization, Studio-only metrics/dimensions, narrow/single-video context and YouTube provenance.
+
+### ViewTube CSV
+
+Should use canonical ViewTube field names and carry schema version, dataset ID, grain, export time, provenance and merge-key metadata.
+
+Detection should use schema/headers rather than filename alone.
+
+## 23. CSV Recognition Pipeline
+
+```text
+file
+ -> parse headers
+ -> normalize aliases
+ -> detect source
+ -> detect family
+ -> detect grain
+ -> choose merge target
+ -> choose stable identity key
+ -> validate required fields
+ -> preview conflicts/new fields
+ -> additive merge
+ -> persist manual import
+ -> update freshness/provenance
+ -> rebuild canonical projection
+```
+
+## 24. Additive CSV Merge
+
+A short manual import must never replace a larger API dataset. Recommended stable keys include video ID, date, month, window, traffic source/detail, age+gender, format+subscriber status, geographic identity, device+OS, video+retention position and source+detail+scope.
+
+Conflicting fields should consider source authority, captured time, null vs populated and whether a field is API-only or CSV-only.
+
+## 25. CSV-Only / CSV-Important Data
+
+Important families include new vs returning viewers, regular viewer behavior, stayed-to-watch/swiped-away, single-video retention details, some thumbnail/impression combinations, end-screen/card Studio exports, language/translation/post-related exports and other Studio-only combinations.
+
+These belong in canonical analytics with provenance, not in a disconnected Performance Hub.
+
+## 26. Analytics Storage Index
+
+Recommended index responsibilities:
+
+- Channel index: channel identity, metadata, active snapshot pointer.
+- Video inventory index: video ID, publication metadata, current catalog state.
+- Dataset manifest index: dataset ID, grain, source, row/chunk count, generation, captured range, freshness, availability.
+- Sync cursor index: next page token/start index/date window/overlap/retry metadata.
+- Raw report index: request signature, columns, rows/blob and captured time.
+
+## 27. Data Visuals Registry
+
+Current visual metadata concepts include source table IDs, active metric keys, dimension keys, controller explanation/spec, controls, canvas fit, footer insight and legend/axis metadata.
+
+Recommended explicit definition:
+
+```ts
+type VisualDefinition = {
+  visualId: string
+  requiredDatasets: string[]
+  optionalDatasets: string[]
+  metrics: string[]
+  dimensions: string[]
+  supportedWindows: string[]
+  supportedFilters: string[]
+  minimumRows?: number
+  missingDataBehavior: string
+  insightCapabilities: string[]
+}
+```
+
+## 28. Dataset -> Visual Connection Examples
+
+Traffic data can feed traffic river/area charts, source rankings, discovery flows, external networks and search networks. Audience data can feed audience matrices, demographic distributions, subscriber mix and format overlap. Revenue data can feed revenue trajectories, RPM/CPM scatter, geo CPM and video revenue ranking. Retention data can feed braids, cliff detectors, first-30-second survival and relative retention comparisons.
+
+## 29. Top-Right Controller: Current Concept
+
+Current visual metadata supports chart-specific controls such as window, aggregation, count, format, ranking, metric and word limit.
+
+## 30. Top-Right Controller Master Plan
+
+### Phase 1 - visual/display controls
+- metric
+- ranking
+- Top N
+- format
+- aggregation
+- visual-specific mode
+
+### Phase 2 - time
+- 7d
+- 28d
+- 90d
+- 365d
+- lifetime
+- custom date
+- previous period/year
+- upload-relative age
+
+### Phase 3 - dimensions/filters
+- channel/video
+- traffic source
+- geography
+- demographics
+- device
+- subscriber status
+- content type
+- source detail
+
+### Phase 4 - provenance/data layer
+- API only
+- CSV only
+- combined
+- canonical
+- raw
+- formatted
+
+### Phase 5 - intelligence actions
+- Explain this visual
+- Detect anomalies
+- Compare cohorts
+- Find the driver
+- Ask Brain
+- Send to Algorithm Momentum
+- Create content opportunity
+
+The controller changes `AnalyticsViewContext`; it does not create a second dataset store.
+
+## 31. Deterministic Data Insights
+
+A data insight is calculated from canonical rows in code. Example: "Browse Features produced 42.1% of views in the selected 28-day period." Each deterministic insight should expose formula, source dataset, window, filters and evidence ref.
+
+## 32. Visual Insights
+
+A visual insight describes a pattern encoded by the current projection, such as Browse accelerating while Search stays flat. It should be calculated from the same chart data and should not invent causality.
+
+## 33. Intelligence Insights
+
+Brain/Anomaly/Strategy can add hypotheses, evidence refs, confidence, competing explanations, suggested actions and later outcome evaluation.
+
+## 34. Planned Video Deep Dive Dataset
+
+A single-video analytics system should be keyed by `videoId`.
+
+Core families:
+
+- metadata
+- lifetime totals
+- lifetime daily history
+- first 24h/48h/72h
+- first 7d/28d
+- retention curve
+- traffic overview/detail
+- search terms
+- external URLs
+- suggested videos
+- subscriber status
+- geography
+- demographics where privacy/API permits
+- devices/OS
+- playback locations
+- cards/end screens
+- revenue/ad types
+- CSV-only Studio metrics
+
+Recommended Deep Dive table sections: identity/publication, totals, launch trajectory, retention, traffic, audience, geography, technology, revenue, conversion/session actions, CSV-only enrichment, provenance/availability.
+
+## 35. Planned Deep Dive Visuals
+
+- first 72h actual vs cohort
+- retention + relative retention
+- traffic source evolution
+- search-term emergence
+- external source network
+- suggested-video adjacency
+- subscriber mix shift
+- geography map
+- device mix
+- revenue timeline
+- end-screen/session continuation
+- anomaly timeline
+
+All should consume the same `AnalyticsViewContext` and canonical datasets as tables.
+
+## 36. Missing Data States
+
+Use typed states: not synced, sync queued, sync failed, API unsupported, metric/dimension incompatible, privacy suppressed, quota blocked, scope blocked, content-owner required, CSV only, planned, deprecated, simulated, stale and partial. Tables, visuals and Brain evidence should expose these honestly.
+
+## 37. Planned Dataset Combinations
+
+Priority combinations include video x day, video x traffic source, video x search term, video x external URL, video x suggested video, video x subscriber status, video x country, video x device, format x subscriber status, traffic source x day, geography x day, revenue x geography, ad type x day, playback location x day, content type x day, retention position x video and upload age x metric.
+
+Every combination must be verified against YouTube API compatibility before being marked syncable.
+
+## 38. Planned Dataset Registry Fields
+
+```ts
+type DatasetDefinition = {
+  id: string
+  label: string
+  family: string
+  grain: string[]
+  dimensions: string[]
+  metrics: string[]
+  sourcePriority: string[]
+  syncable: boolean
+  csvImportable: boolean
+  supportedWindows: string[]
+  paginationMode: string
+  privacyClass?: string
+  availabilityReasons: string[]
+  tableIds: string[]
+  visualIds: string[]
+}
+```
+
+## 39. Unused / Legacy Analytics Code
+
+The repository contains quarantined historical Performance Hub generations, old analytics contracts/selectors, old table registries, old core lifetime sync implementations, copied chart engines/GraphsPageCharts/ResearchLab/Intelligence chart modules, old Toolbox UI and scratch repair scripts.
+
+`_quarantine/` is not production code. Before deletion: inventory unique behavior, identify canonical replacement, port missing behavior, add parity test, document replacement, retire.
+
+## 40. Analytics Code Folder Plan
+
+Recommended target:
+
+```text
+src/
+  features/
+    vt-sync-local/
+      adapters/
+      upstream/
+      shell/
+  services/
+    analytics-canon/
+    analytics/
+      queries/
+      compatibility/
+      insights/
+      exports/
+      imports/
+  components/
+    DataVisuals/
+  views/
+    analytics/
+      tables/
+      deep-dive/
+      data-explorer/
+```
+
+Avoid recreating analytics ownership inside dashboard widgets, Brain components, Editor, User Guide or isolated toolboxes.
+
+## 41. Query Optimization
+
+- query only metric bundles required by selected sync units;
+- cache freshness by dataset;
+- incremental video inventory;
+- batch video IDs;
+- paginate only where necessary;
+- split date windows only where required;
+- dedupe deterministically;
+- remember unsupported combinations;
+- avoid repeated failed metric/dimension requests;
+- prioritize high-value sync units.
+
+## 42. Storage Optimization
+
+- preserve raw source;
+- normalize once;
+- pack large canonical rows;
+- keep snapshot projections lightweight;
+- avoid repeated video metadata in every fact row;
+- use generation manifests;
+- garbage-collect superseded generations only after integrity checks;
+- index by channel/dataset/video/date/generation where appropriate.
+
+## 43. Table Optimization
+
+- virtualize large tables;
+- paginate presentation without truncating stored data;
+- memoize projections;
+- use stable row keys;
+- precompute expensive joins;
+- expose provenance without repeating full metadata in every cell;
+- share filters with visual context.
+
+## 44. Visual Optimization
+
+- lazy mount off-screen visuals;
+- keep large SVG/canvas computations outside React render;
+- memoize by snapshot/dataset/context key;
+- use registry-defined controllers;
+- reuse real visual components rather than duplicated demos;
+- require truthful no-data/partial/simulated states.
+
+## 45. Intelligence Optimization
+
+- deterministic math before LLM reasoning;
+- anomaly detection over canonical rows;
+- compact evidence packets;
+- persist derived anomaly events;
+- avoid rescanning all history on every Brain request;
+- Channel Profile receives validated durable learning, not raw observations;
+- keep hypothesis separate from fact.
+
+## 46. Data Quality Checks
+
+Every dataset should answer: What is the grain? Source? Date range? Complete? Fresh? Missing metrics? Privacy suppression? Pagination? Partial success? CSV merge? Simulated values? Stable row key?
+
+## 47. Recommended Dataset Health Object
+
+```ts
+type DatasetHealth = {
+  datasetId: string
+  status:
+    | "available"
+    | "partial"
+    | "stale"
+    | "failed"
+    | "unsupported"
+    | "csv_only"
+    | "planned"
+  rowCount: number
+  startDate?: string
+  endDate?: string
+  updatedAt?: string
+  sources: string[]
+  missingMetrics: string[]
+  warnings: string[]
+  pagination?: {
+    mode: string
+    pages?: number
+    partial?: boolean
+  }
+}
+```
+
+## 48. End-State Architecture
+
+```text
+SOURCE
+  YouTube Data API
+  YouTube Analytics API
+  Reporting / Studio CSV / ViewTube CSV
+        |
+        v
+ACQUISITION
+  VT-SYNC query/import adapters
+        |
+        v
+PERSISTENCE
+  raw reports
+  dimensions/indexes
+  canonical table rows
+  packed datasets
+        |
+        v
+CANONICAL ACCESS
+  analytics-canon
+        |
+        +--> tables
+        +--> visuals
+        +--> deterministic insights
+        +--> exports
+        +--> Brain evidence
+        +--> anomaly detection
+        |
+        v
+INTELLIGENCE
+  Anomaly
+  Algorithm Momentum
+  Brain
+        |
+        v
+ACTION / LEARNING
+  tools
+  Outcome Ledger
+  Learning Ledger
+  Channel Profile
+```
+
+## 49. Priority Next Steps
+
+1. Complete one canonical dataset registry with grain, dimensions, metrics and query compatibility.
+2. Make every Data Table reference that registry.
+3. Make every Data Visual explicitly reference required datasets.
+4. Unify all sync controllers onto the sync-unit registry.
+5. Complete additive CSV recognition/merge with field-level provenance.
+6. Add custom date filtering through shared `AnalyticsViewContext`.
+7. Add planned video Deep Dive as a projection over existing datasets.
+8. Build deterministic data/visual insight utilities.
+9. Add truthful missing/partial state throughout UI.
+10. Continue Anomaly Intelligence on canonical data.
+11. Retire legacy analytics consumers after parity tests.
+12. Keep simulated data isolated from production analytics.
+
+## 50. Core Principles
+
+- One raw analytics owner: VT-SYNC.
+- One public analytics boundary: analytics-canon.
+- One table definition source: table registry.
+- One sync capability source: sync-unit/query registry.
+- One shared analytics view/filter context.
+- Grain is part of dataset identity.
+- Provenance is never optional.
+- CSV enriches; it does not blindly replace.
+- Raw, canonical, formatted and simulated data remain distinct.
+- Deterministic facts are calculated in code before AI reasoning.
+- Missing data is a typed state, not a blank chart.
+- Deep Dive reuses the same architecture rather than creating a second analytics stack.
+

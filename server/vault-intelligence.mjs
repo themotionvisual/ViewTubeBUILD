@@ -39,7 +39,7 @@ const json = (res, status, payload) => {
 
 export const resolveVaultAiProvider = (env = process.env) => {
   const apiKey = String(env.VAULT_AI_GEMINI_API_KEY || env.GEMINI_API_KEY || "").trim();
-  const model = String(env.VAULT_AI_MODEL || "gemini-2.5-flash").trim();
+  const model = String(env.VAULT_AI_MODEL || "gemini-3.5-flash-lite").trim();
   if (!apiKey) {
     return { configured: false, model, reason: "No server-side AI provider key is configured (set VAULT_AI_GEMINI_API_KEY on the API server)." };
   }

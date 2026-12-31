@@ -1,0 +1,2391 @@
+VIEWTUBE ANALYTICS REFERENCE BUNDLE 03 — API QUERIES, REPORT DEFINITIONS, JSON/CSV DATA
+Repository: ViewtubeConor/Viewtube
+Branch: fix/studio-controls-regression-recovery-2026-10-31
+Source snapshot: d5e5850748decf3c818c16babec5928cc9e3c9a7
+Generated: 2026-12-24
+
+This bundle collects the repository's analytics dataset CSV and the API/report reference material plus the source registries that define supported YouTube Analytics reports, dimensions, metrics, capability constraints, and traffic detail queries. Original paths are preserved. The current analytics/youtube-related tree scan found one dedicated CSV and no standalone analytics/youtube JSON configuration files; JSON request/response shapes and query definitions are therefore represented in the source/reference files below rather than invented or fabricated. The source files are included verbatim.
+
+================================================================================
+SOURCE FILE 1: docs/analytics/youtube-analytics-dataset-expansion-matrix.csv
+================================================================================
+
+dataset_id,display_name,api,scope,current_state,target_state,dimensions_or_endpoint,required_filters,window_strategy,page_contract,availability,phase,notes
+channel_totals,Channel Totals,Analytics targeted,channel,stable,retain,"none","none",query_each_window,"single row",channel,0,"Reference implementation for 7d 28d 90d 365d lifetime"
+daily_metrics,Daily Stats,Analytics targeted,channel,stable,retain,"day","none",derive_daily,"paginated rows",channel,0,"Canonical additive fact source"
+monthly_metrics,Monthly Stats,Analytics targeted,channel,stable,retain,"month","none",native_month,"paginated rows",channel,0,"Month requests use first day of month"
+video_catalog,Video Catalog,Data API,channel,stable,retain,"playlistItems.list + videos.list","owned uploads playlist",metadata_freshness,"50 video IDs per videos.list",channel,0,"No analytics time window; preserve complete inventory"
+video_analytics,Video Analytics,Analytics targeted,channel,stable,retain,"video","owned video IDs",query_each_window,"existing 200-video Analytics batches",channel,1,"Do not auto-run from unrelated datasets"
+playback_location_type,Playback Locations,Analytics targeted,channel,stable,expand,"insightPlaybackLocationType","optional video/group/geography/playback filters",query_each_window,"standard analytics paging",channel,2,"Add shared windows and selected-video scope"
+playback_location_detail,Embedded Playback Detail,Analytics targeted,channel,missing,add,"insightPlaybackLocationDetail","insightPlaybackLocationType==EMBEDDED; optional video/group",query_each_window,"maxResults=25; sort required; startIndex until terminal",channel,2,"Preserve successful pages on later-page failure"
+playback_content_type,Content Type,Analytics targeted,channel,stable,migrate,"creatorContentType","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Move current query into shared report registry"
+playback_live_on_demand,Live vs On Demand,Analytics targeted,channel,missing,add,"liveOrOnDemand","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Cannot share a request with averageViewPercentage"
+playback_subscribed_status,Subscriber Status,Analytics targeted,channel,stable,migrate,"subscribedStatus","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Move current query into shared report registry"
+playback_youtube_product,YouTube Product,Analytics targeted,channel,missing,add,"youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"CORE GAMING KIDS MUSIC UNKNOWN"
+playback_content_subscribed,Content Type x Subscriber Status,Analytics targeted,channel,stable,formalize,"creatorContentType,subscribedStatus","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Existing format-subscriber table becomes registry-driven"
+playback_content_product,Content Type x YouTube Product,Analytics targeted,channel,missing,add,"creatorContentType,youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Validated combination only"
+playback_device_product,Device x YouTube Product,Analytics targeted,channel,missing,add,"deviceType,youtubeProduct","optional video/group/geography",query_each_window,"standard analytics paging",channel,2,"Can extend to OS through validated query shapes"
+traffic_overview,Traffic Overview,Analytics targeted,channel,stable,expand,"insightTrafficSourceType","optional video/group/geography/playback filters",derive_daily,"standard analytics paging",channel,3,"Accept all returned source enums plus unknown future values"
+traffic_detail_stable,Traffic Detail Stable Sources,Analytics targeted,channel,stable,retain,"insightTrafficSourceDetail","supported insightTrafficSourceType",query_each_window,"maxResults=25; sort required; startIndex until terminal",channel,3,"Advertising external hashtags subscriber other search related sound channel"
+traffic_notification_overview,Notification Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==NOTIFICATION",derive_daily,"standard analytics paging",channel,3,"Google channel report says detail is unsupported"
+traffic_end_screen_overview,End Screen Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==END_SCREEN",derive_daily,"standard analytics paging",channel,3,"Do not issue insightTrafficSourceDetail query unless probe succeeds"
+traffic_video_remix_overview,Video Remix Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==VIDEO_REMIXES",derive_daily,"standard analytics paging",channel,3,"Detail contract conflicts across Google documentation"
+traffic_watch_with,Watch With Traffic,Analytics targeted,selected_video,disabled,probe,"insightTrafficSourceDetail","video==ID; insightTrafficSourceType==WATCH_WITH",query_each_window,"maxResults=25; sort required",probe_required,3,"Enable only after real selected-video contract validation"
+traffic_shorts_overview,Shorts Feed Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","insightTrafficSourceType==SHORTS",derive_daily,"standard analytics paging",channel,3,"Traffic detail is not populated for SHORTS"
+traffic_no_link_overview,No-Link Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","NO_LINK_EMBEDDED or NO_LINK_OTHER",derive_daily,"standard analytics paging",channel,3,"No-link embedded detail is unsupported"
+traffic_playlist_overview,Playlist Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","PLAYLIST or playlist-page variant",derive_daily,"standard analytics paging",channel,3,"Preserve unknown/current enum values from API"
+traffic_product_promoted_overview,Product and Promoted Traffic,Analytics targeted,channel,disabled,add_overview_only,"insightTrafficSourceType","PRODUCT_PAGE or PROMOTED",derive_daily,"standard analytics paging",channel,3,"Separate rows by source type"
+video_deep_summary,Video Deep Dive Summary,Analytics targeted,selected_video,missing,add,"none","video==ID",query_each_window,"single row per bundle/window",channel,4,"Independent from global video sync"
+video_deep_timeline,Video Deep Dive Timeline,Analytics targeted,selected_video,missing,add,"day or month","video==ID",derive_daily,"standard analytics paging",channel,4,"Canonical source for video windows"
+video_deep_playback,Video Deep Dive Playback Details,Analytics targeted,selected_video,missing,add,"creatorContentType/liveOrOnDemand/subscribedStatus/youtubeProduct","video==ID",query_each_window,"standard analytics paging",channel,4,"Separate incompatible live and AVP bundles"
+video_deep_locations,Video Deep Dive Playback Locations,Analytics targeted,selected_video,missing,add,"insightPlaybackLocationType","video==ID",query_each_window,"standard analytics paging",channel,4,"Reuse playback location report definition"
+video_deep_embeds,Video Deep Dive Embedded Players,Analytics targeted,selected_video,missing,add,"insightPlaybackLocationDetail","video==ID; insightPlaybackLocationType==EMBEDDED",query_each_window,"maxResults=25; sort required",channel,4,"Lazy tab and controller"
+video_deep_traffic,Video Deep Dive Traffic,Analytics targeted,selected_video,missing,add,"insightTrafficSourceType/Detail","video==ID",query_each_window,"detail maxResults=25; sort required",channel,4,"Only capability-proven detail sources"
+video_deep_device_os_product,Video Deep Dive Device OS Product,Analytics targeted,selected_video,missing,add,"deviceType,operatingSystem,youtubeProduct","video==ID",query_each_window,"standard analytics paging",channel,4,"Use validated dimension combinations"
+video_deep_geography,Video Deep Dive Geography,Analytics targeted,selected_video,missing,add,"country or province","video==ID; country==US for province",query_each_window,"standard analytics paging",channel,4,"Respect anonymization and missing rows"
+video_deep_retention,Video Deep Dive Retention,Analytics targeted,selected_video,stable,reuse,"elapsedVideoTimeRatio","video==ID",query_each_window,"retention curve",channel,4,"Reuse existing retention dataset; never auto-run"
+content_owner_uploader,Uploader Type and Claimed Status,Analytics targeted,content_owner,missing,add_gated,"uploaderType filter","content owner ID; supported uploaderType+claimedStatus",query_each_window,"standard analytics paging",content_owner_only,5,"Never expose or run for ordinary channel accounts"
+content_owner_campaign_card,Campaign Card Traffic,Analytics targeted,content_owner,disabled,add_gated,"insightTrafficSourceDetail","content owner ID; CAMPAIGN_CARD",query_each_window,"maxResults=25; sort required",content_owner_only,5,"Separate CMS storage and manifests"
+reporting_channel_basic,Channel Bulk Daily Facts,Reporting API,channel,missing,add_later,"channel_basic_a3","reporting job",bulk_daily,"download completed report",channel,6,"Do not mix with targeted interactive queue"
+reporting_reach_basic,Channel Reach,Reporting API,channel,missing,add_later,"channel_reach_basic_a1","reporting job",bulk_daily,"download completed report",channel,6,"Thumbnail impressions and CTR for packaging"
+reporting_reach_combined,Channel Reach Combined,Reporting API,channel,missing,add_later,"channel_reach_combined_a1","reporting job",bulk_daily,"download completed report",channel,6,"Fine-grained reach dimensions with provenance"
+
+
+================================================================================
+SOURCE FILE 2: .claude/skills/youtube-api-expert/reference/analytics-api.md
+================================================================================
+
+# YouTube Analytics API: Tool Reference
+
+The `youtube_analytics_*` tools wrap the YouTube Analytics API v2 (`youtubeAnalytics:v2`). They split into three groups:
+
+1. **Reports**: `reports.query` (run an analytics query) and `reports.describe` (curated dimension/metric matrix for agent guidance).
+2. **Groups**: CRUD for analytics groups (create, list, update, delete a saved bag of channels, videos, playlists, or assets).
+3. **Group items**: list, add, or remove members of a group.
+
+All tools take an `account` argument that resolves to a stored OAuth profile via the account manager. Set `on_behalf_of_content_owner` only when acting as a CMS partner.
+
+---
+
+## Scopes
+
+The decorator on each tool declares the OAuth scopes it needs. The framework uses these to pick (or reject) the active account.
+
+| Tool family | Scope constant | OAuth scope URL |
+|---|---|---|
+| `reports.query`, `reports.describe`, `groups.list`, `groupItems.list` | `ANALYTICS_READONLY` | `https://www.googleapis.com/auth/yt-analytics.readonly` |
+| `groups.insert/update/delete`, `groupItems.insert/delete` | `MANAGE` | `https://www.googleapis.com/auth/youtube` |
+| Monetary metrics inside `reports.query` (e.g. `estimatedRevenue`, `cpm`) | request-time | `https://www.googleapis.com/auth/yt-analytics-monetary.readonly` (`ANALYTICS_MONETARY`) |
+
+The `reports.query` decorator only declares `ANALYTICS_READONLY`. When the `metrics` string includes a monetary metric, the underlying credential must also carry `ANALYTICS_MONETARY` or Google returns a `403`. Provision both scopes during OAuth consent if you plan to fetch revenue reports.
+
+---
+
+## `analytics_reports_query`
+
+**Tool name**: `youtube_analytics_reports_query`
+**API method**: `youtubeAnalytics.reports.query`
+**Scopes**: `ANALYTICS_READONLY` (plus `ANALYTICS_MONETARY` at the credential level for revenue metrics)
+**Mutating**: no
+
+```text
+youtube_analytics_reports_query(
+    account: str,
+    ids: str,                       # "channel==MINE", "channel==UC...", "contentOwner==..."
+    metrics: str,                   # comma-separated metric names
+    start_date: str,                # "YYYY-MM-DD"
+    end_date: str,                  # "YYYY-MM-DD"
+    dimensions: str | None = None,
+    filters: str | None = None,     # e.g. "country==US;video==abc123"
+    max_results: int | None = None,
+    sort: str | None = None,        # e.g. "-views"
+    start_index: int | None = None,
+    currency: str | None = None,    # ISO 4217, e.g. "USD"
+    include_historical_channel_data: bool | None = None,
+    extra_params: dict[str, object] | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_reports_query(account="main", ids="channel==MINE", metrics="views,estimatedMinutesWatched", start_date="2026-05-12", end_date="2026-05-18", dimensions="day")
+```
+
+Behavior notes:
+
+- The tool is a thin passthrough to `youtubeAnalytics.reports.query`. It does **not** rewrite or validate metric names.
+- Before the call, it checks the requested `(ids, metrics, dimensions)` triple against the curated matrix in `src/youtube_mcp/data/analytics_dim_metric_matrix.py`. If the combination is not in the matrix, the tool emits an MCP warning (`reports.query combination is not in the bundled ... matrix; forwarding to Google.`) and still runs the query. Treat the warning as a hint, not a hard rejection: rare combinations can still be valid.
+- `extra_params` lets you pass any future Analytics parameters the wrapper does not name explicitly. Keys are merged into the request after the named arguments.
+
+---
+
+## `analytics_reports_describe`
+
+**Tool name**: `youtube_analytics_reports_describe`
+**API method**: `youtubeAnalytics.reports.query` (declared for accounting; no HTTP request is made)
+**Scopes**: `ANALYTICS_READONLY`
+**Mutating**: no
+
+```text
+youtube_analytics_reports_describe(account: str) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_reports_describe(account="main")
+```
+
+What it returns:
+
+The tool calls `describe_analytics_matrix()` and returns the curated dimension/metric matrix bundled with this MCP server. The shape is:
+
+```json
+{
+  "sources": [
+    "https://developers.google.com/youtube/analytics/channel_reports",
+    "https://developers.google.com/youtube/analytics/content_owner_reports",
+    "https://developers.google.com/youtube/analytics/dimensions",
+    "https://developers.google.com/youtube/analytics/metrics"
+  ],
+  "reports": [
+    {
+      "report_type": "channel" | "contentOwner",
+      "name": "Channel core activity and engagement",
+      "ids_prefixes": ["channel=="],
+      "dimensions": ["day", "month", "country", "..."],
+      "metrics":    ["views", "estimatedMinutesWatched", "..."]
+    },
+    ...
+  ]
+}
+```
+
+Use this as the on-ramp. Call `describe` first when you need to decide which dimensions and metrics are safe to combine, then call `query` with values drawn from the same report row. The matrix is sourced from the URLs in `sources` and is condensed; rare or deprecated combinations are intentionally omitted to keep the agent's choices high-signal.
+
+---
+
+## Curated dimension / metric matrix
+
+The matrix lives at `src/youtube_mcp/data/analytics_dim_metric_matrix.py`. Each row groups dimensions and metrics that Google documents as compatible for a single `reports.query` call.
+
+### Channel reports (`ids="channel==MINE"` or `ids="channel==UC..."`)
+
+| Report family | Allowed dimensions (any subset) | Allowed metrics (any subset) |
+|---|---|---|
+| Core activity and engagement | `day`, `month`, `country`, `province`, `video`, `playlist`, `group`, `subscribedStatus`, `youtubeProduct`, `liveOrOnDemand`, `creatorContentType`, `sharingService`, `insightPlaybackLocationType`, `insightPlaybackLocationDetail`, `insightTrafficSourceType`, `insightTrafficSourceDetail`, `deviceType`, `operatingSystem` | `views`, `redViews`, `estimatedMinutesWatched`, `estimatedRedMinutesWatched`, `averageViewDuration`, `averageViewPercentage`, `comments`, `likes`, `dislikes`, `shares`, `subscribersGained`, `subscribersLost`, `videosAddedToPlaylists`, `videosRemovedFromPlaylists`, plus revenue: `estimatedRevenue`, `estimatedAdRevenue`, `grossRevenue`, `estimatedRedPartnerRevenue`, `monetizedPlaybacks`, `playbackBasedCpm`, `cpm`, `adImpressions` |
+| Demographics | `ageGroup`, `gender`, `video`, `group` | `viewerPercentage` |
+| Playlist performance | `playlist`, `group`, `day`, `month`, `country`, `province`, `video` | `views`, `estimatedMinutesWatched`, `averageViewDuration`, `playlistStarts`, `viewsPerPlaylistStart`, `averageTimeInPlaylist` |
+| Audience retention | `elapsedVideoTimeRatio`, `video`, `group` | `audienceWatchRatio`, `relativeRetentionPerformance` |
+| Annotations, cards, end screens | `video`, `group`, `day`, `month` | `annotationImpressions`, `annotationClickableImpressions`, `annotationClicks`, `annotationClickThroughRate`, `annotationClosableImpressions`, `annotationCloses`, `annotationCloseRate`, `cardImpressions`, `cardClicks`, `cardClickRate`, `cardTeaserImpressions`, `cardTeaserClicks`, `cardTeaserClickRate`, `endScreenElementImpressions`, `endScreenElementClicks`, `endScreenElementClickRate` |
+
+### Content owner reports (`ids="contentOwner==<CMS_ID>"`)
+
+| Report family | Allowed dimensions | Allowed metrics |
+|---|---|---|
+| Core activity and engagement | `day`, `month`, `channel`, `video`, `asset`, `assetType`, `claimedStatus`, `uploaderType`, `country`, `province`, `playlist`, `group`, `subscribedStatus`, `youtubeProduct`, `liveOrOnDemand`, `creatorContentType`, `insightPlaybackLocationType`, `insightPlaybackLocationDetail`, `insightTrafficSourceType`, `insightTrafficSourceDetail`, `deviceType`, `operatingSystem` | same core + revenue metrics as the channel core row |
+| Demographics | `ageGroup`, `gender`, `channel`, `video`, `group` | `viewerPercentage` |
+| Playlist performance | `playlist`, `group`, `channel`, `video`, `day`, `month`, `country`, `province` | `views`, `estimatedMinutesWatched`, `averageViewDuration`, `playlistStarts`, `viewsPerPlaylistStart`, `averageTimeInPlaylist` |
+| Audience retention | `elapsedVideoTimeRatio`, `video`, `group`, `channel` | `audienceWatchRatio`, `relativeRetentionPerformance` |
+| Annotations, cards, end screens | `video`, `group`, `channel`, `day`, `month` | same annotation/card/end-screen metrics as the channel row |
+
+### Rules of thumb
+
+- Combine dimensions and metrics from **one row only**. Mixing across rows (for example, retention metrics with traffic-source dimensions) is what triggers the "combination is not in the bundled matrix" warning.
+- `group` as a dimension means "an Analytics group". To filter by a specific group ID, use `filters="group==GROUP_ID"`, not the `group` dimension.
+- Revenue metrics (`estimatedRevenue`, `cpm`, `adImpressions`, `estimatedAdRevenue`, `grossRevenue`, `estimatedRedPartnerRevenue`, `monetizedPlaybacks`, `playbackBasedCpm`) require the `ANALYTICS_MONETARY` scope on the credential. Without it, Google returns a 403 even if the matrix accepts the combo.
+- Date ranges must be `YYYY-MM-DD`. Most reports support up to 2 years of history; demographics and retention reports may have shorter windows.
+
+---
+
+## `analytics_groups_list`
+
+**Tool name**: `youtube_analytics_groups_list`
+**API method**: `youtubeAnalytics.groups.list`
+**Scopes**: `ANALYTICS_READONLY`
+**Mutating**: no
+
+```text
+youtube_analytics_groups_list(
+    account: str,
+    id: str | None = None,                     # comma-separated group IDs
+    mine: bool | None = None,                  # True to list the caller's groups
+    page_token: str | None = None,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groups_list(account="main", mine=True)
+```
+
+Either `id` or `mine` should be set, matching the Analytics API contract.
+
+---
+
+## `analytics_groups_insert`
+
+**Tool name**: `youtube_analytics_groups_insert`
+**API method**: `youtubeAnalytics.groups.insert`
+**Scopes**: `MANAGE` (mutating)
+**Mutating**: yes
+
+```text
+youtube_analytics_groups_insert(
+    account: str,
+    group_body: dict,                          # full Group resource
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groups_insert(account="main", group_body={"snippet": {"title": "Top tutorials"}, "contentDetails": {"itemType": "youtube#video"}})
+```
+
+`contentDetails.itemType` must match the items you plan to add. Allowed values: `youtube#channel`, `youtube#video`, `youtube#playlist`, `youtubePartner#asset`.
+
+---
+
+## `analytics_groups_update`
+
+**Tool name**: `youtube_analytics_groups_update`
+**API method**: `youtubeAnalytics.groups.update`
+**Scopes**: `MANAGE` (mutating)
+**Mutating**: yes
+
+```text
+youtube_analytics_groups_update(
+    account: str,
+    group_body: dict,                          # must include id and snippet
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groups_update(account="main", group_body={"id": "GROUP_ID", "snippet": {"title": "Renamed group"}})
+```
+
+You can only mutate `snippet.title` on an existing group. `contentDetails.itemType` is fixed at insert time.
+
+---
+
+## `analytics_groups_delete`
+
+**Tool name**: `youtube_analytics_groups_delete`
+**API method**: `youtubeAnalytics.groups.delete`
+**Scopes**: `MANAGE` (mutating)
+**Mutating**: yes
+
+```text
+youtube_analytics_groups_delete(
+    account: str,
+    id: str,                                   # group ID
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groups_delete(account="main", id="GROUP_ID")
+```
+
+Returns an empty body on success. The group's items are removed at the same time.
+
+---
+
+## `analytics_groupItems_list`
+
+**Tool name**: `youtube_analytics_groupItems_list`
+**API method**: `youtubeAnalytics.groupItems.list`
+**Scopes**: `ANALYTICS_READONLY`
+**Mutating**: no
+
+```text
+youtube_analytics_groupItems_list(
+    account: str,
+    group_id: str,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groupItems_list(account="main", group_id="GROUP_ID")
+```
+
+---
+
+## `analytics_groupItems_insert`
+
+**Tool name**: `youtube_analytics_groupItems_insert`
+**API method**: `youtubeAnalytics.groupItems.insert`
+**Scopes**: `MANAGE` (mutating)
+**Mutating**: yes
+
+```text
+youtube_analytics_groupItems_insert(
+    account: str,
+    group_item_body: dict,                     # full GroupItem resource
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groupItems_insert(account="main", group_item_body={"groupId": "GROUP_ID", "resource": {"kind": "youtube#video", "id": "dQw4w9WgXcQ"}})
+```
+
+The `resource.kind` must match the group's `contentDetails.itemType`. Adding a `youtube#playlist` to a video group fails.
+
+---
+
+## `analytics_groupItems_delete`
+
+**Tool name**: `youtube_analytics_groupItems_delete`
+**API method**: `youtubeAnalytics.groupItems.delete`
+**Scopes**: `MANAGE` (mutating)
+**Mutating**: yes
+
+```text
+youtube_analytics_groupItems_delete(
+    account: str,
+    id: str,                                   # group item ID, not the resource ID
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+One-line example:
+
+```python
+youtube_analytics_groupItems_delete(account="main", id="GROUP_ITEM_ID")
+```
+
+The `id` is the membership ID returned by `groupItems_list` or `groupItems_insert`, not the underlying video / channel / playlist ID.
+
+---
+
+## Sample queries
+
+Each sample shows the full `youtube_analytics_reports_query` call with concrete parameters and a one-line note on what it returns.
+
+### 1. Views by day for the last 7 days
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="views",
+    start_date="2026-05-12",
+    end_date="2026-05-18",
+    dimensions="day",
+    sort="day",
+)
+```
+
+Returns one row per day with `views`. Row order follows the `sort` parameter.
+
+### 2. Top 10 videos by watch time, last 28 days
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="estimatedMinutesWatched,views,averageViewDuration",
+    start_date="2026-04-21",
+    end_date="2026-05-18",
+    dimensions="video",
+    sort="-estimatedMinutesWatched",
+    max_results=10,
+)
+```
+
+Returns 10 rows of `(video, estimatedMinutesWatched, views, averageViewDuration)`, highest watch time first.
+
+### 3. Subscriber gains by traffic source
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="subscribersGained,subscribersLost",
+    start_date="2026-04-01",
+    end_date="2026-04-30",
+    dimensions="insightTrafficSourceType",
+    sort="-subscribersGained",
+)
+```
+
+Returns one row per traffic-source type (e.g. `YT_SEARCH`, `SUGGESTED_VIDEO`, `EXTERNAL`).
+
+### 4. Revenue by month (requires `ANALYTICS_MONETARY` scope)
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="estimatedRevenue,estimatedAdRevenue,cpm,monetizedPlaybacks",
+    start_date="2026-01-01",
+    end_date="2026-04-30",
+    dimensions="month",
+    currency="USD",
+    sort="month",
+)
+```
+
+Returns one row per month with revenue, CPM, and monetized playbacks. If the credential is missing `ANALYTICS_MONETARY`, the call returns 403.
+
+### 5. Country breakdown for a single video
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="views,estimatedMinutesWatched,averageViewDuration",
+    start_date="2026-03-01",
+    end_date="2026-04-30",
+    dimensions="country",
+    filters="video==dQw4w9WgXcQ",
+    sort="-views",
+    max_results=25,
+)
+```
+
+Returns the top 25 countries for that video, sorted by views.
+
+### 6. Audience retention curve for a video
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="audienceWatchRatio,relativeRetentionPerformance",
+    start_date="2026-03-01",
+    end_date="2026-04-30",
+    dimensions="elapsedVideoTimeRatio",
+    filters="video==dQw4w9WgXcQ",
+    sort="elapsedVideoTimeRatio",
+)
+```
+
+Returns the retention curve (0.0 to 1.0 along the video) as one row per ratio bucket.
+
+### 7. Demographics for a video
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="viewerPercentage",
+    start_date="2026-04-01",
+    end_date="2026-04-30",
+    dimensions="ageGroup,gender",
+    filters="video==dQw4w9WgXcQ",
+)
+```
+
+Returns rows of `(ageGroup, gender, viewerPercentage)` that sum to 100.
+
+---
+
+## Group workflow
+
+Groups let you run a single `reports.query` over a curated set of videos, channels, playlists, or assets. The workflow has three steps.
+
+### 1. Create the group
+
+```python
+group = youtube_analytics_groups_insert(
+    account="main",
+    group_body={
+        "snippet": {"title": "Q2 tutorial videos"},
+        "contentDetails": {"itemType": "youtube#video"},
+    },
+)
+group_id = group["id"]
+```
+
+### 2. Add items
+
+```python
+for video_id in ("dQw4w9WgXcQ", "9bZkp7q19f0", "kJQP7kiw5Fk"):
+    youtube_analytics_groupItems_insert(
+        account="main",
+        group_item_body={
+            "groupId": group_id,
+            "resource": {"kind": "youtube#video", "id": video_id},
+        },
+    )
+```
+
+Verify with:
+
+```python
+youtube_analytics_groupItems_list(account="main", group_id=group_id)
+```
+
+### 3. Query the group
+
+Reference the group through the `filters` parameter on `reports.query`. The `group` dimension is not what you want here; use the filter:
+
+```python
+youtube_analytics_reports_query(
+    account="main",
+    ids="channel==MINE",
+    metrics="views,estimatedMinutesWatched",
+    start_date="2026-04-01",
+    end_date="2026-04-30",
+    dimensions="day",
+    filters=f"group=={group_id}",
+    sort="day",
+)
+```
+
+To drop the group later:
+
+```python
+youtube_analytics_groups_delete(account="main", id=group_id)
+```
+
+Deleting a group also removes its items.
+
+---
+
+## Pointers and sources
+
+- Curated matrix module: `src/youtube_mcp/data/analytics_dim_metric_matrix.py`
+- Reports tools: `src/youtube_mcp/tools/analytics_reports.py`
+- Group / group-item tools: `src/youtube_mcp/tools/analytics_groups.py`
+- Google docs: see the `sources` array returned by `analytics_reports_describe`. It includes the channel reports, content-owner reports, dimensions, and metrics reference pages.
+
+When in doubt about a combination, call `analytics_reports_describe` first, find the row that matches your `ids` and the metric you want, then pick dimensions from the same row.
+
+
+================================================================================
+SOURCE FILE 3: .claude/skills/youtube-api-expert/reference/reporting-api.md
+================================================================================
+
+# YouTube Reporting API v1 reference
+
+The Reporting API is YouTube's bulk CSV export channel. Subscribe to a report type once, wait roughly a day, then pull CSV files day after day. It is not a real-time query tool. Use it when you need wide historical coverage, raw row-level data, or both. For ad-hoc slices of recent metrics, reach for the Analytics API instead (see the "When to use Reporting vs Analytics" guide at the bottom of this file).
+
+All Reporting tools require the `https://www.googleapis.com/auth/yt-analytics.readonly` scope. Every tool takes `account` as its first argument and supports an optional `on_behalf_of_content_owner` parameter for CMS/partner accounts.
+
+## Lifecycle (text diagram)
+
+```
+1. youtube_reporting_reportTypes_list   (browse the catalog, cached 24h)
+        |
+        v
+2. youtube_reporting_jobs_create        (subscribe to one report type)
+        |
+        v
+3. WAIT ~24 hours                       (Google's SLA is "approximately daily")
+        |
+        v
+4. youtube_reporting_reports_list       (poll until a report appears)
+        |
+        v
+5. youtube_reporting_reports_download   (stream the CSV to disk)
+        |
+        v
+6. (next day) repeat from step 4        (one job produces one CSV per day)
+```
+
+The job is permanent until you delete it. Once subscribed, YouTube keeps generating one report per day going forward, plus a backfill window of around 60 days. You only call `jobs_create` once per report type per account.
+
+## Tool reference
+
+### youtube_reporting_reportTypes_list (cached, 24h TTL)
+
+Lists the report types available to the authenticated account. Results are cached for 24 hours since the catalog rarely changes.
+
+```python
+youtube_reporting_reportTypes_list(
+    account: str,
+    include_system_managed: bool | None = None,
+    on_behalf_of_content_owner: str | None = None,
+    page_size: int | None = None,
+    page_token: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Example: `youtube_reporting_reportTypes_list(account="main", include_system_managed=False)` returns the catalog of channel-owner report types (views, traffic source, demographics, etc.).
+
+### youtube_reporting_jobs_list
+
+Lists the active reporting jobs for the account.
+
+```python
+youtube_reporting_jobs_list(
+    account: str,
+    include_system_managed: bool | None = None,
+    on_behalf_of_content_owner: str | None = None,
+    page_size: int | None = None,
+    page_token: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Example: `youtube_reporting_jobs_list(account="main")` shows every job already subscribed, with its `id` and `reportTypeId`.
+
+### youtube_reporting_jobs_get
+
+Fetches one reporting job by id. Use this when you already have a `job_id` and need fresh metadata without listing every job.
+
+```python
+youtube_reporting_jobs_get(
+    account: str,
+    job_id: str,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Quota cost: 1. Example: `youtube_reporting_jobs_get(account="main", job_id="abc123")` returns one job's metadata.
+
+### youtube_reporting_jobs_create (mutating)
+
+Subscribes the account to a report type. Pass a job body whose `reportTypeId` matches a value from `reportTypes_list`.
+
+```python
+youtube_reporting_jobs_create(
+    account: str,
+    job_body: dict,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly` (the API ignores this and writes anyway). Example: `youtube_reporting_jobs_create(account="main", job_body={"reportTypeId": "channel_basic_a2", "name": "daily-views"})` creates the subscription and returns the new `jobId`.
+
+### youtube_reporting_jobs_delete (mutating)
+
+Cancels a job. New reports stop being generated, but existing reports stay downloadable until their normal expiration.
+
+```python
+youtube_reporting_jobs_delete(
+    account: str,
+    job_id: str,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Example: `youtube_reporting_jobs_delete(account="main", job_id="abc123")` removes the subscription.
+
+### youtube_reporting_reports_list
+
+Lists the CSV reports a job has produced. Each report has a `downloadUrl`, a `startTime`, and an `endTime`. Use the time filters to scan a date window without paging the entire history.
+
+```python
+youtube_reporting_reports_list(
+    account: str,
+    job_id: str,
+    created_after: str | None = None,
+    start_time_at_or_after: str | None = None,
+    start_time_before: str | None = None,
+    on_behalf_of_content_owner: str | None = None,
+    page_size: int | None = None,
+    page_token: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Example: `youtube_reporting_reports_list(account="main", job_id="abc123", created_after="2026-05-01T00:00:00Z")` returns reports generated this month.
+
+### youtube_reporting_reports_get
+
+Fetches the metadata for a single report by id. Useful when you've already cached a `reportId` and just want the fresh `downloadUrl`.
+
+```python
+youtube_reporting_reports_get(
+    account: str,
+    job_id: str,
+    report_id: str,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Example: `youtube_reporting_reports_get(account="main", job_id="abc123", report_id="r42")` returns one report's metadata.
+
+### youtube_reporting_reports_download (CSV download helper)
+
+Streams the CSV body to disk in 1 MB chunks. `output_path` must not already exist (the tool refuses to overwrite). Returns the absolute path on disk as a string. Progress is reported through the MCP `Context` when one is supplied.
+
+```python
+youtube_reporting_reports_download(
+    account: str,
+    download_url: str,
+    output_path: str,
+) -> str
+```
+
+Scopes: `yt-analytics.readonly`. Quota cost: 0. Example: `youtube_reporting_reports_download(account="main", download_url=report["downloadUrl"], output_path="/tmp/views-2026-05-18.csv")` writes the CSV and returns `/tmp/views-2026-05-18.csv`.
+
+### youtube_reporting_wait_for_next_report
+
+Polls `reports.list` until a report newer than `since` appears for a job, then returns the first report metadata dictionary. Use short `poll_interval_seconds` values in tests and long values in production so you do not spin on the Reporting API's daily cadence.
+
+```python
+youtube_reporting_wait_for_next_report(
+    account: str,
+    job_id: str,
+    since: str,
+    timeout_seconds: int = 86400,
+    poll_interval_seconds: int = 300,
+    on_behalf_of_content_owner: str | None = None,
+) -> dict
+```
+
+Scopes: `yt-analytics.readonly`. Quota cost: 0. Example: `youtube_reporting_wait_for_next_report(account="main", job_id="abc123", since="2026-05-18T00:00:00Z")` waits for the next generated CSV report.
+
+Notes on `output_path`:
+
+1. The path is opened in binary write mode and the response body streams in directly.
+2. If the file already exists, the call raises `FileExistsError` instead of clobbering it. Pick a fresh path per report (the `reportId` or `startTime` makes a good filename component).
+3. The return value is the same path you passed in, normalized through `pathlib.Path`. Use it as the canonical reference for downstream CSV parsing.
+
+## Bulk CSV workflow
+
+The standard daily-bulk-report pattern:
+
+```python
+types = youtube_reporting_reportTypes_list(account="main")
+job = youtube_reporting_jobs_create(
+    account="main",
+    job_body={"reportTypeId": "channel_basic_a2", "name": "daily-views"},
+)
+job_id = job["id"]
+
+# ... 24 hours later, or any time after the first report lands ...
+
+reports = youtube_reporting_reports_list(account="main", job_id=job_id)
+for report in reports.get("reports", []):
+    csv_path = youtube_reporting_reports_download(
+        account="main",
+        download_url=report["downloadUrl"],
+        output_path=f"/data/reports/{report['id']}.csv",
+    )
+    # csv_path is now ready for pandas, duckdb, etc.
+```
+
+Operational notes:
+
+1. The first report typically appears 24 to 48 hours after `jobs_create`. Google describes the cadence as "approximately daily" and does not commit to a tighter SLA.
+2. Once the job is running, each new report covers one UTC day. Filter `reports_list` with `created_after` to page only fresh files.
+3. Download URLs are short-lived signed URLs. If a URL fails, call `reports_get` to mint a new one.
+4. The CSV is gzip-encoded on the wire but written to disk as plain CSV by the download helper.
+
+## Report type catalog (top channel-owner types)
+
+The catalog is large. These are the most common types for channel owners:
+
+1. **`channel_basic_a2`**: views, watch time, average view duration, subscribers gained/lost. The default "how is the channel doing" file. Dimensions: `video`, `day`. Metrics: `views`, `watch_time_minutes`, `average_view_duration_seconds`, `subscribers_gained`, `subscribers_lost`.
+2. **`channel_traffic_source_a2`**: where viewers came from. Dimensions: `video`, `day`, `traffic_source_type`, `traffic_source_detail`. Metrics: `views`, `watch_time_minutes`. Use it to attribute views to search, suggested videos, browse, external, etc.
+3. **`channel_demographics_a1`**: viewer age and gender breakdown. Dimensions: `video`, `day`, `age_group`, `gender`. Metric: `views_percentage`.
+4. **`channel_playback_location_a2`**: embedded vs watch page vs mobile app. Dimensions: `video`, `day`, `playback_location_type`, `playback_location_detail`. Metrics: `views`, `watch_time_minutes`.
+5. **`channel_device_os_a2`**: viewer device type and operating system. Dimensions: `video`, `day`, `device_type`, `operating_system`. Metrics: `views`, `watch_time_minutes`.
+6. **`channel_subtitles_a2`**: caption usage. Dimensions: `video`, `day`, `subtitle_language`, `subtitle_enabled`. Metrics: `views`, `watch_time_minutes`.
+
+For the full list, browse the YouTube Reporting docs at `https://developers.google.com/youtube/reporting/v1/reports/channel_reports` or call `reportTypes_list` against your own account. Content-owner-scoped types follow the same naming pattern with a `content_owner_` prefix.
+
+## When to use Reporting vs Analytics
+
+| Need | Use |
+|------|-----|
+| Ad-hoc slice for the last 7 days | Analytics API |
+| Dashboard query that runs on demand | Analytics API |
+| One number for one video right now | Analytics API |
+| Full row-level data for every video, every day | Reporting API |
+| 90 days of historical CSVs for a warehouse load | Reporting API |
+| Recurring nightly export pipeline | Reporting API |
+| Watch-time-per-video for 50,000 videos | Reporting API |
+
+Rule of thumb: if the answer fits in a single chart and you want it now, query Analytics. If the answer is "give me everything, I'll process it later," subscribe a Reporting job and download CSVs.
+
+Reporting trade-offs to keep in mind:
+
+1. Latency. Plan for "next day" data, not "right now" data.
+2. Setup cost. The job has to exist before any data starts flowing. Subscribe early.
+3. Volume. One CSV per day per report type per account. Storage adds up fast.
+4. Backfill. Once subscribed, YouTube backfills roughly 60 prior days. Older data is not retrievable through Reporting.
+
+## External references
+
+1. `https://developers.google.com/youtube/reporting/v1/reports`: Reporting API overview and lifecycle.
+2. `https://developers.google.com/youtube/reporting/v1/reports/channel_reports`: full channel report type catalog with column definitions.
+
+
+================================================================================
+SOURCE FILE 4: .claude/skills/youtube-api-expert/reference/data-api.md
+================================================================================
+
+# YouTube Data API v3 — Tool Reference
+
+Per-resource catalogue of every `youtube-mcp` tool that wraps the YouTube Data API v3. The Analytics and Reporting APIs live in sibling files (`analytics-api.md`, `reporting-api.md`). Top-level orchestration guidance is in `../SKILL.md`.
+
+Tool names preserve the camelCase of YouTube resources where the API itself does (so `youtube_commentThreads_list`, `youtube_videoCategories_list`, `youtube_liveBroadcasts_transition`). Snake_case is used only where the YouTube method itself uses snake-cased multi-word resources (`channel_banners`, `third_party_links`).
+
+Every tool's first positional argument is `account` (the credential profile key). `ctx` is the FastMCP `Context` and is supplied by the runtime, never by the caller.
+
+```
+> NOT EXPOSED: the YouTube Data API `videos.delete` method is intentionally absent
+> from this MCP server. There is no tool that wraps it, by design. To take a video
+> out of public circulation, call `youtube_videos_update` with a body that sets
+> `status.privacyStatus` to `"private"` (or `"unlisted"`) instead. See SKILL.md
+> for the rationale and `videos` section below for the safety callout.
+```
+
+## Conventions
+
+- `scopes`: OAuth scopes required by the underlying API call. The values reference the `YouTubeScope` enum: `READONLY`, `MANAGE` (`https://www.googleapis.com/auth/youtube`), `UPLOAD`, `FORCE_SSL`, `PARTNER`, `CHANNEL_MEMBERSHIPS_CREATOR`.
+- `cost`: YouTube Data API quota units per call. The project's daily quota is shared across all tools, so plan accordingly (see `quota.md`).
+- `mutating`: `yes` means the tool is gated by the mutating-handle guard (`YOUTUBE_MCP_MUTATING_ALLOWED_HANDLE`). `no` means read-only and ungated.
+- `example`: a one-line, abbreviated call. Real calls always pass `account` and may pass additional optional parameters.
+- Most list endpoints accept `part`, `max_results`, and `page_token` for pagination. Follow `nextPageToken` from the previous response until it is absent.
+
+## Activities
+
+YouTube `activities` resource: chronological feed entries on a channel.
+
+### `youtube_activities_list`
+
+- Purpose: list activity events (uploads, likes, playlist additions, comments, etc.) for a channel, the caller, or the homepage feed.
+- Signature: `(account, channel_id=None, mine=None, home=None, max_results=5, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_activities_list(account="primary", mine=True, max_results=25)`
+
+## Captions
+
+Caption tracks attached to a specific video.
+
+### `youtube_captions_list`
+
+- Purpose: list caption tracks for a video.
+- Signature: `(account, part, video_id, id=None, on_behalf_of_content_owner=None, on_behalf_of=None)`
+- Scopes: `READONLY`
+- Cost: 50
+- Mutating: no
+- Example: `youtube_captions_list(account="primary", part="id,snippet", video_id="dQw4w9WgXcQ")`
+
+### `youtube_captions_insert`
+
+- Purpose: upload a new caption track for a video.
+- Signature: `(account, part, caption_body, caption_file_path, sync=None, on_behalf_of=None, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 400
+- Mutating: yes
+- Example: `youtube_captions_insert(account="primary", part="snippet", caption_body={"snippet": {...}}, caption_file_path="captions/en.srt")`
+
+### `youtube_captions_update`
+
+- Purpose: update metadata and/or replace the file for an existing caption track.
+- Signature: `(account, part, caption_id, caption_body=None, caption_file_path=None, sync=None, on_behalf_of=None, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 450
+- Mutating: yes
+- Example: `youtube_captions_update(account="primary", part="snippet", caption_id="abc123", caption_file_path="captions/en-fixed.srt")`
+
+### `youtube_captions_download`
+
+- Purpose: download a caption track to a local file (supports `srt`, `vtt`, `sbv`, etc. via `tfmt`; translation via `tlang`).
+- Signature: `(account, caption_id, tfmt=None, tlang=None, on_behalf_of=None, on_behalf_of_content_owner=None, *, output_path)`
+- Scopes: `READONLY`
+- Cost: 200
+- Mutating: no
+- Example: `youtube_captions_download(account="primary", caption_id="abc123", tfmt="vtt", output_path="out/en.vtt")`
+
+### `youtube_captions_delete`
+
+> SAFETY: deletes the caption track irreversibly. Mutating guard applies.
+
+- Purpose: delete a caption track from a video.
+- Signature: `(account, caption_id, on_behalf_of=None, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_captions_delete(account="primary", caption_id="abc123")`
+
+## Channels
+
+The channel resource itself.
+
+### `youtube_channels_list`
+
+- Purpose: fetch one or more channels by ID, handle, username, ownership filter, or `mine=True`.
+- Signature: `(account, part="snippet,contentDetails,statistics", category_id=None, for_handle=None, for_username=None, id=None, managed_by_me=None, mine=None, hl=None, max_results=5, on_behalf_of_content_owner=None, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_channels_list(account="primary", for_handle="@youtubecreators")`
+
+### `youtube_channels_update`
+
+- Purpose: update channel metadata (branding, status, localizations, invideo promotion).
+- Signature: `(account, part, channel_body, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_channels_update(account="primary", part="brandingSettings", channel_body={"id": "UC...", "brandingSettings": {...}})`
+
+## Channel banners
+
+Upload-and-bind workflow for the channel banner image.
+
+### `youtube_channel_banners_insert`
+
+- Purpose: upload a banner image and receive a banner URL that can then be bound to the channel via `youtube_channels_update` with `part="brandingSettings"`.
+- Signature: `(account, banner_file_path, channel_id=None, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `UPLOAD`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_channel_banners_insert(account="primary", banner_file_path="branding/banner-2560x1440.png")`
+
+## Channel sections
+
+Sections that appear on a channel's homepage.
+
+### `youtube_channelSections_list`
+
+- Purpose: list channel sections for a channel, by ID, or for the caller (`mine=True`).
+- Signature: `(account, part, channel_id=None, id=None, mine=None, hl=None, on_behalf_of_content_owner=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_channelSections_list(account="primary", part="snippet,contentDetails", mine=True)`
+
+### `youtube_channelSections_insert`
+
+- Purpose: create a new channel section.
+- Signature: `(account, part, section_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_channelSections_insert(account="primary", part="snippet,contentDetails", section_body={"snippet": {"type": "recentUploads", "style": "horizontalRow"}})`
+
+### `youtube_channelSections_update`
+
+- Purpose: update an existing channel section's body.
+- Signature: `(account, part, section_body, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_channelSections_update(account="primary", part="snippet", section_body={"id": "CS...", "snippet": {"title": "Top picks"}})`
+
+### `youtube_channelSections_delete`
+
+> SAFETY: irreversible removal of a channel section. Mutating guard applies.
+
+- Purpose: delete a channel section by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_channelSections_delete(account="primary", id="CS...")`
+
+## Third-party links
+
+Linking tokens that associate a YouTube channel with an external identity (lives in `channels.py`).
+
+### `youtube_third_party_links_list`
+
+- Purpose: list third-party links attached to a channel.
+- Signature: `(account, part="snippet,status,linkingToken", linking_token=None, type=None, external_channel_id=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_third_party_links_list(account="primary", external_channel_id="UC...")`
+
+### `youtube_third_party_links_insert`
+
+- Purpose: create a third-party link binding.
+- Signature: `(account, part, link_body, external_channel_id=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_third_party_links_insert(account="primary", part="snippet,status", link_body={...})`
+
+### `youtube_third_party_links_update`
+
+- Purpose: update an existing third-party link.
+- Signature: `(account, part, link_body, external_channel_id=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_third_party_links_update(account="primary", part="snippet,status", link_body={...})`
+
+### `youtube_third_party_links_delete`
+
+> SAFETY: removes the binding between the channel and the external identity. Mutating guard applies.
+
+- Purpose: delete a third-party link by `linking_token` and `type`.
+- Signature: `(account, linking_token, type, external_channel_id=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_third_party_links_delete(account="primary", linking_token="lt_...", type="channelToStoreLink")`
+
+## Comments
+
+Individual comment leaves (top-level or reply). For top-level threading, see CommentThreads.
+
+### `youtube_comments_list`
+
+- Purpose: list comments by ID, or fetch replies under a parent thread.
+- Signature: `(account, part, id=None, parent_id=None, max_results=20, page_token=None, text_format=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_comments_list(account="primary", part="snippet", parent_id="Ugxxx...")`
+
+### `youtube_comments_insert`
+
+- Purpose: post a reply to an existing top-level comment thread.
+- Signature: `(account, part, comment_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_comments_insert(account="primary", part="snippet", comment_body={"snippet": {"parentId": "Ugxxx...", "textOriginal": "Thanks!"}})`
+
+### `youtube_comments_update`
+
+- Purpose: edit an existing comment's text (only the comment author can update).
+- Signature: `(account, part, comment_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_comments_update(account="primary", part="snippet", comment_body={"id": "Ugxxx...", "snippet": {"textOriginal": "Edited text"}})`
+
+### `youtube_comments_setModerationStatus`
+
+> SAFETY: bulk-changes the public visibility of comments and can optionally ban the comment author globally on the channel. Mutating guard applies. Double-check the `id` list before calling. Setting `ban_author=True` is sticky and should be used sparingly.
+
+- Purpose: moderate one or more comments to `heldForReview`, `published`, or `rejected`, optionally banning the author.
+- Signature: `(account, id: list[str], moderation_status: Literal["heldForReview", "published", "rejected"], ban_author=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_comments_setModerationStatus(account="primary", id=["Ugxxx..."], moderation_status="rejected", ban_author=False)`
+
+### `youtube_comments_markAsSpam`
+
+- Purpose: flag one or more comments as spam.
+- Signature: `(account, id: list[str])`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_comments_markAsSpam(account="primary", id=["Ugxxx...", "Ugyyy..."])`
+
+### `youtube_comments_delete`
+
+> SAFETY: irreversibly removes a comment. Mutating guard applies.
+
+- Purpose: delete a comment by ID.
+- Signature: `(account, id)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_comments_delete(account="primary", id="Ugxxx...")`
+
+## Comment threads
+
+Top-level comment threads (the public-facing "comment + replies" unit).
+
+### `youtube_commentThreads_list`
+
+- Purpose: list top-level threads by channel, video, or `allThreadsRelatedToChannelId`, with optional search and moderation filters.
+- Signature: `(account, part="snippet,replies", channel_id=None, video_id=None, all_threads_related_to_channel_id=None, search_terms=None, moderation_status=None, order=None, text_format=None, max_results=20, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_commentThreads_list(account="primary", video_id="dQw4w9WgXcQ", order="time")`
+
+### `youtube_commentThreads_insert`
+
+- Purpose: post a new top-level thread (a top-level comment on a channel or video).
+- Signature: `(account, body, part="snippet")`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_commentThreads_insert(account="primary", body={"snippet": {"channelId": "UC...", "videoId": "dQw...", "topLevelComment": {"snippet": {"textOriginal": "First!"}}}})`
+
+## i18n
+
+Read-only catalogues exposed for localization.
+
+### `youtube_i18nLanguages_list`
+
+- Purpose: list the languages the YouTube site supports.
+- Signature: `(account, part="snippet", hl=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_i18nLanguages_list(account="primary", hl="en_US")`
+
+### `youtube_i18nRegions_list`
+
+- Purpose: list the country regions YouTube supports.
+- Signature: `(account, part="snippet", hl=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_i18nRegions_list(account="primary", hl="en_US")`
+
+## Members and membership levels
+
+Channel membership data. Requires the channel-memberships creator scope.
+
+### `youtube_members_list`
+
+- Purpose: list active channel members, optionally filtered by membership level or member channel ID.
+- Signature: `(account, part, mode=None, max_results=None, page_token=None, has_access_to_level=None, filter_by_member_channel_id=None)`
+- Scopes: `CHANNEL_MEMBERSHIPS_CREATOR`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_members_list(account="primary", part="snippet", mode="all_current")`
+
+### `youtube_membershipsLevels_list`
+
+- Purpose: list the membership levels offered by the creator channel.
+- Signature: `(account, part)`
+- Scopes: `CHANNEL_MEMBERSHIPS_CREATOR`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_membershipsLevels_list(account="primary", part="snippet")`
+
+## Playlists
+
+Playlist resource itself.
+
+### `youtube_playlists_list`
+
+- Purpose: list playlists by channel, ID, or `mine=True`.
+- Signature: `(account, part="snippet,contentDetails", channel_id=None, id=None, mine=None, hl=None, max_results=5, page_token=None, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_playlists_list(account="primary", mine=True)`
+
+### `youtube_playlists_insert`
+
+- Purpose: create a new playlist.
+- Signature: `(account, part, playlist_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlists_insert(account="primary", part="snippet,status", playlist_body={"snippet": {"title": "Best of 2026"}, "status": {"privacyStatus": "unlisted"}})`
+
+### `youtube_playlists_update`
+
+- Purpose: update playlist metadata.
+- Signature: `(account, part, playlist_body, on_behalf_of_content_owner=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlists_update(account="primary", part="snippet", playlist_body={"id": "PL...", "snippet": {"title": "Renamed"}})`
+
+### `youtube_playlists_delete`
+
+> SAFETY: irreversibly removes the playlist (its items survive on the source videos but the curation is lost). Mutating guard applies.
+
+- Purpose: delete a playlist by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlists_delete(account="primary", id="PL...")`
+
+## Playlist items
+
+Membership of videos inside a playlist.
+
+### `youtube_playlistItems_list`
+
+- Purpose: list items in a playlist or look up specific items by ID or videoId.
+- Signature: `(account, part="snippet,contentDetails", id=None, playlist_id=None, max_results=5, page_token=None, video_id=None, on_behalf_of_content_owner=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_playlistItems_list(account="primary", playlist_id="PL...", max_results=50)`
+
+### `youtube_playlistItems_insert`
+
+- Purpose: append a video to a playlist (or insert at a specific position via `snippet.position`).
+- Signature: `(account, part, item_body, on_behalf_of_content_owner=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistItems_insert(account="primary", part="snippet", item_body={"snippet": {"playlistId": "PL...", "resourceId": {"kind": "youtube#video", "videoId": "dQw..."}}})`
+
+### `youtube_playlistItems_update`
+
+- Purpose: change the position or note of an existing playlist item.
+- Signature: `(account, part, item_body, on_behalf_of_content_owner=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistItems_update(account="primary", part="snippet", item_body={"id": "PLI...", "snippet": {"playlistId": "PL...", "resourceId": {...}, "position": 0}})`
+
+### `youtube_playlistItems_delete`
+
+> SAFETY: irreversibly removes a video from the playlist (the video itself is unaffected). Mutating guard applies.
+
+- Purpose: remove a playlist item by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None)`
+- Scopes: `MANAGE`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistItems_delete(account="primary", id="PLI...")`
+
+## Playlist images
+
+Custom cover images attached to playlists. Deleting a playlist image removes only the custom cover; the playlist and its videos are untouched.
+
+### `youtube_playlistImages_list`
+
+- Purpose: list custom cover images for a playlist.
+- Signature: `(account, part, parent=None, page_token=None, max_results=None, on_behalf_of_content_owner=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_playlistImages_list(account="primary", part="snippet", parent="playlists/PL...")`
+
+### `youtube_playlistImages_insert`
+
+- Purpose: upload a custom playlist cover image from a local image file.
+ - Signature: `(account, part, image_body, image_file_path, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistImages_insert(account="primary", part="snippet", image_body={"snippet": {"playlistId": "PL..."}}, image_file_path="covers/playlist.jpg")`
+
+### `youtube_playlistImages_update`
+
+- Purpose: replace or update a custom playlist cover image from a local image file.
+- Signature: `(account, part, image_body, image_file_path, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistImages_update(account="primary", part="snippet", image_body={"id": "PLI...", "snippet": {"playlistId": "PL..."}}, image_file_path="covers/new.jpg")`
+
+### `youtube_playlistImages_delete`
+
+> SAFETY: removes only the custom playlist cover image. The playlist and videos remain untouched. Mutating guard applies.
+
+- Purpose: delete a custom playlist cover image by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_playlistImages_delete(account="primary", id="PLI...")`
+
+## Search
+
+> QUOTA WARNING: `search.list` costs **100 units per call** regardless of `max_results`. A single naive scan can burn through a 10,000-unit daily quota in 100 calls. Always:
+>
+> - request only the `part` you need (commonly `snippet`),
+> - cap `max_results` near the desired page size (max 50),
+> - follow `nextPageToken` deliberately rather than greedily,
+> - prefer `youtube_videos_list`, `youtube_channels_list`, or `youtube_playlistItems_list` when you already have IDs (cost 1 each).
+
+### `youtube_search_list`
+
+- Purpose: hybrid search across videos, channels, and playlists with extensive filtering (geo, freshness, video traits, topics, content-owner scoping).
+- Signature: `(account, part, channel_id=None, channel_type=None, event_type=None, for_content_owner=None, for_developer=None, for_mine=None, location=None, location_radius=None, max_results=5, on_behalf_of_content_owner=None, order=None, page_token=None, published_after=None, published_before=None, q=None, region_code=None, relevance_language=None, safe_search=None, topic_id=None, type=None, video_caption=None, video_category_id=None, video_definition=None, video_dimension=None, video_duration=None, video_embeddable=None, video_license=None, video_paid_product_placement=None, video_syndicated=None, video_type=None)`
+- Scopes: `READONLY`
+- Cost: 100
+- Mutating: no
+- Example: `youtube_search_list(account="primary", part="snippet", q="opencode demo", type="video", order="date", max_results=25)`
+- Paging: stop iterating as soon as you have enough results. YouTube caps `search.list` at approximately 500 results total per query regardless of `nextPageToken`.
+
+## Subscriptions
+
+Channel-to-channel subscriptions.
+
+### `youtube_subscriptions_list`
+
+- Purpose: list subscriptions by channel, mine, my subscribers, my recent subscribers, or by `for_channel_id` to detect overlap.
+- Signature: `(account, part, channel_id=None, id=None, mine=None, my_recent_subscribers=None, my_subscribers=None, for_channel_id=None, max_results=5, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None, order=None, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_subscriptions_list(account="primary", part="snippet", mine=True, max_results=50)`
+
+### `youtube_subscriptions_insert`
+
+- Purpose: subscribe the authenticated channel to another channel.
+- Signature: `(account, part, subscription_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_subscriptions_insert(account="primary", part="snippet", subscription_body={"snippet": {"resourceId": {"kind": "youtube#channel", "channelId": "UC..."}}})`
+
+### `youtube_subscriptions_delete`
+
+> SAFETY: cancels the subscription immediately. Mutating guard applies.
+
+- Purpose: unsubscribe by subscription ID.
+- Signature: `(account, id)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_subscriptions_delete(account="primary", id="sub_...")`
+
+## Videos
+
+> **DELETE BANNER**: there is no tool that wraps the YouTube Data API `videos.delete` endpoint. The omission is by design and is enforced in source, tests, and this reference doc. To take a public video out of circulation, call `youtube_videos_update` with a body that sets `status.privacyStatus` to `"unlisted"` or `"private"`. See `../SKILL.md` for the full rationale.
+
+### `youtube_videos_list`
+
+- Purpose: fetch videos by ID, retrieve charts (e.g. `mostPopular`), look up the caller's rating context, or list the authenticated account's uploaded videos with `mine=True`.
+- Signature: `(account, part, chart=None, id=None, mine=False, my_rating=None, hl=None, max_height=None, max_width=None, max_results=None, on_behalf_of_content_owner=None, page_token=None, region_code=None, video_category_id=None)`
+- Scopes: `READONLY`
+- Cost: 3 max (`mine=True` traverses `channels.list` -> `playlistItems.list` -> `videos.list`; raw `id`/`chart` calls still use one API request)
+- Mutating: no
+- Example: `youtube_videos_list(account="primary", part="snippet,statistics", mine=True, max_results=25)`
+
+### `youtube_videos_insert`
+
+- Purpose: upload a new video using a resumable upload (8 MiB chunks, progress reported via `ctx.report_progress`).
+- Signature: `(account, part, video_body, file_path, notify_subscribers=None, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 1600
+- Mutating: yes
+- Example: `youtube_videos_insert(account="primary", part="snippet,status", video_body={"snippet": {"title": "Demo", "categoryId": "22"}, "status": {"privacyStatus": "unlisted"}}, file_path="uploads/demo.mp4")`
+
+### `youtube_videos_update`
+
+- Purpose: update video metadata, status, localizations, recording details, or topic details. **This is the canonical way to make a video private or unlisted in lieu of a delete.**
+- Signature: `(account, part, video_body, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example (privatize): `youtube_videos_update(account="primary", part="status", video_body={"id": "dQw...", "status": {"privacyStatus": "private"}})`
+
+### `youtube_videos_rate`
+
+- Purpose: like, dislike, or clear the caller's rating on a video.
+- Signature: `(account, id, rating: VideoRating)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_videos_rate(account="primary", id="dQw...", rating="like")`
+
+### `youtube_videos_getRating`
+
+- Purpose: read back the caller's current rating for one or more videos.
+- Signature: `(account, id, on_behalf_of_content_owner=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_videos_getRating(account="primary", id="dQw...")`
+
+### `youtube_videos_reportAbuse`
+
+- Purpose: file an abuse report against a video using a reason from `youtube_videoAbuseReportReasons_list`.
+- Signature: `(account, abuse_report_body, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_videos_reportAbuse(account="primary", abuse_report_body={"videoId": "dQw...", "reasonId": "Y", "language": "en"})`
+
+### `youtube_videoTrainability_get`
+
+- Purpose: read the third-party AI training permission state for a video.
+- Signature: `(account, id)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_videoTrainability_get(account="primary", id="dQw...")`
+
+## Video assets
+
+Thumbnails and channel watermarks (binary uploads keyed by video or channel).
+
+### `youtube_thumbnails_set`
+
+- Purpose: replace the custom thumbnail on a video.
+- Signature: `(account, video_id, image_file_path, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_thumbnails_set(account="primary", video_id="dQw...", image_file_path="thumbs/demo.jpg")`
+
+### `youtube_watermarks_set`
+
+- Purpose: set the channel watermark (the badge YouTube overlays on the player).
+- Signature: `(account, channel_id, watermark_body, image_file_path, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_watermarks_set(account="primary", channel_id="UC...", watermark_body={"timing": {"type": "offsetFromEnd", "offsetMs": 5000, "durationMs": 10000}}, image_file_path="branding/watermark.png")`
+
+### `youtube_watermarks_unset`
+
+> SAFETY: removes the active channel watermark. Mutating guard applies.
+
+- Purpose: clear the current channel watermark.
+- Signature: `(account, channel_id, on_behalf_of_content_owner=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_watermarks_unset(account="primary", channel_id="UC...")`
+
+## Video meta
+
+Static catalogues used when composing `videos.insert`/`videos.update`/`videos.reportAbuse` bodies.
+
+### `youtube_videoCategories_list`
+
+- Purpose: list video categories, optionally for a region.
+- Signature: `(account, part="snippet", hl=None, id=None, region_code=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_videoCategories_list(account="primary", region_code="US")`
+
+### `youtube_videoAbuseReportReasons_list`
+
+- Purpose: list valid abuse-report reasons for use with `youtube_videos_reportAbuse`.
+- Signature: `(account, part="snippet", hl=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_videoAbuseReportReasons_list(account="primary")`
+
+## Livestream — Broadcasts
+
+`liveBroadcasts` is the scheduled "event" half of a live stream. Pair with `liveStreams` (the ingest half) via `bind`.
+
+### `youtube_liveBroadcasts_list`
+
+- Purpose: list broadcasts by ID, status, type, or `mine=True`.
+- Signature: `(account, part="id,snippet,contentDetails,status", broadcast_status=None, broadcast_type=None, id=None, mine=None, max_results=5, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_liveBroadcasts_list(account="primary", broadcast_status="upcoming", mine=True)`
+
+### `youtube_liveBroadcasts_insert`
+
+- Purpose: schedule a new broadcast event.
+- Signature: `(account, part, broadcast_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_insert(account="primary", part="snippet,contentDetails,status", broadcast_body={"snippet": {"title": "Demo", "scheduledStartTime": "2026-06-01T17:00:00Z"}, "status": {"privacyStatus": "unlisted"}})`
+
+### `youtube_liveBroadcasts_update`
+
+- Purpose: edit broadcast metadata or content details before/during the event.
+- Signature: `(account, part, broadcast_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_update(account="primary", part="snippet", broadcast_body={"id": "bc_...", "snippet": {"title": "Demo (updated)"}})`
+
+### `youtube_liveBroadcasts_delete`
+
+> SAFETY: irreversibly removes a scheduled or completed broadcast. Mutating guard applies. Prefer transitioning to `complete` instead of deleting if you want to preserve the archive.
+
+- Purpose: delete a broadcast by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_delete(account="primary", id="bc_...")`
+
+### `youtube_liveBroadcasts_bind`
+
+- Purpose: bind a broadcast to a `liveStream` (or unbind by omitting `stream_id`).
+- Signature: `(account, id, part, stream_id=None, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_bind(account="primary", id="bc_...", part="id,contentDetails", stream_id="ls_...")`
+
+### `youtube_liveBroadcasts_transition`
+
+> SAFETY: transitions are state changes with viewer-facing effects (`testing`, `live`, `complete`). Mutating guard applies. `complete` is one-way.
+
+- Purpose: drive the broadcast through its lifecycle states.
+- Signature: `(account, id, broadcast_status: LiveBroadcastTransitionStatus, part, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_transition(account="primary", id="bc_...", broadcast_status="live", part="id,status")`
+
+### `youtube_liveBroadcasts_cuepoint`
+
+- Purpose: insert an in-stream cue point (ad break) during a live broadcast.
+- Signature: `(account, id, cuepoint_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveBroadcasts_cuepoint(account="primary", id="bc_...", cuepoint_body={"cueType": "cueTypeAd", "durationSecs": 30})`
+
+## Livestream — Streams
+
+`liveStreams` is the ingest configuration side of a live event.
+
+### `youtube_liveStreams_list`
+
+- Purpose: list live streams by ID or `mine=True`.
+- Signature: `(account, part="id,snippet,cdn,status", id=None, mine=None, max_results=5, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_liveStreams_list(account="primary", mine=True)`
+
+### `youtube_liveStreams_insert`
+
+- Purpose: create a new live stream (ingest endpoint configuration).
+- Signature: `(account, part, stream_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveStreams_insert(account="primary", part="snippet,cdn,contentDetails", stream_body={"snippet": {"title": "Main feed"}, "cdn": {"resolution": "1080p", "frameRate": "30fps", "ingestionType": "rtmp"}})`
+
+### `youtube_liveStreams_update`
+
+- Purpose: update an existing live stream's metadata or CDN settings.
+- Signature: `(account, part, stream_body, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveStreams_update(account="primary", part="snippet", stream_body={"id": "ls_...", "snippet": {"title": "Main feed (HD)"}})`
+
+### `youtube_liveStreams_delete`
+
+> SAFETY: irreversibly removes a stream ingest configuration. Mutating guard applies.
+
+- Purpose: delete a stream by ID.
+- Signature: `(account, id, on_behalf_of_content_owner=None, on_behalf_of_content_owner_channel=None)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveStreams_delete(account="primary", id="ls_...")`
+
+## Live chat
+
+Real-time chat surface attached to a live broadcast.
+
+### `youtube_liveChatMessages_list`
+
+- Purpose: poll the live chat for a broadcast's `liveChatId`. Use the response's `pollingIntervalMillis` to pace subsequent calls.
+- Signature: `(account, live_chat_id, part, hl=None, max_results=None, page_token=None, profile_image_size=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_liveChatMessages_list(account="primary", live_chat_id="lc_...", part="snippet,authorDetails")`
+
+### `youtube_liveChatMessages_insert`
+
+- Purpose: post a chat message to a live chat.
+- Signature: `(account, part, message_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatMessages_insert(account="primary", part="snippet", message_body={"snippet": {"liveChatId": "lc_...", "type": "textMessageEvent", "textMessageDetails": {"messageText": "Hi all"}}})`
+
+### `youtube_liveChatMessages_delete`
+
+> SAFETY: removes the chat message from the public stream. Mutating guard applies.
+
+- Purpose: delete a chat message by ID.
+- Signature: `(account, id)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatMessages_delete(account="primary", id="lcm_...")`
+
+### `youtube_liveChatMessages_transition`
+
+- Purpose: transition a live chat message event to a new status.
+- Signature: `(account, id, status)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatMessages_transition(account="primary", id="lcm_...", status="closed")`
+
+### `youtube_liveChatModerators_list`
+
+- Purpose: list moderators on a live chat.
+- Signature: `(account, live_chat_id, part, max_results=None, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_liveChatModerators_list(account="primary", live_chat_id="lc_...", part="snippet")`
+
+### `youtube_liveChatModerators_insert`
+
+- Purpose: grant moderator status to a user on a live chat.
+- Signature: `(account, part, moderator_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatModerators_insert(account="primary", part="snippet", moderator_body={"snippet": {"liveChatId": "lc_...", "moderatorDetails": {"channelId": "UC..."}}})`
+
+### `youtube_liveChatModerators_delete`
+
+> SAFETY: revokes moderator privileges. Mutating guard applies.
+
+- Purpose: remove a moderator by ID.
+- Signature: `(account, id)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatModerators_delete(account="primary", id="lcm_...")`
+
+### `youtube_liveChatBans_insert`
+
+> SAFETY: bans block a user from participating in the chat (`permanent` or `temporary` with `banDurationSeconds`). This is a high-impact moderation action with viewer-facing effects. Mutating guard applies. Verify the `channelId` in `bannedUserDetails` before calling.
+
+- Purpose: ban a user from a live chat.
+- Signature: `(account, part, ban_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatBans_insert(account="primary", part="snippet", ban_body={"snippet": {"liveChatId": "lc_...", "type": "temporary", "banDurationSeconds": 300, "bannedUserDetails": {"channelId": "UC..."}}})`
+
+### `youtube_liveChatBans_delete`
+
+> SAFETY: lifts a chat ban. Mutating guard applies.
+
+- Purpose: remove a chat ban by ID.
+- Signature: `(account, id)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_liveChatBans_delete(account="primary", id="lcb_...")`
+
+## Super Chat events
+
+Read-only stream of monetary chat events tied to live broadcasts.
+
+### `youtube_superChatEvents_list`
+
+- Purpose: list Super Chat and Super Sticker events for the authenticated channel.
+- Signature: `(account, part, hl=None, max_results=5, page_token=None)`
+- Scopes: `READONLY`
+- Cost: 1
+- Mutating: no
+- Example: `youtube_superChatEvents_list(account="primary", part="snippet", max_results=50)`
+
+## Abuse reports
+
+Channel-level abuse reports (distinct from `videos.reportAbuse`).
+
+### `youtube_abuseReports_insert`
+
+- Purpose: submit an abuse report against a YouTube entity.
+- Signature: `(account, part, abuse_report_body)`
+- Scopes: `FORCE_SSL`
+- Cost: 50
+- Mutating: yes
+- Example: `youtube_abuseReports_insert(account="primary", part="snippet", abuse_report_body={"snippet": {"abuseTypes": [{"id": "S"}], "subject": {"id": "UC...", "type": "channel"}, "description": "..."}})`
+
+## Composition examples
+
+A handful of common flows expressed as call sequences. Quotas are aggregate; budget accordingly.
+
+### Upload + tag + thumbnail
+
+Goal: ship a new unlisted video, attach a custom thumbnail, and tag it with the right category.
+
+1. `youtube_videoCategories_list(account, region_code="US")` — pick the right `categoryId` (cost 1).
+2. `youtube_videos_insert(account, part="snippet,status", video_body={"snippet": {"title": "...", "categoryId": "22"}, "status": {"privacyStatus": "unlisted"}}, file_path="upload.mp4")` — resumable upload (cost 1600).
+3. `youtube_thumbnails_set(account, video_id=<from step 2>, image_file_path="thumb.jpg")` — custom thumbnail (cost 50).
+
+Total quota: ~1651 units. Make sure the mutating guard is configured before steps 2 and 3.
+
+### Privatize a video (instead of delete)
+
+1. `youtube_videos_update(account, part="status", video_body={"id": "<videoId>", "status": {"privacyStatus": "private"}})` — single mutating call (cost 50). This is the documented substitute for the deliberately absent delete endpoint (see the Videos section callout).
+
+### Schedule a live broadcast and bind ingest
+
+1. `youtube_liveStreams_insert(account, part="snippet,cdn,contentDetails", stream_body={...})` — create stream (cost 50).
+2. `youtube_liveBroadcasts_insert(account, part="snippet,contentDetails,status", broadcast_body={...})` — create event (cost 50).
+3. `youtube_liveBroadcasts_bind(account, id=<broadcastId>, part="id,contentDetails", stream_id=<streamId>)` — pair them (cost 50).
+4. `youtube_liveBroadcasts_transition(account, id=<broadcastId>, broadcast_status="testing", part="id,status")` then `"live"` when ready, then `"complete"` to end (cost 50 each).
+5. After completion, poll `youtube_liveChatMessages_list` only if you need archived chat (cost 1 per page).
+
+### Moderate a comment thread
+
+1. `youtube_commentThreads_list(account, video_id="<id>", order="time", moderation_status="heldForReview")` — surface held threads (cost 1).
+2. `youtube_comments_setModerationStatus(account, id=[...], moderation_status="rejected", ban_author=False)` — bulk reject (cost 50).
+3. Optional: `youtube_comments_markAsSpam(account, id=[...])` if you also want them flagged (cost 50).
+
+### Build a curated playlist
+
+1. `youtube_playlists_insert(account, part="snippet,status", playlist_body={"snippet": {"title": "Best of"}, "status": {"privacyStatus": "unlisted"}})` — create playlist (cost 50).
+2. For each video to add: `youtube_playlistItems_insert(account, part="snippet", item_body={"snippet": {"playlistId": "<pid>", "resourceId": {"kind": "youtube#video", "videoId": "<vid>"}}})` (cost 50 each).
+3. `youtube_playlists_list(account, mine=True, part="snippet,contentDetails")` to confirm (cost 1).
+
+## Quota cheat sheet
+
+- Read (`*_list`, `*_getRating`): 1 unit each.
+- `captions.list`: 50 units.
+- `captions.download`: 200 units.
+- `captions.insert`: 400 units. `captions.update`: 450 units.
+- All other mutating Data API calls in this server: 50 units each.
+- `search.list`: **100 units per call** (see the search section above).
+- `videos.insert`: **1600 units per upload**.
+
+## Cross-references
+
+- `../SKILL.md` — top-level skill, includes the absent-delete rationale and mutating guard onboarding.
+- `analytics-api.md` — YouTube Analytics API tools (separate API).
+- `reporting-api.md` — YouTube Reporting API tools (separate API).
+- `quota.md` — quota planning across all three APIs.
+- Official Google docs: `https://developers.google.com/youtube/v3/docs/` (per-resource pages mirror the section names above).
+
+
+================================================================================
+SOURCE FILE 5: server/youtube-analytics-matrix.mjs
+================================================================================
+
+export const ANALYTICS_REPORT_MATRIX = Object.freeze({
+  core: {
+    dimensions: new Set([
+      "day","month","country","province","video","playlist","group","subscribedStatus",
+      "youtubeProduct","liveOrOnDemand","creatorContentType","sharingService",
+      "insightPlaybackLocationType","insightPlaybackLocationDetail",
+      "insightTrafficSourceType","insightTrafficSourceDetail","deviceType","operatingSystem",
+    ]),
+    metrics: new Set([
+      "views","redViews","estimatedMinutesWatched","estimatedRedMinutesWatched",
+      "averageViewDuration","averageViewPercentage","comments","likes","dislikes","shares",
+      "subscribersGained","subscribersLost","videosAddedToPlaylists","videosRemovedFromPlaylists",
+      "estimatedRevenue","estimatedAdRevenue","grossRevenue","estimatedRedPartnerRevenue",
+      "monetizedPlaybacks","playbackBasedCpm","cpm","adImpressions",
+    ]),
+  },
+  demographics: {
+    dimensions: new Set(["ageGroup","gender","video","group"]),
+    metrics: new Set(["viewerPercentage"]),
+  },
+  playlist: {
+    dimensions: new Set(["playlist","group","day","month","country","province","video"]),
+    metrics: new Set([
+      "views","estimatedMinutesWatched","averageViewDuration","playlistStarts",
+      "viewsPerPlaylistStart","averageTimeInPlaylist",
+    ]),
+  },
+  retention: {
+    dimensions: new Set(["elapsedVideoTimeRatio","video","group"]),
+    metrics: new Set(["audienceWatchRatio","relativeRetentionPerformance"]),
+  },
+  interaction: {
+    dimensions: new Set(["video","group","day","month"]),
+    metrics: new Set([
+      "annotationImpressions","annotationClickableImpressions","annotationClicks",
+      "annotationClickThroughRate","annotationClosableImpressions","annotationCloses",
+      "annotationCloseRate","cardImpressions","cardClicks","cardClickRate",
+      "cardTeaserImpressions","cardTeaserClicks","cardTeaserClickRate",
+      "endScreenElementImpressions","endScreenElementClicks","endScreenElementClickRate",
+    ]),
+  },
+});
+
+export const MONETARY_METRICS = new Set([
+  "estimatedRevenue","estimatedAdRevenue","grossRevenue","estimatedRedPartnerRevenue",
+  "monetizedPlaybacks","playbackBasedCpm","cpm","adImpressions",
+]);
+
+export const validateAnalyticsShape = (dimensions, metrics) => {
+  const candidates = Object.entries(ANALYTICS_REPORT_MATRIX).filter(([, family]) =>
+    dimensions.every((dimension) => family.dimensions.has(dimension)) &&
+    metrics.every((metric) => family.metrics.has(metric)),
+  );
+  if (candidates.length) {
+    return {
+      ok: true,
+      family: candidates[0][0],
+      monetary: metrics.some((metric) => MONETARY_METRICS.has(metric)),
+    };
+  }
+
+  const knownDimensions = new Set(Object.values(ANALYTICS_REPORT_MATRIX).flatMap((family) => [...family.dimensions]));
+  const unknownDimension = dimensions.find((dimension) => !knownDimensions.has(dimension));
+  if (unknownDimension) {
+    return { ok: false, code: "UNSUPPORTED_DIMENSION", message: `Unsupported Analytics dimension: ${unknownDimension}` };
+  }
+
+  const knownMetrics = new Set(Object.values(ANALYTICS_REPORT_MATRIX).flatMap((family) => [...family.metrics]));
+  const unknownMetric = metrics.find((metric) => !knownMetrics.has(metric));
+  if (unknownMetric) {
+    return { ok: false, code: "UNSUPPORTED_METRIC", message: `Unsupported Analytics metric: ${unknownMetric}` };
+  }
+
+  return {
+    ok: false,
+    code: "MIXED_REPORT_FAMILIES",
+    message: "Dimensions and metrics must come from one YouTube Analytics report family.",
+  };
+};
+
+
+================================================================================
+SOURCE FILE 6: src/features/vt-sync-local/upstream/analyticsReportRegistry.ts
+================================================================================
+
+import type { VtSyncSourceApi } from "../adapters/contracts"
+
+export const VT_SYNC_ANALYTICS_REPORT_REGISTRY_VERSION = 1 as const
+export const VT_SYNC_FROZEN_VISIBLE_DATASET_COUNT = 34 as const
+export const VT_SYNC_VIDEO_ANALYTICS_CONTRACT_BATCH_SIZE = 200 as const
+export const VT_SYNC_DETAIL_REPORT_CONTRACT_PAGE_SIZE = 25 as const
+
+export type VtSyncReportScope = "channel" | "selected_video" | "content_owner"
+export type VtSyncReportExecution = "direct" | "composite" | "derived"
+export type VtSyncReportWindowStrategy =
+ | "metadata_freshness"
+ | "query_each_window"
+ | "derive_from_daily"
+ | "native_month"
+ | "retention_curve"
+
+export type VtSyncReportPagination =
+ | { kind: "single" }
+ | { kind: "data_api"; pageSize: 50 }
+ | { kind: "analytics"; pageSize: number }
+ | { kind: "detail"; pageSize: 25; requiresSort: true }
+ | { kind: "video_batch"; batchSize: 200 }
+
+/**
+ * Frozen Phase-0 contract for the currently visible VT-SYNC tables.
+ *
+ * This registry is intentionally descriptive in version 1: the existing sync
+ * engine remains the executor until later migration phases move query builders
+ * behind this boundary. Keeping the first version side-effect free lets CI
+ * detect ownership drift without changing stable data or controller behavior.
+ */
+export type VtSyncAnalyticsReportDefinition = {
+ version: typeof VT_SYNC_ANALYTICS_REPORT_REGISTRY_VERSION
+ tableId: string
+ datasetId: string
+ reportId: string
+ matrixDatasetId?: string
+ categoryIds: readonly string[]
+ syncUnitId?: string
+ sourceApis: readonly VtSyncSourceApi[]
+ scope: VtSyncReportScope
+ execution: VtSyncReportExecution
+ dimensions: readonly string[]
+ windowStrategy: VtSyncReportWindowStrategy
+ pagination: VtSyncReportPagination
+ availability: "stable"
+}
+
+type ReportInput = Omit<VtSyncAnalyticsReportDefinition, "version" | "availability">
+
+const report = (definition: ReportInput): VtSyncAnalyticsReportDefinition => Object.freeze({
+ ...definition,
+ version: VT_SYNC_ANALYTICS_REPORT_REGISTRY_VERSION,
+ availability: "stable" as const,
+ categoryIds: Object.freeze([...definition.categoryIds]),
+ sourceApis: Object.freeze([...definition.sourceApis]),
+ dimensions: Object.freeze([...definition.dimensions]),
+ pagination: Object.freeze({ ...definition.pagination }),
+})
+
+const analytics = ["youtube_analytics_v2"] as const
+const single = { kind: "single" } as const
+const standardPage = { kind: "analytics", pageSize: 200 } as const
+
+export const VT_SYNC_ANALYTICS_REPORT_DEFINITIONS: readonly VtSyncAnalyticsReportDefinition[] = Object.freeze([
+ report({ tableId: "videos", datasetId: "videos", reportId: "video_catalog_and_analytics", matrixDatasetId: "video_catalog", categoryIds: ["uploads_playlist", "video_metadata", "videos_analytics"], syncUnitId: "video_catalog", sourceApis: ["youtube_data_v3", "youtube_analytics_v2"], scope: "channel", execution: "composite", dimensions: ["playlistItems.list", "videos.list", "video"], windowStrategy: "metadata_freshness", pagination: { kind: "video_batch", batchSize: VT_SYNC_VIDEO_ANALYTICS_CONTRACT_BATCH_SIZE } }),
+ report({ tableId: "daily", datasetId: "daily", reportId: "daily_metrics", matrixDatasetId: "daily_metrics", categoryIds: ["daily_metrics"], syncUnitId: "daily_stats", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["day"], windowStrategy: "derive_from_daily", pagination: standardPage }),
+ report({ tableId: "weekly", datasetId: "weekly", reportId: "weekly_metrics", matrixDatasetId: "daily_metrics", categoryIds: ["daily_metrics"], sourceApis: ["derived"], scope: "channel", execution: "derived", dimensions: ["day"], windowStrategy: "derive_from_daily", pagination: single }),
+ report({ tableId: "monthly", datasetId: "monthly_api", reportId: "monthly_metrics", matrixDatasetId: "monthly_metrics", categoryIds: ["monthly_metrics"], syncUnitId: "monthly_stats", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["month"], windowStrategy: "native_month", pagination: standardPage }),
+ report({ tableId: "channel_totals", datasetId: "channel_totals", reportId: "channel_overview_windows", matrixDatasetId: "channel_totals", categoryIds: ["channel_totals"], syncUnitId: "channel_overview_windows", sourceApis: analytics, scope: "channel", execution: "composite", dimensions: [], windowStrategy: "query_each_window", pagination: single }),
+ report({ tableId: "traffic", datasetId: "traffic", reportId: "traffic_overview", matrixDatasetId: "traffic_overview", categoryIds: ["traffic_overview"], syncUnitId: "traffic_overview", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["insightTrafficSourceType"], windowStrategy: "query_each_window", pagination: standardPage }),
+ ...([
+  ["traffic_detail_advertising", "advertising"],
+  ["traffic_detail_ext_websites", "ext_websites"],
+  ["traffic_detail_hashtags", "hashtags"],
+  ["traffic_detail_traffic_subscribers", "traffic_subscribers"],
+  ["traffic_detail_other_features", "other_features"],
+  ["traffic_detail_search_terms", "search_terms"],
+  ["traffic_detail_suggested_videos", "suggested_videos"],
+  ["traffic_detail_sound_pages", "sound_pages"],
+  ["traffic_detail_channel_pages", "channel_pages"],
+ ] as const).map(([tableId, categoryId]) => report({
+  tableId,
+  datasetId: tableId,
+  reportId: tableId,
+  matrixDatasetId: "traffic_detail_stable",
+  categoryIds: [categoryId],
+  syncUnitId: tableId,
+  sourceApis: analytics,
+  scope: "channel",
+  execution: "direct",
+  dimensions: ["insightTrafficSourceDetail"],
+  windowStrategy: "query_each_window",
+  pagination: { kind: "detail", pageSize: VT_SYNC_DETAIL_REPORT_CONTRACT_PAGE_SIZE, requiresSort: true },
+ })),
+ report({ tableId: "traffic_day", datasetId: "traffic_day", reportId: "traffic_by_day", matrixDatasetId: "traffic_overview", categoryIds: ["traffic_day"], syncUnitId: "traffic_by_day", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["insightTrafficSourceType", "day"], windowStrategy: "derive_from_daily", pagination: standardPage }),
+ report({ tableId: "locations", datasetId: "locations", reportId: "playback_locations", matrixDatasetId: "playback_location_type", categoryIds: ["playback_location"], syncUnitId: "playback_locations", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["insightPlaybackLocationType"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "demographics", datasetId: "demographics", reportId: "audience_demographics", categoryIds: ["audience_demographics"], syncUnitId: "audience_demographics", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["ageGroup", "gender"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "subs", datasetId: "subs", reportId: "subscription_status", matrixDatasetId: "playback_subscribed_status", categoryIds: ["subscription_status"], syncUnitId: "subscription_status", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["subscribedStatus"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "geography", datasetId: "geography", reportId: "geography_country", categoryIds: ["geography_country"], syncUnitId: "geography_country", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["country"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "cities", datasetId: "cities", reportId: "geography_city", categoryIds: ["geography_city"], syncUnitId: "geography_city", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["country", "city"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "provinces", datasetId: "provinces", reportId: "geography_province", categoryIds: ["geography_province"], syncUnitId: "geography_province", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["province"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "dma", datasetId: "dma", reportId: "geography_dma", categoryIds: ["geography_dma"], syncUnitId: "geography_dma", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["dma"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "continents", datasetId: "continents", reportId: "geography_continents", categoryIds: ["geography_country"], sourceApis: ["derived"], scope: "channel", execution: "derived", dimensions: ["country"], windowStrategy: "query_each_window", pagination: single }),
+ report({ tableId: "devices", datasetId: "devices", reportId: "device_type", categoryIds: ["device_type"], syncUnitId: "device_type", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["deviceType"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "os", datasetId: "os", reportId: "operating_system", categoryIds: ["operating_system"], syncUnitId: "operating_system", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["operatingSystem"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "device_os", datasetId: "device_os", reportId: "device_os", categoryIds: ["device_os"], syncUnitId: "device_os", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["deviceType", "operatingSystem"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "creator", datasetId: "creator", reportId: "content_type", matrixDatasetId: "playback_content_type", categoryIds: ["creator_content_type"], syncUnitId: "content_type", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["month", "creatorContentType"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "formats_subscribers", datasetId: "formats_subscribers", reportId: "formats_subscriber_status", matrixDatasetId: "playback_content_subscribed", categoryIds: ["formats_subscriber_status"], syncUnitId: "formats_subscriber_status", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["creatorContentType", "subscribedStatus"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "retentions", datasetId: "retentions", reportId: "retention", matrixDatasetId: "video_deep_retention", categoryIds: ["retention"], syncUnitId: "retention", sourceApis: analytics, scope: "selected_video", execution: "direct", dimensions: ["elapsedVideoTimeRatio"], windowStrategy: "retention_curve", pagination: standardPage }),
+ report({ tableId: "shares", datasetId: "shares", reportId: "sharing_services", categoryIds: ["sharing_service"], syncUnitId: "sharing_services", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["sharingService"], windowStrategy: "query_each_window", pagination: { kind: "detail", pageSize: VT_SYNC_DETAIL_REPORT_CONTRACT_PAGE_SIZE, requiresSort: true } }),
+ report({ tableId: "playlists", datasetId: "playlists", reportId: "playlists", categoryIds: ["playlists_analytics"], syncUnitId: "playlists", sourceApis: ["youtube_data_v3", "youtube_analytics_v2"], scope: "channel", execution: "composite", dimensions: ["playlist"], windowStrategy: "query_each_window", pagination: standardPage }),
+ report({ tableId: "revenue", datasetId: "revenue", reportId: "revenue_source", categoryIds: ["revenue_source"], syncUnitId: "revenue_source", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["day"], windowStrategy: "derive_from_daily", pagination: standardPage }),
+ report({ tableId: "ads", datasetId: "ads", reportId: "ad_type", categoryIds: ["ad_type"], syncUnitId: "ad_type", sourceApis: analytics, scope: "channel", execution: "direct", dimensions: ["adType"], windowStrategy: "query_each_window", pagination: { kind: "analytics", pageSize: 50 } }),
+])
+
+export const getVtSyncAnalyticsReportDefinition = (tableId: string): VtSyncAnalyticsReportDefinition | undefined =>
+ VT_SYNC_ANALYTICS_REPORT_DEFINITIONS.find((definition) => definition.tableId === tableId)
+
+export type VtSyncCapabilityProbeOutcome = "supported" | "unsupported" | "scope_required" | "inconclusive"
+
+export type VtSyncCapabilityProbeRecord = {
+ registryVersion: typeof VT_SYNC_ANALYTICS_REPORT_REGISTRY_VERSION
+ reportId: string
+ outcome: VtSyncCapabilityProbeOutcome
+ observedAt: string
+ requestId?: string
+ upstreamStatus?: number
+ channelFingerprint?: string
+}
+
+/** Store only contract results. Tokens, cookies, URLs, filters, and raw Google
+ * responses are deliberately absent from the accepted input and output type. */
+export const createVtSyncCapabilityProbeRecord = (
+ input: Omit<VtSyncCapabilityProbeRecord, "registryVersion">,
+): VtSyncCapabilityProbeRecord => Object.freeze({
+ registryVersion: VT_SYNC_ANALYTICS_REPORT_REGISTRY_VERSION,
+ reportId: input.reportId,
+ outcome: input.outcome,
+ observedAt: input.observedAt,
+ ...(input.requestId ? { requestId: input.requestId } : {}),
+ ...(Number.isFinite(input.upstreamStatus) ? { upstreamStatus: input.upstreamStatus } : {}),
+ ...(input.channelFingerprint ? { channelFingerprint: input.channelFingerprint } : {}),
+})
+
+
+================================================================================
+SOURCE FILE 7: src/services/youtube/analyticsReportMatrix.ts
+================================================================================
+
+export type AnalyticsReportFamily =
+ | "core"
+ | "demographics"
+ | "playlist"
+ | "retention"
+ | "interaction"
+
+export const ANALYTICS_REPORT_MATRIX = Object.freeze({
+ core: {
+  dimensions: [
+   "day","month","country","province","video","playlist","group","subscribedStatus",
+   "youtubeProduct","liveOrOnDemand","creatorContentType","sharingService",
+   "insightPlaybackLocationType","insightPlaybackLocationDetail",
+   "insightTrafficSourceType","insightTrafficSourceDetail","deviceType","operatingSystem",
+  ],
+  metrics: [
+   "views","redViews","estimatedMinutesWatched","estimatedRedMinutesWatched",
+   "averageViewDuration","averageViewPercentage","comments","likes","dislikes","shares",
+   "subscribersGained","subscribersLost","videosAddedToPlaylists","videosRemovedFromPlaylists",
+   "estimatedRevenue","estimatedAdRevenue","grossRevenue","estimatedRedPartnerRevenue",
+   "monetizedPlaybacks","playbackBasedCpm","cpm","adImpressions",
+  ],
+ },
+ demographics: {
+  dimensions: ["ageGroup","gender","video","group"],
+  metrics: ["viewerPercentage"],
+ },
+ playlist: {
+  dimensions: ["playlist","group","day","month","country","province","video"],
+  metrics: [
+   "views","estimatedMinutesWatched","averageViewDuration","playlistStarts",
+   "viewsPerPlaylistStart","averageTimeInPlaylist",
+  ],
+ },
+ retention: {
+  dimensions: ["elapsedVideoTimeRatio","video","group"],
+  metrics: ["audienceWatchRatio","relativeRetentionPerformance"],
+ },
+ interaction: {
+  dimensions: ["video","group","day","month"],
+  metrics: [
+   "annotationImpressions","annotationClickableImpressions","annotationClicks",
+   "annotationClickThroughRate","annotationClosableImpressions","annotationCloses",
+   "annotationCloseRate","cardImpressions","cardClicks","cardClickRate",
+   "cardTeaserImpressions","cardTeaserClicks","cardTeaserClickRate",
+   "endScreenElementImpressions","endScreenElementClicks","endScreenElementClickRate",
+  ],
+ },
+} satisfies Record<AnalyticsReportFamily, { dimensions: readonly string[]; metrics: readonly string[] }>)
+
+export const MONETARY_ANALYTICS_METRICS = new Set([
+ "estimatedRevenue","estimatedAdRevenue","grossRevenue","estimatedRedPartnerRevenue",
+ "monetizedPlaybacks","playbackBasedCpm","cpm","adImpressions",
+])
+
+export type AnalyticsValidationResult =
+ | { ok: true; family: AnalyticsReportFamily; monetary: boolean }
+ | { ok: false; code: "mixed_report_families" | "unsupported_dimension" | "unsupported_metric"; message: string }
+
+export const validateAnalyticsReportShape = (
+ dimensions: readonly string[],
+ metrics: readonly string[],
+): AnalyticsValidationResult => {
+ const matching = (Object.entries(ANALYTICS_REPORT_MATRIX) as Array<
+  [AnalyticsReportFamily, { dimensions: readonly string[]; metrics: readonly string[] }]
+ >).filter(([, family]) =>
+  dimensions.every((dimension) => family.dimensions.includes(dimension))
+  && metrics.every((metric) => family.metrics.includes(metric)),
+ )
+
+ if (matching.length > 0) {
+  return {
+   ok: true,
+   family: matching[0][0],
+   monetary: metrics.some((metric) => MONETARY_ANALYTICS_METRICS.has(metric)),
+  }
+ }
+
+ const knownDimensions = new Set(Object.values(ANALYTICS_REPORT_MATRIX).flatMap((family) => family.dimensions))
+ const unknownDimension = dimensions.find((dimension) => !knownDimensions.has(dimension))
+ if (unknownDimension) {
+  return { ok: false, code: "unsupported_dimension", message: `Unsupported Analytics dimension: ${unknownDimension}` }
+ }
+
+ const knownMetrics = new Set(Object.values(ANALYTICS_REPORT_MATRIX).flatMap((family) => family.metrics))
+ const unknownMetric = metrics.find((metric) => !knownMetrics.has(metric))
+ if (unknownMetric) {
+  return { ok: false, code: "unsupported_metric", message: `Unsupported Analytics metric: ${unknownMetric}` }
+ }
+
+ return {
+  ok: false,
+  code: "mixed_report_families",
+  message: "Dimensions and metrics must come from one YouTube Analytics report family.",
+ }
+}
+
+
+================================================================================
+SOURCE FILE 8: src/services/youtube/apiCapabilityRegistry.ts
+================================================================================
+
+export type ApiFamily = "youtube_data_v3" | "youtube_analytics_v2" | "youtube_reporting_v1"
+
+export type AccountContext = "creator" | "content_owner" | "unknown"
+
+export type AdapterOutcome = "ok" | "degraded" | "unsupported" | "auth_required"
+
+export type RequestValidationResult =
+ | {
+    ok: true
+    capabilityKey: string
+   }
+ | {
+    ok: false
+    capabilityKey: string
+    reasonCode: string
+    reason: string
+    outcome: AdapterOutcome
+   }
+
+export type ToolCapabilityStatus = "full" | "partial" | "blocked"
+
+export interface ApiCapabilityDefinition {
+ key: string
+ family: ApiFamily
+ sampleAction: string
+ endpointPattern: string
+ requiredScopes: string[]
+ supportedAccountContexts: AccountContext[]
+ tools: string[]
+ fallbackBehavior: string
+ enabled: boolean
+}
+
+export interface ApiCapabilityRegistry {
+ version: string
+ generatedAt: string
+ capabilities: ApiCapabilityDefinition[]
+}
+
+const ACCOUNT_ANY: AccountContext[] = ["creator", "content_owner", "unknown"]
+const ACCOUNT_CREATOR: AccountContext[] = ["creator", "unknown"]
+const ACCOUNT_OWNER: AccountContext[] = ["content_owner"]
+
+export const YOUTUBE_SCOPES = Object.freeze({
+ READONLY: "https://www.googleapis.com/auth/youtube.readonly",
+ FORCE_SSL: "https://www.googleapis.com/auth/youtube.force-ssl",
+ UPLOAD: "https://www.googleapis.com/auth/youtube.upload",
+ ANALYTICS_READONLY: "https://www.googleapis.com/auth/yt-analytics.readonly",
+ ANALYTICS_MONETARY: "https://www.googleapis.com/auth/yt-analytics-monetary.readonly",
+})
+
+export const API_CAPABILITY_REGISTRY: ApiCapabilityRegistry = {
+ version: "2026-08-27.v2",
+ generatedAt: "2026-08-27T00:00:00.000Z",
+ capabilities: [
+  {
+   key: "data.channel.profile",
+   family: "youtube_data_v3",
+   sampleAction: "channels.list(mine=true)",
+   endpointPattern: "/youtube/v3/channels",
+   requiredScopes: [YOUTUBE_SCOPES.READONLY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["settings", "channel-analysis", "performance-hub"],
+   fallbackBehavior: "degraded: cached profile",
+   enabled: true,
+  },
+  {
+   key: "data.videos.list",
+   family: "youtube_data_v3",
+   sampleAction: "videos.list",
+   endpointPattern: "/youtube/v3/videos",
+   requiredScopes: [YOUTUBE_SCOPES.READONLY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["video-manager", "performance-hub", "research-lab"],
+   fallbackBehavior: "degraded: reduced columns",
+   enabled: true,
+  },
+  {
+   key: "data.playlistItems.list",
+   family: "youtube_data_v3",
+   sampleAction: "playlistItems.list",
+   endpointPattern: "/youtube/v3/playlistItems",
+   requiredScopes: [YOUTUBE_SCOPES.READONLY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["video-manager", "performance-hub"],
+   fallbackBehavior: "fallback search path",
+   enabled: true,
+  },
+  {
+   key: "data.comments.manage",
+   family: "youtube_data_v3",
+   sampleAction: "comments.insert/update",
+   endpointPattern: "/youtube/v3/comments",
+   requiredScopes: [YOUTUBE_SCOPES.FORCE_SSL],
+   supportedAccountContexts: ACCOUNT_CREATOR,
+   tools: ["video-manager", "engagement-tools"],
+   fallbackBehavior: "unsupported: hide comment write actions",
+   enabled: true,
+  },
+  {
+   key: "data.uploads.manage",
+   family: "youtube_data_v3",
+   sampleAction: "videos.insert/thumbnails.set",
+   endpointPattern: "/upload/youtube/v3",
+   requiredScopes: [YOUTUBE_SCOPES.UPLOAD],
+   supportedAccountContexts: ACCOUNT_CREATOR,
+   tools: ["video-publisher", "video-manager"],
+   fallbackBehavior: "auth_required",
+   enabled: true,
+  },
+  {
+   key: "analytics.reports.video",
+   family: "youtube_analytics_v2",
+   sampleAction: "reports.query(dimensions=video)",
+   endpointPattern: "/v2/reports",
+   requiredScopes: [YOUTUBE_SCOPES.ANALYTICS_READONLY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["performance-hub", "analytics-sync"],
+   fallbackBehavior: "degraded: partial metric groups",
+   enabled: true,
+  },
+  {
+   key: "analytics.reports.channel",
+   family: "youtube_analytics_v2",
+   sampleAction: "reports.query(dimensions=day)",
+   endpointPattern: "/v2/reports",
+   requiredScopes: [YOUTUBE_SCOPES.ANALYTICS_READONLY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["performance-hub", "channel-analysis"],
+   fallbackBehavior: "degraded: historical only",
+   enabled: true,
+  },
+  {
+   key: "reporting.jobs.manage",
+   family: "youtube_reporting_v1",
+   sampleAction: "reportTypes.list/jobs.list/jobs.create/reports.list",
+   endpointPattern: "/v1/jobs",
+   requiredScopes: [YOUTUBE_SCOPES.ANALYTICS_READONLY],
+   // Bulk reporting jobs stay content-owner only. 8fa2c520 switched this to
+   // ACCOUNT_ANY while stabilizing the auth toolchain, which left ACCOUNT_OWNER
+   // with no remaining use and broke the documented contract: creators are meant
+   // to see data-transparency-center as blocked, and performance-hub as partial
+   // rather than full.
+   supportedAccountContexts: ACCOUNT_OWNER,
+   tools: ["performance-hub", "analytics-sync", "data-transparency-center"],
+   fallbackBehavior: "auth_required when analytics scope is missing",
+   enabled: true,
+  },
+  {
+   key: "analytics.reports.monetary",
+   family: "youtube_analytics_v2",
+   sampleAction: "reports.query(metrics=estimatedRevenue,...)",
+   endpointPattern: "/v2/reports",
+   requiredScopes: [YOUTUBE_SCOPES.ANALYTICS_READONLY, YOUTUBE_SCOPES.ANALYTICS_MONETARY],
+   supportedAccountContexts: ACCOUNT_ANY,
+   tools: ["performance-hub", "analytics-sync"],
+   fallbackBehavior: "degraded: hide monetary metrics when scope is missing",
+   enabled: true,
+  },
+ ],
+}
+
+export const VIDEO_DIMENSION_UNSUPPORTED_METRICS = new Set<string>([
+ "uniqueViewers",
+ "newViewers",
+ "returningViewers",
+ "casualViewers",
+ "regularViewers",
+ "impressions",
+ "impressionClickThroughRate",
+ "estimatedRevenuePer1000Views",
+ "videosAddedToPlaylists",
+ "videosRemovedFromPlaylists",
+ "annotationClickThroughRate",
+ "annotationCloseRate",
+ "annotationImpressions",
+ "annotationClickableImpressions",
+ "annotationClosableImpressions",
+ "annotationClicks",
+ "annotationCloses",
+ "cardClickRate",
+ "cardImpressions",
+ "cardClicks",
+ "cardTeaserImpressions",
+ "cardTeaserClicks",
+ "cardTeaserClickRate",
+ "videoThumbnailImpressions",
+ "videoThumbnailImpressionsClickRate",
+])
+
+export const validateAnalyticsVideoRequest = (
+ metrics: string[],
+ capabilityKey = "analytics.reports.video",
+): RequestValidationResult => {
+ const capability = API_CAPABILITY_REGISTRY.capabilities.find(
+  (entry) => entry.key === capabilityKey && entry.enabled,
+ )
+ if (!capability) {
+  return {
+   ok: false,
+   capabilityKey,
+   reasonCode: "capability_disabled",
+   reason: "Capability is disabled in registry.",
+   outcome: "unsupported",
+  }
+ }
+
+ const blocked = metrics.filter((metric) =>
+  VIDEO_DIMENSION_UNSUPPORTED_METRICS.has(metric),
+ )
+ if (blocked.length > 0) {
+  return {
+   ok: false,
+   capabilityKey,
+   reasonCode: "metric_not_supported_for_video_dimension",
+   reason: `Unsupported metrics for video dimension: ${blocked.join(", ")}`,
+   outcome: "unsupported",
+  }
+ }
+
+ return { ok: true, capabilityKey }
+}
+
+export const evaluateToolCapabilityStatus = (
+ toolId: string,
+ accountContext: AccountContext,
+): ToolCapabilityStatus => {
+ const toolEntries = API_CAPABILITY_REGISTRY.capabilities.filter((capability) =>
+  capability.tools.includes(toolId),
+ )
+ if (toolEntries.length === 0) return "blocked"
+ const enabled = toolEntries.filter((capability) => capability.enabled)
+ if (enabled.length === 0) return "blocked"
+
+ const supported = enabled.filter((capability) =>
+  capability.supportedAccountContexts.includes(accountContext),
+ )
+ if (supported.length === enabled.length) return "full"
+ if (supported.length === 0) return "blocked"
+ return "partial"
+}
+
+
+
+================================================================================
+SOURCE FILE 9: src/features/vt-sync-local/upstream/trafficDetailRegistry.ts
+================================================================================
+
+export type VtSyncTrafficDetailFamily = "literal" | "video" | "channel"
+
+export type VtSyncTrafficDetailSourceDefinition = {
+ categoryId: string
+ sourceType: string
+ label: string
+ family: VtSyncTrafficDetailFamily
+ detailLabel: string
+ viewShareLabel: string
+ watchShareLabel: string
+ legacyField?: string
+ requiredCapability?: "youtube_content_owner"
+ reportAvailability?: "channel" | "unsupported_channel_report" | "per_video_unvalidated"
+}
+
+/** Exact supported insightTrafficSourceDetail contract. Everything user-facing
+ * and every query is generated from this registry. */
+export const VT_SYNC_TRAFFIC_DETAIL_SOURCES: readonly VtSyncTrafficDetailSourceDefinition[] = [
+ { categoryId: "advertising", sourceType: "ADVERTISING", label: "Advertising", family: "literal", detailLabel: "Advertising Types", viewShareLabel: "% of Advertising Views", watchShareLabel: "% of Advertising Watch Time", legacyField: "trafficAdvertising" },
+ { categoryId: "ext_websites", sourceType: "EXT_URL", label: "External Websites", family: "literal", detailLabel: "External Websites", viewShareLabel: "% of External Views", watchShareLabel: "% of External Watch Time", legacyField: "extWebsites" },
+ { categoryId: "hashtags", sourceType: "HASHTAGS", label: "Hashtags", family: "literal", detailLabel: "Hashtags", viewShareLabel: "% of Hashtag Views", watchShareLabel: "% of Hashtag Watch Time", legacyField: "hashtags" },
+ { categoryId: "traffic_notification", sourceType: "NOTIFICATION", label: "Notifications", family: "literal", detailLabel: "Notification Sources", viewShareLabel: "% of Notification Views", watchShareLabel: "% of Notification Watch Time", legacyField: "trafficNotification", reportAvailability: "unsupported_channel_report" },
+ { categoryId: "traffic_subscribers", sourceType: "SUBSCRIBER", label: "Subscriber Detail", family: "literal", detailLabel: "Subscriber Sources", viewShareLabel: "% of Subscriber Views", watchShareLabel: "% of Subscriber Watch Time", legacyField: "trafficSubscriberData" },
+ { categoryId: "other_features", sourceType: "YT_OTHER_PAGE", label: "Other YouTube Pages", family: "literal", detailLabel: "Other YouTube Pages", viewShareLabel: "% of Other Page Views", watchShareLabel: "% of Other Page Watch Time", legacyField: "trafficOtherFeatures" },
+ { categoryId: "search_terms", sourceType: "YT_SEARCH", label: "Search Terms", family: "literal", detailLabel: "YouTube Search Terms", viewShareLabel: "% of Search Views", watchShareLabel: "% of Search Watch Time", legacyField: "searchTerms" },
+ { categoryId: "traffic_end_screen", sourceType: "END_SCREEN", label: "End Screens", family: "video", detailLabel: "Video", viewShareLabel: "% of End Screen Views", watchShareLabel: "% of End Screen Watch Time", legacyField: "trafficEndScreen", reportAvailability: "unsupported_channel_report" },
+ { categoryId: "suggested_videos", sourceType: "RELATED_VIDEO", label: "Suggested Videos", family: "video", detailLabel: "Video", viewShareLabel: "% of Suggested Views", watchShareLabel: "% of Suggested Watch Time", legacyField: "suggestedVideos" },
+ { categoryId: "sound_pages", sourceType: "SOUND_PAGE", label: "Sound Pages", family: "video", detailLabel: "Video", viewShareLabel: "% of Sound Page Views", watchShareLabel: "% of Sound Page Watch Time", legacyField: "soundPages" },
+ { categoryId: "traffic_video_remixes", sourceType: "VIDEO_REMIXES", label: "Video Remixes", family: "video", detailLabel: "Video", viewShareLabel: "% of Remix Views", watchShareLabel: "% of Remix Watch Time", reportAvailability: "unsupported_channel_report" },
+ { categoryId: "traffic_watch_with", sourceType: "WATCH_WITH", label: "Watch With", family: "video", detailLabel: "Video", viewShareLabel: "% of Watch With Views", watchShareLabel: "% of Watch With Watch Time", reportAvailability: "per_video_unvalidated" },
+ { categoryId: "channel_pages", sourceType: "YT_CHANNEL", label: "Channel Pages", family: "channel", detailLabel: "Channel", viewShareLabel: "% of Channel Page Views", watchShareLabel: "% of Channel Page Watch Time", legacyField: "trafficChannelPages" },
+ { categoryId: "traffic_campaign_card", sourceType: "CAMPAIGN_CARD", label: "Campaign Cards", family: "video", detailLabel: "Video", viewShareLabel: "% of Campaign Card Views", watchShareLabel: "% of Campaign Card Watch Time", legacyField: "trafficCampaignCard", requiredCapability: "youtube_content_owner" },
+]
+
+/** CMS surfaces stay absent from production bundles until the Partner scope is
+ * approved and explicitly enabled. */
+export const VT_SYNC_CONTENT_OWNER_REPORTS_ENABLED =
+ import.meta.env.VITE_YOUTUBE_CONTENT_OWNER_DISCOVERY_ENABLED === "true"
+
+export const getVtSyncAvailableTrafficDetailSources = () =>
+ VT_SYNC_TRAFFIC_DETAIL_SOURCES.filter((source) =>
+  (source.reportAvailability === undefined || source.reportAvailability === "channel") &&
+  (!source.requiredCapability || VT_SYNC_CONTENT_OWNER_REPORTS_ENABLED),
+ )
+
+export const getVtSyncTrafficDetailSourceByCategory = (categoryId: string) =>
+ VT_SYNC_TRAFFIC_DETAIL_SOURCES.find((source) => source.categoryId === categoryId)
+
+export const getVtSyncTrafficDetailSourceByType = (sourceType: string) =>
+ VT_SYNC_TRAFFIC_DETAIL_SOURCES.find((source) => source.sourceType === sourceType)
+

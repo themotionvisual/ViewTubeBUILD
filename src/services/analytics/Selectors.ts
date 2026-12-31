@@ -32,6 +32,7 @@ import {
   inferAnalyticsWindowFromName,
   isLikelyTotalCsvRow,
 } from "../DataEngine"
+import { buildStudioCsvMetricCellsOrNull } from "./studio-csv/studioCsvMetricMapping"
 import {
  getMasterVideoColumnDefinition,
  MASTER_VIDEO_COLUMNS,
@@ -1317,7 +1318,12 @@ const csvRowsForWindow = (csvFiles: CsvFileWithTag[], window: AnalyticsWindow): 
         formatConfidence: formatResolution.confidence,
         rowMatchConfidence: videoId ? "exact_video_id" : "unmatched",
         sourceMode: "csv_table",
-        metrics: inferMetricCellsFromRow(normalized, "csv_table"),
+        // YouTube Studio exports are mapped through the Studio CSV format model
+        // so percent columns stay percent-scaled and clock durations ("0:42")
+        // resolve to seconds. Non-Studio CSVs keep the generic inference path.
+        metrics:
+          buildStudioCsvMetricCellsOrNull(normalized, { windowScope: window }) ??
+          inferMetricCellsFromRow(normalized, "csv_table"),
       }
       row.originalData = normalized
       row.supplementalData = normalized

@@ -1,6 +1,7 @@
 import type { SuperToolId } from "../../types"
 import { createSuperToolActionPacket } from "../superToolActionPackets"
 import { getSuperTool } from "../superToolRegistry"
+import type { ViewTubePayloadKind } from "../viewTubeToolChains"
 import { emitSignal } from "./Core"
 import { readBrainUserControls } from "./BrainUserControls"
 
@@ -12,6 +13,7 @@ export interface BrainSuperToolHandoffInput {
  destinationToolId: SuperToolId
  objective: string
  payload: Record<string, unknown>
+ payloadKind?: ViewTubePayloadKind
  evidenceIds?: string[]
  creatorDecisions?: Array<{ type: string; choice: string }>
  confidence?: "low" | "medium" | "high"
@@ -59,6 +61,7 @@ export const createBrainSuperToolHandoff = async (
   evidence: input.evidenceIds ?? [],
   missingInputs: [],
   handoffTargets: [input.destinationToolId],
+  payloadKind: input.payloadKind,
   workflowTitle: `${sourceTool.title} to ${destinationTool.title}`,
   workflowGoal: input.objective,
   workflowSteps: [

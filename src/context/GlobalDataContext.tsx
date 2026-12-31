@@ -2,6 +2,8 @@
 // isLoginAbortError now lives in services/auth/loginErrors so VtSyncControllerPanel
 // (and any other login catch site) can classify aborts the same way.
 import { isLoginAbortError } from "../services/auth/loginErrors"
+import { DEFAULT_GEMINI_TEXT_MODEL, migratePersistedGeminiModelId } from "../services/geminiModelGovernance"
+import { persistMigratedAiModel, readMigratedPersistedAiModel, VT_AI_MODEL_STORAGE_KEY } from "./persistedAiModel"
 // recordDiagnostic writes into the buffer the DiagnosticOverlay reads — used
 // for the post-login boot-timing markers so mobile users can see exactly
 // where the freeze lands without a Mac + USB DevTools session.
@@ -33,6 +35,7 @@ import {
 } from "../services/account/accountCoordinator"
 import { resolveAccountIntent } from "../services/account/accountContracts"
 import type { UnifiedAccountSnapshot } from "../services/account/accountContracts"
+import { unifiedAccountChannelIdentity } from "../services/account/unifiedAccountChannelBridge"
 import { requestGoogleOAuthTermsConsent } from "../services/googleOAuthConsent"
 import { readYouTubeAnalyticsCache } from "../services/analytics/DataStore"
 import {
@@ -67,6 +70,7 @@ import {
 import { applyVtSyncPrivacyFilters } from "../features/vt-sync-local/adapters/privacyPolicy"
 import { getVtSyncSnapshot } from "../features/vt-sync-local/adapters/snapshot"
 import { resolveChannelConnectionSnapshot } from "../services/connectionState"
+import { readFirstRunCommentConsent } from "../services/onboarding/firstRunState"
 import type {
  ChannelBootPhase,
  ChannelIdentitySnapshot,
@@ -416,9 +420,10 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
   useState<AnalyticsSyncAction | null>(null)
  const [activeSyncButtonId, setActiveSyncButtonId] = useState<string | null>(null)
  const [syncBatch, setSyncBatch] = useState<VideoSyncBatchState>(defaultSyncBatch)
- const [aiModel, setAiModel] = useState<string>("gemini-3.1-flash-lite")
+ const [aiModel, setAiModel] = useState<string>(() => readMigratedPersistedAiModel())
  const loginBootPromiseRef = useRef<Promise<void> | null>(null)
  const hydratedFromStorageRef = useRef(false)
+ const aiModelHydratedRef = useRef(true)
 
  // Deferred hydration: parse localStorage in an idle callback so the main
  // thread isn't blocked during first paint. On mobile this saves 300-1500ms.
@@ -438,9 +443,14 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
    setChannelIdentity(identity)
    setLastSyncComplete(localStorage.getItem("yt_analytics_last_sync") || null)
    try {
-    const model = localStorage.getItem("vt_ai_model")
-    if (model) setAiModel(model)
-   } catch { /* ignore */ }
+    const model = localStorage.getItem(VT_AI_MODEL_STORAGE_KEY)
+    const migrated = migratePersistedGeminiModelId(model || DEFAULT_GEMINI_TEXT_MODEL)
+    setAiModel(migrated)
+    if (model !== migrated) persistMigratedAiModel(migrated)
+    aiModelHydratedRef.current = true
+   } catch {
+    aiModelHydratedRef.current = true
+   }
    try {
     const raw = localStorage.getItem("vt_video_sync_batch_state")
     if (raw) {
@@ -455,7 +465,8 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
   })
  }, [])
   useEffect(() => {
-    localStorage.setItem("vt_ai_model", aiModel)
+    if (!aiModelHydratedRef.current) return
+    persistMigratedAiModel(aiModel)
   }, [aiModel])
 
  const bootstrapFirstRunBrain = useCallback(
@@ -468,6 +479,7 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
      cache,
      vtSyncSnapshot: applyVtSyncPrivacyFilters(getVtSyncSnapshot()),
      source,
+     confirmCommentRead: readFirstRunCommentConsent(),
     })
     if (snapshot.toolContextPack) {
      await refreshToolContextPack(snapshot.toolContextPack.channelId)
@@ -615,15 +627,14 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
 
  const applyUnifiedAccountSnapshot = useCallback((snapshot: UnifiedAccountSnapshot) => {
   const authenticated = snapshot.authentication.status === "authenticated"
-  const googleConnected =
-   snapshot.google.status === "connected" ||
-   snapshot.google.youtubeScopesGranted ||
-   Boolean(snapshot.google.channelId)
+  const channelIdentityUpdate = unifiedAccountChannelIdentity(snapshot)
+  const googleConnected = Boolean(channelIdentityUpdate)
 
   if (!authenticated) {
    setAuthStateRaw((prev) => ({
     ...prev,
     isAuthenticated: false,
+    googleConnected: false,
    }))
    return
   }
@@ -631,13 +642,14 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
   setAuthStateRaw((prev) => ({
    ...prev,
    isAuthenticated: true,
-   channelId: snapshot.google.channelId || prev.channelId || null,
+   googleConnected,
   }))
+  if (channelIdentityUpdate) applyChannelIdentity(channelIdentityUpdate)
   if (googleConnected) {
    setChannelBootPhase((prev) => (prev === "idle" || prev === "oauth" ? "ready" : prev))
   }
   hydrateAuthStateFromAnalyticsCache()
- }, [hydrateAuthStateFromAnalyticsCache])
+ }, [applyChannelIdentity, hydrateAuthStateFromAnalyticsCache])
 
  useEffect(() => {
   const handleAnalyticsSynced = (event: Event) => {
@@ -680,6 +692,19 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
   }
   window.addEventListener("vt_account_snapshot_changed", onUnifiedAccountSnapshotChanged as EventListener)
   window.addEventListener("vt_auth_changed", onAuthChanged)
+
+  // The canonical account provider may have completed its first session read
+  // before this legacy compatibility bridge mounts. Fetch once at boot and
+  // apply the returned snapshot directly (the coordinator does not emit the
+  // compatibility event itself).
+  if (isUnifiedAccountServerEnabled()) {
+   void fetchUnifiedAccountSnapshot().then(applyUnifiedAccountSnapshot).catch((error) => {
+    if (!isAccountServerUnavailableError(error)) {
+     console.warn("[GlobalData] Initial account snapshot hydration failed:", error)
+    }
+   })
+  }
+
   return () => {
    window.removeEventListener("vt_account_snapshot_changed", onUnifiedAccountSnapshotChanged as EventListener)
    window.removeEventListener("vt_auth_changed", onAuthChanged)
@@ -1114,7 +1139,7 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
      const { refreshTokenIfExpired } = await import("../services/youtube/youtubeApiClient")
      const token = await refreshTokenIfExpired()
      if (!token || cancelled) return
-    setAuthStateRaw((prev) => ({ ...prev, isAuthenticated: true }))
+    setAuthStateRaw((prev) => ({ ...prev, isAuthenticated: true, googleConnected: true }))
     startTransition(() => { hydrateAuthStateFromAnalyticsCache() })
     setChannelBootPhase("ready")
    } catch {
@@ -1345,6 +1370,7 @@ export const GlobalDataProvider: React.FC<{ children: ReactNode }> = ({
      lastHydratedAt: String(metadata.syncedAt || new Date().toISOString()),
     }
     applyChannelIdentity(metadataIdentity)
+    setAuthStateRaw((prev) => ({ ...prev, googleConnected: Boolean(metadataIdentity.channelId) }))
     setInitialDashboardHydrationStatus((prev) => ({
       ...prev,
       identityReady: true,

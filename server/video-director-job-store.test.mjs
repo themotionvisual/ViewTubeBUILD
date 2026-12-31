@@ -5,8 +5,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import test from "node:test";
 
 const tempRoot = await mkdtemp(path.join(os.tmpdir(), "viewtube-video-director-jobs-"));
-process.env.NODE_ENV = "production";
+process.env.NODE_ENV = "test";
 delete process.env.DATABASE_URL;
+delete process.env.VERCEL;
 process.env.VIDEO_DIRECTOR_JOB_STORE_FILE = path.join(tempRoot, "jobs.json");
 
 const store = await import(`./video-director-job-store.mjs?test=${Date.now()}`);

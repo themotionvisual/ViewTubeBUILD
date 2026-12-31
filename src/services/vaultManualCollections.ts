@@ -39,6 +39,13 @@ export const listVaultCollections = (): VaultManualCollection[] => {
  }
 }
 
+export const removeStandardVaultCollections = (): VaultManualCollection[] => {
+ const items = listVaultCollections()
+ const remaining = items.filter((item) => item.role !== "standard")
+ if (remaining.length !== items.length) writeCollections(remaining)
+ return remaining
+}
+
 export const createVaultCollection = (name: string): VaultManualCollection => {
  const now = Date.now()
  const collection: VaultManualCollection = {
@@ -57,68 +64,17 @@ export const addAssetsToVaultCollection = (
  id: string,
  assetIds: string[],
 ): VaultManualCollection | null => {
- const items = listVaultCollections()
- const current = items.find((item) => item.id === id)
+ const current = listVaultCollections().find((item) => item.id === id)
  if (!current) return null
+ if (current.role !== "brand-kit") return current
+ const items = listVaultCollections()
  const updated = {
   ...current,
-  assetIds: Array.from(new Set([...current.assetIds, ...assetIds])),
+  assetIds: Array.from(new Set([...current.assetIds, ...assetIds.filter(Boolean)])),
   updatedAt: Date.now(),
  }
  writeCollections(items.map((item) => item.id === id ? updated : item))
  return updated
-}
-
-export const addAssetsToVaultCollections = (
- groupIds: string[],
- assetIds: string[],
-): VaultManualCollection[] => {
- const ids = new Set(groupIds.filter(Boolean))
- const additions = Array.from(new Set(assetIds.filter(Boolean)))
- if (!ids.size || !additions.length) return listVaultCollections()
- const items = listVaultCollections()
- const now = Date.now()
- const updated = items.map((item) => ids.has(item.id)
-  ? { ...item, assetIds: Array.from(new Set([...item.assetIds, ...additions])), updatedAt: now }
-  : item)
- writeCollections(updated)
- return updated.filter((item) => ids.has(item.id))
-}
-
-export const assignVaultAssetsToGroups = (
- assignments: Array<{ groupId: string; assetIds: string[] }>,
-): VaultManualCollection[] => {
- const byGroup = new Map<string, Set<string>>()
- for (const assignment of assignments) {
-  if (!assignment.groupId) continue
-  const ids = byGroup.get(assignment.groupId) || new Set<string>()
-  for (const id of assignment.assetIds) if (id) ids.add(id)
-  byGroup.set(assignment.groupId, ids)
- }
- if (!byGroup.size) return []
- const items = listVaultCollections()
- const now = Date.now()
- let changed = false
- const updated = items.map((item) => {
-  const additions = byGroup.get(item.id)
-  if (!additions?.size) return item
-  changed = true
-  return { ...item, assetIds: Array.from(new Set([...item.assetIds, ...additions])), updatedAt: now }
- })
- if (changed) writeCollections(updated)
- return updated.filter((item) => byGroup.has(item.id))
-}
-
-export const removeAssetFromVaultCollections = (assetId: string): void => {
- if (!assetId) return
- const items = listVaultCollections()
- let changed = false
- const updated = items.map((item) => {
-  if (!item.assetIds.includes(assetId)) return item
-  changed = true
-  return { ...item, assetIds: item.assetIds.filter((id) => id !== assetId), updatedAt: Date.now() }
- })
- if (changed) writeCollections(updated)
 }
 
 export const removeAssetFromVaultCollection = (
@@ -139,6 +95,19 @@ export const removeAssetFromVaultCollection = (
 
 export const deleteVaultCollection = (id: string): void => {
  writeCollections(listVaultCollections().filter((item) => item.id !== id))
+}
+
+/** Remove deleted asset references from retained Brand Kit records and any legacy leftovers. */
+export const removeAssetFromVaultCollections = (assetId: string): void => {
+ if (!assetId) return
+ const items = listVaultCollections()
+ let changed = false
+ const updated = items.map((item) => {
+  if (!item.assetIds.includes(assetId)) return item
+  changed = true
+  return { ...item, assetIds: item.assetIds.filter((value) => value !== assetId), updatedAt: Date.now() }
+ })
+ if (changed) writeCollections(updated)
 }
 
 

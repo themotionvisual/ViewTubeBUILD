@@ -15,10 +15,12 @@ describe("Superfan Card production contract", () => {
       "WidgetScrollArea",
       "WidgetModuleFrame",
       "WidgetPreviewState",
-      "WidgetSizedButton",
-      "createViewTubeActionPacket",
-      "persistViewTubeActionPacket",
+      "getLatestChannelEvidencePacketDB",
+      "persisted-audience-evidence",
     ]) expect(source).toContain(required)
+    expect(source).not.toContain("createViewTubeActionPacket")
+    expect(source).not.toContain("COMMENT RESPONDER")
+    expect(source).not.toContain("ASK BRAIN")
   })
 
   it("does not fabricate fan identities or unsupported loyalty claims", () => {

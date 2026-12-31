@@ -1,75 +1,57 @@
 # Vault asset import system
 
-**Branch:** `fix/studio-controls-regression-recovery-2026-10-31`  
+**Branch:** `feat/vault-single-library-organization-2026-12-23-rebased`  
 **Updated:** 2026-12-23
 
 ## Goal
 
-YouTuber-friendly import: drop a **shoot folder** or files → optional review → tags + **one** group + projects → library.
+One Asset Library surface: import files or complete shoot folders, review staged assets, assign many tags, one exclusive Group, and many independent Project links. Search, tags, Projects, media type and Group navigation remain part of the same library experience.
 
-## Modules
+## Current modules
 
 | File | Role |
 | --- | --- |
-| `src/services/vaultImport.ts` | Kind inference, pending rows, stage helpers |
-| `src/services/vaultImportFiles.ts` | **Folder drop** via `webkitGetAsEntry` |
-| `src/services/vaultImportCommit.ts` | Materialize → assets with exclusive `groupId` |
-| `src/views/vault/useVaultImport.ts` | **Hook**: stage / progress / commit |
-| `src/views/vault/VaultImportTray.tsx` | UI tray |
-| `src/views/vault/VaultSimplifiedModules.tsx` | Import + Group Builder + Text Editor host |
+| `src/services/vaultImport.ts` | Kind inference, pending rows, staged metadata, tag and Project helpers |
+| `src/services/vaultImportFiles.ts` | Folder drop via `webkitGetAsEntry`, recursively expanded to files with collection progress |
+| `src/services/vaultImportCommit.ts` | Materialize staged records using canonical `asset.groupId` and `asset.projectIds` |
+| `src/views/vault/VaultImportTray.tsx` | Parent-controlled import tray mounted inline in the Asset Library |
+| `src/views/vault/VaultLibraryChrome.tsx` | Search, tag chips, ANY/ALL matching, Project chips and media-type filter |
+| `src/views/vault/VaultGroupBuilder.tsx` | Canonical nested Group tree, Group filtering, create/rename/reparent/delete and asset moves |
+| `src/services/vaultGroups.ts` | Sole Group identity and hierarchy store |
+| `src/services/vaultOrganizationMigration.ts` | v3 migration from legacy standard manual collections to canonical Groups |
+
+`VaultSimplifiedModules.tsx` remains a host for Group Builder and rich text only; it is not a second Import surface.
 
 ## Flow
 
 ```
-DataTransfer or FileList
+File picker or DataTransfer
   → collectFilesFromDataTransfer (folders expanded)
-  → stageVaultFiles (hash, duplicate, preview, kind)
-  → [review] tags / groupId / projectIds
-  → materializePendingVaultImports
+  → stageFiles (metadata, content hash, preview, type, duplicate check)
+  → staged review (tags / one Group / many Projects)
+  → create imported Vault assets
   → library refresh
 ```
 
-## Progress phases
+The tray displays folder collection progress and errors. Preflight failures remain retryable; exact duplicates remain in the staging tray for review. The import tray is opened from the library search header and is not a workspace module.
 
-`idle` → `collecting` (folder walk) → `staging` → `committing` → `idle`
-
-## CreatorVaultOS (minimal adoption)
-
-```tsx
-import { useVaultImport } from "./vault/useVaultImport"
-import { materializePendingVaultImports, importSummaryLine } from "../services/vaultImportCommit"
-
-const importApi = useVaultImport({
-  onImported: () => setRefreshTick((v) => v + 1),
-  materializeContext: {
-    resolveProjectName: (id) => brain.projects.find((p) => p.id === id)?.name || null,
-  },
-})
-
-onDrop={(e) => {
-  e.preventDefault()
-  void importApi.stageFromDataTransfer(e.dataTransfer)
-}}
-```
-
-Staging should use **one** group only:
-
-```ts
-groupId: (overrides.groupIds ?? importGroupIds)[0] ?? null
-```
-
-Bulk group UI should be **single-select**, not multi legend.
-
-## Organization on import
+## Organization rules
 
 | Field | Rule |
 | --- | --- |
-| tags | many, case-insensitive merge |
-| groupId | **one** exclusive location |
-| projectIds | many, tag-like links |
+| tags | many; case-insensitive merge and ANY/ALL filtering |
+| `groupId` | exactly one exclusive Group placement, or null |
+| `projectIds` | many-to-many links, independent of Group placement |
+| Brand Kit | retained legacy collection data; not a Group or a library filter axis |
 
-## Verify
+Group identity and hierarchy are stored only in `vaultGroups`. The v3 migration seeds Groups from legacy standard manual collections, deterministically resolves old multi-membership to one `groupId`, preserves Brand Kit records, then removes standard manual-collection records. New Group operations and imports write only canonical `groupId`; they do not mirror Group membership into legacy `assetIds` lists.
 
-1. Drop a folder of mixed media into the tray — collecting count increases, then staging.
-2. Apply tags + one group → Ingest all.
-3. Duplicates stay in the tray; good files appear in the library with `source: "imported"`.
+## Verification
+
+1. Drop a nested shoot folder into the inline tray; the collecting count advances while files are expanded.
+2. Stage mixed media; verify detected types, metadata, content hashes, previews, duplicate warnings and preflight errors.
+3. Assign multiple Projects, one Group and multiple tags to staged files.
+4. Edit Project links and tags per staged item; bulk apply tags, one Group and multiple Projects to all or selected items.
+5. Ingest; verify assets appear in the library with `source: "imported"`, canonical `groupId`, and independent `projectIds`.
+6. Filter by Group and confirm selecting a parent includes descendant Groups; verify parent counts include descendants.
+7. Confirm the old Import & Tags workspace module is retired and the inline tray remains accessible from the library header.

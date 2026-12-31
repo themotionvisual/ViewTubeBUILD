@@ -311,6 +311,7 @@ export const buildBrainContextPack = (input: {
   controls,
   channelId: requestedChannelId,
   projectId: input.producerProjectId,
+  userText: input.userText,
   inputs: input.producerEvidence,
  })
  omittedSections.push(...producerEvidenceSection.omittedSections)

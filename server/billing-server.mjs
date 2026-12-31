@@ -9,8 +9,11 @@ import { handleVaultMediaBinaryGetRoute, handleVaultMediaBinaryUploadRoute } fro
 import { handleVaultOperationStore } from "./vault-operation-store.mjs";
 import { handleVaultCapabilitiesRoute, handleVaultSuggestTagsRoute, handleVaultTranscribeRoute } from "./vault-intelligence.mjs";
 import { handleYouTubeAcquireRoute } from "./youtube-acquisition.mjs";
+import { routeVideoDirector } from "../api/video-director/_route.mjs";
+import { startVideoDirectorWorkerLoop } from "./video-director-worker-host.mjs";
 import { getReleaseMetadata } from "./release-metadata.mjs";
 import { checkBillingKillSwitches } from "./ai-spend-guard.mjs";
+import { COMPLIMENTARY_BILLING_PLAN_ID, isComplimentaryBillingAccount, shouldCancelExistingStripeSubscription } from "./complimentary-billing.mjs";
 import { getAuthenticatedViewtubeUserId, handleAccountRoute } from "./account-auth.mjs";
 import { routeSimpleAuth } from "./simple-auth-route.mjs";
 import publicChannelHandler from "../api/public-channel.mjs";
@@ -22,6 +25,7 @@ import {
   failWebhookEvent,
   findServerSubscriptionByStripeCustomerId,
   getServerSubscription,
+  getAccountSnapshotData,
   initAccountStore,
   setServerSubscription,
 } from "./account-store.mjs";
@@ -447,6 +451,57 @@ const createBillingPortalSession = async ({ userId, returnUrl }) => {
   return { portalUrl: data.url };
 };
 
+
+const applyComplimentaryBillingEntitlement = async (userId) => {
+  const account = await getAccountSnapshotData(userId);
+  if (!isComplimentaryBillingAccount(account?.email, process.env.VT_COMPLIMENTARY_BILLING_EMAILS)) return false;
+
+  const entitlements = await readJson(ENTITLEMENTS_FILE);
+  const current = entitlements[userId] || {};
+  const subscription = await getServerSubscription(userId);
+
+  // Stop any existing recurring Stripe charge at the end of the already-paid
+  // period. Do not issue refunds or create/pretend to create payment events.
+  const cancellationAlreadyRequested =
+    current.complimentaryStripeCancelRequestedSubscriptionId === subscription?.stripeSubscriptionId;
+  if (shouldCancelExistingStripeSubscription(subscription) && !cancellationAlreadyRequested) {
+    if (!STRIPE_SECRET_KEY) throw new Error("Complimentary billing cannot be activated until the existing Stripe subscription can be safely cancelled.");
+    const response = await fetch(STRIPE_API_BASE + "/subscriptions/" + encodeURIComponent(subscription.stripeSubscriptionId), {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + STRIPE_SECRET_KEY,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: new URLSearchParams({ cancel_at_period_end: "true" }),
+    });
+    if (!response.ok) {
+      throw new Error("Could not schedule the existing Stripe subscription to stop renewing; complimentary billing was not activated.");
+    }
+    current.complimentaryStripeCancelRequestedAt = nowIso();
+    current.complimentaryStripeCancelRequestedSubscriptionId = subscription.stripeSubscriptionId;
+  }
+
+  await setServerSubscription(userId, {
+    status: "active",
+    planId: COMPLIMENTARY_BILLING_PLAN_ID,
+  });
+
+  entitlements[userId] = {
+    ...current,
+    userId,
+    status: "active",
+    planId: COMPLIMENTARY_BILLING_PLAN_ID,
+    tier: "large",
+    creditBalance: Math.max(0, Number(current.creditBalance ?? account?.availableCredits ?? 0)),
+    monthlyCreditGrant: null,
+    rolloverCap: null,
+    complimentary: true,
+    updatedAtIso: nowIso(),
+  };
+  await writeJson(ENTITLEMENTS_FILE, entitlements);
+  return true;
+};
+
 const upsertEntitlementFromEvent = async (event) => {
   const object = event?.data?.object || {};
   const metadata = { ...(object.subscription_details?.metadata || {}), ...(object.metadata || {}) };
@@ -455,6 +510,7 @@ const upsertEntitlementFromEvent = async (event) => {
     : null;
   const userId = normalizeOwnerId(metadata.userId || object.client_reference_id || linkedSubscription?.viewtubeUserId);
   if (!userId) throw new Error("Stripe event is missing its ViewTube user id.");
+  if (await applyComplimentaryBillingEntitlement(userId)) return;
 
   const entitlements = await readJson(ENTITLEMENTS_FILE);
   const current = entitlements[userId] || {
@@ -702,13 +758,6 @@ const handleCheckout = async (req, res) => {
   const userId = await getAuthenticatedViewtubeUserId(req);
   if (!userId) return json(res, 401, { error: "Authentication required for billing." });
 
-  // Keep existing webhook processing and customer-portal access alive, but stop
-  // creation of new paid checkout sessions when the operator kill switch is set.
-  const billingGate = checkBillingKillSwitches({ mode, env: process.env });
-  if (!billingGate.ok) {
-    return json(res, 503, { error: "Billing checkout is temporarily disabled.", reason: billingGate.reason });
-  }
-
   const allowedOrigin = BILLING_ORIGIN === "*" ? String(process.env.ACCOUNT_PUBLIC_ORIGIN || "http://localhost:5173") : BILLING_ORIGIN;
   for (const candidate of [successUrl, cancelUrl]) {
     try {
@@ -721,6 +770,20 @@ const handleCheckout = async (req, res) => {
   }
 
   try {
+    if (await applyComplimentaryBillingEntitlement(userId)) {
+      return json(res, 200, {
+        sessionId: "complimentary",
+        checkoutUrl: successUrl,
+        provider: "complimentary",
+        complimentary: true,
+      });
+    }
+    // Complimentary accounts do not create paid sessions and remain available
+    // even when the operator has paused paid checkout.
+    const billingGate = checkBillingKillSwitches({ mode, env: process.env });
+    if (!billingGate.ok) {
+      return json(res, 503, { error: "Billing checkout is temporarily disabled.", reason: billingGate.reason });
+    }
     const session = await createCheckoutSession({
       planId,
       userId,
@@ -737,6 +800,7 @@ const handleCheckout = async (req, res) => {
 };
 
 const handleGetEntitlement = async (req, res, userId) => {
+  await applyComplimentaryBillingEntitlement(userId);
   const entitlements = await readJson(ENTITLEMENTS_FILE);
   return json(res, 200, {
     userId,
@@ -753,6 +817,9 @@ const handlePortalSession = async (req, res) => {
   if (!payload) return;
   try {
     if (new URL(payload.returnUrl).origin !== new URL(BILLING_ORIGIN).origin) return json(res, 400, { error: "Portal return URL is not allowed." });
+    if (await applyComplimentaryBillingEntitlement(userId)) {
+      return json(res, 200, { portalUrl: payload.returnUrl, complimentary: true });
+    }
     return json(res, 200, await createBillingPortalSession({ userId, returnUrl: payload.returnUrl }));
   } catch (error) {
     return json(res, 400, { error: error instanceof Error ? error.message : String(error) });
@@ -848,6 +915,11 @@ const server = http.createServer(async (req, res) => {
       return await handleVaultMediaBinaryGetRoute(req, res, mediaId, userId);
     }
 
+    if (pathname === "/api/video-director" || pathname.startsWith("/api/video-director/")) {
+      await routeVideoDirector(req, res);
+      return;
+    }
+
     if (pathname === "/api/vault/capabilities" || pathname === "/api/vault/transcribe" || pathname === "/api/vault/suggest-tags") {
       const userId = await getAuthenticatedViewtubeUserId(req);
       if (!userId) return json(res, 401, { error: "Authentication required for Vault intelligence." });
@@ -921,6 +993,9 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, async () => {
   await initAccountStore();
   await ensureDataFiles();
+  await startVideoDirectorWorkerLoop({
+    workerId: process.env.VIDEO_DIRECTOR_WORKER_ID || `billing-video-director-worker-${process.pid}`,
+  });
   const sweepExpiredReservations = async () => {
     try {
       const result = await expireStaleAiCreditReservations({ limit: 500 });

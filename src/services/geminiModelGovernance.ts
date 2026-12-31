@@ -17,7 +17,11 @@ export type GeminiModelPricing = {
   verified: false
 }
 
-export type GeminiModelFamily = "3.0" | "3.1" | "3.5" | "3.8" | "4.0" | "media"
+export type GeminiModelFamily = "3.0" | "3.1" | "3.5" | "3.6" | "3.8" | "4.0" | "media"
+
+/** Canonical Brain/text default. Google's replacement for gemini-3.1-flash-lite. */
+export const DEFAULT_GEMINI_TEXT_MODEL = "gemini-3.5-flash-lite"
+export const DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
 export type GeminiModelTier = "flash" | "pro" | "lite" | "image" | "video" | "audio" | "embedding"
 
 /**
@@ -61,9 +65,42 @@ export const GEMINI_MODEL_REGISTRY: Readonly<Record<string, GeminiModelMetadata>
     costMultiplier: 15,
     pricing: legacyPricing(0.0035, 0.0105),
   },
+  "gemini-3.5-flash-lite": {
+    id: "gemini-3.5-flash-lite", displayName: "Gemini 3.5 Flash Lite", family: "3.5",
+    tier: "lite", capabilities: ["text", "fast-text"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
+    costMultiplier: 1,
+    pricing: legacyPricing(0.0001, 0.0003),
+  },
+  "gemini-3.6-flash": {
+    id: "gemini-3.6-flash", displayName: "Gemini 3.6 Flash", family: "3.6",
+    tier: "flash", capabilities: ["text", "fast-text", "analysis"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
+    costMultiplier: 2,
+    pricing: legacyPricing(0.0004, 0.0012),
+  },
+  "gemini-3.8-flash": {
+    id: "gemini-3.8-flash", displayName: "Gemini 3.8 Flash", family: "3.8",
+    tier: "flash", capabilities: ["text", "fast-text", "analysis"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
+    costMultiplier: 2,
+    pricing: legacyPricing(0.0004, 0.0012),
+  },
+  "gemini-3.8-flash-tts": {
+    id: "gemini-3.8-flash-tts", displayName: "Gemini 3.8 Flash TTS", family: "3.8",
+    tier: "audio", capabilities: ["tts"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
+    costMultiplier: 2,
+  },
+  "gemini-3.8-flash-lite-tts": {
+    id: "gemini-3.8-flash-lite-tts", displayName: "Gemini 3.8 Flash Lite TTS", family: "3.8",
+    tier: "audio", capabilities: ["tts"], lifecycle: "stable",
+    selectable: true, availability: "unverified",
+    costMultiplier: 1,
+  },
   "gemini-3.1-flash-lite": {
-    id: "gemini-3.1-flash-lite", displayName: "Gemini 3.1 Flash Lite", family: "3.1",
-    tier: "lite", capabilities: ["text", "fast-text"], lifecycle: "preview",
+    id: "gemini-3.1-flash-lite", displayName: "Gemini 3.1 Flash Lite (deprecated)", family: "3.1",
+    tier: "lite", capabilities: ["text", "fast-text"], lifecycle: "legacy",
     selectable: true, availability: "unverified",
     costMultiplier: 1,
     pricing: legacyPricing(0.0001, 0.0003),
@@ -133,18 +170,14 @@ const candidate = (
 
 export const GEMINI_CANDIDATE_MODELS: Readonly<Record<string, GeminiModelMetadata>> = Object.freeze({
   "gemini-4-hydrogen": candidate("gemini-4-hydrogen", "Gemini 4 Hydrogen", "4.0", "flash", ["text", "fast-text", "analysis"]),
-  "gemini-3.8-flash": candidate("gemini-3.8-flash", "Gemini 3.8 Flash", "3.8", "flash", ["text", "fast-text", "analysis"]),
   "gemini-4-neon": candidate("gemini-4-neon", "Gemini 4 Neon", "4.0", "flash", ["text", "thinking", "analysis"]),
   "gemini-4-carbon": candidate("gemini-4-carbon", "Gemini 4 Carbon", "4.0", "pro", ["text", "thinking", "analysis"]),
   "gemini-4-argon": candidate("gemini-4-argon", "Gemini 4 Argon", "4.0", "pro", ["text", "thinking", "analysis"]),
-  "gemini-3.5-flash-lite": candidate("gemini-3.5-flash-lite", "Gemini 3.5 Flash Lite", "3.5", "lite", ["text", "fast-text"]),
   "gemini-nano-banana-3": candidate("gemini-nano-banana-3", "Nano Banana 3", "media", "image", ["image", "text"]),
   "gemini-nano-banana-2.1": candidate("gemini-nano-banana-2.1", "Nano Banana 2.1", "media", "image", ["image", "text"]),
   "gemini-3-pro-image": candidate("gemini-3-pro-image", "Gemini 3 Pro Image", "media", "image", ["image", "text"]),
   "gemini-omni-1.2-flash": candidate("gemini-omni-1.2-flash", "Gemini Omni 1.2 Flash", "media", "video", ["video", "text"]),
   "gemini-3.8-live": candidate("gemini-3.8-live", "Gemini 3.8 Live", "3.8", "audio", ["live", "audio"]),
-  "gemini-3.8-flash-tts": candidate("gemini-3.8-flash-tts", "Gemini 3.8 Flash TTS", "3.8", "audio", ["tts"]),
-  "gemini-3.8-flash-lite-tts": candidate("gemini-3.8-flash-lite-tts", "Gemini 3.8 Flash Lite TTS", "3.8", "audio", ["tts"]),
   "gemini-3.5-transcribe": candidate("gemini-3.5-transcribe", "Gemini 3.5 Transcribe", "3.5", "audio", ["audio"]),
   "gemini-embedding-2": candidate("gemini-embedding-2", "Gemini Embedding 2", "media", "embedding", ["embedding"]),
 })
@@ -223,11 +256,47 @@ const MODEL_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   "gemini-3.1-flash-latest": "gemini-3.1-flash",
   "gemini-3.1-pro-latest": "gemini-3.1-pro",
   // Explicit legacy provider IDs used by the bounded compatibility map.
-  "gemini-2.5-pro": "gemini-3.1-pro-preview",
+  "gemini-2.5-pro": "gemini-3.8-flash",
   "gemini-1.5-pro-latest": "gemini-3.1-pro-preview",
-  "gemini-2.5-flash": "gemini-3.1-flash-lite",
-  "gemini-1.5-flash-latest": "gemini-3.1-flash-lite",
+  "gemini-2.5-flash": "gemini-3.5-flash-lite",
+  "gemini-1.5-flash-latest": "gemini-3.5-flash-lite",
+  "gemini-2.0-flash": "gemini-3.6-flash",
+  "gemini-2.0-flash-001": "gemini-3.6-flash",
+  "gemini-2.0-flash-lite": "gemini-3.5-flash-lite",
+  "gemini-3.5-flash": "gemini-3.6-flash",
+  "gemini-3.7-flash": "gemini-3.8-flash",
+  "gemini-3.1-flash-lite-preview": "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-tts-preview": "gemini-3.8-flash-tts",
+  "gemini-2.5-flash-preview-tts": "gemini-3.8-flash-tts",
+  "gemini-2.5-pro-preview-tts": "gemini-3.8-flash-tts",
 })
+
+/**
+ * Persisted creator preferences that should move forward automatically.
+ * gemini-3.1-flash-lite remains callable until Google's May 2027 shutdown, but
+ * stored defaults migrate to the official replacement so users are not stuck.
+ */
+export const DEPRECATED_GEMINI_MODEL_MIGRATIONS: Readonly<Record<string, string>> = Object.freeze({
+  "gemini-3.1-flash-lite": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-3.1-flash-lite-preview": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-2.5-flash": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-2.5-flash-lite": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-2.0-flash": "gemini-3.6-flash",
+  "gemini-2.0-flash-001": "gemini-3.6-flash",
+  "gemini-2.0-flash-lite": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-1.5-flash-latest": DEFAULT_GEMINI_TEXT_MODEL,
+  "gemini-3.5-flash": "gemini-3.6-flash",
+  "gemini-3.7-flash": "gemini-3.8-flash",
+  "gemini-2.5-pro": "gemini-3.8-flash",
+  "gemini-3.1-flash-tts-preview": DEFAULT_GEMINI_TTS_MODEL,
+  "gemini-2.5-flash-preview-tts": DEFAULT_GEMINI_TTS_MODEL,
+  "gemini-2.5-pro-preview-tts": DEFAULT_GEMINI_TTS_MODEL,
+})
+
+export const migratePersistedGeminiModelId = (modelId: string | null | undefined): string => {
+  const normalized = normalizeGeminiModelId(String(modelId ?? "").trim() || DEFAULT_GEMINI_TEXT_MODEL)
+  return DEPRECATED_GEMINI_MODEL_MIGRATIONS[normalized] ?? normalized
+}
 
 export const normalizeGeminiModelId = (modelId: string): string => {
   const normalized = String(modelId ?? "").trim().replace(/^models\//i, "")
@@ -260,8 +329,9 @@ const MODALITY_REQUIRED: Partial<Record<GeminiCapability, string>> = {
 const CAPABILITY_POLICY: Partial<Record<GeminiCapability, string>> = {
   thinking: "gemini-3.1-pro-preview",
   analysis: "gemini-3.1-pro-preview",
-  text: "gemini-3.1-flash-lite",
-  "fast-text": "gemini-3.1-flash-lite",
+  text: DEFAULT_GEMINI_TEXT_MODEL,
+  "fast-text": DEFAULT_GEMINI_TEXT_MODEL,
+  tts: DEFAULT_GEMINI_TTS_MODEL,
 }
 
 export const resolveGeminiModel = (input: {

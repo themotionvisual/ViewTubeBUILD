@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildBrainContextPack } from "../BrainContextBroker"
 import { buildBrainEvidenceRecordQuality } from "../BrainEvidenceQuality"
 import { DEFAULT_BRAIN_USER_CONTROLS } from "../BrainUserControls"
-import type { BrainProducerEvidenceInputs } from "../BrainProducerEvidence"
+import { resolveProducerEvidenceSection, type BrainProducerEvidenceInputs } from "../BrainProducerEvidence"
 
 const snapshot = {
  brain: { identityAndAspirations: "Build a serious history channel.", contentDNA: "Primary sources.", futureStateMap: "Weekly longform." },
@@ -67,7 +67,7 @@ describe("BrainContextBroker producer evidence", () => {
   const prompt = result.systemInstruction
   expect(prompt).toContain("PRODUCER EVIDENCE (RECORDED STATE; NOT AUDIENCE PERFORMANCE)")
   expect(prompt).toContain("publishing:channel-1:metadata:mv-1")
-  expect(prompt).toContain("not measured audience performance")
+  expect(prompt).toContain("not a substitute for YouTube Analytics API metrics")
   expect(prompt).not.toContain("SECRET")
  })
 
@@ -124,6 +124,48 @@ describe("BrainContextBroker producer evidence", () => {
 
   const noAccess = buildBrainContextPack({ ...base, producerProjectId: "p1", producerEvidence: { vault: vault(false) } })
   expect(noAccess.systemInstruction).not.toContain("vault-asset:")
+ })
+
+ it("includes imported YouTube catalog evidence only while analytics access is enabled", () => {
+  const youtubeRead = [{
+   id: "youtube-read:channel-1:channel:channel-1:channel_title",
+   owner: "youtube-read",
+   sourceRef: "youtube-data-api:channels/channel-1",
+   channelId: "channel-1",
+   metric: "channel_title",
+   value: "History Channel",
+   freshness: "fresh",
+   epistemicState: "OBSERVED",
+   provenance: { evidenceIds: ["youtube-data-api:channels/channel-1"] },
+  }] as any
+  const allowed = buildBrainContextPack({
+   ...base,
+   creatorContext: creatorContextWith({ allowAnalytics: true }),
+   producerEvidence: { youtubeRead },
+  })
+  expect(allowed.systemInstruction).toContain("History Channel")
+  const blocked = buildBrainContextPack({
+   ...base,
+   creatorContext: creatorContextWith({ allowAnalytics: false }),
+   producerEvidence: { youtubeRead },
+  })
+  expect(blocked.systemInstruction).not.toContain("youtube-read:channel-1")
+  expect(blocked.budget.omittedSections).toContain("producer_evidence_youtube-read_disabled")
+ })
+
+
+ it("ranks imported channel evidence against the current question", () => {
+  const records = [
+   { id: "yt-unrelated", owner: "youtube-read", sourceRef: "youtube-data-api:videos/other", channelId: "channel-1", videoId: "other", metric: "video_title", value: "Unrelated Upload", freshness: "fresh", epistemicState: "OBSERVED", provenance: { evidenceIds: ["yt-unrelated"] } },
+   { id: "yt-relevant", owner: "youtube-read", sourceRef: "youtube-data-api:videos/austerlitz", channelId: "channel-1", videoId: "austerlitz", metric: "video_title", value: "The Battle of Austerlitz", freshness: "fresh", epistemicState: "OBSERVED", provenance: { evidenceIds: ["yt-relevant"] } },
+  ] as any
+  const section = resolveProducerEvidenceSection({
+   controls: DEFAULT_BRAIN_USER_CONTROLS,
+   channelId: "channel-1",
+   userText: "Tell me about Austerlitz",
+   inputs: { youtubeRead: records },
+  })
+  expect(section.records[0].id).toBe("yt-relevant")
  })
 
  it("does not disturb the analytics evidence grade parity", () => {

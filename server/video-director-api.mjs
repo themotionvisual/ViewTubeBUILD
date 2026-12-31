@@ -3,6 +3,8 @@ import { getSessionUserId } from "./account-store.mjs";
 import {
   enqueueVideoDirectorJob,
   getVideoDirectorJob,
+  getVideoDirectorJobStoreCapability,
+  isVideoDirectorServerlessRuntime,
   listVideoDirectorJobs,
   requestCancelVideoDirectorJob,
 } from "./video-director-job-store.mjs";
@@ -81,6 +83,32 @@ const requireOwnedJob = async (userId, jobId) => {
   return job;
 };
 
+export const getVideoDirectorCapabilities = async () => {
+  const persistence = getVideoDirectorJobStoreCapability();
+  const serverless = isVideoDirectorServerlessRuntime();
+  const workerActive = String(process.env.VIDEO_DIRECTOR_WORKER_ACTIVE || "").trim() === "1";
+  return {
+    persistence,
+    worker: {
+      runsInServerless: false,
+      host: serverless ? "external-non-vercel" : "local-or-dedicated-worker",
+      available: persistence.available && !serverless && workerActive,
+      reason: serverless
+        ? "Video Director jobs are drained by a non-Vercel worker. Serverless functions only enqueue, list, poll, and cancel jobs."
+        : !persistence.available
+          ? persistence.reason
+          : workerActive
+            ? "A local or dedicated worker is draining queued Video Director jobs outside Vercel serverless functions."
+            : "No Video Director worker with registered provider adapters is currently draining this queue. Queued jobs stay queued.",
+    },
+    jobs: {
+      list: persistence.available,
+      poll: persistence.available,
+      cancel: persistence.available,
+    },
+  };
+};
+
 export const submitVideoDirectorJob = async ({ req }) => {
   const userId = await requireUser(req);
   const body = parseVideoDirectorJobSubmit(await readJsonBody(req));
@@ -141,14 +169,16 @@ export const toVideoDirectorApiError = (error) => {
   }
 
   const status = Number(error?.statusCode || 500);
+  const code = String(error?.code || "VIDEO_DIRECTOR_ERROR");
+  const exposeMessage = status < 500 || code === "VIDEO_DIRECTOR_DURABLE_STORE_UNAVAILABLE";
   return {
     status: Number.isFinite(status) ? status : 500,
     body: {
       error: {
-        code: String(error?.code || "VIDEO_DIRECTOR_ERROR"),
-        message: status >= 500
-          ? "Video Director could not process this request."
-          : String(error?.message || "Video Director request failed."),
+        code,
+        message: exposeMessage
+          ? String(error?.message || "Video Director request failed.")
+          : "Video Director could not process this request.",
       },
     },
   };

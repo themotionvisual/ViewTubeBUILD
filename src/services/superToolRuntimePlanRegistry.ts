@@ -5,12 +5,13 @@ import type {
  SuperToolRuntimePlanRecord,
 } from "../types"
 
-export const SUPER_TOOL_PLAN_BASE = "https://github.com/viewtube-dev/viewtube/blob/master/docs/VT%20Brain"
-export const SUPER_TOOL_PHASE_3_REPORT_PATH =
- "super-tool-agent-plans/phase-3/VIEWTUBEX_SUPER_TOOL_AGENT_OPTIMIZATION_REPORTS.md"
+export const SUPER_TOOL_CANONICAL_DOC_PATH =
+ "docs/plans/STUDIO_HUB_PLANNED_TOOLS_INTEGRATION_RECONCILIATION_2026-10-17.md"
+export const SUPER_TOOL_PLAN_BASE = SUPER_TOOL_CANONICAL_DOC_PATH
+export const SUPER_TOOL_PHASE_3_REPORT_PATH = SUPER_TOOL_CANONICAL_DOC_PATH
 
-export const buildSuperToolDocHref = (path: string, anchor?: string): string => {
- const href = `${SUPER_TOOL_PLAN_BASE}/${path.split("/").map(encodeURIComponent).join("/")}`
+export const buildSuperToolDocHref = (_path?: string, anchor?: string): string => {
+ const href = SUPER_TOOL_CANONICAL_DOC_PATH
  return anchor ? `${href}#${anchor}` : href
 }
 
@@ -289,11 +290,11 @@ export const getSuperToolAgentGroupLabel = (id: SuperToolId): string =>
 
 export const getSuperToolPhase1Href = (id: SuperToolId): string | null => {
  const slug = getSuperToolPlanRecord(id).docSlug
- return slug ? buildSuperToolDocHref(`super-tool-agent-plans/phase-1/${slug}.md`) : null
+ return slug ? buildSuperToolDocHref() : null
 }
 
-export const getSuperToolOptimizationReportHref = (id: SuperToolId): string =>
- buildSuperToolDocHref(SUPER_TOOL_PHASE_3_REPORT_PATH, getSuperToolPlanRecord(id).optimizationReportAnchor)
+export const getSuperToolOptimizationReportHref = (_id: SuperToolId): string =>
+ buildSuperToolDocHref()
 
 export const getSuperToolDocLinks = (id: SuperToolId): Array<{ label: string; href: string }> => {
  const toolPlanHref = getSuperToolPhase1Href(id)

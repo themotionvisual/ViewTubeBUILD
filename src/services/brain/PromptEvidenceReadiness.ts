@@ -72,11 +72,11 @@ const OWNER_NEXT_STEP: Record<EvidenceOwner, string> = {
  "outcomes": "record outcomes for published videos",
  "publishing": "publish or approve a package",
  "vault": "add assets to the Vault",
- "experiment": "run a packaging experiment",
- "comments": "enable comment capture in Brain controls",
- "transcript": "add a transcript",
+ "experiment": "recorded experiment tracking is not yet implemented",
+ "comments": "comment ingestion is not yet connected; the access toggle alone does not load comments",
+ "transcript": "transcript acquisition and storage are not yet connected",
  "research": "add research sources",
- "youtube-read": "connect a YouTube account",
+ "youtube-read": "refresh the imported channel, video and playlist catalog",
 }
 
 /** Plain-language gap statement the Brain can show instead of answering from absent evidence. */

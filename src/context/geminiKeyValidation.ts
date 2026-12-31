@@ -18,7 +18,10 @@ export const classifyGeminiKeyValidationError = (
   /api[_ -]?key[_ -]?invalid|invalid api key|unauthorized|authentication failed|invalid credential/.test(message)
  ) return "credential_rejected"
 
- if (status === 403 || /permission denied|forbidden|access not configured/.test(message)) {
+ if (
+  status === 403 ||
+  /permission denied|forbidden|access not configured|billing|referer|referrer|api[_ -]?key[_ -]?service[_ -]?blocked/.test(message)
+ ) {
   return "permission_denied"
  }
 

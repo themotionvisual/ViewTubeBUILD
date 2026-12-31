@@ -50,4 +50,29 @@ describe("simpleYouTubeApi video inventory cache", () => {
    duration: "PT2M5S",
   })
  })
+
+ it("shares one in-flight owned-video inventory request between concurrent callers", async () => {
+  const inventoryItem = {
+   id: "video-concurrent",
+   snippet: { title: "Concurrent inventory", publishedAt: "2026-12-23T12:00:00Z" },
+  }
+  let resolveResponse!: (value: any) => void
+  const responsePromise = new Promise((resolve) => { resolveResponse = resolve })
+  const fetchMock = vi.fn(() => responsePromise)
+  vi.stubGlobal("fetch", fetchMock)
+
+  const first = fetchSimpleVideoInventory()
+  const second = fetchSimpleVideoInventory()
+
+  expect(fetchMock).toHaveBeenCalledTimes(1)
+  resolveResponse({
+   ok: true,
+   status: 200,
+   json: async () => ({ items: [inventoryItem] }),
+  })
+
+  const [firstResult, secondResult] = await Promise.all([first, second])
+  expect(firstResult.videos).toEqual(secondResult.videos)
+  expect(firstResult.videos[0]?.videoId).toBe("video-concurrent")
+ })
 })

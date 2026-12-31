@@ -46,4 +46,12 @@ describe("Packaging Intelligence widget contract", () => {
     expect(source).not.toContain("generateThumbnail")
     expect(source).not.toContain("generateSeoData")
   })
+
+  it("loads Packaging Intelligence handoffs in the Packaging Lab workbench", () => {
+    const workbench = read("src/views/supertools/InternalSuperToolWorkbench.tsx")
+    expect(workbench).toContain("ViewTubeHandoffReceiver")
+    expect(workbench).toContain('targetToolId={config.toolId}')
+    expect(workbench).toContain("Diagnosis:")
+    expect(workbench).toContain("p.missingEvidence")
+  })
 })

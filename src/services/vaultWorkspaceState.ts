@@ -1,5 +1,5 @@
 import type { VaultAssetKind } from "@/types"
-import { listVaultCollections } from "./vaultManualCollections"
+import { listVaultGroups } from "./vaultGroups"
 import { migrateSelectedTags } from "./vaultLibraryFilters"
 import { migrateVaultOrganizationExclusiveGroups } from "./vaultOrganizationMigration"
 
@@ -24,8 +24,8 @@ export type VaultWorkspaceModuleId =
  | "relationship-review"
  | "inspector"
 
-// Organization simplification 2026-12-23: library + specialist workbenches.
-// Retired from default order: import-tags, health-center, relationship-review, inspector, workspace-notes.
+// The Asset Library is the only library chrome; import is integrated into it.
+// Specialist workbenches remain contextual/optional.
 export const DEFAULT_VAULT_MODULE_ORDER: VaultWorkspaceModuleId[] = [
  "asset-library",
  "image-workbench",
@@ -192,13 +192,12 @@ export const readVaultWorkspaceState = (): VaultWorkspaceState => {
     : normalizeModules(visibleSeed),
   )
   if (!visibleModules.includes("asset-library")) visibleModules = ["asset-library", ...visibleModules]
-  const storedOrder = normalizeModules(orderSeed)
-  const moduleOrderRaw = storedOrder.length > 0 && storedOrder.join("|") !== PREVIOUS_DEFAULT_VAULT_MODULE_ORDER
-   ? storedOrder
-   : [...DEFAULT_VAULT_MODULE_ORDER]
-  const moduleOrder = stripRetired(moduleOrderRaw).length
-   ? stripRetired(moduleOrderRaw)
-   : [...DEFAULT_VAULT_MODULE_ORDER]
+   const storedOrder = normalizeModules(orderSeed)
+   const moduleOrderRaw = storedOrder.length > 0 && storedOrder.join("|") !== PREVIOUS_DEFAULT_VAULT_MODULE_ORDER
+    ? storedOrder
+    : [...DEFAULT_VAULT_MODULE_ORDER]
+   const strippedOrder = stripRetired(moduleOrderRaw)
+   const moduleOrder = strippedOrder.length ? strippedOrder : [...DEFAULT_VAULT_MODULE_ORDER]
 
   const rawOperationsMode = String(parsed.assetOperationsMode || "")
   const assetOperationsMode: VaultAssetOperationsMode = (
@@ -217,7 +216,7 @@ export const readVaultWorkspaceState = (): VaultWorkspaceState => {
   const tagRenames = parsed.tagRenames && typeof parsed.tagRenames === "object" && !Array.isArray(parsed.tagRenames)
    ? Object.fromEntries(Object.entries(parsed.tagRenames).map(([key, value]) => [String(key), String(value).trim()]).filter(([, value]) => value))
    : {}
-  const availableGroupIds = new Set(listVaultCollections().map((group) => group.id))
+  const availableGroupIds = new Set(listVaultGroups().map((group) => group.id))
   const selectedGroupIds = Array.from(new Set(
    (Array.isArray(parsed.selectedGroupIds) ? parsed.selectedGroupIds : [])
     .map((id) => String(id))

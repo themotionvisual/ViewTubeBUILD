@@ -5,6 +5,7 @@ import { MOUNTED_INTERNAL_TOOL_IDS } from "./superToolRuntimePlanRegistry"
 import { ingestGenerationArtifacts } from "./vaultAdapter"
 import { attachArtifactToWorkflow, createWorkflowChain, createWorkflowStep } from "./workflowEngine"
 import { createViewTubeActionPacket, persistViewTubeActionPacket, type ViewTubeApprovalState, type ViewTubeHandoffIntent, type ViewTubePayloadKind, type ViewTubeToolKind } from "./viewTubeToolChains"
+import { resolveHandoffReceiverId } from "./viewTubeHandoffReceivers"
 import { attachAssetToContentBuild, ensureContentBuild } from "./asset-engine/ContentBuildRepository"
 import { recordContentBuildToolInput, recordContentBuildToolOutput } from "./asset-engine/ToolContext"
 
@@ -57,6 +58,7 @@ export interface CreateSuperToolActionPacketInput {
  idempotencyKey?: string | null
  intent?: ViewTubeHandoffIntent
  approvalState?: ViewTubeApprovalState
+ payloadKind?: ViewTubePayloadKind
  approvedBy?: string | null
  approvedAt?: string | null
  approvedSnapshotId?: string | null
@@ -277,10 +279,11 @@ export const createSuperToolActionPacket = (
   ...new Set(
    input.handoffTargets
     .map(target => destinationAliases[target] || target.split(":").pop() || "")
+    .map(target => resolveHandoffReceiverId(target) || target)
     .filter(Boolean),
   ),
  ]
- const payloadKind = inferPayloadKind(input.moduleId, input.outputs)
+ const payloadKind = input.payloadKind || inferPayloadKind(input.moduleId, input.outputs)
 
  if (liveTargets.length) {
   const livePacket = createViewTubeActionPacket({

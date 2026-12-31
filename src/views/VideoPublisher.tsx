@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { BarChart3, Check, Copy, FileText, RefreshCcw, Send, ShieldCheck, Sparkles, Type, Upload, Zap } from "lucide-react"
 import JSZip from "jszip"
 import { useBrain } from "../context/useBrain"
 import { hasGeminiKey } from "../services/gemini"
-import { generateVideoPublisherSeoPackage } from "../services/brain/creatorAssets"
+import { assertMetadataGenerationContextCurrent, assertMetadataGenerationSelectable, generateVideoPublisherSeoField, generateVideoPublisherSeoPackage } from "../services/brain/creatorAssets"
 import {
  addAssetVariant,
  createAssetVariantGroup,
@@ -33,7 +33,7 @@ import {
 } from "../services/youtube/PublishTransactionYouTubeBridge"
 import { completePublishTransaction, listPublishTransactions, resolveAmbiguousPublishStepAsApplied, resolveAmbiguousPublishStepAsNotApplied, type PublishTransactionStep } from "../services/asset-engine/PublishTransaction"
 import { recordPostPublishIdentity } from "../services/asset-engine/PostPublishAnalyticsBridge"
-import { recordContentBuildMetadataChange } from "../services/asset-engine/ContentBuildRepository"
+import { listContentBuildMetadataHistory, recordContentBuildMetadataChange } from "../services/asset-engine/ContentBuildRepository"
 import { sheetsService } from "../services/sheetsService"
 import type { SeoResult } from "../types"
 import BrainLiveToolInbox from "../components/brain/BrainLiveToolInbox"
@@ -43,6 +43,35 @@ import { PostActionReflection } from "../components/PostActionReflection"
 import { CanonicalMetadataSections, YOUTUBE_CATEGORY_OPTIONS } from "../components/metadata/CanonicalMetadataSections"
 import { fetchSimplePlaylists, type SimplePlaylist } from "../services/simpleYouTubeApi"
 import { savePublisherMetadataToProject } from "../services/publisherMetadataProjectPersistence"
+import {
+  getLastSavedPublisherMetadataPackage,
+  type PublisherMetadataPackageOption,
+} from "../services/publisherMetadataPackageOptions"
+import {
+  readPublisherToolPreferences,
+  readPublisherWorkingState,
+  writePublisherToolPreferences,
+  writePublisherWorkingState,
+} from "../services/publisherWorkingState"
+import { linkPublisherMetadataVersionsToAnalyticsWindows } from "../services/publisherPostPublishLearning"
+import {
+  applyPublisherMetadataCandidateToWorkingInput,
+  applyPublisherMetadataCompleteSetToWorkingInputs,
+  createPublisherMetadataCandidatesFromSeoResult,
+  createPublisherMetadataCandidatesFromValues,
+  createPublisherMetadataCompleteSetsFromSeoResult,
+  isPublisherMetadataCandidateField,
+  listPublisherMetadataCandidates,
+  PUBLISHER_METADATA_CANDIDATE_FIELDS,
+  rebuildPublisherMetadataCompleteSets,
+  recordPublisherMetadataCandidates,
+  type PublisherMetadataCandidate,
+  type PublisherMetadataCandidateField,
+  type PublisherMetadataCandidateOperation,
+  type PublisherMetadataCompleteSet,
+} from "../services/publisherMetadataCandidates"
+import { PublisherFieldCandidateDropdown } from "../components/metadata/PublisherFieldCandidateDropdown"
+import { PublisherCompleteSetsPanel } from "../components/metadata/PublisherCompleteSetsPanel"
 import { listVaultAssets } from "../services/vaultAdapter"
 import PublisherMetadataPackageOptions from "../components/PublisherMetadataPackageOptions"
 import MetadataMaster from "./MetadataMaster"
@@ -58,6 +87,7 @@ import {
   SubToolboxOutputCard,
   SubToolboxStatePanel,
   SubToolboxTextArea,
+  SubToolboxToggle,
 } from "../components/subtoolbox/SubToolboxPrimitives"
 
 const fileToDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
@@ -166,6 +196,10 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
   const [publishTitle, setPublishTitle] = useState("")
   const [publishDescription, setPublishDescription] = useState("")
   const [publishTags, setPublishTags] = useState("")
+  const [fieldCandidates, setFieldCandidates] = useState<PublisherMetadataCandidate[]>([])
+  const [completeSets, setCompleteSets] = useState<PublisherMetadataCompleteSet[]>([])
+  const [focusedCompleteSetId, setFocusedCompleteSetId] = useState<string | null>(null)
+  const [showFieldActions, setShowFieldActions] = useState(() => readPublisherToolPreferences().showFieldActions)
   const [playlistIds, setPlaylistIds] = useState("")
   const [channelPlaylists, setChannelPlaylists] = useState<SimplePlaylist[]>([])
   const [channelPlaylistsLoading, setChannelPlaylistsLoading] = useState(false)
@@ -180,6 +214,7 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
   const [uploadProgress, setUploadProgress] = useState(0)
   const [projectSaveStatus, setProjectSaveStatus] = useState<string | null>(null)
   const [projectSaveBusy, setProjectSaveBusy] = useState(false)
+  const workingStateReadyRef = useRef(false)
 
   const handleVideoFileChange = (file: File | null) => {
     setVideoFile(file)
@@ -208,15 +243,89 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     media.src = objectUrl
   }
 
+  const applyWorkingMetadataState = (state: {
+    title: string
+    description: string
+    tags: string
+    category?: string
+    visibility?: string
+    publishAt?: string | null
+    audience?: boolean | null
+    timestamps?: string
+    location?: string
+    community?: boolean
+    aiUse?: boolean
+    playlistIds?: string
+  }) => {
+    setPublishTitle(state.title || "")
+    setPublishDescription(state.description || "")
+    setPublishTags(state.tags || "")
+    setPublishCategory(state.category || "22")
+    setPrivacyStatus(state.visibility === "public" || state.visibility === "unlisted" ? state.visibility : "private")
+    setPublishAt(state.publishAt || "")
+    setPublishAudience(state.audience ?? null)
+    setPublishTimestamps(state.timestamps || "")
+    setPublishLocation(state.location || "")
+    setPublishCommunity(Boolean(state.community))
+    setPublishAiUse(state.aiUse !== false)
+    setPlaylistIds(state.playlistIds || "")
+  }
+
+  const currentWorkingMetadataState = () => ({
+    title: publishTitle,
+    description: publishDescription,
+    tags: publishTags,
+    category: publishCategory,
+    visibility: privacyStatus,
+    publishAt: publishAt || "",
+    audience: publishAudience,
+    timestamps: publishTimestamps,
+    location: publishLocation,
+    community: publishCommunity,
+    aiUse: publishAiUse,
+    playlistIds,
+  })
+
+  const restoreProjectCandidateHistory = (contentBuildId: string | null | undefined) => {
+    if (!contentBuildId) {
+      setFieldCandidates([])
+      setCompleteSets([])
+      return
+    }
+    const candidates = listPublisherMetadataCandidates(contentBuildId)
+    setFieldCandidates(candidates)
+    setCompleteSets(rebuildPublisherMetadataCompleteSets(candidates))
+  }
+
   const handleProjectManifestLoad = (project: typeof brain.projects[number]) => {
+    if (brain.activeProjectId) {
+      writePublisherWorkingState(brain.activeProjectId, currentWorkingMetadataState())
+    }
     setActiveProject(project.id)
     setConcept(project.plan?.concept || project.concept || project.videoTitle || project.name || "")
     setNiche(project.plan?.niche || project.niche || brain.targetNiche || "")
     setAudience(project.plan?.targetAudience || "")
     setScript(project.script || "")
-    setPublishTitle(project.videoTitle || "")
-    setPublishDescription(project.description || "")
-    setPublishTags(project.tags || "")
+    const workingDraft = readPublisherWorkingState(project.id)
+    if (workingDraft) {
+      applyWorkingMetadataState(workingDraft)
+    } else {
+      applyWorkingMetadataState({
+        title: project.videoTitle || "",
+        description: project.description || "",
+        tags: project.tags || "",
+        category: project.plan?.publishingMetadata?.category || "22",
+        visibility: project.plan?.publishingMetadata?.visibility || "private",
+        publishAt: project.plan?.publishingMetadata?.publishAt || "",
+        audience: project.plan?.publishingMetadata?.audience ?? null,
+        timestamps: project.plan?.publishingMetadata?.timestamps || "",
+        location: project.plan?.publishingMetadata?.location || "",
+        community: Boolean(project.plan?.publishingMetadata?.community),
+        aiUse: project.plan?.publishingMetadata?.aiUse !== false,
+        playlistIds: project.plan?.publishingMetadata?.playlistIds || "",
+      })
+    }
+    restoreProjectCandidateHistory(project.contentBuildId)
     setInsightsImported(true)
     setPublisherThumbnailAsset(null)
     setThumbnailFile(null)
@@ -337,9 +446,27 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
         })
         setActiveProject(project.id)
       }
+      const previousVersion = listContentBuildMetadataHistory(result.contentBuildId).slice(-1)[0] || null
+      const previousFields = Object.fromEntries((previousVersion?.fields || []).map(field => [field.field, field.after]))
+      recordContentBuildMetadataChange({
+        contentBuildId: result.contentBuildId,
+        metadataVersionId: `publisher-package:${result.packageOptionAssetId}`,
+        operationId: `publisher-save:${result.packageOptionAssetId}`,
+        operation: mode === "option" ? "create" : previousVersion ? "edit" : "create",
+        actorType: "creator",
+        sourceToolId: "video-publisher",
+        resultingAssetIds: [result.packageOptionAssetId],
+        fields: [
+          { field: "title", before: previousFields.title ?? null, after: publishTitle },
+          { field: "description", before: previousFields.description ?? null, after: publishDescription },
+          { field: "tags", before: previousFields.tags ?? null, after: publishTags },
+          { field: "category", before: previousFields.category ?? null, after: publishCategory },
+        ],
+      })
+      if (brain.activeProjectId) writePublisherWorkingState(brain.activeProjectId, currentWorkingMetadataState())
       setProjectSaveStatus(mode === "option"
-        ? "Metadata option saved to this Project, including its canonical thumbnail asset reference."
-        : "Metadata saved to this Project, including its canonical thumbnail asset reference.")
+        ? "Metadata option saved to this Project. Working inputs were not replaced."
+        : "Package saved. Publishing remains a separate step.")
       setPublishRefresh(value => value + 1)
       return result
     } catch (error) {
@@ -368,6 +495,28 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
   }, [publishRefresh])
 
   useEffect(() => {
+    writePublisherToolPreferences({ showFieldActions })
+  }, [showFieldActions])
+
+  useEffect(() => {
+    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+    if (!workingStateReadyRef.current) {
+      const draft = readPublisherWorkingState(brain.activeProjectId)
+      if (draft) applyWorkingMetadataState(draft)
+      restoreProjectCandidateHistory(project?.contentBuildId)
+      workingStateReadyRef.current = true
+      return
+    }
+    restoreProjectCandidateHistory(project?.contentBuildId)
+  }, [brain.activeProjectId])
+
+  useEffect(() => {
+    if (!workingStateReadyRef.current || !brain.activeProjectId) return
+    writePublisherWorkingState(brain.activeProjectId, currentWorkingMetadataState())
+  }, [brain.activeProjectId, publishTitle, publishDescription, publishTags, publishCategory, privacyStatus, publishAt, publishAudience, publishTimestamps, publishLocation, publishCommunity, publishAiUse, playlistIds])
+
+  useEffect(() => {
+    if (readPublisherWorkingState(brain.activeProjectId)) return
     if (!publishTitle && publishState.videoPackage?.identity.workingTitle) setPublishTitle(publishState.videoPackage.identity.workingTitle)
   }, [publishState.videoPackage?.id])
 
@@ -542,6 +691,10 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
             ],
             occurredAt: completed.completedAt || new Date().toISOString(),
           })
+          linkPublisherMetadataVersionsToAnalyticsWindows({
+            contentBuildId: receipt.contentBuildId,
+            projectId: receipt.projectId,
+          })
         } catch (identityError) {
           const message = identityError instanceof Error ? identityError.message : String(identityError)
           setPublishError(`Publication completed, but ContentBuild lineage receipt failed: ${message}`)
@@ -596,8 +749,9 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     return () => window.removeEventListener("vt_media_analysis_insights_ready", onInsights as EventListener)
   }, [])
 
-  const handleGenerate = async (targetField?: string) => {
-    if ((!concept || !niche) && !targetField) {
+  const handleGenerate = async (targetField?: string, fieldOperation: PublisherMetadataCandidateOperation = "generate") => {
+    const generatedField = isPublisherMetadataCandidateField(targetField) ? targetField : undefined
+    if ((!concept || !niche) && !generatedField) {
       setMissingFields({ concept: !concept, niche: !niche })
       return
     }
@@ -607,24 +761,42 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       const contentContext = resolveWorkspaceContentBuildToolContext(
         brain,
         "video-publisher",
-        ["script", "title", "thumbnail", "description", "tags"],
+        generatedField
+          ? ["script", generatedField]
+          : ["script", "title", "thumbnail", "description", "tags"],
       )
+      const activeVideoPackage = contentContext?.build.legacyProjectId
+        ? findVideoPackageByProject(contentContext.build.legacyProjectId, contentContext.contentBuildId)
+        : null
       const generationRequest = contentContext
         ? prepareGenerationRequest({
             contentBuildId: contentContext.contentBuildId,
             channelId: contentContext.build.channelId || null,
             projectId: contentContext.build.legacyProjectId || null,
             toolId: "video-publisher",
-            operation: "generate-package",
-            targetSlot: "title",
+            scope: generatedField ? "field" : "package",
+            operationType: generatedField ? fieldOperation : "generate",
+            targetField: generatedField || null,
+            videoPackageId: activeVideoPackage?.id || null,
+            videoPackageVersion: activeVideoPackage?.version,
+            videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
+            videoId: activeVideoPackage?.videoId || contentContext.build.youtube?.videoId || null,
+            operation: generatedField ? `${fieldOperation}-field` : "generate-package",
+            targetSlot: generatedField || "title",
             mode: "new-option",
-            creatorIntent: "Generate publishing metadata from the active ContentBuild package.",
-            requestedSlots: ["script", "title", "thumbnail", "description", "tags"],
+            creatorIntent: generatedField
+              ? `${fieldOperation === "refine" ? "Refine" : "Generate"} only the ${generatedField} metadata field.`
+              : "Generate publishing metadata from the active ContentBuild package.",
+            requestedSlots: generatedField
+              ? [generatedField]
+              : ["script", "title", "thumbnail", "description", "tags"],
             sourceAssetIds: Object.values(contentContext.selectedAssets).filter(Boolean).map(asset => asset!.id),
             evidenceIds: contentContext.evidenceIds,
             constraints: { concept, niche, formatMode, videoLength },
-            outputSpec: { titleCandidates: 6, description: true, tags: true },
-            parentAssetId: contentContext.selectedAssets.title?.id || null,
+            outputSpec: generatedField
+              ? { field: generatedField, candidateCount: 3, fieldOnly: true }
+              : { titleCandidates: 6, description: true, tags: true },
+            parentAssetId: contentContext.selectedAssets[generatedField || "title"]?.id || null,
           })
         : null
 
@@ -633,6 +805,91 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
         ? `public-channel:${suppliedHandle.toLowerCase()}`
         : ""
       const channelId = contentContext?.build.channelId || (authState as any)?.channelId || publicHandleIdentity
+      const generationInputs = {
+        concept: concept || publishTitle || "",
+        niche: niche || "general audience",
+        audience,
+        script: script || publishDescription,
+        videoLength,
+        channelHandle,
+        resourceLinks,
+        stats: durationStats,
+        videoFormat: formatMode === "longform" ? "Longform" as const : "Shorts" as const,
+        videoTitle: publishTitle,
+      }
+
+      if (generatedField) {
+        const currentValue = generatedField === "title"
+          ? publishTitle
+          : generatedField === "description"
+            ? publishDescription
+            : publishTags
+        const generatedFieldResult = await generateVideoPublisherSeoField({
+          context: {
+            channelId,
+            channelName: channelHandle.trim() || undefined,
+            recentVideoTitles: [publishTitle].filter(Boolean),
+          },
+          field: generatedField,
+          operationType: fieldOperation,
+          currentValue,
+          instruction: fieldOperation === "refine"
+            ? `Refine only the existing ${generatedField} field. Preserve its factual meaning and do not change other fields.`
+            : `Generate only new ${generatedField} field candidates. Do not create a complete package.`,
+          inputs: generationInputs,
+          projectId: contentContext?.build.legacyProjectId || undefined,
+          contentBuildId: contentContext?.contentBuildId,
+          contextRevision: contentContext?.build.revision,
+          operationId: generationRequest?.request.operationId,
+          workflowId: generationRequest?.request.workflowId,
+          videoPackageId: activeVideoPackage?.id || null,
+          videoPackageVersion: activeVideoPackage?.version,
+          videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
+          videoId: activeVideoPackage ? (activeVideoPackage.videoId || contentContext?.build.youtube?.videoId || null) : null,
+        })
+        assertMetadataGenerationSelectable(generatedFieldResult.record)
+        assertMetadataGenerationContextCurrent(generatedFieldResult.record)
+        const sourceSetId = generationRequest?.request.operationId || generatedFieldResult.record.id || null
+        const nextCandidates = recordPublisherMetadataCandidates(createPublisherMetadataCandidatesFromValues({
+          values: generatedFieldResult.output.values,
+          field: generatedField,
+          operation: fieldOperation,
+          sourceSetId,
+          projectId: contentContext?.build.legacyProjectId || brain.activeProjectId || null,
+          contentBuildId: contentContext?.contentBuildId || null,
+          operationId: generationRequest?.request.operationId || null,
+          workflowId: generationRequest?.request.workflowId || null,
+          traceId: generatedFieldResult.record.traceId || null,
+          provider: "creator-asset-generator",
+          model: generatedFieldResult.record.promptReceipt?.servedModel || null,
+        }))
+        setFieldCandidates(current => [
+          ...nextCandidates,
+          ...current.filter(candidate => candidate.field !== generatedField),
+        ])
+        if (contentContext && generationRequest) {
+          recordToolReceipt({
+            request: generationRequest.request,
+            outputAssetIds: nextCandidates.map(candidate => candidate.assetId).filter((id): id is string => Boolean(id)),
+            generationRecordId: generatedFieldResult.record.id,
+            versionIds: nextCandidates.map(candidate => candidate.versionId).filter((id): id is string => Boolean(id)),
+            variantGroupId: nextCandidates[0]?.variantGroupId || null,
+            relationshipIds: [],
+            traceId: generatedFieldResult.record.traceId,
+            promptReceipt: generatedFieldResult.record.promptReceipt || null,
+            summary: `Created ${nextCandidates.length} candidates for the ${generatedField} field only.`,
+            metadata: {
+              providerPath: "creator-asset-generator",
+              assetRecordId: generatedFieldResult.record.id,
+              scope: "field",
+              targetField: generatedField,
+              operationType: fieldOperation,
+            },
+          })
+        }
+        return
+      }
+
       const generated = await generateVideoPublisherSeoPackage({
         context: {
           channelId,
@@ -640,28 +897,55 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
           recentVideoTitles: [publishTitle].filter(Boolean),
         },
         instruction: "Generate the complete Video Publisher SEO package for the active video. Preserve all requested package sections and ground channel-specific claims in supplied evidence.",
-        inputs: {
-          concept: concept || publishTitle || "",
-          niche: niche || "general audience",
-          audience,
-          script: script || publishDescription,
-          videoLength,
-          channelHandle,
-          resourceLinks,
-          stats: durationStats,
-          videoFormat: formatMode === "longform" ? "Longform" : "Shorts",
-          videoTitle: publishTitle,
-        },
+        inputs: generationInputs,
         projectId: contentContext?.build.legacyProjectId || undefined,
         contentBuildId: contentContext?.contentBuildId,
         contextRevision: contentContext?.build.revision,
         operationId: generationRequest?.request.operationId,
         workflowId: generationRequest?.request.workflowId,
+        scope: "package",
+        operationType: "generate",
+        targetField: null,
+        videoPackageId: activeVideoPackage?.id || null,
+        videoPackageVersion: activeVideoPackage?.version,
+        videoPackageContentBuildRevision: activeVideoPackage?.contentBuildRevision,
+        videoId: activeVideoPackage ? (activeVideoPackage.videoId || contentContext?.build.youtube?.videoId || null) : null,
       })
+      assertMetadataGenerationSelectable(generated.record)
+      assertMetadataGenerationContextCurrent(generated.record)
       const data = generated.output
-      if (targetField === "title" && data.titleSets[0]?.title) setPublishTitle(data.titleSets[0].title)
-      if (targetField === "description" && data.description) setPublishDescription(data.description)
-      if (targetField === "tags" && data.tags) setPublishTags(data.tags)
+      const sourceSetId = generationRequest?.request.operationId || generated.record.id || null
+      const candidateContext = {
+        result: data,
+        operation: fieldOperation,
+        sourceSetId,
+        projectId: contentContext?.build.legacyProjectId || brain.activeProjectId || null,
+        contentBuildId: contentContext?.contentBuildId || null,
+        operationId: generationRequest?.request.operationId || null,
+        workflowId: generationRequest?.request.workflowId || null,
+        traceId: generated.record.traceId || null,
+        provider: "creator-asset-generator",
+        model: generated.record.promptReceipt?.servedModel || null,
+      }
+      const fieldsToRecord = generatedField ? [generatedField] : [...PUBLISHER_METADATA_CANDIDATE_FIELDS]
+      const nextCandidates = fieldsToRecord.flatMap(field => recordPublisherMetadataCandidates(createPublisherMetadataCandidatesFromSeoResult({
+        ...candidateContext,
+        field,
+      })))
+      setFieldCandidates(current => [
+        ...nextCandidates,
+        ...current.filter(candidate => !fieldsToRecord.includes(candidate.field)),
+      ])
+      const nextCompleteSets = createPublisherMetadataCompleteSetsFromSeoResult({
+        ...candidateContext,
+        fieldCandidates: nextCandidates,
+      })
+      if (nextCompleteSets.length) {
+        setCompleteSets(current => [
+          ...nextCompleteSets,
+          ...current.filter(set => set.sourceSetId !== nextCompleteSets[0].sourceSetId),
+        ])
+      }
       setResult(data)
       setSeoState({ winningTitle: data.titleSets[0].title, winningKeywords: data.tags.split(",").map((keyword) => keyword.trim()).slice(0, 5), descriptionDraft: data.description })
 
@@ -774,6 +1058,101 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
     }
   }
 
+  const applyFieldCandidate = (candidate: PublisherMetadataCandidate) => {
+    const workingInput = applyPublisherMetadataCandidateToWorkingInput(candidate)
+    if (workingInput.field === "title") setPublishTitle(workingInput.value)
+    if (workingInput.field === "description") setPublishDescription(workingInput.value)
+    if (workingInput.field === "tags") setPublishTags(workingInput.value)
+  }
+
+  const applyCompleteSet = (
+    set: PublisherMetadataCompleteSet,
+    fields: PublisherMetadataCandidateField[] = [...PUBLISHER_METADATA_CANDIDATE_FIELDS],
+  ) => {
+    const workingInputs = applyPublisherMetadataCompleteSetToWorkingInputs(set, fields)
+    if (workingInputs.title !== undefined) setPublishTitle(workingInputs.title)
+    if (workingInputs.description !== undefined) setPublishDescription(workingInputs.description)
+    if (workingInputs.tags !== undefined) setPublishTags(workingInputs.tags)
+  }
+
+  const applySavedPackageOptionToWorkingInputs = (option: PublisherMetadataPackageOption) => {
+    const payload = option.payload
+    applyWorkingMetadataState({
+      title: payload.title || "",
+      description: payload.description || "",
+      tags: payload.tags || "",
+      category: payload.category || "22",
+      visibility: payload.visibility || "private",
+      publishAt: payload.publishAt || "",
+      audience: payload.audience ?? null,
+      timestamps: payload.timestamps || "",
+      location: payload.location || "",
+      community: Boolean(payload.community),
+      aiUse: payload.aiUse !== false,
+      playlistIds: payload.playlistIds || "",
+    })
+    const savedThumbnailAsset = payload.thumbnailAssetId
+      ? listVaultAssets().find(asset => asset.id === payload.thumbnailAssetId) || null
+      : null
+    const savedThumbnailUrl = savedThumbnailAsset?.previewUrl || savedThumbnailAsset?.url || payload.thumbnailPreviewUrl || null
+    setPublisherThumbnailAsset(savedThumbnailAsset ? {
+      id: savedThumbnailAsset.id,
+      name: savedThumbnailAsset.name,
+      url: savedThumbnailAsset.url,
+      previewUrl: savedThumbnailAsset.previewUrl || savedThumbnailAsset.url,
+      mimeType: savedThumbnailAsset.mimeType,
+    } : null)
+    setSavedThumbnailPreview(savedThumbnailUrl)
+    setThumbnailFile(null)
+    setProjectSaveStatus("Saved package applied to working inputs. Candidate history was kept, and nothing was published.")
+  }
+
+  const reapplyLastSavedPackage = () => {
+    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+    if (!project?.contentBuildId) {
+      setProjectSaveStatus("Select a Project before reapplying the last saved package.")
+      return
+    }
+    const lastSaved = getLastSavedPublisherMetadataPackage(project.contentBuildId)
+    if (!lastSaved) {
+      setProjectSaveStatus("No saved package is available to reapply.")
+      return
+    }
+    applySavedPackageOptionToWorkingInputs(lastSaved)
+    setProjectSaveStatus("Last saved package reapplied to working inputs. Candidate history was kept.")
+  }
+
+  const saveFieldCandidateAsOption = (candidate: PublisherMetadataCandidate) => {
+    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+    if (!project) {
+      setProjectSaveStatus("Select a Project before saving a candidate as an option.")
+      return
+    }
+    try {
+      savePublisherMetadataToProject(project, (authState as any)?.channelId || null, {
+        title: candidate.field === "title" ? candidate.value : publishTitle,
+        description: candidate.field === "description" ? candidate.value : publishDescription,
+        tags: candidate.field === "tags" ? candidate.value : publishTags,
+        category: publishCategory,
+        visibility: publishAt ? "scheduled" : privacyStatus,
+        publishAt: publishAt || null,
+        audience: publishAudience,
+        timestamps: publishTimestamps,
+        location: publishLocation,
+        community: publishCommunity,
+        aiUse: publishAiUse,
+        playlistIds,
+      }, {
+        mode: "option",
+        sourceToolId: "video-publisher",
+      })
+      setProjectSaveStatus("Candidate saved as a metadata option. Working inputs were not changed.")
+      setPublishRefresh(value => value + 1)
+    } catch (error) {
+      setProjectSaveStatus(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   const handleExport = async () => {
     if (!result) return
     setIsExporting(true)
@@ -848,8 +1227,51 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
       />
       {workspaceMode === "write" ? (
         <>
+              <SubToolboxToggle
+                pressed={showFieldActions}
+                label={showFieldActions ? "HIDE FIELD ACTIONS" : "SHOW FIELD ACTIONS"}
+                onClick={() => setShowFieldActions(current => !current)}
+              />
               <CanonicalMetadataSections
-                showFieldActions={true}
+                showFieldActions={showFieldActions}
+                fieldCandidateSlots={{
+                  title: (
+                    <PublisherFieldCandidateDropdown
+                      field="title"
+                      candidates={fieldCandidates}
+                      currentValue={publishTitle}
+                      completeSets={completeSets}
+                      canSave={Boolean(brain.activeProjectId)}
+                      onApply={applyFieldCandidate}
+                      onSave={saveFieldCandidateAsOption}
+                      onOpenFullSet={setFocusedCompleteSetId}
+                    />
+                  ),
+                  description: (
+                    <PublisherFieldCandidateDropdown
+                      field="description"
+                      candidates={fieldCandidates}
+                      currentValue={publishDescription}
+                      completeSets={completeSets}
+                      canSave={Boolean(brain.activeProjectId)}
+                      onApply={applyFieldCandidate}
+                      onSave={saveFieldCandidateAsOption}
+                      onOpenFullSet={setFocusedCompleteSetId}
+                    />
+                  ),
+                  tags: (
+                    <PublisherFieldCandidateDropdown
+                      field="tags"
+                      candidates={fieldCandidates}
+                      currentValue={publishTags}
+                      completeSets={completeSets}
+                      canSave={Boolean(brain.activeProjectId)}
+                      onApply={applyFieldCandidate}
+                      onSave={saveFieldCandidateAsOption}
+                      onOpenFullSet={setFocusedCompleteSetId}
+                    />
+                  ),
+                }}
                 title={publishTitle}
                 description={publishDescription}
                 tags={publishTags}
@@ -896,9 +1318,9 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
                 onLocationChange={setPublishLocation}
                 onCommunityChange={setPublishCommunity}
                 onAiUseChange={setPublishAiUse}
-                onGenerate={(field) => { if (["title", "description", "tags"].includes(field)) void handleGenerate(field) }}
-                onRefine={(field) => { if (["title", "description", "tags"].includes(field)) void handleGenerate(field) }}
-                onAnalyze={(field) => { if (field === "tags") void handleGenerate("tags"); else if (field === "title" || field === "description") setSeoState({ winningTitle: publishTitle, winningKeywords: publishTags.split(",").map(tag => tag.trim()).filter(Boolean).slice(0, 5), descriptionDraft: publishDescription }) }}
+                onGenerate={(field) => { if (isPublisherMetadataCandidateField(field)) void handleGenerate(field, "generate") }}
+                onRefine={(field) => { if (isPublisherMetadataCandidateField(field)) void handleGenerate(field, "refine") }}
+                onAnalyze={(field) => { if (isPublisherMetadataCandidateField(field)) setSeoState({ winningTitle: publishTitle, winningKeywords: publishTags.split(",").map(tag => tag.trim()).filter(Boolean).slice(0, 5), descriptionDraft: publishDescription }) }}
                 actionFields={["title", "description", "tags"]}
                 videoUploadLabel={videoFile ? <>{videoFile.name}<br />FINAL VIDEO SELECTED</> : <>DROP FILE OR CLICK<br />UPLOAD FINAL VIDEO</>}
                 thumbnailActions={
@@ -907,85 +1329,32 @@ const VideoPublisher: React.FC<VideoPublisherProps> = ({ embedded = false, colla
                   </SubToolboxButton>
                 }
               />
-              <SubToolboxActions columns={2} forceRow>
-                <SubToolboxButton
-                  tone="success"
-                  disabled={projectSaveBusy || !brain.activeProjectId}
-                  onClick={() => {
-                    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
-                    if (project) void persistPublisherProject(project, "current").catch(() => undefined)
-                  }}
-                >
-                  {projectSaveBusy ? "SAVING…" : "SAVE TO PROJECT"}
-                </SubToolboxButton>
-                <SubToolboxButton
-                  tone="neutral"
-                  disabled={projectSaveBusy || !brain.activeProjectId}
-                  onClick={() => {
-                    const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
-                    if (project) void persistPublisherProject(project, "option").catch(() => undefined)
-                  }}
-                >
-                  SAVE AS OPTION
-                </SubToolboxButton>
-              </SubToolboxActions>
-              {projectSaveStatus ? <SubToolboxStatePanel state={projectSaveStatus.includes("saved") ? "ready" : "error"} message={projectSaveStatus} /> : null}
+              <PublisherCompleteSetsPanel
+                sets={completeSets}
+                current={{ title: publishTitle, description: publishDescription, tags: publishTags }}
+                focusedSetId={focusedCompleteSetId}
+                onApplyAll={(set) => applyCompleteSet(set)}
+                onApplySelected={(set, fields) => applyCompleteSet(set, fields)}
+              />
 
               <PublisherMetadataPackageOptions
                 contentBuildId={(brain.projects || []).find(item => item.id === brain.activeProjectId)?.contentBuildId || null}
-                onSelected={(option) => {
-                  const payload = option.payload
-                  setPublishTitle(payload.title || "")
-                  setPublishDescription(payload.description || "")
-                  setPublishTags(payload.tags || "")
-                  setPublishCategory(payload.category || "22")
-                  setPrivacyStatus((payload.visibility === "public" || payload.visibility === "unlisted" ? payload.visibility : "private"))
-                  setPublishAt(payload.publishAt || "")
-                  setPublishAudience(payload.audience ?? null)
-                  setPublishTimestamps(payload.timestamps || "")
-                  setPublishLocation(payload.location || "")
-                  setPublishCommunity(Boolean(payload.community))
-                  setPublishAiUse(payload.aiUse !== false)
-                  setPlaylistIds(payload.playlistIds || "")
-                  const savedThumbnailAsset = payload.thumbnailAssetId
-                    ? listVaultAssets().find(asset => asset.id === payload.thumbnailAssetId) || null
-                    : null
-                  const savedThumbnailUrl = savedThumbnailAsset?.previewUrl || savedThumbnailAsset?.url || payload.thumbnailPreviewUrl || null
-                  setPublisherThumbnailAsset(savedThumbnailAsset ? {
-                    id: savedThumbnailAsset.id,
-                    name: savedThumbnailAsset.name,
-                    url: savedThumbnailAsset.url,
-                    previewUrl: savedThumbnailAsset.previewUrl || savedThumbnailAsset.url,
-                    mimeType: savedThumbnailAsset.mimeType,
-                  } : null)
-                  setSavedThumbnailPreview(savedThumbnailUrl)
-                  setThumbnailFile(null)
+                projectId={brain.activeProjectId}
+                channelId={(authState as any)?.channelId || null}
+                canSave={Boolean(brain.activeProjectId)}
+                saveBusy={projectSaveBusy}
+                saveStatus={projectSaveStatus}
+                refreshKey={publishRefresh}
+                onSavePackage={() => {
                   const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
-                  if (project) {
-                    updateProject(project.id, {
-                      videoTitle: payload.title || "",
-                      description: payload.description || "",
-                      tags: payload.tags || "",
-                      plan: {
-                        ...(project.plan || {}),
-                        concept: project.plan?.concept || "",
-                        niche: project.plan?.niche || "",
-                        publishingMetadata: {
-                          category: payload.category || "22",
-                          visibility: payload.visibility || "private",
-                          audience: payload.audience ?? null,
-                          timestamps: payload.timestamps || "",
-                          location: payload.location || "",
-                          community: Boolean(payload.community),
-                          aiUse: payload.aiUse !== false,
-                          playlistIds: payload.playlistIds || "",
-                        },
-                      },
-                    })
-                  }
-                  setProjectSaveStatus("Metadata set selected. Review the fields before publishing.")
-                  setPublishRefresh(value => value + 1)
+                  if (project) void persistPublisherProject(project, "current").catch(() => undefined)
                 }}
+                onSaveAsOption={() => {
+                  const project = (brain.projects || []).find(item => item.id === brain.activeProjectId)
+                  if (project) void persistPublisherProject(project, "option").catch(() => undefined)
+                }}
+                onReapplyLastSave={reapplyLastSavedPackage}
+                onApplyOption={applySavedPackageOptionToWorkingInputs}
               />
 
         </>

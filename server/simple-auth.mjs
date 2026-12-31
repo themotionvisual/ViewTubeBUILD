@@ -10,6 +10,7 @@ import {
   saveGoogleConnection,
   saveOAuthState,
 } from "./account-store.mjs";
+import { assertGoogleScopes, GOOGLE_API_SCOPES } from "./google-scope-policy.mjs";
 
 const SESSION_COOKIE = "vt_session";
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -133,7 +134,8 @@ const fetchIdentity = async (idToken) => {
   return payload;
 };
 
-const fetchChannel = async (accessToken) => {
+const fetchChannel = async (accessToken, grantedScopes) => {
+  assertGoogleScopes(grantedScopes, { allOf: [GOOGLE_API_SCOPES.youtubeReadonly], anyOf: [] });
   const response = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true", {
     headers: { Authorization: `Bearer ${accessToken}` },
     signal: AbortSignal.timeout(15_000),
@@ -274,7 +276,7 @@ export const completeSimpleGoogleAuth = async ({ req, res, parsedUrl }) => {
     if (!userId) throw new Error("ViewTube account creation failed.");
 
     const scopes = String(token.scope || "").split(/\s+/).filter(Boolean);
-    const channel = await fetchChannel(token.access_token);
+    const channel = await fetchChannel(token.access_token, scopes);
     await saveGoogleConnection(userId, identity.sub, {
       accessTokenCiphertext: encryptToken(token.access_token),
       refreshTokenCiphertext: encryptToken(token.refresh_token),

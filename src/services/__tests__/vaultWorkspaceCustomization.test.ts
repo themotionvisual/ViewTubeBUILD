@@ -16,22 +16,22 @@ describe("Vault workspace customization", () => {
    ...DEFAULT_VAULT_WORKSPACE_STATE,
    density: "compact",
    arrangeMode: true,
-   visibleModules: ["asset-library", "inspector"],
-   moduleOrder: ["asset-library", "inspector"],
+   visibleModules: ["asset-library", "image-workbench"],
+   moduleOrder: ["asset-library", "image-workbench"],
   })
 
   expect(readVaultWorkspaceState()).toMatchObject({
    density: "compact",
    arrangeMode: true,
-   visibleModules: ["asset-library", "inspector"],
-   moduleOrder: ["asset-library", "inspector"],
+   visibleModules: ["asset-library", "image-workbench"],
+   moduleOrder: ["asset-library", "image-workbench"],
   })
  })
 
  it("keeps all core modules visible by default", () => {
   expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).toContain("asset-library")
-  expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).toContain("import-tags")
-  expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).toContain("inspector")
+  expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).not.toContain("import-tags")
+  expect(VAULT_WORKSPACE_PICKER_MODULES).not.toContain("import-tags")
  })
 })
 
@@ -41,7 +41,7 @@ describe("Vault Library-first module order", () => {
  it("leads the default order with the Asset Library ahead of secondary tools", () => {
   const order = DEFAULT_VAULT_WORKSPACE_STATE.moduleOrder
   expect(order[0]).toBe("asset-library")
-  for (const secondary of ["import-tags", "text-editor", "workspace-notes"] as const) {
+  for (const secondary of ["text-editor", "image-workbench"] as const) {
    expect(order.indexOf(secondary)).toBeGreaterThan(order.indexOf("asset-library"))
   }
  })
@@ -55,8 +55,8 @@ describe("Vault Library-first module order", () => {
  })
 
  it("preserves a creator-arranged order", () => {
-  writeVaultWorkspaceState({ ...DEFAULT_VAULT_WORKSPACE_STATE, moduleOrder: ["inspector", "asset-library"] })
-  expect(readVaultWorkspaceState().moduleOrder).toEqual(["inspector", "asset-library"])
+  writeVaultWorkspaceState({ ...DEFAULT_VAULT_WORKSPACE_STATE, moduleOrder: ["image-workbench", "asset-library"] })
+  expect(readVaultWorkspaceState().moduleOrder).toEqual(["image-workbench", "asset-library"])
  })
 })
 
@@ -68,8 +68,7 @@ describe("Vault simplified default visibility", () => {
  it("shows only the core creator workflow by default", () => {
   expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).toEqual([
    "asset-library",
-   "import-tags",
-   "inspector",
+   "text-editor",
   ])
  })
 
@@ -90,8 +89,7 @@ describe("Vault simplified default visibility", () => {
 
   expect(readVaultWorkspaceState().visibleModules).toEqual([
    "asset-library",
-   "import-tags",
-   "inspector",
+   "text-editor",
   ])
  })
 
@@ -104,7 +102,6 @@ describe("Vault simplified default visibility", () => {
   expect(readVaultWorkspaceState().visibleModules).toEqual([
    "asset-library",
    "video-workbench",
-   "inspector",
   ])
  })
 })
@@ -112,8 +109,8 @@ describe("Vault simplified default visibility", () => {
 
 describe("Vault contextual module access", () => {
  it("reveals a hidden contextual tool without changing the existing workspace order", () => {
-  expect(revealVaultWorkspaceModule(["asset-library", "import-tags", "inspector"], "image-workbench"))
-   .toEqual(["asset-library", "import-tags", "inspector", "image-workbench"])
+  expect(revealVaultWorkspaceModule(["asset-library", "inspector"], "image-workbench"))
+   .toEqual(["asset-library", "inspector", "image-workbench"])
  })
 
  it("does not duplicate a tool that is already visible", () => {
@@ -122,15 +119,15 @@ describe("Vault contextual module access", () => {
  })
 
  it("reveals the text editor from a selected text document without changing core tools", () => {
-  expect(revealVaultWorkspaceModule(["asset-library", "import-tags", "inspector"], "text-editor"))
-   .toEqual(["asset-library", "import-tags", "inspector", "text-editor"])
+  expect(revealVaultWorkspaceModule(["asset-library", "inspector"], "text-editor"))
+   .toEqual(["asset-library", "inspector", "text-editor"])
  })
 })
 
 
 describe("Vault workspace simplification", () => {
- it("keeps legacy Workspace Notes out of the workspace picker without deleting its module identity", () => {
+ it("keeps retired Workspace Notes out of both the workspace picker and default order", () => {
   expect(VAULT_WORKSPACE_PICKER_MODULES).not.toContain("workspace-notes")
-  expect(DEFAULT_VAULT_WORKSPACE_STATE.moduleOrder).toContain("workspace-notes")
+  expect(DEFAULT_VAULT_WORKSPACE_STATE.moduleOrder).not.toContain("workspace-notes")
  })
 })

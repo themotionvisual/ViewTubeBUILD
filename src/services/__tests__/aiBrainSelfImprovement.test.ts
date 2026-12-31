@@ -1,14 +1,17 @@
 import "fake-indexeddb/auto"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import {
  buildAIBrainReflectionTrace,
  captureAIBrainLearningEvent,
  classifyAIBrainLearningEvent,
  listAIBrainLearningEntries,
  listAIBrainSkillResources,
+ forgetAIBrainClaim,
  promoteAIBrainLearning,
  scoreAIBrainAnswerUsefulness,
 } from "../aiBrainSelfImprovement"
+import * as Persistence from "../brain/Persistence"
+import { getBrainMemoryClaimDB, getLatestToolContextPackDB, saveToolContextPackDB } from "../brain/Persistence"
 import {
  listActiveBrainMemoryClaims,
  promoteBrainClaim,
@@ -107,6 +110,76 @@ describe("aiBrainSelfImprovement", () => {
   const undone = await undoBrainMemoryClaim(promoted.claim!.id)
   expect(undone?.status).toBe("undone")
   expect(await listActiveBrainMemoryClaims(channelId)).toHaveLength(0)
+ })
+
+ it("rebuilds the affected Brain context after removing an active memory claim", async () => {
+  const channelId = `channel-${Date.now()}-forget-rebuild`
+  const entry = await captureAIBrainLearningEvent({
+   channelId,
+   source: "journal",
+   summary: "Creator prefers concise documentary narration",
+   detail: "Keep explanations direct and grounded in source material.",
+   category: "content_style",
+   confidence: "high",
+   evidence: ["Creator explicitly taught this"],
+  })
+  const promoted = await promoteBrainClaim(entry)
+  expect(promoted.claim?.status).toBe("active")
+  const claim = promoted.claim!
+
+  await saveToolContextPackDB({
+   id: `pack-${channelId}`,
+   runId: `run-${channelId}`,
+   channelId,
+   createdAt: new Date().toISOString(),
+   promptVersion: "test",
+   summary: "Test context",
+   contextBlock: `BASE CONTEXT\nSTRUCTURED BRAIN CLAIMS\n- [channel/content_style] ${claim.value}`,
+   evidenceIds: [],
+   confidence: "high",
+   unavailableInputs: [],
+  })
+
+  const forgotten = await forgetAIBrainClaim(claim.id)
+  expect(forgotten?.status).toBe("undone")
+  expect(await listActiveBrainMemoryClaims(channelId)).toHaveLength(0)
+  const rebuiltPack = await getLatestToolContextPackDB(channelId)
+  expect(rebuiltPack?.contextBlock).toContain("BASE CONTEXT")
+  expect(rebuiltPack?.contextBlock).not.toContain(claim.value)
+ })
+
+ it("rolls back claim undo when the context rebuild fails", async () => {
+  const channelId = `channel-${Date.now()}-forget-rollback`
+  const entry = await captureAIBrainLearningEvent({
+   channelId,
+   source: "journal",
+   summary: "Creator prefers concise documentary narration",
+   detail: "Keep explanations direct and grounded in source material.",
+   category: "content_style",
+   confidence: "high",
+   evidence: ["Creator explicitly taught this"],
+  })
+  const promoted = await promoteBrainClaim(entry)
+  const claim = promoted.claim!
+  await saveToolContextPackDB({
+   id: `pack-${channelId}`,
+   runId: `run-${channelId}`,
+   channelId,
+   createdAt: new Date().toISOString(),
+   promptVersion: "test",
+   summary: "Test context",
+   contextBlock: `BASE CONTEXT\nSTRUCTURED BRAIN CLAIMS\n- [channel/content_style] ${claim.value}`,
+   evidenceIds: [],
+   confidence: "high",
+   unavailableInputs: [],
+  })
+
+  const rebuild = vi.spyOn(Persistence, "saveToolContextPackDB").mockRejectedValueOnce(new Error("rebuild failed"))
+  await expect(forgetAIBrainClaim(claim.id)).rejects.toThrow("rebuild failed")
+  rebuild.mockRestore()
+
+  expect((await getBrainMemoryClaimDB(claim.id))?.status).toBe("active")
+  expect(await listActiveBrainMemoryClaims(channelId)).toHaveLength(1)
  })
 
  it("exposes runtime skill resources and answer quality scoring", () => {

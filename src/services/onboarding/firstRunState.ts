@@ -1,8 +1,8 @@
 /**
  * Task 16 — resumable first run.
  *
- * A new invited creator moves through: welcome, sign in, permissions, connect a
- * channel (or deliberately use sample data), then complete. Two sources of
+ * A new creator moves through welcome, sign in, permissions, channel connection,
+ * a guided creator conversation, then complete. Sample mode can skip the conversation. Two sources of
  * truth keep that resumable:
  *
  *   - the server's onboarding row (`status` + `nextStep`), which survives a
@@ -17,7 +17,9 @@
  * `mode: "sample"` and every surface that reads it must say so.
  */
 
-export const FIRST_RUN_STEPS = ["welcome", "sign_in", "permissions", "channel", "complete"] as const
+import { deserializeGuidedState, resumeGuided, type GuidedOnboardingState } from "./guidedOnboarding"
+
+export const FIRST_RUN_STEPS = ["welcome", "sign_in", "permissions", "channel", "creator_conversation", "complete"] as const
 
 export type FirstRunStep = (typeof FIRST_RUN_STEPS)[number]
 
@@ -32,6 +34,9 @@ export interface FirstRunState {
   completed: FirstRunStep[]
   /** Set when the creator picked sample data, so the UI can never forget it. */
   sampleModeChosenAt: string | null
+  /** Explicit first-run consent to read audience comment threads for channel intelligence. */
+  commentReadConsent?: boolean
+  guidedState?: GuidedOnboardingState
   updatedAt: string
 }
 
@@ -43,6 +48,7 @@ export const createFirstRunState = (at: string = nowIso()): FirstRunState => ({
   mode: null,
   completed: [],
   sampleModeChosenAt: null,
+  commentReadConsent: false,
   updatedAt: at,
 })
 
@@ -103,6 +109,8 @@ export const deserializeFirstRunState = (value: unknown): FirstRunState | null =
     mode,
     completed,
     sampleModeChosenAt: typeof raw.sampleModeChosenAt === "string" ? raw.sampleModeChosenAt : null,
+    commentReadConsent: raw.commentReadConsent === true,
+    guidedState: deserializeGuidedState(raw.guidedState) || undefined,
     updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : nowIso(),
   }
 }
@@ -110,6 +118,7 @@ export const deserializeFirstRunState = (value: unknown): FirstRunState | null =
 export interface ServerOnboardingHint {
   status?: string | null
   nextStep?: string | null
+  context?: Record<string, unknown> | null
 }
 
 /**
@@ -123,17 +132,26 @@ export const resumeFirstRunState = (
   at: string = nowIso(),
 ): FirstRunState => {
   const baseline = local ?? createFirstRunState(at)
+  // Existing local consent is authoritative, especially for revocation. Server consent
+  // seeds a new device only when there is no local onboarding record yet.
+  const serverConsent = local ? undefined : server?.context?.commentReadConsent
+  const serverGuided = deserializeGuidedState(server?.context?.guidedState)
+  const guidedState = resumeGuided(serverGuided, baseline.guidedState || null) || undefined
+  const mergedBaseline = {
+    ...(typeof serverConsent === "boolean" ? { ...baseline, commentReadConsent: serverConsent } : baseline),
+    guidedState,
+  }
 
   if (server) {
     if (server.status === "complete" || server.status === "skipped") {
-      return { ...baseline, step: "complete", completed: [...FIRST_RUN_STEPS].slice(0, -1), updatedAt: at }
+      return { ...mergedBaseline, step: "complete", completed: [...FIRST_RUN_STEPS].slice(0, -1), updatedAt: at }
     }
     if (isStep(server.nextStep) && stepIndex(server.nextStep) > stepIndex(baseline.step)) {
-      return { ...baseline, step: server.nextStep, updatedAt: at }
+      return { ...mergedBaseline, step: server.nextStep, updatedAt: at }
     }
   }
 
-  return baseline
+  return mergedBaseline
 }
 
 /** What to persist to the server. `complete` and `skipped` are the terminal ones. */
@@ -148,6 +166,8 @@ export const serverOnboardingPayload = (state: FirstRunState): {
     mode: state.mode,
     sampleModeChosenAt: state.sampleModeChosenAt,
     completed: state.completed,
+    commentReadConsent: state.commentReadConsent === true,
+    guidedState: state.guidedState || null,
   },
 })
 
@@ -164,6 +184,7 @@ export const STEP_LABELS: Record<FirstRunStep, string> = {
   sign_in: "Sign in",
   permissions: "Permissions",
   channel: "Your channel",
+  creator_conversation: "Creator conversation",
   complete: "Done",
 }
 
@@ -206,3 +227,14 @@ export const CHANNEL_PERMISSION_EXPLANATIONS = [
     required: false,
   },
 ] as const
+
+/** Reads only the explicit consent captured by the first-run permissions step. */
+export const readFirstRunCommentConsent = (): boolean => {
+  try {
+    if (typeof localStorage === "undefined") return false
+    const parsed = JSON.parse(localStorage.getItem("vt_first_run_draft_v1") || "null")
+    return parsed?.commentReadConsent === true
+  } catch {
+    return false
+  }
+}

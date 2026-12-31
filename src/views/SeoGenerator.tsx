@@ -167,6 +167,9 @@ const SeoGenerator: React.FC<{
     },
     operationId,
     workflowId: "workflow:seo-generator:" + operationId,
+    scope: "package",
+    operationType: "generate",
+    targetField: null,
    })
    const data = generated.output
    setResult(data)

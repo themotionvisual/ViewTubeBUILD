@@ -1,21 +1,18 @@
 import type { VaultAsset } from "../types"
 import { loadVaultAssetSourceBlob } from "./vaultMediaSource"
+import { assertVaultRequestBodyFitsOnServerlessHost, vaultMediaRequestErrorFromResponse } from "./vaultMediaRequestErrors"
 
 export type VaultLocalTranscript = { status: "available" | "empty"; text: string; languageCode: string | null; source: string; model?: string }
 export type VaultTagSuggestionResponse = { tags: string[]; description: string; source: string; model?: string }
 
-const readError = async (response: Response, fallback: string) => {
- const payload = await response.json().catch(() => null) as { message?: string; error?: string } | null
- return payload?.message || payload?.error || `${fallback} (HTTP ${response.status}).`
-}
-
 const postAssetFile = async (endpoint: string, asset: VaultAsset, fetchImpl: typeof fetch, fallback: string) => {
  const blob = await loadVaultAssetSourceBlob(asset, fetchImpl)
+ assertVaultRequestBodyFitsOnServerlessHost(blob.size)
  const form = new FormData()
  const mimeType = blob.type || asset.mimeType || "application/octet-stream"
  form.append("file", new File([blob], asset.name || "vault-asset", { type: mimeType }))
  const response = await fetchImpl(endpoint, { method: "POST", body: form, credentials: "include" })
- if (!response.ok) throw new Error(await readError(response, fallback))
+ if (!response.ok) throw await vaultMediaRequestErrorFromResponse(response, fallback)
  return response.json()
 }
 

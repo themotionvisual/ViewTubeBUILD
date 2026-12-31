@@ -31,6 +31,8 @@ vi.mock("./workflowEngine", () => ({
 vi.mock("./viewTubeToolChains", () => ({
   createViewTubeActionPacket: mocks.createViewTubeActionPacket,
   persistViewTubeActionPacket: mocks.persistViewTubeActionPacket,
+  getViewTubeToolCapability: (id: string) => ({ id }),
+  VIEWTUBE_TOOL_CAPABILITIES: [],
 }));
 vi.mock("./asset-engine/ContentBuildRepository", () => ({
   attachAssetToContentBuild: mocks.attachAssetToContentBuild,

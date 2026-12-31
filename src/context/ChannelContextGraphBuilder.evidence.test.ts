@@ -23,6 +23,18 @@ describe("buildChannelContextGraph evidence links", () => {
     expect(graph.nodes[2].evidenceIds).toEqual(["creator-answer:channel-1:theme"])
   })
 
+
+  it("attaches imported YouTube channel metadata only to the exact channel node", () => {
+    const graph = buildChannelContextGraph(context, [
+      { id: "youtube-read:channel-1:title", owner: "youtube-read", channelId: "channel-1", sourceRef: "youtube-data-api:channels/channel-1" },
+      { id: "youtube-read:channel-2:title", owner: "youtube-read", channelId: "channel-2", sourceRef: "youtube-data-api:channels/channel-2" },
+      { id: "wrong-owner", owner: "analytics-canon", channelId: "channel-1", sourceRef: "youtube-data-api:channels/channel-1" },
+    ], "channel-1")
+    expect(graph.nodes[0].evidenceIds).toEqual(["youtube-read:channel-1:title"])
+    expect(graph.nodes[1].evidenceIds).toEqual([])
+    expect(graph.nodes[2].evidenceIds).toEqual([])
+  })
+
   it("rejects records that are not creator-confirmed even when channel and source match", () => {
     const graph = buildChannelContextGraph(context, [
       { id: "analytics:channel-1:name", owner: "analytics-canon", channelId: "channel-1", sourceRef: "ai-brain-context:channelContext.identity.name" },

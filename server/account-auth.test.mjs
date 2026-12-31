@@ -14,6 +14,7 @@ import {
   resolveGoogleNextIntent,
   sanitizeReturnTo,
   sendGoogleJson,
+  handleAccountRoute,
 } from "./account-auth.mjs";
 
 test("PostgreSQL connections explicitly verify the server identity", () => {
@@ -133,4 +134,70 @@ test("trusted account origins accept only explicitly configured preview hosts", 
   assert.equal(isTrustedAccountOrigin("https://unlisted-preview.vercel.app"), false);
   process.env.ACCOUNT_PUBLIC_ORIGIN = previousOrigin;
   process.env.ACCOUNT_TRUSTED_ORIGINS = previousTrusted;
+});
+
+
+test("Simple Auth compatibility aliases are not claimed by Account Auth", async () => {
+  const originalClientId = process.env.GOOGLE_OAUTH_CLIENT_ID;
+  const originalClientSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+  delete process.env.GOOGLE_OAUTH_CLIENT_ID;
+  delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+
+  const json = () => {};
+  const readBody = async () => Buffer.from("{}");
+  const makeResponse = () => ({
+    writeHead() {},
+    end() {},
+  });
+
+  try {
+    const sessionHandled = await handleAccountRoute({
+      req: { headers: { cookie: "" } },
+      res: makeResponse(),
+      method: "GET",
+      pathname: "/api/auth/session",
+      parsedUrl: new URL("https://viewtube.live/api/auth/session"),
+      json,
+      readBody,
+    });
+    assert.equal(sessionHandled, false, "session compatibility route belongs to Simple Auth");
+
+    const startHandled = await handleAccountRoute({
+      req: { headers: {} },
+      res: makeResponse(),
+      method: "POST",
+      pathname: "/api/auth/google/start",
+      parsedUrl: new URL("https://viewtube.live/api/auth/google/start"),
+      json,
+      readBody,
+    });
+    assert.equal(startHandled, false, "Google start compatibility route belongs to Simple Auth");
+
+    const logoutHandled = await handleAccountRoute({
+      req: { headers: { cookie: "" } },
+      res: makeResponse(),
+      method: "POST",
+      pathname: "/api/auth/logout",
+      parsedUrl: new URL("https://viewtube.live/api/auth/logout"),
+      json,
+      readBody,
+    });
+    assert.equal(logoutHandled, false, "logout compatibility route belongs to Simple Auth");
+
+    const accountIntentHandled = await handleAccountRoute({
+      req: { headers: {} },
+      res: makeResponse(),
+      method: "POST",
+      pathname: "/api/account/auth/start",
+      parsedUrl: new URL("https://viewtube.live/api/account/auth/start"),
+      json,
+      readBody,
+    });
+    assert.equal(accountIntentHandled, true, "account-intent OAuth remains owned by Account Auth");
+  } finally {
+    if (originalClientId === undefined) delete process.env.GOOGLE_OAUTH_CLIENT_ID;
+    else process.env.GOOGLE_OAUTH_CLIENT_ID = originalClientId;
+    if (originalClientSecret === undefined) delete process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+    else process.env.GOOGLE_OAUTH_CLIENT_SECRET = originalClientSecret;
+  }
 });

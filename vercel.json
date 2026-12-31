@@ -64,6 +64,14 @@
       "destination": "/api/youtube?__vt_youtube_path=:path*"
     },
     {
+      "source": "/api/vault/:path*",
+      "destination": "/api/account?__vt_vault_path=vault/:path*"
+    },
+    {
+      "source": "/api/media/:path*",
+      "destination": "/api/account?__vt_vault_path=media/:path*"
+    },
+    {
       "source": "/api/account/:path*",
       "destination": "/api/account?__vt_account_path=:path*"
     },

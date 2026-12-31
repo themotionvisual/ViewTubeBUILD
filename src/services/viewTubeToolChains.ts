@@ -21,10 +21,14 @@ export interface ViewTubeToolChainStep { toolId:string; purpose:string; optional
 export interface ViewTubeSuggestedToolChain { id:string; title:string; description:string; startsWith:string[]; steps:ViewTubeToolChainStep[]; outcome:string }
 
 const PACKET_KEY = "viewtube:action-packets:v1"
+export const VIEWTUBE_ACTION_PACKETS_CHANGED = "viewtube:action-packets-changed"
+const notifyActionPacketsChanged = () => { if(typeof window!=="undefined" && typeof window.dispatchEvent==="function") window.dispatchEvent(new CustomEvent(VIEWTUBE_ACTION_PACKETS_CHANGED)) }
 const readPackets = (): ViewTubeActionPacket[] => { if(typeof window==="undefined") return []; try{return JSON.parse(window.localStorage.getItem(PACKET_KEY)||"[]") as ViewTubeActionPacket[]}catch{return []} }
-const cachePacket = (packet:ViewTubeActionPacket) => { if(typeof window!=="undefined") window.localStorage.setItem(PACKET_KEY, JSON.stringify([packet,...readPackets().filter(p=>p.id!==packet.id)].slice(0,250))) }
-export const loadViewTubeActionPacket = (id:string) => { const packet=readPackets().find(item=>item.id===id); if(!packet) return null; return { ...packet, workflowId:packet.workflowId||`legacy:${packet.id}`, operationId:packet.operationId||`legacy:${packet.id}`, intent:packet.intent||"prepare", approvalState:packet.approvalState||"not-required", identityMode:packet.identityMode||"legacy-derived" } }
-export const removeViewTubeActionPacket = (id:string) => { if(typeof window!=="undefined") window.localStorage.setItem(PACKET_KEY, JSON.stringify(readPackets().filter(packet=>packet.id!==id))) }
+const cachePacket = (packet:ViewTubeActionPacket) => { if(typeof window!=="undefined") { window.localStorage.setItem(PACKET_KEY, JSON.stringify([packet,...readPackets().filter(p=>p.id!==packet.id)].slice(0,250))); notifyActionPacketsChanged() } }
+const normalizeViewTubeActionPacket = (packet:ViewTubeActionPacket): ViewTubeActionPacket => ({ ...packet, workflowId:packet.workflowId||`legacy:${packet.id}`, operationId:packet.operationId||`legacy:${packet.id}`, intent:packet.intent||"prepare", approvalState:packet.approvalState||"not-required", identityMode:packet.identityMode||"legacy-derived" })
+export const loadViewTubeActionPacket = (id:string) => { const packet=readPackets().find(item=>item.id===id); if(!packet) return null; return normalizeViewTubeActionPacket(packet) }
+export const listViewTubeActionPackets = (): ViewTubeActionPacket[] => readPackets().map(normalizeViewTubeActionPacket)
+export const removeViewTubeActionPacket = (id:string) => { if(typeof window!=="undefined") { window.localStorage.setItem(PACKET_KEY, JSON.stringify(readPackets().filter(packet=>packet.id!==id))); notifyActionPacketsChanged() } }
 
 export const VIEWTUBE_TOOL_CAPABILITIES: ViewTubeToolCapability[] = [
  {id:"video-manager",label:"Video Manager",kind:"studio-tool",route:"/studio",accepts:["video","thumbnail","metadata","asset"],produces:["video","metadata"],status:"ready",description:"Select and manage canonical creator videos and their assets.",mutationClass:"external-write",requiredContext:["video"],resumeRoute:"/studio"},
@@ -40,7 +44,7 @@ export const VIEWTUBE_TOOL_CAPABILITIES: ViewTubeToolCapability[] = [
  {id:"hook-generator",label:"Hook Generator",kind:"studio-tool",route:"/studio",accepts:["script","video","analysis","tactic","metadata"],produces:["hook","script"],status:"ready",description:"Generate opening hooks from context, evidence and strategy."},
  {id:"opportunity-radar",label:"Opportunity Radar",kind:"studio-tool",route:"/studio",accepts:["video","analysis","evidence"],produces:["evidence"],status:"partial",description:"Discover and rank candidates from governed evidence; the dashboard widget remains independently registered."},
  {id:"tactics-engine",label:"Tactics Engine",kind:"studio-tool",route:"/studio",accepts:["analysis","evidence","video","metadata"],produces:["tactic","project"],status:"ready",description:"Convert channel evidence and strategy into concrete creator actions."},
- {id:"project-calendar",label:"Projects + Calendar",kind:"project",route:"/projects",accepts:["script","storyboard","project","calendar-item","tactic","asset"],produces:["project","calendar-item"],status:"ready",description:"Schedule and organize production work."},
+ {id:"project-calendar",label:"Projects + Calendar",kind:"project",route:"/projects",accepts:["script","storyboard","project","calendar-item","tactic","asset","evidence"],produces:["project","calendar-item"],status:"ready",description:"Schedule and organize production work."},
  {id:"storyboard-studio",label:"Storyboard Studio",kind:"project",route:"/storyboard-studio",accepts:["script","project","image","asset"],produces:["storyboard","image","asset"],status:"ready",description:"Turn scripts and project context into visual scene plans."},
  {id:"vault",label:"Creator Vault",kind:"vault",route:"/vault",accepts:["thumbnail","image","script","storyboard","metadata","asset","json"],produces:["asset"],status:"ready",description:"Persist reusable creator assets with provenance."},
  {id:"video-editor",label:"VT_E1 Video Editor",kind:"editor",route:"/editor",accepts:["video","script","storyboard","image","thumbnail","asset","timeline"],produces:["timeline","video","asset"],status:"partial",description:"Assemble creator assets and plans on the canonical editing timeline."},
@@ -61,6 +65,12 @@ export const VIEWTUBE_SUGGESTED_TOOL_CHAINS: ViewTubeSuggestedToolChain[] = [
 export const getViewTubeToolCapability=(id:string)=>VIEWTUBE_TOOL_CAPABILITIES.find(tool=>tool.id===id)||null
 export const getCompatibleHandoffTargets=(packet:Pick<ViewTubeActionPacket,"sourceToolId"|"payloadKind">)=>VIEWTUBE_TOOL_CAPABILITIES.filter(tool=>tool.id!==packet.sourceToolId&&tool.accepts.includes(packet.payloadKind))
 export const getSuggestedChainsForTool=(toolId:string)=>VIEWTUBE_SUGGESTED_TOOL_CHAINS.filter(chain=>chain.startsWith.includes(toolId)||chain.steps.some(step=>step.toolId===toolId))
+export const routeWithPacket = (route: string, packetId: string, sourceToolId: string) => {
+ const [pathAndQuery, hash = ""] = route.split("#")
+ const separator = pathAndQuery.includes("?") ? "&" : "?"
+ const next = `${pathAndQuery}${separator}handoff=${encodeURIComponent(packetId)}&handoffSource=${encodeURIComponent(sourceToolId)}`
+ return hash ? `${next}#${hash}` : next
+}
 export const createViewTubeActionPacket=<T,>(input:Omit<ViewTubeActionPacket<T>,"id"|"version"|"createdAt"|"suggestedTargets"|"identityMode">&{suggestedTargets?:string[]}):ViewTubeActionPacket<T>=>{const compatible=VIEWTUBE_TOOL_CAPABILITIES.filter(tool=>tool.id!==input.sourceToolId&&tool.accepts.includes(input.payloadKind)).map(tool=>tool.id);return{...input,id:crypto.randomUUID(),version:1,workflowId:input.workflowId||crypto.randomUUID(),operationId:input.operationId||crypto.randomUUID(),intent:input.intent||"prepare",approvalState:input.approvalState||"not-required",identityMode:"canonical",suggestedTargets:input.suggestedTargets||compatible,createdAt:Date.now()}}
 /** Convert an accepted Radar packet to the canonical, review-required action-packet envelope. */
 export const createOpportunityTacticsActionPacket = (

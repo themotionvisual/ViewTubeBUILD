@@ -93,6 +93,7 @@ const intakeInput = {
  readPublishTransactions: () => [transaction],
  readMetadataHistory: () => [metadataEntry],
  readVault: () => ({ assets: [vaultAsset], evidence: [] }),
+ readYouTubeCatalog: async () => ({ channel: { channelId: CHANNEL, title: "History Channel", description: "History", tags: [], syncedAt: "2026-12-23T10:00:00.000Z" } as any, videos: [], playlists: [] }),
 }
 
 const record = (overrides: Partial<EvidenceRecord> = {}): EvidenceRecord => ({
@@ -114,8 +115,8 @@ const creatorAnswer = record({
 })
 
 /** The full pipeline: intake reads, producer projection, prompt rendering, assessment. */
-const buildPacket = () => {
- const intake = resolveBrainEvidenceIntake(intakeInput)
+const buildPacket = async () => {
+ const intake = await resolveBrainEvidenceIntake(intakeInput)
  const section = resolveProducerEvidenceSection({
   controls: controls(),
   channelId: CHANNEL,
@@ -128,8 +129,8 @@ const buildPacket = () => {
 }
 
 describe("evidence pipeline", () => {
- it("renders, assesses and keeps every claimed record visible in the prompt", () => {
-  const { section, supplied, assessment } = buildPacket()
+ it("renders, assesses and keeps every claimed record visible in the prompt", async () => {
+  const { section, supplied, assessment } = await buildPacket()
   expect(section.text.length).toBeGreaterThan(0)
   expect(section.records.length).toBeGreaterThan(0)
   for (const rendered of section.records) {
@@ -138,16 +139,17 @@ describe("evidence pipeline", () => {
   expect(assessment.total).toBeGreaterThan(0)
   expect(["complete", "partial"]).toContain(assessment.verdict)
   // A control mistake would silently remove an owner, so name the failure mode directly.
-  for (const owner of ["project", "outcomes", "publishing", "vault"]) {
+  for (const owner of ["project", "outcomes", "publishing", "vault", "youtube-read"]) {
    expect(section.omittedSections).not.toContain(`producer_evidence_${owner}_disabled`)
   }
   expect(supplied.some((item) => item.owner === "outcomes")).toBe(true)
   expect(supplied.some((item) => item.owner === "publishing")).toBe(true)
   expect(supplied.some((item) => item.owner === "vault")).toBe(true)
+  expect(supplied.some((item) => item.owner === "youtube-read")).toBe(true)
  })
 
- it("names exactly the records that survived prompt rendering", () => {
-  const { section, supplied } = buildPacket()
+ it("names exactly the records that survived prompt rendering", async () => {
+  const { section, supplied } = await buildPacket()
   const unrendered = record({ id: "analytics:never-rendered" })
   const rendered = getEvidenceRecordsActuallyRendered(section.text, [...supplied, unrendered])
   const renderedIds = rendered.map((item) => item.id).sort()
@@ -155,8 +157,8 @@ describe("evidence pipeline", () => {
   expect(renderedIds).not.toContain("analytics:never-rendered")
  })
 
- it("reports a record that cannot fit the budget as omitted, not as evidence", () => {
-  const intake = resolveBrainEvidenceIntake(intakeInput)
+ it("reports a record that cannot fit the budget as omitted, not as evidence", async () => {
+  const intake = await resolveBrainEvidenceIntake(intakeInput)
   const full = resolveProducerEvidenceSection({
    controls: controls(),
    channelId: CHANNEL,
@@ -177,7 +179,7 @@ describe("evidence pipeline", () => {
   expect(tight.text).toBe("")
  })
 
- it("marks required sources that are stale or missing as degraded rather than complete", () => {
+ it("marks required sources that are stale or missing as degraded rather than complete", async () => {
   const stale = record({ id: "outcomes:stale", owner: "outcomes", epistemicState: "STALE", freshness: "stale" })
   const assessment = assessBrainEvidence({
    records: [stale],

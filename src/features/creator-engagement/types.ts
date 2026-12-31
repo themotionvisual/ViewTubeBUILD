@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { VideoAsset } from "../../services/videoAssets"
 import type { AudiencePulseSignal } from "./audiencePulse"
+import type { CommentModerationEvidenceRecord } from "./commentModerationEvidence"
+import type { CommentModerationReceipt } from "../../services/youtube/commentModerationClient"
 import type { BrainEvidenceClaim } from "../../services/brain/BrainEvidenceContract"
 
 export type CommunityPostType = "text" | "image" | "poll" | "image-poll" | "video"
@@ -81,6 +83,8 @@ export interface CommentResponderController {
  threads: any[]
  audienceSignals: AudiencePulseSignal[]
  audienceEvidenceClaims: BrainEvidenceClaim[]
+ moderationEvidence: CommentModerationEvidenceRecord[]
+ recordModerationReceipts: (receipts: CommentModerationReceipt[], videoId?: string | null) => void
  isAudienceSignalProposed: (signalId: string) => boolean
  proposeAudienceSignal: (signalId: string) => boolean
  displayThreads: any[]

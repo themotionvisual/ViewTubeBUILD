@@ -1,10 +1,17 @@
-import React from "react"
+import React, { useCallback, useMemo, useState } from "react"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ChevronLeft, ChevronRight, ExternalLink, Link2, Loader2, MessagesSquare, RefreshCw, Send, Sparkles } from "lucide-react"
 import { buildYouTubeCommentUrl } from "../services/youtube/commentHandoff"
 import { SubToolbox, SubToolboxGridActionButton } from "./Toolbox"
 import { StudioButton, StudioSquareIconButton, StudioSplitLeftButton, StudioTextArea } from "../studio-ui"
 import { useCommentResponderController, useCreatorEngagementContext } from "../features/creator-engagement"
+import { ViewTubeHandoffReceiver } from "./ViewTubeHandoffReceiver"
+import { CommentModerationActions } from "./creator-engagement/CommentModerationActions"
+import { describeCommentModerationEvidence } from "../features/creator-engagement/commentModerationEvidence"
+import SendToMenu from "./SendToMenu"
+import { buildAudiencePulseProposalPacket } from "../features/creator-engagement/audiencePulseHandoff"
+import { buildAudiencePulseFollowUpRoutes } from "../services/studioHub/studioHubWorkflowComposition"
+import { createViewTubeActionPacket, type ViewTubeActionPacket } from "../services/viewTubeToolChains"
 
 const plainText = (value: string) => {
  if (typeof document === "undefined") return value
@@ -38,7 +45,53 @@ export const CommentResponder: React.FC = () => {
  const videoTitle = fetchedVideo?.title || canonicalVideo?.title || videoId || "Unknown video"
  const thumbnail = fetchedVideo?.thumbnails?.maxres?.url || canonicalVideo?.thumbnailUrl || (videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : "")
  const replies = thread?.replies?.comments || []
+ const originalCommentId = String(thread?.snippet?.topLevelComment?.id || thread?.id || "")
+ const threadCommentIds = [
+  originalCommentId,
+  ...replies.map((reply: { id?: string }) => String(reply?.id || "")),
+ ].filter(Boolean)
  const commentUrl = thread ? buildYouTubeCommentUrl(videoId, thread.snippet?.topLevelComment?.id || thread.id) : null
+ const [incomingPacket, setIncomingPacket] = useState<ViewTubeActionPacket | null>(null)
+ const commentText = snippet ? plainText(snippet.textDisplay || snippet.textOriginal || "") : ""
+ const sendPacket = useMemo(() => {
+  if (!thread || !originalCommentId) return null
+  return createViewTubeActionPacket({
+   sourceToolId: "comment-responder",
+   sourceKind: "studio-tool",
+   payloadKind: "comment",
+   title: `Comment on ${videoTitle}`,
+   summary: commentText.slice(0, 240) || "Selected audience comment ready for review.",
+   payload: {
+    commentId: originalCommentId,
+    videoId,
+    videoTitle,
+    author: plainText(snippet?.authorDisplayName || "Viewer"),
+    text: commentText,
+    replyDraft: comments.replyText || null,
+   },
+   channelId: context.channelId || null,
+   videoId: videoId || null,
+   evidence: [originalCommentId, videoId].filter(Boolean).map((id) => `comment-responder:${id}`),
+   provenance: ["comment-responder", "studio-hub"],
+   suggestedTargets: ["ai-brain", "vault"],
+   intent: "prepare",
+   approvalState: "pending",
+  })
+ }, [thread, originalCommentId, videoTitle, commentText, snippet?.authorDisplayName, comments.replyText, context.channelId, videoId])
+ const handleIncomingPacket = useCallback((packet: ViewTubeActionPacket) => {
+  setIncomingPacket(packet)
+  const payload = packet.payload && typeof packet.payload === "object" ? packet.payload as { replyDraft?: unknown; text?: unknown; commentId?: unknown } : null
+  const draft = typeof payload?.replyDraft === "string" ? payload.replyDraft.trim() : ""
+  if (draft && !comments.replyText.trim()) comments.setReplyText(draft)
+  const incomingCommentId = typeof payload?.commentId === "string" ? payload.commentId : ""
+  const incomingVideoId = packet.videoId || ""
+  const matchIndex = comments.displayThreads.findIndex((candidate) => {
+   const candidateId = String(candidate?.snippet?.topLevelComment?.id || candidate?.id || "")
+   const candidateVideoId = String(candidate?.snippet?.videoId || "")
+   return (incomingCommentId && candidateId === incomingCommentId) || (incomingVideoId && candidateVideoId === incomingVideoId)
+  })
+  if (matchIndex >= 0) comments.setCurrentIndex(matchIndex)
+ }, [comments])
  const dataState = !context.connected ? "disconnected" : comments.loading ? "loading" : comments.error ? "error" : comments.displayThreads.length ? "ready" : "empty"
  const queueStatus = dataState === "disconnected"
   ? "Connect your YouTube channel to load comments."
@@ -51,6 +104,14 @@ export const CommentResponder: React.FC = () => {
      : `${comments.currentIndex + 1} of ${comments.displayThreads.length}`
 
  return <div data-vt-comment-responder data-state={dataState} className="flex w-full flex-col items-stretch gap-3 bg-white p-1 sm:p-3 lg:p-5">
+  <ViewTubeHandoffReceiver targetToolId="comment-responder" onPacket={handleIncomingPacket} onDismiss={() => setIncomingPacket(null)} />
+  {incomingPacket ? <div data-comment-handoff-prefill="review-only" className="rounded-xl border-[3px] border-black bg-white p-3 shadow-[4px_4px_0_#000]">
+   <div className="text-[9px] font-black uppercase tracking-[.16em] opacity-50">Incoming context · review only</div>
+   <div className="text-sm font-[1000] uppercase">{incomingPacket.title}</div>
+   <p className="mt-1 text-xs font-bold">{incomingPacket.summary}</p>
+   <p className="mt-2 text-[10px] font-black uppercase">This packet can prefill the selected comment or reply draft. It does not post, moderate, or mutate YouTube.</p>
+   {incomingPacket.evidence.length ? <p className="mt-1 break-words text-[10px] font-bold">Evidence IDs: {incomingPacket.evidence.join(", ")}</p> : null}
+  </div> : null}
   <SubToolbox title="Comment Responder" icon={<MessagesSquare />} collapsible isOpenInitial>
    <div data-comment-queue-controls className="mb-3 flex min-w-0 flex-wrap items-center gap-2">
     <div role="group" aria-label="Comment queue filter" className="grid min-w-0 flex-1 grid-cols-2 gap-1">
@@ -72,7 +133,7 @@ export const CommentResponder: React.FC = () => {
    {thread && snippet ? <div role="region" tabIndex={0} aria-label="Comment conversation thread" className="max-h-[min(48vh,560px)] space-y-3 overflow-y-auto p-1">
     <article className="flex min-w-0 items-start gap-2 sm:gap-3" data-comment-message="original">
      <CommentAvatar name={plainText(snippet.authorDisplayName || "Viewer")} src={snippet.authorProfileImageUrl} />
-     <div className="min-w-0 flex-1"><div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase"><span className="break-words">{plainText(snippet.authorDisplayName || "Viewer")}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(snippet.publishedAt || snippet.updatedAt)}</span><span className="ml-auto shrink-0 opacity-50">{Number(snippet.likeCount || 0).toLocaleString()} likes</span></div><div className="comment-responder-message-bubble w-fit max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-[#FFF9E8] px-3 py-3 text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{plainText(snippet.textDisplay || snippet.textOriginal || "")}</div><div className="mt-1 text-[9px] font-black uppercase tracking-wide opacity-45">Original comment</div></div>
+     <div className="min-w-0 flex-1"><div className="mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase"><span className="break-words">{plainText(snippet.authorDisplayName || "Viewer")}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(snippet.publishedAt || snippet.updatedAt)}</span><span className="ml-auto shrink-0 opacity-50">{Number(snippet.likeCount || 0).toLocaleString()} likes</span></div><div className="comment-responder-message-bubble w-fit max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-[#FFF9E8] px-3 py-3 text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{plainText(snippet.textDisplay || snippet.textOriginal || "")}</div><div className="mt-1 text-[9px] font-black uppercase tracking-wide opacity-45">Original comment</div>{originalCommentId ? <CommentModerationActions commentId={originalCommentId} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}</div>
     </article>
     {replies.map((reply: any, index: number) => {
      const replySnippet = reply.snippet || {}
@@ -83,10 +144,12 @@ export const CommentResponder: React.FC = () => {
       <CommentAvatar name={authorName} src={replySnippet.authorProfileImageUrl || (isCreatorReply ? context.channelThumbnail : undefined)} creator={isCreatorReply} />
       <div className={"min-w-0 flex-1 " + (isCreatorReply ? "text-right" : "")}><div className={"mb-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[10px] font-black uppercase " + (isCreatorReply ? "justify-end" : "")}><span className="break-words">{authorName}{isCreatorReply ? " · You" : ""}</span><span className="font-bold normal-case opacity-50">{formatCommentDate(replySnippet.publishedAt || replySnippet.updatedAt)}</span></div>
        {isCreatorReply ? <button type="button" aria-label="Load previous reply into composer" onClick={() => comments.setReplyText(replyText)} className="comment-responder-message-bubble inline-block max-w-full rounded-2xl rounded-tr-sm border-2 border-black bg-[#DDF4FF] px-3 py-3 text-left text-sm font-bold leading-relaxed whitespace-pre-wrap break-words hover:bg-[#c8ebff]">{replyText}<span className="mt-1 block text-[9px] font-black uppercase opacity-50">Select to edit as a new reply draft</span></button> : <div className="comment-responder-message-bubble inline-block max-w-full rounded-2xl rounded-tl-sm border-2 border-black bg-white px-3 py-3 text-left text-sm font-bold leading-relaxed whitespace-pre-wrap break-words">{replyText}</div>}
+       {!isCreatorReply && reply.id ? <CommentModerationActions commentId={String(reply.id)} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}
       </div>
      </article>
     })}
     {replies.length === 0 && <p className="ml-11 text-[10px] font-bold uppercase tracking-wide opacity-45">No replies yet — start the conversation below.</p>}
+    {threadCommentIds.length > 1 ? <CommentModerationActions commentIds={threadCommentIds} disabled={!context.connected} onReconnect={comments.reconnect} onReceipts={(receipts) => comments.recordModerationReceipts(receipts, videoId)} /> : null}
    </div> : <div className="grid min-h-24 place-items-center rounded-lg border-2 border-dashed border-black/30 bg-white/60 p-4 text-center text-xs font-black uppercase opacity-60">{dataState === "disconnected" ? "Connect your channel to load comments." : dataState === "loading" ? "Loading conversation…" : dataState === "error" ? "Conversation unavailable. Refresh and try again." : "No comment selected."}</div>}
    <div data-comment-reply-composer className="mt-3 border-t-2 border-black pt-3">
     <label htmlFor="comment-reply-copy" className="mb-1 block text-[10px] font-black uppercase">Reply · Enter to post</label>
@@ -99,11 +162,22 @@ export const CommentResponder: React.FC = () => {
      <StudioSplitLeftButton type="button" icon={<Sparkles size={14} />} sizeVariant="compact" tone="warning" disabled={!context.connected || !thread || comments.generating} onClick={() => comments.draftReply("generate")}>Generate</StudioSplitLeftButton>
      <StudioSplitLeftButton type="button" icon={<Link2 size={14} />} sizeVariant="compact" tone="accent" disabled={!context.connected || !thread || comments.generating} onClick={comments.suggestVideo}>Suggest Videos</StudioSplitLeftButton>
     </div>
+    {sendPacket ? <div data-comment-send-to className="mt-3 flex justify-end"><SendToMenu packet={sendPacket} compact /></div> : null}
    </div>
    {comments.error && context.connected && <div role="alert" className="mt-3 rounded-lg border-[3px] border-black bg-[#FFB158] p-3 text-xs font-black">{comments.error}</div>}
   </SubToolbox>
    <SubToolbox title="Audience Pulse" icon={<Sparkles />} collapsible isOpenInitial={false}>
     <p className="mb-3 text-[10px] font-bold uppercase opacity-60">Read-only patterns from the loaded comment records. Intent is inferred, not verified.</p>
+    <div data-audience-pulse-moderation-evidence className="mb-3 space-y-2">
+     <p className="text-[10px] font-black uppercase tracking-wide opacity-50">Moderation evidence</p>
+     <p className="text-[10px] font-bold opacity-70">Confirmed comment moderation outcomes are reviewable evidence. They are not replies, and AI drafts never moderate comments.</p>
+     {comments.moderationEvidence.length ? <ul className="space-y-2">
+      {comments.moderationEvidence.map((record) => <li key={record.id} data-moderation-evidence-id={record.id} data-treated-as-reply="false" className="rounded-xl border-2 border-black bg-white p-3">
+       <p className="text-xs font-bold">{describeCommentModerationEvidence(record)}</p>
+       <p className="mt-1 text-[10px] font-bold opacity-60">Comment ID: {record.commentId} · {record.recordedAt}</p>
+      </li>)}
+     </ul> : <p className="rounded-xl border-2 border-dashed border-black/30 p-3 text-[10px] font-bold">No comment moderation outcomes recorded yet.</p>}
+    </div>
     {comments.audienceSignals.length ? <div className="space-y-2">
      {comments.audienceSignals.map((signal) => <article key={signal.id} data-audience-pulse-signal={signal.id} className="min-w-0 rounded-xl border-2 border-black bg-white p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -120,6 +194,17 @@ export const CommentResponder: React.FC = () => {
        <StudioButton type="button" tone="accent" disabled={comments.isAudienceSignalProposed(signal.id)} onClick={() => comments.proposeAudienceSignal(signal.id)}>
         {comments.isAudienceSignalProposed(signal.id) ? "Proposal queued for review" : "Queue review proposal"}
        </StudioButton>
+       {comments.isAudienceSignalProposed(signal.id) ? (() => {
+        const packet = buildAudiencePulseProposalPacket(signal)
+        const routes = buildAudiencePulseFollowUpRoutes(signal, packet?.id)
+        return (
+        <div className="flex flex-col gap-2 sm:flex-row">
+         <a href={routes.brain} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Review in Brain</a>
+         <a href={routes.opportunityRadar} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Open Opportunity Radar</a>
+         <a href={routes.contentArchitect} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Continue in Content Architect</a>
+        </div>
+        )
+       })() : null}
       </div>}
       {signal.limitations.length > 0 && <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] opacity-70">{signal.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>}
      </article>)}

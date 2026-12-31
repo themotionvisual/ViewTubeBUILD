@@ -7,6 +7,7 @@ import {
  expandVtSyncCategoryDependencies,
  filterVtSyncVisibleCategoryIds,
  getVtSyncDefaultCategoryIds,
+ getVtSyncFirstRunCategoryIds,
  getVtSyncVisibleCategoryIds,
  resolveVtSyncRequestedCategoryIds,
 } from "./syncCategoryRegistry"
@@ -15,6 +16,16 @@ import { VT_SYNC_TABLE_CATEGORIES, VT_SYNC_TABLE_DEFINITIONS } from "./tableRegi
 import { getVtSyncAvailableTrafficDetailSources, VT_SYNC_TRAFFIC_DETAIL_SOURCES } from "./trafficDetailRegistry"
 
 describe("VT Sync category registry", () => {
+ it("exposes the first-run preset only through validated visible categories", () => {
+  const ids = getVtSyncFirstRunCategoryIds()
+  expect(ids).toEqual(expect.arrayContaining([
+   "channel_metadata", "uploads_playlist", "video_metadata", "videos_analytics",
+   "channel_totals", "daily_metrics", "traffic_overview", "audience_demographics",
+   "geography_country", "creator_content_type",
+  ]))
+  expect(ids.every((id) => getVtSyncVisibleCategoryIds().includes(id))).toBe(true)
+ })
+
  it("owns the exact supported traffic detail source set", () => {
  expect(VT_SYNC_TRAFFIC_DETAIL_SOURCES.map((source) => source.sourceType)).toEqual([
    "ADVERTISING", "EXT_URL", "HASHTAGS", "NOTIFICATION", "SUBSCRIBER", "YT_OTHER_PAGE", "YT_SEARCH",

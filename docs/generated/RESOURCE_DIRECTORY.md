@@ -13,9 +13,9 @@
 **Supersedes:** None  
 **Related Authorities:** [docs/registry.json]; [docs/governance/DOCUMENTATION.md]; [docs/governance/MASTER_SYSTEM_REBUILD_RESOURCE_INDEX.md]
 
-**Registered documents:** 141  
-**Concerns:** 121  
-**Primary authorities:** 32
+**Registered documents:** 148  
+**Concerns:** 127  
+**Primary authorities:** 34
 
 ## Categories
 
@@ -59,6 +59,8 @@
 - [editor](#editor) — 1 document(s) · authority: DOC-DOMAIN-EDITOR
 - [existing typed identity and provenance crosswalk for six canonical systems](#existing-typed-identity-and-provenance-crosswalk-for-six-canonical-systems) — 1 document(s) · no active authority
 - [gemini model provider sdk api and generation modernization](#gemini-model-provider-sdk-api-and-generation-modernization) — 1 document(s) · no active authority
+- [google cloud oauth verification youtube api policy and google data lifecycle compliance](#google-cloud-oauth-verification-youtube-api-policy-and-google-data-lifecycle-compliance) — 1 document(s) · authority: DOC-DOMAIN-GOOGLE-CLOUD-API-COMPLIANCE
+- [google oauth sensitive scope verification youtube api compliance and production readiness](#google-oauth-sensitive-scope-verification-youtube-api-compliance-and-production-readiness) — 1 document(s) · no active authority
 - [historical partner pitch strategy and proposal source reconciliation](#historical-partner-pitch-strategy-and-proposal-source-reconciliation) — 1 document(s) · no active authority
 - [historical resource rebuild donor](#historical-resource-rebuild-donor) — 1 document(s) · no active authority
 - [historical studio calendar integration](#historical-studio-calendar-integration) — 1 document(s) · no active authority
@@ -69,6 +71,7 @@
 - [master studio 113 path preservation](#master-studio-113-path-preservation) — 1 document(s) · no active authority
 - [master studio capability home](#master-studio-capability-home) — 1 document(s) · no active authority
 - [master studio reconciliation handoff](#master-studio-reconciliation-handoff) — 1 document(s) · no active authority
+- [metadata strategy generation package coherence publishing optimization and outcome learning](#metadata-strategy-generation-package-coherence-publishing-optimization-and-outcome-learning) — 1 document(s) · authority: DOC-DOMAIN-METADATA-INTELLIGENCE
 - [multi agent mission coordination](#multi-agent-mission-coordination) — 1 document(s) · authority: DOC-GOV-CROWN
 - [P1 canonical integration brain continuity workstream execution packet](#p1-canonical-integration-brain-continuity-workstream-execution-packet) — 4 document(s) · no active authority
 - [P1 canonical integration gemini governance workstream execution packet](#p1-canonical-integration-gemini-governance-workstream-execution-packet) — 4 document(s) · no active authority
@@ -134,8 +137,11 @@
 - [toolbox promotion workflow chains](#toolbox-promotion-workflow-chains) — 1 document(s) · no active authority
 - [toolbox ui](#toolbox-ui) — 1 document(s) · authority: DOC-DOMAIN-TOOLBOX
 - [unified creator lifecycle durable project package persistence universal cross tool workflows](#unified-creator-lifecycle-durable-project-package-persistence-universal-cross-tool-workflows) — 1 document(s) · no active authority
+- [universal generated asset library ingestion contract](#universal-generated-asset-library-ingestion-contract) — 1 document(s) · no active authority
+- [universal generated asset library ingestion execution](#universal-generated-asset-library-ingestion-execution) — 1 document(s) · no active authority
+- [universal generated asset library ingestion task breakdown](#universal-generated-asset-library-ingestion-task-breakdown) — 1 document(s) · no active authority
 - [vault domain navigation overview](#vault-domain-navigation-overview) — 1 document(s) · no active authority
-- [vault library import tags groups and creator asset workflow simplification](#vault-library-import-tags-groups-and-creator-asset-workflow-simplification) — 1 document(s) · no active authority
+- [vault library import tags groups and creator asset workflow simplification](#vault-library-import-tags-groups-and-creator-asset-workflow-simplification) — 2 document(s) · no active authority
 - [verification completion](#verification-completion) — 1 document(s) · authority: DOC-GOV-VERIFICATION
 - [verified external startup credits grants and funding opportunities](#verified-external-startup-credits-grants-and-funding-opportunities) — 1 document(s) · no active authority
 - [widgets dashboard](#widgets-dashboard) — 1 document(s) · authority: DOC-DOMAIN-WIDGETS
@@ -451,6 +457,20 @@
 - [DOC-AUDIT-GEMINI-MODEL-MODERNIZATION-20261209](../audits/GEMINI_MODEL_AND_PROVIDER_MODERNIZATION_INVENTORY_2026-12-09.md) — AUDIT · PARTIAL · Owner: AI Platform + Gemini Provider Governance
 
 
+## google cloud oauth verification youtube api policy and google data lifecycle compliance
+
+**Primary authority:** [DOC-DOMAIN-GOOGLE-CLOUD-API-COMPLIANCE](../domains/GOOGLE_CLOUD_AND_API_COMPLIANCE.md) — DOMAIN_AUTHORITY · ACTIVE · Owner: Google Cloud & API Compliance
+
+
+## google oauth sensitive scope verification youtube api compliance and production readiness
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-PLAN-GOOGLE-CLOUD-API-COMPLIANCE](../../tasks/google-cloud-compliance/plan.md) — PLAN · PROPOSED · Owner: Google Cloud & API Compliance
+
+
 ## historical partner pitch strategy and proposal source reconciliation
 
 **Primary authority:** No ACTIVE primary authority is registered for this concern.
@@ -539,6 +559,11 @@
 **Supporting documents and provenance:**
 
 - [DOC-REF-MASTER-STUDIO-RECONCILIATION-HANDOFF](../handoffs/VIEWTUBE_MASTER_STUDIO_RECONCILIATION_BASELINE_2026-11-15.md) — REFERENCE · NEEDS_REVIEW · Owner: Documentation Governance
+
+
+## metadata strategy generation package coherence publishing optimization and outcome learning
+
+**Primary authority:** [DOC-DOMAIN-METADATA-INTELLIGENCE](../domains/METADATA_INTELLIGENCE.md) — DOMAIN_AUTHORITY · ACTIVE · Owner: Metadata Intelligence
 
 
 ## multi agent mission coordination
@@ -1076,6 +1101,33 @@
 - [DOC-PLAN-TOP-THREE-CREATOR-CAPABILITIES](../plans/TOP_THREE_CREATOR_CAPABILITIES_IMPLEMENTATION_PLAN.md) — PLAN · PROPOSED · Owner: Integrated Application Program + Projects / ContentBuild + Asset Engine + Account Persistence + Brain / Creator Operations
 
 
+## universal generated asset library ingestion contract
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-SPEC-GENERATED-ASSET-LIBRARY-INGESTION](../../tasks/generated-asset-library-ingestion/spec.md) — SPECIFICATION · PROPOSED · Owner: Asset Engine + Creator Operations & Generation
+
+
+## universal generated asset library ingestion execution
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-PLAN-GENERATED-ASSET-LIBRARY-INGESTION](../../tasks/generated-asset-library-ingestion/plan.md) — PLAN · PROPOSED · Owner: Asset Engine + Creator Operations & Generation
+
+
+## universal generated asset library ingestion task breakdown
+
+**Primary authority:** No ACTIVE primary authority is registered for this concern.
+
+**Supporting documents and provenance:**
+
+- [DOC-TASKS-GENERATED-ASSET-LIBRARY-INGESTION](../../tasks/generated-asset-library-ingestion/tasks.md) — PLAN · PROPOSED · Owner: Asset Engine + Creator Operations & Generation
+
+
 ## vault domain navigation overview
 
 **Primary authority:** No ACTIVE primary authority is registered for this concern.
@@ -1092,6 +1144,7 @@
 **Supporting documents and provenance:**
 
 - [DOC-PLAN-VAULT-CORE](../../tasks/viewtube-vault/plan.md) — ACTIVE_PLAN · ACTIVE · Owner: Vault Domain
+- [DOC-REF-VAULT-IMPORT-SYSTEM](../vault/VAULT_IMPORT_SYSTEM_2026-12-23.md) — REFERENCE · ACTIVE · Owner: Vault Domain
 
 
 ## verification completion

@@ -119,7 +119,8 @@ export interface CheckoutSessionRequest {
 export interface CheckoutSessionResponse {
  sessionId: string
  checkoutUrl: string
- provider: "stripe"
+ provider: "stripe" | "complimentary"
+ complimentary?: boolean
 }
 
 export const createBillingPortalSession = async (returnUrl: string): Promise<{ portalUrl: string }> => {

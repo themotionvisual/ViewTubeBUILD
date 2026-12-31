@@ -3,7 +3,7 @@ import { Film, HardDrive } from "lucide-react";
 import { StudioTextBox } from "../../studio-ui/primitives/StudioControls";
 import { SubToolboxInnerActionButton } from "../../components/Toolbox";
 import { SubToolboxInput, SubToolboxSelect, SubToolboxStatePanel } from "../../components/subtoolbox/SubToolboxPrimitives";
-import { processVaultVideo, type VaultVideoOperation, type VaultVideoQuality } from "../../services/vaultVideoWorkbench";
+import { formatVaultVideoProcessingError, processVaultVideo, type VaultVideoOperation, type VaultVideoQuality } from "../../services/vaultVideoWorkbench";
 import { loadVaultAssetSourceBlob } from "../../services/vaultMediaSource"
 import { saveVaultVideoDerivative, vaultDerivativeExtension } from "../../services/vaultVideoDerivative"
 import { resolveVaultMediaOperationPlan } from "../../services/vaultMediaOperations"
@@ -99,7 +99,7 @@ export const VaultVideoWorkbench: React.FC<VaultVideoWorkbenchProps> = ({ asset,
       setPreviewUrl(URL.createObjectURL(processed.blob));
       setMessage("Processing produced real output bytes. The original asset has not been changed.");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Video processing failed.");
+      setError(formatVaultVideoProcessingError(caught));
     } finally {
       setBusy(false);
     }

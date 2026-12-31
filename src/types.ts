@@ -872,6 +872,8 @@ export interface MicroPoll {
 
 export interface AuthState {
  isAuthenticated: boolean
+ /** Explicit Google/YouTube connection state from the canonical account snapshot. */
+ googleConnected?: boolean
  channelId?: string | null
  channelName: string | null
  channelHandle: string | null
@@ -1485,6 +1487,7 @@ export interface CreatorBrainResponse {
  confidence: BrainConfidenceLevel
  generationPath?: BrainGenerationPath
  fallbackReason?: BrainFallbackReason
+ providerFailureNotice?: string
 }
 
 export interface AIBrainQuestionAnswer {
@@ -1748,6 +1751,15 @@ export interface BrainEvidenceItem {
  observedAt: string
 }
 
+export interface BrainAudienceAnalyticsEvidence {
+ id: string
+ source: "demographics" | "geography" | "new_returning_viewers"
+ label: string
+ summary: string
+ confidence: BrainConfidenceLevel
+ observedAt: string
+}
+
 export interface ChannelEvidencePacket {
  id: string
  runId: string
@@ -1781,11 +1793,7 @@ export interface BrainAudienceEvidenceVideoTarget {
  videoId: string
  title: string
  format: BrainAudienceEvidenceVideoFormat
- reason:
-  | "top_long"
-  | "top_short"
-  | "recent_top_long"
-  | "recent_top_short"
+ reason: "top_performer" | "recent_upload"
  views: number | null
  publishedAt: string | null
 }

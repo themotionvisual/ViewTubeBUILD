@@ -1,11 +1,10 @@
 /**
- * Drop-in surfaces for the simplified Vault (Import + Group Builder + rich text).
+ * Drop-in surfaces for the simplified Vault (Group Builder + rich text).
  * Mount beside the Asset Library without expanding CreatorVaultOS further.
  */
 import React, { useState } from "react"
 import { VaultGroupBuilder } from "./VaultGroupBuilder"
 import { VaultRichTextEditor } from "./VaultRichTextEditor"
-import { VaultImportTray } from "./VaultImportTray"
 import {
   createVaultTextDocument,
   type VaultTextFormat,
@@ -39,11 +38,6 @@ export const VaultSimplifiedModules: React.FC<Props> = ({
 
   return (
     <div className="flex flex-col gap-4" data-vault-simplified-modules>
-      <section className="border-[4px] border-current rounded-2xl bg-white p-3 shadow-[6px_6px_0_#050505]">
-        <h2 className="text-lg font-black uppercase tracking-tight">Import</h2>
-        <VaultImportTray onImported={() => onLibraryRefresh?.()} />
-      </section>
-
       <section className="border-[4px] border-current rounded-2xl bg-white p-3 shadow-[6px_6px_0_#050505]">
         <h2 className="text-lg font-black uppercase tracking-tight">Group Builder</h2>
         <VaultGroupBuilder selectedAssetIds={selectedAssetIds} onChanged={onLibraryRefresh} />

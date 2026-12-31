@@ -70,6 +70,26 @@ export const getPromptEvidenceIntegrityStatus = (
    : "mismatch"
  }
 
+ const producerEvidenceFields = [
+  "producerEvidenceRecords",
+  "producerEvidenceRecordIds",
+  "producerEvidenceFingerprint",
+ ]
+ const hasProducerEvidenceManifest = producerEvidenceFields.some((field) => Object.prototype.hasOwnProperty.call(metadata, field))
+ if (hasProducerEvidenceManifest) {
+  if (!Array.isArray(metadata.producerEvidenceRecords)
+   || !Array.isArray(metadata.producerEvidenceRecordIds)) return "mismatch"
+  const producerRecords = metadata.producerEvidenceRecords as unknown[]
+  const producerIds = metadata.producerEvidenceRecordIds as unknown[]
+  if (!producerRecords.every(isEvidenceRecord)
+   || !producerIds.every((id) => typeof id === "string")
+   || producerRecords.length !== producerIds.length
+   || !producerRecords.every((record, index) => record.id === producerIds[index])) return "mismatch"
+  if (producerRecords.length > 0 && typeof metadata.producerEvidenceFingerprint !== "string") return "mismatch"
+  if (typeof metadata.producerEvidenceFingerprint === "string"
+   && fingerprintBrainEvidenceRecords(producerRecords as EvidenceRecord[]) !== metadata.producerEvidenceFingerprint) return "mismatch"
+ }
+
  const quality = metadata.evidenceRecordQuality
  if (!quality || typeof quality !== "object" || Array.isArray(quality)) return "mismatch"
  const report = quality as Partial<BrainEvidenceRecordQualityReport>
@@ -94,5 +114,14 @@ export const readCreatorAnswerEvidenceRecords = (
 ): EvidenceRecord[] | undefined => {
  if (getPromptEvidenceIntegrityStatus(metadata) !== "verified") return undefined
  const records = metadata?.creatorAnswerEvidenceRecords
+ return Array.isArray(records) && records.every(isEvidenceRecord) ? records as EvidenceRecord[] : []
+}
+
+/** Restore producer records only when their separate turn manifest is verified. */
+export const readProducerEvidenceRecords = (
+ metadata: Record<string, unknown> | undefined,
+): EvidenceRecord[] | undefined => {
+ if (getPromptEvidenceIntegrityStatus(metadata) !== "verified") return undefined
+ const records = metadata?.producerEvidenceRecords
  return Array.isArray(records) && records.every(isEvidenceRecord) ? records as EvidenceRecord[] : []
 }

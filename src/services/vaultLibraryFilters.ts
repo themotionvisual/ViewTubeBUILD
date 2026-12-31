@@ -6,7 +6,7 @@ export type VaultLibraryTagOption = {
 
 type TaggedAsset = { id: string; tags?: string[] }
 /** Legacy multi-membership collections (assetIds on the group). */
-type LegacyGroupRecord = { id: string; assetIds: string[] }
+type LegacyGroupRecord = { id: string; assetIds?: string[]; parentId?: string | null }
 /** Exclusive-location assets (groupId on the asset). */
 type ExclusiveGroupedAsset = { id: string; groupId?: string | null }
 
@@ -49,74 +49,80 @@ export const migrateSelectedTags = (
 }
 
 /**
- * Resolve selected groups to an asset allow-list.
- * Prefers exclusive asset.groupId when any asset carries it; otherwise falls
- * back to legacy collection assetIds membership.
- * "ungrouped" means assets with no groupId / not in any live group.
- * Null means no group filter is active.
+ * Resolve selected Groups to an asset allow-list across migration states.
+ * A valid canonical asset.groupId wins; legacy membership is used only when
+ * no valid canonical Group is present, with the first legacy Group winning.
+ * "ungrouped" means no valid canonical or legacy Group placement exists.
+ * Null means no Group filter is active.
  */
 export const resolveGroupAllowList = (
-  groups: LegacyGroupRecord[],
-  selectedGroupIds: string[],
-  assets: Array<{ id: string; groupId?: string | null }>,
+ groups: LegacyGroupRecord[],
+ selectedGroupIds: string[],
+ assets: Array<{ id: string; groupId?: string | null }>,
 ): string[] | null => {
-  if (!selectedGroupIds.length) return null
-  const selected = new Set(selectedGroupIds)
-  const includeUngrouped = selected.has("ungrouped")
-  const usesExclusive = assets.some((asset) => asset.groupId != null && String(asset.groupId).length > 0)
-
-  if (usesExclusive) {
-    const membership = new Set<string>()
-    for (const asset of assets) {
-      const gid = asset.groupId ? String(asset.groupId) : ""
-      if (gid && selected.has(gid)) membership.add(asset.id)
-      else if (includeUngrouped && !gid) membership.add(asset.id)
-    }
-    return [...membership]
+ if (!selectedGroupIds.length) return null
+ const selected = new Set(selectedGroupIds)
+ const liveGroupIds = new Set(groups.map((group) => group.id))
+ const parentByGroup = new Map(groups.map((group) => [group.id, group.parentId || null]))
+ const isWithinSelectedGroup = (groupId: string) => {
+  let cursor: string | null = groupId
+  const seen = new Set<string>()
+  while (cursor && !seen.has(cursor)) {
+   if (selected.has(cursor)) return true
+   seen.add(cursor)
+   cursor = parentByGroup.get(cursor) || null
   }
-
-  const liveAssetIds = new Set(assets.map((asset) => asset.id))
-  const membership = new Set<string>()
-  for (const group of groups) {
-    if (!selected.has(group.id)) continue
-    for (const id of group.assetIds || []) {
-      if (liveAssetIds.has(id)) membership.add(id)
-    }
+  return false
+ }
+ const legacyGroupByAsset = new Map<string, string>()
+ for (const group of groups) {
+  for (const id of group.assetIds || []) {
+   if (id && !legacyGroupByAsset.has(id)) legacyGroupByAsset.set(id, group.id)
   }
-  if (includeUngrouped) {
-    const groupedIds = new Set(groups.flatMap((group) => group.assetIds || []))
-    for (const asset of assets) if (!groupedIds.has(asset.id)) membership.add(asset.id)
-  }
-  return [...membership]
+ }
+ const membership = new Set<string>()
+ for (const asset of assets) {
+  const canonicalId = asset.groupId ? String(asset.groupId) : ""
+  const groupId = canonicalId && liveGroupIds.has(canonicalId)
+   ? canonicalId
+   : legacyGroupByAsset.get(asset.id) || ""
+  if (groupId && isWithinSelectedGroup(groupId)) membership.add(asset.id)
+  else if (!groupId && selected.has("ungrouped")) membership.add(asset.id)
+ }
+ return [...membership]
 }
 
-/** Live counts for exclusive groupId assets (preferred) or legacy membership. */
+/** Live counts across canonical and legacy Group records without double-counting assets. */
 export const countAssetsPerGroup = (
-  groups: Array<{ id: string; assetIds?: string[] }>,
-  assets: ExclusiveGroupedAsset[],
+ groups: Array<{ id: string; assetIds?: string[]; parentId?: string | null }>,
+ assets: ExclusiveGroupedAsset[],
 ): Map<string, number> => {
-  const counts = new Map<string, number>()
-  for (const g of groups) counts.set(g.id, 0)
-  let ungrouped = 0
-  const usesExclusive = assets.some((a) => a.groupId != null && String(a.groupId).length > 0)
-  if (usesExclusive) {
-    for (const asset of assets) {
-      const gid = asset.groupId ? String(asset.groupId) : ""
-      if (!gid) {
-        ungrouped += 1
-        continue
-      }
-      counts.set(gid, (counts.get(gid) || 0) + 1)
-    }
-  } else {
-    const live = new Set(assets.map((a) => a.id))
-    for (const g of groups) {
-      const n = (g.assetIds || []).filter((id) => live.has(id)).length
-      counts.set(g.id, n)
-    }
-    const grouped = new Set(groups.flatMap((g) => g.assetIds || []))
-    ungrouped = assets.filter((a) => !grouped.has(a.id)).length
+ const counts = new Map<string, number>()
+ const liveGroupIds = new Set(groups.map((group) => group.id))
+ const parentByGroup = new Map(groups.map((group) => [group.id, group.parentId || null]))
+ for (const group of groups) counts.set(group.id, 0)
+ const legacyGroupByAsset = new Map<string, string>()
+ for (const group of groups) {
+  for (const id of group.assetIds || []) {
+   if (id && !legacyGroupByAsset.has(id)) legacyGroupByAsset.set(id, group.id)
   }
-  counts.set("ungrouped", ungrouped)
-  return counts
+ }
+ let ungrouped = 0
+ for (const asset of assets) {
+  const canonicalId = asset.groupId ? String(asset.groupId) : ""
+  const groupId = canonicalId && liveGroupIds.has(canonicalId)
+   ? canonicalId
+   : legacyGroupByAsset.get(asset.id) || ""
+  if (groupId) {
+   let cursor: string | null = groupId
+   const seen = new Set<string>()
+   while (cursor && !seen.has(cursor)) {
+    seen.add(cursor)
+    counts.set(cursor, (counts.get(cursor) || 0) + 1)
+    cursor = parentByGroup.get(cursor) || null
+   }
+  } else ungrouped += 1
+ }
+ counts.set("ungrouped", ungrouped)
+ return counts
 }

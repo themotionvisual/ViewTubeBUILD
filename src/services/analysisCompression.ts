@@ -1,3 +1,10 @@
+import {
+  assertVaultRequestBodyFitsOnServerlessHost,
+  VaultMediaRequestError,
+  vaultMediaRequestErrorFromResponse,
+  formatVaultMediaRequestError,
+} from "./vaultMediaRequestErrors"
+
 export interface AnalysisCompressionResult {
   file: Blob
   originalBytes: number
@@ -7,6 +14,10 @@ export interface AnalysisCompressionResult {
   durationSec?: number
   compressionProfile: "ultra_small_v1"
 }
+
+export { VaultMediaRequestError }
+export const formatAnalysisCompressionError = (error: unknown): string =>
+  formatVaultMediaRequestError(error, "Failed to compress media for analysis. Try a shorter or lower-resolution file.")
 
 const resolveMediaApiBases = (): string[] => {
   const out: string[] = []
@@ -26,15 +37,21 @@ const resolveMediaApiBases = (): string[] => {
 }
 
 export const compressMediaForAnalysis = async (file: File): Promise<AnalysisCompressionResult> => {
+  assertVaultRequestBodyFitsOnServerlessHost(file.size)
+
   const apiBases = resolveMediaApiBases()
   if (apiBases.length === 0) {
-    throw new Error("Media API base is not configured. Set VITE_MEDIA_API_BASE.")
+    throw new VaultMediaRequestError({
+      code: "CAPABILITY_UNAVAILABLE",
+      message: "Media API base is not configured. Set VITE_MEDIA_API_BASE.",
+      action: "Set VITE_MEDIA_API_BASE or open the app from the ViewTube origin that proxies /api.",
+    })
   }
 
   const form = new FormData()
   form.append("mode", "analysis")
   form.append("file", file)
-  let lastError: string | null = null
+  let lastError: VaultMediaRequestError | Error | null = null
 
   for (const apiBase of apiBases) {
     let response: Response
@@ -42,32 +59,19 @@ export const compressMediaForAnalysis = async (file: File): Promise<AnalysisComp
       response = await fetch(`${apiBase}/api/media/compress-analysis`, {
         method: "POST",
         body: form,
+        credentials: "include",
       })
     } catch (error) {
-      lastError = error instanceof Error ? error.message : "Network failure"
+      lastError = error instanceof Error ? error : new Error("Network failure")
       continue
     }
 
     if (!response.ok) {
-      let message = `Compression failed (${response.status}).`
-      try {
-        const payload = await response.json()
-        if (payload?.error === "COMPRESSED_FILE_TOO_LARGE") {
-          const maxOutBytes = Number(payload?.maxOutputBytes || 0)
-          const maxOutMb = maxOutBytes > 0 ? Math.round(maxOutBytes / 1024 / 1024) : null
-          message = maxOutMb
-            ? `COMPRESSED_FILE_TOO_LARGE: Compressed file exceeds the ${maxOutMb}MB analysis limit. Use a shorter source clip and retry.`
-            : "COMPRESSED_FILE_TOO_LARGE: Compressed file is still too large for analysis. Use a shorter source clip and retry."
-        } else if (payload?.message) {
-          message = String(payload.message)
-        } else if (payload?.error) {
-          message = String(payload.error)
-        }
-      } catch {}
-      lastError = message
+      const typed = await vaultMediaRequestErrorFromResponse(response, "Compression failed")
+      lastError = typed
       // 404 on one base may still succeed on another base (for example window origin vs API origin).
       if (response.status === 404) continue
-      throw new Error(message)
+      throw typed
     }
 
     const blob = await response.blob()
@@ -86,7 +90,9 @@ export const compressMediaForAnalysis = async (file: File): Promise<AnalysisComp
     }
   }
 
-  throw new Error(
-    `Analysis compressor is offline. Start the API server (for example: npm run billing:dev) or set VITE_MEDIA_API_BASE. Last error: ${lastError || "Unavailable"}`,
-  )
+  throw new VaultMediaRequestError({
+    code: "CAPABILITY_UNAVAILABLE",
+    message: `Analysis compressor is offline. Start the API server (for example: npm run billing:dev) or set VITE_MEDIA_API_BASE. Last error: ${lastError instanceof Error ? lastError.message : "Unavailable"}`,
+    action: "Start the local API server or retry after the production media route is reachable.",
+  })
 }

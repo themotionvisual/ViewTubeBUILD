@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { StudioDoubleSplitTextInput, StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox, StudioTextInput, StudioUploadFrame } from "../studio-ui/primitives/StudioControls"
-import { StudioButton, StudioSegmentedButton } from "../studio-ui"
+import { StudioLegendMultiDropdown, StudioSpectrumTag, StudioTextArea, StudioTextBox } from "../studio-ui/primitives/StudioControls"
+import { StudioButton } from "../studio-ui"
 import {
  Archive,
  Database,
@@ -10,9 +10,7 @@ import {
  FileText,
  Filter,
  Search,
- Tag,
  X,
- UploadCloud,
  Video,
 } from "lucide-react"
 import {
@@ -55,8 +53,11 @@ import {
  type VaultWorkspaceSort,
  type VaultWorkspaceViewMode,
 } from "../services/vaultWorkspaceState"
-import { addGroupsToPending, addTagsToPending, createPendingVaultImport, inferVaultAssetKindFromFile, normalizeVaultTag, updatePendingVaultImport, type PendingVaultImport } from "../services/vaultImport"
+import { addGroupsToPending, addTagsToPending, createPendingVaultImport, inferVaultAssetKindFromFile, normalizeVaultTag, setProjectsOnPending, updatePendingVaultImport, type PendingVaultImport } from "../services/vaultImport"
 import { buildVaultTagOptions, resolveGroupAllowList } from "../services/vaultLibraryFilters"
+import { setVaultAssetGroup } from "../services/vaultAssetOrganization"
+import { materializePendingVaultImports } from "../services/vaultImportCommit"
+import { buildVaultGroupTree, getVaultGroupPath, listVaultGroups } from "../services/vaultGroups"
 import { extractVaultFileMetadata } from "../services/vaultFileMetadata"
 import { computeVaultFileHash } from "../services/vaultFileHash"
 import { extractVaultVideoThumbnail } from "../services/vaultVideoThumbnail"
@@ -92,21 +93,11 @@ import {
  listVaultSmartCollections,
  type VaultSmartCollection,
 } from "../services/vaultCollections"
-import {
- addAssetsToVaultCollection,
- assignVaultAssetsToGroups,
- createVaultBrandKit,
- createVaultCollection,
- deleteVaultCollection,
- listVaultCollections,
- removeAssetFromVaultCollection,
- renameVaultCollection,
- setVaultCollectionRole,
-} from "../services/vaultManualCollections"
 import { resolveVaultKeyboardCommand, resolveVaultTagHotkey } from "../services/vaultKeyboard"
 import { SubToolboxMediaInspector, SubToolboxMediaPlayer } from "../components/subtoolbox/SubToolboxMediaPrimitives"
 import { VaultAssetModule, type VaultAssetModuleKind, type VaultAssetModuleVariant } from "../components/subtoolbox/VaultAssetModule"
 import { useBrain } from "../context/useBrain"
+import { ViewTubeHandoffReceiver } from "../components/ViewTubeHandoffReceiver"
 import { initializeProjectContentIdentity } from "../services/projects/ProjectContentIdentityService"
 import {
  attachAssetToContentBuild,
@@ -170,14 +161,17 @@ import type { VaultAsset, VaultAssetKind } from "../types"
 import { resolveVaultMediaCapabilities, type VaultMediaKind } from "../features/vault-workbench/capabilities"
 import { VaultAdaptiveWorkbenchHost } from "../features/vault-workbench/VaultAdaptiveWorkbenchHost"
 import { inspectVaultAsset } from "../services/vaultInspection"
-import { acceptVaultMetadataSuggestions, evaluateVaultRights, proposeVaultMetadataSuggestions, type VaultMetadataSuggestion } from "../services/vaultReviewGovernance"
+import { evaluateVaultRights } from "../services/vaultReviewGovernance"
 import { fetchVaultServerCapabilities, UNCHECKED_VAULT_SERVER_CAPABILITIES, type VaultServerCapabilities } from "../services/vaultServerCapabilities"
-import { requestVaultTagSuggestions } from "../services/vaultIntelligenceClient"
 import { runVaultProxyDerivativeTask } from "../services/vaultVideoDerivative"
 import { compareVaultAssets } from "../services/vaultReviewGovernance"
 import { listVaultOperations } from "../services/vaultOperationLedger"
+import { VaultAiMediaActionBar } from "../components/vault/VaultAiMediaActionBar"
 import { VaultImageWorkbench } from "./vault/VaultImageWorkbench"
 import { VaultVideoWorkbench } from "./vault/VaultVideoWorkbench"
+import { VaultLibraryChrome } from "./vault/VaultLibraryChrome"
+import { VaultImportTray } from "./vault/VaultImportTray"
+import { VaultGroupBuilder } from "./vault/VaultGroupBuilder"
 
 const VAULT_MODULE_LABELS: Record<VaultWorkspaceModuleId, string> = {
  navigator: "Navigator",
@@ -303,8 +297,9 @@ const CreatorVaultOS: React.FC = () => {
  const [selectionAnchorId, setSelectionAnchorId] = useState<string | null>(null)
  const selectionShiftRef = useRef(false)
  const [pending, setPending] = useState<PendingVaultImport[]>([])
+ const [importTrayOpen, setImportTrayOpen] = useState(false)
  const [skipReview, setSkipReview] = useState(false)
- const [importProjectId, setImportProjectId] = useState("")
+ const [importProjectIds, setImportProjectIds] = useState<string[]>([])
  const [importTags, setImportTags] = useState<string[]>(["imported"])
  const [importGroupIds, setImportGroupIds] = useState<string[]>([])
  const [importTagDraft, setImportTagDraft] = useState("")
@@ -313,13 +308,13 @@ const CreatorVaultOS: React.FC = () => {
  const [tagEditMode, setTagEditMode] = useState(false)
  const [editingTagKey, setEditingTagKey] = useState<string | null>(null)
  const [bulkGroupIds, setBulkGroupIds] = useState<string[]>([])
+ const [bulkProjectIds, setBulkProjectIds] = useState<string[]>([])
  const [pendingSelectedIds, setPendingSelectedIds] = useState<string[]>([])
  const [importSummary, setImportSummary] = useState<string | null>(null)
  const pendingSourceFilesRef = useRef<Map<string, File>>(new Map())
  const [quickLookCurrent, setQuickLookCurrent] = useState(0)
  const [quickLookPlaying, setQuickLookPlaying] = useState(false)
  const [serverCapabilities, setServerCapabilities] = useState<VaultServerCapabilities>(UNCHECKED_VAULT_SERVER_CAPABILITIES)
- const [tagSuggestion, setTagSuggestion] = useState<{ assetId: string; proposal: VaultMetadataSuggestion | null; description: string; status: "idle" | "loading" | "ready" | "error"; message: string } | null>(null)
  useEffect(() => {
   let cancelled = false
   void fetchVaultServerCapabilities().then((capabilities) => { if (!cancelled) setServerCapabilities(capabilities) })
@@ -332,11 +327,8 @@ const CreatorVaultOS: React.FC = () => {
  const [compareReveal, setCompareReveal] = useState(50)
  const [smartCollectionName, setSmartCollectionName] = useState("")
  const [collectionRefresh, setCollectionRefresh] = useState(0)
- const [manualCollectionName, setManualCollectionName] = useState("")
- const [collectionRename, setCollectionRename] = useState("")
- const [manualCollectionRefresh, setManualCollectionRefresh] = useState(0)
- const [activeCollectionId, setActiveCollectionId] = useState<string | null>(null)
- const [targetCollectionId, setTargetCollectionId] = useState("")
+ const [targetGroupId, setTargetGroupId] = useState("")
+ const [groupRefresh, setGroupRefresh] = useState(0)
  const [taskRefresh, setTaskRefresh] = useState(0)
  const [showVaultTaskHistory, setShowVaultTaskHistory] = useState(false)
  const [inspectedTaskId, setInspectedTaskId] = useState<string | null>(null)
@@ -366,6 +358,16 @@ const CreatorVaultOS: React.FC = () => {
  const textEditorRef = useRef<HTMLDivElement | null>(null)
 
  const allAssets = useMemo(() => listVaultAssets(), [refreshTick])
+ const selectedAsset = useMemo(
+  () => allAssets.find((asset) => asset.id === selectedAssetIds[0]) || null,
+  [allAssets, selectedAssetIds],
+ )
+ const saveSelectedAssetGroup = () => {
+  if (!selectedAsset || !canMutateVaultAsset(selectedAsset, "metadata-edit")) return
+  setVaultAssetGroup(selectedAsset.id, targetGroupId.trim() || null)
+  setGroupRefresh((value) => value + 1)
+  setRefreshTick((value) => value + 1)
+ }
   const assetDeepLink = useMemo(
    () => resolveVaultAssetDeepLink({
     search: location.search,
@@ -382,34 +384,31 @@ const CreatorVaultOS: React.FC = () => {
   [allAssets],
  )
  const smartCollections = useMemo(() => listVaultSmartCollections(), [collectionRefresh])
- const manualCollections = useMemo(() => listVaultCollections(), [manualCollectionRefresh])
- const groupLegendOptions = useMemo(() => {
-  const liveIds = new Set(allAssets.map((asset) => asset.id))
-  const groupedIds = new Set(manualCollections.flatMap((group) => group.assetIds.filter((id) => liveIds.has(id))))
-  return [
-   ...manualCollections.map((group) => ({
-    value: group.id,
-    label: `${group.name.toUpperCase()} · ${group.assetIds.filter((id) => liveIds.has(id)).length}`,
-   })),
-   { value: "ungrouped", label: `UNGROUPED · ${allAssets.filter((asset) => !groupedIds.has(asset.id)).length}` },
-  ]
- }, [manualCollections, allAssets])
- const effectiveGroupIds = selectedGroupIds.length ? selectedGroupIds : activeCollectionId ? [activeCollectionId] : []
- const effectiveGroupIdsKey = effectiveGroupIds.join("|")
- const groupAllowList = useMemo(
-  () => resolveGroupAllowList(manualCollections, effectiveGroupIdsKey ? effectiveGroupIdsKey.split("|") : [], allAssets),
-  [manualCollections, effectiveGroupIdsKey, allAssets],
+ const organizationGroups = useMemo(() => buildVaultGroupTree(listVaultGroups()), [groupRefresh])
+ const selectedAssetGroupPath = useMemo(
+  () => selectedAsset ? getVaultGroupPath(selectedAsset.groupId || null, listVaultGroups()) : [],
+  [selectedAsset?.id, selectedAsset?.groupId, groupRefresh],
  )
  useEffect(() => {
-  const liveGroupIds = new Set(manualCollections.map((group) => group.id))
+  setTargetGroupId(selectedAsset?.groupId || "")
+ }, [selectedAsset?.id, selectedAsset?.groupId])
+ const effectiveGroupIds = selectedGroupIds
+ const effectiveGroupIdsKey = effectiveGroupIds.join("|")
+ const groupAllowList = useMemo(
+  () => resolveGroupAllowList(organizationGroups, effectiveGroupIdsKey ? effectiveGroupIdsKey.split("|") : [], allAssets),
+  [organizationGroups, effectiveGroupIdsKey, allAssets],
+ )
+ useEffect(() => {
+  const liveGroupIds = new Set(organizationGroups.map((group) => group.id))
   setSelectedGroupIds((current) => current.filter((id) => id === "ungrouped" || liveGroupIds.has(id)))
   setImportGroupIds((current) => current.filter((id) => liveGroupIds.has(id)))
   setBulkGroupIds((current) => current.filter((id) => liveGroupIds.has(id)))
- }, [manualCollections])
- const brandKit = useMemo(
-  () => manualCollections.find((collection) => collection.role === "brand-kit") || null,
-  [manualCollections],
- )
+ }, [organizationGroups])
+ useEffect(() => {
+  const liveProjectIds = new Set(brain.projects.map((project) => project.id))
+  setImportProjectIds((current) => current.filter((id) => liveProjectIds.has(id)))
+  setBulkProjectIds((current) => current.filter((id) => liveProjectIds.has(id)))
+ }, [brain.projects])
  const tasks = useMemo(() => listVaultTasks(), [taskRefresh])
  const activeVaultTasks = tasks.filter((task) => task.status === "queued" || task.status === "processing")
  const failedVaultTasks = tasks.filter((task) => task.status === "failed")
@@ -592,11 +591,6 @@ const CreatorVaultOS: React.FC = () => {
   filterMaxBytesMb,
  ].filter((value) => String(value).trim()).length
 
- const selectedAsset = useMemo(
-  () => allAssets.find((asset) => asset.id === selectedAssetIds[0]) || null,
-  [allAssets, selectedAssetIds],
- )
-
   useEffect(() => {
    if (assetDeepLink.status === "none") {
     setDeepLinkNotice(null)
@@ -688,12 +682,6 @@ const CreatorVaultOS: React.FC = () => {
    )).slice(0, 5)
    : [],
   [selectedAsset, refreshTick],
- )
- const selectedCollectionMemberships = useMemo(
-  () => selectedAsset
-   ? manualCollections.filter((collection) => collection.assetIds.includes(selectedAsset.id))
-   : [],
-  [selectedAsset, manualCollections],
  )
  const rightsLicense = selectedAsset ? String(selectedAsset.metadata?.license || "") : ""
  const rightsSource = selectedAsset ? String(selectedAsset.metadata?.rightsSource || selectedAsset.metadata?.sourceAttribution || "") : ""
@@ -903,73 +891,6 @@ const CreatorVaultOS: React.FC = () => {
   setCaptionLines([])
  }, [activeCaptionAsset?.id, captionSourceAsset?.id])
 
- const createManualCollection = () => {
-  const name = manualCollectionName.trim()
-  if (!name) return
-  const collection = createVaultCollection(name)
-  if (selectedAssetIds.length) addAssetsToVaultCollection(collection.id, selectedAssetIds)
-  setManualCollectionName("")
-  setActiveCollectionId(collection.id)
-  setTargetCollectionId(collection.id)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const addSelectionToCollection = () => {
-  if (!targetCollectionId || !selectedAssetIds.length) return
-  addAssetsToVaultCollection(targetCollectionId, selectedAssetIds)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const addSelectedAssetToCollection = () => {
-  if (!selectedAsset || !targetCollectionId) return
-  addAssetsToVaultCollection(targetCollectionId, [selectedAsset.id])
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const removeSelectedAssetFromCollection = (collectionId: string) => {
-  if (!selectedAsset) return
-  removeAssetFromVaultCollection(collectionId, selectedAsset.id)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const removeSelectedAssetFromActiveCollection = () => {
-  if (!activeCollectionId || !selectedAsset) return
-  removeAssetFromVaultCollection(activeCollectionId, selectedAsset.id)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const renameManualCollection = (id: string, nextName: string) => {
-  const updated = renameVaultCollection(id, nextName)
-  if (!updated) return
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const createBrandKitFromSelection = () => {
-  const kit = createVaultBrandKit(selectedAssetIds)
-  setActiveCollectionId(kit.id)
-  setTargetCollectionId(kit.id)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const makeBrandKit = (id: string) => {
-  setVaultCollectionRole(id, "brand-kit")
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const addSelectionToBrandKit = () => {
-  if (!brandKit || !selectedAssetIds.length) return
-  addAssetsToVaultCollection(brandKit.id, selectedAssetIds)
-  setManualCollectionRefresh((value) => value + 1)
- }
-
- const removeManualCollection = (id: string) => {
-  deleteVaultCollection(id)
-  if (activeCollectionId === id) setActiveCollectionId(null)
-  setSelectedGroupIds((current) => current.filter((groupId) => groupId !== id))
-  if (targetCollectionId === id) setTargetCollectionId("")
-  setManualCollectionRefresh((value) => value + 1)
- }
-
  const saveSmartCollection = () => {
   const name = smartCollectionName.trim()
   if (!name) return
@@ -1153,53 +1074,39 @@ const CreatorVaultOS: React.FC = () => {
 
  const createImportedRecords = (items: PendingVaultImport[], mode: "direct" | "staged") => {
   if (!items.length) return []
-  const created = createImportedVaultAssets(items.map((item) => ({
-   name: item.name,
-   kind: item.kind,
-   source: "imported" as const,
-   projectId: typeof item.metadata.projectId === "string" && brain.projects.some((project) => project.id === item.metadata.projectId) ? item.metadata.projectId : null,
-   projectName: brain.projects.find((project) => project.id === item.metadata.projectId)?.name || null,
-   toolId: "creator-vault-os",
-   generationId: null,
-   driveFileId: null,
-   folderId: null,
-   url: null,
-   previewUrl: item.previewUrl,
-   mimeType: item.mimeType,
-   tags: item.tags,
-   metadata: {
-    ...item.metadata,
-    byteSize: item.size,
-    ingestSource: "vault-import-station",
-    importMode: mode,
-   },
-  })))
-  const groupAssignments = new Map<string, string[]>()
-  items.forEach((item, index) => {
-   for (const groupId of item.groupIds || []) {
-    const ids = groupAssignments.get(groupId) || []
-    ids.push(created[index].id)
-    groupAssignments.set(groupId, ids)
-   }
+  const normalizedItems = items.map((item) => {
+   const metadataProjectCandidate = item.metadata.projectId
+   const metadataProjectId = typeof metadataProjectCandidate === "string"
+    && brain.projects.some((project) => project.id === metadataProjectCandidate)
+    ? metadataProjectCandidate
+    : null
+   const projectIds = Array.from(new Set((item.projectIds || []).filter((id) => brain.projects.some((project) => project.id === id))))
+   const projectId = item.projectId && brain.projects.some((project) => project.id === item.projectId)
+    ? item.projectId
+    : metadataProjectId || projectIds[0] || null
+   const normalizedProjectIds = Array.from(new Set([...projectIds, projectId].filter(Boolean).map(String)))
+   const projectName = brain.projects.find((project) => project.id === projectId)?.name || item.projectName || null
+   return { ...item, projectId, projectIds: normalizedProjectIds, projectName }
   })
-  assignVaultAssetsToGroups([...groupAssignments].map(([groupId, assetIds]) => ({ groupId, assetIds })))
-  if (groupAssignments.size) setManualCollectionRefresh((value) => value + 1)
-  return created
+  return materializePendingVaultImports(normalizedItems, mode, {
+   resolveProjectName: (id) => brain.projects.find((project) => project.id === id)?.name || null,
+  }).created
  }
-
  const createImportedRecord = (item: PendingVaultImport, mode: "direct" | "staged") =>
   createImportedRecords([item], mode)[0]
 
  const stageFiles = async (
-  files: FileList | null,
+  files: FileList | File[] | null,
   forcedTags: string[] = [],
-  overrides: { tags?: string[]; groupIds?: string[]; projectId?: string | null; projectName?: string | null } = {},
+  overrides: { tags?: string[]; groupId?: string | null; groupIds?: string[]; projectId?: string | null; projectIds?: string[]; projectName?: string | null } = {},
  ) => {
   if (!files?.length) return
   const filesToStage = Array.from(files)
   const initialTags = Array.from(new Set([...(overrides.tags ?? importTags), ...forcedTags]))
   const groupsForStage = overrides.groupIds ?? importGroupIds
-  const projectForStageId = overrides.projectId ?? (importProjectId || null)
+  const projectForStageIds = Array.from(new Set(overrides.projectIds ?? (overrides.projectId ? [overrides.projectId] : importProjectIds)))
+   .filter((id) => brain.projects.some((project) => project.id === id))
+  const projectForStageId = projectForStageIds[0] || null
   const projectForStage = overrides.projectName ?? brain.projects.find((project) => project.id === projectForStageId)?.name ?? null
   setImportSummary(null)
   const prepared = await Promise.all(filesToStage.map(async (file) => {
@@ -1285,8 +1192,14 @@ const CreatorVaultOS: React.FC = () => {
      },
      previewUrl,
      detectedKind,
+     {
+      groupId: groupsForStage[0] || null,
+      projectId: projectForStageId,
+      projectName: projectForStage,
+      projectIds: projectForStageIds,
+     },
     )
-    return { ...pendingItem, groupIds: [...groupsForStage] }
+    return { ...pendingItem, groupId: groupsForStage[0] || null, groupIds: groupsForStage.slice(0, 1) }
    } catch (error) {
     updateVaultTask(task.id, {
      status: "failed",
@@ -1295,7 +1208,24 @@ const CreatorVaultOS: React.FC = () => {
     })
     setTaskRefresh((value) => value + 1)
     const errorMessage = error instanceof Error ? error.message : "Preflight failed."
-    return { ...createPendingVaultImport(file, initialTags, crypto.randomUUID(), { projectId: projectForStageId, projectName: projectForStage, preflightError: errorMessage }, null, detectedKind), groupIds: [...groupsForStage] }
+    return {
+      ...createPendingVaultImport(
+       file,
+       initialTags,
+       crypto.randomUUID(),
+       { projectId: projectForStageId, projectName: projectForStage, preflightError: errorMessage },
+       null,
+       detectedKind,
+       {
+        groupId: groupsForStage[0] || null,
+        projectId: projectForStageId,
+        projectName: projectForStage,
+        projectIds: projectForStageIds,
+       },
+      ),
+      groupId: groupsForStage[0] || null,
+      groupIds: groupsForStage.slice(0, 1),
+     }
    }
   }))
   prepared.forEach((item, index) => pendingSourceFilesRef.current.set(item.id, filesToStage[index]))
@@ -1346,11 +1276,6 @@ const CreatorVaultOS: React.FC = () => {
   setRefreshTick((value) => value + 1)
  }
 
- const renameActiveCollection = () => {
-  if (!activeCollectionId || !collectionRename.trim()) return
-  renameManualCollection(activeCollectionId, collectionRename.trim())
-  setCollectionRename("")
- }
 
  const openSelectedQuickLook = () => {
   if (!selectedAsset) return
@@ -1640,41 +1565,6 @@ const CreatorVaultOS: React.FC = () => {
    projectId: project.id,
    projectName: project.name,
   })
-  setRefreshTick((value) => value + 1)
- }
-
- const suggestTagsForAsset = async (asset: VaultAsset) => {
-  setTagSuggestion({ assetId: asset.id, proposal: null, description: "", status: "loading", message: "Requesting tag suggestions…" })
-  try {
-   const response = await requestVaultTagSuggestions(asset)
-   const proposal = proposeVaultMetadataSuggestions(asset, {
-    tags: response.tags.filter((tag) => !(asset.tags || []).includes(tag)),
-    metadata: response.description ? { aiDescription: response.description, aiDescriptionSource: response.source } : {},
-   })
-   setTagSuggestion({
-    assetId: asset.id,
-    proposal,
-    description: response.description,
-    status: "ready",
-    message: proposal.tags.length ? "Review the proposal. Nothing is applied until you accept it." : "No new tags were suggested for this asset.",
-   })
-  } catch (error) {
-   setTagSuggestion({ assetId: asset.id, proposal: null, description: "", status: "error", message: error instanceof Error ? error.message : "Tag suggestion failed." })
-  }
- }
-
- const acceptTagSuggestion = (asset: VaultAsset) => {
-  if (!tagSuggestion?.proposal || tagSuggestion.assetId !== asset.id) return
-  const result = acceptVaultMetadataSuggestions(asset, tagSuggestion.proposal)
-  if (!result.accepted) {
-   setTagSuggestion({ ...tagSuggestion, status: "error", message: result.reason || "The suggestion could not be applied." })
-   return
-  }
-  updateVaultAsset(asset.id, {
-   tags: result.asset.tags,
-   metadata: { ...(result.asset.metadata || {}), aiSuggestionAcceptedAt: Date.now() },
-  })
-  setTagSuggestion(null)
   setRefreshTick((value) => value + 1)
  }
 
@@ -1970,14 +1860,17 @@ const CreatorVaultOS: React.FC = () => {
  }
 
  const applyPendingTagsAndGroups = (ids: string[] | null) => {
-  if (!bulkTagDraft.trim() && !bulkGroupIds.length) return
-  setPending((current) => addGroupsToPending(
-   addTagsToPending(current, ids, bulkTagDraft.trim() ? [bulkTagDraft.trim()] : []),
-   ids,
-   bulkGroupIds,
-  ))
+  if (!bulkTagDraft.trim() && !bulkGroupIds.length && !bulkProjectIds.length) return
+  const projectName = brain.projects.find((project) => project.id === bulkProjectIds[0])?.name || null
+  setPending((current) => {
+   let next = addTagsToPending(current, ids, bulkTagDraft.trim() ? [bulkTagDraft.trim()] : [])
+   if (bulkGroupIds.length) next = addGroupsToPending(next, ids, bulkGroupIds)
+   if (bulkProjectIds.length) next = setProjectsOnPending(next, ids, bulkProjectIds, projectName)
+   return next
+  })
   if (ids) setPendingSelectedIds([])
   setBulkTagDraft("")
+  setBulkProjectIds([])
  }
 
  const rejectPending = (id: string) => {
@@ -2003,11 +1896,13 @@ const CreatorVaultOS: React.FC = () => {
   pendingSourceFilesRef.current.delete(item.id)
   setPending((current) => current.filter((candidate) => candidate.id !== item.id))
   setPendingSelectedIds((current) => current.filter((id) => id !== item.id))
-  void stageFiles([file] as unknown as FileList, item.tags, {
+  void stageFiles([file], item.tags, {
    tags: item.tags,
-   groupIds: item.groupIds,
-   projectId: typeof item.metadata.projectId === "string" ? item.metadata.projectId : null,
-   projectName: typeof item.metadata.projectName === "string" ? item.metadata.projectName : null,
+   groupId: item.groupId,
+   groupIds: item.groupId ? [item.groupId] : item.groupIds.slice(0, 1),
+   projectId: item.projectId,
+   projectIds: item.projectIds,
+   projectName: item.projectName,
   })
  }
 
@@ -2024,6 +1919,7 @@ const CreatorVaultOS: React.FC = () => {
    className={density === "compact"
    ? "mx-auto flex w-full max-w-[1800px] min-w-0 flex-col gap-2 overflow-x-hidden p-2 sm:p-3 lg:p-4"
    : "mx-auto flex w-full max-w-[1800px] min-w-0 flex-col gap-4 overflow-x-hidden p-3 sm:p-4 lg:p-6"}>
+   <ViewTubeHandoffReceiver targetToolId="vault" />
    <Toolbox
     title="ViewTube Vault"
     subtitle="Canonical creator assets, intake, organization, inspection, and cross-tool reuse."
@@ -2123,110 +2019,90 @@ const CreatorVaultOS: React.FC = () => {
      </div>
     ) : null}
 
+    <div className="mb-2 flex justify-end" data-vault-workspace-settings-entry>
+     <StudioButton type="button" sizeVariant="compact" tone="neutral" aria-label="Open workspace layout settings" aria-expanded={workspaceSettingsOpen} onClick={() => setWorkspaceSettingsOpen(true)}>
+      <Filter size={14} aria-hidden="true" /> Workspace Layout
+     </StudioButton>
+    </div>
+    <VaultLibraryChrome
+     query={query}
+     onQueryChange={setQuery}
+     searchInputRef={searchInputRef}
+     importTrayOpen={importTrayOpen}
+     onToggleImportTray={() => setImportTrayOpen((open) => !open)}
+     availableTags={availableTags}
+     selectedTags={selectedTags}
+     onSelectedTagsChange={setSelectedTags}
+     tagDraft={tagDraft}
+     onTagDraftChange={setTagDraft}
+     editingTagKey={editingTagKey}
+     onEditingTagKeyChange={setEditingTagKey}
+     tagEditMode={tagEditMode}
+     onTagEditModeChange={setTagEditMode}
+     onCommitTagDraft={commitTagDraft}
+     tagMatch={tagMatch}
+     onTagMatchChange={setTagMatch}
+     selectedAssetCount={selectedAssetIds.length}
+     onApplySelectedTags={applySelectedTagsToAssets}
+     explorerProject={explorerProject}
+     onExplorerProjectChange={setExplorerProject}
+     allAssetCount={allAssets.length}
+     unassignedProjectCount={explorerGroups.unassignedCount}
+     projects={explorerGroups.projects}
+     filterKind={filterKind}
+     onFilterKindChange={setFilterKind}
+    />
+
+    <VaultImportTray
+     open={importTrayOpen}
+     onClose={() => setImportTrayOpen(false)}
+     projects={brain.projects}
+     groups={organizationGroups}
+     pending={pending}
+     pendingSelectedIds={pendingSelectedIds}
+     onPendingSelectedIdsChange={setPendingSelectedIds}
+     stageFiles={stageFiles}
+     importProjectIds={importProjectIds}
+     onImportProjectIdsChange={setImportProjectIds}
+     importGroupIds={importGroupIds}
+     onImportGroupIdsChange={setImportGroupIds}
+     skipReview={skipReview}
+     onSkipReviewChange={setSkipReview}
+     coreTags={[...CORE_TAGS]}
+     importTags={importTags}
+     onToggleImportTag={toggleImportTag}
+     importTagDraft={importTagDraft}
+     onImportTagDraftChange={setImportTagDraft}
+     ingestAll={ingestAll}
+     importSummary={importSummary}
+     bulkTagDraft={bulkTagDraft}
+     onBulkTagDraftChange={setBulkTagDraft}
+     bulkGroupIds={bulkGroupIds}
+     onBulkGroupIdsChange={setBulkGroupIds}
+     bulkProjectIds={bulkProjectIds}
+     onBulkProjectIdsChange={setBulkProjectIds}
+     applyPendingTagsAndGroups={applyPendingTagsAndGroups}
+     patchPending={patchPending}
+     togglePendingTag={togglePendingTag}
+     addPendingTag={addPendingTag}
+     canRetryPending={(id) => pendingSourceFilesRef.current.has(id)}
+     retryPendingPreflight={retryPendingPreflight}
+     resolvePendingDuplicate={resolvePendingDuplicate}
+     ingestOne={ingestOne}
+     rejectPending={rejectPending}
+    />
+
     <div className={density === "compact"
-     ? "grid grid-cols-1 gap-2 xl:grid-cols-[minmax(220px,0.72fr)_minmax(0,2.1fr)_minmax(260px,0.9fr)]"
-     : "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(220px,0.72fr)_minmax(0,2.1fr)_minmax(260px,0.9fr)]"} data-vault-layout-grid>
+     ? "grid grid-cols-1 gap-2 xl:grid-cols-[minmax(240px,0.8fr)_minmax(0,2.4fr)_minmax(260px,0.9fr)]"
+     : "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(240px,0.8fr)_minmax(0,2.4fr)_minmax(260px,0.9fr)]"} data-vault-layout-grid>
      <div className="flex min-w-0 flex-col gap-4">
-      <section aria-label="Vault library toolbar" className="flex flex-col gap-2">
-       <div data-vault-search-row className="flex min-w-0 items-center gap-2">
-        <div className="min-w-0 flex-1">
-         <StudioDoubleSplitTextInput
-          split="double"
-          sizeVariant="standard"
-          ref={searchInputRef}
-          value={query}
-          onValueChange={setQuery}
-          placeholder="Search…"
-          aria-label="Search Vault assets"
-          data-vault-search-field
-          leftIcon={<Search size={15} aria-hidden="true" />}
-          leftIconLabel="Search Vault assets"
-          rightIcon={<X size={15} aria-hidden="true" />}
-          rightIconLabel="Clear Vault search"
-          onRightIconClick={() => setQuery("")}
-         />
-        </div>
-        <StudioButton type="button" sizeVariant="compact" tone="neutral" aria-label="Open workspace layout settings" aria-expanded={workspaceSettingsOpen} onClick={() => setWorkspaceSettingsOpen(true)}>
-         <Filter size={14} aria-hidden="true" /> Settings
-        </StudioButton>
-       </div>
-       <div data-vault-tags-module>
-       <SubToolbox
-        title="Tags"
-        icon={<Tag />}
-        paletteIndex={3}
-        isOpenInitial
-        persistenceId="vault-tag-filter-module"
-       >
-        <div className="flex flex-col gap-2" data-vt-studio-tag-edit-mode={tagEditMode ? "true" : "false"}>
-         <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1" data-vault-tag-entry>
-          <StudioTextInput sizeVariant="standard" value={tagDraft} onChange={(event) => setTagDraft(event.target.value)} placeholder="ADD TAG" aria-label="New tag name" />
-          <StudioButton type="button" sizeVariant="compact" tone="accent" onClick={commitTagDraft} disabled={!tagDraft.trim()}>{editingTagKey ? "Save tag" : "Add tag"}</StudioButton>
-          <StudioButton type="button" sizeVariant="compact" tone="neutral" onClick={() => { setTagEditMode((editing) => !editing); setEditingTagKey(null); setTagDraft("") }}>{tagEditMode ? "Done" : "Edit tags"}</StudioButton>
-         </div>
-         <div className="flex flex-wrap gap-1">
-          {availableTags.map((tag) => {
-           const key = normalizeVaultTag(tag)
-           const selected = selectedTags.includes(key)
-           return (
-            <StudioSpectrumTag
-             key={key}
-             label={tag}
-             spectrumKey={tag}
-             size="20px"
-             selected={selected}
-             ariaLabel={tagEditMode ? `Edit tag ${tag}` : `Select tag ${tag}`}
-             onClick={() => {
-              if (tagEditMode) {
-               setEditingTagKey(key)
-               setTagDraft(tag)
-               return
-              }
-              setSelectedTags((current) => current.includes(key)
-               ? current.filter((value) => value !== key)
-               : [...current, key])
-             }}
-            />
-           )
-          })}
-          <StudioSpectrumTag
-           label="UNTAGGED"
-           spectrumKey="untagged"
-           size="20px"
-           selected={selectedTags.includes("__untagged__")}
-           ariaLabel="Select untagged assets"
-           onClick={() => setSelectedTags((current) => current.includes("__untagged__")
-            ? current.filter((value) => value !== "__untagged__")
-            : [...current, "__untagged__"])}
-          />
-         </div>
-         <div className="flex items-center justify-between gap-2 border-t border-current/30 pt-2">
-          <span className="text-[10px] font-black uppercase opacity-65">Match tags</span>
-          <SubToolboxSegmentedToggle
-           level="l1"
-           ariaLabel="Tag filter matching mode"
-           value={tagMatch}
-           onValueChange={(value) => setTagMatch(value as "any" | "all")}
-           options={[{ value: "any", label: "ANY" }, { value: "all", label: "ALL" }]}
-          />
-         </div>
-         <div className="flex items-center justify-between gap-2 border-t-2 border-current pt-2" data-vault-apply-tags>
-          <span className="text-[10px] font-black uppercase opacity-65">{selectedAssetIds.length} assets · {selectedTags.length} tags selected</span>
-          <SubToolboxInnerActionButton
-           label="Apply tags to selected assets"
-           tone="green"
-           onClick={applySelectedTagsToAssets}
-           disabled={!selectedAssetIds.length || !selectedTags.length}
-          />
-         </div>
-        </div>
-       </SubToolbox>
-       </div>
+      <section aria-label="Vault library organization controls" className="flex flex-col gap-2">
+
        <div data-vault-toolbar-secondary className="grid grid-cols-2 items-start gap-2 xl:grid-cols-1">
         <div className="min-w-0">
         <button
          type="button"
-         aria-label="Open Vault filters"
+         aria-label="Open more Vault filters"
          aria-expanded={libraryFiltersOpen}
          className="min-h-9 rounded-md border-2 border-current px-3 text-xs font-black uppercase"
          onClick={() => {
@@ -2234,23 +2110,21 @@ const CreatorVaultOS: React.FC = () => {
           setLibraryFiltersOpen((open) => !open)
          }}
         >
-         Filters
+         More Filters
         </button>
         </div>
-        <div data-vault-group-tag-filters className="grid min-w-0 grid-cols-1 gap-2">
-         <StudioLegendMultiDropdown
-          className="vault-sort-state-view-dropdown"
-          sizeVariant="compact"
-          label="Groups"
-          accessibleLabel="Filter assets by groups"
-          selectionMode="multiple"
-          value={selectedGroupIds.length ? selectedGroupIds : activeCollectionId ? [activeCollectionId] : []}
-          onChange={(values) => { setActiveCollectionId(null); setSelectedGroupIds(values) }}
-          placeholder="ALL GROUPS"
-          clearLabel="SHOW ALL"
-          options={groupLegendOptions}
-         />
-        </div>
+        <VaultGroupBuilder
+         className="flex min-w-0 flex-col gap-2 border-2 border-current p-2"
+         selectedAssetIds={selectedAssetIds}
+         selectedGroupIds={selectedGroupIds}
+         refreshToken={refreshTick}
+         onSelectGroup={setSelectedGroupIds}
+         onSetExplorerProject={setExplorerProject}
+         onChanged={() => {
+          setGroupRefresh((value) => value + 1)
+          setRefreshTick((value) => value + 1)
+         }}
+        />
         <div data-vault-sort-state-view-stack className="grid min-w-0 grid-cols-1 gap-2">
         <StudioLegendMultiDropdown
          className="vault-sort-state-view-dropdown"
@@ -2320,22 +2194,7 @@ const CreatorVaultOS: React.FC = () => {
         />
         </div>
        </div>
-       <div className="vault-media-type-filter-row" data-vault-media-type-filter>
-        <StudioSegmentedButton
-         className="vault-media-type-filter"
-         sizeVariant="standard"
-         ariaLabel="Vault media type"
-         value={filterKind}
-         onValueChange={(value) => setFilterKind(value as "all" | VaultAssetKind)}
-         options={[
-          { value: "all", label: "ALL" },
-          { value: "video", label: "VIDEO" },
-          { value: "image", label: "IMAGE" },
-          { value: "audio", label: "AUDIO" },
-          { value: "document", label: "DOCS" },
-         ]}
-        />
-       </div>
+
       </section>
 
       {selectedTags.length > 0 || effectiveGroupIds.length > 0 || source !== "all" || filterKind !== "all" || special !== "active" || healthIssue !== null || explorerProject !== "all" || filterLifecycle !== "all" || filterOrientation !== "all" || filterMimeType.trim() || advancedFilterCount ? (
@@ -2351,10 +2210,10 @@ const CreatorVaultOS: React.FC = () => {
          </button>
         ))}
         {effectiveGroupIds.map((groupId) => {
-         const group = manualCollections.find((item) => item.id === groupId)
+         const group = organizationGroups.find((item) => item.id === groupId)
          const label = group?.name || (groupId === "ungrouped" ? "Ungrouped" : groupId)
          return (
-          <button key={groupId} type="button" onClick={() => { setSelectedGroupIds((current) => current.filter((id) => id !== groupId)); if (activeCollectionId === groupId) setActiveCollectionId(null) }} aria-label={`Clear group filter ${label}`}>
+          <button key={groupId} type="button" onClick={() => setSelectedGroupIds((current) => current.filter((id) => id !== groupId))} aria-label={`Clear group filter ${label}`}>
            <StudioSpectrumTag label={`GROUP · ${label} ×`} spectrumKey={groupId} />
           </button>
          )
@@ -2408,7 +2267,6 @@ const CreatorVaultOS: React.FC = () => {
           setSelectedTags([])
           setSelectedGroupIds([])
           setTagMatch("any")
-          setActiveCollectionId(null)
           setSource("all")
           setFilterKind("all")
           setSpecial("active")
@@ -2445,33 +2303,10 @@ const CreatorVaultOS: React.FC = () => {
         className="fixed inset-x-2 bottom-2 z-50 max-h-[70vh] overflow-y-auto rounded-lg border-[3px] border-current bg-white p-3 shadow-[4px_4px_0_currentColor] xl:static xl:max-h-none xl:overflow-visible"
        >
         <div className="mb-2 flex items-center justify-between gap-2">
-         <div className="text-xs font-black uppercase">Projects & Smart Collections</div>
+         <div className="text-xs font-black uppercase">Smart Collections</div>
          <button type="button" aria-label="Close library navigation" className="min-h-11 rounded-md border-2 border-current px-3 text-xs font-black uppercase xl:hidden" onClick={() => setLibraryNavigationOpen(false)}>Done</button>
         </div>
         <div className="flex flex-wrap gap-2">
-         <SubToolboxInnerActionButton
-          label={`All Assets · ${allAssets.length}`}
-          iconName="collection"
-          tone={explorerProject === "all" && !activeCollectionId ? "pink" : "cyan"}
-          onClick={() => { setActiveCollectionId(null); setSelectedGroupIds([]); setExplorerProject("all") }}
-         />
-         {explorerGroups.unassignedCount ? (
-          <SubToolboxInnerActionButton
-           label={`Unassigned · ${explorerGroups.unassignedCount}`}
-           iconName="collection"
-           tone={explorerProject === "unassigned" ? "pink" : "cyan"}
-           onClick={() => { setActiveCollectionId(null); setSelectedGroupIds([]); setExplorerProject("unassigned") }}
-          />
-         ) : null}
-         {explorerGroups.projects.map((project) => (
-          <SubToolboxInnerActionButton
-           key={project.name}
-           label={`${project.name} · ${project.count}`}
-           iconName="collection"
-           tone={explorerProject === project.name ? "pink" : "cyan"}
-           onClick={() => { setActiveCollectionId(null); setSelectedGroupIds([]); setExplorerProject(project.name) }}
-          />
-         ))}
          {smartCollections.map((collection) => (
           <SubToolboxInnerActionButton
            key={collection.id}
@@ -2492,7 +2327,7 @@ const CreatorVaultOS: React.FC = () => {
         className="fixed inset-x-2 bottom-2 z-50 max-h-[70vh] overflow-y-auto rounded-lg border-[3px] border-current bg-white p-3 shadow-[4px_4px_0_currentColor] xl:static xl:max-h-none xl:overflow-visible"
        >
         <div className="mb-2 flex items-center justify-between gap-2">
-         <div className="text-xs font-black uppercase">Filters</div>
+         <div className="text-xs font-black uppercase">More Filters</div>
          <button type="button" aria-label="Close Vault filters" className="min-h-11 rounded-md border-2 border-current px-3 text-xs font-black uppercase xl:hidden" onClick={() => setLibraryFiltersOpen(false)}>Done</button>
         </div>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -2981,257 +2816,7 @@ const CreatorVaultOS: React.FC = () => {
        </div>
       </SubToolbox>
 
-      <SubToolbox
-       style={moduleStyle("import-tags" as VaultWorkspaceModuleId)}
-       title="Import & Tags"
-       subtitle="Stage files, apply tags and groups, then add them to the asset library"
-       icon={<UploadCloud />}
-       paletteIndex={11}
-       isOpenInitial={false}
-       persistenceId="vault-import-tags"
-      >
-       <div className="flex flex-col gap-4">
-        <div className="text-xs font-black uppercase opacity-60">Import Station</div>
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.1fr)_minmax(260px,0.9fr)]">
-         <StudioUploadFrame
-          sizeVariant="standard"
-          multiple
-          aria-label="Vault asset import"
-          prompt="Drop or choose files · file types are detected automatically"
-          onFilesChange={(files) => { void stageFiles(files) }}
-         />
-         <div className="flex min-w-0 flex-col gap-3">
-          <SubToolboxSelect
-           value={importProjectId}
-           onChange={(event) => setImportProjectId(event.target.value)}
-           aria-label="Assign imported assets to a project"
-          >
-           <option value="">NO PROJECT</option>
-           {brain.projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </SubToolboxSelect>
-          <StudioLegendMultiDropdown
-           className="vault-sort-state-view-dropdown"
-           sizeVariant="compact"
-           label="Default groups"
-           accessibleLabel="Groups assigned to newly staged assets"
-           selectionMode="multiple"
-           value={importGroupIds}
-           onChange={setImportGroupIds}
-           placeholder="NO GROUPS"
-           clearLabel="CLEAR GROUPS"
-           options={manualCollections.map((group) => ({
-            value: group.id,
-            label: group.name.toUpperCase(),
-           }))}
-          />
-          <label className="flex items-center gap-2 border border-current/30 px-3 py-2 text-[10px] font-black uppercase">
-           <input type="checkbox" checked={skipReview} onChange={(event) => setSkipReview(event.target.checked)} />
-           Skip review for unique files
-          </label>
-          <div>
-           <div className="mb-2 text-xs font-black uppercase tracking-wide">Default import tags</div>
-           <div className="flex flex-wrap gap-2">
-            {CORE_TAGS.map((tag) => {
-             const selected = importTags.some((value) => normalizeVaultTag(value) === normalizeVaultTag(tag))
-             return (
-              <button
-               key={tag}
-               type="button"
-               aria-pressed={selected}
-               aria-label={`Zone Tag import ${tag}. Drop files here to stage with this tag.`}
-               onClick={() => toggleImportTag(tag)}
-               onDragOver={(event) => { if (event.dataTransfer?.types?.includes("Files")) event.preventDefault() }}
-               onDrop={(event) => {
-                if (!event.dataTransfer?.files?.length) return
-                event.preventDefault()
-                event.stopPropagation()
-                void stageFiles(event.dataTransfer.files, [tag])
-               }}
-               className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-              >
-               <StudioSpectrumTag label={selected ? `× ${tag}` : `+ ${tag}`} spectrumKey={tag} />
-              </button>
-             )
-            })}
-           </div>
-           <div className="mt-2 flex gap-2">
-            <StandardInput
-             value={importTagDraft}
-             onChange={(event) => setImportTagDraft(event.target.value)}
-             onKeyDown={(event) => {
-              if (event.key !== "Enter") return
-              event.preventDefault()
-              toggleImportTag(importTagDraft.trim())
-              setImportTagDraft("")
-             }}
-             placeholder="Add custom default tag · Enter"
-             aria-label="Custom default import tag"
-            />
-           </div>
-          </div>
-          <SubToolboxInnerActionButton
-           label={pending.length ? `Ingest All (${pending.length})` : "Ingest All"}
-           iconName="database"
-           tone="green"
-           onClick={ingestAll}
-           disabled={!pending.some((item) => !item.metadata.duplicateAssetId && !item.metadata.preflightError)}
-          />
-         </div>
-        </div>
 
-        {importSummary ? <StudioTextBox size="standard" role="status" aria-live="polite">{importSummary}</StudioTextBox> : null}
-        {pending.length ? (
-         <section aria-label="Staged import bulk actions" className="flex flex-col gap-3 border-2 border-current p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-           <div className="text-xs font-black uppercase">Staging tray · {pending.length} files</div>
-           <div className="text-[10px] font-bold uppercase opacity-65">{pendingSelectedIds.length} selected</div>
-          </div>
-          <div className="grid grid-cols-1 gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.8fr)_auto_auto]">
-           <StandardInput
-            value={bulkTagDraft}
-            onChange={(event) => setBulkTagDraft(event.target.value)}
-            placeholder="Tag to apply"
-            aria-label="Bulk staged asset tag"
-           />
-           <StudioLegendMultiDropdown
-            className="vault-sort-state-view-dropdown"
-            sizeVariant="compact"
-            label="Groups to apply"
-            accessibleLabel="Groups to apply to staged assets"
-            selectionMode="multiple"
-            value={bulkGroupIds}
-            onChange={setBulkGroupIds}
-            placeholder="NO GROUPS"
-            clearLabel="CLEAR GROUPS"
-            options={manualCollections.map((group) => ({ value: group.id, label: group.name.toUpperCase() }))}
-           />
-           <SubToolboxInnerActionButton
-            label="Apply to all"
-            iconName="checklist"
-            tone="cyan"
-            onClick={() => applyPendingTagsAndGroups(null)}
-            disabled={!bulkTagDraft.trim() && !bulkGroupIds.length}
-           />
-           <SubToolboxInnerActionButton
-            label={`Apply to ${pendingSelectedIds.length} selected`}
-            iconName="checklist"
-            tone="green"
-            onClick={() => applyPendingTagsAndGroups(pendingSelectedIds)}
-            disabled={!pendingSelectedIds.length || (!bulkTagDraft.trim() && !bulkGroupIds.length)}
-           />
-          </div>
-         </section>
-        ) : null}
-
-        <div className="flex flex-col gap-2">
-         {pending.length ? pending.map((item) => {
-          const selected = pendingSelectedIds.includes(item.id)
-          const groupLabels = item.groupIds.map((id) => manualCollections.find((group) => group.id === id)?.name || "Deleted group")
-          return (
-           <div key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border border-current/30 p-3">
-            <div className="min-w-0 flex flex-col gap-2">
-             <label className="flex items-center gap-2 text-[10px] font-black uppercase">
-              <input
-               type="checkbox"
-               checked={selected}
-               onChange={(event) => setPendingSelectedIds((current) => event.target.checked
-                ? [...current, item.id]
-                : current.filter((id) => id !== item.id))}
-              />
-              Select this asset
-             </label>
-             {item.previewUrl ? (
-              <SubToolboxMediaInspector
-               level="l1"
-               title="Staged Preview"
-               poster={item.previewUrl}
-               items={[
-                { label: "TYPE", value: item.kind.toUpperCase() },
-                { label: "STATUS", value: item.metadata.preflightError ? "FAILED" : item.metadata.duplicateAssetId ? "DUPLICATE REVIEW" : "READY" },
-               ]}
-              />
-             ) : null}
-             <StandardInput
-              value={item.name}
-              onChange={(event) => patchPending(item.id, { name: event.target.value })}
-              aria-label={`Pending asset name ${item.name}`}
-             />
-             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex w-fit items-center gap-2 border border-current/30 px-2 py-1 text-[10px] font-black uppercase tracking-wide">
-               DETECTED TYPE · {item.kind}
-              </div>
-              <div className="inline-flex w-fit items-center border border-current/30 px-2 py-1 text-[10px] font-black uppercase tracking-wide">
-               {item.metadata.preflightError ? "FAILED" : item.metadata.duplicateAssetId ? "DUPLICATE" : "READY"}
-              </div>
-             </div>
-             <div>
-              <div className="mb-2 text-[10px] font-black uppercase opacity-60">Pending tags for {item.name}</div>
-              <div className="mb-2 flex flex-wrap gap-1">
-               {item.tags.map((tag) => (
-                <button key={tag} type="button" aria-label={`Remove pending tag ${tag}`} onClick={() => togglePendingTag(item.id, tag)}>
-                 <StudioSpectrumTag label={`× ${tag}`} spectrumKey={tag} />
-                </button>
-               ))}
-              </div>
-              <SubToolboxInput
-               placeholder="+ TAG"
-               aria-label={`Pending tags for ${item.name}`}
-               onKeyDown={(event) => {
-                if (event.key !== "Enter") return
-                event.preventDefault()
-                addPendingTag(item.id, event.currentTarget.value)
-                event.currentTarget.value = ""
-               }}
-              />
-             </div>
-             <StudioLegendMultiDropdown
-              className="vault-sort-state-view-dropdown"
-              sizeVariant="compact"
-              label="Groups"
-              accessibleLabel={`Groups assigned to ${item.name}`}
-              selectionMode="multiple"
-              value={item.groupIds.filter((id) => manualCollections.some((group) => group.id === id))}
-              onChange={(values) => patchPending(item.id, { groupIds: values })}
-              placeholder="NO GROUPS"
-              clearLabel="CLEAR GROUPS"
-              options={manualCollections.map((group) => ({ value: group.id, label: group.name.toUpperCase() }))}
-             />
-             {groupLabels.some((label) => label === "Deleted group") ? <StudioTextBox size="standard" role="status">A selected group was deleted. It will be skipped when this asset is imported.</StudioTextBox> : null}
-             {groupLabels.length ? (
-              <div className="flex flex-wrap gap-1" aria-label={`Groups assigned to ${item.name}`}>
-               {groupLabels.map((label, index) => <StudioSpectrumTag key={`${item.groupIds[index]}-${label}`} label={`GROUP · ${label}`} spectrumKey={label} />)}
-              </div>
-             ) : null}
-             {item.metadata.preflightError ? (
-              <>
-               <StudioTextBox size="standard" role="alert" aria-live="assertive">{String(item.metadata.preflightError)}</StudioTextBox>
-               <SubToolboxInnerActionButton label="Retry preflight" iconName="refresh-cw" tone="yellow" onClick={() => retryPendingPreflight(item)} disabled={!pendingSourceFilesRef.current.has(item.id)} />
-              </>
-             ) : null}
-             {item.metadata.duplicateAssetId ? (
-              <>
-               <StudioTextBox size="standard" role="status" aria-live="polite">{`Exact duplicate of ${String(item.metadata.duplicateAssetName || "an existing Vault asset")}. Review before ingesting.`}</StudioTextBox>
-               <SubToolboxInnerActionButton label="Use Existing Duplicate" iconName="link" tone="purple" onClick={() => resolvePendingDuplicate(item)} />
-              </>
-             ) : null}
-             <div className="text-xs font-bold opacity-60">
-              {(item.size / 1024 / 1024).toFixed(2)} MB
-              {typeof item.metadata.width === "number" && typeof item.metadata.height === "number" ? ` · ${item.metadata.width}×${item.metadata.height}` : ""}
-              {typeof item.metadata.durationSeconds === "number" ? ` · ${Number(item.metadata.durationSeconds).toFixed(1)}s` : ""}
-             </div>
-            </div>
-            <div className="grid grid-cols-1 gap-2">
-             <SubToolboxInnerActionButton label="Ingest" iconName="plus" tone="cyan" onClick={() => ingestOne(item)} disabled={Boolean(item.metadata.duplicateAssetId || item.metadata.preflightError)} />
-             <SubToolboxInnerActionButton label="Reject" iconName="x" tone="pink" onClick={() => rejectPending(item.id)} />
-            </div>
-           </div>
-          )
-         }) : (
-          <StudioTextBox size="standard" role="status" aria-live="polite">{"Import Station is ready for a batch."}</StudioTextBox>
-         )}
-        </div>
-       </div>
-      </SubToolbox>
 
       <div ref={textEditorRef} tabIndex={-1} data-vault-text-editor-module style={moduleStyle("text-editor" as VaultWorkspaceModuleId)}>
       <SubToolbox
@@ -3842,52 +3427,25 @@ const CreatorVaultOS: React.FC = () => {
            )}
           </div>
          </div>
-         <div>
-          <div className="mb-2 text-xs font-black uppercase opacity-60">Collection Membership</div>
-          <div className="flex flex-col gap-2">
-           {selectedCollectionMemberships.length ? selectedCollectionMemberships.map((collection) => (
-            <div key={collection.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-             <SubToolboxInnerActionButton
-              label={`${collection.role === "brand-kit" ? "★ " : ""}${collection.name}`}
-              iconName="collection"
-              tone={collection.role === "brand-kit" ? "yellow" : "cyan"}
-              onClick={() => setActiveCollectionId(collection.id)}
-             />
-             <SubToolboxInnerActionButton
-              label="Remove from Collection"
-              iconName="x"
-              tone="pink"
-              onClick={() => removeSelectedAssetFromCollection(collection.id)}
-             />
-            </div>
-           )) : (
-            <StudioTextBox size="standard" role="status" aria-live="polite">{"This asset is not in a manual collection yet."}</StudioTextBox>
-           )}
-           {manualCollections.length ? (
-            <>
-             <SubToolboxSelect
-              value={targetCollectionId}
-              aria-label="Collection for selected asset"
-              onChange={(event) => setTargetCollectionId(event.target.value)}
-             >
-              <option value="">SELECT COLLECTION</option>
-              {manualCollections.map((collection) => (
-               <option key={collection.id} value={collection.id}>
-                {collection.role === "brand-kit" ? "★ " : ""}{collection.name}
-               </option>
-              ))}
-             </SubToolboxSelect>
-             <SubToolboxInnerActionButton
-              label="Add Asset to Collection"
-              iconName="plus"
-              tone="green"
-              onClick={addSelectedAssetToCollection}
-              disabled={!targetCollectionId}
-             />
-            </>
-           ) : null}
+         <div data-vault-asset-group-assignment>
+           <div className="mb-2 text-xs font-black uppercase opacity-60">Group Placement</div>
+           <StudioTextBox size="standard" role="status">
+            {selectedAssetGroupPath.length ? selectedAssetGroupPath.map((group) => group.name).join(" / ") : "UNGROUPED"}
+           </StudioTextBox>
+           <SubToolboxSelect
+            value={targetGroupId}
+            aria-label="Group for selected asset"
+            onChange={(event) => setTargetGroupId(event.target.value)}
+           >
+            <option value="">UNGROUPED</option>
+            {organizationGroups.map((group) => (
+             <option key={group.id} value={group.id}>{`${"— ".repeat(group.depth)}${group.name}`}</option>
+            ))}
+           </SubToolboxSelect>
+           <StudioButton type="button" sizeVariant="compact" tone="accent" onClick={saveSelectedAssetGroup}>
+            Save Group Placement
+           </StudioButton>
           </div>
-         </div>
          <div>
           <div className="mb-2 text-xs font-black uppercase opacity-60">Needs Attention</div>
           {attentionReasons.length ? (
@@ -3932,38 +3490,13 @@ const CreatorVaultOS: React.FC = () => {
            ))}
           </div>
          </div>
-         {selectedAsset.kind === "image" || String(selectedAsset.mimeType || "").startsWith("image/") ? (
-          <section aria-label="Suggested tags" data-vault-suggested-tags className="flex flex-col gap-2">
-           <div className="text-xs font-black uppercase opacity-60">Suggested Tags</div>
-           {serverCapabilities.visionTags.available ? (
-            <SubToolboxInnerActionButton
-             label={tagSuggestion?.assetId === selectedAsset.id && tagSuggestion.status === "loading" ? "Suggesting…" : "Suggest Tags"}
-             iconName="sparkles"
-             tone="cyan"
-             disabled={tagSuggestion?.assetId === selectedAsset.id && tagSuggestion.status === "loading"}
-             onClick={() => void suggestTagsForAsset(selectedAsset)}
-            />
-           ) : (
-            <StudioTextBox size="standard" role="status">{`Tag suggestions are unavailable: ${serverCapabilities.visionTags.reason || "the Vault API server did not report them."}`}</StudioTextBox>
-           )}
-           {tagSuggestion?.assetId === selectedAsset.id ? (
-            <div role="status" aria-live="polite" className="flex flex-col gap-2">
-             <div className="text-[11px] font-bold opacity-75">{tagSuggestion.message}</div>
-             {tagSuggestion.description ? <div className="text-xs">{tagSuggestion.description}</div> : null}
-             {tagSuggestion.proposal?.tags.length ? (
-              <>
-               <div className="flex flex-wrap gap-1">
-                {tagSuggestion.proposal.tags.map((tag) => <StudioSpectrumTag key={tag} label={tag} spectrumKey={tag} />)}
-               </div>
-               <div className="grid grid-cols-2 gap-2">
-                <SubToolboxInnerActionButton label="Accept Suggestions" iconName="checklist" tone="green" onClick={() => acceptTagSuggestion(selectedAsset)} />
-                <SubToolboxInnerActionButton label="Dismiss" iconName="x" tone="pink" onClick={() => setTagSuggestion(null)} />
-               </div>
-              </>
-             ) : null}
-            </div>
-           ) : null}
-          </section>
+         {selectedAsset.kind === "image" || selectedAsset.kind === "video" || selectedAsset.kind === "audio" || /^(image|video|audio)\//.test(String(selectedAsset.mimeType || "")) ? (
+          <VaultAiMediaActionBar
+           key={`ai-media-${selectedAsset.id}`}
+           asset={selectedAsset}
+           onAssetChanged={() => setRefreshTick((value) => value + 1)}
+           onSelectAsset={(assetId) => setSelectedAssetIds([assetId])}
+          />
          ) : null}
          {selectedAsset?.kind === "video" ? (
           <section aria-label="Proxy derivative" data-vault-proxy-task className="flex flex-col gap-2">

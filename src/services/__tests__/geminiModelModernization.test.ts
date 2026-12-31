@@ -14,14 +14,16 @@ import {
 import { DEFAULT_MODEL_ID, GEMINI_MODELS } from "../../config/aiConfig"
 
 describe("Gemini model modernization", () => {
-  it("catalogues the 3.8/4 and media families without making them selectable", () => {
+  it("catalogues the 4 and media families without making them selectable", () => {
     const ids = Object.keys(GEMINI_CANDIDATE_MODELS)
     expect(ids).toContain("gemini-4-hydrogen")
-    expect(ids).toContain("gemini-3.8-flash")
+    expect(ids).toContain("gemini-4-carbon")
     expect(ids).toContain("gemini-nano-banana-3")
     expect(ids).toContain("gemini-omni-1.2-flash")
     expect(ids).toContain("gemini-3.8-live")
     expect(ids).toContain("gemini-embedding-2")
+    expect(ids).not.toContain("gemini-3.8-flash")
+    expect(ids).not.toContain("gemini-3.5-flash-lite")
 
     for (const model of Object.values(GEMINI_CANDIDATE_MODELS)) {
       expect(model.selectable).toBe(false)
@@ -83,11 +85,30 @@ describe("Gemini model modernization", () => {
   })
 
   it("projects only selectable models into the UI catalogue", () => {
-    expect(GEMINI_MODELS.length).toBe(listSelectableGeminiModels().length)
     expect(GEMINI_MODELS.map((model) => model.id)).toContain(DEFAULT_MODEL_ID)
+    expect(DEFAULT_MODEL_ID).toBe("gemini-3.5-flash-lite")
+    expect(GEMINI_MODELS.map((model) => model.id)).toEqual(expect.arrayContaining([
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.8-flash",
+    ]))
+    expect(GEMINI_MODELS.map((model) => model.id)).not.toContain("gemini-3.8-flash-tts")
     for (const id of Object.keys(GEMINI_CANDIDATE_MODELS)) {
       expect(GEMINI_MODELS.map((model) => model.id)).not.toContain(id)
     }
+    for (const model of GEMINI_MODELS) {
+      expect(isGeminiModelSelectable(model.id)).toBe(true)
+    }
+  })
+
+  it("promotes active 3.5/3.6/3.8 text models into the production registry", () => {
+    for (const id of ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"]) {
+      expect(GEMINI_MODEL_REGISTRY[id]?.selectable).toBe(true)
+      expect(isGeminiModelSelectable(id)).toBe(true)
+      expect(resolveGeminiModel({ preference: id, capability: "text" }).served).toBe(id)
+    }
+    expect(resolveGeminiModel({ preference: "gemini-3.1-pro", capability: "tts" }).served)
+      .toBe("gemini-3.8-flash-tts")
   })
 
   // Family is a description of the model id, not a grouping convenience. The

@@ -21,6 +21,7 @@ const Dashboard = lazy(() => import("../views/Dashboard"))
 const DevelopmentPage = lazy(() => import("../views/DevelopmentPage"))
 const BrainUserToolbox = lazy(() => import("../views/BrainUserToolbox"))
 const BrainCapabilityWorkspace = lazy(() => import("../views/BrainCapabilityWorkspace"))
+const BrainKnowledgeMemoryWorkspace = lazy(() => import("../views/BrainKnowledgeMemoryWorkspace"))
 
 // Route-level code splitting: every top-level view is loaded on demand so the
 // initial bundle only contains the shell + the first route the user lands on.
@@ -28,6 +29,9 @@ const BrainCapabilityWorkspace = lazy(() => import("../views/BrainCapabilityWork
 // GraphsPageCharts, ToolboxUISystem, ...) and their heavy chart/AI deps out of
 // the critical path until they are actually navigated to.
 const DashboardLegacy = lazy(() => import("../views/DashboardLegacy"))
+const CreatorCommandCenter = lazy(() => import("../views/CreatorCommandCenter"))
+const ContentPipelineVisualizer = lazy(() => import("../views/ContentPipelineVisualizer"))
+const OpportunityRadarWorkspace = lazy(() => import("../views/OpportunityRadarWorkspace"))
 const StudioHub = lazy(() => import("../views/StudioHub"))
 const PerformanceHub = lazy(() => import("../views/PerformanceHub"))
 const Channelytics = lazy(() => import("../views/Channelytics"))
@@ -99,10 +103,14 @@ export const AppRoutes: React.FC = () => {
     <Routes>
     <Route path="/" element={<Dashboard />} />
     <Route path="/dashboard-legacy" element={<DashboardLegacy />} />
+    <Route path="/creator-command-center" element={<CreatorCommandCenter />} />
+    <Route path="/content-pipeline" element={<ContentPipelineVisualizer />} />
+    <Route path="/opportunity-radar" element={<OpportunityRadarWorkspace />} />
     <Route path="/studio" element={<StudioHub />} />
     <Route path="/development" element={<DevelopmentPage />} />
     <Route path="/brain/toolbox" element={<BrainRouteErrorBoundary><BrainUserToolbox /></BrainRouteErrorBoundary>} />
     <Route path="/brain/toolbox/capabilities" element={<BrainRouteErrorBoundary><BrainCapabilityWorkspace /></BrainRouteErrorBoundary>} />
+    <Route path="/brain/toolbox/knowledge" element={<BrainRouteErrorBoundary><BrainKnowledgeMemoryWorkspace /></BrainRouteErrorBoundary>} />
     <Route path="/performance" element={<PerformanceHub />} />
     <Route path="/legacy/channelytics" element={<Channelytics />} />
     <Route path="/legacy/research-lab" element={<ResearchLab />} />

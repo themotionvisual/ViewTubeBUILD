@@ -1,5 +1,6 @@
 import { getSessionUserId } from "./account-store.mjs";
 import { getServerGoogleAccessToken, googleJson, ReconnectRequiredError } from "./simple-google-client.mjs";
+import { GOOGLE_API_SCOPES } from "./google-scope-policy.mjs";
 
 const SESSION_COOKIE = "vt_session";
 const BASE = "https://youtubereporting.googleapis.com/v1";
@@ -109,7 +110,7 @@ export const streamReportingReport = async ({ req, res, jobId, reportId }) => {
     throw error;
   }
 
-  const token = await getServerGoogleAccessToken(userId);
+  const token = await getServerGoogleAccessToken(userId, { allOf: [GOOGLE_API_SCOPES.analyticsReadonly], anyOf: [] });
   const upstream = await fetch(downloadUrl, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(60_000),
@@ -135,7 +136,7 @@ export const streamReportingReport = async ({ req, res, jobId, reportId }) => {
 
 export const deleteReportingJob = async ({ req, jobId }) => {
   const userId = await requireUser(req);
-  const token = await getServerGoogleAccessToken(userId);
+  const token = await getServerGoogleAccessToken(userId, { allOf: [GOOGLE_API_SCOPES.analyticsReadonly], anyOf: [] });
   const response = await fetch(`${BASE}/jobs/${encodeURIComponent(jobId)}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },

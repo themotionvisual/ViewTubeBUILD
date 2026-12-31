@@ -1,19 +1,17 @@
 /**
  * Commit staged Vault imports to permanent assets.
- * Prefer this over inline CreatorVaultOS createImportedRecords so exclusive
- * groups and project links stay consistent with the organization model.
+ * Writes directly to canonical asset.groupId and projectIds; Group identity is
+ * owned by vaultGroups, not legacy collection membership lists.
  */
 import type { VaultAsset } from "../types"
 import { createImportedVaultAssets } from "./vaultAdapter"
 import { setVaultAssetGroup, setVaultAssetProjectIds } from "./vaultAssetOrganization"
-import { assignVaultAssetsToGroups } from "./vaultManualCollections"
+import { getVaultGroup } from "./vaultGroups"
 import type { PendingVaultImport } from "./vaultImport"
 
 export type MaterializeImportContext = {
   /** Map project id → display name when resolving staged metadata. */
   resolveProjectName?: (projectId: string) => string | null
-  /** Also mirror exclusive group into legacy collection membership lists. */
-  syncLegacyCollections?: boolean
 }
 
 const exclusiveGroupId = (item: PendingVaultImport): string | null => {
@@ -65,14 +63,14 @@ export const materializePendingVaultImports = (
         generationId: null,
         driveFileId: null,
         folderId: null,
-        url: item.previewUrl,
+        url: null,
         previewUrl: item.previewUrl,
         mimeType: item.mimeType,
         tags: item.tags,
         metadata: {
           ...item.metadata,
           byteSize: item.size,
-          ingestSource: "vault-import",
+          ingestSource: "vault-import-station",
           importMode: mode,
           importedAt: Date.now(),
         },
@@ -92,22 +90,7 @@ export const materializePendingVaultImports = (
     if (projectIds.length) setVaultAssetProjectIds(asset.id, projectIds)
   })
 
-  if (ctx.syncLegacyCollections !== false) {
-    const byGroup = new Map<string, string[]>()
-    ready.forEach((item, index) => {
-      const groupId = exclusiveGroupId(item)
-      const asset = created[index]
-      if (!groupId || !asset) return
-      const list = byGroup.get(groupId) || []
-      list.push(asset.id)
-      byGroup.set(groupId, list)
-    })
-    if (byGroup.size) {
-      assignVaultAssetsToGroups(
-        [...byGroup.entries()].map(([groupId, assetIds]) => ({ groupId, assetIds })),
-      )
-    }
-  }
+
 
   return { created, held }
 }

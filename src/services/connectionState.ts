@@ -54,11 +54,15 @@ export const isChannelConnectionVerified = (
  authState: AuthState,
  channelIdentity?: ChannelIdentitySnapshot | null,
 ): boolean => {
+ // Account authentication is not equivalent to a live YouTube authorization.
+ if (authState.googleConnected === false) return false
  const hasSession = Boolean(authState.isAuthenticated)
  const hasName =
   clean(channelIdentity?.name).length > 0 || clean(authState.channelName).length > 0
  const hasStableMarker = Boolean(
-  clean(channelIdentity?.handle) ||
+  clean(channelIdentity?.channelId) ||
+   clean(authState.channelId) ||
+   clean(channelIdentity?.handle) ||
    clean(channelIdentity?.avatarUrl) ||
    channelIdentity?.subscriberCount !== null ||
    channelIdentity?.totalViews !== null ||
@@ -118,7 +122,9 @@ export const resolveChannelConnectionSnapshot = (input: {
   Boolean(syncStatus?.lastError)
 
  let state: ChannelConnectionState = "disconnected"
- if (!hasSession) state = hasLocalAnalyticsCache ? "cached_disconnected" : "disconnected"
+ if (!hasSession || authState.googleConnected === false) {
+  state = hasLocalAnalyticsCache ? "cached_disconnected" : "disconnected"
+ }
  else if (hasSyncError && !syncing && !isVerified) state = "error"
  else if (syncing) state = "syncing"
  else if (isVerified) state = "connected_verified"
@@ -186,7 +192,7 @@ const handleText = handleSource
    state,
    hasSession,
    isVerified,
-   isConnected: hasSession,
+   isConnected: hasSession && authState.googleConnected !== false,
    isSyncing: true,
    hasLocalData: hasLocalAnalyticsCache,
    title: "Syncing channel",
@@ -245,7 +251,7 @@ const handleText = handleSource
   state: "connected_unverified",
   hasSession,
    isVerified,
-  isConnected: hasSession,
+  isConnected: hasSession && authState.googleConnected !== false,
   isSyncing: false,
   hasLocalData: hasLocalAnalyticsCache,
   title: "Connected channel",

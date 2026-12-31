@@ -6,6 +6,7 @@ import {
 } from "./ai-credit-pricing.mjs";
 import { spendGuard } from "./ai-spend-guard.mjs";
 import { createCanonicalAnalyticsStore } from "./analytics-canonical.mjs";
+import { assertGoogleScopes, resolveGoogleScopeRequirement } from "./google-scope-policy.mjs";
 
 const canonicalAnalytics = createCanonicalAnalyticsStore();
 import {
@@ -175,13 +176,13 @@ const parseCookies = (req) => Object.fromEntries(
 const normalizeTrustedHostname = (hostname) => String(hostname || "").replace(/^www\./i, "").toLowerCase();
 const normalizePort = (url) => url.port || (url.protocol === "https:" ? "443" : url.protocol === "http:" ? "80" : "");
 
-export const isTrustedAccountOrigin = (originValue) => {
+export const isTrustedAccountOrigin = (originValue, { publicOriginOverride } = {}) => {
   const origin = String(originValue || "").trim();
   if (!origin) return process.env.NODE_ENV !== "production";
   try {
     const requestUrl = new URL(origin);
     const configuredOrigins = [
-      publicOrigin(),
+      publicOriginOverride || publicOrigin(),
       ...String(process.env.ACCOUNT_TRUSTED_ORIGINS || "").split(",").map(cleanOrigin).filter(Boolean),
     ];
     return configuredOrigins.some((configuredOrigin) => {
@@ -306,7 +307,7 @@ const buildSnapshot = async (userId) => {
       profile: { email: null, displayName: null },
       authentication: { status: "anonymous", accountExists: null },
       google: { status: "disconnected", youtubeScopesGranted: false, channelId: null, channelTitle: null, channelHandle: null, channelThumbnail: null, contentOwners: [], activeContentOwnerId: null, contentOwnerSelectionRequired: false },
-      onboarding: { status: "not_started", nextStep: null },
+      onboarding: { status: "not_started", nextStep: null, context: {} },
       billing: { status: "inactive", planId: null },
       ai: { planId: null, availableCredits: 0 },
       grantedCapabilities: [],
@@ -350,7 +351,11 @@ const buildSnapshot = async (userId) => {
       activeContentOwnerId: contentOwnerDiscoveryEnabled() ? record.activeContentOwnerId || null : null,
       contentOwnerSelectionRequired: contentOwnerDiscoveryEnabled() && (record.contentOwners || []).length > 1 && !record.activeContentOwnerId,
     },
-    onboarding: { status: record.onboarding?.status || "not_started", nextStep: record.onboarding?.nextStep || null },
+    onboarding: {
+      status: record.onboarding?.status || "not_started",
+      nextStep: record.onboarding?.nextStep || null,
+      context: record.onboarding?.context && typeof record.onboarding.context === "object" ? record.onboarding.context : {},
+    },
     billing: { status: record.subscription?.status || "inactive", planId: record.subscription?.planId || null },
     ai: { planId: record.subscription?.planId || null, availableCredits: Math.max(0, Number(record.availableCredits || 0)) },
     grantedCapabilities,
@@ -549,10 +554,9 @@ const popupCompletionHtml = (payload, fallbackUrl) => {
 
 export const handleAccountRoute = async ({ req, res, method, pathname, parsedUrl, json, readBody }) => {
   const aliases = new Map([
-    ["/api/auth/session", "/api/account/snapshot"],
-    ["/api/auth/google/start", "/api/account/auth/start"],
+    // Simple Auth owns the public compatibility aliases in every deployment.
+    // Account lifecycle operations remain available under /api/account/*.
     ["/oauth/google/callback", "/api/account/auth/callback"],
-    ["/api/auth/logout", "/api/account/sign-out"],
     ["/api/auth/revoke", "/api/account/revoke"],
     ["/api/account/capabilities", "/api/account/capabilities"],
     ["/api/plans", "/api/plans"],
@@ -937,6 +941,13 @@ export const handleAccountRoute = async ({ req, res, method, pathname, parsedUrl
     const payload = await readJsonBody(req, readBody);
     if (!isAllowedGoogleApiUrl(payload.url)) {
       const failure = new GoogleProxyFailure(GOOGLE_PROXY_ERROR_CODES.INVALID_DESTINATION, "Google API destination is not allowed.", { status: 400 });
+      return json(res, failure.status, googleProxyErrorBody(failure, requestId)), true;
+    }
+    const credential = await getGoogleCredentialRecord(userId);
+    try {
+      assertGoogleScopes(credential?.scopes, resolveGoogleScopeRequirement(payload.url, "GET"));
+    } catch {
+      const failure = new GoogleProxyFailure(GOOGLE_PROXY_ERROR_CODES.GOOGLE_SCOPE_REQUIRED, "Reconnect Google and grant the permission required for this request.", { status: 403 });
       return json(res, failure.status, googleProxyErrorBody(failure, requestId)), true;
     }
     let response;

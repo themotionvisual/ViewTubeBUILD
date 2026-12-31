@@ -49,23 +49,71 @@ test('render proxy reconstructs nested paths from Vercel rewrite query params', 
       url: '/api/vt-e1/render?__vt_render_path=jobs/abc&download=1',
       headers: { host: 'viewtube.live' },
     }),
-    { pathname: '/api/vt-e1/render/jobs/abc', search: '?download=1' },
+    { ok: true, pathname: '/api/vt-e1/render/jobs/abc', search: '?download=1' },
   );
   assert.deepEqual(
     resolveProxiedRenderTarget({
       url: '/api/vt-e1/render-svg-frames?__vt_render_svg_path=frame/12',
       headers: { host: 'viewtube.live' },
     }),
-    { pathname: '/api/vt-e1/render-svg-frames/frame/12', search: '' },
+    { ok: true, pathname: '/api/vt-e1/render-svg-frames/frame/12', search: '' },
   );
   assert.deepEqual(
     resolveProxiedRenderTarget({
       url: '/api/vt-e1/render/capabilities?foo=bar',
       headers: { host: 'viewtube.live' },
     }),
-    { pathname: '/api/vt-e1/render/capabilities', search: '?foo=bar' },
+    { ok: true, pathname: '/api/vt-e1/render/capabilities', search: '?foo=bar' },
   );
   restore();
+});
+
+test('render proxy rejects traversal in routed path query params', async () => {
+  const { resolveProxiedRenderTarget } = await import(`./_proxy.mjs?traversal=${Date.now()}`);
+  const traversalUrls = [
+    '/api/vt-e1/render?__vt_render_path=../../secret',
+    '/api/vt-e1/render?__vt_render_path=jobs/../../../admin',
+    '/api/vt-e1/render?__vt_render_path=%2e%2e/%2e%2e/secret',
+    '/api/vt-e1/render?__vt_render_path=%252e%252e/secret',
+    `/api/vt-e1/render?__vt_render_path=${encodeURIComponent('..\\\\..\\\\secret')}`,
+    '/api/vt-e1/render-svg-frames?__vt_render_svg_path=../etc/passwd',
+    '/api/vt-e1/render/../../secret',
+  ];
+  for (const url of traversalUrls) {
+    const resolved = resolveProxiedRenderTarget({ url, headers: { host: 'viewtube.live' } });
+    assert.equal(resolved.ok, false, url);
+    assert.equal(resolved.status, 400, url);
+    assert.equal(resolved.error, 'INVALID_RENDER_PATH', url);
+  }
+  restore();
+});
+
+test('render proxy returns HTTP 400 for traversal attempts before proxying', async () => {
+  process.env.VT_E1_RENDER_SERVICE_URL = 'https://worker.example.com';
+  const fetchMock = async () => {
+    throw new Error('proxy must not fetch a traversal path');
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = fetchMock;
+  try {
+    const { proxyVtE1RenderRequest } = await import(`./_proxy.mjs?reject=${Date.now()}`);
+    let body = '';
+    const res = {
+      writeHead(status) { this.status = status; },
+      end(value = '') { body += value; },
+    };
+    await proxyVtE1RenderRequest({
+      method: 'GET',
+      url: '/api/vt-e1/render?__vt_render_path=../../secret',
+      headers: { host: 'viewtube.live' },
+    }, res);
+    const payload = JSON.parse(body);
+    assert.equal(res.status, 400);
+    assert.equal(payload.error, 'INVALID_RENDER_PATH');
+  } finally {
+    globalThis.fetch = originalFetch;
+    restore();
+  }
 });
 
 test('render proxy trims worker URLs and exposes only server-side configuration', async () => {

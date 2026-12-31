@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { buildBrainEvidenceRecordQuality, fingerprintBrainEvidenceRecords } from "./BrainEvidenceQuality"
 import type { EvidenceRecord } from "./EvidenceRecord"
-import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords, readCreatorAnswerEvidenceRecords } from "./PromptEvidenceIntegrity"
+import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords, readCreatorAnswerEvidenceRecords, readProducerEvidenceRecords } from "./PromptEvidenceIntegrity"
 
 const record = (overrides: Partial<EvidenceRecord> = {}): EvidenceRecord => ({
  id: "evidence-1",
@@ -18,7 +18,7 @@ const record = (overrides: Partial<EvidenceRecord> = {}): EvidenceRecord => ({
  ...overrides,
 })
 
-const metadataFor = (records: EvidenceRecord[], creatorRecords: EvidenceRecord[] = []) => ({
+const metadataFor = (records: EvidenceRecord[], creatorRecords: EvidenceRecord[] = [], producerRecords: EvidenceRecord[] = []) => ({
  promptEvidenceRecordIds: records.map((item) => item.id),
  evidenceRecords: records,
  evidenceRecordQuality: records.length
@@ -27,6 +27,9 @@ const metadataFor = (records: EvidenceRecord[], creatorRecords: EvidenceRecord[]
  creatorAnswerEvidenceRecords: creatorRecords,
  creatorAnswerEvidenceRecordIds: creatorRecords.map((item) => item.id),
  creatorAnswerEvidenceFingerprint: fingerprintBrainEvidenceRecords(creatorRecords),
+ producerEvidenceRecords: producerRecords,
+ producerEvidenceRecordIds: producerRecords.map((item) => item.id),
+ producerEvidenceFingerprint: fingerprintBrainEvidenceRecords(producerRecords),
 })
 
 describe("PromptEvidenceIntegrity", () => {
@@ -37,6 +40,34 @@ describe("PromptEvidenceIntegrity", () => {
   expect(getPromptEvidenceIntegrityStatus(metadata)).toBe("verified")
   expect(readPromptEvidenceRecords(metadata)).toEqual(records)
   expect(readCreatorAnswerEvidenceRecords(metadata)).toEqual(metadata.creatorAnswerEvidenceRecords as EvidenceRecord[])
+ })
+
+
+ it("verifies producer evidence separately and rejects changed producer content", () => {
+  const producerRecords = [record({
+   id: "producer:metadata-change:video-1",
+   sourceRef: "asset-engine:video-1",
+   value: { views: 42 },
+  })]
+  const metadata = metadataFor([record()], [], producerRecords)
+
+  expect(getPromptEvidenceIntegrityStatus(metadata)).toBe("verified")
+  expect(readProducerEvidenceRecords(metadata)).toEqual(producerRecords)
+
+  metadata.producerEvidenceRecords[0] = { ...producerRecords[0], value: { views: 99 } }
+  expect(getPromptEvidenceIntegrityStatus(metadata)).toBe("mismatch")
+  expect(readProducerEvidenceRecords(metadata)).toBeUndefined()
+ })
+
+
+ it("keeps historical turns without a producer manifest readable", () => {
+  const metadata = metadataFor([record()])
+  delete (metadata as any).producerEvidenceRecords
+  delete (metadata as any).producerEvidenceRecordIds
+  delete (metadata as any).producerEvidenceFingerprint
+
+  expect(getPromptEvidenceIntegrityStatus(metadata)).toBe("verified")
+  expect(readProducerEvidenceRecords(metadata)).toEqual([])
  })
 
  it("rejects changed record content even when the record ID is unchanged", () => {

@@ -6,6 +6,9 @@ import { scoreContext } from "../context/ChannelContextScoring"
 import { buildChannelContextGraph } from "../context/ChannelContextGraphBuilder"
 import { loadAiBrainContext } from "../services/aiBrainContext"
 import { buildCreatorAnswerEvidenceRecords, isCreatorAnswerProfileEligible } from "../services/brain/CreatorAnswerEvidence"
+import { listCanonicalChannelRecords, listCanonicalVideoRecords, listCanonicalPlaylistRecords } from "../services/canonicalSync/storage"
+import { buildYouTubeReadEvidenceRecords } from "../services/brain/YouTubeReadEvidence"
+import type { EvidenceRecord } from "../services/brain/EvidenceRecord"
 import { BrainScopeSummary } from "../components/brain/BrainScopeSummary"
 import { BrainSettingsSwitch, BrainSettingsRange } from "../components/brain/BrainSettingsControls"
 import { BRAIN_USER_CONTROLS_STORAGE_KEY, DEFAULT_BRAIN_USER_CONTROLS, clearBrainUserControlOverride, readBrainUserControls, writeBrainUserControls, type BrainUserControls } from "../services/brain/BrainUserControls"
@@ -124,6 +127,7 @@ export default function BrainControlsPage() {
   const [resetPending, setResetPending] = useState(false)
   const [status, setStatus] = useState("")
   const [creatorProfile, setCreatorProfile] = useState(() => loadAiBrainContext(creatorProfileChannelId, activeChannelLabel, [authState.channelHandle]))
+  const [youtubeReadEvidence, setYoutubeReadEvidence] = useState<EvidenceRecord[]>([])
   const scopeReady = loadedScope === channelId
   const dirty = resetPending || brainSettingsDiffer(draft, saved)
   const reload = () => {
@@ -140,6 +144,28 @@ export default function BrainControlsPage() {
     window.addEventListener("beforeunload", warn)
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty])
+  useEffect(() => {
+    const stableChannelId = authState.channelId || null
+    if (!stableChannelId) {
+      setYoutubeReadEvidence([])
+      return
+    }
+    let active = true
+    Promise.all([
+      listCanonicalChannelRecords(),
+      listCanonicalVideoRecords(stableChannelId),
+      listCanonicalPlaylistRecords(stableChannelId),
+    ]).then(([channels, videos, playlists]) => {
+      if (!active) return
+      const channel = channels.find(item => item.channelId === stableChannelId) || null
+      setYoutubeReadEvidence(channel
+        ? buildYouTubeReadEvidenceRecords({ channel, videos, playlists }, stableChannelId)
+        : [])
+    }).catch(() => {
+      if (active) setYoutubeReadEvidence([])
+    })
+    return () => { active = false }
+  }, [authState.channelId])
   useEffect(() => {
     const refreshCreatorProfile = () => setCreatorProfile(loadAiBrainContext(creatorProfileChannelId, activeChannelLabel, [authState.channelHandle]))
     refreshCreatorProfile()
@@ -182,7 +208,7 @@ export default function BrainControlsPage() {
     ? buildCreatorAnswerEvidenceRecords(creatorProfile, creatorEvidenceChannelId)
     : []
   const evidenceIds = new Set(creatorAnswerEvidence.map(record => record.id))
-  const channelContextGraph = buildChannelContextGraph(creatorProfile.channelContext, creatorAnswerEvidence, creatorEvidenceChannelId)
+  const channelContextGraph = buildChannelContextGraph(creatorProfile.channelContext, [...creatorAnswerEvidence, ...youtubeReadEvidence], creatorEvidenceChannelId)
   return <main className="min-h-screen bg-[#f5f5f2] text-black">
     <div className="mx-auto grid w-full max-w-[1120px] min-w-0 gap-4 p-2 sm:p-4 md:gap-5 md:p-6">
       <header className="grid min-w-0 gap-3 border-b-[3px] border-black pb-4">
@@ -225,7 +251,7 @@ export default function BrainControlsPage() {
           </div>
           <p className="text-xs font-bold leading-5">
             {creatorProfileEligibleForScope && creatorEvidenceChannelId
-              ? `${creatorAnswerEvidence.length} creator-answer evidence records are scoped to ${creatorProfile.channelContext.identity.name || activeChannelLabel || "the selected channel"}. The Brain may use them as USER_PROVIDED context; they are not verified analytics.`
+              ? `${creatorAnswerEvidence.length} creator-answer records and ${youtubeReadEvidence.length} imported YouTube catalog records are scoped to ${creatorProfile.channelContext.identity.name || activeChannelLabel || "the selected channel"}. Creator answers are USER_PROVIDED; imported metadata retains its YouTube source and sync timestamp.`
               : creatorProfileEligibleForScope
                 ? "The legacy profile matches this channel, but a stable channel ID is required to create evidence references."
                 : "Your answers are kept in this browser. To attach them to this channel's evidence, set the exact active channel name in the creator profile first."}
@@ -248,7 +274,7 @@ export default function BrainControlsPage() {
               })}
             </ul>
           </StudioCollapsingTwoLineModule>
-          <StudioCollapsingTwoLineModule title="Channel context map" description="Read-only relationships derived from this channel's saved creator profile. Evidence links are attached only when the exact channel scope matches." sizeVariant="standard" split="double" className="min-w-0">
+          <StudioCollapsingTwoLineModule title="Channel context map" description="Read-only relationships derived from this channel's saved creator profile and imported YouTube metadata. Evidence links are attached only when the exact channel scope matches." sizeVariant="standard" split="double" className="min-w-0">
             <ul className="grid min-w-0 gap-1 p-2">
               {channelContextGraph.nodes.map(node => {
                 const edge = channelContextGraph.edges.find(candidate => candidate.to === node.id)
@@ -256,7 +282,7 @@ export default function BrainControlsPage() {
                 return <li key={node.id} className="grid min-w-0 gap-1 border-b border-black/15 py-2 last:border-b-0">
                   <span className="text-[10px] font-black uppercase">{relationship}</span>
                   <span className="break-words text-xs font-bold">{node.label}</span>
-                  <span className="break-all text-[9px] font-bold text-black/55">{node.evidenceIds.length ? `Scoped creator evidence: ${node.evidenceIds.join(", ")}` : "Context only — no channel-scoped evidence reference attached."}</span>
+                  <span className="break-all text-[9px] font-bold text-black/55">{node.evidenceIds.length ? `Scoped source evidence: ${node.evidenceIds.join(", ")}` : "Context only — no channel-scoped evidence reference attached."}</span>
                 </li>
               })}
             </ul>

@@ -46,6 +46,7 @@ import {
  import { InsightMarquee } from '../components/InsightMarquee';
  import { ChannelDataSyncControls } from "./components/ChannelDataSyncControls"
  import ChannelDataGuidePanel from "./components/ChannelDataGuidePanel"
+ import { BulkReportingPanel } from "../components/analytics/BulkReportingPanel"
  import { useBrain } from "../context/useBrain"
  import type {
   AnalyticsResult,
@@ -162,6 +163,7 @@ type PerformanceTool =
  | "channel-data"
  | "master-tables"
  | "shorts-retention"
+ | "bulk-reporting"
 type DataSource = "csv" | "api" | "hybrid"
 const EMPTY_UNIFIED_ROWS: UnifiedRow[] = []
 type TrafficDatasetMode =
@@ -5682,6 +5684,28 @@ const renderDataViz = () => {
      disableCollapseAnimation
      contentClassName="bg-white p-4 md:p-6 lg:p-8">
      {isChannelDataOpen && renderDataManager()}
+    </ToolboxScaffold>
+
+    <ToolboxScaffold
+     title="BULK REPORTING"
+     icon={<Table2 size={42} className="text-black" />}
+     paletteIndex={4}
+     headerColor="bg-[#B14AED]"
+     textColor="text-black"
+     iconBoxColor="bg-[#FFE357]"
+     collapsible
+     isOpen={openTools.has("bulk-reporting")}
+     onToggle={() =>
+      setOpenTools((previous) => {
+       const next = new Set(previous)
+       if (next.has("bulk-reporting")) next.delete("bulk-reporting")
+       else next.add("bulk-reporting")
+       return next
+      })
+     }
+     disableCollapseAnimation
+     contentClassName="bg-white p-4 md:p-6 lg:p-8">
+     {openTools.has("bulk-reporting") && <BulkReportingPanel />}
     </ToolboxScaffold>
 
     <ToolboxScaffold

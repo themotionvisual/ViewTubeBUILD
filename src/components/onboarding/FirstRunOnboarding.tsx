@@ -15,6 +15,7 @@ import {
   serverOnboardingPayload,
   type FirstRunState,
 } from "../../services/onboarding/firstRunState"
+import { GuidedCreatorConversation } from "./GuidedCreatorConversation"
 
 /**
  * Task 16 — the first-run flow.
@@ -112,6 +113,14 @@ export const FirstRunOnboarding: React.FC<FirstRunOnboardingProps> = ({ onFinish
     go(chooseSampleMode(state))
   }, [go, state])
 
+  const updateGuidedState = useCallback((guidedState: NonNullable<FirstRunState["guidedState"]>) => {
+    go({ ...state, guidedState })
+  }, [go, state])
+
+  const finishGuidedConversation = useCallback((guidedState: NonNullable<FirstRunState["guidedState"]>) => {
+    go({ ...advanceFirstRun({ ...state, guidedState }), guidedState })
+  }, [go, state])
+
   const finishWithChannel = useCallback(async () => {
     if (hasFirstRunChannelConnection(account.snapshot.google.channelId)) {
       go(completeChannelConnection(state))
@@ -129,6 +138,21 @@ export const FirstRunOnboarding: React.FC<FirstRunOnboardingProps> = ({ onFinish
       setBusy(false)
     }
   }, [account, go, state])
+
+  if (state.step === "creator_conversation") {
+    const channelId = account.snapshot.google.channelId || ""
+    return (
+      <div className={className}>
+        <GuidedCreatorConversation
+          channelId={channelId}
+          initialState={state.guidedState}
+          onStateChange={updateGuidedState}
+          onComplete={finishGuidedConversation}
+        />
+        {error && <p className="mt-3 text-xs text-amber-400">{error}</p>}
+      </div>
+    )
+  }
 
   if (isFirstRunComplete(state)) {
     return (
@@ -202,6 +226,18 @@ export const FirstRunOnboarding: React.FC<FirstRunOnboardingProps> = ({ onFinish
               </li>
             ))}
           </ul>
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded border border-slate-700 bg-slate-800/60 p-3">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={state.commentReadConsent === true}
+              onChange={(event) => go({ ...state, commentReadConsent: event.target.checked })}
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-100">Include audience comment threads in my first Brain analysis</span>
+              <span className="mt-1 block text-xs text-slate-400">If selected, ViewTube can read available top-level comments and replies on your selected videos to identify recurring questions and audience interests. You can change comment access in ViewTube controls. This does not authorize the Brain to post or reply.</span>
+            </span>
+          </label>
           <button className="mt-4 rounded bg-sky-600 px-4 py-2 text-sm text-white" onClick={() => go(advanceFirstRun(state))}>
             Got it
           </button>
@@ -226,7 +262,7 @@ export const FirstRunOnboarding: React.FC<FirstRunOnboardingProps> = ({ onFinish
 
       {error && <p className="mt-3 text-xs text-amber-400">{error}</p>}
 
-      {state.step !== "welcome" && (
+      {state.step !== "welcome" && state.step !== "creator_conversation" && (
         <button
           className="mt-6 block text-xs text-slate-500 underline"
           onClick={() => go(goToFirstRunStep(state, state.step === "channel" ? "permissions" : "welcome"))}

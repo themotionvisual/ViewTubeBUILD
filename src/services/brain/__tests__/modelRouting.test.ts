@@ -34,11 +34,15 @@ describe("resolveModelForCapability", () => {
  })
 
  it("honours the preference for capabilities with no policy", () => {
-  for (const capability of ["tts", "live"] as const) {
-   const resolution = resolve("gemini-3.1-pro", capability)
-   expect(resolution.served).toBe("gemini-3.1-pro")
-   expect(resolution.substituted).toBe(false)
-  }
+  const resolution = resolve("gemini-3.1-pro", "live")
+  expect(resolution.served).toBe("gemini-3.1-pro")
+  expect(resolution.substituted).toBe(false)
+ })
+
+ it("routes TTS requests to the current Gemini TTS model", () => {
+  const resolution = resolve("gemini-3.1-pro", "tts")
+  expect(resolution.served).toBe("gemini-3.8-flash-tts")
+  expect(resolution.substituted).toBe(true)
  })
 
  it("always reports both the requested and served model so measurements are attributable", () => {

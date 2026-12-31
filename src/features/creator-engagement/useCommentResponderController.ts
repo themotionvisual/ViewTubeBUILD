@@ -7,6 +7,13 @@ import type { CommentResponderController, CommentResponderTab, CreatorEngagement
 import { audiencePulseSignalToBrainClaim, buildAudiencePulseSignals, projectCommentThreadsToAudienceFeedback } from "./audiencePulse"
 import { buildAudiencePulseProposalPacket } from "./audiencePulseHandoff"
 import { loadViewTubeActionPacket, persistViewTubeActionPacket } from "../../services/viewTubeToolChains"
+import {
+ COMMENT_MODERATION_EVIDENCE_EVENT,
+ listCommentModerationEvidenceForPulse,
+ recordCommentModerationEvidence,
+ type CommentModerationEvidenceRecord,
+} from "./commentModerationEvidence"
+import type { CommentModerationReceipt } from "../../services/youtube/commentModerationClient"
 
 export const resolveSuggestedVideoId = (
  suggestedVideoId: unknown,
@@ -39,6 +46,7 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
  const [fetchedVideoData, setFetchedVideoData] = useState<Record<string, any>>({})
  const [inboundImageUrl, setInboundImageUrl] = useState<string | null>(null)
  const [proposedAudienceSignalIds, setProposedAudienceSignalIds] = useState<Set<string>>(new Set())
+ const [moderationEvidence, setModerationEvidence] = useState<CommentModerationEvidenceRecord[]>(() => listCommentModerationEvidenceForPulse({ channelId: context.channelId }))
  const fetchedRef = useRef<Record<string, any>>({})
  const metadataInFlight = useRef(new Set<string>())
  const requestGeneration = useRef(0)
@@ -164,6 +172,22 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
  const currentThread = displayThreads[safeIndex] || null
  const currentId = currentThread?.id || ""
 
+ useEffect(() => {
+  const refreshEvidence = () => setModerationEvidence(listCommentModerationEvidenceForPulse({ channelId: context.channelId }))
+  refreshEvidence()
+  window.addEventListener(COMMENT_MODERATION_EVIDENCE_EVENT, refreshEvidence)
+  return () => window.removeEventListener(COMMENT_MODERATION_EVIDENCE_EVENT, refreshEvidence)
+ }, [context.channelId])
+
+ const recordModerationReceipts = (receipts: CommentModerationReceipt[], videoId?: string | null) => {
+  recordCommentModerationEvidence({
+   receipts,
+   channelId: context.channelId,
+   videoId: videoId || currentThread?.snippet?.videoId || null,
+  })
+  setModerationEvidence(listCommentModerationEvidenceForPulse({ channelId: context.channelId }))
+ }
+
  const setTab = (next: CommentResponderTab) => { setTabState(next); setCurrentIndex(0) }
  const setGenerating = (id: string, active: boolean) => setGeneratingIds((current) => {
   const next = new Set(current)
@@ -266,7 +290,7 @@ export const useCommentResponderController = (context: CreatorEngagementContext)
  }
 
  return {
-  tab, setTab, loading, error, threads, audienceSignals, audienceEvidenceClaims, isAudienceSignalProposed, proposeAudienceSignal, displayThreads, currentThread, currentIndex: safeIndex, setCurrentIndex,
+  tab, setTab, loading, error, threads, audienceSignals, audienceEvidenceClaims, moderationEvidence, recordModerationReceipts, isAudienceSignalProposed, proposeAudienceSignal, displayThreads, currentThread, currentIndex: safeIndex, setCurrentIndex,
   replyText: currentId ? replyText[currentId] || "" : "",
   setReplyText: (value) => currentId && setReplyTextById((current) => ({ ...current, [currentId]: value })),
   generating: generatingIds.has(currentId), fetchedVideoData, inboundImageUrl,

@@ -7,6 +7,9 @@ import type { BrainProducerEvidenceInputs } from "./BrainProducerEvidence"
 import { canBrainUseCapability, type BrainUserControls } from "./BrainUserControls"
 import { searchVaultForBrain, type BrainVaultSearchInput, type BrainVaultSearchResult } from "./BrainVaultAdapter"
 import type { EvidenceOwner } from "./EvidenceRecord"
+import { listCanonicalChannelRecords, listCanonicalVideoRecords, listCanonicalPlaylistRecords } from "../canonicalSync/storage"
+import type { CanonicalVideoRecord, CanonicalPlaylistRecord } from "../canonicalSync/contracts"
+import { buildYouTubeReadEvidenceRecords, type YouTubeReadEvidenceSnapshot } from "./YouTubeReadEvidence"
 
 /**
  * Whether a source could be read at all. `not_scoped` and `unavailable` must never be
@@ -48,8 +51,9 @@ const readFailureReason = (error: unknown): string => {
  * source after the fact. A failed read is recorded as failed and supplies nothing; it is
  * never converted into an empty success.
  */
-export const resolveBrainEvidenceIntake = (input: {
+export const resolveBrainEvidenceIntake = async (input: {
  channelId: string
+ userText?: string
  projectId?: string | null
  contentBuildId?: string | null
  project?: AlgorithmProjectContext | null
@@ -59,7 +63,8 @@ export const resolveBrainEvidenceIntake = (input: {
  readMetadataHistory?: (contentBuildId: string) => readonly ContentBuildMetadataHistoryEntry[]
  readContentBuild?: (contentBuildId: string) => { channelId?: string | null } | null
  readVault?: (input: BrainVaultSearchInput) => BrainVaultSearchResult
-}): BrainEvidenceIntake => {
+ readYouTubeCatalog?: (channelId: string) => Promise<YouTubeReadEvidenceSnapshot>
+}): Promise<BrainEvidenceIntake> => {
  const channelId = String(input.channelId || "").trim()
  const projectId = String(input.projectId || "").trim() || null
  const contentBuildId = String(input.contentBuildId || "").trim() || null
@@ -78,6 +83,41 @@ export const resolveBrainEvidenceIntake = (input: {
   if (reason) entry.reason = reason
   if (label) entry.label = label
   sources.push(entry)
+ }
+
+ // Imported YouTube channel metadata, video inventory and playlists are read from the
+ // canonical sync stores. This is metadata context; analytics metrics remain owned by EV-01.
+ if (!channelId) {
+  record("youtube-read", "not_scoped", 0, "no_channel_scope")
+ } else if (!canBrainUseCapability(controls, "analytics")) {
+  record("youtube-read", "not_scoped", 0, "analytics_disabled")
+ } else {
+  const readYouTubeCatalog = input.readYouTubeCatalog ?? (async (scopeChannelId: string): Promise<YouTubeReadEvidenceSnapshot> => {
+   const [channels, videos, playlists] = await Promise.all([
+    listCanonicalChannelRecords(),
+    listCanonicalVideoRecords(scopeChannelId),
+    listCanonicalPlaylistRecords(scopeChannelId),
+   ])
+   return {
+    channel: channels.find((item) => item.channelId === scopeChannelId) || null,
+    videos,
+    playlists,
+   }
+  })
+  try {
+   const snapshot = await readYouTubeCatalog(channelId)
+   const channelMatches = snapshot.channel?.channelId === channelId
+   const videos = snapshot.videos.filter((item: CanonicalVideoRecord) => item.channelId === channelId)
+   const playlists = snapshot.playlists.filter((item: CanonicalPlaylistRecord) => item.channelId === channelId)
+   if (!channelMatches) {
+    record("youtube-read", "unavailable", 0, "channel_bootstrap_not_found")
+   } else {
+    inputs.youtubeRead = buildYouTubeReadEvidenceRecords(snapshot, channelId, input.userText || "")
+    record("youtube-read", inputs.youtubeRead.length ? "available" : "empty", 1 + videos.length + playlists.length, undefined, "channel_video_playlist_catalog")
+   }
+  } catch (error) {
+   record("youtube-read", "failed", 0, readFailureReason(error), "channel_video_playlist_catalog")
+  }
  }
 
  // Project: the caller resolves it from the channel-scoped CreatorContext.

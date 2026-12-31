@@ -27,12 +27,13 @@ const evidenceIdsFor = (
   records: ChannelContextGraphEvidenceReference[],
   sourceRef: string,
   expectedChannelId?: string | null,
+  owner = "creator-confirmed",
 ): string[] => {
   const scope = String(expectedChannelId || "").trim()
   if (!scope) return []
   return records
     .filter((record) =>
-      record.owner === "creator-confirmed"
+      record.owner === owner
       && record.channelId === scope
       && record.sourceRef === sourceRef
       && Boolean(record.id.trim()),
@@ -43,7 +44,9 @@ const evidenceIdsFor = (
 /**
  * Deterministic creator-context projection. Evidence links are attached only
  * for canonical creator-confirmed records with an exact channel and sourceRef
- * match. Without an expected channel ID, the graph remains context-only.
+ * match. Imported YouTube channel metadata may attach only to the channel node
+ * when its canonical channels/{channelId} source ref matches exactly. Without an
+ * expected channel ID, the graph remains context-only.
  */
 export function buildChannelContextGraph(
   context: ChannelContextProfile,
@@ -56,7 +59,10 @@ export function buildChannelContextGraph(
     id: "channel",
     type: "channel",
     label: channelName,
-    evidenceIds: evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.name", expectedChannelId),
+    evidenceIds: [
+      ...evidenceIdsFor(evidenceRecords, "ai-brain-context:channelContext.identity.name", expectedChannelId),
+      ...evidenceIdsFor(evidenceRecords, `youtube-data-api:channels/${String(expectedChannelId || "").trim()}`, expectedChannelId, "youtube-read"),
+    ],
   })
 
   const seen = new Set<string>(["channel"])

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_GEMINI_TEXT_MODEL,
   GEMINI_MODEL_REGISTRY,
   isGeminiModelSelectable,
   type GeminiModelFamily as GovernanceModelFamily,
@@ -28,7 +29,7 @@ export interface GeminiModel {
  * picker entry reads as "available" to the user.
  */
 export const GEMINI_MODELS: GeminiModel[] = Object.values(GEMINI_MODEL_REGISTRY)
-  .filter((model) => isGeminiModelSelectable(model.id))
+  .filter((model) => isGeminiModelSelectable(model.id) && !model.capabilities.every((capability) => capability === "tts"))
   .map((model) => ({
     id: model.id,
     name: model.displayName,
@@ -44,4 +45,4 @@ export const GEMINI_MODELS: GeminiModel[] = Object.values(GEMINI_MODEL_REGISTRY)
           : "Text and multimodal generation; availability depends on provider access.",
   }))
 
-export const DEFAULT_MODEL_ID = "gemini-3.1-flash-lite"
+export const DEFAULT_MODEL_ID = DEFAULT_GEMINI_TEXT_MODEL

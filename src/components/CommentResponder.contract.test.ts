@@ -44,6 +44,16 @@ describe("Comment Responder Studio Hub contract", () => {
   expect(view).toContain('Select to edit as a new reply draft')
   expect(view).toContain('event.key === "Enter" && !event.shiftKey')
  })
+ it("records moderation outcomes as Audience Pulse evidence without treating them as replies", () => {
+  expect(view).toContain("data-audience-pulse-moderation-evidence")
+  expect(view).toContain("They are not replies")
+  expect(view).toContain("comments.recordModerationReceipts")
+  expect(view).toContain("comments.moderationEvidence")
+  expect(view).toContain('data-treated-as-reply="false"')
+  expect(controller).toContain("recordCommentModerationEvidence")
+  expect(controller).not.toContain("postSimpleCommentReply(receipt")
+ })
+
  it("renders inspectable Audience Pulse signals without implying a handoff was executed", () => {
   expect(view).toContain('SubToolbox title="Audience Pulse"')
   expect(view).toContain("comments.audienceSignals")
@@ -52,21 +62,36 @@ describe("Comment Responder Studio Hub contract", () => {
   expect(view).toContain("not verified intent")
   expect(view).toContain("comments.proposeAudienceSignal(signal.id)")
   expect(view).toContain("Queue a pending evidence proposal for review")
+  expect(view).toContain("Review in Brain")
+  expect(view).toContain("Continue in Content Architect")
   const handoff = read("src/features/creator-engagement/audiencePulseHandoff.ts")
   expect(handoff).toContain('approvalState: "pending"')
   expect(controller).toContain("loadViewTubeActionPacket(packet.id)")
   expect(view).not.toContain("persistViewTubeActionPacket")
  })
 
+ it("preserves comment moderation and mounts a review-only Send To producer", () => {
+  expect(view).toContain("CommentModerationActions")
+  expect(view).toContain('ViewTubeHandoffReceiver targetToolId="comment-responder"')
+  expect(view).toContain("SendToMenu")
+  expect(view).toContain("data-comment-send-to")
+  expect(view).toContain("data-comment-handoff-prefill")
+  expect(view).toContain("does not post, moderate, or mutate YouTube")
+  expect(view).toContain('payloadKind: "comment"')
+  expect(read("src/components/SendToMenu.tsx")).toContain("createPortal")
+  expect(read("src/components/SendToMenu.tsx")).toContain("document.body")
+ })
+
 
  it("uses compact Studio control sizes throughout the unified comment responder", () => {
   expect(view).toContain('sizeVariant="compact"')
   expect(view).toContain('heightVariant="28"')
-  expect(view).toContain('sizeVariant="compact" className="min-h-[54px] flex-1"')
+  expect(view).toContain('sizeVariant="compact"')
+  expect(view).toContain('className="min-h-[54px] flex-1"')
  })
 
  it("renders a conversation-first thread with participant avatars and message bubbles", () => {
-  expect(view).toContain('SubToolbox title="Conversation Thread"')
+  expect(view).toContain('SubToolbox title="Comment Responder"')
   expect(view).toContain("authorProfileImageUrl")
   expect(view).toContain("comment-responder-message-bubble")
   expect(view).toContain("comment-responder-avatar")
@@ -85,7 +110,7 @@ describe("Comment Responder Studio Hub contract", () => {
   expect(controller).toContain('mode === "refine" ? replyText[currentId]?.trim() || "" : ""')
   expect(view).toContain('>Refine</StudioSplitLeftButton>')
   expect(view).toContain('>Suggest Videos</StudioSplitLeftButton>')
-  expect(view).toContain('aria-label="Post reply"')
+  expect(view).toContain('label={comments.canPostReply ? "Post reply"')
   expect(view).toContain("comments.draftReply")
   expect(view).toContain("comments.suggestVideo")
  })

@@ -17,7 +17,7 @@
 |---|---|
 | Account | Account.md |
 | AI / Brain | AI.md |
-| AI Platform & Monetization | domains/AI_PLATFORM_AND_MONETIZATION.md |
+| AI Platform & Monetization | domains/AI_PLATFORM_AND_MONETIZATION.md |\n| Google Cloud & API Compliance | domains/GOOGLE_CLOUD_AND_API_COMPLIANCE.md |
 | Features | domains/FEATURES.md |
 | Analytics | Analytics.md |
 | Context | Context.md |
@@ -76,7 +76,7 @@ Do not create a new document for an existing subject. Update or consolidate its 
 - [AI Credit Reservation Donor Port Matrix](audits/AI_PLATFORM_MONETIZATION_BETA_DONOR_PORT_MATRIX_2026-12-09.md) — exact current-vs-Beta path comparison and safe selective-port plan.
 - [Gemini Model and Provider Modernization Inventory](audits/GEMINI_MODEL_AND_PROVIDER_MODERNIZATION_INVENTORY_2026-12-09.md) — current model candidates/capabilities, SDK/API gap, existing migration authorities and Gemini/provider branch inventory.
 
-## Sovereign system program
+## Google Cloud & API Compliance\n\n- [Google Cloud & API Compliance Domain](domains/GOOGLE_CLOUD_AND_API_COMPLIANCE.md) — canonical owner for Google Cloud project configuration, OAuth scope minimization and verification, YouTube API Services compliance, Google-data lifecycle and approval evidence.\n- [Google Cloud & API Compliance Plan](../tasks/google-cloud-compliance/plan.md) — phased source audit, scope review, remediation, demonstration video, Google resubmission and production acceptance.\n\n## Sovereign system program
 
 - [Master Operating Document](governance/VIEWTUBE_SOVEREIGN_MASTER_SYSTEM_MASTER_DOCUMENT.md) — front door, **logging journal**, and read-only major→micro / Task Index mirrors.
 - [Sovereign AI Agent Prompt](governance/SOVEREIGN_AI_AGENT_PROMPT.md) — **copy-ready agent prompt**: session start/end, journal fields, module grid, status rules, and privacy-safe identity handling.

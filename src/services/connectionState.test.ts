@@ -83,6 +83,50 @@ describe("resolveChannelConnectionSnapshot", () => {
   expect(snapshot.handleText).toBe("@livechannel")
  })
 
+ it("treats an authenticated channel ID and title as a verified connection", () => {
+  const snapshot = resolveChannelConnectionSnapshot({
+   authState: {
+    ...defaultAuthState,
+    isAuthenticated: true,
+    channelId: "UCnWQhc0LxuJPtFhLBZYfgFw",
+    channelName: "The Motion Visual History",
+   },
+   channelIdentity: {
+    ...defaultChannelIdentity,
+    channelId: "UCnWQhc0LxuJPtFhLBZYfgFw",
+    name: "The Motion Visual History",
+    isVerified: true,
+   },
+  })
+
+  expect(snapshot.state).toBe("connected_verified")
+  expect(snapshot.isConnected).toBe(true)
+  expect(snapshot.channelName).toBe("The Motion Visual History")
+ })
+
+ it("does not report a YouTube channel as connected when Google access is revoked", () => {
+  const snapshot = resolveChannelConnectionSnapshot({
+   authState: {
+    ...defaultAuthState,
+    isAuthenticated: true,
+    googleConnected: false,
+    channelId: "UCnWQhc0LxuJPtFhLBZYfgFw",
+    channelName: "The Motion Visual History",
+    channelHandle: "themotionvisual",
+   },
+   channelIdentity: {
+    ...defaultChannelIdentity,
+    channelId: "UCnWQhc0LxuJPtFhLBZYfgFw",
+    name: "The Motion Visual History",
+    handle: "themotionvisual",
+   },
+  })
+
+  expect(snapshot.state).toBe("disconnected")
+  expect(snapshot.isVerified).toBe(false)
+  expect(snapshot.isConnected).toBe(false)
+ })
+
  it("prefers canonical terminal truth over stale syncing events", () => {
   const snapshot = resolveChannelConnectionSnapshot({
    authState: {

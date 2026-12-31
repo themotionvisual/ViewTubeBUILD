@@ -42,7 +42,7 @@ const DESTINATIONS: Array<{ title: string; description: string; items: BrainDest
     title: "TEACH & PERSONALIZE",
     description: "Choose what your Brain can use and how it should work with your information.",
     items: [
-      { title: "Knowledge & memory", description: "Review creator context and the information available to support Brain responses.", firstLine: "REVIEW", secondLine: "BRAIN CONTEXT", path: "/ai-brain", icon: <BookOpen aria-hidden="true" />, palette: 11 },
+      { title: "Knowledge & memory", description: "Review creator context and the information available to support Brain responses.", firstLine: "REVIEW", secondLine: "BRAIN CONTEXT", path: "/brain/toolbox/knowledge", icon: <BookOpen aria-hidden="true" />, palette: 11 },
       { title: "Personalization", description: "Choose how your Brain works with your information, learning choices and approvals.", firstLine: "MANAGE", secondLine: "PREFERENCES", path: "/brain-controls", icon: <Settings2 aria-hidden="true" />, palette: 3 },
       { title: "Connected services", description: "Connect the services you want your Brain to use, with access you control.", firstLine: "MANAGE", secondLine: "CONNECTIONS", path: "/account/connect", icon: <Cable aria-hidden="true" />, palette: 1 },
     ],

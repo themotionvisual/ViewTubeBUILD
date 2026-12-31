@@ -6,6 +6,8 @@ describe("Gemini key validation failure taxonomy", () => {
   [{ status: 401, message: "Unauthorized" }, "credential_rejected"],
   [{ status: 400, message: "API_KEY_INVALID" }, "credential_rejected"],
   [{ status: 403, message: "Permission denied" }, "permission_denied"],
+  [{ status: 403, message: "Requests from referer https://viewtube.live are blocked" }, "permission_denied"],
+  [{ message: "billing account disabled" }, "permission_denied"],
   [{ status: 429, message: "Resource exhausted" }, "rate_limited"],
   [{ status: 503, message: "Service unavailable" }, "provider_unavailable"],
   [{ message: "Failed to fetch" }, "provider_unavailable"],

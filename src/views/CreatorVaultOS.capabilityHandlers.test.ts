@@ -3,6 +3,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 const source = fs.readFileSync(path.resolve(process.cwd(), "src/views/CreatorVaultOS.tsx"), "utf8")
+const actionBarSource = fs.readFileSync(path.resolve(process.cwd(), "src/components/vault/VaultAiMediaActionBar.tsx"), "utf8")
 const capabilitySource = fs.readFileSync(path.resolve(process.cwd(), "src/features/vault-workbench/capabilities.ts"), "utf8")
 
 const actionsBlock = (() => {
@@ -57,10 +58,11 @@ describe("CreatorVaultOS capability-to-handler coverage (RH-CAP200–204)", () =
   })
 
   it("exposes RH-C049 suggested tags as a reviewable proposal, not a silent write", () => {
-    expect(source).toContain("aria-label=\"Suggested tags\"")
-    expect(source).toContain("requestVaultTagSuggestions")
-    expect(source).toContain("Accept Suggestions")
-    expect(source).toContain("Dismiss")
+    expect(source).toContain("<VaultAiMediaActionBar")
+    expect(actionBarSource).toContain("requestVaultTagSuggestions")
+    expect(actionBarSource).toContain("Accept Suggestions")
+    expect(actionBarSource).toContain("Dismiss")
+    expect(actionBarSource).toContain("acceptVaultMetadataSuggestions")
   })
 
   it("exposes RH-C050 local transcription and RH-C051 proxy derivatives through durable Task Center tasks", () => {

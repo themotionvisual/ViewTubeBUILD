@@ -1,7 +1,7 @@
 # ViewTube AI Platform & Monetization
 
 **Production Date:** 2026-12-09  
-**Last Edited:** 2026-12-09  
+**Last Edited:** 2026-12-23  
 **Class:** DOMAIN_AUTHORITY  
 **Status:** ACTIVE — INITIAL CONSOLIDATION; SOURCE RECONCILIATION REQUIRED  
 **Concern:** provider/model governance, AI generation infrastructure, account AI configuration, usage metering, AI credits, billing and Stripe monetization  
@@ -476,7 +476,7 @@ No live billing or hosted AI release is authorized by this document alone. Follo
 
 The current model catalogue, SDK/API modernization gap, Gemini/provider branch inventory, linked plans and capability-specific model candidates are consolidated in [Gemini Model and Provider Modernization Inventory](../audits/GEMINI_MODEL_AND_PROVIDER_MODERNIZATION_INVENTORY_2026-12-09.md).
 
-Key finding: the current registry remains limited to Gemini 3.0/3.1 while Google's current model families include Gemini 3.8/4 and dedicated image, video, live audio, TTS, transcription and embedding models. The installed `@google/genai` dependency is still 1.46.0, below the current Interactions API migration guide's stated JavaScript SDK minimum of 3.8.0. These are migration candidates, not automatic defaults: validate against the exact Gemini Developer API / Agent Platform contract, supported project/key/region, quality, latency and current pricing before enabling.
+The canonical registry default Brain/text model is `gemini-3.5-flash-lite`, Google's replacement for `gemini-3.1-flash-lite` (shutdown earliest 2027-05-07). Active Gemini Developer API models `gemini-3.5-flash-lite`, `gemini-3.6-flash` and `gemini-3.8-flash` are selectable in the registry and model picker. TTS callers resolve to `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`. Gemini 4 and remaining media IDs stay catalogued candidates until live key, quality and invoice-backed rates are certified. Persisted deprecated IDs such as `gemini-3.1-flash-lite` migrate to the current default. Registry membership is still not proof of availability to a particular key. HTTP 403 permission, billing and referrer denials must be shown to the creator; they are not a silent local-guidance success. The installed `@google/genai` dependency is still 1.46.0, below the current Interactions API migration guide's stated JavaScript SDK minimum of 3.8.0.
 
 The existing Gemini governance, Brain gateway, prompt-quality, BYOK security and context-grounding authorities remain canonical. Do not create parallel registries, runtimes, gateways or migration plans.
 

@@ -1,3 +1,9 @@
+import {
+  assertVaultRequestBodyFitsOnServerlessHost,
+  formatVaultMediaRequestError,
+  vaultMediaRequestErrorFromResponse,
+} from "./vaultMediaRequestErrors";
+
 export type VaultVideoOperation = "trim" | "proxy" | "extract-frame" | "extract-audio" | "transcode";
 export type VaultVideoQuality = "small" | "balanced" | "high";
 export type VaultVideoOutputFormat = "mp4" | "webm" | "jpg" | "png" | "m4a";
@@ -65,6 +71,7 @@ export const processVaultVideo = async (
   if (!(source instanceof Blob) || source.size <= 0) throw new Error("Select a non-empty video file.");
   if (!source.type.startsWith("video/")) throw new Error("Select a video file for this operation.");
   if (source.size > 64 * 1024 * 1024) throw new Error("Video uploads are limited to 64 MB per operation.");
+  assertVaultRequestBodyFitsOnServerlessHost(source.size);
   const config = normalizeVaultVideoOperation(requested);
   const form = new FormData();
   form.append("mode", JSON.stringify(config));
@@ -72,14 +79,10 @@ export const processVaultVideo = async (
   const response = await fetcher("/api/media/compress-analysis?vaultOperation=1", {
     method: "POST",
     body: form,
+    credentials: "include",
   });
   if (!response.ok) {
-    let message = "Video processing failed. Confirm that the server has FFmpeg enabled.";
-    try {
-      const payload = await response.json() as { message?: string };
-      if (payload.message) message = payload.message;
-    } catch {}
-    throw new Error(message);
+    throw await vaultMediaRequestErrorFromResponse(response, "Video processing failed. Confirm that the server has FFmpeg enabled.");
   }
   const blob = await response.blob();
   if (!blob.size) throw new Error("The processor returned an empty output.");
@@ -92,3 +95,6 @@ export const processVaultVideo = async (
     sourceBytes: Number(response.headers.get("X-VT-Source-Bytes")) || source.size,
   };
 };
+
+export const formatVaultVideoProcessingError = (error: unknown): string =>
+  formatVaultMediaRequestError(error, "Video processing failed. Confirm that the server has FFmpeg enabled.");

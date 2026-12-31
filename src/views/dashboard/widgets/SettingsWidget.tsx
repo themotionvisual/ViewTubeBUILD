@@ -15,6 +15,8 @@ import {
   WidgetToggleSwitch,
 } from "../WidgetPrimitives"
 import { SETTINGS_AI_PREVIEW_ITEMS, SETTINGS_DATA_PREVIEW_ITEMS } from "../widgetPreviewFixtures"
+import { DEFAULT_GEMINI_TEXT_MODEL, migratePersistedGeminiModelId } from "../../../services/geminiModelGovernance"
+import { GEMINI_MODELS } from "../../../config/aiConfig"
 import "./SettingsWidget.css"
 
 type SettingsPage = "dashboard" | "data" | "ai" | "account"
@@ -56,10 +58,12 @@ const readLocal = (key: string, fallback: string) => {
 }
 
 const resolveModelLabel = (model: string) => {
+  const match = GEMINI_MODELS.find((entry) => entry.id === model)
+  if (match) return match.name.toUpperCase()
   if (model === "gemini-3.1-pro-preview") return "GEMINI 3.1 PRO"
   if (model === "gemini-3.1-flash-image-preview") return "GEMINI 3.1 IMAGE"
   if (model === "gemini-3-flash-preview") return "GEMINI 3 FLASH"
-  return "GEMINI 3.1 FLASH"
+  return "GEMINI 3.5 FLASH LITE"
 }
 
 const StatusCell: React.FC<{
@@ -87,7 +91,7 @@ export const SettingsWidget: React.FC<SettingsWidgetProps> = ({
   const hidden = Math.max(0, dashboardControls?.hiddenWidgetCount ?? 0)
   const total = Math.max(0, dashboardControls?.totalWidgetCount ?? 68)
   const visible = Math.max(0, total - hidden)
-  const model = readLocal("GEMINI_MODEL", "gemini-3.1-flash-lite")
+  const model = migratePersistedGeminiModelId(readLocal("vt_ai_model", readLocal("GEMINI_MODEL", DEFAULT_GEMINI_TEXT_MODEL)))
   const planId = String(entitlement.subscriptionPlanId || "basic").toUpperCase()
   const lastSyncTimestamp = data.lastSyncComplete ? Date.parse(data.lastSyncComplete) : null
   const lastSync = data.formatRelativeTime(Number.isFinite(lastSyncTimestamp) ? lastSyncTimestamp : null)

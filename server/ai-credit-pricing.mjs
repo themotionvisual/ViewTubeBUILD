@@ -61,6 +61,11 @@ export const CREDIT_RATE_CARD = Object.freeze({
   effectiveFrom: "2026-12-01T00:00:00.000Z",
   entries: Object.freeze([
     rateEntry("gemini-3.1-pro-preview", 15),
+    rateEntry("gemini-3.5-flash-lite", 1),
+    rateEntry("gemini-3.6-flash", 2),
+    rateEntry("gemini-3.8-flash", 2),
+    rateEntry("gemini-3.8-flash-tts", 2),
+    rateEntry("gemini-3.8-flash-lite-tts", 1),
     rateEntry("gemini-3.1-flash-lite", 1),
     rateEntry("gemini-3.1-flash-image-preview", 5),
     rateEntry("gemini-3-flash-preview", 2),

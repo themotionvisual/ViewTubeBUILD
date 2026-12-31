@@ -13,7 +13,7 @@ export const PRODUCER_EVIDENCE_HEADING = "PRODUCER EVIDENCE (RECORDED STATE; NOT
 export const MAX_PRODUCER_EVIDENCE_CHARACTERS = 3000
 
 const PRODUCER_EVIDENCE_POLICY =
- "Producer evidence policy: these records describe recorded plans, workflow outcomes, publish transactions, metadata changes and Vault assets. They are recorded state, not measured audience performance. MISSING means unknown, not zero. Browser-local records are not server-verified."
+ "Producer evidence policy: these records describe recorded plans, imported YouTube channel/video/playlist metadata, workflow outcomes, publish transactions, metadata changes and Vault assets. Imported public counters are Data API snapshots, not a substitute for YouTube Analytics API metrics. MISSING means unknown, not zero. Browser-local records are not server-verified."
 
 export interface ProducerEvidenceSection {
  text: string
@@ -32,6 +32,7 @@ export const resolveProducerEvidenceSection = (input: {
  controls: BrainUserControls
  channelId?: string | null
  projectId?: string | null
+ userText?: string
  inputs?: BrainProducerEvidenceInputs | null
  maximumCharacters?: number
 }): ProducerEvidenceSection => {
@@ -46,6 +47,7 @@ export const resolveProducerEvidenceSection = (input: {
   outcomes: controls.enabled && controls.personalization,
   publishing: canBrainUseCapability(controls, "publisher"),
   vault: canBrainUseCapability(controls, "vault"),
+  "youtube-read": canBrainUseCapability(controls, "analytics"),
  }
  const omitted = new Set<string>()
  const gate = <T,>(owner: keyof typeof allowed, value: T | null | undefined): T | null => {
@@ -61,16 +63,24 @@ export const resolveProducerEvidenceSection = (input: {
   publishing: gate("publishing", inputs.publishing),
   metadataChanges: gate("publishing", inputs.metadataChanges),
   vault: gate("vault", inputs.vault),
+  youtubeRead: gate("youtube-read", inputs.youtubeRead),
  }, { channelId, projectId: String(input.projectId || "").trim() || null })
 
  const records = collected.filter((record) => record.channelId === channelId)
  if (records.length !== collected.length) omitted.add("producer_evidence_channel_mismatch")
+ const queryTerms = new Set(String(input.userText || "").toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").split(/\s+/).filter((term) => term.length > 2))
+ const rankedRecords = records.map((record, index) => {
+  const field = String(record.metric || "").toLocaleLowerCase()
+  const value = String(record.value ?? "").toLocaleLowerCase()
+  const score = [...queryTerms].reduce((total, term) => total + (field.includes(term) ? 3 : 0) + (value.includes(term) ? 1 : 0), 0)
+  return { record, index, score }
+ }).sort((left, right) => right.score - left.score || left.index - right.index)
 
  const maximumCharacters = input.maximumCharacters ?? MAX_PRODUCER_EVIDENCE_CHARACTERS
  const selected: string[] = []
  const rendered: EvidenceRecord[] = []
  let characters = 0
- for (const record of records) {
+ for (const { record } of rankedRecords) {
   const line = formatEvidenceRecordForPrompt(record)
   const nextCharacters = characters + (selected.length ? 1 : 0) + line.length
   // Skip oversized records rather than clipping a provenance line in half.

@@ -3,6 +3,7 @@ import {
  buildVaultTagOptions,
  migrateSelectedTags,
  resolveGroupAllowList,
+ countAssetsPerGroup,
 } from "../vaultLibraryFilters"
 
 describe("Vault library filter helpers", () => {
@@ -40,6 +41,58 @@ describe("Vault library filter helpers", () => {
   ] as never[]
 
   expect(resolveGroupAllowList(groups, ["ungrouped"], assets)).toEqual(["c"])
+ })
+
+ it("combines canonical and legacy memberships while preferring one group per asset", () => {
+  const assets = [
+   { id: "a", groupId: "one" },
+   { id: "b" },
+   { id: "c", groupId: null },
+   { id: "d" },
+  ]
+  const groups = [
+   { id: "one", assetIds: ["b", "d"] },
+   { id: "two", assetIds: ["b", "c"] },
+  ] as never[]
+
+  expect(resolveGroupAllowList(groups, ["one"], assets)).toEqual(["a", "b", "d"])
+  expect(resolveGroupAllowList(groups, ["two"], assets)).toEqual(["c"])
+  expect(resolveGroupAllowList(groups, ["ungrouped"], assets)).toEqual([])
+ })
+
+ it("counts mixed canonical and legacy Group membership without double-counting assets", () => {
+  const groups = [
+   { id: "one", assetIds: ["legacy-a", "canonical-b"] },
+   { id: "two", assetIds: ["legacy-a", "legacy-c"] },
+  ]
+  const assets = [
+   { id: "canonical-a", groupId: "one" },
+   { id: "canonical-b", groupId: "one" },
+   { id: "legacy-a" },
+   { id: "legacy-c" },
+   { id: "free" },
+  ]
+  const counts = countAssetsPerGroup(groups, assets)
+  expect(counts.get("one")).toBe(3)
+  expect(counts.get("two")).toBe(1)
+  expect(counts.get("ungrouped")).toBe(1)
+ })
+
+ it("includes nested child assets and counts in their parent Group", () => {
+  const groups = [
+   { id: "parent", parentId: null, assetIds: [] },
+   { id: "child", parentId: "parent", assetIds: [] },
+  ]
+  const assets = [
+   { id: "root-asset", groupId: "parent" },
+   { id: "child-asset", groupId: "child" },
+   { id: "free", groupId: null },
+  ]
+
+  expect(resolveGroupAllowList(groups, ["parent"], assets)).toEqual(["root-asset", "child-asset"])
+  const counts = countAssetsPerGroup(groups, assets)
+  expect(counts.get("parent")).toBe(2)
+  expect(counts.get("child")).toBe(1)
  })
 
  it("returns null for no group selection so the library remains unfiltered", () => {

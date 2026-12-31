@@ -282,7 +282,7 @@ export const fallbackContext: GlobalDataContextProps = {
  consultBrain: async () => ({}),
  getBrainMemory: getBrainMemory as () => BrainMemorySchema,
  reflectAndCompress: async () => {},
- aiModel: 'gemini-3.1-flash-lite',
+ aiModel: 'gemini-3.5-flash-lite',
  setAiModel: () => {},
  fetchAndCacheRetention: async () => null,
 }

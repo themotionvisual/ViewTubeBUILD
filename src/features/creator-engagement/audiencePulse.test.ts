@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest"
 import { audiencePulseSignalToBrainClaim, buildAudiencePulseSignals, classifyAudienceIntent, projectCommentThreadsToAudienceFeedback } from "./audiencePulse"
 import { VIEWTUBE_TOOL_CAPABILITIES } from "../../services/viewTubeToolChains"
 import { buildAudiencePulseProposalPacket } from "./audiencePulseHandoff"
+import { validateProductionHandoff } from "../../services/productionHandoffContracts"
+import { getHandoffReceiverContract } from "../../services/viewTubeHandoffReceivers"
 
 describe("classifyAudienceIntent", () => {
   it("classifies explicit requests with bounded confidence", () => {
@@ -181,6 +183,20 @@ describe("buildAudiencePulseProposalPacket", () => {
     ])
     expect(buildAudiencePulseProposalPacket(signal)).toBeNull()
     expect(buildAudiencePulseProposalPacket({ ...signal, intent: "request", evidenceIds: [] })).toBeNull()
+  })
+
+  it("keeps proposal packets review-only at the Brain and Opportunity Radar receivers", () => {
+    const [signal] = buildAudiencePulseSignals([
+      { sourceId: "c-review-only", source: "comment", text: "Could you make a tutorial?", channelId: "ch-proposal" },
+    ])
+    const packet = buildAudiencePulseProposalPacket(signal)
+    expect(packet?.intent).toBe("propose")
+    expect(packet?.approvalState).toBe("pending")
+    for (const targetId of packet?.suggestedTargets || []) {
+      const contract = getHandoffReceiverContract(targetId)
+      expect(contract?.capability.accepts).toContain("evidence")
+      expect(validateProductionHandoff(packet!, contract!.capability).ok).toBe(true)
+    }
   })
 })
 

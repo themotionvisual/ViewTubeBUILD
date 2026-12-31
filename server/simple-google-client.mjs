@@ -4,6 +4,7 @@ import {
   saveGoogleConnection,
 } from "./account-store.mjs";
 import { decryptToken, encryptToken } from "./simple-auth.mjs";
+import { assertGoogleScopes, resolveGoogleScopeRequirement } from "./google-scope-policy.mjs";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const refreshes = new Map();
@@ -20,9 +21,16 @@ export class ReconnectRequiredError extends Error {
   }
 }
 
-export const getServerGoogleAccessToken = async (userId) => {
+export const getServerGoogleAccessToken = async (userId, requiredScopes = null) => {
   const credential = await getGoogleCredentialRecord(userId);
   if (!credential || credential.connectionStatus !== "connected") throw new ReconnectRequiredError();
+  if (!requiredScopes || (!requiredScopes.allOf?.length && !requiredScopes.anyOf?.length)) {
+    const error = new Error("A Google API scope requirement must be supplied before requesting an access token.");
+    error.statusCode = 403;
+    error.code = "GOOGLE_SCOPE_POLICY_REQUIRED";
+    throw error;
+  }
+  assertGoogleScopes(credential.scopes, requiredScopes);
 
   const expiresAt = Date.parse(credential.tokenExpiresAt || "");
   const current = decryptToken(credential.accessTokenCiphertext);
@@ -74,7 +82,8 @@ export const getServerGoogleAccessToken = async (userId) => {
 };
 
 export const googleJson = async (userId, url, init = {}) => {
-  const token = await getServerGoogleAccessToken(userId);
+  const requiredScopes = resolveGoogleScopeRequirement(url, init.method || "GET");
+  const token = await getServerGoogleAccessToken(userId, requiredScopes);
   const response = await fetch(url, {
     ...init,
     headers: {

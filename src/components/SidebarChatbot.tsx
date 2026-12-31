@@ -45,7 +45,7 @@ export const SidebarChatbot: React.FC = () => {
  const [selection, setSelection] = useState<BrainSurfaceSelection | null>(() =>
   readBrainSurfaceSelection(location.pathname),
  )
- const channelId = authState.channelHandle || authState.channelId || null
+ const channelId = authState.channelId || authState.channelHandle || null
  const [controls, setControls] = useState<BrainUserControls>(() => readBrainUserControls(channelId))
 
  const surface = useMemo(
@@ -81,7 +81,7 @@ export const SidebarChatbot: React.FC = () => {
  }
 
  useEffect(() => {
-  setActiveBrainControlChannel(channelId)
+  setActiveBrainControlChannel(channelId, authState.channelHandle)
   setControls(readBrainUserControls(channelId))
   void restore()
   return subscribeBrainConversationChanges(channelId, () => {
@@ -218,7 +218,7 @@ export const SidebarChatbot: React.FC = () => {
    <div className="shrink-0 border-b-[2px] border-black bg-[#f8f8f4] px-3 py-2" aria-label="Current Brain context">
     <p className="mb-1 text-[8px] font-[1000] uppercase tracking-[0.1em] text-black/55">Context for this answer</p>
     <div className="flex flex-wrap gap-1">
-     <span className="max-w-full truncate rounded-[5px] border border-black bg-white px-1.5 py-0.5 text-[8px] font-black uppercase">Channel: {channelId ? snapshot.channel.label || "Connected channel" : "Not connected"}</span>
+     <span className="max-w-full truncate rounded-[5px] border border-black bg-white px-1.5 py-0.5 text-[8px] font-black uppercase">Channel: {channelConnection.isConnected ? snapshot.channel.label || "Connected channel" : "Not connected"}</span>
      <span className="max-w-full truncate rounded-[5px] border border-black bg-white px-1.5 py-0.5 text-[8px] font-black uppercase">Profile: {controls.personalization ? "On" : "Off"}</span>
      {contextProjectId ? <span className="max-w-full truncate rounded-[5px] border border-black bg-[#C0F240] px-1.5 py-0.5 text-[8px] font-black uppercase">Project: {contextProject?.name || contextProjectId.slice(0, 12)}</span> : null}
      {contextProject?.contentBuildId ? <span className="max-w-full truncate rounded-[5px] border border-black bg-white px-1.5 py-0.5 text-[8px] font-black uppercase">ContentBuild: {contextProject.contentBuildId.slice(0, 10)}</span> : null}

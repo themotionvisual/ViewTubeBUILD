@@ -15,7 +15,7 @@ import {
 import { loadAiBrainContext } from "../services/aiBrainContext"
 import { downloadExportBundle } from "../services/dataExport"
 import { googleService } from "../services/googleService"
-import { getVaultSnapshot } from "../services/keyVault"
+import { GEMINI_KEY_UPDATED_EVENT, getVaultSnapshot } from "../services/keyVault"
 import {
   clearAnalyticsStateForFreshSync,
   clearCachedDataSoft,
@@ -49,7 +49,7 @@ const Settings: React.FC = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const account = useUnifiedAccount()
-  const { validateAndSaveKey } = useGeminiKey()
+  const { validateAndSaveKey, readValidationError } = useGeminiKey()
   const { authState, channelConnection, channelIdentity, connectChannel, disconnectChannel } = useBrain()
   const isAuth = account.snapshot.authentication.status === "authenticated" || authState.isAuthenticated
 
@@ -97,7 +97,14 @@ const Settings: React.FC = () => {
   const meterPct = entitlement.tier === "large" ? 100 : Math.max(0, Math.min(100, Math.round((meterLeft / meterTotal) * 100)))
 
   useEffect(() => {
-    setGeminiKey(getVaultSnapshot().gemini || "")
+    const syncGeminiKey = () => setGeminiKey(getVaultSnapshot().gemini || "")
+    syncGeminiKey()
+    window.addEventListener(GEMINI_KEY_UPDATED_EVENT, syncGeminiKey)
+    window.addEventListener("storage", syncGeminiKey)
+    return () => {
+      window.removeEventListener(GEMINI_KEY_UPDATED_EVENT, syncGeminiKey)
+      window.removeEventListener("storage", syncGeminiKey)
+    }
   }, [])
 
   useEffect(() => {
@@ -191,7 +198,10 @@ const Settings: React.FC = () => {
       return
     }
     setGeminiKey("")
-    setSettingsSaveStatus("Gemini API key validated and saved in this browser's key vault.")
+    setSettingsSaveStatus(
+      readValidationError()
+        || "Gemini API key validated and saved in this browser's key vault.",
+    )
     window.dispatchEvent(new Event("yt_settings_updated"))
   }
 

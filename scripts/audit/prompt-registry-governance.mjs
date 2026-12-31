@@ -11,6 +11,7 @@ const STRATEGY_FILES = [
   "src/services/brain/assetStrategies/thumbnailAnalysis.ts",
   "src/services/brain/assetStrategies/tagSuggestions.ts",
   "src/services/brain/assetStrategies/videoPublisherSeo.ts",
+  "src/services/brain/assetStrategies/publisherMetadataField.ts",
 ];
 
 const read = (root, relativePath) => {
@@ -96,7 +97,16 @@ export const validatePromptRegistry = (registry, rootDir = ROOT) => {
     if (!exportedSymbolExists(source, entry.sourceSymbol)) {
       addIssue(issues, entry.id + " strategy export " + (entry.sourceSymbol || "(empty)") + " is missing from " + entry.source);
     }
-    if (!entry.id || (!source.includes('promptVersion: "' + entry.id + '"') && !source.includes("promptVersion: '" + entry.id + "'"))) {
+    const literalPromptVersionDeclared =
+      source.includes('promptVersion: "' + entry.id + '"') ||
+      source.includes("promptVersion: '" + entry.id + "'");
+    // Some governed strategies intentionally specialize one source factory into
+    // several field-specific prompt versions; the registry records that template.
+    const patternedPromptVersionDeclared = Boolean(
+      entry.promptVersionPattern &&
+      source.includes("promptVersion: \`" + entry.promptVersionPattern + "\`")
+    );
+    if (!entry.id || (!literalPromptVersionDeclared && !patternedPromptVersionDeclared)) {
       addIssue(issues, entry.id + " prompt version is not declared by " + entry.source);
     }
   }

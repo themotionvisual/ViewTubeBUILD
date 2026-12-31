@@ -39,4 +39,26 @@ describe("processVaultVideo", () => {
     await expect(processVaultVideo(new File(["doc"], "doc.txt", { type: "text/plain" }), { operation: "proxy" }, fetcher)).rejects.toThrow(/video file/i);
     expect(fetcher).not.toHaveBeenCalled();
   });
+
+  it("rejects oversized sources locally with a typed Vercel body-limit error", async () => {
+    const fetcher = vi.fn();
+    const oversized = new File([new Uint8Array(Math.floor(4.5 * 1024 * 1024) + 32)], "huge.mp4", { type: "video/mp4" });
+    await expect(processVaultVideo(oversized, { operation: "proxy" }, fetcher)).rejects.toMatchObject({
+      code: "REQUEST_BODY_TOO_LARGE",
+    });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("maps 401, 413, and FFmpeg failures to typed actionable errors", async () => {
+    const file = new File(["video source"], "source.mp4", { type: "video/mp4" });
+    await expect(processVaultVideo(file, { operation: "proxy" }, vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "Authentication required for Vault media processing." }), { status: 401, headers: { "Content-Type": "application/json" } })))).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+    });
+    await expect(processVaultVideo(file, { operation: "proxy" }, vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "REQUEST_BODY_TOO_LARGE", message: "Request body exceeds the Vercel serverless 4.5 MB limit.", maxBytes: Math.floor(4.5 * 1024 * 1024) }), { status: 413, headers: { "Content-Type": "application/json" } })))).rejects.toMatchObject({
+      code: "REQUEST_BODY_TOO_LARGE",
+    });
+    await expect(processVaultVideo(file, { operation: "proxy" }, vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "MEDIA_PROCESSING_FAILED", message: "Media processing failed. Check that FFmpeg is installed and the source media is valid." }), { status: 500, headers: { "Content-Type": "application/json" } })))).rejects.toMatchObject({
+      code: "FFMPEG_UNAVAILABLE",
+    });
+  });
 });

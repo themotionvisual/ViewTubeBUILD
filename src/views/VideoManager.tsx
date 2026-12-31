@@ -30,6 +30,7 @@ import MetadataMaster from "./MetadataMaster"
 import { validateEducationTimestampLines } from "../components/metadata/EducationTimestampNotes"
 import ProjectManifestation from "../components/projects/ProjectManifestation"
 import { togglePlaylistSelection } from "../components/metadata/playlistSelection"
+import { describePlaylistMembershipVisibility, type PlaylistMembershipVisibilityState } from "./videoManagerPlaylistVisibility"
 import {
  X,
  FileVideo,
@@ -109,6 +110,7 @@ const VideoManager: React.FC<VideoManagerProps> = ({
  const [userPlaylists, setUserPlaylists] = useState<Playlist[]>([])
  const [currentPlaylists, setCurrentPlaylists] = useState<PlaylistMembership[]>([])
  const [selectedPlaylistIds, setSelectedPlaylistIds] = useState<string[]>([])
+ const [playlistMembershipState, setPlaylistMembershipState] = useState<PlaylistMembershipVisibilityState>("idle")
 
  const [isAnalyzingTags, setIsAnalyzingTags] = useState(false)
  const [isGeneratingTags, setIsGeneratingTags] = useState(false)
@@ -279,6 +281,7 @@ const VideoManager: React.FC<VideoManagerProps> = ({
   setSaveSuccess(false)
   setThumbnailPreview(null)
   setThumbnailFile(null)
+  setPlaylistMembershipState("loading")
   try {
    const videoBundle = await fetchSimpleVideoBundle(videoId)
    const details = videoBundle.details
@@ -296,14 +299,17 @@ const VideoManager: React.FC<VideoManagerProps> = ({
     const memberships = await fetchSimpleVideoPlaylistMemberships(videoId, playlistsToUse.map((p) => p.id))
     setCurrentPlaylists(memberships)
     setSelectedPlaylistIds(memberships.map((m) => m.playlistId))
+    setPlaylistMembershipState("ready")
    } catch (playlistError) {
     console.warn("Video details loaded, but playlist membership sync failed.", playlistError)
     setCurrentPlaylists([])
     setSelectedPlaylistIds([])
+    setPlaylistMembershipState("error")
    }
   } catch (err: any) {
    console.error(err)
    setError("Failed to load video details.")
+   setPlaylistMembershipState("error")
   } finally {
    setLoading(false)
   }
@@ -544,6 +550,15 @@ const VideoManager: React.FC<VideoManagerProps> = ({
     ...toAdd.map((id) => addSimpleVideoToPlaylist(id, selectedVideoId)),
     ...toRemove.map((m) => removeSimpleVideoFromPlaylist(m.playlistItemId)),
    ])
+   try {
+    const memberships = await fetchSimpleVideoPlaylistMemberships(selectedVideoId, userPlaylists.map((playlist) => playlist.id))
+    setCurrentPlaylists(memberships)
+    setSelectedPlaylistIds(memberships.map((membership) => membership.playlistId))
+    setPlaylistMembershipState("ready")
+   } catch (playlistError) {
+    console.warn("Video details loaded, but playlist membership sync failed.", playlistError)
+    setPlaylistMembershipState("error")
+   }
    if (historyBuild && JSON.stringify(previousPlaylistIds) !== JSON.stringify(selectedPlaylistIds)) {
     recordPublishedMetadataSettingsChange({
      contentBuildId: historyBuild.id,
@@ -791,6 +806,7 @@ const VideoManager: React.FC<VideoManagerProps> = ({
        categoryOptions={YOUTUBE_CATEGORY_OPTIONS.map(option => ({ value: option.value, label: option.label }))}
        playlists={selectedPlaylistIds.join(",")}
        playlistOptions={userPlaylists.map(playlist => ({ value: playlist.id, label: playlist.title }))}
+       playlistLoading={playlistMembershipState === "loading"}
        selectedPlaylistIds={selectedPlaylistIds}
        onPlaylistToggle={togglePlaylist}
        thumbnailFile={thumbnailFile}
@@ -841,6 +857,31 @@ const VideoManager: React.FC<VideoManagerProps> = ({
        showPlaylists={true}
        showCategory={true}
       />
+      {(() => {
+       const membershipVisibility = describePlaylistMembershipVisibility({
+        state: playlistMembershipState,
+        membershipPlaylistIds: currentPlaylists.map((membership) => membership.playlistId),
+        playlists: userPlaylists,
+       })
+       return (
+        <div
+         data-playlist-membership-visibility
+         data-state={membershipVisibility.state}
+         className="rounded-lg border-2 border-black bg-white p-3"
+        >
+         <p className="text-[10px] font-black uppercase tracking-wide opacity-50">Playlist membership</p>
+         <p className="mt-1 text-xs font-bold">{membershipVisibility.headline}</p>
+         {membershipVisibility.titles.length ? (
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-[10px] font-bold">
+           {membershipVisibility.titles.map((title) => <li key={title}>{title}</li>)}
+          </ul>
+         ) : null}
+         {membershipVisibility.warning ? (
+          <p role="status" className="mt-2 text-[10px] font-bold">{membershipVisibility.warning}</p>
+         ) : null}
+        </div>
+       )
+      })()}
       <SubToolboxGridActionButton
        onClick={connected ? handleSave : () => auth.login("/video-manager")}
        disabled={connected ? saving || !selectedVideoId || !educationReady : auth.loading}

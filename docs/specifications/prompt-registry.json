@@ -16,6 +16,7 @@
     "src/services/brain/assetStrategies/thumbnailAnalysis.ts",
     "src/services/brain/assetStrategies/tagSuggestions.ts",
     "src/services/brain/assetStrategies/videoPublisherSeo.ts",
+    "src/services/brain/assetStrategies/publisherMetadataField.ts",
     "src/services/brain/commentEngagement.ts",
     "src/services/brain/projectStrategyPrompt.ts",
     "src/services/brain/projectStrategyGeneration.ts",
@@ -1234,6 +1235,13 @@
       "notes": "Provider/runtime helper; not counted as an independent prompt body."
     },
     {
+      "id": "getProviderModelSequence",
+      "source": "src/services/gemini.ts",
+      "kind": "provider_or_runtime_helper",
+      "status": "unclassified_phase4_inventory",
+      "notes": "Provider/runtime helper; not counted as an independent prompt body."
+    },
+    {
       "id": "executeWithRetry",
       "source": "src/services/gemini.ts",
       "kind": "provider_or_runtime_helper",
@@ -1564,6 +1572,16 @@
       "output": "SeoResult",
       "schema": "typed",
       "status": "governed_definition_caller_verification_pending"
+    },
+    {
+      "id": "publisher-metadata-field-v1",
+      "assetType": "metadata_field",
+      "source": "src/services/brain/assetStrategies/publisherMetadataField.ts",
+      "sourceSymbol": "createPublisherMetadataFieldStrategy",
+      "promptVersionPattern": "publisher-metadata-${field}-field-v1",
+      "output": "PublisherMetadataFieldOutput",
+      "schema": "typed",
+      "status": "governed_current_main"
     }
   ],
   "requiredFutureFields": [

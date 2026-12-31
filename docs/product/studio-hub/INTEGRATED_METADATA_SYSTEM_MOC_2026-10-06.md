@@ -1,5 +1,13 @@
 # Integrated Metadata System — Document Map
 
+## Current sovereign domain authority
+
+- [Metadata Intelligence Domain Authority](../../domains/METADATA_INTELLIGENCE.md)
+- [Metadata Intelligence Master Resource](../../domains/metadata-intelligence/MASTER_RESOURCE.md)
+- [Metadata Intelligence Completion Implementation Plan](../../domains/metadata-intelligence/IMPLEMENTATION_PLAN.md)
+
+These current domain documents reconcile the October 6 design with current ownership boundaries and source maturity. The October 6 documents below remain preserved design/planning references; they are not proof that every planned capability is implemented.
+
 ## Canonical starting point
 
 - [Master Plan](./INTEGRATED_METADATA_SYSTEM_MASTER_PLAN_2026-10-06.md)

@@ -77,3 +77,27 @@ test("new credit pack grants use the governed pack resolver", () => {
   assert.match(source, /packBaseCredits: grant\.baseCredits/);
   assert.match(source, /packBonusCredits: grant\.bonusCredits/);
 });
+
+
+test("complimentary billing is authorized from the authenticated account email", () => {
+  assert.match(source, /getAccountSnapshotData\(userId\)/);
+  assert.match(source, /isComplimentaryBillingAccount\(account\?\.email, process\.env\.VT_COMPLIMENTARY_BILLING_EMAILS\)/);
+  assert.match(source, /COMPLIMENTARY_BILLING_PLAN_ID/);
+});
+
+test("complimentary checkout and portal actions never create Stripe sessions", () => {
+  assert.match(source, /if \(await applyComplimentaryBillingEntitlement\(userId\)\) \{[\s\S]{0,220}provider: "complimentary"/);
+  assert.match(source, /if \(await applyComplimentaryBillingEntitlement\(userId\)\) \{[\s\S]{0,140}portalUrl: payload\.returnUrl, complimentary: true/);
+});
+
+test("complimentary accounts schedule existing paid subscriptions to stop renewing", () => {
+  assert.match(source, /shouldCancelExistingStripeSubscription\(subscription\)/);
+  assert.match(source, /cancel_at_period_end: "true"/);
+  assert.match(source, /complimentaryStripeCancelRequestedAt/);
+});
+
+test("Stripe webhooks cannot overwrite a complimentary account entitlement", () => {
+  const boundary = source.indexOf("if (await applyComplimentaryBillingEntitlement(userId)) return;");
+  const mutation = source.indexOf("const entitlements = await readJson(ENTITLEMENTS_FILE);", boundary);
+  assert.ok(boundary > 0 && mutation > boundary, "complimentary guard must precede webhook entitlement mutation");
+});

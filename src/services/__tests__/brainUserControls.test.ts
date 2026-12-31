@@ -57,6 +57,26 @@ describe("Brain user controls", () => {
   expect(readBrainUserControls().allowComments).toBe(false)
  })
 
+ it("migrates existing handle-scoped preferences to the stable channel ID without overwriting newer settings", () => {
+  writeBrainUserControls({
+   ...DEFAULT_BRAIN_USER_CONTROLS,
+   allowAnalytics: false,
+   personalization: false,
+  }, "themotionvisual")
+
+  setActiveBrainControlChannel("UCnWQhc0LxuJPtFhLBZYfgFw", "themotionvisual")
+
+  expect(readBrainUserControls("UCnWQhc0LxuJPtFhLBZYfgFw").allowAnalytics).toBe(false)
+  expect(readBrainUserControls("UCnWQhc0LxuJPtFhLBZYfgFw").personalization).toBe(false)
+
+  writeBrainUserControls({
+   ...DEFAULT_BRAIN_USER_CONTROLS,
+   allowAnalytics: true,
+  }, "UCnWQhc0LxuJPtFhLBZYfgFw")
+  setActiveBrainControlChannel("UCnWQhc0LxuJPtFhLBZYfgFw", "themotionvisual")
+  expect(readBrainUserControls("UCnWQhc0LxuJPtFhLBZYfgFw").allowAnalytics).toBe(true)
+ })
+
  it("does not let a disabled capability through", () => {
   const controls = { ...DEFAULT_BRAIN_USER_CONTROLS, allowAnalytics: false }
   expect(canBrainUseCapability(controls, "analytics")).toBe(false)

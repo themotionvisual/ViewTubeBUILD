@@ -4,6 +4,7 @@ import { validateAnalyticsShape, MONETARY_METRICS } from "./youtube-analytics-ma
 
 const SESSION_COOKIE = "vt_session";
 const ANALYTICS_BASE = "https://youtubeanalytics.googleapis.com/v2/reports";
+const ANALYTICS_SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly";
 const MONETARY_SCOPE = "https://www.googleapis.com/auth/yt-analytics-monetary.readonly";
 
 const parseCookies = (req) => Object.fromEntries(
@@ -86,7 +87,7 @@ export const queryAnalytics = async ({ req }) => {
   if (metrics.some((metric) => MONETARY_METRICS.has(metric))) {
     const account = await getAccountSnapshotData(userId);
     const scopes = new Set(account?.scopes || []);
-    if (!scopes.has(MONETARY_SCOPE)) {
+    if (!scopes.has(ANALYTICS_SCOPE) || !scopes.has(MONETARY_SCOPE)) {
       const error = new Error("Revenue analytics requires the monetary Analytics permission.");
       error.statusCode = 403;
       error.code = "MISSING_MONETARY_SCOPE";

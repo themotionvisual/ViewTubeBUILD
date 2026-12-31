@@ -52,9 +52,23 @@ const keyForChannel = (channelId?: string | null): string => {
  * Sets which channel's policy should be used by lower-level Brain services
  * that do not receive channelId explicitly (Core consult/reflection paths).
  */
-export const setActiveBrainControlChannel = (channelId?: string | null) => {
+export const setActiveBrainControlChannel = (
+ channelId?: string | null,
+ legacyChannelAlias?: string | null,
+) => {
  if (!storageAvailable()) return
  const id = cleanChannelId(channelId)
+ const legacyAlias = cleanChannelId(legacyChannelAlias)
+ if (id && legacyAlias && legacyAlias !== id) {
+  const currentKey = `${BRAIN_USER_CONTROLS_STORAGE_KEY}:${id}`
+  const legacyKey = `${BRAIN_USER_CONTROLS_STORAGE_KEY}:${legacyAlias}`
+  // Preserve existing creator preferences when a legacy handle-scoped Brain
+  // profile is upgraded to the canonical stable YouTube channel ID.
+  if (!localStorage.getItem(currentKey)) {
+   const legacyValue = localStorage.getItem(legacyKey)
+   if (legacyValue) localStorage.setItem(currentKey, legacyValue)
+  }
+ }
  if (id) localStorage.setItem(BRAIN_ACTIVE_CONTROL_CHANNEL_KEY, id)
  else localStorage.removeItem(BRAIN_ACTIVE_CONTROL_CHANNEL_KEY)
  window.dispatchEvent(new CustomEvent("vt_brain_active_control_channel_changed", { detail: id || null }))

@@ -1,4 +1,5 @@
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
+import { useLocation } from "react-router-dom"
 import { ToolboxScaffold } from "../components/Toolbox"
 import { CustomIcon } from "../components/CustomIcon"
 import VideoPublisher from "./VideoPublisher"
@@ -15,17 +16,27 @@ import { CommentResponder } from "../components/CommentResponder"
 import { EndScreenTool } from "../components/EndScreenTool"
 import StudioPublishingCockpit from "../components/studio-hub/StudioPublishingCockpit"
 import MetadataMaster from "./MetadataMaster"
+import { VideoDirectorJobsDrawer } from "../components/video-director/VideoDirectorJobsDrawer"
 
 const VideoDirector = React.lazy(() => import("./VideoDirector"))
 
 const StudioHub: React.FC = () => {
+ const location = useLocation()
+ const workflowOpen = location.search.includes("workflow=opportunity-to-story")
  const [states, setStates] = useState({
   posts: false,
-  comments: false,
+  comments: typeof window !== "undefined" && window.location.hash === "#comment-responder",
   endscreen: false,
  })
  const toggle = (id: keyof typeof states) =>
   setStates((prev) => ({ ...prev, [id]: !prev[id] }))
+
+ useEffect(() => {
+  const hash = location.hash.replace("#", "")
+  if (!hash) return
+  const target = document.getElementById(hash)
+  target?.scrollIntoView({ block: "start" })
+ }, [location.hash, location.search])
 
  return (
   <div className="flex flex-col space-y-2 sm:space-y-4 lg:space-y-6 max-w-[1500px] mx-auto pb-8 sm:pb-16 lg:pb-24">
@@ -43,7 +54,10 @@ const StudioHub: React.FC = () => {
    <div className="space-y-2 sm:space-y-4 lg:space-y-6">
     {/* Natively Supported Tools */}
     <VideoManager collapsible isOpenInitial={true} paletteIndex={9} />
-    <ConceptSceneStudio collapsible isOpenInitial={false} paletteIndex={10} />
+    <div id="concept-scene-studio" className="scroll-mt-24">
+     <ConceptSceneStudio collapsible isOpenInitial={workflowOpen || location.hash === "#concept-scene-studio"} paletteIndex={10} />
+    </div>
+    <VideoDirectorJobsDrawer surface="hub" defaultOpen={false} />
     <React.Suspense fallback={null}>
      <VideoDirector collapsible isOpenInitial={false} paletteIndex={11} />
     </React.Suspense>
@@ -113,7 +127,7 @@ const StudioHub: React.FC = () => {
     <ActionableTactics collapsible isOpenInitial={false} paletteIndex={9} />
 
     <div id="script-architect" className="scroll-mt-24">
-     <ScriptArchitect collapsible isOpenInitial={false} paletteIndex={10} />
+     <ScriptArchitect collapsible isOpenInitial={location.hash === "#script-architect"} paletteIndex={10} />
     </div>
    </div>
   </div>

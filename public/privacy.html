@@ -18,7 +18,7 @@
 
 <div class="container">
   <h1>Privacy Policy</h1>
-  <p class="updated">Last Updated: August 20, 2026</p>
+  <p class="updated">Last Updated: December 23, 2026</p>
 
   <p class="intro">ViewTube ("ViewTube," "we," "us," or "our") operates the ViewTube service available at <a href="https://viewtube.live">https://viewtube.live</a> (the "Service"). This Privacy Policy explains how we access, use, store, process, share, and protect your information — including data obtained from Google APIs on your behalf. By using the Service, you agree to the collection and use of information in accordance with this policy.</p>
 
@@ -72,15 +72,15 @@
   </table>
 
   <h3>B. Locally Stored Data</h3>
-  <p>ViewTube renders most creator workflows in your web browser. The following are stored in your browser's local storage:</p>
+  <p>ViewTube renders many creator workflows in your web browser. The following information may be stored in your browser's local storage:</p>
   <ul>
-    <li><strong>OAuth access tokens</strong> — Used to authenticate API requests to YouTube on your behalf. Tokens expire automatically (typically after 1 hour).</li>
-    <li><strong>Cached analytics data</strong> — Your YouTube Analytics data may be cached in your browser to reduce API requests and improve performance.</li>
+    <li><strong>Cached analytics data</strong> — Some YouTube Analytics results are cached locally to reduce repeat API requests and improve performance.</li>
     <li><strong>User preferences</strong> — Settings such as your preferred Gemini API key, display preferences, and tool configurations.</li>
   </ul>
+  <p><strong>Production OAuth tokens are not stored in browser local storage.</strong> Production Google connections use the server-side authorization flow described below. Local browser storage may still contain cached analytics and user preferences.</p>
 
   <h3>C. Server-Side Handling</h3>
-  <p>For features that require authenticated server operations — including the Authorization Code + PKCE OAuth flow and any user-initiated actions routed through ViewTube's servers — ViewTube may temporarily process Google-connected information on the server strictly to fulfill your request. Persisted OAuth credentials are encrypted at rest (see Section 5).</p>
+  <p>In the production Service, Google sign-in uses the server-side OAuth Authorization Code flow with PKCE. ViewTube's server exchanges the authorization code, stores the resulting OAuth credentials as encrypted ciphertext, and uses them to make Google API requests that you initiate. Google access and refresh tokens are not returned to the browser or stored in browser local storage. The server processes Google-connected information only to provide the feature or action you request.</p>
 
   <h3>D. Information We Do NOT Collect</h3>
   <ul>
@@ -129,7 +129,7 @@
 
   <h2>5. Data Protection and Security</h2>
 
-  <p>ViewTube protects Google user data in transit and at rest using a defense-in-depth security architecture:</p>
+  <p>ViewTube applies the following controls to production Google OAuth credentials, authenticated sessions, and API requests. Browser-cached analytics data is described separately below and is not covered by the server-side token-encryption control.</p>
 
   <h3>OAuth &amp; Session Security</h3>
   <ul>
@@ -144,8 +144,8 @@
 
   <h3>Credential Storage</h3>
   <ul>
-    <li>Persisted Google OAuth credentials are encrypted at rest using <strong>AES-256-GCM</strong>, keyed by the production <code>ACCOUNT_TOKEN_ENCRYPTION_KEY</code>.</li>
-    <li>Short-lived OAuth access tokens used by browser-side flows are stored in your browser's <code>localStorage</code> and expire automatically (typically after 1 hour).</li>
+    <li>Production Google OAuth access and refresh tokens are stored server-side as ciphertext encrypted using <strong>AES-256-GCM</strong>. Production startup requires the <code>ACCOUNT_TOKEN_ENCRYPTION_KEY</code> secret.</li>
+    <li>The browser implicit-grant transport is disabled in production builds. Its opt-in legacy implementation is restricted by the application to local, non-production builds.</li>
   </ul>
 
   <h3>Revocation &amp; Deletion</h3>
@@ -153,6 +153,9 @@
     <li>ViewTube supports <strong>Google token revocation</strong> and <strong>account deletion</strong> flows so you can end ViewTube's access to your Google data.</li>
     <li>You can also revoke ViewTube's access at any time from your <a href="https://myaccount.google.com/permissions">Google Account Permissions</a> page.</li>
   </ul>
+
+  <h3>Browser-Cached Analytics Data</h3>
+  <p>Some analytics results are stored in browser <code>localStorage</code> for performance. ViewTube does not separately encrypt this browser cache. Browser storage is available to scripts running on the same site origin, so use a trusted browser profile and avoid leaving a signed-in browser session open on a shared device. Disconnecting Google or logging out does not automatically delete the analytics cache. Clear the ViewTube site's browser storage to remove locally cached analytics data.</p>
 
   <h3>Third-Party API Keys</h3>
   <p>If you provide a Gemini API key for AI-powered features, that key is stored only in your browser's <code>localStorage</code> and is sent directly from your browser to Google's Gemini API.</p>
@@ -174,8 +177,8 @@
 
   <h3>Local Browser Storage</h3>
   <ul>
-    <li>Short-lived OAuth access tokens stored in your browser's <code>localStorage</code> expire automatically (typically after 1 hour).</li>
-    <li>Cached analytics data stored locally in your browser persists until you clear it or use the "Disconnect" / "Logout" feature.</li>
+    <li>Production Google OAuth tokens are held server-side as described in Section 5; they are not stored in browser local storage.</li>
+    <li>Cached analytics data remains in browser <code>localStorage</code> until you clear the site's browser storage. Disconnecting Google or logging out does not automatically delete this cache.</li>
   </ul>
 
   <h3>Revoking Access</h3>

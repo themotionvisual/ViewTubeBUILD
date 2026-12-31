@@ -5,7 +5,7 @@ import { readBrainUserControls } from "../../services/brain/BrainUserControls"
 /** Read-only view of selected context and saved permissions, not data readiness. */
 export const BrainScopeSummary: React.FC<{ channelId?: string | null }> = ({ channelId }) => {
   const { brain, authState } = useBrain()
-  const scope = channelId === undefined ? authState.channelHandle || authState.channelId || null : channelId
+  const scope = channelId === undefined ? authState.channelId || authState.channelHandle || null : channelId
   const [policy, setPolicy] = React.useState(() => scope ? readBrainUserControls(scope) : null)
   React.useEffect(() => {
     const refresh = () => setPolicy(scope ? readBrainUserControls(scope) : null)

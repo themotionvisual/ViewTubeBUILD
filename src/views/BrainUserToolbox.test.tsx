@@ -32,6 +32,7 @@ describe("BrainUserToolbox", () => {
     expect(html).toContain('data-vt-brain-destination="/research-lab"')
     expect(html).toContain('data-vt-brain-destination="/tools"')
     expect(html).toContain('data-vt-brain-destination="/brain/toolbox/capabilities"')
+    expect(html).toContain('data-vt-brain-destination="/brain/toolbox/knowledge"')
     expect(html).toContain('data-vt-brain-destination="/analytics"')
     expect(html).toContain('data-vt-brain-destination="/projects"')
     expect(html).toContain('data-vt-brain-destination="/account/connect"')

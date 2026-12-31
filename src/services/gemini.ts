@@ -49,7 +49,7 @@ import {
  SCRIPT_ARCHITECT_INSTRUCTIONS,
  FUNNEL_TEASER_SYSTEM_PROMPT,
 } from "@/services/prompts"
-import { geminiQueue } from "../utils/RequestQueue"
+import { runGeminiProviderRequest } from "./ai/geminiProviderQueue"
 import { getVaultKey } from "./keyVault"
 import { budgetToTimeline, type ScriptBudget } from "./scriptBudget"
 import { stitchFullScript } from "./scriptQuality"
@@ -59,7 +59,7 @@ import {
  estimateMeterQuote,
  getCurrentEntitlement,
 } from "./billingEntitlement"
-import { canonicalizeGeminiModelId, GEMINI_MODEL_REGISTRY, getGeminiModel, resolveGeminiModel, executeGeminiWithFallback, resolveGeminiGenerationProfile, pickGeminiGenerationOverrides, type GeminiCapability, type GeminiModelResolution } from "./geminiModelGovernance"
+import { canonicalizeGeminiModelId, DEFAULT_GEMINI_TEXT_MODEL, GEMINI_MODEL_REGISTRY, getGeminiModel, migratePersistedGeminiModelId, resolveGeminiModel, executeGeminiWithFallback, resolveGeminiGenerationProfile, pickGeminiGenerationOverrides, type GeminiCapability, type GeminiModelResolution } from "./geminiModelGovernance"
 import { extractJsonDocument } from "./ai/structuredOutput"
 import { consultBrainSync, annotateSystemPrompt } from "./brain/Utils";
 import {
@@ -71,8 +71,10 @@ import { beginAiCreditReservation, type AiCreditReservation } from "./account/ai
 import {
  buildGenerationEnvelope,
  buildGenerationReceipt,
+ newOperationId,
  readProviderUsage,
  recordGenerationReceipt,
+ type GovernedModality,
 } from "./brain/generationBoundary"
 
 // --- Actionable Tactics Logic ---
@@ -346,7 +348,15 @@ const getAiSettings = () => {
   readLocalPreference("gemini_api_key") ||
   readLocalPreference("google_api_key") ||
   ""
- const modelPreference = readLocalPreference("vt_ai_model") || "gemini-3.1-flash"
+ const storedPreference = readLocalPreference("vt_ai_model")
+ const modelPreference = migratePersistedGeminiModelId(storedPreference || DEFAULT_GEMINI_TEXT_MODEL)
+ if (storedPreference && storedPreference !== modelPreference) {
+  try {
+   localStorage.setItem("vt_ai_model", modelPreference)
+  } catch {
+   // Persistence is best-effort; generation still uses the migrated ID.
+  }
+ }
  return { customKey, modelPreference }
 }
 
@@ -357,17 +367,22 @@ const toCanonicalModel = (value: string): string =>
 
 
 const PROVIDER_COMPATIBILITY_MAP: Record<CanonicalModelId, string[]> = {
- "gemini-3.1-pro-preview": ["gemini-3.1-pro-preview", "gemini-3.1-pro", "gemini-2.5-pro", "gemini-1.5-pro-latest"],
- "gemini-3.1-flash-lite": ["gemini-3.1-flash-lite", "gemini-3.1-flash", "gemini-2.5-flash", "gemini-1.5-flash-latest"],
- "gemini-3.1-flash-image-preview": ["gemini-3.1-flash-image-preview", "gemini-3.1-flash", "gemini-2.5-flash"],
- "gemini-3-flash-preview": ["gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-2.5-flash"],
- "gemini-3.1-pro": ["gemini-3.1-pro", "gemini-2.5-pro", "gemini-1.5-pro-latest"],
- "gemini-3.1-flash": ["gemini-3.1-flash", "gemini-2.5-flash", "gemini-1.5-flash-latest"],
- "gemini-3.0-pro": ["gemini-3.0-pro", "gemini-2.5-pro", "gemini-1.5-pro-latest"],
- "gemini-3.0-flash": ["gemini-3.0-flash", "gemini-2.5-flash", "gemini-1.5-flash-latest"],
+ "gemini-3.1-pro-preview": ["gemini-3.1-pro-preview", "gemini-3.1-pro", "gemini-3.8-flash"],
+ "gemini-3.5-flash-lite": ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-3.8-flash"],
+ "gemini-3.6-flash": ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"],
+ "gemini-3.8-flash": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
+ "gemini-3.8-flash-tts": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
+ "gemini-3.8-flash-lite-tts": ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"],
+ "gemini-3.1-flash-lite": ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.1-flash"],
+ "gemini-3.1-flash-image-preview": ["gemini-3.1-flash-image-preview", "gemini-3.1-flash"],
+ "gemini-3-flash-preview": ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
+ "gemini-3.1-pro": ["gemini-3.1-pro", "gemini-3.8-flash"],
+ "gemini-3.1-flash": ["gemini-3.1-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
+ "gemini-3.0-pro": ["gemini-3.0-pro", "gemini-3.8-flash"],
+ "gemini-3.0-flash": ["gemini-3.0-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
 }
 
-const getProviderModelSequence = (canonical: string): string[] => {
+export const getProviderModelSequence = (canonical: string): string[] => {
  const requestedMetadata = getGeminiModel(canonical)
  // Unknown models are attempted exactly as requested; they do not inherit a fallback policy.
  if (!requestedMetadata) return [canonical]
@@ -465,6 +480,14 @@ export const getAiClient = () => {
   const getRequestCapability = (request: any): GeminiCapability => {
    const config = request?.config || {}
    if (config.thinkingConfig) return "thinking"
+   // Some Gemini modalities are declared in config rather than in the content
+   // parts. Detect those before inspecting payload MIME markers so the same
+   // resolver/profile/metering boundary sees the operation's real capability.
+   if (config.imageConfig) return "image"
+   const responseModalities = Array.isArray(config.responseModalities)
+    ? config.responseModalities.map((value: unknown) => String(value).toUpperCase())
+    : []
+   if (responseModalities.includes("AUDIO") || config.speechConfig) return "tts"
    const serialized = JSON.stringify(request?.contents || "").toLowerCase()
    if (serialized.includes("video/") || serialized.includes("videodata")) return "video"
    if (serialized.includes("audio/") || serialized.includes("audiodata")) return "audio"
@@ -472,9 +495,18 @@ export const getAiClient = () => {
    return "text"
   }
 
+  const getRequestModality = (request: any): GovernedModality => {
+   const capability = getRequestCapability(request)
+   if (capability === "image") return "image"
+   if (capability === "video") return "video"
+   if (capability === "tts") return "tts"
+   if (capability === "audio") return "transcription"
+   return "text"
+  }
+
   const applyGenerationProfile = (request: any): any => {
    const current = request || {}
-   const modelId = String(current.model || "gemini-3.1-flash")
+   const modelId = String(current.model || DEFAULT_GEMINI_TEXT_MODEL)
    const capability = getRequestCapability(current)
    const modelResolution = resolveGeminiModel({ preference: modelId, capability })
    const profile = resolveGeminiGenerationProfile({
@@ -499,9 +531,9 @@ export const getAiClient = () => {
   ): Promise<T> => {
    const originalRequest = args?.[0] || {}
    const profiledRequest = applyGenerationProfile(originalRequest)
-   const requestedModel = toCanonicalModel(String(profiledRequest.model || "gemini-3.1-flash"))
+   const requestedModel = toCanonicalModel(String(profiledRequest.model || DEFAULT_GEMINI_TEXT_MODEL))
    const modelSequence = getProviderModelSequence(requestedModel)
-   const execution = await executeGeminiWithFallback({
+   const execution = await runGeminiProviderRequest(() => executeGeminiWithFallback({
     modelCandidates: modelSequence,
     execute: async (modelId) => {
      const nextArgs = [...args]
@@ -516,7 +548,7 @@ export const getAiClient = () => {
      effectiveModel: fallbackModel,
      attempt,
     }),
-   })
+   }))
    if (execution.response && typeof execution.response === "object") {
     servedModels.set(execution.response as object, execution.servedModel)
    }
@@ -524,7 +556,7 @@ export const getAiClient = () => {
   }
 
  baseClient.models.generateContent = (async (...args: any[]) => {
-  const modelId = String(applyGenerationProfile(args?.[0]).model || "gemini-3.1-flash")
+  const modelId = String(applyGenerationProfile(args?.[0]).model || DEFAULT_GEMINI_TEXT_MODEL)
   const promptText = JSON.stringify(args?.[0]?.contents || "")
   const entitlement = getCurrentEntitlement()
  const quote = estimateMeterQuote(
@@ -624,28 +656,31 @@ export const getAiClient = () => {
   const outputTokens = Number(
    usage.candidatesTokenCount ?? usage.outputTokenCount ?? usage.totalTokenCount ?? 0,
   )
+  const operationId = keySource === "custom"
+   ? newOperationId()
+   : `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+  // Record provider provenance for hosted and browser-local BYOK calls alike.
+  // The receipt is diagnostic; durable operation/evidence ownership remains
+  // with Creator Operations and the existing Brain evidence pipeline.
+  recordGenerationReceipt(
+   buildGenerationReceipt({
+    envelope: buildGenerationEnvelope({
+     operationId,
+     modality: getRequestModality(args?.[0]),
+     requestedModel: modelId,
+     capability: getRequestCapability(args?.[0]),
+    }),
+    servedModel: effectiveCanonicalModel,
+    apiSurface: "generate_content",
+    usage: readProviderUsage(usage),
+   }),
+  )
   if (keySource !== "custom") {
    const finalQuote = estimateMeterQuote({
     modelId: effectiveCanonicalModel,
     inputTokensEstimate: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
     outputTokensEstimate: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
    })
-   const chargeId = `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
-   // Provenance: record which model actually served the call, separately from
-   // the one that was requested (task 12).
-   recordGenerationReceipt(
-    buildGenerationReceipt({
-     envelope: buildGenerationEnvelope({
-      operationId: chargeId,
-      modality: "text",
-      requestedModel: modelId,
-      capability: "text",
-     }),
-     servedModel: effectiveCanonicalModel,
-     apiSurface: "generate_content",
-     usage: readProviderUsage(usage),
-    }),
-   )
    if (unifiedMetering) {
     if (reservation) {
      // Settle the reservation against what the provider actually reported. The
@@ -664,7 +699,7 @@ export const getAiClient = () => {
     }
    } else {
     const charge = applyMeterChargeEvent({
-    id: chargeId,
+    id: operationId,
     modelId: effectiveCanonicalModel,
     inputTokens: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
     outputTokens: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
@@ -685,7 +720,8 @@ export const getAiClient = () => {
  }) as any
 
  baseClient.models.generateContentStream = (async (...args: any[]) => {
-  const modelId = String(applyGenerationProfile(args?.[0]).model || "gemini-3.1-flash")
+  const requestCapability = getRequestCapability(args?.[0])
+  const modelId = String(applyGenerationProfile(args?.[0]).model || DEFAULT_GEMINI_TEXT_MODEL)
   const promptText = JSON.stringify(args?.[0]?.contents || "")
   const entitlement = getCurrentEntitlement()
   const quote = estimateMeterQuote(
@@ -757,7 +793,7 @@ export const getAiClient = () => {
   if (unifiedMetering) {
    streamReservation = await beginAiCreditReservation({
     modelId,
-    capability: "text",
+    capability: requestCapability,
     inputTokens: quote.inputTokensEstimate,
     outputTokens: quote.outputTokensEstimate,
    })
@@ -777,6 +813,7 @@ export const getAiClient = () => {
    let inputTokens = 0
    let outputTokens = 0
    let streamFailed = false
+   let streamCompleted = false
    let effectiveProviderModel = String(servedModels.get(responseStream as object) || args?.[0]?.model || modelId)
    try {
     for await (const chunk of responseStream as AsyncIterable<any>) {
@@ -788,20 +825,41 @@ export const getAiClient = () => {
      effectiveProviderModel = String(chunk?.modelVersion || effectiveProviderModel)
      yield chunk
     }
+    streamCompleted = true
    } catch (error) {
     // A stream that fails before producing usage has served nothing; its
     // reservation must be released rather than settled.
     streamFailed = true
     throw error
    } finally {
+    const effectiveCanonicalModel = inferCanonicalFromProvider(effectiveProviderModel)
+    const operationId = keySource === "custom"
+     ? newOperationId()
+     : `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
+    if (streamCompleted) {
+     recordGenerationReceipt(
+      buildGenerationReceipt({
+       envelope: buildGenerationEnvelope({
+        operationId,
+        modality: getRequestModality(args?.[0]),
+        requestedModel: modelId,
+        capability: requestCapability,
+       }),
+       servedModel: effectiveCanonicalModel,
+       apiSurface: "generate_content",
+       usage: readProviderUsage({
+        promptTokenCount: inputTokens,
+        candidatesTokenCount: outputTokens,
+       }),
+      }),
+     )
+    }
     if (keySource !== "custom") {
-     const effectiveCanonicalModel = inferCanonicalFromProvider(effectiveProviderModel)
      const finalQuote = estimateMeterQuote({
       modelId: effectiveCanonicalModel,
       inputTokensEstimate: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
       outputTokensEstimate: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
      })
-     const chargeId = `chg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`
      if (unifiedMetering) {
       if (streamReservation) {
        const servedNothing = inputTokens === 0 && outputTokens === 0
@@ -821,7 +879,7 @@ export const getAiClient = () => {
       }
      } else {
       const charge = applyMeterChargeEvent({
-       id: chargeId,
+       id: operationId,
        modelId: effectiveCanonicalModel,
        inputTokens: inputTokens > 0 ? inputTokens : quote.inputTokensEstimate,
        outputTokens: outputTokens > 0 ? outputTokens : quote.outputTokensEstimate,
@@ -865,19 +923,10 @@ export const getActiveModel = (capability: GeminiCapability = "text"): string =>
 // --- HARBOR PILOT: RELIABILITY HELPERS ---
 
 /**
- * Universal Retry Wrapper with Exponential Backoff
+ * Legacy caller wrapper. Provider admission, pacing and bounded transient retries
+ * are owned by the centralized SDK boundary in getAiClient().
  */
-export const executeWithRetry = async <T>(fn: () => Promise<T>): Promise<T> => {
- return queueGeminiTask(fn)
-}
-
-const queueGeminiTask = async <T>(
- fn: () => Promise<T>,
-): Promise<T> => {
- return geminiQueue.add(async () => {
-  return fn()
- })
-}
+export const executeWithRetry = async <T>(fn: () => Promise<T>): Promise<T> => fn()
 
 /**
  * Self-Correction Loop for Truncated or Malformatted JSON
@@ -1213,7 +1262,7 @@ export const generateSeoData = async (
   lastError?.message?.includes("PERMISSION_DENIED") ||
   lastError?.message?.includes("403")
  ) {
-  throw new Error("Permission denied (403). Please check your API key.")
+  throw new Error("Permission denied (403). Google blocked this Gemini request. Check AI Studio billing, whether the Gemini API is enabled, and HTTP referrer or API key restrictions.")
  }
  throw lastError
 }
@@ -1604,54 +1653,50 @@ export const generateSpeech = async (
  text: string,
  voiceName: string = "Kore",
 ): Promise<string> => {
- return queueGeminiTask(async () => {
-  const ai = getAiClient()
-  const response = await ai.models.generateContent({
-   model: getActiveModel("tts"),
-   contents: [{ parts: [{ text }] }],
-   config: {
-    responseModalities: ["AUDIO"],
-    speechConfig: {
-     voiceConfig: {
-      prebuiltVoiceConfig: { voiceName },
-     },
+ const ai = getAiClient()
+ const response = await ai.models.generateContent({
+  model: getActiveModel("tts"),
+  contents: [{ parts: [{ text }] }],
+  config: {
+   responseModalities: ["AUDIO"],
+   speechConfig: {
+    voiceConfig: {
+     prebuiltVoiceConfig: { voiceName },
     },
    },
-  })
-
-  const base64Audio =
-   response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data
-  if (!base64Audio) throw new Error("No audio generated")
-  return `data:audio/wav;base64,${base64Audio}`
+  },
  })
+
+ const base64Audio =
+  response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data
+ if (!base64Audio) throw new Error("No audio generated")
+ return `data:audio/wav;base64,${base64Audio}`
 }
 
 export const transcribeAudio = async (
  audioData: string,
  mimeType: string = "audio/pcm;rate=16000",
 ): Promise<string> => {
- return queueGeminiTask(async () => {
-  const ai = getAiClient()
-  const response = await ai.models.generateContent({
-   model: "gemini-3.1-flash",
-   contents: [
-    {
-     parts: [
-      {
-       inlineData: {
-        data: audioData,
-        mimeType: mimeType,
-       },
+ const ai = getAiClient()
+ const response = await ai.models.generateContent({
+  model: getActiveModel("audio"),
+  contents: [
+   {
+    parts: [
+     {
+      inlineData: {
+       data: audioData,
+       mimeType: mimeType,
       },
-      {
-       text: "Transcribe this audio.",
-      },
-     ],
-    },
-   ],
-  })
-  return response.text || ""
+     },
+     {
+      text: "Transcribe this audio.",
+     },
+    ],
+   },
+  ],
  })
+ return response.text || ""
 }
 
 export const generateVideo = async (
@@ -1659,7 +1704,7 @@ export const generateVideo = async (
  aspectRatio: "16:9" | "9:16" = "16:9",
 ): Promise<string> => {
  const ai = getAiClient()
-let operation = await queueGeminiTask(() =>
+ let operation = await runGeminiProviderRequest(() =>
   ai.models.generateVideos({
    model: getActiveModel("video"),
    prompt: prompt,
@@ -1686,26 +1731,24 @@ export const analyzeImage = async (
  mimeType: string,
  prompt: string,
 ): Promise<string> => {
- return queueGeminiTask(async () => {
-  const ai = getAiClient()
-  const response = await ai.models.generateContent({
-   model: "gemini-3.1-pro",
-   contents: {
-    parts: [
-     {
-      inlineData: {
-       data: imageBytes,
-       mimeType: mimeType,
-      },
+ const ai = getAiClient()
+ const response = await ai.models.generateContent({
+  model: "gemini-3.1-pro",
+  contents: {
+   parts: [
+    {
+     inlineData: {
+      data: imageBytes,
+      mimeType: mimeType,
      },
-     {
-      text: prompt,
-     },
-    ],
-   },
-  })
-  return response.text || ""
+    },
+    {
+     text: prompt,
+    },
+   ],
+  },
  })
+ return response.text || ""
 }
 
 export const generateImage = async (
@@ -1713,28 +1756,26 @@ export const generateImage = async (
  aspectRatio: string = "1:1",
  imageSize: string = "1K",
 ): Promise<string> => {
- return queueGeminiTask(async () => {
-  const ai = getAiClient()
-  const response = await ai.models.generateContent({
-   model: "gemini-3.1-pro",
-   contents: {
-    parts: [{ text: prompt }],
+ const ai = getAiClient()
+ const response = await ai.models.generateContent({
+  model: "gemini-3.1-pro",
+  contents: {
+   parts: [{ text: prompt }],
+  },
+  config: {
+   imageConfig: {
+    aspectRatio: aspectRatio,
+    imageSize: imageSize,
    },
-   config: {
-    imageConfig: {
-     aspectRatio: aspectRatio,
-     imageSize: imageSize,
-    },
-   },
-  })
-
-  for (const part of response.candidates?.[0]?.content?.parts ?? []) {
-   if (part.inlineData) {
-    return `data:image/png;base64,${part.inlineData.data}`
-   }
-  }
-  throw new Error("No image generated")
+  },
  })
+
+ for (const part of response.candidates?.[0]?.content?.parts ?? []) {
+  if (part.inlineData) {
+   return `data:image/png;base64,${part.inlineData.data}`
+  }
+ }
+ throw new Error("No image generated")
 }
 
 export const generateChatResponse = async (
@@ -2900,8 +2941,8 @@ export const analyzeChannelData = async (
  const modelsToTry = Array.from(
   new Set([
    preferred,
-   "gemini-3.1-flash",
-   "gemini-3.1-flash",
+   "gemini-3.8-flash",
+   "gemini-3.6-flash",
   ]),
  )
 
@@ -4948,12 +4989,20 @@ export const generateBrainJsonObject = async (input: {
  systemInstruction: string
  responseSchema?: Record<string, unknown>
  capability?: "analysis" | "thinking"
+ /** Optional model preference; always resolved through canonical capability governance. */
+ model?: string
+ /** Per-task JSON generation controls, forwarded only when explicitly supplied. */
+ generation?: { temperature?: number; maxOutputTokens?: number }
  history?: any[]
  tools?: Array<Record<string, unknown>>
 }): Promise<unknown> => {
+  const capability = input.capability || "thinking"
+  const modelId = input.model
+   ? resolveGeminiModel({ preference: input.model, capability }).served
+   : getActiveModel(capability)
   return executeWithRetry(async () => {
    const response = await getAiClient().models.generateContent({
-    model: getActiveModel(input.capability || "thinking"),
+    model: modelId,
     contents: [
      ...(input.history || []).slice(-6),
      { role: "user", parts: [{ text: input.userText }] },
@@ -4964,6 +5013,7 @@ export const generateBrainJsonObject = async (input: {
       parts: [{ text: input.systemInstruction }],
      },
      responseMimeType: "application/json",
+      ...(input.generation || {}),
       ...(input.responseSchema ? { responseSchema: input.responseSchema as Schema } : {}),
       ...(input.tools?.length ? { tools: input.tools as any } : {}),
     },

@@ -1,4 +1,6 @@
 import type { AlgorithmSignal } from "./AlgorithmStrategyEngine"
+import type { BrainEvidenceClaim } from "./BrainEvidenceContract"
+import { normalizeBrainConfidence } from "./BrainEvidenceContract"
 import type { DerivedSignal } from "./EvidenceRecord"
 
 export type OpportunityKind =
@@ -31,6 +33,59 @@ export interface OpportunityEvidence {
   datasetId?: string
   window?: string
   datasetStatus?: string
+ }
+}
+
+/**
+ * Project opportunity evidence into a Brain claim. Opportunity confidence is
+ * produced on a 0–100 scale, so this adapter must declare `"percent"` rather
+ * than letting Brain claim normalization treat 72 as already unit-scaled.
+ * Persisted `catalog_gap` values stay `catalog_gap`; newly derived rows stay
+ * `performance_candidate`. Missing baselines remain null.
+ */
+export const opportunityEvidenceToBrainClaim = (
+ opportunity: OpportunityEvidence,
+): BrainEvidenceClaim => {
+ const limitations = [
+  "Opportunity confidence uses the 0–100 producer scale and is normalized at the Brain claim boundary.",
+ ]
+ if (typeof opportunity.baselineValue !== "number" || !Number.isFinite(opportunity.baselineValue)) {
+  limitations.push("Baseline is unknown; this is not a measured trend.")
+ }
+ if (opportunity.kind === "performance_candidate" || opportunity.kind === "catalog_gap") {
+  limitations.push("Catalog ranking is a measured candidate, not a validated content gap.")
+ }
+ return {
+  id: `claim:opportunity:${opportunity.id}`,
+  sourceOwner: opportunity.provenance?.sourceOwner || "opportunity-intelligence",
+  sourceId: opportunity.id,
+  sourceSnapshotId: opportunity.provenance?.sourceSnapshotId || null,
+  channelId: opportunity.channelId,
+  projectId: null,
+  contentBuildId: null,
+  videoId: opportunity.videoId || null,
+  entityType: opportunity.kind,
+  entityId: opportunity.videoId || opportunity.id,
+  claim: `Opportunity ${opportunity.kind.replaceAll("_", " ")}`,
+  metric: opportunity.metric || null,
+  value: typeof opportunity.currentValue === "number" && Number.isFinite(opportunity.currentValue)
+   ? opportunity.currentValue
+   : null,
+  unit: opportunity.metric || null,
+  timeframe: opportunity.provenance?.window
+   ? { kind: opportunity.provenance.window, start: null, end: null }
+   : null,
+  freshness: "unknown",
+  epistemicState: opportunity.kind === "performance_candidate" || opportunity.kind === "catalog_gap"
+   ? "INFERRED"
+   : "HYPOTHESIS",
+  confidence: normalizeBrainConfidence(opportunity.confidence, "percent"),
+  provenance: {
+   evidenceIds: [...new Set(opportunity.evidenceIds)],
+   sourceRoute: "/opportunity-radar",
+   sourceVersion: "opportunity-evidence-v1",
+  },
+  limitations,
  }
 }
 

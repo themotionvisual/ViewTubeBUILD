@@ -52,11 +52,11 @@ export const OWNER_NEXT_STEP_TEXT: Record<EvidenceOwner, string> = {
  "outcomes": "record outcomes for published videos",
  "publishing": "publish or approve a package",
  "vault": "add assets to the Vault",
- "experiment": "run a packaging experiment",
- "comments": "enable comment capture in Brain controls",
- "transcript": "add a transcript",
+ "experiment": "recorded experiment tracking is not yet implemented",
+ "comments": "comment ingestion is not yet connected; the access toggle alone does not load comments",
+ "transcript": "transcript acquisition and storage are not yet connected",
  "research": "add research sources",
- "youtube-read": "connect a YouTube account",
+ "youtube-read": "refresh the imported channel, video and playlist catalog",
 }
 
 /** One gap must not flood the creator with intake questions. */

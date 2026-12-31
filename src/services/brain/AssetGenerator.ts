@@ -32,6 +32,7 @@ import { auditNumericClaims } from "./numericClaims"
 import type { ModelResolution } from "./modelRouting"
 import { getContentBuild } from "../asset-engine/ContentBuildRepository"
 import { assertContentBuildCapability } from "../asset-engine/ContentBuildCapabilities"
+import { findVideoPackageByProject } from "../video-package/VideoPackageRepository"
 import { buildBrainPromptRunReceipt, promptFamilyForAsset, validateBrainPromptFamilyContext, validateBrainPromptRunReceipt, type BrainPromptRunReceipt } from "./BrainPromptGovernance"
 import { formatBrainOutputValidationIssues, validateBrainStructuredOutput } from "./BrainOutputValidation"
 import {
@@ -110,8 +111,22 @@ export const EMPTY_ASSET_EVIDENCE: AssetEvidence = {
  summary: "",
 }
 
+export type AssetRequestScope = "field" | "package"
+export type AssetOperationType = "generate" | "refine"
+
 export interface AssetRequest {
  channelId: string
+ /** Whether this request targets one metadata field or a coordinated package. */
+ scope?: AssetRequestScope
+ /** Creator-selected operation for the requested scope. */
+ operationType?: AssetOperationType
+ /** Exact field targeted by a field-scoped request. */
+ targetField?: string | null
+ /** Optional canonical Video Package identity captured for scoped metadata generation. */
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  /** Canonical lifecycle identity for provider-side stage/revision revalidation. */
  contentBuildId?: string
  /** Captured ContentBuild revision; required whenever contentBuildId is supplied. */
@@ -170,10 +185,58 @@ export type AssetStatus =
  /** The model or runner failed. */
  | "failed"
 
+/** Validate an optional Video Package binding before dispatch and again after the model returns. */
+export const assertAssetRequestVideoPackageIdentityCurrent = (request: Pick<AssetRequest,
+ | "projectId"
+ | "contentBuildId"
+ | "videoPackageId"
+ | "videoPackageVersion"
+ | "videoPackageContentBuildRevision"
+ | "videoId"
+>): void => {
+ const hasIdentity = Boolean(request.videoPackageId)
+  || request.videoPackageVersion !== undefined
+  || request.videoPackageContentBuildRevision !== undefined
+ if (!hasIdentity) return
+ if (!request.projectId
+  || !request.contentBuildId
+  || !request.videoPackageId
+  || request.videoPackageVersion === undefined
+  || request.videoPackageContentBuildRevision === undefined
+ ) {
+  throw new Error("Provider dispatch denied: complete Project, ContentBuild and Video Package identity/revisions are required.")
+ }
+ const build = getContentBuild(request.contentBuildId)
+ const current = findVideoPackageByProject(request.projectId, request.contentBuildId)
+ const currentVideoId = current?.videoId || current?.publishing.publishedVideoId || null
+ if (!build
+  || build.legacyProjectId !== request.projectId
+  || build.revision !== request.videoPackageContentBuildRevision
+  || !current
+  || current.id !== request.videoPackageId
+  || current.projectId !== request.projectId
+  || current.contentBuildId !== request.contentBuildId
+  || current.version !== request.videoPackageVersion
+  || current.contentBuildRevision !== request.videoPackageContentBuildRevision
+  || (request.videoId && currentVideoId !== request.videoId)
+ ) {
+  throw new Error("Provider dispatch denied: Video Package identity or revision is stale.")
+ }
+}
+
 export interface AssetRecord<TOutput = unknown> {
  /** Stable id. This is what an outcome is joined to. */
  id: string
  channelId: string
+ /** Request scope and target are copied onto the durable generation record. */
+ scope?: AssetRequestScope
+ operationType?: AssetOperationType
+ targetField?: string | null
+ /** Optional canonical Video Package identity captured for scoped metadata generation. */
+ videoPackageId?: string | null
+ videoPackageVersion?: number
+ videoPackageContentBuildRevision?: number
+ videoId?: string | null
  projectId?: string
  /** Canonical lifecycle and orchestration identity carried from the request. */
  contentBuildId?: string
@@ -409,6 +472,13 @@ export const generateAsset = async <TOutput>(input: {
  const baseRecord: AssetRecord<TOutput> = {
   id: assetId,
   channelId: request.channelId,
+  ...(request.scope ? { scope: request.scope } : {}),
+  ...(request.operationType ? { operationType: request.operationType } : {}),
+  ...(request.targetField !== undefined ? { targetField: request.targetField } : {}),
+  ...(request.videoPackageId ? { videoPackageId: request.videoPackageId } : {}),
+  ...(request.videoPackageVersion !== undefined ? { videoPackageVersion: request.videoPackageVersion } : {}),
+  ...(request.videoPackageContentBuildRevision !== undefined ? { videoPackageContentBuildRevision: request.videoPackageContentBuildRevision } : {}),
+  ...(request.videoId ? { videoId: request.videoId } : {}),
   ...(request.projectId ? { projectId: request.projectId } : {}),
   ...(request.contentBuildId ? { contentBuildId: request.contentBuildId } : {}),
   ...(request.contextRevision !== undefined ? { contextRevision: request.contextRevision } : {}),
@@ -430,7 +500,8 @@ export const generateAsset = async <TOutput>(input: {
   },
  }
 
- const assertProviderDispatchAllowed = () => {
+ const assertProviderDispatchAllowed = (checkVideoPackageIdentity = true) => {
+  if (checkVideoPackageIdentity) assertAssetRequestVideoPackageIdentityCurrent(request)
   // Non-ContentBuild previews remain supported. Once a request claims a canonical
   // lifecycle identity, however, both its ID and captured revision are mandatory.
   if (!request.contentBuildId && request.contextRevision === undefined) return
@@ -444,6 +515,14 @@ export const generateAsset = async <TOutput>(input: {
   }
   if (request.projectId && build.legacyProjectId && request.projectId !== build.legacyProjectId) {
    throw new Error(`Provider dispatch denied: project scope mismatch for ContentBuild ${build.id}.`)
+  }
+  if (request.scope) {
+   if (build.channelId !== request.channelId) {
+    throw new Error(`Provider dispatch denied: scoped metadata request has missing or mismatched channel identity for ContentBuild ${build.id}.`)
+   }
+   if ((request.projectId || build.legacyProjectId) && build.legacyProjectId !== request.projectId) {
+    throw new Error(`Provider dispatch denied: scoped metadata request has missing or mismatched Project identity for ContentBuild ${build.id}.`)
+   }
   }
   assertContentBuildCapability(build, "generate")
   if (build.revision !== request.contextRevision) {
@@ -519,6 +598,14 @@ export const generateAsset = async <TOutput>(input: {
    : assessment.unverifiedDerived.length || assessment.rubricFindings.length
     ? "delivered_with_warnings"
     : "delivered"
+
+  // Review-blocked records remain available for diagnostics. Only an otherwise
+  // eligible result must pass the post-flight ContentBuild and Video Package checks
+  // before it can be persisted as a delivered record and promoted by a caller.
+  if (status === "delivered" || status === "delivered_with_warnings") {
+   assertProviderDispatchAllowed(false)
+   assertAssetRequestVideoPackageIdentityCurrent(request)
+  }
 
   trace.recordClaims({
    fabricated: assessment.fabricated,

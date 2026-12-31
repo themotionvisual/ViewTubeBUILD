@@ -13,6 +13,7 @@ import {
   resumeFirstRunState,
   serverOnboardingPayload,
 } from "../firstRunState"
+import { createGuidedState, setGuidedQuestions } from "../guidedOnboarding"
 
 describe("first-run state machine", () => {
   it("starts at welcome with nothing completed", () => {
@@ -54,7 +55,8 @@ describe("first-run state machine", () => {
     const connected = completeChannelConnection({ ...sampled, step: "channel" })
     expect(connected.mode).toBe("connected")
     expect(connected.sampleModeChosenAt).toBeNull()
-    expect(connected.step).toBe("complete")
+    expect(connected.step).toBe("creator_conversation")
+    expect(isFirstRunComplete(connected)).toBe(false)
   })
 
   it("requires a real channel ID before treating YouTube as connected", () => {
@@ -65,7 +67,8 @@ describe("first-run state machine", () => {
   })
 
   it("reports progress for the step indicator", () => {
-    expect(firstRunProgress(createFirstRunState())).toEqual({ current: 1, total: 5, label: "Welcome" })
+    expect(firstRunProgress(createFirstRunState())).toEqual({ current: 1, total: 6, label: "Welcome" })
+    expect(firstRunProgress({ ...createFirstRunState(), step: "creator_conversation" }).label).toBe("Creator conversation")
     expect(firstRunProgress({ ...createFirstRunState(), step: "channel" }).label).toBe("Your channel")
     expect(firstRunProgress({ ...createFirstRunState(), step: "complete" }).label).toBe("Done")
   })
@@ -97,6 +100,26 @@ describe("resume", () => {
     expect(resumeFirstRunState(null, { status: "skipped" }).step).toBe("complete")
   })
 
+  it("persists and resumes the guided creator conversation inside first-run account context", () => {
+    const guided = setGuidedQuestions(createGuidedState("connected", "2026-12-30T10:00:00.000Z", "UC123"), ["primary_goal", "ideal_viewer"])
+    const local = { ...createFirstRunState(), step: "creator_conversation" as const, mode: "connected" as const, guidedState: guided }
+    const payload = serverOnboardingPayload(local)
+    expect(payload.status).toBe("in_progress")
+    expect(payload.context.guidedState).toMatchObject({ channelId: "UC123", questionIds: ["primary_goal", "ideal_viewer"] })
+    const resumed = resumeFirstRunState(null, { status: "in_progress", nextStep: "creator_conversation", context: payload.context })
+    expect(resumed.step).toBe("creator_conversation")
+    expect(resumed.guidedState?.channelId).toBe("UC123")
+    expect(resumed.guidedState?.questionIds).toEqual(["primary_goal", "ideal_viewer"])
+  })
+
+  it("preserves explicit audience comment consent through local and server resume", () => {
+    const local = { ...createFirstRunState(), commentReadConsent: true }
+    expect(deserializeFirstRunState(local)?.commentReadConsent).toBe(true)
+    expect(resumeFirstRunState(local, { status: "in_progress", context: { commentReadConsent: false } }).commentReadConsent).toBe(true)
+    expect(resumeFirstRunState(null, { status: "in_progress", context: { commentReadConsent: true } }).commentReadConsent).toBe(true)
+    expect(serverOnboardingPayload(local).context.commentReadConsent).toBe(true)
+  })
+
   it("ignores junk from storage", () => {
     expect(deserializeFirstRunState(null)).toBeNull()
     expect(deserializeFirstRunState("nope")).toBeNull()
@@ -107,6 +130,7 @@ describe("resume", () => {
       completed: ["welcome"],
       mode: null,
       sampleModeChosenAt: null,
+      commentReadConsent: false,
       updatedAt: expect.any(String),
     })
   })
@@ -123,7 +147,8 @@ describe("server payload", () => {
 
   it("sends complete for a connected channel", () => {
     const state = completeChannelConnection({ ...createFirstRunState(), step: "channel" })
-    expect(serverOnboardingPayload(state)).toMatchObject({ status: "complete", nextStep: null })
+    expect(serverOnboardingPayload(state)).toMatchObject({ status: "in_progress", nextStep: "creator_conversation" })
+    expect(serverOnboardingPayload(advanceFirstRun(state))).toMatchObject({ status: "complete", nextStep: null })
   })
 
   it("sends skipped for a sample-data creator, so nobody calls it complete", () => {

@@ -90,6 +90,7 @@ export interface CanonicalMetadataSectionsProps {
   onAnalyze?: (field: string) => void
   actionFields?: string[]
   showFieldActions?: boolean
+  fieldCandidateSlots?: Partial<Record<"title" | "description" | "tags", React.ReactNode>>
   categoryOptions?: { value: string; label: string }[]
   thumbnailActions?: React.ReactNode
   videoUploadLabel?: React.ReactNode
@@ -174,7 +175,7 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
     onTitleChange, onDescriptionChange, onTagsChange, onCategoryChange, onPlaylistsChange,
     onVideoFileChange, onThumbnailFileChange, onVisibilityChange, onAudienceChange,
     onTimestampsChange, onLocationChange, onCommunityChange, onAiUseChange,
-    onGenerate, onRefine, onAnalyze, actionFields, showFieldActions = true, categoryOptions = [], thumbnailActions,
+    onGenerate, onRefine, onAnalyze, actionFields, showFieldActions = true, fieldCandidateSlots, categoryOptions = [], thumbnailActions,
     videoUploadLabel, thumbnailLabel = "THUMBNAIL", titleLabel = "TITLE", descriptionLabel = "DESCRIPTION", className = "",
     showVideoUpload = true, showPlaylists = true, showCategory = true,
     tagAnalysis = [], suggestedTags = [], tagInput = "", onTagInputChange, onAddTag,
@@ -186,6 +187,8 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
   const hasTagEditor = Boolean(onTagsChange)
   const currentTags = tags.split(",").map(tag => tag.trim()).filter(Boolean)
   const shouldShowActions = (field: string) => showFieldActions && (!actionFields || actionFields.includes(field))
+  const renderFieldCandidateSlot = (field: "title" | "description" | "tags") =>
+    showFieldActions ? fieldCandidateSlots?.[field] || null : null
 
   return (
     <SubToolbox title="METADATA" icon={<FolderOpen size={20} strokeWidth={3} />} collapsible isOpenInitial>
@@ -208,6 +211,7 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
 
         <SubToolboxSection>
           <StudioTextInput variant="floating-label" label={titleLabel} value={title} onChange={e => onTitleChange(e.target.value)} aria-label="Title" />
+          {renderFieldCandidateSlot("title")}
           {shouldShowActions("title") ? <FieldActions field="title" {...{ onGenerate, onRefine, onAnalyze }} /> : null}
         </SubToolboxSection>
 
@@ -234,6 +238,7 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
 
         <SubToolboxSection>
           <StudioTextArea variant="floating-label" label={descriptionLabel} value={description} onChange={e => onDescriptionChange(e.target.value)} aria-label="Description" sizeVariant="standard" />
+          {renderFieldCandidateSlot("description")}
           {shouldShowActions("description") ? <FieldActions field="description" {...{ onGenerate, onRefine, onAnalyze }} /> : null}
         </SubToolboxSection>
 
@@ -306,6 +311,7 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
                   </div>
                 </SubToolboxSection>
               ) : null}
+              {renderFieldCandidateSlot("tags")}
               {shouldShowActions("tags") ? <FieldActions field="tags" {...{ onGenerate, onRefine, onAnalyze }} /> : null}
               {onRankTags ? (
                 <SubToolboxButton level="l2" size="compact" tone="neutral" onClick={onRankTags} disabled={isAnalyzingTags || !tags.trim()}>
@@ -317,6 +323,7 @@ export const CanonicalMetadataSections: React.FC<CanonicalMetadataSectionsProps>
           ) : (
             <>
               <SubToolboxInput value={tags} onChange={e => onTagsChange(e.target.value)} placeholder="TAGS, COMMA SEPARATED" aria-label="Tags" />
+              {renderFieldCandidateSlot("tags")}
               {shouldShowActions("tags") ? <FieldActions field="tags" {...{ onGenerate, onRefine, onAnalyze }} /> : null}
             </>
           )}

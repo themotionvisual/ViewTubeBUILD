@@ -32,6 +32,13 @@ describe("brain evidence questions", () => {
   expect(plan.questions[0].priority).toBe(1)
  })
 
+ it("does not tell creators to reconnect an already-connected YouTube account or imply comments are loaded by a toggle", () => {
+  expect(OWNER_NEXT_STEP_TEXT["youtube-read"]).toContain("refresh the imported channel")
+  expect(OWNER_NEXT_STEP_TEXT.comments).toContain("access toggle alone does not load comments")
+  expect(OWNER_NEXT_STEP_TEXT.transcript).toContain("acquisition and storage are not yet connected")
+  expect(OWNER_NEXT_STEP_TEXT.experiment).toContain("not yet implemented")
+ })
+
  it("expands creator-confirmed into at most three intake questions in declared order", () => {
   const plan = planBrainEvidenceQuestions({
    channelId: "channel-1",

@@ -507,6 +507,7 @@ export const useDashboardData = () => {
     { label: "Script Architect", to: "/studio#script-architect", paletteIndex: 10, icon: "NotebookPen", isTool: true },
 
     // Pages (Single color with light/dark toggle)
+    { label: "Creator Command Center", to: "/creator-command-center", paletteIndex: 0, icon: "Activity", isTool: false },
     { label: "Studio", to: "/studio", paletteIndex: 1, icon: "Layers", isTool: false },
     { label: "Projects", to: "/project-calendar", paletteIndex: 2, icon: "CalendarDays", isTool: false },
     { label: "Ai Brain", to: "/performance", paletteIndex: 3, icon: "Bot", isTool: false },

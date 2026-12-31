@@ -59,17 +59,21 @@ describe("Video Manager metadata layout contract", () => {
   })
 
 
-  it("keeps metadata field actions visible without a show/hide header toggle", () => {
+  it("keeps Manager field actions visible and Publisher field-action visibility in the Write body", () => {
     const metadata = read("src/components/metadata/CanonicalMetadataSections.tsx")
     const publisher = read("src/views/VideoPublisher.tsx")
     const manager = read("src/views/VideoManager.tsx")
     expect(metadata).toContain("showFieldActions?: boolean")
     expect(metadata).toContain("showFieldActions = true")
     expect(metadata).toContain("showFieldActions && (!actionFields || actionFields.includes(field))")
-    expect(publisher).toContain("showFieldActions={true}")
+    expect(publisher).toContain("showFieldActions={showFieldActions}")
     expect(manager).toContain("showFieldActions={true}")
-    expect(publisher).not.toContain('label: "Show Actions"')
-    expect(publisher).not.toContain('label: "Hide Actions"')
+    expect(publisher).toContain("HIDE FIELD ACTIONS")
+    expect(publisher).toContain("SHOW FIELD ACTIONS")
+    expect(manager).not.toContain("HIDE FIELD ACTIONS")
+    expect(manager).not.toContain("SHOW FIELD ACTIONS")
+    expect(manager).not.toContain("fieldCandidateSlots")
+    expect(manager).not.toContain("PublisherFieldCandidateDropdown")
     expect(manager).not.toContain('label: "Show Actions"')
     expect(manager).not.toContain('label: "Hide Actions"')
   })

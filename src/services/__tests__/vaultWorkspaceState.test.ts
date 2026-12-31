@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import {
  DEFAULT_VAULT_WORKSPACE_STATE,
+ RETIRED_VAULT_MODULES,
  readVaultWorkspaceState,
  writeVaultWorkspaceState,
 } from "../vaultWorkspaceState"
@@ -79,12 +80,13 @@ describe("Vault workspace memory", () => {
   expect(migrated.moduleOrder).not.toContain("explorer")
   expect(migrated.moduleOrder).not.toContain("asset-operations")
   expect(migrated.visibleModules).toEqual(expect.arrayContaining([
-   "import-tags",
    "text-editor",
    "asset-library",
    "task-center",
-   "inspector",
   ]))
+  expect(migrated.visibleModules).not.toContain("import-tags")
+  expect(migrated.moduleOrder).not.toContain("import-tags")
+  expect(migrated.visibleModules).not.toContain("inspector")
  })
 
 describe("Vault workspace filter migration", () => {
@@ -110,5 +112,27 @@ describe("Vault workspace filter migration", () => {
   expect(state.selectedTags).toEqual([])
   expect(state.selectedGroupIds).toEqual([])
   expect(state.tagMatch).toBe("any")
+ })
+})
+
+
+describe("Integrated Vault import tray", () => {
+ beforeEach(() => localStorage.clear())
+
+ it("retires Import & Tags as a workspace module while preserving the library surface", () => {
+  expect(RETIRED_VAULT_MODULES).toContain("import-tags")
+  expect(DEFAULT_VAULT_WORKSPACE_STATE.moduleOrder).not.toContain("import-tags")
+  expect(DEFAULT_VAULT_WORKSPACE_STATE.visibleModules).not.toContain("import-tags")
+ })
+
+ it("removes the retired Import module from saved workspace layouts", () => {
+  localStorage.setItem("vt_creator_vault_workspace_v1", JSON.stringify({
+   ...DEFAULT_VAULT_WORKSPACE_STATE,
+   visibleModules: ["asset-library", "import-tags", "text-editor"],
+   moduleOrder: ["asset-library", "import-tags", "text-editor"],
+  }))
+  const migrated = readVaultWorkspaceState()
+  expect(migrated.visibleModules).not.toContain("import-tags")
+  expect(migrated.moduleOrder).not.toContain("import-tags")
  })
 })

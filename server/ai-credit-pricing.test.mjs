@@ -43,7 +43,7 @@ test("prices a call and never grants a fractional credit for free", () => {
   assert.equal(quote.credits, 4, "1.5 input + 2.25 output ceils to 4");
   assert.equal(quote.rateCardVersion, CREDIT_RATE_CARD.version);
 
-  const tiny = quoteAiCredits({ modelId: "gemini-3.1-flash-lite", inputTokens: 1, outputTokens: 0 });
+  const tiny = quoteAiCredits({ modelId: "gemini-3.5-flash-lite", inputTokens: 1, outputTokens: 0 });
   assert.equal(tiny.credits, 1, "a sub-credit call still costs one credit");
 });
 
@@ -62,7 +62,7 @@ test("a signed quote round-trips and rejects tampering", () => {
   assert.equal(verifyQuote(signed, { secret: SECRET }).ok, true);
 
   assert.equal(verifyQuote({ ...signed, credits: 1 }, { secret: SECRET }).reason, "bad_signature");
-  assert.equal(verifyQuote({ ...signed, modelId: "gemini-3.1-flash-lite" }, { secret: SECRET }).reason, "bad_signature");
+  assert.equal(verifyQuote({ ...signed, modelId: "gemini-3.5-flash-lite" }, { secret: SECRET }).reason, "bad_signature");
   assert.equal(verifyQuote({ ...signed, signature: "0".repeat(signed.signature.length) }, { secret: SECRET }).reason, "bad_signature");
 });
 

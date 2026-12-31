@@ -237,23 +237,42 @@ export const toSimpleVideoStats = (item: any): SimpleVideoStats => ({
 
 const videoInventoryRawCache = new Map<string, any>();
 
+let videoInventoryInFlight: Promise<{
+  videos: SimpleVideoSnippet[];
+  rawItems: any[];
+}> | null = null;
+
 export const fetchSimpleVideoInventory = async (): Promise<{
   videos: SimpleVideoSnippet[];
   rawItems: any[];
 }> => {
-  const payload = await fetchSimpleOwnedVideos();
-  const rawItems = Array.isArray(payload?.items) ? payload.items : [];
-  videoInventoryRawCache.clear();
-  for (const item of rawItems) {
-    const id = String(item?.id || "");
-    if (id) videoInventoryRawCache.set(id, item);
+  // Several Studio surfaces mount together and request the same inventory.
+  // Share the pending request so a cold route transition cannot fan out
+  // duplicate /api/youtube/videos calls before the first response is cached.
+  if (videoInventoryInFlight) return videoInventoryInFlight;
+
+  const request = (async () => {
+    const payload = await fetchSimpleOwnedVideos();
+    const rawItems = Array.isArray(payload?.items) ? payload.items : [];
+    videoInventoryRawCache.clear();
+    for (const item of rawItems) {
+      const id = String(item?.id || "");
+      if (id) videoInventoryRawCache.set(id, item);
+    }
+    return {
+      videos: rawItems
+        .map(toSimpleVideoSnippet)
+        .filter((video: SimpleVideoSnippet) => video.videoId),
+      rawItems,
+    };
+  })();
+
+  videoInventoryInFlight = request;
+  try {
+    return await request;
+  } finally {
+    if (videoInventoryInFlight === request) videoInventoryInFlight = null;
   }
-  return {
-    videos: rawItems
-      .map(toSimpleVideoSnippet)
-      .filter((video: SimpleVideoSnippet) => video.videoId),
-    rawItems,
-  };
 };
 
 export const fetchSimpleVideoBundle = async (videoId: string): Promise<{

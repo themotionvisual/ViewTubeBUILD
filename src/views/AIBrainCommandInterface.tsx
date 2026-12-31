@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import "./AIBrainStudioWorkspace.css"
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import { CHANNEL_CONTEXT_ONBOARDING_QUESTIONS, CHANNEL_CONTEXT_OPENING_QUESTIONS, CHANNEL_CONTEXT_PROGRESSIVE_QUESTIONS } from "../context/channelContextQuestions"
@@ -25,6 +25,9 @@ import {
  RefreshCw,
 } from "lucide-react"
 import { Toolbox } from "../components/Toolbox"
+import { ViewTubeHandoffReceiver } from "../components/ViewTubeHandoffReceiver"
+import { buildAudiencePulseFollowUpRoutes } from "../services/studioHub/studioHubWorkflowComposition"
+import type { ViewTubeActionPacket } from "../services/viewTubeToolChains"
 import { BrainComposerDock } from "../components/brain/BrainComposerDock"
 import { BrainHubUtilityRow } from "../components/brain/brain-hub-redesign/BrainHubUtilityRow"
 import { BrainPromptLibrary, promptCardSummary } from "../components/brain/BrainPromptLibrary"
@@ -35,6 +38,8 @@ import { useBrain } from "../context/useBrain"
 import { useInitialChannelBootstrap } from "../context/InitialChannelBootstrapContext"
 import { TOOLBOX_PALETTE } from "../styles/toolboxPalette"
 import { hasGeminiKey } from "../services/gemini"
+import { geminiProviderFailureNoticeFor } from "../services/geminiProviderErrors"
+import { resolveBrainSendCatch } from "./aiBrainSendFailure"
 import { GEMINI_KEY_UPDATED_EVENT } from "../services/keyVault"
 import {
  dismissAiBrainIntake,
@@ -120,7 +125,7 @@ import { readBrainComposerDraft, writeBrainComposerDraft } from "../services/bra
 import { buildScopedCreatorAnswerEvidenceRecords, mergeCreatorAnswerEvidenceIntoPack } from "../services/brain/CreatorAnswerEvidence"
 import { buildBrainContextDisplayItems } from "../services/brain/BrainContextPresentation"
 import type { EvidenceRecord } from "../services/brain/EvidenceRecord"
-import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords, readCreatorAnswerEvidenceRecords, type PromptEvidenceIntegrityStatus } from "../services/brain/PromptEvidenceIntegrity"
+import { getPromptEvidenceIntegrityStatus, readPromptEvidenceRecords, readCreatorAnswerEvidenceRecords, readProducerEvidenceRecords, type PromptEvidenceIntegrityStatus } from "../services/brain/PromptEvidenceIntegrity"
 import {
  BRAIN_SURFACE_SELECTION_EVENT,
  clearBrainSurfaceSelection,
@@ -522,7 +527,7 @@ const BrainLearningReceiptCard: React.FC<{
  )
 }
 
-const CreatorResponseCard: React.FC<{
+export const CreatorResponseCard: React.FC<{
  message: ChatMessage
  answeredQuestionIds: Set<string>
  onFeedback: (message: ChatMessage, rating: AIBrainFeedbackSignal["rating"]) => Promise<void>
@@ -647,6 +652,11 @@ const CreatorResponseCard: React.FC<{
       </div>
       {response.generationPath ? <BrainGenerationBadge path={response.generationPath} /> : null}
      </div>
+      {response.providerFailureNotice ? (
+       <p data-vt-brain-part="provider-failure-notice" role="alert" className="mt-2 text-[11px] font-bold leading-5 text-black">
+        {response.providerFailureNotice}
+       </p>
+      ) : null}
      <BrainResponseSectionHeader
       title={sanitizeCreatorFacingBrainCopy(response.headline)}
       className="text-lg font-[1000] uppercase leading-none sm:text-xl"
@@ -989,6 +999,13 @@ const AIBrainCommandInterface: React.FC = () => {
   addJournalEntry,
   emitSignal,
  } = brainContext
+ const [incomingHandoff, setIncomingHandoff] = useState<ViewTubeActionPacket | null>(null)
+ const handleIncomingHandoff = useCallback((packet: ViewTubeActionPacket) => {
+  setIncomingHandoff(packet)
+ }, [])
+ const handleDismissHandoff = useCallback(() => {
+  setIncomingHandoff(null)
+ }, [])
  const [input, setInput] = useState("")
  const [activePromptTitle, setActivePromptTitle] = useState<string | null>(null)
  const [draftPromptOrigin, setDraftPromptOrigin] = useState<{ promptId: string; promptVersion: string; action: "edited" } | null>(null)
@@ -1353,7 +1370,7 @@ const AIBrainCommandInterface: React.FC = () => {
   }
  }
 
- const refreshConversationTurns = async () => {
+ const refreshConversationTurns = async (options?: { throwOnError?: boolean }) => {
   try {
    const resumed = await resumeAIBrainThread(channelId)
    const turns = resumed.turns.slice().reverse()
@@ -1361,6 +1378,7 @@ const AIBrainCommandInterface: React.FC = () => {
    setQuestionAnswers(turns.flatMap((turn) => turn.questionAnswers || []))
   } catch (error) {
    console.warn("[AIBrain] Conversation thread unavailable:", error)
+   if (options?.throwOnError) throw error
   } finally {
    setHydrated(true)
   }
@@ -1404,7 +1422,7 @@ const AIBrainCommandInterface: React.FC = () => {
      evidencePack: turn.metadata?.evidencePackSnapshot && typeof turn.metadata.evidencePackSnapshot === "object"
       ? turn.metadata.evidencePackSnapshot as AIBrainEvidencePack
       : undefined,
-     evidenceRecords: [...(readPromptEvidenceRecords(turn.metadata) || []), ...(readCreatorAnswerEvidenceRecords(turn.metadata) || [])],
+     evidenceRecords: [...(readPromptEvidenceRecords(turn.metadata) || []), ...(readCreatorAnswerEvidenceRecords(turn.metadata) || []), ...(readProducerEvidenceRecords(turn.metadata) || [])],
      evidenceIntegrityStatus: getPromptEvidenceIntegrityStatus(turn.metadata),
      readiness: turn.metadata?.dataReadinessSnapshot && typeof turn.metadata.dataReadinessSnapshot === "object"
       ? turn.metadata.dataReadinessSnapshot as AIBrainTurnReadiness
@@ -1543,6 +1561,7 @@ const AIBrainCommandInterface: React.FC = () => {
   let turnGrowthContext = creatorGrowthContext
   let systemPrompt: string | null = null
   let historyPayload: any[] | null = null
+  let generationSucceeded = false
   try {
    turnSnapshot = buildAIBrainContextSnapshot({
     brain,
@@ -1614,10 +1633,21 @@ const AIBrainCommandInterface: React.FC = () => {
     ...current,
     { id: result.turn.id, role: "model", text: result.turn.assistantText, response: result.response, handoff: null, originalUserText: result.turn.rawUserMessage ?? userText, evidencePack: turnSnapshot.evidencePack, evidenceRecords: [...(readPromptEvidenceRecords(result.turn.metadata) || []), ...(readCreatorAnswerEvidenceRecords(result.turn.metadata) || [])], evidenceIntegrityStatus: getPromptEvidenceIntegrityStatus(result.turn.metadata), readiness: readinessForSnapshot(turnSnapshot), contextUsed: result.turn.metadata?.creatorContextSnapshot as BrainCreatorContextSnapshot | undefined },
    ])
-   await refreshConversationTurns()
+   generationSucceeded = true
+   try {
+    await refreshConversationTurns({ throwOnError: true })
+   } catch (refreshError) {
+    console.warn("[AIBrain] Conversation refresh failed after a completed turn:", refreshError)
+   }
   } catch (error) {
+   const catchOutcome = resolveBrainSendCatch({ generationSucceeded, error })
+   if (!catchOutcome.persistFallback) {
+    console.warn("[AIBrain] Post-success conversation update failed:", error instanceof Error ? error.message : String(error))
+    return
+   }
    const message = error instanceof Error ? error.message : String(error)
    console.warn("[AIBrain] Copilot answer failed:", message)
+   const providerFailureNotice = catchOutcome.providerFailureNotice
    const fallbackText = buildCreatorBrainLocalFallback(userText, turnSnapshot)
    const fallbackResponse = formatCreatorBrainResponse(fallbackText, turnSnapshot, { requestText: userText })
    const response = {
@@ -1625,6 +1655,7 @@ const AIBrainCommandInterface: React.FC = () => {
     modules: formatCreatorGrowthModules(fallbackResponse, turnGrowthContext, userText),
     generationPath: "basic_guidance" as const,
     fallbackReason: "provider_error" as const,
+    ...(providerFailureNotice ? { providerFailureNotice } : {}),
    }
    let fallbackTurn: AIBrainConversationTurn | null = null
    try {
@@ -2081,8 +2112,55 @@ const AIBrainCommandInterface: React.FC = () => {
   navigate("/ai-brain", { replace: true })
  }
 
+ const incomingEvidencePayload = incomingHandoff?.payload && typeof incomingHandoff.payload === "object"
+  ? incomingHandoff.payload as { interpretation?: unknown; intent?: unknown; limitations?: unknown }
+  : null
+
  return (
-  <main data-vt-brain-workspace="studio" data-vt-brain-visual-viewport-height={mobileViewportHeight ?? undefined} data-keyboard-open={keyboardOpen ? "true" : "false"} style={mobileViewportHeight ? { height: `${mobileViewportHeight}px`, maxHeight: `${mobileViewportHeight}px` } : undefined} className="vt-brain-module-shell vt-brain-studio-workspace h-full min-h-0 overflow-hidden overscroll-none bg-[#f3f4f6] text-black max-xl:h-[100dvh] xl:overflow-hidden">
+  <main data-vt-brain-workspace="studio" data-vt-brain-visual-viewport-height={mobileViewportHeight ?? undefined} data-keyboard-open={keyboardOpen ? "true" : "false"} style={mobileViewportHeight ? { height: `${mobileViewportHeight}px`, maxHeight: `${mobileViewportHeight}px` } : undefined} className="vt-brain-module-shell vt-brain-studio-workspace flex h-full min-h-0 flex-col overflow-hidden overscroll-none bg-[#f3f4f6] text-black max-xl:h-[100dvh] xl:overflow-hidden">
+   <div className="shrink-0 px-3 pt-3">
+    <ViewTubeHandoffReceiver targetToolId="ai-brain" onPacket={handleIncomingHandoff} onDismiss={handleDismissHandoff} />
+    {incomingHandoff ? (
+     <section data-vt-brain-handoff-review="review-only" className="mb-3 rounded-xl border-[3px] border-black bg-white p-3 shadow-[4px_4px_0_#000]">
+      <div className="text-[9px] font-black uppercase tracking-[.16em] opacity-50">Review-only incoming context</div>
+      <div className="mt-1 text-sm font-[1000] uppercase">{incomingHandoff.title}</div>
+      <p className="mt-1 text-xs font-bold">{incomingHandoff.summary}</p>
+      <p className="mt-2 text-[10px] font-black uppercase">Payload · {incomingHandoff.payloadKind} · intent {incomingHandoff.intent || "prepare"} · approval {incomingHandoff.approvalState || "not-required"}</p>
+      {incomingHandoff.payloadKind === "evidence" ? (
+       <div className="mt-2 space-y-1 text-xs font-bold">
+        {typeof incomingEvidencePayload?.interpretation === "string" ? <p>{incomingEvidencePayload.interpretation}</p> : null}
+        {typeof incomingEvidencePayload?.intent === "string" ? <p>Audience Pulse intent (inferred, not verified): {incomingEvidencePayload.intent}</p> : null}
+        {incomingHandoff.evidence.length ? <p className="break-words">Evidence IDs: {incomingHandoff.evidence.join(", ")}</p> : null}
+        {incomingHandoff.provenance.length ? <p className="break-words opacity-70">Provenance: {incomingHandoff.provenance.join(" · ")}</p> : null}
+        {Array.isArray(incomingEvidencePayload?.limitations) ? <ul className="list-disc pl-4 opacity-70">{incomingEvidencePayload.limitations.filter((item): item is string => typeof item === "string").map((limitation) => <li key={limitation}>{limitation}</li>)}</ul> : null}
+       </div>
+      ) : (
+       <p className="mt-2 break-words text-[10px] font-bold opacity-70">Evidence IDs: {incomingHandoff.evidence.join(", ") || "none"} · Provenance preserved for review.</p>
+      )}
+      <p className="mt-2 text-[10px] font-black uppercase">Review only. This packet does not send a reply, publish, or change external state.</p>
+      {incomingHandoff.payloadKind === "evidence" ? (() => {
+       const payload = incomingHandoff.payload && typeof incomingHandoff.payload === "object"
+        ? incomingHandoff.payload as { interpretation?: unknown; intent?: unknown; videoId?: unknown }
+        : null
+       const intent = payload?.intent
+       const routes = buildAudiencePulseFollowUpRoutes({
+        intent: intent === "request" || intent === "confusion" || intent === "praise" || intent === "complaint" || intent === "desire" || intent === "unknown"
+         ? intent
+         : "unknown",
+        videoId: incomingHandoff.videoId || (typeof payload?.videoId === "string" ? payload.videoId : null),
+        interpretation: typeof payload?.interpretation === "string" ? payload.interpretation : incomingHandoff.title,
+       }, incomingHandoff.id)
+       return (
+       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <a href={routes.opportunityRadar} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Open Opportunity Radar</a>
+        <a href={routes.contentArchitect} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Continue in Content Architect</a>
+        <a href={routes.commentResponder} className="inline-flex min-h-11 items-center justify-center border-2 border-black px-3 text-[10px] font-black uppercase">Back to Audience Pulse</a>
+       </div>
+       )
+      })() : null}
+     </section>
+    ) : null}
+   </div>
    <Toolbox
     title="AI Brain"
     subtitle="Your creator workspace for strategy, evidence, and the next best action."

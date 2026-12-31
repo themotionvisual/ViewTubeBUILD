@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react"
-import { Brain, MessageCircle, MessagesSquare, Star, Users } from "lucide-react"
-import {
-  createViewTubeActionPacket,
-  persistViewTubeActionPacket,
-} from "../../../services/viewTubeToolChains"
+import { MessageCircle, MessagesSquare, Star, Users } from "lucide-react"
+import { getLatestChannelEvidencePacketDB } from "../../../services/brain/Persistence"
 import {
   normalizeCommunityCommentEvidence,
   rankCommunityAdvocates,
@@ -21,7 +18,6 @@ import {
   WidgetModuleHeader,
   WidgetPreviewState,
   WidgetScrollArea,
-  WidgetSizedButton,
 } from "../WidgetPrimitives"
 import "./SuperfanCardWidget.css"
 
@@ -29,10 +25,12 @@ const arrayOrEmpty = (value: unknown): unknown[] => Array.isArray(value) ? value
 
 const collectBrainCommentEvidence = (
   brain: unknown,
+  persistedAudienceComments: unknown[],
   fallbackVideoId: string,
 ): CommunityCommentEvidence[] => {
   const source = (brain || {}) as any
   const pools: Array<{ items: unknown[]; source: string }> = [
+    { items: persistedAudienceComments, source: "persisted-audience-evidence" },
     { items: arrayOrEmpty(source?.audienceEvidence?.comments), source: "audience-evidence" },
     { items: arrayOrEmpty(source?.evidencePack?.audienceEvidence?.comments), source: "evidence-pack" },
     { items: arrayOrEmpty(source?.onboardingEvidence?.audienceEvidence?.comments), source: "onboarding-evidence" },
@@ -62,10 +60,32 @@ export const SuperfanCardWidget: React.FC<
     || null
   const { comments: recentVideoComments, loading } = useVideoComments(recentVideoId)
   const [selectedAuthorKey, setSelectedAuthorKey] = useState<string | null>(null)
+  const [persistedAudienceComments, setPersistedAudienceComments] = useState<unknown[]>([])
+  const channelId = data.authState?.channelId || null
+
+  // The onboarding audience-evidence packet is persisted separately from the
+  // workspace brain, so read it directly for the connected channel.
+  useEffect(() => {
+    let cancelled = false
+    if (!channelId) {
+      setPersistedAudienceComments([])
+      return
+    }
+    getLatestChannelEvidencePacketDB(channelId)
+      .then((packet) => {
+        if (!cancelled) setPersistedAudienceComments(arrayOrEmpty(packet?.audienceEvidence?.comments))
+      })
+      .catch(() => {
+        if (!cancelled) setPersistedAudienceComments([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [channelId])
 
   const brainEvidence = useMemo(
-    () => collectBrainCommentEvidence(data.brain, recentVideoId || ""),
-    [data.brain, recentVideoId],
+    () => collectBrainCommentEvidence(data.brain, persistedAudienceComments, recentVideoId || ""),
+    [data.brain, persistedAudienceComments, recentVideoId],
   )
 
   const recentEvidence = useMemo(
@@ -125,46 +145,6 @@ export const SuperfanCardWidget: React.FC<
   const scopeLabel = brainEvidence.length
     ? evidenceVideoCount > 1 ? "MULTI-VIDEO EVIDENCE" : "CHANNEL EVIDENCE · 1 VIDEO"
     : recentVideoId ? "RECENT VIDEO ONLY" : "NO COMMENT EVIDENCE"
-
-  const sendHandoff = (target: "comment-responder" | "ai-brain") => {
-    if (!selected) return
-    const packet = createViewTubeActionPacket({
-      sourceToolId: "superfan-card",
-      sourceKind: "widget",
-      payloadKind: "comment",
-      title: `Community advocate · ${selected.author}`,
-      summary: `Evidence-backed audience advocate with ${selected.commentCount} comments across ${selected.videoCount || 1} observed video${selected.videoCount === 1 ? "" : "s"}.`,
-      payload: {
-        author: selected.author,
-        score: selected.score,
-        confidence: selected.confidence,
-        signals: selected.signals,
-        commentIds: selected.commentIds,
-        videoIds: selected.videoIds,
-        comments: selected.evidence.slice(0, 6).map((comment) => ({
-          id: comment.id,
-          videoId: comment.videoId,
-          text: comment.text,
-          likeCount: comment.likeCount,
-          replyCount: comment.replyCount,
-          publishedAt: comment.publishedAt,
-        })),
-        evidenceScope: scopeLabel,
-      },
-      channelId: data.authState?.channelId || null,
-      videoId: selected.videoIds[0] || recentVideoId || null,
-      evidence: selected.commentIds.map((id) => `comment:${id}`),
-      provenance: ["superfan-card", "comment-evidence", "community-advocate-ranking-v1"],
-      suggestedTargets: [target],
-    })
-    persistViewTubeActionPacket(packet)
-
-    if (target === "comment-responder") {
-      onNavigate?.(`/studio?handoff=${encodeURIComponent(packet.id)}#comment-responder`)
-    } else {
-      onNavigate?.(`/ai-brain?handoff=${encodeURIComponent(packet.id)}`)
-    }
-  }
 
   return (
     <WidgetShell {...common} icon={<Star size={22} />}>
@@ -264,25 +244,6 @@ export const SuperfanCardWidget: React.FC<
                       : "DATE UNKNOWN"}
                     {selected.videoIds[0] ? ` · VIDEO ${selected.videoIds[0]}` : ""}
                   </span>
-                </div>
-
-                <div className="superfan-card-widget__actions">
-                  <WidgetSizedButton
-                    height={32}
-                    tone="primary"
-                    textFit="adaptive"
-                    onClick={() => sendHandoff("comment-responder")}
-                  >
-                    <MessagesSquare aria-hidden="true" /> COMMENT RESPONDER
-                  </WidgetSizedButton>
-                  <WidgetSizedButton
-                    height={32}
-                    tone="default"
-                    textFit="adaptive"
-                    onClick={() => sendHandoff("ai-brain")}
-                  >
-                    <Brain aria-hidden="true" /> ASK BRAIN
-                  </WidgetSizedButton>
                 </div>
               </WidgetModuleFrame>
             ) : null}

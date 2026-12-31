@@ -1,7 +1,9 @@
+import { isTrustedAccountOrigin } from "./account-auth.mjs";
 import {
   beginSimpleGoogleAuth,
   completeSimpleGoogleAuth,
   logoutSimpleSession,
+  publicOrigin,
   readSimpleSession,
 } from "./simple-auth.mjs";
 
@@ -60,6 +62,16 @@ export const routeSimpleAuth = async ({ req, res, method, pathname, parsedUrl })
   }
   if (operation === "session") {
     await readSimpleSession({ req, res });
+    return true;
+  }
+
+  const requestOrigin = req.headers?.origin || req.headers?.referer || "";
+  if (!isTrustedAccountOrigin(requestOrigin, { publicOriginOverride: publicOrigin() })) {
+    res.writeHead(403, {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8",
+    });
+    res.end(JSON.stringify({ error: "Logout request origin is not trusted." }));
     return true;
   }
 

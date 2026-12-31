@@ -237,3 +237,42 @@ The exact-head inventory remains at 73 exports, 36 production-referenced exports
 - PR #1174 merged provider substitution seam: `BrainModelProvider`, `createBrainModelGateway`, default Gemini adapter and `BrainModelGatewayBoundary.test.ts`. Only Gemini is proven as default production provider; interface-level substitutability is not evidence of another provider implementation.
 - PR #1169 merged and already contains the focused plans: `docs/plans/VIEWTUBE_BRAIN_MODEL_GATEWAY_CONVERGENCE_PLAN_2026-10-29.md`, `VIEWTUBE_AI_PROMPT_MIGRATION_AND_QUALITY_GOVERNANCE_PLAN_2026-10-29.md`, and `VIEWTUBE_PROVIDER_CREDENTIAL_SECURITY_AND_BYOK_PLAN_2026-10-29.md`. Treat these as detailed execution references, not parallel authorities.
 - Credential security gate: current Gemini key vault path uses browser localStorage aliases. Read the BYOK security plan and obtain an explicit threat-model/product decision before storage migration. Do not log keys or represent localStorage as encrypted.
+
+## Credential and generation-provenance continuation — 2026-12-23
+
+### Browser-local credential connection
+
+- **PR #310 merged** at `44d3d534ce1d8de6106f2ab23c81c045787aadac`.
+- `keyVault.ts` remains the single browser-local Gemini credential owner. `getAiClient()` resolves `getVaultKey("gemini")` before legacy aliases or build-time environment fallbacks.
+- Settings and the mounted `GeminiKeyContext` subscribe to `GEMINI_KEY_UPDATED_EVENT` and cross-tab `storage` changes. Save and clear therefore refresh the Settings field and Brain credential status without sending key material in the event.
+- Brain generation remains `BrainRuntime → BrainModelGateway → Gemini provider adapter`. Governed creator-asset generation remains `AssetGenerator → assetModelRunner → providerAdapters → gemini.ts`. Legacy analytics and creator-generation helpers remain inside the same provider owner and resolve the same vault at request time.
+- Browser-local storage remains device/browser scoped. No server-side credential migration is part of this work.
+
+### Generation receipt correction
+
+- **PR #312 — open; exact-head CI pending.** Config-only image/audio requests are now classified from `imageConfig`, `responseModalities: ["AUDIO"]`, and `speechConfig`, rather than relying only on MIME markers in content.
+- Successful browser-local BYOK unary generation and fully completed BYOK streams now produce the same bounded, in-memory generation receipt as hosted calls. Receipts carry the actual modality and served model. Failed or cancelled streams do not receive a completion receipt.
+- Credit reservation uses the inferred request capability instead of hard-coded text.
+- These receipts remain a short-lived diagnostic ring (maximum 50 entries), **not durable evidence or an OperationRecord**. Durable operation identity, prompt/evidence lineage, ToolReceipt, ContentBuild ingestion and learning remain owned by their existing systems. Do not describe this as end-to-end evidence parity.
+
+### Remaining integration gates
+
+- Phase 3 remains **IN PROGRESS**: analytics/research, planning, thumbnail/image/video, storyboard, end-screen, media transcription, speech and other active caller families still require exact-head reachability classification and migration to the approved Brain gateway or specialist Creator Operations boundary. Do not route specialist asset generation through generic Brain JSON calls.
+- Phase 4 remains **PARTIAL**: receipt propagation, retry/idempotency, GenerationRecord identity and downstream ContentBuild/OperationRecord ingestion are not uniform across all caller families.
+- Phase 5 remains **NOT CERTIFIED**: no live-key validation or live provider generation matrix was executed by this work.
+- Phase 6 remains **BLOCKED**: do not retire compatibility/provider paths until exhaustive zero-caller proof, capability parity and live certification are recorded.
+
+### Exact-head verification notes
+
+- PR #310's Gemini governance, production build, local smoke, Brain quality loop, conversation handoff and calendar checks passed. Static quality, source governance and focused contracts failed; the full suite was still running at the last check. The PR was merged by GitHub despite those failures, so merge status must not be treated as all-gates-green evidence.
+- PR #312's exact-head checks must be read from the current PR head before merge; earlier failures included one stale served-model assertion and existing typecheck/Studio Controls contract failures. Do not infer green status from an earlier commit.
+
+
+### Runtime reliability follow-up — 2026-12-23
+
+- The shared `RequestQueue` no longer automatically retries HTTP 429, quota, or rate-limit errors. This prevents the previous Gemini queue policy (up to four retries) from multiplying requests after the provider has throttled the project. Bounded retries remain for transient 5xx responses.
+- YouTube video inventory requests are coalesced while one inventory request is in flight, preventing concurrent Studio surfaces from duplicating the same cold-load request.
+- YouTube video-detail pages and per-video playlist-membership lookups now use bounded concurrency (three detail batches; five membership lookups) instead of serial loops.
+- Regression coverage was added for terminal 429 handling, bounded transient retry, concurrent inventory coalescing, and the bounded async worker helper.
+- A heartbeat warning reporting a 2.39-second main-thread gap does not identify the blocking function. Do not claim that stall is fixed without a Safari/WebKit performance trace or equivalent task attribution.
+- Model discovery was successful in the supplied log. The log's ten-fetch milestone is total browser fetch volume, not evidence of ten model-list requests; do not claim duplicate model discovery without per-request attribution.

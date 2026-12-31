@@ -68,15 +68,26 @@ export const wouldCreateGroupCycle = (groupId: string, nextParentId: string | nu
   return false
 }
 
-export const createVaultGroup = (name: string, parentId: string | null = null): VaultGroup => {
+export const createVaultGroup = (
+  name: string,
+  parentId: string | null = null,
+  id: string = crypto.randomUUID(),
+): VaultGroup => {
   const groups = listVaultGroups()
+  const existing = groups.find((group) => group.id === id)
+  if (existing) return existing
   if (parentId && !groups.some((g) => g.id === parentId)) {
     throw new Error("Parent group does not exist.")
   }
+  const normalizedName = name.trim() || "Untitled Group"
+  const duplicate = groups.some((group) => (
+    group.parentId === parentId && group.name.toLowerCase() === normalizedName.toLowerCase()
+  ))
+  if (duplicate) throw new Error("A Group with that name already exists under this parent.")
   const now = Date.now()
   const group: VaultGroup = {
-    id: crypto.randomUUID(),
-    name: name.trim() || "Untitled Group",
+    id,
+    name: normalizedName,
     parentId,
     createdAt: now,
     updatedAt: now,
@@ -171,17 +182,33 @@ export const seedGroupsFromManualCollections = (
   collections: Array<{ id: string; name: string }>,
 ): VaultGroup[] => {
   const existing = listVaultGroups()
-  if (existing.length) return existing
+  const byId = new Map(existing.map((group) => [group.id, group]))
   const now = Date.now()
-  const seeded: VaultGroup[] = collections.map((c) => ({
-    id: c.id,
-    name: c.name.trim() || "Untitled Group",
-    parentId: null,
-    createdAt: now,
-    updatedAt: now,
-  }))
-  writeGroups(seeded)
-  return seeded
+  let changed = false
+  for (const collection of collections) {
+    const id = String(collection.id || "").trim()
+    if (!id) continue
+    const name = String(collection.name || "").trim() || "Untitled Group"
+    const current = byId.get(id)
+    if (current) {
+      if (current.name !== name) {
+        byId.set(id, { ...current, name, updatedAt: now })
+        changed = true
+      }
+      continue
+    }
+    byId.set(id, {
+      id,
+      name,
+      parentId: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    changed = true
+  }
+  const synced = [...byId.values()]
+  if (changed) writeGroups(synced)
+  return synced
 }
 
 /**

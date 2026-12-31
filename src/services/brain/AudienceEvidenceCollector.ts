@@ -17,6 +17,7 @@ export type BrainAudienceEvidenceVideoInput = {
  format?: string | null
  views?: number | null
  viewCount?: number | null
+ performanceScore?: number | null
  statistics?: {
   viewCount?: string | number | null
  }
@@ -64,14 +65,6 @@ export const detectBrainAudienceVideoFormat = (
  return "unknown"
 }
 
-const isWithinDays = (publishedAt: string | null | undefined, days: number, now: Date): boolean => {
- const raw = clean(publishedAt)
- if (!raw) return false
- const timestamp = Date.parse(raw)
- if (!Number.isFinite(timestamp)) return false
- return now.getTime() - timestamp <= days * 24 * 60 * 60 * 1000
-}
-
 const mapTarget = (
  video: BrainAudienceEvidenceVideoInput,
  reason: BrainAudienceEvidenceVideoTarget["reason"],
@@ -84,28 +77,25 @@ const mapTarget = (
  publishedAt: clean(video.publishedAt) || null,
 })
 
-const topByViews = (
- videos: BrainAudienceEvidenceVideoInput[],
- format: BrainAudienceEvidenceVideoFormat,
- limit: number,
-): BrainAudienceEvidenceVideoInput[] =>
- videos
-  .filter((video) => detectBrainAudienceVideoFormat(video) === format)
-  .sort((left, right) => (viewCountFor(right) || 0) - (viewCountFor(left) || 0))
-  .slice(0, limit)
-
 export const selectBrainAudienceEvidenceTargets = (
  videos: BrainAudienceEvidenceVideoInput[],
- now: Date = new Date(),
+ _now: Date = new Date(),
 ): BrainAudienceEvidenceVideoTarget[] => {
  const usable = videos.filter((video) => videoIdFor(video))
- const topLong = topByViews(usable, "long", 3).map((video) => mapTarget(video, "top_long"))
- const topShort = topByViews(usable, "short", 3).map((video) => mapTarget(video, "top_short"))
- const recentVideos = usable.filter((video) => isWithinDays(video.publishedAt, 90, now))
- const recentLong = topByViews(recentVideos, "long", 2).map((video) => mapTarget(video, "recent_top_long"))
- const recentShort = topByViews(recentVideos, "short", 2).map((video) => mapTarget(video, "recent_top_short"))
+ const topPerformers = [...usable]
+  .sort((left, right) => (toNumber(right.performanceScore) ?? viewCountFor(right) ?? 0) - (toNumber(left.performanceScore) ?? viewCountFor(left) ?? 0))
+  .slice(0, 10)
+  .map((video) => mapTarget(video, "top_performer"))
+ const mostRecent = [...usable]
+  .filter((video) => {
+   const timestamp = Date.parse(clean(video.publishedAt))
+   return Number.isFinite(timestamp)
+  })
+  .sort((left, right) => Date.parse(clean(right.publishedAt)) - Date.parse(clean(left.publishedAt)))
+  .slice(0, 10)
+  .map((video) => mapTarget(video, "recent_upload"))
  const byId = new Map<string, BrainAudienceEvidenceVideoTarget>()
- ;[...topLong, ...topShort, ...recentLong, ...recentShort].forEach((target) => {
+ ;[...topPerformers, ...mostRecent].forEach((target) => {
   if (!byId.has(target.videoId)) byId.set(target.videoId, target)
  })
  return Array.from(byId.values())
@@ -152,7 +142,7 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
  return {
   id: clean(item?.id) || `comment_${videoId}_${Math.random().toString(36).slice(2)}`,
   videoId,
-  author: clean(snippet.authorDisplayName) || null,
+  author: null,
   text: clean(snippet.textOriginal || snippet.textDisplay),
   likeCount: toNumber(snippet.likeCount),
   publishedAt: clean(snippet.publishedAt) || null,
@@ -161,7 +151,7 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
    const replySnippet = reply?.snippet || {}
    return {
     id: clean(reply?.id),
-    author: clean(replySnippet.authorDisplayName) || null,
+    author: null,
     text: clean(replySnippet.textOriginal || replySnippet.textDisplay),
     likeCount: toNumber(replySnippet.likeCount),
     publishedAt: clean(replySnippet.publishedAt) || null,
@@ -170,16 +160,6 @@ const normalizeCommentThread = (videoId: string, item: any): BrainAudienceEviden
  }
 }
 
-const normalizeActivity = (item: any): BrainAudienceEvidenceActivity => {
- const snippet = item?.snippet || {}
- return {
-  id: clean(item?.id) || `activity_${Math.random().toString(36).slice(2)}`,
-  type: clean(snippet.type || item?.kind) || "activity",
-  title: clean(snippet.title),
-  text: clean(snippet.description) || null,
-  publishedAt: clean(snippet.publishedAt) || null,
- }
-}
 
 export const collectBrainAudienceEvidenceWithYouTube = async (
  input: BrainAudienceEvidenceRequest & BrainAudienceEvidenceYouTubeClient,
@@ -203,20 +183,9 @@ export const collectBrainAudienceEvidenceWithYouTube = async (
    continue
   }
  }
+ // Community posts and general channel activities are deliberately not inferred from this endpoint.
+ // The supported producer for YouTube community-post reads has not been verified.
  const activities: BrainAudienceEvidenceActivity[] = []
- if (input.channelId) {
-  try {
-   const response = await input.requestYouTube("activities", {
-    part: "snippet,contentDetails",
-    channelId: input.channelId,
-    maxResults: activityCap,
-   })
-   const items = Array.isArray((response as any)?.items) ? (response as any).items : []
-   activities.push(...items.slice(0, activityCap).map(normalizeActivity))
-  } catch {
-   // Best-effort read path only. Coverage is recorded internally.
-  }
- }
  return buildBrainAudienceEvidencePacket({
   ...input,
   comments,

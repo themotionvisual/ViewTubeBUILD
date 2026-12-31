@@ -71,3 +71,30 @@ A dedicated creator-facing capability discovery page is now added at /brain/tool
 6. Mobile/desktop rendered review and accessibility certification of the complete workspace.
 
 The capability discovery slice adds no runtime, store, registry, evidence engine, tool executor or new permission state.
+
+
+## Knowledge & Memory workspace wave — 2026-12-23
+
+A dedicated creator-facing page is added at /brain/toolbox/knowledge.
+
+- The creator can explicitly teach Brain a fact, preference, goal or working rule through the existing teachAIBrainExplicitly owner.
+- Active durable memory is read from the existing Brain Memory Claims owner and can be removed from active use through the existing undo operation. The UI explains that this does not erase the original learning history.
+- Unpromoted learning suggestions are read from the existing Learning Ledger. The creator can approve eligible entries or dismiss them; the canonical service enforces confidence, confirmation, category and personalization policy.
+- All reads and mutations are scoped to the selected channel. If no channel is selected, the page does not read or write unscoped records.
+- The page does not expose reflection traces, storage implementation, raw claim IDs or developer diagnostics.
+- Personalization controls remain authoritative. The page does not bypass disabled personalization or passive-learning policy.
+
+### Explicit boundaries
+
+- “Teach Brain” is a creator-initiated action and only succeeds when the existing Brain personalization service allows it.
+- “Approve memory” is not guaranteed to promote every suggestion; service policy may retain it for confirmation or reject promotion.
+- “Remove from active memory” undoes the active claim but preserves the learning ledger history.
+- No new memory/evidence database, context pack, promotion engine, or permission state is introduced.
+
+### Remaining product waves
+
+1. Evidence & Research: explain answer sources, limitations, missing context and user choices in creator language.
+2. Prompt & Instruction Studio: expose only prompt owners that support safe editing, versioning and persistence.
+3. Activity & History: creator-facing conversation and action history backed by canonical saved turns and receipts.
+4. Unified Brain Settings: consolidate existing settings and connected services without duplicating their state owners.
+5. Browser verification: mobile and desktop rendered review, keyboard/accessibility pass, and full test/typecheck/build validation.

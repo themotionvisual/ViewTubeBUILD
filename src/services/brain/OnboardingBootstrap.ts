@@ -20,7 +20,9 @@ import {
  type VtSyncVideoItem,
 } from "../../features/vt-sync-local"
 import { getBrainMemory, saveBrainMemory } from "./Core"
-import { buildBrainAudienceEvidencePacket } from "./AudienceEvidenceCollector"
+import { buildBrainAudienceEvidencePacket, collectBrainAudienceEvidenceWithYouTube } from "./AudienceEvidenceCollector"
+import { evaluateViewTubeControl } from "../viewTubeUserControls"
+import { youtubeApiClient } from "../youtube/youtubeApiClient"
 import * as db from "./Persistence"
 
 const PROMPT_VERSION = "brain-onboarding-bootstrap-v2"
@@ -159,6 +161,10 @@ const metricAliases: Record<string, string[]> = {
   subscribers: ["subscribers", "subscribersGained", "netSubscribers"],
   ctr: ["ctr", "impressionClickThroughRate", "impressionsClickThroughRate"],
   retention: ["averagePercentageViewed", "avgPercentageViewed", "retention"],
+  likes: ["likes", "likeCount", "likesGained"],
+  comments: ["comments", "commentCount", "commentsGained"],
+  shares: ["shares", "sharesGained"],
+  impressions: ["impressions", "impressionCount"],
 }
 
 const readMetric = (video: Record<string, any>, metric: keyof typeof metricAliases): number | null => {
@@ -166,6 +172,7 @@ const readMetric = (video: Record<string, any>, metric: keyof typeof metricAlias
   const containers = [
     video,
     video.metrics,
+    video.statistics,
     video.dataApiStats,
     video.metricsByWindow?.lifetime,
     video.metricsByWindow?.["365d"],
@@ -264,7 +271,7 @@ const pickChannelId = (cache: Record<string, any>, vtSyncSnapshot?: VtSyncSnapsh
     cleanText(profile.id) ||
     cleanText(profile.channelId) ||
     cleanText(cache.channelId) ||
-    cleanText(vtSyncSnapshot?.channelCustomUrl) ||
+    cleanText(vtSyncSnapshot?.channelId) ||
     null
   )
 }
@@ -371,6 +378,20 @@ export const rankChannelEvidenceVideos = (
   return Array.from(byId.values()).slice(0, limit)
 }
 
+/** First-run representative set: ten strongest performers plus ten newest uploads, deduplicated by video ID. */
+export const selectFirstRunCreatorVideos = (videos: OnboardingVideo[]): OnboardingVideo[] => {
+  const byPerformance = [...videos].sort((left, right) => performanceScore(right) - performanceScore(left))
+  const byRecency = [...videos].sort((left, right) =>
+    cleanText(right.publishedAt || right.uploadDate).localeCompare(cleanText(left.publishedAt || left.uploadDate)),
+  )
+  const selected = new Map<string, OnboardingVideo>()
+  ;[...byPerformance.slice(0, 10), ...byRecency.slice(0, 10)].forEach((video) => {
+    const id = cleanText(video.videoId || video.id)
+    if (id && !selected.has(id)) selected.set(id, video)
+  })
+  return Array.from(selected.values())
+}
+
 export const getBrainOnboardingGuardKey = (channelId: string | null): string =>
   `${GUARD_PREFIX}::${channelId || "unknown"}`
 
@@ -397,9 +418,9 @@ const buildEvidencePacket = (
   const evidence: BrainEvidenceItem[] = []
 
   const channelTitle = cleanText(profile.title || profile.name || vtSyncSnapshot.channelName)
-  const channelDescription = firstThreeSentences(
+  const channelDescription = cleanText(
     profile.description || profile.snippet?.description || profile.brandingSettings?.channel?.description || vtSyncSnapshot.channelDescription,
-  )
+  ).slice(0, 2400)
   const channelKeywords = cleanText(
     profile.keywords || profile.brandingSettings?.channel?.keywords,
   )
@@ -436,11 +457,11 @@ const buildEvidencePacket = (
     })
   }
 
-  const representativeVideos = rankChannelEvidenceVideos(videos, 120)
+  const representativeVideos = selectFirstRunCreatorVideos(videos)
   representativeVideos.forEach((video: OnboardingVideo, index: number) => {
     const videoId = cleanText(video.videoId || video.id) || `video-${index}`
     const title = cleanText(video.title)
-    const description = firstThreeSentences(video.description)
+    const description = cleanText(video.description).slice(0, 1400)
     const tags = normalizeTags(video.tags)
     const category = cleanText(video.categoryName || video.categoryId)
     const format = cleanText(video.format || (video.isShort ? "shorts" : "long"))
@@ -448,18 +469,30 @@ const buildEvidencePacket = (
     const watchTime = readMetric(video, "watchTime")
     const subscribersGained = readMetric(video, "subscribers")
     const revenue = readMetric(video, "revenue")
+    const likes = readMetric(video, "likes")
+    const commentCount = readMetric(video, "comments")
+    const shares = readMetric(video, "shares")
+    const impressions = readMetric(video, "impressions")
+    const ctr = readMetric(video, "ctr")
+    const retention = readMetric(video, "retention")
     const thumbnail = cleanText(video.thumbnailUrl || video.thumbnail)
     const summaryParts = [
       title,
       format ? `Format: ${format}` : "",
       category ? `Category: ${category}` : "",
       description ? `Description: ${description}` : "",
-      tags.length ? `Tags: ${tags.slice(0, 8).join(", ")}` : "",
+      tags.length ? `Tags: ${tags.slice(0, 12).join(", ")}` : "",
       viewCount !== null ? `${viewCount.toLocaleString()} views` : "",
       watchTime !== null ? `${Math.round(watchTime).toLocaleString()} watch time` : "",
       subscribersGained !== null ? `${subscribersGained.toLocaleString()} subscribers` : "",
-      revenue !== null ? `$${revenue.toLocaleString()} revenue` : "",
-      thumbnail ? "Thumbnail URL available" : "",
+      revenue !== null ? `${revenue.toLocaleString()} revenue` : "",
+      likes !== null ? `${likes.toLocaleString()} likes` : "",
+      commentCount !== null ? `${commentCount.toLocaleString()} comments` : "",
+      shares !== null ? `${shares.toLocaleString()} shares` : "",
+      impressions !== null ? `${impressions.toLocaleString()} impressions` : "",
+      ctr !== null ? `CTR: ${ctr}` : "",
+      retention !== null ? `Average viewed: ${retention}` : "",
+      thumbnail ? `Thumbnail: ${thumbnail}` : "",
     ].filter(Boolean)
 
     if (summaryParts.length === 0) return
@@ -479,6 +512,76 @@ const buildEvidencePacket = (
   const thumbnails = videos.filter((video: any) => video.thumbnailUrl || video.thumbnail).length
   const tagCount = videos.reduce((total: number, video: any) => total + normalizeTags(video.tags).length, 0)
   const descriptionCount = videos.filter((video: any) => firstThreeSentences(video.description)).length
+  const audienceAnalytics: NonNullable<ChannelEvidencePacket["audienceAnalytics"]> = []
+  const ageRows = vtSyncSnapshot.demographicsByAge.length
+    ? vtSyncSnapshot.demographicsByAge
+    : vtSyncSnapshot.demographics.filter(row => Boolean(row.ageGroup))
+  const genderRows = vtSyncSnapshot.demographicsByGender.length
+    ? vtSyncSnapshot.demographicsByGender
+    : vtSyncSnapshot.demographics.filter(row => Boolean(row.gender))
+  const geographyRows = [...vtSyncSnapshot.geography]
+    .sort((left, right) => toNumber(right.views) - toNumber(left.views))
+    .slice(0, 8)
+  const newReturningRows = [...vtSyncSnapshot.newReturningViewers]
+    .sort((left, right) => toNumber(right.views) - toNumber(left.views))
+    .slice(0, 4)
+  const formatShare = (value: unknown): string => {
+    if (value === null || value === undefined || value === "") return ""
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? `${parsed.toFixed(1)}%` : ""
+  }
+  const addAudienceRows = (
+    rows: Array<Record<string, unknown>>,
+    source: "demographics",
+    labelFor: (row: Record<string, unknown>) => string,
+  ) => {
+    rows.slice(0, 12).forEach(row => {
+      const label = labelFor(row)
+      if (!label) return
+      const share = formatShare(row.viewerPercentage)
+      audienceAnalytics.push({
+        id: `audience:${source}:${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        source,
+        label,
+        summary: share ? `${label}: ${share} of reported viewers.` : label,
+        confidence: "high",
+        observedAt: createdAt,
+      })
+    })
+  }
+  addAudienceRows(ageRows, "demographics", row => cleanText(row.ageGroup || row.ageGroupLabel))
+  addAudienceRows(genderRows, "demographics", row => cleanText(row.gender))
+  if (geographyRows.length) {
+    const places = geographyRows.map(row => {
+      const country = cleanText(row.country || row.countryName || row.countryCode || row.country_name)
+      const views = toNumber(row.views)
+      return country ? `${country}${views ? ` (${views.toLocaleString()} views)` : ""}` : ""
+    }).filter(Boolean)
+    if (places.length) audienceAnalytics.push({
+      id: "audience:geography:top-countries",
+      source: "geography",
+      label: "Top audience countries",
+      summary: places.join("; "),
+      confidence: "high",
+      observedAt: createdAt,
+    })
+  }
+  if (newReturningRows.length) {
+    const segments = newReturningRows.map(row => {
+      const audienceType = cleanText(row.audienceType || row.viewerType)
+      const views = toNumber(row.views)
+      return audienceType ? `${audienceType}${views ? ` (${views.toLocaleString()} views)` : ""}` : ""
+    }).filter(Boolean)
+    if (segments.length) audienceAnalytics.push({
+      id: "audience:new-returning-viewers",
+      source: "new_returning_viewers",
+      label: "New and returning viewers",
+      summary: segments.join("; "),
+      confidence: "high",
+      observedAt: createdAt,
+    })
+  }
+
   const audienceEvidence = buildBrainAudienceEvidencePacket({
     channelId,
     videos: videos.map((video: OnboardingVideo) => ({
@@ -511,6 +614,8 @@ const buildEvidencePacket = (
       comments: 0,
       transcripts: 0,
       mediaAnalyses: 0,
+      demographics: ageRows.length + genderRows.length,
+      geography: geographyRows.length,
     },
     skippedInputs: [
       {
@@ -530,6 +635,7 @@ const buildEvidencePacket = (
       },
     ],
     evidence,
+    audienceAnalytics,
     audienceEvidence,
   }
 }
@@ -1014,6 +1120,8 @@ export const runFirstRunBrainOnboardingBootstrap = async (
     vtSyncSnapshot?: VtSyncSnapshot
     force?: boolean
     source?: "auth_boot" | "manual_sync" | "event"
+    /** True only after the creator explicitly confirms comment-thread reading for this run. */
+    confirmCommentRead?: boolean
   } = {},
 ): Promise<BrainOnboardingSnapshot> => {
   const cache = options.cache || readYouTubeAnalyticsCache()
@@ -1081,6 +1189,54 @@ export const runFirstRunBrainOnboardingBootstrap = async (
     try {
       await db.saveBootstrapRunDB(run)
       const evidencePacket = buildEvidencePacket(runId, sourceBundle)
+      const commentPermission = evaluateViewTubeControl("comments")
+      if (options.confirmCommentRead === true && commentPermission.allowed) {
+        const audienceEvidence = await collectBrainAudienceEvidenceWithYouTube({
+          channelId,
+          videos: sourceBundle.videos.map((video) => ({
+            id: video.videoId,
+            videoId: video.videoId,
+            title: video.title,
+            publishedAt: video.publishedAt,
+            durationSeconds: typeof video.durationSeconds === "number" ? video.durationSeconds : null,
+            isShort: typeof video.isShort === "boolean" ? video.isShort : null,
+            format: video.format,
+            views: readMetric(video, "views"),
+            performanceScore: performanceScore(video),
+            statistics: video.statistics,
+          })),
+          requestYouTube: async (endpoint, params) => {
+            const query = new URLSearchParams(
+              Object.entries(params).map(([key, value]) => [key, String(value)]),
+            )
+            return youtubeApiClient.requestYouTube(`/${endpoint}?${query.toString()}`)
+          },
+        })
+        evidencePacket.audienceEvidence = audienceEvidence
+        evidencePacket.sourceCounts.comments = audienceEvidence.coverage.commentsCollected
+        evidencePacket.skippedInputs = evidencePacket.skippedInputs.filter((input) => input.source !== "comments_and_replies")
+        if (!audienceEvidence.coverage.commentsCollected) {
+          evidencePacket.skippedInputs.push({
+            source: "comments_and_replies",
+            reason: "Comment permission was confirmed, but YouTube returned no readable comment threads for the selected videos.",
+            consentRequired: false,
+          })
+        }
+      } else {
+        evidencePacket.skippedInputs = evidencePacket.skippedInputs.map((input) =>
+          input.source === "comments_and_replies"
+            ? { ...input, reason: commentPermission.allowed ? "Awaiting explicit creator confirmation before reading comment threads." : commentPermission.reason, consentRequired: true }
+            : input,
+        )
+      }
+      // YouTube does not expose a verified community-post read producer in the current integration.
+      if (!evidencePacket.skippedInputs.some((input) => input.source === "community_posts")) {
+        evidencePacket.skippedInputs.push({
+          source: "community_posts",
+          reason: "No supported community-post read producer is currently wired; do not substitute unrelated channel activities.",
+          consentRequired: true,
+        })
+      }
       await db.saveChannelEvidencePacketDB(evidencePacket)
 
       run = {

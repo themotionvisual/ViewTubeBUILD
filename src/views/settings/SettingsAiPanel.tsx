@@ -133,7 +133,7 @@ export const SettingsAiPanel: React.FC<SettingsAiPanelProps> = ({
             {settingsSaveStatus ? (
               <SubToolboxAlert
                 level="l1"
-                tone={settingsSaveStatus.toLowerCase().includes("failed") ? "warning" : settingsSaveStatus.toLowerCase().includes("validating") ? "info" : "success"}
+                tone={/failed|denied|403|rejected|could not/i.test(settingsSaveStatus) ? "warning" : settingsSaveStatus.toLowerCase().includes("validating") ? "info" : "success"}
                 title="Gemini API key"
                 detail={settingsSaveStatus}
               />
